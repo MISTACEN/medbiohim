@@ -16,7 +16,7 @@ import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import type { Env } from "../../env";
 import {
   DIAGNOSTICUM_MODES,
-  MAX_HINTS,
+  hintsTotalFor,
   buildElectronogramQuestion,
   buildQuestion,
   normalizeName,
@@ -25,8 +25,16 @@ import {
   type DiagnosticumMode,
   type Question,
 } from "./model";
-import { MODE_LABELS, isConstraintViolation, isMissingTable, loadBank } from "./shared";
+import {
+  MODE_LABELS,
+  isConstraintViolation,
+  isMissingTable,
+  loadBank,
+  publicQuestion,
+} from "./shared";
+import attemptImage from "./attempt-image";
 import { FIRST_DIAGNOSTICUM, isSetSection, setGuides } from "./sets";
+import { loadActiveSets } from "./sets-store";
 import session from "./session";
 import sessions from "./sessions";
 import sessionsList from "./sessions-list";
@@ -65,17 +73,20 @@ diagnosticum.get("/", requireAuth, async (c) => {
   }
 
   // Набор первой диагностики — первым разделом: он собран из тех же методичек,
-  // но по списку концепции, и его неполнота видна сразу («18 из 19»).
-  const first = setGuides(FIRST_DIAGNOSTICUM, loaded.bank.guides);
+  // но по списку концепции, и его неполнота видна сразу («18 из 19»). Состав
+  // читается из базы, `sets.ts` остаётся фолбэком.
+  const activeSets = await loadActiveSets(c.get("supabase"));
+  const firstSet = activeSets[0];
+  const first = setGuides(firstSet, loaded.bank.guides);
   const sections = [
     {
-      section: FIRST_DIAGNOSTICUM.title,
+      section: firstSet.title,
       total: first.guides.length,
       systems: [],
       ...(first.missing.length ? { missing: first.missing.length } : {}),
     },
     ...Array.from(bySection.values())
-      .filter((entry) => !isSetSection(FIRST_DIAGNOSTICUM, entry.section))
+      .filter((entry) => !isSetSection(firstSet, entry.section))
       .map((entry) => ({
         section: entry.section,
         total: entry.total,
@@ -212,8 +223,9 @@ diagnosticum.post("/start", requireAuth, async (c) => {
           attempt_id: insert.data?.id,
           mode,
           section: em.section,
-          question: em.question,
-          hints_total: MAX_HINTS,
+          // Без `image_card_id`: по нему /trainers/feed/:id называет препарат.
+          question: publicQuestion(em.question),
+          hints_total: hintsTotalFor(mode),
           hints_used: 0,
           created_at: insert.data?.created_at,
         },
@@ -311,8 +323,8 @@ diagnosticum.post("/start", requireAuth, async (c) => {
         attempt_id: insert.data?.id,
         mode,
         section: built.section,
-        question: built.question,
-        hints_total: MAX_HINTS,
+        question: publicQuestion(built.question),
+        hints_total: hintsTotalFor(mode),
         hints_used: 0,
         created_at: insert.data?.created_at,
       },
@@ -323,6 +335,7 @@ diagnosticum.post("/start", requireAuth, async (c) => {
 
 // Серии монтируются раньше одиночных маршрутов: пути `/sessions*` не должны
 // перехватываться обработчиками попыток.
+diagnosticum.route("/", attemptImage);
 diagnosticum.route("/", sessionsList);
 diagnosticum.route("/", sessions);
 diagnosticum.route("/", session);
