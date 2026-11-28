@@ -1,5 +1,8 @@
 "use client";
 
+import { useAtlasCatalog } from "@/components/trainers/use-atlas-catalog";
+import { useMyPublishedCards } from "@/components/trainers/use-my-published-cards";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { GraduationCap, Maximize2, Microscope, Search, X } from "lucide-react";
@@ -73,9 +76,9 @@ export function HistologyAtlas({
   onClose,
   showAtlasLink = true,
 }: Props) {
-  const [fetched, setFetched] = useState<AtlasCard[]>([]);
-  const [fetching, setFetching] = useState(cards === undefined);
-  const [error, setError] = useState<string | null>(null);
+  const { fetched, fetching, error, setError } = useAtlasCatalog<AtlasCard>(cards);
+  // Свои снимки, прошедшие проверку: в общей сетке их надо узнавать.
+  const myPublished = useMyPublishedCards();
   const [kind, setKind] = useState<AtlasKind>(initialKind);
   const [lesson, setLesson] = useState(initialLesson);
   const [query, setQuery] = useState("");
@@ -87,27 +90,6 @@ export function HistologyAtlas({
   const [openGuide, setOpenGuide] = useState<{ key: string; title: string } | null>(null);
   const focusedRef = useRef(false);
   const gridRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (cards !== undefined) return;
-    let alive = true;
-    setFetching(true);
-    listTrainerCatalog("histology", "mbh", 500)
-      .then((result) => {
-        if (!alive) return;
-        if (result.ok) setFetched(result.data.items || []);
-        else setError(describeApiError(result.error) || "Не удалось загрузить атлас.");
-      })
-      .catch(() => {
-        if (alive) setError("Не удалось загрузить атлас.");
-      })
-      .finally(() => {
-        if (alive) setFetching(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [cards]);
 
   // Методические карточки: без них атлас работает как раньше, поэтому ошибка
   // загрузки гидов не показывается как ошибка атласа.
@@ -514,6 +496,11 @@ export function HistologyAtlas({
                         {String((card.preparation as { contributor?: unknown } | null)?.contributor || "") === "student" ? (
                           <span className="mt-1 inline-flex rounded-full bg-[var(--status-ok-bg)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-[var(--status-ok-fg)]">
                             от студента
+                          </span>
+                        ) : null}
+                        {myPublished.has(id) ? (
+                          <span className="mt-1 inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-indigo-700">
+                            мой снимок
                           </span>
                         ) : null}
                         <div className="mt-0.5 line-clamp-1 text-[10px] font-medium text-indigo-500">
