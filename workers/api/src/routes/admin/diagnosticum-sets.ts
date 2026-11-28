@@ -19,7 +19,7 @@ const SET_ID = /^[a-z0-9_-]{1,40}$/;
 
 type SetItem = { exam: string; key: string };
 
-function normalizeItems(value: unknown): SetItem[] | null {
+export function normalizeItems(value: unknown): SetItem[] | null {
   if (!Array.isArray(value)) return null;
   const items: SetItem[] = [];
   const seen = new Set<string>();
