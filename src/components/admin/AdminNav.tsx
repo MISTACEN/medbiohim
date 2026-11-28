@@ -75,6 +75,7 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { href: "/admin/preparation-guides", label: "Методички препаратов", icon: Library, short: "Методички", strictAdmin: true, desc: "Признаки, структуры и шаги поиска для атласа и диагностикума." },
       { href: "/admin/trainer-cards", label: "Карточки препаратов", icon: ImageIcon, short: "Карточки", strictAdmin: true, desc: "Изображения препарата, подписи к структурам и архив вместо удаления." },
       { href: "/admin/preparation-submissions", label: "Заявки в атлас", icon: BadgeCheck, short: "Заявки", strictAdmin: true, desc: "Снимки студентов: опубликовать в общем атласе или вернуть с пояснением." },
+      { href: "/admin/em-captions", label: "Подписи электронограмм", icon: ImageIcon, short: "Подписи ЭМ", strictAdmin: true, desc: "Пакетная сверка подписей из архива методичек и запись в карточки." },
       { href: "/admin/access", label: "Доступы к разделам", icon: Lock, short: "Доступы", strictAdmin: true, desc: "Разделы open/restricted, разрешения пользователям и группам, журнал доступа." },
       { href: "/admin/announcements", label: "Объявления и сайт", icon: Megaphone, short: "Объявления", desc: "Новости и тексты главной страницы." },
       { href: "/admin/workshop", label: "Мастерская", icon: Layers, desc: "Очередь публикаций, жалобы и режим публикации." },
