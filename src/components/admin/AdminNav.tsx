@@ -74,6 +74,7 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { href: "/admin/users", label: "Пользователи и роли", icon: Users, short: "Пользователи", strictAdmin: true, desc: "Роли, группа, курс и семестр для каждого студента." },
       { href: "/admin/preparation-guides", label: "Методички препаратов", icon: Library, short: "Методички", strictAdmin: true, desc: "Признаки, структуры и шаги поиска для атласа и диагностикума." },
       { href: "/admin/trainer-cards", label: "Карточки препаратов", icon: ImageIcon, short: "Карточки", strictAdmin: true, desc: "Изображения препарата, подписи к структурам и архив вместо удаления." },
+      { href: "/admin/moderation", label: "Модерация", icon: Activity, short: "Модерация", strictAdmin: true, desc: "Заявки в атлас и очередь Мастерской: общий счётчик и один вход." },
       { href: "/admin/preparation-submissions", label: "Заявки в атлас", icon: BadgeCheck, short: "Заявки", strictAdmin: true, desc: "Снимки студентов: опубликовать в общем атласе или вернуть с пояснением." },
       { href: "/admin/em-captions", label: "Подписи электронограмм", icon: ImageIcon, short: "Подписи ЭМ", strictAdmin: true, desc: "Пакетная сверка подписей из архива методичек и запись в карточки." },
       { href: "/admin/system", label: "Здоровье системы", icon: Activity, short: "Здоровье", strictAdmin: true, desc: "API, диагностикум, карточки, история, статистика и манифесты — одним экраном." },
