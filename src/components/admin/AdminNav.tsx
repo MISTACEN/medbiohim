@@ -11,6 +11,7 @@ import { canSeeAdminItem } from "@/lib/admin/access";
 import {
   Activity,
   ListOrdered,
+  Upload,
   BadgeCheck,
   BookOpen,
   Bot,
@@ -75,6 +76,7 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { href: "/admin/users", label: "Пользователи и роли", icon: Users, short: "Пользователи", strictAdmin: true, desc: "Роли, группа, курс и семестр для каждого студента." },
       { href: "/admin/preparation-guides", label: "Методички препаратов", icon: Library, short: "Методички", strictAdmin: true, desc: "Признаки, структуры и шаги поиска для атласа и диагностикума." },
       { href: "/admin/trainer-cards", label: "Карточки препаратов", icon: ImageIcon, short: "Карточки", strictAdmin: true, desc: "Изображения препарата, подписи к структурам и архив вместо удаления." },
+      { href: "/admin/import/bonus", label: "Импорт бонус-набора", icon: Upload, short: "Импорт", strictAdmin: true, desc: "Манифест набора: что уже в банке, а что ещё нет." },
       { href: "/admin/moderation", label: "Модерация", icon: Activity, short: "Модерация", strictAdmin: true, desc: "Заявки в атлас и очередь Мастерской: общий счётчик и один вход." },
       { href: "/admin/diagnosticum/sets", label: "Наборы диагностикума", icon: ListOrdered, short: "Наборы", strictAdmin: true, desc: "Состав «Первой диагностики»: порядок, номера и ключи методичек." },
       { href: "/admin/preparation-submissions", label: "Заявки в атлас", icon: BadgeCheck, short: "Заявки", strictAdmin: true, desc: "Снимки студентов: опубликовать в общем атласе или вернуть с пояснением." },
