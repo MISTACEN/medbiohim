@@ -9,6 +9,10 @@ export type PhysiologyQuestion = {
   /** Варианты выбора. У заданий на соответствие их нет — там `match`. */
   options: string[];
   answer: string;
+  /** Разбор из документа: почему верен этот вариант. */
+  explanation?: string;
+  /** Краткая суть разбора — одна фраза для повторения. */
+  short?: string;
   /** Задание «Установите соответствие»: левый столбец и общие варианты справа. */
   match?: PhysiologyMatch;
   /** Ключ восстановлен редакцией (в сборнике пропущен) — не эталон кафедры. */
@@ -29,10 +33,29 @@ export type PhysiologyTestGroup = {
   questions: PhysiologyQuestion[];
 };
 
+/**
+ * Позиция для самоподготовки: контрольный вопрос, учебная или ситуационная
+ * задача. Пока разбора нет — это просто строка; после импорта разборов из
+ * методички позиция становится объектом с подробным ответом и краткой сутью.
+ */
+export type PhysiologyItem =
+  | string
+  | {
+      text: string;
+      /** Подробный разбор из документа (блок «Ответ» / «Решение»). */
+      answer?: string;
+      /** Краткая суть для повторения (блок «Кратко»). */
+      short?: string;
+    };
+
 export type PhysiologyPractical = {
   number: number;
   title: string;
   body: string[];
+  /** «Протокол и вывод» из методички: что должно получиться в работе. */
+  protocol?: string;
+  /** Краткая суть протокола. */
+  short?: string;
 };
 
 export type PhysiologyLesson = {
@@ -41,10 +64,10 @@ export type PhysiologyLesson = {
   title: string;
   actuality: string;
   goals: string;
-  questions: string[];
-  tasks: string[];
+  questions: PhysiologyItem[];
+  tasks: PhysiologyItem[];
   practical: PhysiologyPractical[];
-  situational: string[];
+  situational: PhysiologyItem[];
   essays: string[];
   notes: string[];
   tests: PhysiologyTestGroup[];
@@ -211,4 +234,18 @@ export function hasGradedAnswer(question: PhysiologyQuestion): boolean {
 
 export function groupHasAnswers(group: PhysiologyTestGroup): boolean {
   return group.questions.some((question) => question.answer);
+}
+
+/** Текст позиции: строка или объект с разбором. */
+export function itemText(item: PhysiologyItem): string {
+  return typeof item === "string" ? item : item.text;
+}
+
+/** Разбор позиции (если он есть в контенте). */
+export function itemAnswer(item: PhysiologyItem): { answer: string; short: string } | null {
+  if (typeof item === "string") return null;
+  const answer = (item.answer || "").trim();
+  const short = (item.short || "").trim();
+  if (!answer && !short) return null;
+  return { answer, short };
 }

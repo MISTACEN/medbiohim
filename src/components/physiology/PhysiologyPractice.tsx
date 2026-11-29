@@ -16,11 +16,13 @@ import {
   Search,
   Stethoscope,
 } from "lucide-react";
-import PracticeBodyBlock from "./PracticeBodyBlock";
+import PracticalCard from "./PracticalCard";
+import StudyItem from "./StudyItem";
 import TestRunner from "./TestRunner";
 import { LectureView } from "@/components/lectures/LectureView";
 import { listLectures } from "@/lib/api";
 import {
+  itemText,
   loadPhysiologyIndex,
   loadPhysiologyManual,
   type PhysiologyIndex,
@@ -207,7 +209,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
     const needle = query.trim().toLowerCase();
     if (!needle) return lessons;
     return lessons.filter((item) =>
-      (item.title + " " + item.questions.join(" ")).toLowerCase().includes(needle)
+      (item.title + " " + item.questions.map(itemText).join(" ")).toLowerCase().includes(needle)
     );
   }, [manual, query]);
 
@@ -421,7 +423,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-indigo-600 shadow-sm">
                     {position + 1}
                   </span>
-                  <span>{question}</span>
+                  <span className="min-w-0 flex-1"><StudyItem item={question} /></span>
                 </li>
               ))}
             </ol>
@@ -434,7 +436,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             {finalLesson.situational.map((task, position) => (
               <article key={position} className="rounded-xl border bg-white p-4 text-sm leading-6 text-slate-800">
                 <span className="mb-1 block text-xs font-bold text-indigo-500">Задача {position + 1}</span>
-                {task}
+                <StudyItem item={task} />
               </article>
             ))}
           </section>
@@ -444,16 +446,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
           <section className="card space-y-3 p-5">
             <h2 className="text-lg font-bold">Практические работы</h2>
             {finalLesson.practical.map((work) => (
-              <article key={work.number} className="rounded-xl border bg-white p-4">
-                <h3 className="text-sm font-bold text-slate-900">
-                  Работа {work.number}. {work.title}
-                </h3>
-                <div className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
-                  {work.body.map((paragraph, position) => (
-                    <PracticeBodyBlock key={position} text={paragraph} />
-                  ))}
-                </div>
-              </article>
+              <PracticalCard key={work.number} work={work} level="h3" />
             ))}
           </section>
         )}
@@ -464,7 +457,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-slate-700">
               {finalLesson.tasks.map((task, position) => (
                 <li key={position}>
-                  <PracticeBodyBlock text={task} />
+                  <StudyItem item={task} />
                 </li>
               ))}
             </ol>
@@ -631,7 +624,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             lesson.situational.map((task, position) => (
               <article key={position} className="rounded-xl border bg-white p-4 text-sm leading-6 text-slate-800">
                 <span className="mb-1 block text-xs font-bold text-indigo-500">Задача {position + 1}</span>
-                {task}
+                <StudyItem item={task} />
               </article>
             ))
           ) : (
@@ -655,7 +648,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                     <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-indigo-600 shadow-sm">
                       {position + 1}
                     </span>
-                    <span>{question}</span>
+                    <span className="min-w-0 flex-1"><StudyItem item={question} /></span>
                   </li>
                 ))}
               </ol>
@@ -681,16 +674,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             {lesson.practical.length ? (
               <div className="mt-3 space-y-3">
                 {lesson.practical.map((work) => (
-                  <article key={work.number} className="rounded-xl border bg-white p-4">
-                    <h4 className="text-sm font-bold text-slate-900">
-                      Работа {work.number}. {work.title}
-                    </h4>
-                    <div className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
-                      {work.body.map((paragraph, position) => (
-                        <PracticeBodyBlock key={position} text={paragraph} />
-                      ))}
-                    </div>
-                  </article>
+                  <PracticalCard key={work.number} work={work} level="h4" />
                 ))}
               </div>
             ) : (
@@ -704,7 +688,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-slate-700">
                   {lesson.tasks.map((task, position) => (
                     <li key={position}>
-                      <PracticeBodyBlock text={task} />
+                      <StudyItem item={task} />
                     </li>
                   ))}
                 </ol>

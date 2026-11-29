@@ -338,6 +338,18 @@ export default function TestRunner({
         </div>
       )}
 
+      {checked && (question.explanation || question.short) && (
+        <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-700">Разбор</p>
+          {question.short && (
+            <p className="mt-1 text-sm font-semibold leading-6 text-slate-900">{question.short}</p>
+          )}
+          {question.explanation && (
+            <p className="mt-1 text-sm leading-6 text-slate-700">{question.explanation}</p>
+          )}
+        </div>
+      )}
+
       {/* Непонятный вопрос — спросить ИИ сразу, до ответа: он объяснит смысл и
           термины, но не назовёт правильный вариант. */}
       {questionGraded && !checked && (
