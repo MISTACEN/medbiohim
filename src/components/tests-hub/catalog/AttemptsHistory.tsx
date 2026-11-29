@@ -10,7 +10,10 @@ import type { TestsCatalogController } from "./useTestsCatalog";
 
 /** Вкладка «История попыток»: последние попытки по всем предметам. */
 export function AttemptsHistory({ page }: { page: TestsCatalogController }) {
-  const { attempts, attemptsError, attemptsLoading, reloadAttempts } = page;
+  const {
+    attempts, attemptsTotal, attemptsError, attemptsLoading, attemptsMoreLoading,
+    attemptsFilters, setAttemptsFilters, reloadAttempts, loadMoreAttempts,
+  } = page;
 
   return (
     <section className="card p-5">
@@ -19,7 +22,40 @@ export function AttemptsHistory({ page }: { page: TestsCatalogController }) {
           <h2 className="text-lg font-bold">История попыток</h2>
           <p className="mt-1 text-sm text-[var(--muted)]">Последние завершённые и незавершённые попытки по всем предметам.</p>
         </div>
-        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{attempts.length}</span>
+        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+          {attemptsTotal > attempts.length ? `${attempts.length} из ${attemptsTotal}` : attempts.length}
+        </span>
+      </div>
+
+      {/* P-88: фильтр по периоду — раньше выбирать «только октябрь» было нельзя. */}
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <label className="text-xs font-semibold text-[var(--muted)]">
+          С даты
+          <input
+            type="date"
+            value={attemptsFilters.from.slice(0, 10)}
+            onChange={(event) => setAttemptsFilters({ ...attemptsFilters, from: event.target.value })}
+            className="mt-1 block rounded-xl border border-[var(--border)] px-3 py-1.5 text-sm"
+          />
+        </label>
+        <label className="text-xs font-semibold text-[var(--muted)]">
+          По дату
+          <input
+            type="date"
+            value={attemptsFilters.to.slice(0, 10)}
+            onChange={(event) => setAttemptsFilters({ ...attemptsFilters, to: event.target.value })}
+            className="mt-1 block rounded-xl border border-[var(--border)] px-3 py-1.5 text-sm"
+          />
+        </label>
+        {(attemptsFilters.from || attemptsFilters.to) && (
+          <button
+            type="button"
+            className="rounded-xl bg-slate-100 px-3 py-1.5 text-sm font-semibold"
+            onClick={() => setAttemptsFilters({ ...attemptsFilters, from: "", to: "" })}
+          >
+            Сбросить период
+          </button>
+        )}
       </div>
 
       {attemptsError && (
@@ -61,6 +97,16 @@ export function AttemptsHistory({ page }: { page: TestsCatalogController }) {
               </div>
             </div>
           ))}
+          {attemptsTotal > attempts.length && (
+            <button
+              type="button"
+              disabled={attemptsMoreLoading}
+              className="w-full rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold"
+              onClick={() => loadMoreAttempts()}
+            >
+              {attemptsMoreLoading ? "Загружаем…" : `Показать ещё · ${attempts.length} из ${attemptsTotal}`}
+            </button>
+          )}
         </div>
       )}
     </section>

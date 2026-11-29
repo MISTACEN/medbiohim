@@ -25,7 +25,11 @@ test("серии: старт, восстановление и идемпотен
   assert.match(route, /sessions\.post\("\/sessions\/:id\/finish"/);
   // В выдаче серии нет ключа: только вопрос и признак ответа.
   // \r?\n — файл в рабочей копии может быть с CRLF.
-  assert.match(route, /question: item\.question,\r?\n\s*answered: false,/);
+  // P-193: в вопросе нет `image_card_id` — по нему /trainers/feed/:id называет препарат.
+  assert.match(route, /question: publicQuestion\(item\.question\),\r?\n\s*answered: false,/);
+  // В строке попытки задание хранится целиком (с карточкой), в ответ уходит без неё.
+  const response = route.slice(route.indexOf("items: items.map"));
+  assert.ok(!/question: item\.question,/.test(response), "серия не должна отдавать задание целиком с id карточки");
   // Повторный finish возвращает тот же итог.
   assert.match(route, /alreadyFinished/);
   // Неотвеченные вопросы считаются нулём, а не выпадают из среднего.
@@ -136,4 +140,66 @@ test("оси задания вместо режима: старт и серия 
   const parts = await source("../src/routes/diagnosticum/parts.ts");
   assert.match(parts, /export function modeForParts/);
   assert.match(parts, /export const PART_IDS/);
+});
+
+test("неполная серия: сервер говорит, сколько просили, а UI — сколько вышло (P-137)", async () => {
+  const route = await source("../src/routes/diagnosticum/sessions.ts");
+  // Серия может выйти короче запроса: в разделе не хватает препаратов с методичкой.
+  assert.match(route, /requested_length: requestedCards\.length \|\| requestedLength/);
+  assert.match(route, /truncated: items\.length < \(requestedCards\.length \|\| requestedLength\)/);
+
+  const notice = await source("../../../src/components/trainers/session-notice.ts");
+  assert.match(notice, /export function sessionNotice/);
+  assert.match(notice, /не вошли \$\{session\.missing\.length\} выбранных карточек/);
+  assert.match(notice, /серии \$\{session\.items\.length\} из \$\{session\.requested_length/);
+
+  const runner = await source("../../../src/components/trainers/DiagnosticumRunner.tsx");
+  assert.match(runner, /sessionNotice\(started\.data, examLength\)/);
+
+  const api = await source("../../../src/lib/diagnosticum-api.ts");
+  assert.match(api, /requested_length\?: number/);
+  assert.match(api, /truncated\?: boolean/);
+});
+
+test("дедуп между сериями: недавние препараты идут вторым проходом (P-131)", async () => {
+  const model = await source("../src/routes/diagnosticum/sessions-model.ts");
+
+  // Свежие препараты стоят раньше недавно показанных, а не наоборот.
+  const orderStart = model.indexOf("const order = (rows: GuideRow[])");
+  assert.ok(orderStart > 0, "порядок кандидатов должен собираться отдельно");
+  const order = model.slice(orderStart, model.indexOf("if (mode === \"electronogram\")"));
+  const fresh = order.indexOf("!recent.has(row.key)");
+  const stale = order.indexOf("...shuffled.filter((row) => recent.has(row.key))");
+  assert.ok(fresh > 0 && stale > fresh, "недавние препараты должны идти после свежих");
+
+  // Окно дедупликации читается по created_at и не ломает старт при ошибке.
+  assert.match(model, /export const RECENT_WINDOW_MINUTES = 120/);
+  assert.match(model, /export async function recentGuideKeys/);
+  assert.match(model, /\.gte\("created_at", sinceIso\)/);
+  assert.match(model, /if \(error\) return new Set<string>\(\)/);
+  assert.match(model, /recent: Set<string> = new Set\(\)/);
+
+  // «Своя серия» не фильтруется: студент выбрал карточки явно.
+  const route = await source("../src/routes/diagnosticum/sessions.ts");
+  assert.match(route, /const recent = requestedCards\.length/);
+  assert.match(route, /await recentGuideKeys\(\r?\n?\s*service,/);
+  assert.match(route, /buildSeries\(loaded\.bank, mode, section, requestedLength, recent\)/);
+});
+
+test("экзамен: эталон не остаётся в feedback попытки, разбор собирается на итоге (P-132)", async () => {
+  const route = await source("../src/routes/diagnosticum/session.ts");
+  // Ветка ответа в режиме экзамена пишет только «верно/неверно» по частям:
+  // feedback открыт authenticated на SELECT, и {parts, guide_key} читался
+  // через PostgREST сразу после ответа — эталон утекал до конца серии.
+  const start = route.indexOf('const feedback = attempt.mode === "exam"');
+  assert.ok(start > 0, "ветка экзамена должна существовать");
+  const examBranch = route.slice(start, route.indexOf(": {", start));
+  assert.match(examBranch, /parts_correct/);
+  assert.ok(!/parts: result\.parts/.test(examBranch), "exam-ветка не должна хранить разбор");
+  assert.ok(!/guide_key/.test(examBranch), "exam-ветка не должна хранить guide_key");
+
+  const model = await source("../src/routes/diagnosticum/sessions-model.ts");
+  // Разбор экзамена собирается на finish из ключа answers и вердиктов по частям.
+  assert.match(model, /function partsFromAnswers/);
+  assert.match(model, /row\.feedback\?\.parts_correct/);
 });

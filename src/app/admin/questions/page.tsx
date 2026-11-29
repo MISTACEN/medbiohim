@@ -1,16 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, Plus, Save, Trash2, Ticket, Database } from "lucide-react";
 import {
   adminCreateQuestion,
   adminDeleteQuestion,
-  adminListQuestions,
   adminUpdateQuestion,
-  listTicketBanks,
   type BankQuestion,
 } from "@/lib/api";
+import { useTickets } from "./useTickets";
 import { DataTable, useConfirm, type DataTableColumn } from "@/components/ui";
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { describeApiError } from "@/lib/errors";
@@ -28,36 +27,15 @@ const SUBJECTS = [
 type EditState = Partial<BankQuestion>;
 
 export default function AdminQuestionsPage() {
-  const [items, setItems] = useState<BankQuestion[]>([]);
-  const [total, setTotal] = useState(0);
-  const [banks, setBanks] = useState<Array<{ id: string; title: string; subject: string; count: number }>>([]);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState("");
   const [subjectSlug, setSubjectSlug] = useState("");
-  const [note, setNote] = useState<string | null>(null);
   const [edit, setEdit] = useState<EditState | null>(null);
+  const { items, total, banks, loading, loadingMore, note, setNote, reload, loadMore } = useTickets(q, subjectSlug);
   const { confirm, dialog } = useConfirm();
 
   const selectedSubject = useMemo(() => SUBJECTS.find(([slug]) => slug === subjectSlug)?.[1] || "", [subjectSlug]);
   const slugForBank = (subject: string) => SUBJECTS.find(([, name]) => name === subject)?.[0] || "";
-
-  const reload = useCallback(async () => {
-    setLoading(true);
-    const [questions, bankRes] = await Promise.all([
-      adminListQuestions({ q: q || undefined, subject_slug: subjectSlug || undefined, kind: "ticket", limit: 100 }),
-      listTicketBanks(),
-    ]);
-    setLoading(false);
-    if (questions.ok) {
-      setItems(questions.data.items);
-      setTotal(questions.data.total);
-      setNote(null);
-    } else setNote(describeApiError(questions.error));
-    if (bankRes.ok) setBanks(bankRes.data.items);
-  }, [q, subjectSlug]);
-
-  useEffect(() => { void reload(); }, [reload]);
 
   async function save() {
     if (!edit?.text?.trim()) { setNote("Текст билета обязателен"); return; }
@@ -163,6 +141,17 @@ export default function AdminQuestionsPage() {
         pageSize={25}
         initialSort={{ key: "subject", dir: "asc" }}
       />
+      {items.length < total && (
+        <button
+          type="button"
+          disabled={loadingMore}
+          className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold"
+          onClick={loadMore}
+        >
+          {loadingMore ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          Загрузить ещё · показано {items.length} из {total}
+        </button>
+      )}
       {dialog}
     </div>
   );

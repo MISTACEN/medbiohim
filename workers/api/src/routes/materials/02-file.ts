@@ -5,6 +5,36 @@ import { UUID, getBlobBucket, materialSourceCandidateKeys, readMaterial, resolve
 import type { MaterialsRouter } from "./types";
 import { fetchWithTimeout } from "../../lib/fetch-with-timeout";
 
+/**
+ * Оригинал мог остаться в Supabase Storage (`materials.external_url`), а не в
+ * Upstash Blob: тогда маршрут отдавал 503/404 при живом файле (P-54, P-113).
+ * Проксируем только свой storage-хост — произвольные URL не трогаем.
+ */
+async function fetchExternalOriginal(rawUrl: unknown, env: any): Promise<Response | null> {
+  const raw = String(rawUrl || "").trim();
+  if (!/^https:\/\//i.test(raw)) return null;
+  let parsed: URL;
+  let origin = "";
+  try {
+    parsed = new URL(raw);
+    origin = new URL(String(env.SUPABASE_URL || "")).origin;
+  } catch {
+    return null;
+  }
+  if (!origin || parsed.origin !== origin) return null;
+  try {
+    const response = await fetchWithTimeout(raw, {
+      method: "GET",
+      redirect: "follow",
+      signal: AbortSignal.timeout(20_000),
+    });
+    return response.ok && response.body ? response : null;
+  } catch (error) {
+    console.warn("[materials:file:external]", error instanceof Error ? error.message : String(error));
+    return null;
+  }
+}
+
 export function registerFileRoutes(materials: MaterialsRouter) {
 materials.get("/:id/file-url", requireAuth, async (c) => {
   const rid = requestId();
@@ -36,7 +66,8 @@ materials.get("/:id/file-url", requireAuth, async (c) => {
           mime_type: file?.mime_type || meta.mime || null,
           file_name: file?.original_name || meta.title || data.title,
           subject_slug: subject?.slug || null,
-          available: candidates.length > 0,
+          available: candidates.length > 0 || Boolean(data.external_url),
+          external_original: Boolean(data.external_url),
         },
         rid,
       ),
@@ -117,12 +148,33 @@ materials.get("/:id/file", requireAuth, async (c) => {
 
     // Legacy private SDK fallback is optional; public object reads must work
     // even when the bucket token is absent or has expired.
-    const bucket = getBlobBucket(c.env);
-    const hit = bucket ? await fetchBlobObject(bucket, candidates) : null;
+    // Ошибка хранилища (например, истёкший токен) не должна валить весь
+    // маршрут в 503 — ниже есть ещё один источник оригинала.
+    let hit: Awaited<ReturnType<typeof fetchBlobObject>> = null;
+    try {
+      const bucket = getBlobBucket(c.env);
+      hit = bucket ? await fetchBlobObject(bucket, candidates) : null;
+    } catch (blobError) {
+      console.warn("[materials:file:blob]", blobError instanceof Error ? blobError.message : String(blobError));
+    }
     if (!hit) {
+      const external = await fetchExternalOriginal(data.external_url, c.env);
+      if (external) {
+        return new Response(external.body, {
+          status: 200,
+          headers: {
+            "content-type": file?.mime_type || meta.mime || external.headers.get("content-type") || "application/octet-stream",
+            "content-disposition": `inline; filename="${name}"`,
+            "cache-control": "private, max-age=300",
+            "x-content-type-options": "nosniff",
+            "x-request-id": rid,
+            "x-mbh-file-resolver": "materials-external-v1",
+          },
+        });
+      }
       const { body, status } = fail(
         "FILE_NOT_FOUND",
-        "Файл не найден по проверенным ключам публичного Upstash Blob.",
+        "Файл не найден ни в Upstash Blob, ни в исходном хранилище.",
         404,
         rid,
       );

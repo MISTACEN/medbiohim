@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { listHomeworks, listHomeworkSubmissions, setHomeworkDone, submitHomework, hasToken } from "@/lib/api";
+import { listHomeworks, listHomeworkSubmissions, setHomeworkDone, submitHomework, hasToken, uploadFile } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { useAuth } from "@/components/auth/AuthProvider";
 
@@ -19,6 +19,8 @@ export function useHomeworkData() {
   const [filter, setFilter] = useState<Filter>("active");
   const [openId, setOpenId] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
+  // P-105: задание «написать файл» требовало вложения, а UI умел только текст.
+  const [attachment, setAttachment] = useState<File | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [submissions, setSubmissions] = useState<Record<string, Submission[]>>({});
   const [submissionsLoading, setSubmissionsLoading] = useState(false);
@@ -74,15 +76,31 @@ export function useHomeworkData() {
   };
 
   const submit = async (h: Homework) => {
-    if (!answer.trim()) {
-      setActionError("Напишите ответ перед отправкой.");
+    if (!answer.trim() && !attachment) {
+      setActionError("Напишите ответ или приложите файл.");
       return;
     }
     setBusyId(h.id);
     setActionError("");
-    const result = await submitHomework(h.id, answer.trim());
+    let fileId: string | undefined;
+    if (attachment) {
+      const uploaded = await uploadFile(attachment);
+      if (!uploaded.ok) {
+        setActionError(describeApiError(uploaded.error));
+        setBusyId(null);
+        return;
+      }
+      fileId = String(uploaded.data?.file?.id || "");
+      if (!fileId) {
+        setActionError("Не удалось загрузить файл. Попробуйте ещё раз.");
+        setBusyId(null);
+        return;
+      }
+    }
+    const result = await submitHomework(h.id, answer.trim() || undefined, fileId);
     if (result.ok) {
       setAnswer("");
+      setAttachment(null);
       const refreshed = await listHomeworkSubmissions(h.id);
       if (refreshed.ok) {
         setSubmissions((prev) => ({ ...prev, [h.id]: Array.isArray(refreshed.data?.items) ? refreshed.data.items : [] }));
@@ -112,7 +130,7 @@ export function useHomeworkData() {
 
   return {
     authLoading, loading, error, items,
-    filter, setFilter, openId, answer, setAnswer,
+    filter, setFilter, openId, answer, setAnswer, attachment, setAttachment,
     busyId, submissions, submissionsLoading, actionError,
     load, openCard, toggleDone, submit, filtered, counts,
   };

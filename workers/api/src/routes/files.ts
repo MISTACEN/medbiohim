@@ -5,6 +5,8 @@ import type { Env } from "../env";
 import { fail, ok, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { rateLimit } from "../lib/redis";
+import { getCallerRoles } from "../lib/caller-roles";
+import { checkUploadAllowance } from "../lib/upload-quota";
 
 const files = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
@@ -42,6 +44,32 @@ async function hasSpecialtyAccess(supabase: any, userId: string, specialty: stri
   return Array.isArray(memberships) && memberships.length > 0;
 }
 
+/**
+ * Личный файл из `users/<id>/…` читают только владелец и его группа.
+ *
+ * Раньше `readAccessibleFile` проверял только специальность, а пустая
+ * специальность означала «доступ есть у любого авторизованного»: чужой файл
+ * открывался по UUID, хотя UI обещает «доступен только вам» (P-116).
+ */
+const GRADER_ROLES = new Set(["teacher", "admin", "superadmin", "curator", "staff", "headman"]);
+
+async function canReadPersonalFile(supabase: any, userId: string, file: any): Promise<boolean> {
+  const owner = String(file.uploaded_by || "");
+  if (owner && owner === userId) return true;
+  if (String(file.visibility || "") === "public") return true;
+  const groupId = String(file.group_id || "");
+  if (!groupId) return false;
+  const { data, error } = await supabase
+    .from("group_memberships")
+    .select("group_id")
+    .eq("user_id", userId)
+    .eq("group_id", groupId)
+    .eq("is_active", true)
+    .limit(1);
+  if (error) throw error;
+  return Array.isArray(data) && data.length > 0;
+}
+
 async function readAccessibleFile(c: any, id: string) {
   const rid = requestId();
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
@@ -57,6 +85,23 @@ async function readAccessibleFile(c: any, id: string) {
     return { response: c.json(body, status as 503), file: null };
   }
   if (!file) {
+    const { body, status } = fail("NOT_FOUND", "Файл не найден", 404, rid);
+    return { response: c.json(body, status as 404), file: null };
+  }
+  // Личные загрузки отделяются от платформенного контента по ключу объекта.
+  if (String(file.object_key || "").startsWith("users/")) {
+    try {
+      if (await canReadPersonalFile(supabase, user.id, file)) return { response: null, file };
+      // Работу студента открывает проверяющий: преподаватель, админ, куратор
+      // или староста группы — без этого файл ДЗ в очереди не открыть (P-105).
+      const roles = await getCallerRoles(supabase, user.id);
+      if (roles.some((role) => GRADER_ROLES.has(role))) return { response: null, file };
+    } catch (personalError) {
+      console.error("[files:personal]", { error: String(personalError), requestId: rid });
+      const { body, status } = fail("DB_UNAVAILABLE", "Не удалось проверить доступ к файлу", 503, rid);
+      return { response: c.json(body, status as 503), file: null };
+    }
+    // Чужой личный файл неотличим от несуществующего: иначе UUID перебираем.
     const { body, status } = fail("NOT_FOUND", "Файл не найден", 404, rid);
     return { response: c.json(body, status as 404), file: null };
   }
@@ -119,6 +164,18 @@ files.post("/upload", requireAuth, async (c) => {
 
   const user = c.get("user");
   const supabase = c.get("supabase");
+  // P-117: частота и квота считаются до записи объекта в storage.
+  try {
+    const denial = await checkUploadAllowance(c.env, supabase, user.id, file.size);
+    if (denial) {
+      const { body, status } = fail(denial.code, denial.message, denial.status, rid);
+      return c.json(body, status as 429);
+    }
+  } catch (quotaError) {
+    console.error("[files:quota]", { error: String(quotaError), requestId: rid });
+    const { body, status } = fail("DB_UNAVAILABLE", "Не удалось проверить лимит загрузок", 503, rid);
+    return c.json(body, status as 503);
+  }
   const originalName = String(form.get("original_name") || file.name).trim().slice(0, 255) || "upload.bin";
   const groupIdValue = String(form.get("group_id") || "").trim();
   const groupId = groupIdValue || null;
@@ -178,7 +235,9 @@ files.post("/upload", requireAuth, async (c) => {
       visibility,
       specialty_slug: specialtySlug || null,
       sha256: digest,
-      // The live files_storage_provider_check still allows only b2/spaceweb/external/unknown.\n      // Keep the accepted value until the additive provider migration is applied.\n      storage_provider: "b2",
+      // The live files_storage_provider_check still allows only b2/spaceweb/external/unknown.
+      // Keep the accepted value until the additive provider migration is applied.
+      storage_provider: "b2",
       processing_status: "ready",
       status: "active",
     }).select("*").single();

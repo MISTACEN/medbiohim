@@ -3,7 +3,7 @@
 /** Материалы: загрузка списка, фильтр по предмету, поиск и просмотр. */
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { listMaterials, ApiMaterial, hasToken } from "@/lib/api";
+import { listMaterials, ApiMaterial } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 
 import { compareRu } from "@/lib/collation";
@@ -35,11 +35,9 @@ export function useMaterialsPage() {
   }
 
   useEffect(() => {
-    if (!hasToken()) {
-      setLoading(false);
-      setNote("Войдите, чтобы открыть материалы.");
-      return;
-    }
+    // Не решаем «гость или нет» до bootstrap сессии: после холодной загрузки
+    // in-memory токена ещё нет, и hasToken() давал ложное «Войдите» навсегда.
+    // Запрос идёт всегда, а гость получает 401 и текст от describeApiError.
     void load(initialQuery);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSubjectSlug, initialQuery]);

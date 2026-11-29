@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getAvatarUrl, getDashboard } from "@/lib/api";
+import { getAnnouncements, getAvatarUrl } from "@/lib/api";
 import type { Announcement } from "@/lib/guards";
 import { Bell, MessageSquare, Menu, Search, Moon, Sun, LogIn, LogOut, Palette } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useTheme } from "@/components/theme/ThemeProvider";
+
+const ANNOUNCEMENTS_SEEN = "mbh:announcements-seen";
 
 export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
   const searchRef = useRef<HTMLInputElement>(null);
@@ -31,6 +33,10 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
   const [noticeOpen, setNoticeOpen] = useState(false);
   const [noticeLoading, setNoticeLoading] = useState(false);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  // P-100: точка «есть непрочитанные» горела всегда, даже при нуле объявлений.
+  // Список теперь подтягивается сразу через лёгкий /announcements, а «прочитано» —
+  // id самого свежего объявления, открытого в этом браузере.
+  const [unread, setUnread] = useState(false);
   // SA3: аватар подтягивается отдельным запросом и кэшируется в api.ts;
   // пока его нет — остаются инициалы, без «прыжка» вёрстки.
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
@@ -41,6 +47,38 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
     void getAvatarUrl(userId).then((url) => { if (!cancelled) setAvatarUrl(url); });
     return () => { cancelled = true; };
   }, [userId]);
+  useEffect(() => {
+    if (!userId) { setAnnouncements([]); setUnread(false); return; }
+    let cancelled = false;
+    void getAnnouncements().then((result) => {
+      if (cancelled || !result.ok) return;
+      const list = (result.data.items || []).slice(0, 5);
+      setAnnouncements(list);
+      let seen = "";
+      try { seen = window.localStorage.getItem(ANNOUNCEMENTS_SEEN) || ""; } catch { seen = ""; }
+      const latest = String(list[0]?.id || "");
+      setUnread(Boolean(latest) && latest !== seen);
+    });
+    return () => { cancelled = true; };
+  }, [userId]);
+
+  /** Открытие попапа: догружаем список при первом заходе и гасим точку. */
+  async function openNotices() {
+    const next = !noticeOpen;
+    setNoticeOpen(next);
+    if (!next) return;
+    let list = announcements;
+    if (!list.length && !noticeLoading) {
+      setNoticeLoading(true);
+      const result = await getAnnouncements();
+      if (result.ok) list = (result.data.items || []).slice(0, 5);
+      setAnnouncements(list);
+      setNoticeLoading(false);
+    }
+    setUnread(false);
+    try { window.localStorage.setItem(ANNOUNCEMENTS_SEEN, String(list[0]?.id || "")); } catch { /* приватный режим */ }
+  }
+
   const initials = (user?.name || "?").split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
   const course = user?.course ?? null;
   const semester = user?.semester ?? null;
@@ -58,7 +96,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
         <span className="hidden rounded-full px-2.5 py-1 text-xs font-medium md:inline" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>{course != null ? `Курс ${course}` : "Курс не указан"}</span>
         <span className="hidden rounded-full px-2.5 py-1 text-xs font-medium md:inline" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>{semester != null ? `Сем. ${semester}` : "Семестр не указан"}</span>
         {meta.family === "classic" ? <button type="button" onClick={toggleClassicMode} aria-pressed={meta.dark} className="rounded-xl p-2 transition hover:opacity-80" style={{ color: "var(--muted)" }} title="Classic: светлая ↔ тёмная">{meta.dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button> : <Link href="/settings" className="rounded-xl p-2 transition hover:opacity-80" style={{ color: "var(--muted)" }} title="Смена темы в настройках"><Palette className="h-5 w-5" /></Link>}
-        <div className="relative"><button type="button" onClick={async () => { const next = !noticeOpen; setNoticeOpen(next); if (next && announcements.length === 0 && !noticeLoading) { setNoticeLoading(true); const r = await getDashboard(); if (r.ok) setAnnouncements((r.data.announcements || []).slice(0, 5)); setNoticeLoading(false); } }} className="relative rounded-xl p-2 transition hover:opacity-80" style={{ color: "var(--muted)" }} aria-label={announcements.length ? "Объявления: есть непрочитанные" : "Объявления"} title="Объявления"><Bell className="h-5 w-5" /><span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--status-critical-fg)]" aria-hidden="true" /><span className="sr-only">есть непрочитанные объявления</span></button>{noticeOpen && <div className="absolute right-0 top-12 z-50 w-80 rounded-2xl border bg-[var(--card)] p-3 shadow-xl" style={{ borderColor: "var(--border)" }}><div className="mb-2 text-sm font-semibold">Объявления</div>{noticeLoading ? <div className="text-xs text-[var(--muted)]">Загрузка…</div> : announcements.length ? <div className="space-y-2">{announcements.map((a) => <div key={a.id} className="rounded-xl bg-[var(--background)] p-3"><div className="text-sm font-semibold">{a.title}</div><div className="mt-1 line-clamp-3 text-xs text-[var(--muted)]">{a.body}</div></div>)}</div> : <div className="text-xs text-[var(--muted)]">Новых объявлений нет.</div>}<Link href="/" onClick={() => setNoticeOpen(false)} className="mt-3 inline-flex text-xs font-semibold text-[var(--primary)]">Открыть главную →</Link></div>}</div><Link href="/community" className="rounded-xl p-2 transition hover:opacity-80" style={{ color: "var(--muted)" }} aria-label="Сообщество" title="Сообщество"><MessageSquare className="h-5 w-5" /></Link>
+        <div className="relative"><button type="button" onClick={openNotices} className="relative rounded-xl p-2 transition hover:opacity-80" style={{ color: "var(--muted)" }} aria-label={unread ? "Объявления: есть непрочитанные" : "Объявления"} title="Объявления"><Bell className="h-5 w-5" />{unread && <><span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--status-critical-fg)]" aria-hidden="true" /><span className="sr-only">есть непрочитанные объявления</span></>}</button>{noticeOpen && <div className="absolute right-0 top-12 z-50 w-80 rounded-2xl border bg-[var(--card)] p-3 shadow-xl" style={{ borderColor: "var(--border)" }}><div className="mb-2 text-sm font-semibold">Объявления</div>{noticeLoading ? <div className="text-xs text-[var(--muted)]">Загрузка…</div> : announcements.length ? <div className="space-y-2">{announcements.map((a) => <div key={a.id} className="rounded-xl bg-[var(--background)] p-3"><div className="text-sm font-semibold">{a.title}</div><div className="mt-1 line-clamp-3 text-xs text-[var(--muted)]">{a.body}</div></div>)}</div> : <div className="text-xs text-[var(--muted)]">Новых объявлений нет.</div>}<Link href="/" onClick={() => setNoticeOpen(false)} className="mt-3 inline-flex text-xs font-semibold text-[var(--primary)]">Открыть главную →</Link></div>}</div><Link href="/community" className="rounded-xl p-2 transition hover:opacity-80" style={{ color: "var(--muted)" }} aria-label="Сообщество" title="Сообщество"><MessageSquare className="h-5 w-5" /></Link>
         {user ? <><Link href="/settings" className="ml-1 flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-white" style={{ background: "linear-gradient(135deg,var(--primary),var(--accent))" }} title={user.name || "Профиль"} aria-label="Профиль">
           {avatarUrl
             ? /* eslint-disable-next-line @next/next/no-img-element */

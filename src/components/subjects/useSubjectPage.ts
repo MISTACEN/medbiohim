@@ -144,8 +144,10 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     if (pp.ok) setPlanProgress(pp.data || null);
   }, [auxLoad]);
 
-  const loading = coreLoading || !coreLoad?.ready;
   const error = coreError;
+  // P-01: `ready` не выставляется на ошибке, и проверка `loading` в странице
+  // съедала ветку ошибки — 404 показывал вечный скелетон.
+  const loading = !error && (coreLoading || !coreLoad?.ready);
 
   function selectTab(id: TabId) {
     // Алиасы (trainer → trainers) применяем и здесь: чип плана или лекции

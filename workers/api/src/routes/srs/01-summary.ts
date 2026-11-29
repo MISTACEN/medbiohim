@@ -56,19 +56,25 @@ srs.post("/ensure", requireAuth, async (c) => {
       subjectSlugs.set(String((row as any).id || ""), String((row as any).slug || ""));
     }
 
-    let query = supabase
-      .from("questions")
-      .select("id,text,answer,subject_id")
-      .eq("is_published", true)
-      .is("archived_at", null)
-      .order("created_at", { ascending: true })
-      .limit(2000);
-    if (scopedSubjectId) query = query.eq("subject_id", scopedSubjectId);
-    const { data: questions, error: questionError } = await query;
-    if (questionError) throw questionError;
-
+    // Постранично, пока не наберём нужное: `limit(2000)` отдавал 1000 строк,
+    // и после покрытия первых 1000 вопросов «Добавить ещё» упиралось в стену
+    // (P-184). Каждая страница берётся с `range()`, порядок стабильный.
+    const PAGE = 1000;
     const rows: Record<string, unknown>[] = [];
-    for (const question of questions || []) {
+    for (let from = 0; rows.length < count; from += PAGE) {
+      let query = supabase
+        .from("questions")
+        .select("id,text,answer,subject_id")
+        .eq("is_published", true)
+        .is("archived_at", null)
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, from + PAGE - 1);
+      if (scopedSubjectId) query = query.eq("subject_id", scopedSubjectId);
+      const { data: questions, error: questionError } = await query;
+      if (questionError) throw questionError;
+      const page = questions || [];
+      for (const question of page) {
       if (rows.length >= count) break;
       const id = String((question as any).id || "");
       if (!id || covered.has(id)) continue;
@@ -87,6 +93,8 @@ srs.post("/ensure", requireAuth, async (c) => {
         reps: 0,
         due_at: new Date().toISOString(),
       });
+      }
+      if (page.length < PAGE) break;
     }
 
     if (!rows.length) return c.json(ok({ added: 0, total: cards.length }, rid));

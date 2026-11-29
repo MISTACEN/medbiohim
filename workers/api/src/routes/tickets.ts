@@ -3,6 +3,7 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { publicTicketQuestions } from "./tickets-public";
 
 const tickets = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -188,6 +189,7 @@ tickets.get("/", requireAuth, async (c) => {
     }
     const items = (data || []).map((ticket) => ({
       ...ticket,
+      questions: publicTicketQuestions(ticket.questions),
       question_count: Array.isArray(ticket.questions) ? ticket.questions.length : 0,
     }));
     return c.json(ok({ items }, rid));
@@ -218,6 +220,7 @@ tickets.get("/:id", requireAuth, async (c) => {
     }
     return c.json(ok({
       ...data,
+      questions: publicTicketQuestions(data.questions),
       question_count: Array.isArray(data.questions) ? data.questions.length : 0,
     }, rid));
   } catch (error) {

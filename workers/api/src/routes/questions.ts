@@ -116,6 +116,33 @@ questions.get("/", requireAuth, async (c) => {
 
 // Темы предмета для фильтра банка вопросов: модули (методички) с темами и
 // числом опубликованных вопросов по каждой теме.
+/**
+ * Считает строки по колонке страницами.
+ *
+ * PostgREST отдаёт не больше 1000 строк за запрос, а у физиологии 3084
+ * опубликованных вопроса: счёт по первым 1000 давал темам за срезом `count: 0`,
+ * и клиент выбрасывал их из фильтра вместе с частью общего числа.
+ */
+async function countByColumn(
+  supabase: any,
+  column: string,
+  page: (from: number, to: number) => any,
+): Promise<Map<string, number>> {
+  const SIZE = 1000;
+  const counts = new Map<string, number>();
+  for (let from = 0; ; from += SIZE) {
+    const { data, error } = await page(from, from + SIZE - 1);
+    if (error) throw error;
+    const rows = (data || []) as Record<string, unknown>[];
+    for (const row of rows) {
+      const key = String(row[column] || "");
+      if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    if (rows.length < SIZE) break;
+  }
+  return counts;
+}
+
 questions.get("/topics", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
@@ -143,19 +170,14 @@ questions.get("/topics", requireAuth, async (c) => {
     }
     const modules = (moduleRows || []).map((m: any) => ({ ...m, topics: topicsByModule.get(String(m.id)) || [] }));
     const topicIds = (topicRows || []).map((t: any) => String(t.id));
-    const counts = new Map<string, number>();
-    if (topicIds.length) {
-      for (let i = 0; i < topicIds.length; i += 200) {
-        const chunk = topicIds.slice(i, i + 200);
-        const { data: qRows, error } = await supabase.from("questions").select("topic_id")
-          .eq("subject_id", subjectId).eq("is_published", true).is("archived_at", null).in("topic_id", chunk).limit(10000);
-        if (error) throw error;
-        for (const row of qRows || []) {
-          const key = String(row.topic_id || "");
-          counts.set(key, (counts.get(key) || 0) + 1);
-        }
-      }
-    }
+    // Читаем все страницы, а не только первые 1000: иначе темы за срезом
+    // получают count 0 и клиент выкидывает их из фильтра (P-185).
+    const counts = topicIds.length
+      ? await countByColumn(supabase, "topic_id", (from, to) =>
+          supabase.from("questions").select("topic_id")
+            .eq("subject_id", subjectId).eq("is_published", true).is("archived_at", null)
+            .order("id", { ascending: true }).range(from, to))
+      : new Map<string, number>();
     const items = (modules || []).map((m: any) => ({
       id: String(m.id), title: String(m.title || ""), order_index: m.order_index ?? null,
       topics: (m.topics || []).map((t: any) => ({
@@ -175,9 +197,13 @@ questions.get("/subjects", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
   try {
-    const { data: questionsRows, error: questionsError } = await supabase.from("questions").select("subject_id").eq("is_published", true).is("archived_at", null).limit(1000);
-    if (questionsError) throw questionsError;
-    const ids = [...new Set((questionsRows || []).map((row: any) => String(row.subject_id || "")).filter(Boolean))];
+    // Та же причина: при 6314 опубликованных вопросах срез в 1000 терял
+    // предметы, все вопросы которых лежат дальше по порядку.
+    const bySubject = await countByColumn(supabase, "subject_id", (from, to) =>
+      supabase.from("questions").select("subject_id")
+        .eq("is_published", true).is("archived_at", null)
+        .order("id", { ascending: true }).range(from, to));
+    const ids = [...bySubject.keys()];
     if (!ids.length) return c.json(ok({ items: [] }, rid));
     const { data, error } = await supabase.from("subjects").select("id,slug").in("id", ids).eq("is_active", true).not("slug", "is", null);
     if (error) throw error;

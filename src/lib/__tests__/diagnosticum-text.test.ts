@@ -158,6 +158,48 @@ describe("judgeTextAnswers", () => {
   });
 });
 
+describe("P-187/P-188: ИИ по каждой части и порог уверенности", () => {
+  const twoParts: Question = {
+    prompt: "Разбор препарата",
+    image_card_id: "card-2",
+    parts: [
+      { id: "preparation", kind: "single", title: "Препарат?", options: [{ id: "a1", label: "Митоз" }] },
+      { id: "structures", kind: "single", title: "Структура?", options: [{ id: "b1", label: "Хромосомы" }] },
+    ],
+  };
+  const twoKeys: AnswerKey = {
+    parts: {
+      preparation: { correct: ["a1"], explanation: "-" },
+      structures: { correct: ["b1"], explanation: "-" },
+    },
+  };
+
+  it("проверяет ИИ каждую несовпавшую часть, а не только первую", async () => {
+    const run = vi.fn(async () => ({ response: "НЕЗНАЮ" }));
+    await judgeTextAnswers({
+      question: twoParts,
+      answers: twoKeys,
+      submittedText: { preparation: "деление", structures: "нити" },
+      env: { AI: { run } },
+    });
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("«верно» с уверенностью ниже порога — сомнение, а не зачёт", async () => {
+    const run = vi.fn(async () => ({
+      response: '{"verdict":"correct","confidence":0.05,"reason":"почти"}',
+    }));
+    const result = await judgeTextAnswers({
+      question,
+      answers,
+      submittedText: { preparation: "деление с хромосомами" },
+      env: { AI: { run } },
+    });
+    expect(result.outcomes.preparation.verdict).toBe("unsure");
+    expect(result.verdicts).toEqual({ preparation: false });
+  });
+});
+
 describe("gradeAnswer с текстовыми вердиктами", () => {
   it("зачитывает часть, отвеченную словами", () => {
     const result = gradeAnswer(answers, {}, 0, { preparation: true });

@@ -403,6 +403,8 @@ export const endpoints = {
     presenceHeartbeat: (): string => "/presence/heartbeat",
     presenceCount: (): string => "/presence/count",
     dashboard: (): string => "/dashboard",
+    /** Публичное чтение объявлений (индикатор в TopBar). */
+    announcements: (): string => "/announcements",
     progress: (query?: string): string => withQuery("/progress", query),
     progressSummary: (): string => "/progress/summary",
     /** Фаза 5: лента учебных событий студента. */

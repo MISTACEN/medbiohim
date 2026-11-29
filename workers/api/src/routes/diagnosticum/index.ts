@@ -16,7 +16,7 @@ import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import type { Env } from "../../env";
 import {
   DIAGNOSTICUM_MODES,
-  MAX_HINTS,
+  hintsTotalFor,
   buildElectronogramQuestion,
   buildQuestion,
   normalizeName,
@@ -25,7 +25,14 @@ import {
   type DiagnosticumMode,
   type Question,
 } from "./model";
-import { MODE_LABELS, isConstraintViolation, isMissingTable, loadBank } from "./shared";
+import {
+  MODE_LABELS,
+  isConstraintViolation,
+  isMissingTable,
+  loadBank,
+  publicQuestion,
+} from "./shared";
+import attemptImage from "./attempt-image";
 import { FIRST_DIAGNOSTICUM, isSetSection, setGuides } from "./sets";
 import { loadActiveSets } from "./sets-store";
 import session from "./session";
@@ -217,8 +224,9 @@ diagnosticum.post("/start", requireAuth, async (c) => {
           attempt_id: insert.data?.id,
           mode,
           section: em.section,
-          question: em.question,
-          hints_total: MAX_HINTS,
+          // Без `image_card_id`: по нему /trainers/feed/:id называет препарат.
+          question: publicQuestion(em.question),
+          hints_total: hintsTotalFor(mode),
           hints_used: 0,
           created_at: insert.data?.created_at,
         },
@@ -316,8 +324,8 @@ diagnosticum.post("/start", requireAuth, async (c) => {
         attempt_id: insert.data?.id,
         mode,
         section: built.section,
-        question: built.question,
-        hints_total: MAX_HINTS,
+        question: publicQuestion(built.question),
+        hints_total: hintsTotalFor(mode),
         hints_used: 0,
         created_at: insert.data?.created_at,
       },
@@ -328,6 +336,7 @@ diagnosticum.post("/start", requireAuth, async (c) => {
 
 // Серии монтируются раньше одиночных маршрутов: пути `/sessions*` не должны
 // перехватываться обработчиками попыток.
+diagnosticum.route("/", attemptImage);
 diagnosticum.route("/", sessionsList);
 diagnosticum.route("/", sessions);
 diagnosticum.route("/", session);

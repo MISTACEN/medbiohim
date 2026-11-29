@@ -14,16 +14,18 @@ import { ok, fail, requestId } from "../../lib/response";
 import { createServiceClient } from "../../lib/supabase";
 import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import type { Env } from "../../env";
-import { UUID_PATTERN, isMissingTable, loadBank } from "./shared";
-import { MAX_HINTS } from "./model";
+import { UUID_PATTERN, isMissingTable, loadBank, publicQuestion } from "./shared";
+import { hintsTotalFor } from "./model";
 import {
   DEFAULT_SESSION_LENGTH,
   MAX_SESSION_LENGTH,
+  RECENT_WINDOW_MINUTES,
   buildCardSeries,
   buildSeries,
   isMode,
   loadOwnedSession,
   modeForParts,
+  recentGuideKeys,
   reviewOf,
 } from "./sessions-model";
 
@@ -115,9 +117,19 @@ sessions.post("/sessions", requireAuth, async (c) => {
     return c.json(errorBody, status as 422);
   }
 
+  const user = c.get("user");
+  // P-131: препараты, показанные за последние два часа, уходят в конец очереди,
+  // иначе серия 20/30 повторяет предыдущую с первых карточек.
+  const recent = requestedCards.length
+    ? new Set<string>()
+    : await recentGuideKeys(
+        service,
+        user.id,
+        new Date(Date.now() - RECENT_WINDOW_MINUTES * 60_000).toISOString(),
+      );
   const built = requestedCards.length
     ? buildCardSeries(loaded.bank, requestedCards, mode)
-    : { items: buildSeries(loaded.bank, mode, section, requestedLength), missing: [] as string[] };
+    : { items: buildSeries(loaded.bank, mode, section, requestedLength, recent), missing: [] as string[] };
   // Часть выбранных карточек может быть недоступна: электронограмма, снимок без
   // методички, карточка снята с публикации. Серия собирается из остальных, а
   // пропуски отдаются клиенту (`missing`), чтобы он сказал об этом честно.
@@ -140,7 +152,6 @@ sessions.post("/sessions", requireAuth, async (c) => {
     return c.json(errorBody, status as 404);
   }
 
-  const user = c.get("user");
   const created = await service
     .from("diagnosticum_sessions")
     .insert({
@@ -211,6 +222,11 @@ sessions.post("/sessions", requireAuth, async (c) => {
         timer_sec: timerSec,
         status: "in_progress",
         total: items.length,
+        // Сколько вопросов просили и уложилась ли серия в этот запрос:
+        // в разделе может не хватить препаратов, и молча отдать короткую
+        // серию — значит выдать её за полную (P-137).
+        requested_length: requestedCards.length || requestedLength,
+        truncated: items.length < (requestedCards.length || requestedLength),
         created_at: created.data.created_at,
         // Какие выбранные карточки не вошли в серию: клиент показывает это, а не
         // ошибку старта.
@@ -221,9 +237,9 @@ sessions.post("/sessions", requireAuth, async (c) => {
           section: item.section,
           // `guide_key` в статусе in_progress не отдаём: по нему (как и по id
           // варианта) можно было вычислить правильный ответ до ответа.
-          question: item.question,
+          question: publicQuestion(item.question),
           answered: false,
-          hints_total: MAX_HINTS,
+          hints_total: hintsTotalFor(mode),
         })),
       },
       rid,
@@ -278,9 +294,9 @@ sessions.get("/sessions/:id", requireAuth, async (c) => {
                 attempt_id: row.id,
                 index: Number(row.session_index ?? 0),
                 section: String(row.section || ""),
-                question: row.question,
+                question: row.question ? publicQuestion(row.question) : null,
                 answered: Boolean(row.answered_at),
-                hints_total: MAX_HINTS,
+                hints_total: hintsTotalFor(loaded.session.mode),
               },
         ),
       },

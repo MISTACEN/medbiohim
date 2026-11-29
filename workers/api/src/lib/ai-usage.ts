@@ -32,6 +32,7 @@ export const AI_FEATURES = [
   "lecture_generate",
   "telegram_sort",
   "diagnostics",
+  "diagnosticum_text",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];
@@ -54,6 +55,7 @@ export const AI_DAILY_LIMITS: Record<AiFeature, number | null> = {
   lecture_generate: 30,
   telegram_sort: null,
   diagnostics: null,
+  diagnosticum_text: 40,
 };
 
 const FEATURE_LABELS: Record<AiFeature, string> = {
@@ -69,6 +71,7 @@ const FEATURE_LABELS: Record<AiFeature, string> = {
   lecture_generate: "черновиков лекций",
   telegram_sort: "сортировок Telegram",
   diagnostics: "проверок провайдеров",
+  diagnosticum_text: "ИИ-проверок свободного ответа",
 };
 
 const KNOWN_FEATURES = new Set<string>(AI_FEATURES);

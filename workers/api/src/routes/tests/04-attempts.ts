@@ -2,6 +2,7 @@ import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { attachQuestionMedia } from "../../lib/question-media";
 import { UUID, invalid, rpcResult } from "./shared";
+import { assignmentGate } from "./assignment-gate";
 
 import type { TestsRouter } from "./types";
 
@@ -11,6 +12,12 @@ async function startAttempt(c: any, rid: string, testId: string) {
   const groupId = c.req.query("group_id");
   if (!UUID.test(testId) || (groupId && !UUID.test(groupId))) return invalid(c, rid, "Некорректный ID теста или группы");
   try {
+    // Дедлайн и лимит попыток назначения — до RPC: сама функция их не знает (P-118).
+    const gate = await assignmentGate(db, c.get("user").id, testId);
+    if (!gate.ok) {
+      const { body, status } = fail(gate.code, gate.message, 409, rid);
+      return c.json(body, status as 409);
+    }
     const { data, error } = await db.rpc("medbiohim_start_test_attempt", { p_test_id: testId, p_group_id: groupId || null });
     await attachQuestionMedia(db, (data as any)?.questions);
     return rpcResult(c, rid, data, error, "Не удалось начать тест", "attempt");

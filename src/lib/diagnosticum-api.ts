@@ -44,7 +44,11 @@ export type DiagnosticumPart = {
 
 export type DiagnosticumQuestion = {
   prompt: string;
-  image_card_id: string;
+  /**
+   * Сервер больше не отдаёт id карточки (по нему находилось имя препарата).
+   * Оставлено опциональным: старые сохранённые ответы и фикстуры его содержат.
+   */
+  image_card_id?: string;
   parts: DiagnosticumPart[];
 };
 
@@ -200,6 +204,10 @@ export type DiagnosticumSession = {
   finished_at?: string | null;
   /** Выбранные карточки, которые не вошли в серию (ЭМ, снимок без методички). */
   missing?: string[];
+  /** Сколько вопросов просили при старте. */
+  requested_length?: number;
+  /** Серия короче запрошенной: в разделе не хватило препаратов (P-137). */
+  truncated?: boolean;
   items: DiagnosticumSessionItem[];
 };
 

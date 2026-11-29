@@ -30,6 +30,15 @@ import { FIRST_DIAGNOSTICUM, isSetSection, setGuides } from "./sets";
 /** Потолок серии: 30 вопросов — предел и для экзамена, и для «своей серии». */
 export const MAX_SESSION_LENGTH = 30;
 export const DEFAULT_SESSION_LENGTH = 10;
+/**
+ * Окно дедупликации между сериями (P-131).
+ *
+ * Препаратов в пуле меньше, чем вопросов в серии 20/30, поэтому полного
+ * отсутствия повторов не бывает. Но две серии подряд не должны начинаться с
+ * одних и тех же карточек: то, что студент видел в последние два часа,
+ * уходит в конец очереди и берётся только при нехватке остальных.
+ */
+export const RECENT_WINDOW_MINUTES = 120;
 
 export type SeriesItem = {
   section: string;
@@ -56,9 +65,20 @@ export function buildSeries(
   mode: DiagnosticumMode,
   section: string,
   length: number,
+  /** Ключи методичек, которые студент видел недавно: идут вторым проходом. */
+  recent: Set<string> = new Set(),
 ): SeriesItem[] {
   const items: SeriesItem[] = [];
   const used = new Set<string>();
+  /** Сначала свежие препараты, затем недавно показанные — как добивка. */
+  const order = (rows: GuideRow[]) => {
+    const shuffled = shuffle(rows, Math.random);
+    if (!recent.size) return shuffled;
+    return [
+      ...shuffled.filter((row) => !recent.has(row.key)),
+      ...shuffled.filter((row) => recent.has(row.key)),
+    ];
+  };
 
   if (mode === "electronogram") {
     for (const card of shuffle(bank.cards, Math.random)) {
@@ -79,7 +99,7 @@ export function buildSeries(
       ? bank.guides.filter((guide) => normalizeName(guide.section) === normalizeName(section))
       : bank.guides;
 
-  for (const guide of shuffle(pool, Math.random)) {
+  for (const guide of order(pool)) {
     if (items.length >= length) break;
     if (used.has(guide.key)) continue;
     const built = buildQuestion({
@@ -168,15 +188,37 @@ export type AttemptRow = {
   section: string | null;
   question: Question | null;
   answers: { parts?: Record<string, { correct?: string[]; explanation?: string }> } | null;
-  feedback: { parts?: unknown } | null;
+  feedback: { parts?: unknown; parts_correct?: Record<string, boolean> } | null;
   correct: boolean | null;
   score: number | null;
   answered_at: string | null;
 };
 
+/**
+ * Разбор экзаменационной попытки без эталона в БД.
+ *
+ * `feedback` для экзамена хранит только отметки «верно/неверно» по частям
+ * (`parts_correct`), а объяснение берётся из ключа `answers`, который студенту
+ * напрямую не выдан. Так разбор остаётся на итоге серии и не утекает раньше (P-132).
+ */
+function partsFromAnswers(
+  answers: NonNullable<AttemptRow["answers"]>["parts"] = {},
+  verdicts: Record<string, boolean> = {},
+) {
+  return Object.entries(answers).map(([partId, key]) => ({
+    part_id: partId,
+    correct: verdicts[partId] === true,
+    missing: [] as string[],
+    extra: [] as string[],
+    explanation: key.explanation,
+  }));
+}
+
 /** Разбор попытки: эталон отдаётся только после завершения серии. */
 export function reviewOf(row: AttemptRow) {
-  const parts = row.feedback && Array.isArray(row.feedback.parts) ? row.feedback.parts : [];
+  const parts = row.feedback && Array.isArray(row.feedback.parts)
+    ? row.feedback.parts
+    : partsFromAnswers(row.answers?.parts, row.feedback?.parts_correct);
   return {
     attempt_id: row.id,
     index: Number(row.session_index ?? 0),
@@ -192,6 +234,29 @@ export function reviewOf(row: AttemptRow) {
 }
 
 type ServiceClient = NonNullable<ReturnType<typeof createServiceClient>>;
+
+/**
+ * Ключи методичек, показанные этому студенту с момента `sinceIso` (P-131).
+ *
+ * Читаем service-клиентом с явным `user_id`: колонка `answers` не выдана
+ * грантами `authenticated`, а селект по таблице целиком у user-клиента падал.
+ * Ошибка чтения не должна ломать старт серии — тогда просто нет дедупликации.
+ */
+export async function recentGuideKeys(service: ServiceClient, userId: string, sinceIso: string) {
+  const { data, error } = await service
+    .from("diagnosticum_attempts")
+    .select("guide_key")
+    .eq("user_id", userId)
+    .gte("created_at", sinceIso)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) return new Set<string>();
+  return new Set(
+    (data || [])
+      .map((row) => String((row as { guide_key?: unknown }).guide_key || ""))
+      .filter(Boolean),
+  );
+}
 
 /** Загружает сессию владельца; чужая сессия неотличима от несуществующей. */
 export async function loadOwnedSession(

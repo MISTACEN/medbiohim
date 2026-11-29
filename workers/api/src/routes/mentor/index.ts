@@ -69,6 +69,13 @@ mentor.post("/sso", requireAuth, async (c) => {
   const rid = requestId();
   const user = c.get("user");
 
+  // Выключатель закрывает весь мост, включая выдачу SSO-кодов: иначе
+  // MENTOR_ENABLED="0" гасит только кнопку и документы, а вход продолжает работать.
+  if (c.env.MENTOR_ENABLED === "0") {
+    const { body, status } = fail("MENTOR_DISABLED", "PdfMentor выключен администратором", 503, rid);
+    return c.json(body, status as 503);
+  }
+
   const mentorUrl = normalizeMentorUrl(c.env.PDFMENTOR_URL);
   if (!mentorUrl) {
     const { body, status } = fail(
@@ -111,6 +118,19 @@ mentor.post("/sso", requireAuth, async (c) => {
     MENTOR_CODE_TTL_SECONDS,
   );
 
+  // Память изолята не переживает второй запрос в production: код, выданный
+  // здесь, не найдётся при обмене в другом изоляте. Честный 503 лучше
+  // «вход в PdfMentor иногда не работает».
+  if (!durable && String(c.env.APP_ENV || "production").trim() === "production") {
+    const { body, status } = fail(
+      "MENTOR_STORAGE_UNAVAILABLE",
+      "PdfMentor: хранилище SSO-кодов не настроено (нет Redis)",
+      503,
+      rid,
+    );
+    return c.json(body, status as 503);
+  }
+
   // Код — не секрет навсегда, но в лог он попадать не должен.
   console.log("[mentor:sso] issued", { requestId: rid, intent, durable });
 
@@ -137,6 +157,12 @@ mentor.post("/sso", requireAuth, async (c) => {
  */
 mentor.post("/sso/exchange", async (c) => {
   const rid = requestId();
+
+  // Тот же выключатель, что у документов и результатов: обмен кода — часть моста.
+  if (c.env.MENTOR_ENABLED === "0") {
+    const { body, status } = fail("MENTOR_DISABLED", "PdfMentor выключен администратором", 503, rid);
+    return c.json(body, status as 503);
+  }
 
   const limit = await rateLimit(c.env, `mentor:exchange:${clientIp(c)}`, 60, 60);
   if (!limit.allowed) {

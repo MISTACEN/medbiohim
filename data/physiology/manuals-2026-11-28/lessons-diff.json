@@ -1,0 +1,389 @@
+{
+ "banks": [
+  {
+   "bank": "cns.json",
+   "lessons": [
+    {
+     "id": "cns-0-1",
+     "number": 1,
+     "questions": 11,
+     "questions_found": 11,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "cns-0-2",
+     "number": 2,
+     "questions": 15,
+     "questions_found": 15,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "cns-0-3",
+     "number": 3,
+     "questions": 9,
+     "questions_found": 9,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "cns-0-4",
+     "number": 4,
+     "questions": 41,
+     "questions_found": 41,
+     "questions_missing": [],
+     "situational": 23,
+     "situational_found": 23,
+     "situational_missing": []
+    }
+   ]
+  },
+  {
+   "bank": "krov-endokrin.json",
+   "lessons": [
+    {
+     "id": "krov-endokrin-0-1",
+     "number": 1,
+     "questions": 10,
+     "questions_found": 10,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "krov-endokrin-0-2",
+     "number": 2,
+     "questions": 16,
+     "questions_found": 16,
+     "questions_missing": [],
+     "situational": 22,
+     "situational_found": 22,
+     "situational_missing": []
+    },
+    {
+     "id": "krov-endokrin-0-3",
+     "number": 3,
+     "questions": 19,
+     "questions_found": 19,
+     "questions_missing": [],
+     "situational": 33,
+     "situational_found": 33,
+     "situational_missing": []
+    },
+    {
+     "id": "krov-endokrin-0-4",
+     "number": 4,
+     "questions": 34,
+     "questions_found": 34,
+     "questions_missing": [],
+     "situational": 20,
+     "situational_found": 20,
+     "situational_missing": []
+    },
+    {
+     "id": "krov-endokrin-0-5",
+     "number": 5,
+     "questions": 14,
+     "questions_found": 14,
+     "questions_missing": [],
+     "situational": 29,
+     "situational_found": 29,
+     "situational_missing": []
+    }
+   ]
+  },
+  {
+   "bank": "serdce-sosudistaya.json",
+   "lessons": [
+    {
+     "id": "serdce-sosudistaya-0-1",
+     "number": 1,
+     "questions": 9,
+     "questions_found": 9,
+     "questions_missing": [],
+     "situational": 18,
+     "situational_found": 18,
+     "situational_missing": []
+    },
+    {
+     "id": "serdce-sosudistaya-0-2",
+     "number": 2,
+     "questions": 11,
+     "questions_found": 11,
+     "questions_missing": [],
+     "situational": 15,
+     "situational_found": 15,
+     "situational_missing": []
+    },
+    {
+     "id": "serdce-sosudistaya-0-3",
+     "number": 3,
+     "questions": 14,
+     "questions_found": 14,
+     "questions_missing": [],
+     "situational": 10,
+     "situational_found": 10,
+     "situational_missing": []
+    },
+    {
+     "id": "serdce-sosudistaya-0-4",
+     "number": 4,
+     "questions": 11,
+     "questions_found": 11,
+     "questions_missing": [],
+     "situational": 11,
+     "situational_found": 11,
+     "situational_missing": []
+    },
+    {
+     "id": "serdce-sosudistaya-0-5",
+     "number": 5,
+     "questions": 39,
+     "questions_found": 39,
+     "questions_missing": [],
+     "situational": 6,
+     "situational_found": 6,
+     "situational_missing": []
+    }
+   ]
+  },
+  {
+   "bank": "vozbudimye-sistemy.json",
+   "lessons": [
+    {
+     "id": "vozbudimye-sistemy-1-1",
+     "number": 1,
+     "questions": 7,
+     "questions_found": 7,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "vozbudimye-sistemy-2-1",
+     "number": 1,
+     "questions": 12,
+     "questions_found": 12,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "vozbudimye-sistemy-2-2",
+     "number": 2,
+     "questions": 14,
+     "questions_found": 14,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "vozbudimye-sistemy-2-3",
+     "number": 3,
+     "questions": 13,
+     "questions_found": 13,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "vozbudimye-sistemy-2-4",
+     "number": 4,
+     "questions": 14,
+     "questions_found": 14,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "vozbudimye-sistemy-2-5",
+     "number": 5,
+     "questions": 0,
+     "questions_found": 0,
+     "questions_missing": [],
+     "situational": 26,
+     "situational_found": 26,
+     "situational_missing": []
+    }
+   ]
+  },
+  {
+   "bank": "pishchevarenie-obmen.json",
+   "lessons": [
+    {
+     "id": "pishchevarenie-obmen-0-1",
+     "number": 1,
+     "questions": 15,
+     "questions_found": 15,
+     "questions_missing": [],
+     "situational": 4,
+     "situational_found": 4,
+     "situational_missing": []
+    },
+    {
+     "id": "pishchevarenie-obmen-0-2",
+     "number": 2,
+     "questions": 11,
+     "questions_found": 11,
+     "questions_missing": [],
+     "situational": 3,
+     "situational_found": 3,
+     "situational_missing": []
+    },
+    {
+     "id": "pishchevarenie-obmen-0-3",
+     "number": 3,
+     "questions": 8,
+     "questions_found": 8,
+     "questions_missing": [],
+     "situational": 1,
+     "situational_found": 1,
+     "situational_missing": []
+    },
+    {
+     "id": "pishchevarenie-obmen-0-4",
+     "number": 4,
+     "questions": 10,
+     "questions_found": 10,
+     "questions_missing": [],
+     "situational": 5,
+     "situational_found": 5,
+     "situational_missing": []
+    },
+    {
+     "id": "pishchevarenie-obmen-0-5",
+     "number": 5,
+     "questions": 15,
+     "questions_found": 15,
+     "questions_missing": [],
+     "situational": 22,
+     "situational_found": 22,
+     "situational_missing": []
+    },
+    {
+     "id": "pishchevarenie-obmen-0-6",
+     "number": 6,
+     "questions": 54,
+     "questions_found": 54,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    }
+   ]
+  },
+  {
+   "bank": "sensornye-vnd.json",
+   "lessons": [
+    {
+     "id": "sensornye-vnd-0-1",
+     "number": 1,
+     "questions": 14,
+     "questions_found": 14,
+     "questions_missing": [],
+     "situational": 2,
+     "situational_found": 2,
+     "situational_missing": []
+    },
+    {
+     "id": "sensornye-vnd-0-2",
+     "number": 2,
+     "questions": 8,
+     "questions_found": 8,
+     "questions_missing": [],
+     "situational": 8,
+     "situational_found": 8,
+     "situational_missing": []
+    },
+    {
+     "id": "sensornye-vnd-0-3",
+     "number": 3,
+     "questions": 12,
+     "questions_found": 12,
+     "questions_missing": [],
+     "situational": 3,
+     "situational_found": 3,
+     "situational_missing": []
+    },
+    {
+     "id": "sensornye-vnd-0-4",
+     "number": 4,
+     "questions": 11,
+     "questions_found": 11,
+     "questions_missing": [],
+     "situational": 10,
+     "situational_found": 10,
+     "situational_missing": []
+    },
+    {
+     "id": "sensornye-vnd-0-5",
+     "number": 5,
+     "questions": 0,
+     "questions_found": 0,
+     "questions_missing": [],
+     "situational": 12,
+     "situational_found": 12,
+     "situational_missing": []
+    }
+   ]
+  },
+  {
+   "bank": "dyhanie-vydelenie.json",
+   "lessons": [
+    {
+     "id": "dyhanie-vydelenie-0-1",
+     "number": 1,
+     "questions": 12,
+     "questions_found": 12,
+     "questions_missing": [],
+     "situational": 0,
+     "situational_found": 0,
+     "situational_missing": []
+    },
+    {
+     "id": "dyhanie-vydelenie-0-2",
+     "number": 2,
+     "questions": 11,
+     "questions_found": 11,
+     "questions_missing": [],
+     "situational": 14,
+     "situational_found": 14,
+     "situational_missing": []
+    },
+    {
+     "id": "dyhanie-vydelenie-0-3",
+     "number": 3,
+     "questions": 12,
+     "questions_found": 12,
+     "questions_missing": [],
+     "situational": 26,
+     "situational_found": 26,
+     "situational_missing": []
+    },
+    {
+     "id": "dyhanie-vydelenie-0-4",
+     "number": 4,
+     "questions": 39,
+     "questions_found": 39,
+     "questions_missing": [],
+     "situational": 17,
+     "situational_found": 17,
+     "situational_missing": []
+    }
+   ]
+  }
+ ]
+}

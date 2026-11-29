@@ -71,6 +71,7 @@ export function registerTrainerCards(admin: AdminApp) {
     const subject = String(c.req.query("subject") || "histology");
     const query = String(c.req.query("q") || "").trim().toLocaleLowerCase("ru-RU");
     const limit = Math.min(Math.max(Number(c.req.query("limit") || 20), 1), 50);
+    const offset = Math.max(0, Math.min(5000, Number(c.req.query("offset") || 0)));
 
     const db = createServiceClient(c.env) ?? c.get("supabase");
     const { data, error: dbError } = await db
@@ -84,7 +85,7 @@ export function registerTrainerCards(admin: AdminApp) {
       return error(c, rid, 503, isMissingTable(dbError) ? "NOT_MIGRATED" : "DB_UNAVAILABLE", "Карточки тренажёра недоступны");
     }
 
-    const items = (data || [])
+    const filtered = (data || [])
       .map((row: any) => {
         const preparation = (row.preparation || {}) as Record<string, unknown>;
         const name = text(preparation.name || preparation.organ, MAX_CAPTION);
@@ -101,10 +102,11 @@ export function registerTrainerCards(admin: AdminApp) {
       .filter((item: any) => {
         if (!query) return true;
         return item.name.toLocaleLowerCase("ru-RU").includes(query) || item.organ.toLocaleLowerCase("ru-RU").includes(query);
-      })
-      .slice(0, limit);
+      });
+    // `total` — до среза: редактор по нему решает, догружать ли следующую страницу (P-145).
+    const items = filtered.slice(offset, offset + limit);
 
-    return c.json(ok({ items, limit, subject }, rid));
+    return c.json(ok({ items, limit, offset, total: filtered.length, subject }, rid));
   });
 
   /** Одна карточка со всеми изображениями — для редактора. */

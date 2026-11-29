@@ -14,11 +14,15 @@ import { useWorkshopPanel } from "@/components/admin/panels/useWorkshopPanel";
 export function WorkshopPanel() {
   const panel = useWorkshopPanel();
   const {
-    isAdmin, canModerate, settings,
+    authReady, isAdmin, canModerate, settings,
     queue, reports, loading, busy, note, error, moderationNote, setModerationNote,
     saveMode, moderate, closeReport,
   } = panel;
 
+  // Пока роли не загрузились, это загрузка, а не отказ в доступе (P-104).
+  if (!authReady) {
+    return <div className="card p-8 text-center text-sm text-slate-600">Проверяем доступ…</div>;
+  }
   if (!canModerate) {
     return <div className="card p-8 text-center text-sm text-slate-600">Раздел доступен модераторам и администраторам.</div>;
   }

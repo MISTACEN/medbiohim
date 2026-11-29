@@ -10,6 +10,81 @@ const mixedGroup = {
   ],
 };
 
+const orderGroup = {
+  title: "Последовательности",
+  questions: [
+    {
+      number: 1,
+      text: "Расположите в правильной последовательности фазы потенциала действия:",
+      options: ["Фаза деполяризации", "Фаза реполяризации", "Фаза гиперполяризации"],
+      answer: "2,1,3",
+    },
+  ],
+};
+
+const matchGroup = {
+  title: "Соответствия",
+  questions: [
+    {
+      number: 1,
+      text: "Установите соответствие между гормоном и его действием:",
+      options: [],
+      match: {
+        left: ["Инсулин", "Глюкагон"],
+        right: ["Снижает глюкозу крови", "Повышает глюкозу крови"],
+      },
+      answer: "А-1; Б-2",
+    },
+  ],
+};
+
+describe("TestRunner: последовательность", () => {
+  it("засчитывает точный порядок и показывает счётчик позиций", () => {
+    render(<TestRunner group={orderGroup} onExit={() => {}} />);
+
+    fireEvent.click(screen.getByText("Фаза реполяризации"));
+    fireEvent.click(screen.getByText("Фаза деполяризации"));
+    fireEvent.click(screen.getByText("Фаза гиперполяризации"));
+    expect(screen.getByText(/выбран порядок: 3 из 3/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Проверить/ }));
+    expect(screen.getByText("Верно.")).toBeTruthy();
+  });
+
+  it("не засчитывает те же варианты в другом порядке", () => {
+    render(<TestRunner group={orderGroup} onExit={() => {}} />);
+
+    fireEvent.click(screen.getByText("Фаза деполяризации"));
+    fireEvent.click(screen.getByText("Фаза реполяризации"));
+    fireEvent.click(screen.getByText("Фаза гиперполяризации"));
+    fireEvent.click(screen.getByRole("button", { name: /Проверить/ }));
+
+    expect(screen.getByText(/Неверно\./)).toBeTruthy();
+  });
+});
+
+describe("TestRunner: соответствие", () => {
+  it("принимает правильные пары", () => {
+    render(<TestRunner group={matchGroup} onExit={() => {}} />);
+
+    fireEvent.click(screen.getAllByTitle("Снижает глюкозу крови")[0]);
+    fireEvent.click(screen.getAllByTitle("Повышает глюкозу крови")[1]);
+    fireEvent.click(screen.getByRole("button", { name: /Проверить/ }));
+
+    expect(screen.getByText("Верно.")).toBeTruthy();
+  });
+
+  it("показывает правильное соответствие при ошибке", () => {
+    render(<TestRunner group={matchGroup} onExit={() => {}} />);
+
+    fireEvent.click(screen.getAllByTitle("Повышает глюкозу крови")[0]);
+    fireEvent.click(screen.getAllByTitle("Снижает глюкозу крови")[1]);
+    fireEvent.click(screen.getByRole("button", { name: /Проверить/ }));
+
+    expect(screen.getByText(/Неверно\. Правильное соответствие:/)).toBeTruthy();
+  });
+});
+
 describe("TestRunner: банк с частичным ключом", () => {
   it("не оценивает вопрос без ключа как неверный", () => {
     render(<TestRunner group={mixedGroup} onExit={() => {}} />);

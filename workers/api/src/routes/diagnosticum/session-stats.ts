@@ -75,26 +75,49 @@ async function legacySummary(c: Context<{ Bindings: Env; Variables: AuthVariable
   return { available: true, total: rows.length, completed: completed.length, avg_percent: avgPercent };
 }
 
+const STATS_PAGE = 1000;
+
+/**
+ * Все отвеченные попытки пользователя страницами по 1000.
+ *
+ * Раньше читались только последние 300 строк, а `answered = rows.length`
+ * выдавалось за «всего»: после 300 отвеченных счётчик замирал, а средний балл
+ * становился скользящим. С RLS пользователь видит только свои строки.
+ */
+async function loadAnswered(
+  c: Context<{ Bindings: Env; Variables: AuthVariables }>,
+): Promise<{ rows: StatsRow[] } | { error: SupabaseError }> {
+  const rows: StatsRow[] = [];
+  for (let offset = 0; ; offset += STATS_PAGE) {
+    const { data, error } = await c
+      .get("supabase")
+      .from("diagnosticum_attempts")
+      .select("mode,section,guide_key,correct,score,hints_used")
+      .not("answered_at", "is", null)
+      .order("created_at", { ascending: false })
+      .range(offset, offset + STATS_PAGE - 1);
+    if (error) return { error: error as SupabaseError };
+    const page = (data || []) as StatsRow[];
+    rows.push(...page);
+    if (page.length < STATS_PAGE) break;
+  }
+  return { rows };
+}
+
 export async function stats(c: Context<{ Bindings: Env; Variables: AuthVariables }>) {
   const rid = requestId();
-  const { data, error } = await c
-    .get("supabase")
-    .from("diagnosticum_attempts")
-    .select("mode,section,guide_key,correct,score,hints_used")
-    .not("answered_at", "is", null)
-    .order("created_at", { ascending: false })
-    .limit(300);
+  const loaded = await loadAnswered(c);
 
-  if (error) {
-    if (isMissingTable(error as SupabaseError)) {
+  if ("error" in loaded) {
+    if (isMissingTable(loaded.error)) {
       return c.json(ok({ migrated: false, answered: 0 }, rid));
     }
-    console.error("[diagnosticum:stats]", error.message, rid);
+    console.error("[diagnosticum:stats]", loaded.error?.message, rid);
     const { body: errorBody, status } = fail("DB_UNAVAILABLE", "Статистика недоступна", 503, rid);
     return c.json(errorBody, status as 503);
   }
 
-  const rows = (data || []) as StatsRow[];
+  const rows = loaded.rows;
   const answered = rows.length;
   const correct = rows.filter((row) => row.correct).length;
   const hints = rows.reduce((sum, row) => sum + Number(row.hints_used || 0), 0);
