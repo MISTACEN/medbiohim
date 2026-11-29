@@ -8,8 +8,11 @@ const FIGURE_PATTERN = /!\[([^\]]*)\]\(([^)]+)\)/;
 /**
  * Абзац практикума. Схемы в методичках — картинки, в тексте они хранятся
  * разметкой ![…] (/content/physiology/images/…), потому что набрать их строкой нельзя.
+ *
+ * Используется и для разборов: ответ из методички может заканчиваться схемой,
+ * поэтому картинка должна рисоваться, а не выглядеть сырой разметкой.
  */
-export default function PracticeBodyBlock({ text }: { text: string }) {
+export default function PracticeBodyBlock({ text, className }: { text: string; className?: string }) {
   const only = text.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
   if (only) {
     return (
@@ -25,7 +28,7 @@ export default function PracticeBodyBlock({ text }: { text: string }) {
       </figure>
     );
   }
-  if (!FIGURE_PATTERN.test(text)) return <p>{text}</p>;
+  if (!FIGURE_PATTERN.test(text)) return <p className={className}>{text}</p>;
   const parts = text.split(/!\[([^\]]*)\]\(([^)]+)\)/);
   const nodes: ReactNode[] = [];
   for (let index = 0; index < parts.length; index += 3) {
@@ -44,5 +47,5 @@ export default function PracticeBodyBlock({ text }: { text: string }) {
       );
     }
   }
-  return <p>{nodes}</p>;
+  return <p className={className}>{nodes}</p>;
 }

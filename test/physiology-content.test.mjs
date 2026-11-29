@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 const ROOT = new URL("../", import.meta.url);
@@ -116,3 +116,33 @@ for (const summary of index.manuals) {
     assert.ok(pool.length > 0, `${summary.slug}: no tests for the mixed final`);
   });
 }
+
+test("every figure reference resolves and no image is unused", () => {
+  const IMAGES = new URL("public/content/physiology/images/", ROOT);
+  const referenced = new Set();
+  const textsOf = (manual) => {
+    const texts = [];
+    const push = (value) => {
+      if (typeof value === "string") texts.push(value);
+      else if (value && typeof value === "object") Object.values(value).forEach(push);
+      else if (Array.isArray(value)) value.forEach(push);
+    };
+    for (const lesson of manual.lessons) push(lesson);
+    for (const bank of manual.banks) push(bank);
+    return texts;
+  };
+  for (const summary of index.manuals) {
+    for (const text of textsOf(readJson(`${summary.slug}.json`))) {
+      for (const match of text.matchAll(/!\[[^\]]*\]\((\/content\/physiology\/images\/[^)]+)\)/g)) {
+        const name = match[1].split("/").pop();
+        assert.ok(existsSync(new URL(name, IMAGES)), `${summary.slug}: missing image ${name}`);
+        referenced.add(name);
+      }
+    }
+  }
+  assert.ok(referenced.size > 0, "no figures referenced at all");
+  for (const file of readdirSync(IMAGES)) {
+    if (!/\.(png|jpe?g|webp)$/i.test(file)) continue;
+    assert.ok(referenced.has(file), `image ${file} is not referenced by any manual`);
+  }
+});

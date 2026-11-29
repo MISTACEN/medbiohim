@@ -46,6 +46,11 @@ export type PhysiologyItem =
       answer?: string;
       /** Краткая суть для повторения (блок «Кратко»). */
       short?: string;
+      /**
+       * Разбор подобран из смежного вопроса темы: в самой методичке ответ
+       * для этой позиции стоял у другого задания.
+       */
+      restored?: boolean;
     };
 
 export type PhysiologyPractical = {
@@ -248,4 +253,9 @@ export function itemAnswer(item: PhysiologyItem): { answer: string; short: strin
   const short = (item.short || "").trim();
   if (!answer && !short) return null;
   return { answer, short };
+}
+
+/** Разбор подобран из смежного вопроса темы, а не стоял у этой позиции. */
+export function itemRestored(item: PhysiologyItem): boolean {
+  return typeof item !== "string" && Boolean(item.restored);
 }

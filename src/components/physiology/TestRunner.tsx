@@ -17,6 +17,7 @@ import {
 } from "@/lib/physiologyContent";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
+import PracticeBodyBlock from "./PracticeBodyBlock";
 
 export default function TestRunner({
   group,
@@ -345,7 +346,11 @@ export default function TestRunner({
             <p className="mt-1 text-sm font-semibold leading-6 text-slate-900">{question.short}</p>
           )}
           {question.explanation && (
-            <p className="mt-1 text-sm leading-6 text-slate-700">{question.explanation}</p>
+            <div className="mt-1 space-y-2 text-sm leading-6 text-slate-700">
+              {question.explanation.split(/\n{2,}/).map((paragraph, index) => (
+                <PracticeBodyBlock key={index} text={paragraph} />
+              ))}
+            </div>
           )}
         </div>
       )}
