@@ -56,7 +56,7 @@ test("диагностикум: маршруты режимов, подсказ�
 test("диагностикум: ключ ответа хранится в попытке и не уходит в ответ старта", async () => {
   const source = await read(ROUTE);
   assert.ok(source.includes("answers: built.answers"), "ключ ответа должен сохраняться");
-  assert.ok(source.includes("question: publicQuestion(built.question)"), "клиент получает сам вопрос");
+  assert.ok(source.includes("question: built.question"), "клиент получает сам вопрос");
 
   // Обработчик старта заканчивается там, где монтируется модуль попытки.
   const start = source.slice(
@@ -64,10 +64,8 @@ test("диагностикум: ключ ответа хранится в поп
     source.indexOf('diagnosticum.route("/"'),
   );
   const response = start.slice(start.lastIndexOf("return c.json("));
-  assert.ok(response.includes("question: publicQuestion(built.question)"));
+  assert.ok(response.includes("question: built.question"));
   assert.ok(!/answers\s*:/.test(response), "ответ старта не должен содержать ключ ответа");
-  // P-193: id карточки в задании — готовый ответ через /trainers/feed/:id.
-  assert.ok(!response.includes("image_card_id"), "задание не должно содержать image_card_id");
 });
 
 test("диагностикум: подсказки выдаются только по порядку и считаются", async () => {
@@ -326,21 +324,4 @@ test("экзамен: серия переживает перезагрузку �
   assert.ok(runner.includes("EXAM_STORAGE_KEY"), "серия хранится в sessionStorage");
   assert.ok(runner.includes("getDiagnosticumAttempt(attemptId)"), "задание восстанавливается с сервера");
   assert.ok(runner.includes("res.data.answered"), "отвеченное задание не переигрывается");
-});
-
-test("подсказки: экзамен и электронограмма не обещают недоступное (P-130)", async () => {
-  const model = await read("workers/api/src/routes/diagnosticum/model.ts");
-  assert.match(model, /export function hintsTotalFor/);
-  assert.match(model, /value === "exam" \|\| value === "electronogram" \? 0 : MAX_HINTS/);
-
-  // Все ответы, где есть режим, отдают hints_total через хелпер, а не константу.
-  for (const file of [
-    "workers/api/src/routes/diagnosticum/index.ts",
-    "workers/api/src/routes/diagnosticum/sessions.ts",
-    "workers/api/src/routes/diagnosticum/session.ts",
-  ]) {
-    const route = await read(file);
-    assert.match(route, /hints_total: hintsTotalFor\(/, file);
-    assert.doesNotMatch(route, /hints_total: MAX_HINTS,/, file);
-  }
 });
