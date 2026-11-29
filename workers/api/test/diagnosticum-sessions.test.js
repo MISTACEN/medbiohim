@@ -161,6 +161,31 @@ test("неполная серия: сервер говорит, сколько �
   assert.match(api, /truncated\?: boolean/);
 });
 
+test("дедуп между сериями: недавние препараты идут вторым проходом (P-131)", async () => {
+  const model = await source("../src/routes/diagnosticum/sessions-model.ts");
+
+  // Свежие препараты стоят раньше недавно показанных, а не наоборот.
+  const orderStart = model.indexOf("const order = (rows: GuideRow[])");
+  assert.ok(orderStart > 0, "порядок кандидатов должен собираться отдельно");
+  const order = model.slice(orderStart, model.indexOf("if (mode === \"electronogram\")"));
+  const fresh = order.indexOf("!recent.has(row.key)");
+  const stale = order.indexOf("...shuffled.filter((row) => recent.has(row.key))");
+  assert.ok(fresh > 0 && stale > fresh, "недавние препараты должны идти после свежих");
+
+  // Окно дедупликации читается по created_at и не ломает старт при ошибке.
+  assert.match(model, /export const RECENT_WINDOW_MINUTES = 120/);
+  assert.match(model, /export async function recentGuideKeys/);
+  assert.match(model, /\.gte\("created_at", sinceIso\)/);
+  assert.match(model, /if \(error\) return new Set<string>\(\)/);
+  assert.match(model, /recent: Set<string> = new Set\(\)/);
+
+  // «Своя серия» не фильтруется: студент выбрал карточки явно.
+  const route = await source("../src/routes/diagnosticum/sessions.ts");
+  assert.match(route, /const recent = requestedCards\.length/);
+  assert.match(route, /await recentGuideKeys\(\r?\n?\s*service,/);
+  assert.match(route, /buildSeries\(loaded\.bank, mode, section, requestedLength, recent\)/);
+});
+
 test("экзамен: эталон не остаётся в feedback попытки, разбор собирается на итоге (P-132)", async () => {
   const route = await source("../src/routes/diagnosticum/session.ts");
   // Ветка ответа в режиме экзамена пишет только «верно/неверно» по частям:

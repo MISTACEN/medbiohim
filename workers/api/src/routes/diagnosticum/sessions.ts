@@ -19,11 +19,13 @@ import { hintsTotalFor } from "./model";
 import {
   DEFAULT_SESSION_LENGTH,
   MAX_SESSION_LENGTH,
+  RECENT_WINDOW_MINUTES,
   buildCardSeries,
   buildSeries,
   isMode,
   loadOwnedSession,
   modeForParts,
+  recentGuideKeys,
   reviewOf,
 } from "./sessions-model";
 
@@ -115,9 +117,19 @@ sessions.post("/sessions", requireAuth, async (c) => {
     return c.json(errorBody, status as 422);
   }
 
+  const user = c.get("user");
+  // P-131: препараты, показанные за последние два часа, уходят в конец очереди,
+  // иначе серия 20/30 повторяет предыдущую с первых карточек.
+  const recent = requestedCards.length
+    ? new Set<string>()
+    : await recentGuideKeys(
+        service,
+        user.id,
+        new Date(Date.now() - RECENT_WINDOW_MINUTES * 60_000).toISOString(),
+      );
   const built = requestedCards.length
     ? buildCardSeries(loaded.bank, requestedCards, mode)
-    : { items: buildSeries(loaded.bank, mode, section, requestedLength), missing: [] as string[] };
+    : { items: buildSeries(loaded.bank, mode, section, requestedLength, recent), missing: [] as string[] };
   // Часть выбранных карточек может быть недоступна: электронограмма, снимок без
   // методички, карточка снята с публикации. Серия собирается из остальных, а
   // пропуски отдаются клиенту (`missing`), чтобы он сказал об этом честно.
@@ -140,7 +152,6 @@ sessions.post("/sessions", requireAuth, async (c) => {
     return c.json(errorBody, status as 404);
   }
 
-  const user = c.get("user");
   const created = await service
     .from("diagnosticum_sessions")
     .insert({
