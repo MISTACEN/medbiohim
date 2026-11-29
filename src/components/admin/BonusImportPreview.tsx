@@ -35,7 +35,7 @@ export function BonusImportPreview() {
       fetch("/content/bonus-manifest.json", { cache: "force-cache" }).then((response) =>
         response.ok ? response.json() : Promise.reject(new Error(String(response.status))),
       ),
-      adminListTrainerCards({ limit: 500 }).catch(() => null),
+      adminListTrainerCards("limit=500").catch(() => null),
     ])
       .then(([data, list]) => {
         if (!alive) return;
