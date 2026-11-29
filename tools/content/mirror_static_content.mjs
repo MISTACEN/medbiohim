@@ -48,7 +48,19 @@ function listFiles(dir, base = dir) {
   return out.sort();
 }
 
-const contentKey = (rel) => `static_content:${rel.replace(/\.json$/i, "")}`;
+/**
+ * Ключ site_content. Считается от public/content, а не от `--src`: иначе запуск
+ * с --src=public/content/physiology писал бы ключи `static_content:cns`
+ * вместо `static_content:physiology/cns`.
+ */
+export const contentKey = (rel, src = SRC) => {
+  const absolute = path.join(src, rel);
+  const fromContent = path.relative(path.join(REPO, "public", "content"), absolute);
+  const keyRel = fromContent.startsWith("..")
+    ? path.relative(path.join(REPO, "public"), absolute)
+    : fromContent;
+  return `static_content:${keyRel.replace(/\\/g, "/").replace(/\.json$/i, "")}`;
+};
 
 async function main() {
   const env = loadEnv();
@@ -173,7 +185,10 @@ async function main() {
   console.log(`манифест: ${result.length} записей → ${BUCKET}/${manifestName} и tools/content/${manifestName}`);
 }
 
-main().catch((e) => {
-  console.error("FAILED:", e.message);
-  process.exit(1);
-});
+const invokedDirectly = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  main().catch((e) => {
+    console.error("FAILED:", e.message);
+    process.exit(1);
+  });
+}

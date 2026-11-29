@@ -1,0 +1,408 @@
+{
+ "generated_at": "2026-11-29T17:34:34.637Z",
+ "bucket": "content-mirror",
+ "base_url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror",
+ "note": "Зеркало статики из public: path — путь в репо, storage_path — ключ в бакете. JSON из public/content дополнительно лежит в site_content под ключом static_content:<путь без .json>.",
+ "files": [
+  {
+   "path": "public/content/physiology/cns.json",
+   "storage_path": "content/physiology/cns.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/cns.json",
+   "size": 561783,
+   "sha1": "17396a2c9775723ec6e88e4907a6b7708ad5ee5c",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/digests/cns.json",
+   "storage_path": "content/physiology/digests/cns.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/cns.json",
+   "size": 220298,
+   "sha1": "93963ee2fa828dbe37447a208423afbc3bdd75a1",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/digests/dyhanie-vydelenie.json",
+   "storage_path": "content/physiology/digests/dyhanie-vydelenie.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/dyhanie-vydelenie.json",
+   "size": 233289,
+   "sha1": "14744dbf6b753877661e191dc5b6a7a91f93f4b9",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/digests/krov-endokrin.json",
+   "storage_path": "content/physiology/digests/krov-endokrin.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/krov-endokrin.json",
+   "size": 262897,
+   "sha1": "becc6b91f118243ea7a0db7035115f63c04d7229",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/digests/pishchevarenie-obmen.json",
+   "storage_path": "content/physiology/digests/pishchevarenie-obmen.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/pishchevarenie-obmen.json",
+   "size": 317795,
+   "sha1": "66a9afee4e6ef4b948c9edecee367c816aeef7b0",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/digests/sensornye-vnd.json",
+   "storage_path": "content/physiology/digests/sensornye-vnd.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/sensornye-vnd.json",
+   "size": 212936,
+   "sha1": "cc4113d6bdb4c386a4ffab14a546beab410acd69",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/digests/serdce-sosudistaya.json",
+   "storage_path": "content/physiology/digests/serdce-sosudistaya.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/serdce-sosudistaya.json",
+   "size": 229680,
+   "sha1": "8c42f41a66cb6d199bc56dbfc62357a5fe83f09d",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/digests/vozbudimye-sistemy.json",
+   "storage_path": "content/physiology/digests/vozbudimye-sistemy.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/vozbudimye-sistemy.json",
+   "size": 248194,
+   "sha1": "d150cc2b879743d6fab8b849462355a61f96be1e",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/dyhanie-vydelenie.json",
+   "storage_path": "content/physiology/dyhanie-vydelenie.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/dyhanie-vydelenie.json",
+   "size": 565694,
+   "sha1": "60cc274cca8a06dad039cf77bdf43c8ae864cfd7",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-eeg.png",
+   "storage_path": "content/physiology/images/cns-eeg.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-eeg.png",
+   "size": 248210,
+   "sha1": "04257eba954bfaf290dc81f9180b9a9355451bb0",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-position-scheme.png",
+   "storage_path": "content/physiology/images/cns-position-scheme.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-position-scheme.png",
+   "size": 293137,
+   "sha1": "c4cb1257a61f6c304cdbcf4217d86af62fa0abb7",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-reflex-arc-task.png",
+   "storage_path": "content/physiology/images/cns-reflex-arc-task.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-reflex-arc-task.png",
+   "size": 368741,
+   "sha1": "cddfa4837048eda706b5165e6a81abc4ce5ab9d9",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-reflex-arc.png",
+   "storage_path": "content/physiology/images/cns-reflex-arc.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-reflex-arc.png",
+   "size": 262361,
+   "sha1": "71bc3b6defaf167249096c938e6466cf8c2ecd04",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-reflex-ring.png",
+   "storage_path": "content/physiology/images/cns-reflex-ring.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-reflex-ring.png",
+   "size": 888345,
+   "sha1": "b45b10b717b54398e4b203a62b1574d9efec46b6",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-righting-reflexes.png",
+   "storage_path": "content/physiology/images/cns-righting-reflexes.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-righting-reflexes.png",
+   "size": 226095,
+   "sha1": "9ca8fe165a58ec9d217629791c89a0be295a3c7e",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-static-reflexes.png",
+   "storage_path": "content/physiology/images/cns-static-reflexes.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-static-reflexes.png",
+   "size": 98527,
+   "sha1": "432fe8fadb193f603fe7ddf1eb80d6a9a7ab481e",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/cns-statokinetic-reflexes.png",
+   "storage_path": "content/physiology/images/cns-statokinetic-reflexes.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-statokinetic-reflexes.png",
+   "size": 240675,
+   "sha1": "022f060d8a8ad4af6e3d9a9ff5b09c2a6c9344c1",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/dyhanie-pulse-oximetry.png",
+   "storage_path": "content/physiology/images/dyhanie-pulse-oximetry.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/dyhanie-pulse-oximetry.png",
+   "size": 21330,
+   "sha1": "161dae9b96cf8f40e593e7220189df698e62328e",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/sens-binaural.png",
+   "storage_path": "content/physiology/images/sens-binaural.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/sens-binaural.png",
+   "size": 82031,
+   "sha1": "bd06b88fb8af74ee7a9e3866c4ef93bc7c1372d3",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/sens-esthesiometry.png",
+   "storage_path": "content/physiology/images/sens-esthesiometry.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/sens-esthesiometry.png",
+   "size": 201583,
+   "sha1": "46710405b24bc651cfbe9193f62e6c8eb996b476",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/sens-visual-fields.png",
+   "storage_path": "content/physiology/images/sens-visual-fields.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/sens-visual-fields.png",
+   "size": 820167,
+   "sha1": "ebc8b109e78f1a30b487f0c108a1acd69fe984c7",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-akkomodaciya.png",
+   "storage_path": "content/physiology/images/vozb-akkomodaciya.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-akkomodaciya.png",
+   "size": 44847,
+   "sha1": "12edf6c82c38c3a7fa326add7ae3c37fde7f921f",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-depolyarizaciya.png",
+   "storage_path": "content/physiology/images/vozb-depolyarizaciya.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-depolyarizaciya.png",
+   "size": 55363,
+   "sha1": "01c938fccf4ef695cf81a3401d267fc6043e1cd2",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-elektromehanicheskoe-sopryazhenie.png",
+   "storage_path": "content/physiology/images/vozb-elektromehanicheskoe-sopryazhenie.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-elektromehanicheskoe-sopryazhenie.png",
+   "size": 67114,
+   "sha1": "aaad20e76e70d4af28ed948793afb77343ab8718",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-emg.png",
+   "storage_path": "content/physiology/images/vozb-emg.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-emg.png",
+   "size": 20340,
+   "sha1": "64974c86e114f96ce5172060729e001f30afd8f8",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-erlangera-gassera.png",
+   "storage_path": "content/physiology/images/vozb-erlangera-gassera.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-erlangera-gassera.png",
+   "size": 430124,
+   "sha1": "9bbd1ecdb717ac429acd6cf289afec96e6cf749d",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-galvani.png",
+   "storage_path": "content/physiology/images/vozb-galvani.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-galvani.png",
+   "size": 11425,
+   "sha1": "36d1db2f25eda1df16687cc998aa606d2adb1d88",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-hronaksiya.png",
+   "storage_path": "content/physiology/images/vozb-hronaksiya.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-hronaksiya.png",
+   "size": 45885,
+   "sha1": "f4916b693b2a82b327c13a922157e8b837476ed4",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-membrana.png",
+   "storage_path": "content/physiology/images/vozb-membrana.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-membrana.png",
+   "size": 31851,
+   "sha1": "bb48619abe94a83b261cd5051cbc992ab3245270",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-neironografiya.png",
+   "storage_path": "content/physiology/images/vozb-neironografiya.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-neironografiya.png",
+   "size": 34894,
+   "sha1": "7caf92c6cef4345aecd9287a72445221e98b277f",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-optimum-pessimum.png",
+   "storage_path": "content/physiology/images/vozb-optimum-pessimum.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-optimum-pessimum.png",
+   "size": 38365,
+   "sha1": "021f56a156ed7b264532809dff6dabfc76b53ecd",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-pd-grafik.png",
+   "storage_path": "content/physiology/images/vozb-pd-grafik.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-pd-grafik.png",
+   "size": 69321,
+   "sha1": "bde6e7bdd8d2e9f28ac3567d60731b9da6927bd5",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-pd-toki-fazy.png",
+   "storage_path": "content/physiology/images/vozb-pd-toki-fazy.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-pd-toki-fazy.png",
+   "size": 477516,
+   "sha1": "fa969cd6665f170e76562567d95fe3cbbd992806",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-polyarnyj-zakon.png",
+   "storage_path": "content/physiology/images/vozb-polyarnyj-zakon.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-polyarnyj-zakon.png",
+   "size": 28673,
+   "sha1": "52611b808b7be35023e614728537a08d5d0769e6",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-potencial-pokoya.png",
+   "storage_path": "content/physiology/images/vozb-potencial-pokoya.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-potencial-pokoya.png",
+   "size": 157501,
+   "sha1": "df764c9052a26cc24805cab4826b229e8a56615b",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-predmet-fiziologii.png",
+   "storage_path": "content/physiology/images/vozb-predmet-fiziologii.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-predmet-fiziologii.png",
+   "size": 65684,
+   "sha1": "1d887d5307588b1b876ccc79fcf3dc7dc6e40b93",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-repolyarizaciya.png",
+   "storage_path": "content/physiology/images/vozb-repolyarizaciya.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-repolyarizaciya.png",
+   "size": 49901,
+   "sha1": "05e62f0e152e51211c73f9995b23a6005b47fea4",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-sila-dlitelnost.png",
+   "storage_path": "content/physiology/images/vozb-sila-dlitelnost.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sila-dlitelnost.png",
+   "size": 88622,
+   "sha1": "2785425b8ca119384d1bfd9636891870a589bce4",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-sinaps-shema.png",
+   "storage_path": "content/physiology/images/vozb-sinaps-shema.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sinaps-shema.png",
+   "size": 31931,
+   "sha1": "72a4720bae8e9b1b1757f9d8d2882d2f482ec692",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-sinapsy.png",
+   "storage_path": "content/physiology/images/vozb-sinapsy.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sinapsy.png",
+   "size": 102766,
+   "sha1": "aac52dc741b725dd4bb23c2a7e8add37c8962cc6",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-sistemnyj-podhod.png",
+   "storage_path": "content/physiology/images/vozb-sistemnyj-podhod.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sistemnyj-podhod.png",
+   "size": 63886,
+   "sha1": "e1705c7f010e2746158856fc6d19e3e4190e7d76",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-tetanus.png",
+   "storage_path": "content/physiology/images/vozb-tetanus.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-tetanus.png",
+   "size": 16343,
+   "sha1": "5a8659f504ee2fdbf770caa60bbf2bb4db4dd41b",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/images/vozb-transport.png",
+   "storage_path": "content/physiology/images/vozb-transport.png",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-transport.png",
+   "size": 196223,
+   "sha1": "2c1bfa8fd2039b3f58f11865440dc1f37073913b",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/index.json",
+   "storage_path": "content/physiology/index.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/index.json",
+   "size": 3228,
+   "sha1": "3f6b2ec8926b1d1a9078e550a38db455435b844d",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/krov-endokrin.json",
+   "storage_path": "content/physiology/krov-endokrin.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/krov-endokrin.json",
+   "size": 843080,
+   "sha1": "787653103dc343ac038de581b8734e00e8ec89c3",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/pishchevarenie-obmen.json",
+   "storage_path": "content/physiology/pishchevarenie-obmen.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/pishchevarenie-obmen.json",
+   "size": 762727,
+   "sha1": "c71a7e817d54528d7ae85ec834025fb85f850f4f",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/plan-semester3-2026-2027.json",
+   "storage_path": "content/physiology/plan-semester3-2026-2027.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/plan-semester3-2026-2027.json",
+   "size": 12553,
+   "sha1": "51bef8f25ef803be30a45eb19ac32c0a6ef8fcd9",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/sensornye-vnd.json",
+   "storage_path": "content/physiology/sensornye-vnd.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/sensornye-vnd.json",
+   "size": 527323,
+   "sha1": "797b2548fcc73606009db2b6353def75ccf0951e",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/serdce-sosudistaya.json",
+   "storage_path": "content/physiology/serdce-sosudistaya.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/serdce-sosudistaya.json",
+   "size": 688137,
+   "sha1": "a5fdf4ef8fc30ea75f517e27e09eccf1efb98514",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  },
+  {
+   "path": "public/content/physiology/vozbudimye-sistemy.json",
+   "storage_path": "content/physiology/vozbudimye-sistemy.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/vozbudimye-sistemy.json",
+   "size": 629866,
+   "sha1": "21153f390e9f88429403c193de27ba0de36cd56c",
+   "uploaded_at": "2026-11-29T17:34:34.637Z"
+  }
+ ]
+}
