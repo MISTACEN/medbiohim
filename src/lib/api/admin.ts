@@ -131,11 +131,18 @@ export async function adminValidateContent(): Promise<any> { return api(endpoint
 /** Методические карточки препаратов: список и сохранение по ключу. */
 export async function adminListPreparationGuides(): Promise<any> { return api(endpoints.admin.preparationGuides()) as any; }
 export async function adminSavePreparationGuide(key: string, payload: Record<string, unknown>): Promise<any> { return api(endpoints.admin.preparationGuide(key), { method: "PUT", body: JSON.stringify(payload) }) as any; }
-/** Карточка препарата v2: архив, изображения, подписи и указатели. */
-export async function adminListTrainerCards(params: { limit?: number; offset?: number } = {}): Promise<any> {
+/**
+ * Карточка препарата v2: архив, изображения, подписи и указатели.
+ * Принимает готовую query-строку (`"limit=500"`) или объект параметров:
+ * после слияния физиологии и main в дереве живут оба вида вызова.
+ */
+export async function adminListTrainerCards(
+  params?: string | { limit?: number; offset?: number },
+): Promise<any> {
+  if (typeof params === "string") return api(endpoints.admin.trainerCards(params)) as any;
   const query = new URLSearchParams();
-  if (params.limit) query.set("limit", String(params.limit));
-  if (params.offset) query.set("offset", String(params.offset));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.offset) query.set("offset", String(params.offset));
   return api(endpoints.admin.trainerCards(query.toString())) as any;
 }
 export async function adminGetTrainerCard(id: string): Promise<any> { return api(endpoints.admin.trainerCard(id)) as any; }
