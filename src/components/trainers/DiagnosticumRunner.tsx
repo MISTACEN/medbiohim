@@ -32,10 +32,9 @@ import {
   clearExamStorage,
   type SavedExam,
 } from "@/components/trainers/diagnosticum-exam-storage";
-import {
-  attemptFromItem,
-  reviewFromSession,
-} from "@/components/trainers/diagnosticum-exam-resume";
+import { attemptFromItem, reviewFromSession } from "@/components/trainers/diagnosticum-exam-resume";
+import { useExamCountdown } from "@/components/trainers/useExamCountdown";
+import { sessionNotice } from "@/components/trainers/session-notice";
 import { DiagnosticumStatsDetails } from "@/components/trainers/DiagnosticumStatsDetails";
 import { DiagnosticumPartsList } from "@/components/trainers/DiagnosticumPartsList";
 import { DiagnosticumMessages } from "@/components/trainers/DiagnosticumMessages";
@@ -44,10 +43,7 @@ import { useDiagnosticumImage } from "@/components/trainers/use-diagnosticum-ima
 import { useDiagnosticumSelection } from "@/components/trainers/use-diagnosticum-selection";
 import { useDiagnosticumTextMode } from "@/components/trainers/use-diagnosticum-text-mode";
 import { useDiagnosticumParts } from "@/components/trainers/use-diagnosticum-parts";
-import {
-  useDiagnosticumHint,
-  useDiagnosticumRepeat,
-} from "@/components/trainers/use-diagnosticum-actions";
+import { useDiagnosticumHint, useDiagnosticumRepeat } from "@/components/trainers/use-diagnosticum-actions";
 import { DiagnosticumResultPanel } from "@/components/trainers/DiagnosticumResultPanel";
 import {
   DiagnosticumExamProgress,
@@ -117,7 +113,12 @@ export function DiagnosticumRunner({
   // Длина серии и таймер на вопрос — требования §7.4 концепции.
   const [examLength, setExamLength] = useState(10);
   const [examTime, setExamTime] = useState(90);
-  const [timeLeft, setTimeLeft] = useState(90);
+  // P-129/P-138: отсчёт по дедлайну — клики по варианту и фоновая вкладка
+  // больше не сдвигают таймер.
+  const { timeLeft, setTimeLeft } = useExamCountdown({
+    running: mode === "exam" && Boolean(examTime) && Boolean(attempt) && !result && !exam?.finished,
+    seconds: examTime,
+  });
   const [timedOut, setTimedOut] = useState(false);
   // Серия переживает перезагрузку: ход серии — в sessionStorage, само задание
   // восстанавливается с сервера по id попытки (без ключа ответа).
@@ -261,7 +262,7 @@ export function DiagnosticumRunner({
       setTimeLeft(examTime);
       setResumedNote(true);
     });
-  }, [mode, examLength, examTime]);
+  }, [mode, examLength, examTime, setTimeLeft]);
 
   // Сохраняем только активный вопрос: после ответа ждём перехода к следующему,
   // иначе после перезагрузки студент увидел бы уже отвеченное задание.
@@ -290,7 +291,7 @@ export function DiagnosticumRunner({
   }, [mode, exam?.finished]);
 
   // Ссылка на снимок текущей попытки (эффект с отменой — в отдельном хуке).
-  const imageUrl = useDiagnosticumImage(attempt?.question.image_card_id);
+  const imageUrl = useDiagnosticumImage(attempt?.attempt_id);
 
   const start = useCallback(async () => {
     // Новая попытка отменяет незавершённое восстановление серии.
@@ -298,6 +299,7 @@ export function DiagnosticumRunner({
     setBusy(true);
     setError(null);
     setNotice(null);
+    setResumedNote(false);
     setSelected({});
     setTextValues({});
     resetHints();
@@ -329,17 +331,18 @@ export function DiagnosticumRunner({
           setError("Сервер не собрал ни одного вопроса серии");
           return;
         }
+        // Таймер — из созданной серии, а не из локальной настройки (P-139).
+        const serverTimer = Number(started.data.timer_sec ?? 0);
         setSessionId(started.data.session_id);
+        setExamTime(serverTimer);
+        setTimeLeft(serverTimer);
         setSessionItems(started.data.items);
         setAttempt(attemptFromItem(first));
         setExam({ total: started.data.items.length, index: 1, scores: [], finished: false });
-        // Сервер честно говорит, какие выбранные карточки не вошли в серию:
-        // электронограммы и снимки без методички. Это не ошибка старта.
-        if (started.data.missing?.length) {
-          setNotice(
-            `В серию не вошли ${started.data.missing.length} выбранных карточек: нужны снимок и методичка.`,
-          );
-        }
+        // Неполная серия (пропущенные карточки или короткий раздел) — текст
+        // собирается в session-notice, чтобы раннер оставался в бюджете строк.
+        const sessionNote = sessionNotice(started.data, examLength);
+        if (sessionNote) setNotice(sessionNote);
       } catch {
         setError("Не удалось начать серию");
       } finally {
@@ -371,7 +374,7 @@ export function DiagnosticumRunner({
     } finally {
       setBusy(false);
     }
-  }, [mode, section, examLength, examTime, cardIds, extraParts, resetHints, resetRepeat, setSelected]);
+  }, [mode, section, examLength, examTime, cardIds, extraParts, resetHints, resetRepeat, setSelected, setTimeLeft]);
 
   // Части «назови объект» можно закрыть словами: их варианты прячем, а поле
   // ввода показываем отдельным блоком. Остальные части остаются выбором.
@@ -462,26 +465,18 @@ export function DiagnosticumRunner({
     setResult(null);
     setTimeLeft(examTime);
     setTimedOut(false);
-  }, [exam, examTime, sessionId, sessionItems, resetHints, setSelected, setTextValues]);
-
-  // Отсчёт только для активного вопроса экзамена: без результата и без итога.
-  useEffect(() => {
-    if (mode !== "exam" || !examTime || !attempt || result || !exam || exam.finished) return;
-    const timer = window.setInterval(() => {
-      setTimeLeft((value) => (value > 0 ? value - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [mode, examTime, attempt, result, exam]);
+  }, [exam, examTime, sessionId, sessionItems, resetHints, setSelected, setTextValues, setTimeLeft]);
 
   // Время вышло — ответ уходит автоматически с тем, что отмечено. Пустой выбор
   // тоже принимается: пропуск по времени не должен ждать студента.
   useEffect(() => {
     if (mode !== "exam" || !examTime || timeLeft > 0) return;
     if (!attempt || result || !exam || exam.finished) return;
+    // Чужое задание (из прежней серии) не отправляем автоматически.
+    if (sessionId && sessionItems.length && !sessionItems.some((item) => item.attempt_id === attempt.attempt_id)) return;
     setTimedOut(true);
     void submit();
-  }, [mode, examTime, timeLeft, attempt, result, exam, submit]);
-
+  }, [mode, examTime, timeLeft, attempt, result, exam, submit, sessionId, sessionItems]);
 
   return (
     <div className="space-y-4">

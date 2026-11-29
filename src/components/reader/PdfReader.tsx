@@ -89,7 +89,13 @@ export function PdfReader({ source }: { source: ReaderSource }) {
       setError("");
       try {
         const pdfjs = await import("pdfjs-dist");
-        pdfjs.GlobalWorkerOptions.workerSrc = (await import("pdfjs-dist/build/pdf.worker.min.mjs?url")).default;
+        // `?url` в сборке Next отдавал не строку, и pdf.js падал
+        // «Invalid workerSrc type». `new URL(..., import.meta.url)` — штатный
+        // способ получить у бандлера настоящий URL воркера строкой.
+        pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+          "pdfjs-dist/build/pdf.worker.min.mjs",
+          import.meta.url,
+        ).toString();
         let data: ArrayBuffer;
         if (source.type === "material") {
           const res = await fetch(`/api/v1/materials/${encodeURIComponent(source.id)}/file`, { credentials: "include" });

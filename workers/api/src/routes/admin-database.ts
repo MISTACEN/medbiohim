@@ -132,12 +132,35 @@ dbAdmin.get("/:id/rows/:table", requireAuth, async (c) => {
   }
   const limit = Math.min(500, Math.max(1, Number(c.req.query("limit")) || 100));
   const offset = Math.max(0, Number(c.req.query("offset")) || 0);
+  // Без ORDER BY страницы по `range()` могут переставляться: клиент, который
+  // листает таблицу целиком, получал бы пропуски и дубли.
+  const order = String(c.req.query("order") || "").trim();
+  // Поле «Поиск по строкам…» раньше уходило в `q` и терялось на сервере (P-176).
+  const term = String(c.req.query("q") || "").trim().slice(0, 120);
   try {
     const svc = createServiceClient(c.env);
     const client = svc || c.get("supabase");
-    const { data, error } = await client.from(t).select("*").range(offset, offset + limit - 1);
+    // `count` — чтобы интерфейс мог сказать «показано 500 из 7310», а не молчать (P-95).
+    let query = client.from(t).select("*", { count: "exact" }).range(offset, offset + limit - 1);
+    if (/^[a-z_]{1,40}$/.test(order)) query = query.order(order, { ascending: true });
+    if (term) {
+      // Колонки для поиска берём из живой строки: схему не угадываем, `ilike`
+      // по числам/датам не ставим (Postgres на нём падает).
+      const { data: sample } = await client.from(t).select("*").limit(1);
+      const textColumns = sample?.[0]
+        ? Object.keys(sample[0]).filter(
+            (name) => /^[a-z_]{1,40}$/.test(name) && typeof (sample[0] as Record<string, unknown>)[name] === "string",
+          )
+        : [];
+      const words = term.replace(/[%*(),]/g, " ").trim().split(/\s+/).filter(Boolean);
+      if (textColumns.length && words.length) {
+        const pattern = `*${words.join("*")}*`;
+        query = query.or(textColumns.slice(0, 12).map((name) => `${name}.ilike.${pattern}`).join(","));
+      }
+    }
+    const { data, error, count } = await query;
     if (error) throw error;
-    return c.json(ok({ items: data || [], limit, offset, mode: svc ? "service_role" : "user_jwt" }, rid));
+    return c.json(ok({ items: data || [], limit, offset, total: count ?? (data || []).length, mode: svc ? "service_role" : "user_jwt" }, rid));
   } catch (e: any) {
     const { body, status } = fail("DB_ROWS_FAILED", e?.message || "Rows failed", 422, rid);
     return c.json(body, status as 422);

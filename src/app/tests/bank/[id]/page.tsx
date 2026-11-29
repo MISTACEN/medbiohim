@@ -17,6 +17,10 @@ function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
     completedCorrect, answered, total, percent,
   } = bank;
 
+  // Сначала ждём bootstrap сессии: иначе на холодной загрузке авторизованный
+  // студент видит «Войдите» (тот же дефект, что P-107 на /materials).
+  if (bank.authLoading || loading) return <div className="card p-8 text-sm text-slate-500">Загрузка банка…</div>;
+
   if (!hasToken()) {
     return (
       <div className="card p-8 text-center">
@@ -25,8 +29,6 @@ function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
       </div>
     );
   }
-
-  if (loading) return <div className="card p-8 text-sm text-slate-500">Загрузка банка…</div>;
 
   if (error || !test) {
     return <div className="card p-8 text-sm text-[var(--status-critical-fg)]">{error || "Банк не найден"}</div>;

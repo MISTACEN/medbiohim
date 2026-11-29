@@ -53,6 +53,26 @@ for (const summary of index.manuals) {
       for (const question of bank.questions) {
         total += 1;
         assert.ok(question.text.length > 5, `${summary.slug}: empty question text`);
+        if (question.match) {
+          assert.ok(question.match.left.length >= 2, `${summary.slug}: match without left items`);
+          assert.ok(question.match.right.length >= 2, `${summary.slug}: match without right options`);
+          const pairs = [...String(question.answer || "").matchAll(/([А-ЯЁ])-([\d,]+)/g)];
+          assert.equal(
+            pairs.length,
+            question.match.left.length,
+            `${summary.slug}: match answer ${question.answer} does not cover every letter`
+          );
+          for (const pair of pairs) {
+            for (const digit of pair[2].split(",")) {
+              const value = Number(digit);
+              assert.ok(
+                Number.isInteger(value) && value >= 1 && value <= question.match.right.length,
+                `${summary.slug}: match answer ${question.answer} out of range (${question.match.right.length} options)`
+              );
+            }
+          }
+          continue;
+        }
         assert.ok(question.options.length >= 2, `${summary.slug}: question without options`);
         if (question.answer) {
           for (const part of question.answer.split(",")) {

@@ -4,7 +4,7 @@
  * (TECH-AUDIT-PLAN-2026-10-27 §6, D5).
  */
 import { api } from "./client";
-import { filterSafe, isAnnouncement } from "@/lib/guards";
+import { filterSafe, isAnnouncement, type Announcement } from "@/lib/guards";
 import { endpoints } from "../endpoints";
 import type {
   AcademicPlan,
@@ -27,6 +27,12 @@ export async function getPresenceCount(options: RequestInit = {}) {
 export async function getDashboard(options: RequestInit = {}) {
   const r = await api<Dashboard>(endpoints.misc.dashboard(), options);
   if (r?.ok && r.data) r.data = { ...r.data, announcements: filterSafe(r.data?.announcements, isAnnouncement) };
+  return r;
+}
+/** Объявления без тяжёлого дашборда: для счётчика непрочитанных в TopBar. */
+export async function getAnnouncements(options: RequestInit = {}) {
+  const r = await api<{ items: Announcement[]; count: number }>(endpoints.misc.announcements(), options);
+  if (r?.ok && r.data) r.data = { ...r.data, items: filterSafe(r.data?.items, isAnnouncement) };
   return r;
 }
 export async function getProgress(subjectId?: string, groupId?: string, options: RequestInit = {}) {

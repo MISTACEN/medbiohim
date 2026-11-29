@@ -239,7 +239,15 @@ export function useScheduleHub() {
     }
     clearDraft(draftKey);
     setDraftOffer(null);
-    setNote(`Сохранено в БД · версия ${(db.data as { version?: number }).version ?? "—"} · ${(db.data as { entries_saved?: number }).entries_saved ?? clean.length} занятий`);
+    // P-82: сервер больше не пересоздаёт занятия, а обновляет существующие;
+    // показываем сводку, чтобы было видно, что именно произошло.
+    const result = db.data as { version?: number; saved?: number; updated?: number; cancelled?: number };
+    const parts = [
+      `обновлено ${result.updated ?? 0}`,
+      `новых ${result.saved ?? clean.length}`,
+    ];
+    if (Number(result.cancelled) > 0) parts.push(`отменено ${result.cancelled}`);
+    setNote(`Сохранено в БД · версия ${result.version ?? "—"} · ${parts.join(" · ")}`);
     await load();
   }
 

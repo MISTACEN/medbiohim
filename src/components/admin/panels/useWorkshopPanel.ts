@@ -73,6 +73,8 @@ export function useWorkshopPanel() {
   }
 
   return {
+    // Роли приходят вместе с пользователем: пока его нет, отказ показывать нельзя (P-104).
+    authReady: Boolean(user),
     isAdmin, canModerate, settings,
     queue, reports, loading, busy, note, error, moderationNote, setModerationNote,
     load, saveMode, moderate, closeReport,

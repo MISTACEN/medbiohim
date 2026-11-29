@@ -49,6 +49,9 @@ export function useModerationPanel() {
     if (notificationsResult.ok) setNotifications(notificationsResult.data.items || []);
     const failure = [requestsResult, fixesResult].find((result) => !result.ok);
     if (failure && !failure.ok) setError(describeApiError(failure.error));
+    // Отказ в /staff/capabilities — это не «нет прав», а сбой: без этого панель
+    // навсегда показывала «доступен модераторам» без кнопки повтора (P-104).
+    if (!capabilitiesResult.ok) setError(describeApiError(capabilitiesResult.error));
     setLoading(false);
   }, []);
 

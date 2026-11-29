@@ -16,6 +16,7 @@ import {
   Search,
   Stethoscope,
 } from "lucide-react";
+import PracticeBodyBlock from "./PracticeBodyBlock";
 import TestRunner from "./TestRunner";
 import { LectureView } from "@/components/lectures/LectureView";
 import { listLectures } from "@/lib/api";
@@ -145,6 +146,11 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
     return () => {
       alive = false;
     };
+  }, []);
+
+  const goTo = useCallback((next: View) => {
+    setView(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
   const openManual = useCallback(async (slug: string) => {
@@ -444,7 +450,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 </h3>
                 <div className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
                   {work.body.map((paragraph, position) => (
-                    <p key={position}>{paragraph}</p>
+                    <PracticeBodyBlock key={position} text={paragraph} />
                   ))}
                 </div>
               </article>
@@ -457,7 +463,9 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <h2 className="text-lg font-bold">Задания в тетради</h2>
             <ol className="list-decimal space-y-1 pl-5 text-sm leading-6 text-slate-700">
               {finalLesson.tasks.map((task, position) => (
-                <li key={position}>{task}</li>
+                <li key={position}>
+                  <PracticeBodyBlock text={task} />
+                </li>
               ))}
             </ol>
           </section>
@@ -493,7 +501,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
         <button
           type="button"
           onClick={() => {
-            setView({ kind: "manual", slug: manual.slug });
+            goTo({ kind: "manual", slug: manual.slug });
             setTab("questions");
           }}
           className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
@@ -559,10 +567,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setView({ kind: "lecture", lessonId: lesson.id, lectureId: String(lessonLecture.id) });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
+                  onClick={() => goTo({ kind: "lecture", lessonId: lesson.id, lectureId: String(lessonLecture.id) })}
                   className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
                 >
                   <BookOpen className="h-4 w-4" /> Читать лекцию
@@ -609,9 +614,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
               {manual.banks.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setView({ kind: "manual", slug: manual.slug });
-                  }}
+                  onClick={() => setView({ kind: "manual", slug: manual.slug })}
                   className="font-semibold underline"
                 >
                   Открыть банки раздела
@@ -684,7 +687,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                     </h4>
                     <div className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
                       {work.body.map((paragraph, position) => (
-                        <p key={position}>{paragraph}</p>
+                        <PracticeBodyBlock key={position} text={paragraph} />
                       ))}
                     </div>
                   </article>
@@ -700,7 +703,9 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 <h4 className="text-sm font-bold text-slate-800">Задания в тетради</h4>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-6 text-slate-700">
                   {lesson.tasks.map((task, position) => (
-                    <li key={position}>{task}</li>
+                    <li key={position}>
+                      <PracticeBodyBlock text={task} />
+                    </li>
                   ))}
                 </ol>
               </div>
@@ -765,10 +770,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => {
-                      setView({ kind: "lesson", lessonId: item.id });
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
+                    onClick={() => goTo({ kind: "lesson", lessonId: item.id })}
                     className="flex items-center gap-4 rounded-xl border bg-white p-4 text-left transition hover:border-indigo-300 hover:shadow-sm"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-extrabold text-indigo-600">
@@ -825,10 +827,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             </div>
             <button
               type="button"
-              onClick={() => {
-                setView({ kind: "final" });
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              onClick={() => goTo({ kind: "final" })}
               className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
             >
               Открыть <ChevronRight className="h-4 w-4" />

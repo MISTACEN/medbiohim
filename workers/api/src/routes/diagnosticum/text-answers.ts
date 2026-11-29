@@ -6,9 +6,11 @@
  * никогда не вызывается для вариантов ответа и не перебивает точное совпадение,
  * поэтому проверка остаётся дешёвой и предсказуемой.
  */
-import { aiCompareAnswer, type AiDebug, type AiEnv } from "./ai-grade";
+import { AI_CORRECT_MIN_CONFIDENCE, aiCompareAnswer, type AiDebug, type AiEnv } from "./ai-grade";
 import { compareAnswer } from "./grading-text";
 import type { AnswerKey, Question } from "./types";
+import type { Env } from "../../env";
+import { aiDailyQuota, logAiQuotaRejection, withAiCall } from "../../lib/ai-usage";
 
 export type TextOutcome = {
   /** Что ввёл студент (обрезано до 300 символов). */
@@ -28,6 +30,8 @@ export async function judgeTextAnswers(input: {
   answers: AnswerKey;
   submittedText: Record<string, string>;
   env: TextEnv;
+  /** Кто и в каком запросе тратит ИИ: нужно для журнала и суточной квоты. */
+  usage?: { userId?: string | null; requestId?: string | null };
 }): Promise<{
   verdicts: Record<string, boolean>;
   outcomes: Record<string, TextOutcome>;
@@ -36,7 +40,6 @@ export async function judgeTextAnswers(input: {
   const verdicts: Record<string, boolean> = {};
   const outcomes: Record<string, TextOutcome> = {};
   const debug: Record<string, AiDebug> = {};
-  let aiUsed = false;
 
   for (const [partId, raw] of Object.entries(input.submittedText)) {
     const part = input.question.parts.find((entry) => entry.id === partId);
@@ -55,24 +58,51 @@ export async function judgeTextAnswers(input: {
     let source: TextOutcome["source"] = grade.source;
     let reason = grade.reason;
 
-    if (grade.verdict !== "correct" && answer && !aiUsed) {
-      const ai = await aiCompareAnswer({
-        answer,
-        target: targets[0],
-        prompt: part.title,
-        env: input.env,
-      });
-      // Одна попытка ИИ на ответ: в сложном задании несколько текстовых частей,
-      // но платить за каждую не нужно — правила уже отработали.
-      aiUsed = true;
-      debug[partId] = ai.debug;
-      if (ai.grade) {
-        const g = ai.grade;
-        source = "ai";
-        reason = g.reason;
-        // «Частично верно» не зачитываем: название препарата либо то, либо нет.
-        // Такой ответ остаётся сомнительным и виден в разборе с пояснением ИИ.
-        grade = { verdict: g.verdict === "partial" ? "unsure" : g.verdict, confidence: g.confidence, source: "none" };
+    if (grade.verdict !== "correct" && answer) {
+      // Проверяем каждую часть, где правила не совпали: раньше флаг `aiUsed`
+      // разрешал один ИИ-вызов на всю попытку, и остальные части молча
+      // оставались незачтёнными, а порядок обхода зависел от ключей JSON.
+      const env = input.env as unknown as Env;
+      const userId = input.usage?.userId ?? null;
+      const usage = {
+        route: "POST /diagnosticum/answer",
+        feature: "diagnosticum_text" as const,
+        userId,
+        requestId: input.usage?.requestId ?? null,
+      };
+      // Квота проверяется только для известного пользователя: без него (тесты,
+      // внутренние вызовы) поведение остаётся прежним.
+      const quota = userId
+        ? await aiDailyQuota(env, "diagnosticum_text", userId)
+        : { allowed: true, limit: null, used: 0, remaining: null };
+      if (!quota.allowed) {
+        // Лимит исчерпан — остаёмся на правилах, но отказ виден в журнале.
+        await logAiQuotaRejection(env, usage);
+      } else {
+        const ai = await withAiCall(
+          env,
+          usage,
+          () =>
+            aiCompareAnswer({
+              answer,
+              targets,
+              prompt: part.title,
+              env: input.env,
+            }),
+          { describe: (result) => ({ provider: result.debug.provider, model: null }) },
+        );
+        debug[partId] = ai.debug;
+        if (ai.grade) {
+          const g = ai.grade;
+          source = "ai";
+          reason = g.reason;
+          // «Частично верно» не зачитываем (название препарата либо то, либо нет),
+          // а «верно» с уверенностью ниже порога — это сомнение, а не балл:
+          // раньше код зачитывал `correct` с любой confidence.
+          const hesitant = g.verdict === "correct" && g.confidence < AI_CORRECT_MIN_CONFIDENCE;
+          const verdictFromAi = g.verdict === "partial" || hesitant ? "unsure" : g.verdict;
+          grade = { verdict: verdictFromAi, confidence: g.confidence, source: "none" };
+        }
       }
     }
 

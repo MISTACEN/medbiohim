@@ -1,0 +1,36 @@
+{
+ "cns": {
+  "manual_total": 294,
+  "site_total": 294,
+  "mismatches": [],
+  "only_manual": [],
+  "only_site": []
+ },
+ "krov-endokrin": {
+  "manual_total": 384,
+  "site_total": 384,
+  "mismatches": [],
+  "only_manual": [],
+  "only_site": []
+ },
+ "serdce-sosudistaya": {
+  "manual_total": 310,
+  "site_total": 312,
+  "mismatches": [],
+  "only_manual": [
+   199,
+   311
+  ],
+  "only_site": [
+   13,
+   14
+  ]
+ },
+ "vozbudimye-sistemy": {
+  "manual_total": 289,
+  "site_total": 289,
+  "mismatches": [],
+  "only_manual": [],
+  "only_site": []
+ }
+}

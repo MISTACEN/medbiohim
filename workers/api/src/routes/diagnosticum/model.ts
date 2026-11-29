@@ -54,6 +54,17 @@ export const DIAGNOSTICUM_MODES: DiagnosticumMode[] = [
 
 /** Сколько подсказок доступно и сколько стоит каждая (в баллах из 100). */
 export const MAX_HINTS = 4;
+
+/**
+ * Сколько подсказок обещать клиенту.
+ *
+ * В экзамене и на электронограммах `POST /hint` отвечает 409 `HINTS_NOT_ALLOWED`,
+ * поэтому `hints_total: 4` в контракте рекламировал недоступную возможность (P-130).
+ */
+export function hintsTotalFor(mode: string | null | undefined): number {
+  const value = String(mode || "");
+  return value === "exam" || value === "electronogram" ? 0 : MAX_HINTS;
+}
 export const HINT_PENALTY = 10;
 
 import type {

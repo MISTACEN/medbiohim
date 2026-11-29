@@ -2,7 +2,19 @@
 
 import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, ListChecks, RotateCcw, XCircle } from "lucide-react";
-import { answersAsSet, isCorrect, type PhysiologyTestGroup } from "@/lib/physiologyContent";
+import {
+  MATCH_LETTERS,
+  answersAsSet,
+  answersInOrder,
+  hasGradedAnswer,
+  isCorrect,
+  isCorrectMatch,
+  isCorrectOrder,
+  isMatchQuestion,
+  isOrderingQuestion,
+  matchAnswerMap,
+  type PhysiologyTestGroup,
+} from "@/lib/physiologyContent";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 
@@ -22,22 +34,76 @@ export default function TestRunner({
   // Ключ есть не у каждого вопроса: в части банков размечена только половина.
   // Оцениваем лишь вопросы с ключом, остальные идут режимом разбора.
   const gradedCount = useMemo(
-    () => group.questions.filter((item) => answersAsSet(item.answer || "").length > 0).length,
+    () => group.questions.filter((item) => hasGradedAnswer(item)).length,
     [group]
   );
   const [index, setIndex] = useState(0);
   const [picks, setPicks] = useState<number[]>([]);
+  /** Выбор в задании на соответствие: буква → номера вариантов справа. */
+  const [matchPicks, setMatchPicks] = useState<Record<string, number[]>>({});
   const [checked, setChecked] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
 
   const question = group.questions[index];
   const correctAnswer = useMemo(() => answersAsSet(question?.answer || ""), [question]);
-  const questionGraded = correctAnswer.length > 0;
-  const multiple = correctAnswer.length > 1;
+  const expectedOrder = useMemo(() => answersInOrder(question?.answer || ""), [question]);
+  const matchQuestion = isMatchQuestion(question) ? question : undefined;
+  const expectedMatch = useMemo(
+    () => (matchQuestion ? matchAnswerMap(question?.answer || "") : {}),
+    [question, matchQuestion]
+  );
+  const questionGraded = matchQuestion ? Object.keys(expectedMatch).length > 0 : correctAnswer.length > 0;
+  // Задание на последовательность: порядок кликов — это и есть ответ.
+  const ordering = useMemo(
+    () => isOrderingQuestion(question?.text || "", question?.answer || ""),
+    [question]
+  );
+  const multiple = !ordering && correctAnswer.length > 1;
+  const matchFilled = matchQuestion
+    ? matchQuestion.match.left.filter((_, leftIndex) => (matchPicks[MATCH_LETTERS[leftIndex]] ?? []).length > 0).length
+    : 0;
+  const canCheck = matchQuestion ? matchFilled === matchQuestion.match.left.length : picks.length > 0;
+  const answerOk = checked
+    ? matchQuestion
+      ? isCorrectMatch(matchPicks, question.answer)
+      : ordering
+        ? isCorrectOrder(picks, question.answer)
+        : isCorrect(picks, question.answer)
+    : false;
+  // В модель уходит текст вариантов: номера без расшифровки бесполезны.
+  const matchChosenText = matchQuestion
+    ? matchQuestion.match.left
+        .map((leftItem, leftIndex) => {
+          const letter = MATCH_LETTERS[leftIndex];
+          const numbers = matchPicks[letter] ?? [];
+          const options = numbers.map((number) => matchQuestion.match.right[number - 1]).filter(Boolean);
+          return `${letter}. ${leftItem} → ${options.length ? options.join(", ") : "—"}`;
+        })
+        .join("; ")
+    : "";
+  const matchExpectedText = matchQuestion
+    ? Object.entries(expectedMatch)
+        .map(([letter, numbers]) => `${letter} → ${numbers.join(", ")}`)
+        .join("; ")
+    : "";
+  const matchExpectedFullText = matchQuestion
+    ? Object.entries(expectedMatch)
+        .map(([letter, numbers]) => {
+          const options = numbers.map((number) => matchQuestion.match.right[number - 1]).filter(Boolean);
+          return `${letter}. ${options.join(", ")}`;
+        })
+        .join("; ")
+    : "";
 
   function toggle(option: number) {
     if (checked) return;
+    if (ordering) {
+      setPicks((current) =>
+        current.includes(option) ? current.filter((value) => value !== option) : [...current, option]
+      );
+      return;
+    }
     if (multiple) {
       setPicks((current) =>
         current.includes(option) ? current.filter((value) => value !== option) : [...current, option]
@@ -47,9 +113,25 @@ export default function TestRunner({
     setPicks([option]);
   }
 
+  function toggleMatch(letter: string, option: number) {
+    if (checked) return;
+    setMatchPicks((current) => {
+      const chosen = current[letter] ?? [];
+      return {
+        ...current,
+        [letter]: chosen.includes(option) ? chosen.filter((value) => value !== option) : [...chosen, option],
+      };
+    });
+  }
+
   function check() {
-    if (!picks.length || !questionGraded) return;
-    if (isCorrect(picks, question.answer)) setScore((value) => value + 1);
+    if (!canCheck || !questionGraded) return;
+    const right = matchQuestion
+      ? isCorrectMatch(matchPicks, question.answer)
+      : ordering
+        ? isCorrectOrder(picks, question.answer)
+        : isCorrect(picks, question.answer);
+    if (right) setScore((value) => value + 1);
     setChecked(true);
   }
 
@@ -60,12 +142,14 @@ export default function TestRunner({
     }
     setIndex((value) => value + 1);
     setPicks([]);
+    setMatchPicks({});
     setChecked(false);
   }
 
   function restart() {
     setIndex(0);
     setPicks([]);
+    setMatchPicks({});
     setChecked(false);
     setScore(0);
     setFinished(false);
@@ -130,7 +214,13 @@ export default function TestRunner({
       <div className="mt-1 flex flex-wrap items-center gap-2">
         <span className="text-xs text-slate-400">
           {questionGraded
-            ? multiple ? "Отметьте все верные варианты — их несколько" : "Выберите один вариант"
+            ? matchQuestion
+              ? "Для каждого пункта слева отметьте номера подходящих вариантов"
+              : ordering
+                ? "Нажимайте варианты в нужном порядке — позиция появится на бейдже"
+                : multiple
+                  ? "Отметьте все верные варианты — их несколько"
+                  : "Выберите один вариант"
             : "Ключа в источнике нет — режим разбора без оценки"}
         </span>
         {questionGraded && multiple && !checked && (
@@ -138,39 +228,112 @@ export default function TestRunner({
             <ListChecks className="h-3.5 w-3.5" /> несколько ответов
           </span>
         )}
+        {questionGraded && ordering && !checked && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-warn-fg)]">
+            <ListChecks className="h-3.5 w-3.5" /> выбран порядок: {picks.length || 0} из {correctAnswer.length}
+          </span>
+        )}
+        {questionGraded && matchQuestion && !checked && (
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-warn-fg)]">
+            <ListChecks className="h-3.5 w-3.5" /> заполнено: {matchFilled} из {matchQuestion.match.left.length}
+          </span>
+        )}
       </div>
 
       <div className="mt-3 grid gap-2">
-        {question.options.map((option, optionIndex) => {
-          const number = optionIndex + 1;
-          const selected = picks.includes(number);
-          const isRight = checked && correctAnswer.includes(number);
-          const isWrong = checked && selected && !correctAnswer.includes(number);
-          return (
-            <AnswerOption
-              key={number}
-              badge={number}
-              state={isRight ? "correct" : isWrong ? "wrong" : selected ? "selected" : "idle"}
-              onSelect={() => toggle(number)}
-            >
-              {option}
-            </AnswerOption>
-          );
-        })}
+        {matchQuestion ? (
+          <>
+            <div className="rounded-xl bg-slate-50 p-3 text-sm leading-5 text-slate-700">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                {matchQuestion.match.headers?.[1] ?? "Варианты"}
+              </p>
+              <ol className="mt-1 space-y-0.5">
+                {matchQuestion.match.right.map((option, optionIndex) => (
+                  <li key={optionIndex}>
+                    <span className="font-bold text-slate-500">{optionIndex + 1})</span> {option}
+                  </li>
+                ))}
+              </ol>
+            </div>
+            {matchQuestion.match.left.map((leftItem, leftIndex) => {
+              const letter = MATCH_LETTERS[leftIndex];
+              const chosen = matchPicks[letter] ?? [];
+              const expected = expectedMatch[letter] ?? [];
+              return (
+                <div key={letter} className="rounded-xl border border-slate-200 p-3">
+                  <p className="text-sm font-semibold leading-5 text-slate-900">
+                    <span className="mr-1 font-extrabold text-indigo-600">{letter}.</span>
+                    {leftItem}
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {matchQuestion.match.right.map((option, optionIndex) => {
+                      const number = optionIndex + 1;
+                      const selected = chosen.includes(number);
+                      const isRight = checked && expected.includes(number);
+                      const isWrong = checked && selected && !expected.includes(number);
+                      return (
+                        <button
+                          key={number}
+                          type="button"
+                          title={option}
+                          onClick={() => toggleMatch(letter, number)}
+                          disabled={checked}
+                          className={
+                            "h-8 w-8 rounded-lg border text-sm font-bold " +
+                            (isRight
+                              ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
+                              : isWrong
+                                ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
+                                : selected
+                                  ? "border-indigo-500 bg-indigo-50 text-indigo-700"
+                                  : "border-slate-200 text-slate-600 hover:border-indigo-300")
+                          }
+                        >
+                          {number}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </>
+        ) : (
+          question.options.map((option, optionIndex) => {
+            const number = optionIndex + 1;
+            const selected = picks.includes(number);
+            const isRight = checked && correctAnswer.includes(number);
+            const isWrong = checked && selected && !correctAnswer.includes(number);
+            return (
+              <AnswerOption
+                key={number}
+                badge={ordering && selected ? picks.indexOf(number) + 1 : number}
+                state={isRight ? "correct" : isWrong ? "wrong" : selected ? "selected" : "idle"}
+                onSelect={() => toggle(number)}
+              >
+                {option}
+              </AnswerOption>
+            );
+          })
+        )}
       </div>
 
       {checked && (
         <div
           className={
             "mt-4 flex items-start gap-2 rounded-xl p-3 text-sm " +
-            (isCorrect(picks, question.answer) ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]")
+            (answerOk ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]")
           }
         >
-          {isCorrect(picks, question.answer) ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
+          {answerOk ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : <XCircle className="mt-0.5 h-4 w-4 shrink-0" />}
           <span>
-            {isCorrect(picks, question.answer)
+            {answerOk
               ? "Верно."
-              : `Неверно. Правильный ответ: ${correctAnswer.join(", ")}.`}
+              : matchQuestion
+                ? `Неверно. Правильное соответствие: ${matchExpectedText}.`
+                : ordering
+                  ? `Неверно. Правильная последовательность: ${expectedOrder.join(" → ")}.`
+                  : `Неверно. Правильный ответ: ${correctAnswer.join(", ")}.`}
           </span>
         </div>
       )}
@@ -199,13 +362,24 @@ export default function TestRunner({
         />
       )}
 
-      {checked && !isCorrect(picks, question.answer) && (
+      {checked && !answerOk && (
         <ExplainWithAi
           className="mt-3"
           question={question.text}
           // В модель уходит текст вариантов, а не номера: «2» без текста бесполезен.
-          chosen={picks.map((number) => question.options[number - 1]).filter(Boolean).join("; ")}
-          correct={correctAnswer.map((number) => question.options[number - 1]).filter(Boolean).join("; ")}
+          chosen={
+            matchQuestion
+              ? matchChosenText
+              : picks.map((number) => question.options[number - 1]).filter(Boolean).join(" → ")
+          }
+          correct={
+            matchQuestion
+              ? matchExpectedFullText
+              : (ordering ? expectedOrder : correctAnswer)
+                  .map((number) => question.options[number - 1])
+                  .filter(Boolean)
+                  .join(" → ")
+          }
           subjectSlug={subjectSlug}
           subjectName={subjectName}
         />
@@ -216,7 +390,7 @@ export default function TestRunner({
           <button
             type="button"
             onClick={checked ? next : check}
-            disabled={!picks.length}
+            disabled={!canCheck}
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {checked ? "Далее" : "Проверить"}

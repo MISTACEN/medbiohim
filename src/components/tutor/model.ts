@@ -60,7 +60,9 @@ export const MODULE_LINKS = [
   { href: "/study#подготовка", label: "План подготовки", icon: ListChecks },
   { href: "/cards", label: "Карточки SRS", icon: BookOpenCheck },
   { href: "/cards?tab=packs", label: "Пак карточек по теме", icon: Sparkles },
-  { href: "/tests/preparation", label: "Устный экзамен", icon: GraduationCap },
+  // Индексной страницы /tests/preparation нет (маршрут живёт только как
+  // /tests/preparation/[id]) — ведём в хаб тестов, откуда выбирается тест.
+  { href: "/tests", label: "Устный экзамен", icon: GraduationCap },
   { href: "__attach__", label: "Конспект из файла/аудио", icon: NotebookPen },
 ];
 

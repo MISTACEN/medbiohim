@@ -87,10 +87,19 @@ export function TrainerCardEditor() {
   const createFileRef = useRef<HTMLInputElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
+  // Сервер отдаёт не больше 50 карточек за запрос, а в фиде их 236: раньше
+  // редактор видел только 20 и искал по ним (P-145). Читаем все страницы.
   async function loadList() {
-    const res = await adminListTrainerCards();
-    if (res.ok) setItems(res.data.items || []);
-    else setError(describeApiError(res.error));
+    const all: CardSummary[] = [];
+    for (let offset = 0; offset < 5000; offset += 50) {
+      const res = await adminListTrainerCards({ limit: 50, offset });
+      if (!res.ok) { setError(describeApiError(res.error)); return; }
+      const page = (res.data.items || []) as CardSummary[];
+      all.push(...page);
+      if (!page.length || all.length >= Number(res.data.total ?? 0)) break;
+    }
+    setError("");
+    setItems(all);
   }
 
   useEffect(() => {

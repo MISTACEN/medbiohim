@@ -58,6 +58,7 @@ export function registerSchedule(admin: AdminApp) {
         .eq("is_active", true)
         .maybeSingle();
       let scheduleId = existing?.id as string | undefined;
+      let version = Number(existing?.version || 0);
       if (!scheduleId) {
         const { data: created, error: cErr } = await db
           .from("schedules")
@@ -66,12 +67,30 @@ export function registerSchedule(admin: AdminApp) {
           .maybeSingle();
         if (cErr || !created) return error(c, rid, 503, "DB_ERROR", cErr?.message || "Не удалось создать schedule");
         scheduleId = created.id;
+        version = Number(created.version || 1);
       } else {
-        await db.from("schedules").update({ version: Number(existing?.version || 0) + 1 }).eq("id", scheduleId);
+        version = Number(existing?.version || 0) + 1;
+        await db.from("schedules").update({ version }).eq("id", scheduleId);
       }
-      const { error: delErr } = await db.from("schedule_entries").delete().eq("schedule_id", scheduleId);
-      if (delErr) return error(c, rid, 503, "DB_ERROR", delErr.message || "Не удалось очистить занятия");
-      if (!entries.length) return c.json(ok({ saved: 0, schedule_id: scheduleId, group_id: groupId, semester }, rid));
+      // P-82: раньше здесь стоял delete() всего набора, а от schedule_entries.id
+      // каскадом висят attendance_records и study_plans — любое пересохранение
+      // расписания стирало посещаемость студентов. Теперь занятие с тем же
+      // (дата, время, предмет, тип) обновляется с сохранением id, исчезнувшее
+      // помечается is_cancelled, и только новые строки вставляются.
+      const { data: current, error: curErr } = await db
+        .from("schedule_entries")
+        .select("id,date,start_time,subject_id,subject_name,type")
+        .eq("schedule_id", scheduleId)
+        .limit(2000);
+      if (curErr) return error(c, rid, 503, "DB_ERROR", curErr.message || "Не удалось прочитать занятия");
+      const entryKey = (row: any) => [
+        String(row.date || "").slice(0, 10),
+        String(row.start_time || "").slice(0, 8),
+        String(row.subject_id || row.subject_name || ""),
+        String(row.type || ""),
+      ].join("|");
+      const idByKey = new Map<string, string>();
+      for (const row of current || []) idByKey.set(entryKey(row), String((row as any).id));
       const rows = entries.map((e: any, i: number) => ({
         schedule_id: scheduleId,
         date: String(e.date || "").slice(0, 10) || null,
@@ -90,14 +109,39 @@ export function registerSchedule(admin: AdminApp) {
         teacher: e.teacher || null,
         sort_order: e.sort_order != null ? Number(e.sort_order) : i,
       })).filter((r: any) => r.date && r.start_time);
+      const toUpdate: any[] = [];
+      const toInsert: any[] = [];
+      const kept = new Set<string>();
+      for (const row of rows) {
+        const id = idByKey.get(entryKey(row));
+        if (id) {
+          kept.add(id);
+          toUpdate.push({ ...row, id });
+        } else {
+          toInsert.push(row);
+        }
+      }
+      const toCancel = [...idByKey.values()].filter((id) => !kept.has(id));
       let saved = 0;
-      for (let i = 0; i < rows.length; i += 200) {
-        const chunk = rows.slice(i, i + 200);
+      let updated = 0;
+      for (let i = 0; i < toUpdate.length; i += 200) {
+        const chunk = toUpdate.slice(i, i + 200);
+        const { error: upErr } = await db.from("schedule_entries").upsert(chunk, { onConflict: "id" });
+        if (upErr) return error(c, rid, 503, "DB_ERROR", upErr.message || "Не удалось обновить занятия");
+        updated += chunk.length;
+      }
+      for (let i = 0; i < toInsert.length; i += 200) {
+        const chunk = toInsert.slice(i, i + 200);
         const { error: insErr } = await db.from("schedule_entries").insert(chunk);
         if (insErr) return error(c, rid, 503, "DB_ERROR", insErr.message || "Не удалось сохранить занятия");
         saved += chunk.length;
       }
-      return c.json(ok({ saved, schedule_id: scheduleId, group_id: groupId, semester }, rid));
+      for (let i = 0; i < toCancel.length; i += 200) {
+        const chunk = toCancel.slice(i, i + 200);
+        const { error: canErr } = await db.from("schedule_entries").update({ is_cancelled: true }).in("id", chunk);
+        if (canErr) return error(c, rid, 503, "DB_ERROR", canErr.message || "Не удалось отметить отменённые занятия");
+      }
+      return c.json(ok({ saved, updated, cancelled: toCancel.length, version, schedule_id: scheduleId, group_id: groupId, semester }, rid));
     } catch {
       return error(c, rid, 503, "DB_ERROR", "Не удалось сохранить расписание");
     }

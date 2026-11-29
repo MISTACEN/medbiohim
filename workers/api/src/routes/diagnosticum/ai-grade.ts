@@ -107,8 +107,22 @@ export function parseVerdict(raw: string): AiTextGrade | null {
   return null;
 }
 
-function userPrompt(input: { answer: string; target: string; prompt: string }): string {
-  return [`Задание: ${input.prompt}`, `Эталон: ${input.target}`, `Ответ студента: ${input.answer}`].join("\n");
+/**
+ * Порог зачёта ИИ-вердикта: `correct` с меньшей уверенностью — это «нужна ручная
+ * проверка», а не балл. Раньше порог жил только в промпте.
+ */
+export const AI_CORRECT_MIN_CONFIDENCE = 0.6;
+
+/**
+ * В промпт уходят все допустимые формулировки: раньше ИИ видел только первую
+ * (`targets[0]`) и мог назвать верный ответ неверным из-за другой записи эталона.
+ */
+function userPrompt(input: { answer: string; targets: string[]; prompt: string }): string {
+  const targets = input.targets.filter(Boolean);
+  const targetLine = targets.length > 1
+    ? `Эталон: ${targets[0]} (допустимо также: ${targets.slice(1).join("; ")})`
+    : `Эталон: ${targets[0] || ""}`;
+  return [`Задание: ${input.prompt}`, targetLine, `Ответ студента: ${input.answer}`].join("\n");
 }
 
 /**
@@ -125,7 +139,7 @@ const WORKERS_AI_MODELS = [
 
 async function viaWorkersAi(input: {
   answer: string;
-  target: string;
+  targets: string[];
   prompt: string;
   env: AiEnv;
 }): Promise<AiResult> {
@@ -176,7 +190,7 @@ async function viaWorkersAi(input: {
 
 async function viaGemini(input: {
   answer: string;
-  target: string;
+  targets: string[];
   prompt: string;
   env: AiEnv;
 }): Promise<AiResult> {
@@ -227,7 +241,8 @@ async function viaGemini(input: {
 /** `grade: null` — ИИ недоступен или не разобрали ответ; правила остаются в силе. */
 export async function aiCompareAnswer(input: {
   answer: string;
-  target: string;
+  /** Все допустимые формулировки эталона, а не только первая. */
+  targets: string[];
   prompt: string;
   env: AiEnv;
 }): Promise<AiResult> {

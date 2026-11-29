@@ -4,6 +4,8 @@ import { getStorageBackend } from "../lib/b2";
 import type { Env } from "../env";
 import { fail, ok, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { checkUploadAllowance } from "../lib/upload-quota";
+import { canDeleteKey, canReadKey, safeKey } from "../lib/storage-keys";
 
 const storage = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
@@ -26,23 +28,6 @@ const ALLOWED_TYPES = new Set([
 // B2 (если настроен) → Upstash → null. Единая поверхность put/get/del/signedReadUrl.
 function getBucket(env: Env) {
   return getStorageBackend(env);
-}
-
-function safeKey(value: string | null): string | null {
-  if (!value || value.length > 500) return null;
-  if (value.startsWith("/") || value.includes("\\") || value.split("/").some((part) => part === "." || part === "..")) return null;
-  if (/[\u0000-\u001f\u007f]/u.test(value)) return null;
-  return value;
-}
-
-function canReadKey(key: string, userId: string): boolean {
-  // shared/cards — фото карточек: их видят все авторизованные, иначе фото
-  // опубликованного в мастерскую пака не открывалось бы у других студентов.
-  return key.startsWith(`users/${userId}/`) || key.startsWith("histology/") || key.startsWith("shared/cards/");
-}
-
-function canDeleteKey(key: string, userId: string): boolean {
-  return key.startsWith(`users/${userId}/`);
 }
 
 storage.post("/upload", requireAuth, async (c) => {
@@ -83,6 +68,18 @@ storage.post("/upload", requireAuth, async (c) => {
   }
 
   const user = c.get("user");
+  // P-117: тот же лимит частоты и квоты, что у /files/upload.
+  try {
+    const denial = await checkUploadAllowance(c.env, c.get("supabase"), user.id, file.size);
+    if (denial) {
+      const { body, status } = fail(denial.code, denial.message, denial.status, rid);
+      return c.json(body, status as 429);
+    }
+  } catch (quotaError) {
+    console.error("[storage:quota]", { error: String(quotaError), requestId: rid });
+    const { body, status } = fail("DB_UNAVAILABLE", "Не удалось проверить лимит загрузок", 503, rid);
+    return c.json(body, status as 503);
+  }
   const cleanName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(-100) || "upload.bin";
   // scope=card — фото карточек: лежат в общей папке обложек, чтобы карточку
   // из мастерской могли открыть другие студенты.

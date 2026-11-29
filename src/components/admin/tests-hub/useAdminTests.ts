@@ -10,6 +10,7 @@ import {
   adminBuildTestVariants,
   adminContentArchive,
   adminDbList,
+  adminDbListAll,
   adminDbUpdate,
   hasToken,
   type AdminDbRow,
@@ -57,7 +58,7 @@ export function useAdminTests() {
       adminDbList("subjects", 500),
       adminDbList("modules", 500),
       adminDbList("topics", 1000),
-      adminDbList("questions", 5000),
+      adminDbListAll("questions", 500, "id"),
     ]);
     if (a.ok) setTests(a.data.items || []);
     if (b.ok) setSubjects(b.data.items || []);

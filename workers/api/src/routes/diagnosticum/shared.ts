@@ -99,8 +99,19 @@ export async function loadBank(
   return { bank: { guides: (guidesQuery.data || []) as GuideRow[], cards, structureTitles } };
 }
 
+/**
+ * Задание для браузера: без `image_card_id`. По id карточки `/trainers/feed/:id`
+ * называет препарат, то есть отдаёт ответ до ответа во всех режимах, включая экзамен.
+ * Полное задание остаётся в строке попытки — картинку отдаёт маршрут попытки.
+ */
+export function publicQuestion(question: Question): { prompt: string; parts: Question["parts"] } {
+  return { prompt: question.prompt, parts: question.parts };
+}
+
 export type AttemptRow = {
   id: string;
+  /** Карточка препарата: нужна маршруту изображения, в браузер не уходит. */
+  card_id?: string | null;
   mode: DiagnosticumMode;
   section: string | null;
   guide_key: string;
@@ -112,7 +123,43 @@ export type AttemptRow = {
   hints_used: number | null;
   answered_at: string | null;
   created_at: string;
+  /** Серия, если попытка запущена в серии (одиночные попытки — null). */
+  session_id?: string | null;
 };
+
+export type SessionRow = {
+  id: string;
+  status: string;
+  timer_sec: number | null;
+  created_at: string;
+  finished_at: string | null;
+};
+
+/** Серия попытки — для проверки статуса и таймера перед приёмом ответа. */
+export async function loadSession(
+  client: Client,
+  sessionId: string,
+): Promise<{ row: SessionRow } | { error: "DB_UNAVAILABLE" }> {
+  const { data, error } = await client
+    .from("diagnosticum_sessions")
+    .select("id,status,timer_sec,created_at,finished_at")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (error || !data) return { error: "DB_UNAVAILABLE" };
+  return { row: data as SessionRow };
+}
+
+/**
+ * Дедлайн серии: начало серии плюс её бюджет времени. `null` — серия без
+ * таймера; такой ответ не ограничивается.
+ */
+export function sessionDeadline(row: SessionRow): number | null {
+  const timer = Number(row.timer_sec);
+  if (!Number.isFinite(timer) || timer <= 0) return null;
+  const started = Date.parse(String(row.created_at));
+  if (!Number.isFinite(started)) return null;
+  return started + timer * 1000;
+}
 
 /**
  * Попытка читается service-клиентом: колонка `answers` намеренно не выдана
@@ -128,7 +175,7 @@ export async function loadAttempt(
 ): Promise<{ row: AttemptRow } | { error: "NOT_FOUND" | "DB_UNAVAILABLE" }> {
   const { data, error } = await client
     .from("diagnosticum_attempts")
-    .select("id,mode,section,guide_key,question,answers,hints,hints_used,answered_at,created_at")
+    .select("id,mode,section,guide_key,card_id,question,answers,hints,hints_used,answered_at,created_at,session_id")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();

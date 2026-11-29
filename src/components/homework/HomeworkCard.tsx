@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChevronDown, Clock, Loader2, Send } from "lucide-react";
+import { CalendarDays, ChevronDown, Clock, Loader2, Paperclip, Send, X } from "lucide-react";
 
 import { SkeletonList } from "@/components/ui/Skeleton";
 
@@ -77,6 +77,32 @@ export function HomeworkCard({ hw, item }: { hw: HomeworkDataView; item: Homewor
                 placeholder="Ваш ответ на задание…"
                 className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm outline-none focus:border-indigo-400"
               />
+              {/* P-105: некоторые задания требуют файл (реферат, рисунок). */}
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 font-semibold">
+                  <Paperclip className="h-4 w-4" />
+                  {hw.attachment ? "Заменить файл" : "Приложить файл"}
+                  <input
+                    type="file"
+                    className="sr-only"
+                    accept=".pdf,.doc,.docx,.txt,.rtf,.png,.jpg,.jpeg,.webp"
+                    onChange={(e) => hw.setAttachment(e.target.files?.[0] ?? null)}
+                  />
+                </label>
+                {hw.attachment && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-xs">
+                    {hw.attachment.name}
+                    <button
+                      type="button"
+                      aria-label="Убрать файл"
+                      onClick={() => hw.setAttachment(null)}
+                      className="rounded-full p-0.5 hover:bg-slate-200"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                )}
+              </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"

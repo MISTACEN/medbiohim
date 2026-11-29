@@ -29,6 +29,8 @@ export type TeacherSubmission = {
   grade: number | null;
   teacher_comment: string | null;
   text_answer: string | null;
+  /** Вложение сдачи из личного хранилища студента (P-105). */
+  file_id?: string | null;
   submitted_at: string | null;
   graded_at: string | null;
   student_name?: string;

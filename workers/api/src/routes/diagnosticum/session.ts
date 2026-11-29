@@ -11,6 +11,7 @@ import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import type { Env } from "../../env";
 import {
   MAX_HINTS,
+  hintsTotalFor,
   stringList,
   type GuideRow,
   type Submitted,
@@ -18,11 +19,11 @@ import {
 import { gradeAnswer, hintFor } from "./grading";
 import { judgeTextAnswers, type TextOutcome } from "./text-answers";
 import type { AiDebug } from "./ai-grade";
-import {
-  UUID_PATTERN,
-  isMissingTable,
+import { guardSession, saveAnswer } from "./session-guard";
+import { UUID_PATTERN, isMissingTable,
   loadAttempt,
   loadStructureTitles,
+  publicQuestion,
   type SupabaseError,
 } from "./shared";
 import { stats } from "./session-stats";
@@ -196,40 +197,48 @@ session.post("/answer", requireAuth, async (c) => {
     return c.json(errorBody, status as 409);
   }
 
+  // Статус серии и её таймер проверяются до проверки ответа.
+  const guard = await guardSession(service, attempt);
+  if (!guard.ok) return c.json(fail(guard.code, guard.message, guard.status, rid).body, guard.status);
+
   // В колонке answers лежит готовый AnswerKey ({parts: {...}}) — тот же объект,
   // что строит buildQuestion (см. /start). Раньше его оборачивали в {parts}
   // второй раз: key.correct был undefined и /answer падал INTERNAL на живой БД.
   const answerKey = attempt.answers && typeof attempt.answers === "object" ? attempt.answers : { parts: {} };
   // Текстовые части проверяются отдельно: правила, затем один запрос к ИИ.
   const text = Object.keys(submittedText).length
-    ? await judgeTextAnswers({
+          ? await judgeTextAnswers({
         question: attempt.question,
         answers: answerKey,
         submittedText,
         env: c.env,
+        usage: { userId: c.get("user").id, requestId: rid },
       })
     : { verdicts: {} as Record<string, boolean>, outcomes: {} as Record<string, TextOutcome>, debug: {} as Record<string, AiDebug> };
   const result = gradeAnswer(answerKey, submitted, Number(attempt.hints_used || 0), text.verdicts);
-  const feedback = {
-    parts: result.parts,
-    guide_key: attempt.guide_key,
-    ...(Object.keys(text.outcomes).length ? { text: text.outcomes } : {}),
-  };
+  // Экзамен: разбор в БД не пишем. `diagnosticum_attempts.feedback` открыт
+  // authenticated на SELECT, поэтому `{parts, guide_key}` читался через
+  // PostgREST сразу после ответа — эталон утекал до конца серии (P-132).
+  // Разбор экзамена собирается на итоге серии по `answers`, не по `feedback`.
+  const feedback = attempt.mode === "exam"
+    ? {
+        score: result.score,
+        // Только «верно/неверно» по частям: без id, формулировок и объяснений.
+        parts_correct: Object.fromEntries(result.parts.map((part) => [part.part_id, part.correct])),
+      }
+    : {
+        parts: result.parts,
+        guide_key: attempt.guide_key,
+        ...(Object.keys(text.outcomes).length ? { text: text.outcomes } : {}),
+      };
 
-  const update = await service
-    .from("diagnosticum_attempts")
-    .update({
-      correct: result.correct,
-      score: result.score,
-      feedback,
-      answered_at: new Date().toISOString(),
-    })
-    .eq("id", attempt.id);
-  if (update.error) {
-    console.error("[diagnosticum:answer]", update.error.message, rid);
-    const { body: errorBody, status } = fail("DB_UNAVAILABLE", "Не удалось сохранить ответ", 503, rid);
-    return c.json(errorBody, status as 503);
-  }
+  const saved = await saveAnswer(service, attempt.id, {
+    correct: result.correct,
+    score: result.score,
+    feedback,
+    answered_at: new Date().toISOString(),
+  });
+  if (!saved.ok) return c.json(fail(saved.code, saved.message, saved.status, rid).body, saved.status);
 
   // Экзамен: до завершения серии не показываем ни разбор, ни название препарата —
   // только балл. Иначе эталон утекает в браузер после первого ответа.
@@ -308,8 +317,9 @@ session.get("/attempt/:id", requireAuth, async (c) => {
         attempt_id: attempt.id,
         mode: attempt.mode,
         section: String(attempt.section || ""),
-        question: attempt.question,
-        hints_total: MAX_HINTS,
+        // Без `image_card_id`: по нему /trainers/feed/:id называет препарат.
+        question: publicQuestion(attempt.question),
+        hints_total: hintsTotalFor(attempt.mode),
         hints_used: Number(attempt.hints_used || 0),
         answered: Boolean(attempt.answered_at),
       },

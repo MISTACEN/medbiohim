@@ -56,15 +56,43 @@ export function registerOverview(admin: AdminApp) {
     } catch (dbError) { console.error("[admin]", dbError); return error(c, rid, 503, "DB_UNAVAILABLE", "Центр управления временно недоступен"); }
   });
 
+/**
+ * Читает таблицу целиком страницами по 1000.
+ *
+ * PostgREST отдаёт не больше 1000 строк за запрос, поэтому `limit(5000)` фактически
+ * читал 1000 — проверка контента объявляла сиротами все связи за срезом (P-177).
+ * `order` обязателен: без него `range()` может переставлять строки между страницами.
+ */
+async function readAll(
+  db: any,
+  table: string,
+  columns: string,
+  order: string,
+  filter?: (query: any) => any,
+) {
+  const SIZE = 1000;
+  const rows: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += SIZE) {
+    let query = db.from(table).select(columns).order(order, { ascending: true }).range(from, from + SIZE - 1);
+    if (filter) query = filter(query);
+    const { data, error } = await query;
+    if (error) return { data: null as Record<string, unknown>[] | null, error };
+    const page = (data || []) as Record<string, unknown>[];
+    rows.push(...page);
+    if (page.length < SIZE) break;
+  }
+  return { data: rows, error: null };
+}
+
   admin.get("/content/validate", requireAuth, async (c) => {
     const rid = requestId(), db = c.get("supabase");
     if (!await gate(c, STRICT_ADMINS)) return;
     try {
       const [tests, questions, links, exam] = await Promise.all([
-        db.from("tests").select("id,title,is_published,archived_at").limit(1000),
-        db.from("questions").select("id,is_published,archived_at").limit(5000),
-        db.from("test_questions").select("test_id,question_id").limit(10000),
-        db.from("exam_questions").select("id,text,answer,subject_slug,type,is_published").eq("is_published", true).limit(5000)
+        readAll(db, "tests", "id,title,is_published,archived_at", "id"),
+        readAll(db, "questions", "id,is_published,archived_at", "id"),
+        readAll(db, "test_questions", "test_id,question_id", "question_id"),
+        readAll(db, "exam_questions", "id,text,answer,subject_slug,type,is_published", "id", (q) => q.eq("is_published", true))
       ]);
       if (tests.error || questions.error || links.error || exam.error) return error(c, rid, 503, "VALIDATION_FAILED", "Не удалось проверить данные");
       const testIds = new Set((tests.data || []).map((x: any) => String(x.id)));

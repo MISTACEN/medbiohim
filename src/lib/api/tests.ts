@@ -66,6 +66,25 @@ export async function listMyAttempts(subjectId?: string, groupId?: string, optio
   if (groupId) q.set("group_id", groupId);
   return api<any>(endpoints.tests.myAttempts(q.toString() || undefined), options);
 }
+
+/** История попыток с фильтрами и страницами (P-88). */
+export type MyAttemptsQuery = {
+  subjectId?: string;
+  /** ISO-дата или YYYY-MM-DD — нижняя граница `started_at`. */
+  from?: string;
+  to?: string;
+  limit?: number;
+  offset?: number;
+};
+export async function listMyAttemptsPage(query: MyAttemptsQuery = {}, options: RequestInit = {}) {
+  const q = new URLSearchParams();
+  if (query.subjectId) q.set("subject_id", query.subjectId);
+  if (query.from) q.set("from", query.from);
+  if (query.to) q.set("to", query.to);
+  if (query.limit) q.set("limit", String(query.limit));
+  if (query.offset) q.set("offset", String(query.offset));
+  return api<any>(endpoints.tests.myAttempts(q.toString() || undefined), options);
+}
 export async function startTestAttempt(id: string, groupId?: string) {
   return api<any>(endpoints.tests.attemptStart(id), { method: "POST", body: JSON.stringify(groupId ? { group_id: groupId } : {}) });
 }

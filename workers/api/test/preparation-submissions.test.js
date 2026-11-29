@@ -40,7 +40,8 @@ test("с методичкой одобренная карточка станов
 
   const admin = await source("../src/routes/admin/preparation-submissions.ts");
   assert.match(admin, /buildIdentifyQuestion\(service, guideKey\)/);
-  assert.match(admin, /question,\n      hotspots: \[\]/);
+  // \r?\n — файл в рабочей копии может быть с CRLF (git autocrlf на Windows).
+  assert.match(admin, /question,\r?\n      hotspots: \[\]/);
 
   const mine = await source("../src/routes/trainers/04-mine.ts");
   // Правка доводится до атласа, удаление снимает публикацию.

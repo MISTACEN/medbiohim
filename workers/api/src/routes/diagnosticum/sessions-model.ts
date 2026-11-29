@@ -168,15 +168,37 @@ export type AttemptRow = {
   section: string | null;
   question: Question | null;
   answers: { parts?: Record<string, { correct?: string[]; explanation?: string }> } | null;
-  feedback: { parts?: unknown } | null;
+  feedback: { parts?: unknown; parts_correct?: Record<string, boolean> } | null;
   correct: boolean | null;
   score: number | null;
   answered_at: string | null;
 };
 
+/**
+ * Разбор экзаменационной попытки без эталона в БД.
+ *
+ * `feedback` для экзамена хранит только отметки «верно/неверно» по частям
+ * (`parts_correct`), а объяснение берётся из ключа `answers`, который студенту
+ * напрямую не выдан. Так разбор остаётся на итоге серии и не утекает раньше (P-132).
+ */
+function partsFromAnswers(
+  answers: NonNullable<AttemptRow["answers"]>["parts"] = {},
+  verdicts: Record<string, boolean> = {},
+) {
+  return Object.entries(answers).map(([partId, key]) => ({
+    part_id: partId,
+    correct: verdicts[partId] === true,
+    missing: [] as string[],
+    extra: [] as string[],
+    explanation: key.explanation,
+  }));
+}
+
 /** Разбор попытки: эталон отдаётся только после завершения серии. */
 export function reviewOf(row: AttemptRow) {
-  const parts = row.feedback && Array.isArray(row.feedback.parts) ? row.feedback.parts : [];
+  const parts = row.feedback && Array.isArray(row.feedback.parts)
+    ? row.feedback.parts
+    : partsFromAnswers(row.answers?.parts, row.feedback?.parts_correct);
   return {
     attempt_id: row.id,
     index: Number(row.session_index ?? 0),

@@ -34,6 +34,8 @@ community.get("/posts", requireAuth, async (c) => {
       .limit(50);
     // Без выбранной группы показываем только общую ленту, а не посты чужих групп.
     query = groupId ? query.eq("group_id", groupId) : query.is("group_id", null);
+    // Скрытые модератором посты (is_deleted) не должны оставаться в ленте.
+    query = query.eq("is_deleted", false);
     const { data, error } = await query;
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Сообщество недоступно", 503, rid);
@@ -96,12 +98,16 @@ community.post("/posts", requireAuth, async (c) => {
         return c.json(body, status as 403);
       }
     }
+    // В живой схеме есть legacy-колонка `text` с NOT NULL и без default:
+    // без неё insert падал 23502 и публикация была невозможна.
+    const bodyText = String(payload.body || "").slice(0, 10000);
     const { data, error } = await supabase
       .from("community_posts")
       .insert({
         author_id: user.id,
         title: String(payload.title || "").slice(0, 200),
-        body: String(payload.body || "").slice(0, 10000),
+        body: bodyText,
+        text: bodyText,
         group_id: targetGroup || null,
       })
       .select("id,title,created_at")

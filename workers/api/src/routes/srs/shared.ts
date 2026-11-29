@@ -126,19 +126,36 @@ export function summarize(rows: SrsRow[], subjectNamesBySlug: Map<string, string
   };
 }
 
+/**
+ * «Новых» — точный счёт, а не длина среза.
+ *
+ * Раньше читались первые 1000 вопросов и вычитались покрытые: при 6314
+ * доступных вопросах счётчик не мог показать больше 1000 (P-184). Теперь —
+ * `count(exact)` всего и пачками по покрытым, которые ещё опубликованы.
+ */
 export async function countNewQuestions(supabase: any, cards: SrsRow[]): Promise<number> {
-  const covered = new Set(
-    cards.filter((row) => row.source_type === "question" && row.source_id).map((row) => String(row.source_id)),
-  );
-  try {
-    const { data, error } = await supabase
+  const covered = [
+    ...new Set(
+      cards.filter((row) => row.source_type === "question" && row.source_id).map((row) => String(row.source_id)),
+    ),
+  ];
+  const live = () =>
+    supabase
       .from("questions")
-      .select("id")
+      .select("id", { count: "exact", head: true })
       .eq("is_published", true)
-      .is("archived_at", null)
-      .limit(2000);
+      .is("archived_at", null);
+  try {
+    const { count: total, error } = await live();
     if (error) return 0;
-    return (data || []).filter((row: any) => !covered.has(String(row.id))).length;
+    if (!covered.length) return Number(total || 0);
+    let coveredLive = 0;
+    for (let i = 0; i < covered.length; i += 100) {
+      const { count, error: chunkError } = await live().in("id", covered.slice(i, i + 100));
+      if (chunkError) return 0;
+      coveredLive += Number(count || 0);
+    }
+    return Math.max(0, Number(total || 0) - coveredLive);
   } catch {
     return 0;
   }

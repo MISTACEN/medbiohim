@@ -141,7 +141,12 @@ test("frontend renders sources and the explain-after-error button", async () => 
   assert.match(explain, /Объяснить · ИИ/);
 
   const runner = await source("../../../src/components/physiology/TestRunner.tsx");
-  assert.match(runner, /checked && !isCorrect\(picks, question\.answer\)/);
+  // Кнопка «Объяснить · ИИ» — только после проверки и только при неверном ответе.
+  // Раннер вынес результат в `answerOk` (учитывает multiple/ordering/match),
+  // а условие показа осталось прежним: checked && !answerOk.
+  assert.match(runner, /const answerOk = checked/);
+  assert.match(runner, /isCorrect\(picks, question\.answer\)/);
+  assert.match(runner, /\{checked && !answerOk && \(/);
   assert.match(runner, /subjectSlug=\{subjectSlug\}/);
 
   // Чат тьютора живёт вкладкой хаба «Инструменты»: компонент TutorWorkspace,

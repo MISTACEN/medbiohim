@@ -12,7 +12,7 @@ export type TeacherEnv = { Bindings: Env; Variables: AuthVariables };
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const ASSIGNMENT_ROLES = new Set(["teacher", "curator", "assistant"]);
 export const SUBMISSION_FIELDS =
-  "id,homework_id,user_id,status,grade,teacher_comment,text_answer,submitted_at,updated_at";
+  "id,homework_id,user_id,status,grade,teacher_comment,text_answer,file_id,submitted_at,updated_at";
 
 /**
  * В homework_submissions нет колонки graded_at: дата проверки лежит в

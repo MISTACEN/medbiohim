@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { useSubjectPage } from "@/components/subjects/useSubjectPage";
 import { SubjectHeader } from "@/components/subjects/SubjectHeader";
 import { SubjectPortalPanels } from "@/components/subjects/SubjectPortalPanels";
@@ -29,7 +30,16 @@ function SubjectPageInner({ params }: { params: Promise<{ id: string }> }) {
       <div className="card min-h-48 animate-pulse p-5" />
     </div>
   );
-  if (page.error && !page.subject) return <div className="card p-6 text-sm text-[var(--status-critical-fg)]">{page.error}</div>;
+  if (page.error && !page.subject) {
+    return (
+      <div className="card space-y-3 p-6">
+        <div className="text-sm text-[var(--status-critical-fg)]">{page.error}</div>
+        <Link href="/subjects" className="btn-secondary inline-flex text-sm">
+          К предметам
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

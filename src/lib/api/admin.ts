@@ -4,6 +4,7 @@
  */
 import { api } from "./client";
 import { endpoints } from "../endpoints";
+import type { AdminDbRow } from "./types";
 
 const ADMIN_DB_ID = "supabase_primary";
 
@@ -70,7 +71,31 @@ export async function adminRollbackAudit(id: string): Promise<any> { return api(
 export async function adminDbDelete(table: string, id: string): Promise<any> { return api(endpoints.admin.databaseRows(ADMIN_DB_ID, table, `id=${encodeURIComponent(id)}`), { method: "DELETE" }) as any; }
 export async function adminDbDeleteByKey(table: string, key: Record<string, unknown>): Promise<any> { return adminDbDelete(table, String(key.id || "")); }
 export async function adminDbInsert(table: string, row: Record<string, unknown>): Promise<any> { return api(endpoints.admin.databaseRows(ADMIN_DB_ID, table), { method: "POST", body: JSON.stringify(row) }) as any; }
-export async function adminDbList(table: string, limit = 200): Promise<any> { return api(endpoints.admin.databaseRows(ADMIN_DB_ID, table, `limit=${encodeURIComponent(String(limit))}`)) as any; }
+export async function adminDbList(table: string, limit = 200, offset = 0, order?: string): Promise<any> {
+  const query = new URLSearchParams({ limit: String(limit) });
+  if (offset) query.set("offset", String(offset));
+  if (order) query.set("order", order);
+  return api(endpoints.admin.databaseRows(ADMIN_DB_ID, table, query.toString())) as any;
+}
+
+/**
+ * Читает таблицу целиком страницами по `pageSize`.
+ *
+ * Сервер режет выдачу `rows` до 500 строк (`admin-database.ts`), поэтому
+ * `adminDbList("questions", 5000)` отдавал 500 из 7310 — редакторы вопросов
+ * работали с произвольным куском банка (P-167, P-173, P-174).
+ */
+export async function adminDbListAll(table: string, pageSize = 500, order?: string): Promise<any> {
+  const items: AdminDbRow[] = [];
+  for (let offset = 0; offset < 100000; offset += pageSize) {
+    const res = await adminDbList(table, pageSize, offset, order);
+    if (!res.ok) return res;
+    const page = (res.data.items || []) as AdminDbRow[];
+    items.push(...page);
+    if (page.length < pageSize || (res.data.total && items.length >= Number(res.data.total))) break;
+  }
+  return { ok: true, data: { items } };
+}
 export async function adminDbMeta(): Promise<any> { return api(endpoints.admin.databaseTables(ADMIN_DB_ID)) as any; }
 export async function adminDbUpdate(table: string, id: string, payload: Record<string, unknown>): Promise<any> { return api(endpoints.admin.databaseRows(ADMIN_DB_ID, table), { method: "PATCH", body: JSON.stringify({ id, patch: payload }) }) as any; }
 export async function adminDbUpdateByKey(table: string, key: Record<string, unknown>, payload: Record<string, unknown>): Promise<any> { return adminDbUpdate(table, String(key.id || ""), payload); }
@@ -107,7 +132,12 @@ export async function adminValidateContent(): Promise<any> { return api(endpoint
 export async function adminListPreparationGuides(): Promise<any> { return api(endpoints.admin.preparationGuides()) as any; }
 export async function adminSavePreparationGuide(key: string, payload: Record<string, unknown>): Promise<any> { return api(endpoints.admin.preparationGuide(key), { method: "PUT", body: JSON.stringify(payload) }) as any; }
 /** Карточка препарата v2: архив, изображения, подписи и указатели. */
-export async function adminListTrainerCards(query?: string): Promise<any> { return api(endpoints.admin.trainerCards(query)) as any; }
+export async function adminListTrainerCards(params: { limit?: number; offset?: number } = {}): Promise<any> {
+  const query = new URLSearchParams();
+  if (params.limit) query.set("limit", String(params.limit));
+  if (params.offset) query.set("offset", String(params.offset));
+  return api(endpoints.admin.trainerCards(query.toString())) as any;
+}
 export async function adminGetTrainerCard(id: string): Promise<any> { return api(endpoints.admin.trainerCard(id)) as any; }
 export async function adminCreateTrainerCard(payload: Record<string, unknown>): Promise<any> { return api(endpoints.admin.trainerCardCreate(), { method: "POST", body: JSON.stringify(payload) }) as any; }
 export async function adminUpdateTrainerCard(id: string, payload: Record<string, unknown>): Promise<any> { return api(endpoints.admin.trainerCard(id), { method: "PATCH", body: JSON.stringify(payload) }) as any; }
@@ -139,8 +169,23 @@ export async function adminUpdateLecture(id: string, payload: Record<string, unk
 export async function adminDeleteLecture(id: string): Promise<any> { return api(endpoints.admin.lecture(id), { method: "DELETE" }) as any; }
 export async function adminPublishLecture(id: string): Promise<any> { return api(endpoints.admin.lecturePublish(id), { method: "POST", body: "{}" }) as any; }
 export async function adminRejectLecture(id: string): Promise<any> { return api(endpoints.admin.lectureReject(id), { method: "POST", body: "{}" }) as any; }
+/**
+ * Админские «Материалы» — это `public.materials` (P-109), а не загруженные файлы.
+ * Возвращаются и опубликованные материалы, и черновики: 87 записей на сайте
+ * раньше были невидимы в админке.
+ */
 export async function adminListMaterials(): Promise<any> { return api(endpoints.admin.materials()) as any; }
-export async function adminDeleteMaterial(id: string): Promise<any> { return api(endpoints.admin.material(id), { method: "DELETE" }) as any; }
+/** Материал из загруженного файла: создаётся черновиком. */
+export async function adminCreateMaterial(payload: Record<string, unknown>): Promise<any> {
+  return api(endpoints.admin.materials(), { method: "POST", body: JSON.stringify(payload) }) as any;
+}
+export async function adminUpdateMaterial(id: string, payload: Record<string, unknown>): Promise<any> {
+  return api(endpoints.admin.material(id), { method: "PATCH", body: JSON.stringify(payload) }) as any;
+}
+/** Снятие с публикации: строка и файл остаются, материал можно вернуть. */
+export async function adminUnpublishMaterial(id: string): Promise<any> {
+  return api(endpoints.admin.material(id), { method: "DELETE" }) as any;
+}
 export async function adminListQuestions(params: Record<string, unknown> = {}): Promise<any> {
   const q = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => { if (v != null && v !== "") q.set(k, String(v)); });

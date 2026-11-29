@@ -1,11 +1,43 @@
 "use client";
 
-import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, FileDown, Loader2, RotateCcw } from "lucide-react";
+
+import { getFile } from "@/lib/api/files";
 
 import { OpenAnswersReview } from "@/components/teacher/OpenAnswersReview";
 
 import { chipStyle } from "./model";
 import type { TeacherWorkspaceView } from "./useTeacherWorkspace";
+
+/**
+ * Вложение к сдаче: файл лежит в личном хранилище студента, проверяющему
+ * выдаётся подписанная ссылка (P-105).
+ */
+function AttachmentLink({ id }: { id: string }) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          const result: any = await getFile(id);
+          const url = String(result?.data?.download?.url ?? "");
+          if (url) window.open(url, "_blank", "noopener,noreferrer");
+        } finally {
+          setBusy(false);
+        }
+      }}
+      className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold"
+      style={{ borderColor: "var(--border)" }}
+    >
+      {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
+      Файл работы
+    </button>
+  );
+}
 
 /** Вкладка «Работы на проверку»: очередь открытых ответов и мои задания. */
 export function TeacherQueue({ tw }: { tw: TeacherWorkspaceView }) {
@@ -49,6 +81,8 @@ export function TeacherQueue({ tw }: { tw: TeacherWorkspaceView }) {
                     {item.status === "submitted" ? "На проверке" : item.status || "—"}
                   </span>
                 </div>
+
+                {item.file_id && <AttachmentLink id={String(item.file_id)} />}
 
                 {item.text_answer ? (
                   <p className="whitespace-pre-wrap text-sm" style={{ color: "var(--text)" }}>

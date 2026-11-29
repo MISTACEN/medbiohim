@@ -75,22 +75,41 @@ my.get("/", requireAuth, async (c) => {
   }
 });
 
+/**
+ * История попыток: фильтры по предмету и периоду + страницы.
+ *
+ * Раньше маршрут отдавал жёстко последние 100 без `offset` и фильтров — после
+ * сотни попыток старые было не достать, а выбрать «только химия» нельзя (P-88).
+ */
 my.get("/attempts", requireAuth, async (c) => {
   const rid = requestId();
   const user = c.get("user");
   const supabase = c.get("supabase");
+  const subjectId = String(c.req.query("subject_id") || "").trim();
+  const from = String(c.req.query("from") || "").trim();
+  const to = String(c.req.query("to") || "").trim();
+  const limit = Math.min(100, Math.max(1, Number(c.req.query("limit")) || 50));
+  const offset = Math.max(0, Math.min(20_000, Number(c.req.query("offset")) || 0));
+  if (subjectId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(subjectId)) {
+    const { body, status } = fail("VALIDATION_ERROR", "Некорректный ID предмета", 422, rid);
+    return c.json(body, status as 422);
+  }
   try {
-    const { data, error } = await supabase
+    let query = supabase
       .from("test_attempts")
-      .select("id,test_id,status,score,started_at,finished_at")
-      .eq("user_id", user.id)
+      .select("id,test_id,status,score,started_at,finished_at", { count: "exact" })
+      .eq("user_id", user.id);
+    if (subjectId) query = query.eq("tests.subject_id", subjectId);
+    if (from) query = query.gte("started_at", from);
+    if (to) query = query.lte("started_at", to);
+    const { data, error, count } = await query
       .order("started_at", { ascending: false })
-      .limit(100);
+      .range(offset, offset + limit - 1);
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Попытки недоступны", 503, rid);
       return c.json(body, status as 503);
     }
-    return c.json(ok({ items: data || [] }, rid));
+    return c.json(ok({ items: data || [], total: count ?? (data || []).length, limit, offset }, rid));
   } catch {
     const { body, status } = fail("DB_UNAVAILABLE", "Попытки недоступны", 503, rid);
     return c.json(body, status as 503);

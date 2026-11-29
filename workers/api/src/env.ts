@@ -1,3 +1,13 @@
+/**
+ * Форма биндинга Workers AI.
+ *
+ * `Ai` объявлен глобально только в @cloudflare/workers-types (конфиг воркера),
+ * а фронтовый tsc видит этот файл через тесты и глобального имени не знает.
+ * Локальный алиас описывает ту же форму и не мешает воркеру: приведение к
+ * конкретному `run` всё равно делается на месте вызова.
+ */
+type Ai = { run?: (model: string, payload: unknown) => Promise<unknown> };
+
 /** Typed environment bindings for the Worker. */
 export type Env = {
   // Cloudflare Workers AI (no API key; bound in wrangler.toml).

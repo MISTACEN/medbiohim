@@ -6,7 +6,7 @@
  * `TestQuestionsTable` и `TestQuestionModal` этой папки.
  */
 import { useEffect, useMemo, useState } from "react";
-import { adminContentArchive, adminDbList, adminUpdateBankQuestion, hasToken, type AdminDbRow } from "@/lib/api";
+import { adminContentArchive, adminDbList, adminDbListAll, adminUpdateBankQuestion, hasToken, type AdminDbRow } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { CORRECT_TYPES, draftToPayload, toDraft, type QuestionDraft, type QuestionOption } from "./model";
@@ -31,7 +31,7 @@ export function useTestQuestions() {
   async function load() {
     setLoading(true);
     const [questions, subjectRows, moduleRows, topicRows] = await Promise.all([
-      adminDbList("questions", 1000),
+      adminDbListAll("questions", 500, "id"),
       adminDbList("subjects", 500),
       adminDbList("modules", 500),
       adminDbList("topics", 1000),

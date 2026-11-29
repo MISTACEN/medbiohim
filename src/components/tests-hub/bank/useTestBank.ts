@@ -209,6 +209,7 @@ export function useTestBank(params: Promise<{ id: string }>) {
 
   return {
     loading,
+    authLoading,
     error,
     test,
     questions,
