@@ -12,26 +12,10 @@ import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
 import { STRICT_ADMINS, bodyJson, error, gate, type AdminApp } from "./shared";
+import { normalizeSetItems } from "../../../../../src/shared/diagnosticum/sets-core";
 
-const MAX_ITEMS = 60;
 const MAX_TITLE = 120;
 const SET_ID = /^[a-z0-9_-]{1,40}$/;
-
-type SetItem = { exam: string; key: string };
-
-export function normalizeItems(value: unknown): SetItem[] | null {
-  if (!Array.isArray(value)) return null;
-  const items: SetItem[] = [];
-  const seen = new Set<string>();
-  for (const raw of value.slice(0, MAX_ITEMS)) {
-    const entry = raw as { exam?: unknown; key?: unknown };
-    const key = String(entry?.key ?? "").trim();
-    if (!key || seen.has(key)) continue;
-    seen.add(key);
-    items.push({ exam: String(entry?.exam ?? "").slice(0, 16), key });
-  }
-  return items;
-}
 
 export function registerDiagnosticumSets(admin: AdminApp) {
   admin.get("/diagnosticum-sets", requireAuth, async (c) => {
@@ -64,7 +48,7 @@ export function registerDiagnosticumSets(admin: AdminApp) {
     const title = String(body?.title ?? "").trim().slice(0, MAX_TITLE);
     if (title.length < 3) return error(c, rid, 422, "VALIDATION_ERROR", "Название набора слишком короткое");
 
-    const items = normalizeItems(body?.items);
+    const items = normalizeSetItems(body?.items);
     if (!items || !items.length) {
       return error(c, rid, 422, "VALIDATION_ERROR", "В наборе нет ни одной позиции");
     }

@@ -8,15 +8,9 @@
  * ошибка чтения — набор работает как раньше, а не исчезает.
  */
 import type { AuthVariables } from "../../middleware/auth";
+import { mapSetRows } from "../../../../../src/shared/diagnosticum/sets-core";
 import { isMissingTable } from "./shared";
 import { FIRST_DIAGNOSTICUM, type DiagnosticumSet } from "./sets";
-
-type SetRow = {
-  id?: unknown;
-  title?: unknown;
-  items?: unknown;
-  is_active?: unknown;
-};
 
 /** Читает активные наборы. Никогда не бросает: ошибка = фолбэк на код. */
 export async function loadActiveSets(
@@ -33,17 +27,6 @@ export async function loadActiveSets(
     return [FIRST_DIAGNOSTICUM];
   }
 
-  const sets = ((data || []) as SetRow[])
-    .map((row) => {
-      const items = (Array.isArray(row.items) ? row.items : [])
-        .map((item) => {
-          const entry = item as { exam?: unknown; key?: unknown };
-          return { exam: String(entry?.exam ?? ""), key: String(entry?.key ?? "") };
-        })
-        .filter((item) => item.key);
-      return { id: String(row.id ?? ""), title: String(row.title ?? ""), items };
-    })
-    .filter((set) => set.id && set.title && set.items.length);
-
+  const sets = mapSetRows(data);
   return sets.length ? sets : [FIRST_DIAGNOSTICUM];
 }
