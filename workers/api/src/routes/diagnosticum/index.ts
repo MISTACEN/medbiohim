@@ -27,6 +27,7 @@ import {
 } from "./model";
 import { MODE_LABELS, isConstraintViolation, isMissingTable, loadBank } from "./shared";
 import { FIRST_DIAGNOSTICUM, isSetSection, setGuides } from "./sets";
+import { loadActiveSets } from "./sets-store";
 import session from "./session";
 import sessions from "./sessions";
 import sessionsList from "./sessions-list";
@@ -66,16 +67,20 @@ diagnosticum.get("/", requireAuth, async (c) => {
 
   // Набор первой диагностики — первым разделом: он собран из тех же методичек,
   // но по списку концепции, и его неполнота видна сразу («18 из 19»).
-  const first = setGuides(FIRST_DIAGNOSTICUM, loaded.bank.guides);
+  // Состав набора читается из базы (`diagnosticum_sets`), а `sets.ts` остаётся
+  // фолбэком: нет таблицы, пусто или ошибка чтения — работает набор из кода.
+  const activeSets = await loadActiveSets(c.get("supabase"));
+  const firstSet = activeSets[0];
+  const first = setGuides(firstSet, loaded.bank.guides);
   const sections = [
     {
-      section: FIRST_DIAGNOSTICUM.title,
+      section: firstSet.title,
       total: first.guides.length,
       systems: [],
       ...(first.missing.length ? { missing: first.missing.length } : {}),
     },
     ...Array.from(bySection.values())
-      .filter((entry) => !isSetSection(FIRST_DIAGNOSTICUM, entry.section))
+      .filter((entry) => !isSetSection(firstSet, entry.section))
       .map((entry) => ({
         section: entry.section,
         total: entry.total,

@@ -18,6 +18,7 @@ import { registerPresence } from "./presence";
 import { registerPreparationGuides } from "./preparation-guides";
 import { registerTrainerCards } from "./trainer-cards";
 import { registerPreparationSubmissions } from "./preparation-submissions";
+import { registerDiagnosticumSets } from "./diagnosticum-sets";
 import { registerTrainerCardCreate } from "./trainer-card-create";
 
 /**
@@ -43,6 +44,8 @@ registerPresence(admin);
 registerPreparationGuides(admin);
 registerTrainerCards(admin);
 registerPreparationSubmissions(admin);
+// Наборы диагностикума: состав правится в админке, а не в sets.ts.
+registerDiagnosticumSets(admin);
 // Создание карточки: POST /admin/trainer-cards (отдельный файл — бюджет строк).
 registerTrainerCardCreate(admin);
 

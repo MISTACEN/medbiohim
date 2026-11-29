@@ -288,11 +288,13 @@ test("тренажёр: кнопки старта не дублируют дру
 });
 
 test("набор первой диагностики: 19 позиций и честный пропуск", async () => {
-  const sets = await read("workers/api/src/routes/diagnosticum/sets.ts");
+  // Данные набора живут в src/shared (общий модуль), воркер их только реэкспортирует.
+  const sets = await read("src/shared/diagnosticum/sets-core.ts");
   const items = sets.match(/\{ exam: "[^"]+", key: "[^"]+" \}/g) || [];
   assert.equal(items.length, 19, "в наборе должно остаться 19 позиций концепции");
   assert.ok(sets.includes("embryology-axial-organs"), "позиция без методички не удаляется из списка");
-  assert.ok(sets.includes("missing.push"), "позиция без методички попадает в missing");
+  const worker = await read("workers/api/src/routes/diagnosticum/sets.ts");
+  assert.ok(worker.includes("missing.push"), "позиция без методички попадает в missing");
 
   const route = await read(ROUTE);
   assert.ok(route.includes("setGuides(FIRST_DIAGNOSTICUM"), "старт фильтрует пул по набору");
@@ -301,7 +303,8 @@ test("набор первой диагностики: 19 позиций и че�
     "попытка набора сохраняет имя набора для статистики",
   );
   assert.ok(
-    route.includes("isSetSection(FIRST_DIAGNOSTICUM, entry.section)"),
+    route.includes("isSetSection(firstSet, entry.section)") ||
+      route.includes("isSetSection(FIRST_DIAGNOSTICUM, entry.section)"),
     "набор не дублируется как обычный раздел",
   );
 });

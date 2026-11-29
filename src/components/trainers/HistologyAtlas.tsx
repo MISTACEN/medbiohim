@@ -76,7 +76,7 @@ export function HistologyAtlas({
   onClose,
   showAtlasLink = true,
 }: Props) {
-  const { fetched, fetching, error, setError } = useAtlasCatalog<AtlasCard>(cards);
+  const { fetched, fetching, error } = useAtlasCatalog<AtlasCard>(cards);
   // Свои снимки, прошедшие проверку: в общей сетке их надо узнавать.
   const myPublished = useMyPublishedCards();
   const [kind, setKind] = useState<AtlasKind>(initialKind);

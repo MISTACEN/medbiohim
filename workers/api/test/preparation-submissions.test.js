@@ -40,7 +40,7 @@ test("с методичкой одобренная карточка станов
 
   const admin = await source("../src/routes/admin/preparation-submissions.ts");
   assert.match(admin, /buildIdentifyQuestion\(service, guideKey\)/);
-  assert.match(admin, /question,\n      hotspots: \[\]/);
+  assert.match(admin, /question,\r?\n\s+hotspots: \[\]/);
 
   const mine = await source("../src/routes/trainers/04-mine.ts");
   // Правка доводится до атласа, удаление снимает публикацию.
