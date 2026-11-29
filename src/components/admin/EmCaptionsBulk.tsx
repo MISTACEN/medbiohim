@@ -79,11 +79,20 @@ export function EmCaptionsBulk() {
     };
   }, []);
 
+  // Архив иногда короче того, что уже стоит в карточке: у двух ЭМ в docx был
+  // только заголовок, а подписи на карточке — подробные (7 и 13 пунктов).
+  // Перезапись такого «архивом» обеднила бы контент, поэтому такие строки
+  // защищаем и показываем отдельно.
+  const protectedRows = useMemo(
+    () => rows.filter((row) => row.current !== null && row.next.length < row.current.length),
+    [rows],
+  );
   const changed = useMemo(
     () =>
       rows.filter(
         (row) =>
           row.current !== null &&
+          row.next.length >= row.current.length &&
           (row.current.length !== row.next.length ||
             row.current.some((text, index) => text !== row.next[index])),
       ),
@@ -157,6 +166,7 @@ export function EmCaptionsBulk() {
         </button>
         <span className="text-xs text-slate-500">
           карточек: {rows.length} · проверено: {loaded} · изменятся: {changed.length}
+          {protectedRows.length ? ` · защищено (архив короче): ${protectedRows.length}` : ""}
         </span>
       </div>
       {notice ? <p className="text-sm text-[var(--status-ok-fg)]">{notice}</p> : null}
@@ -172,9 +182,11 @@ export function EmCaptionsBulk() {
                   ? "не проверено"
                   : row.saved
                     ? "записано"
-                    : changed.some((item) => item.cardId === row.cardId)
-                      ? "к записи"
-                      : "совпадает"}
+                    : protectedRows.some((item) => item.cardId === row.cardId)
+                      ? "архив короче — не трогаю"
+                      : changed.some((item) => item.cardId === row.cardId)
+                        ? "к записи"
+                        : "совпадает"}
               </span>
             </div>
             <p className="mt-1 text-xs text-slate-500">
