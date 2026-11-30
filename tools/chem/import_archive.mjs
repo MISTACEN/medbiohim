@@ -53,8 +53,17 @@ const pickLesson = (text) => {
   return best;
 };
 
-const slugify = (s) => s.toLowerCase()
-  .replace(/[^a-zа-я0-9]+/gi, "-")
+/** Транслит: ключи в Supabase Storage не принимают кириллицу (InvalidKey). */
+const TRANSLIT = {
+  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y",
+  к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
+  х: "h", ц: "ts", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
+};
+const slugify = (value) => String(value).toLowerCase()
+  .split("")
+  .map((ch) => (TRANSLIT[ch] !== undefined ? TRANSLIT[ch] : ch))
+  .join("")
+  .replace(/[^a-z0-9]+/g, "-")
   .replace(/^-|-$/g, "");
 
 const data = JSON.parse(fs.readFileSync(ITEMS, "utf8"));
@@ -70,7 +79,7 @@ const answerFor = (uid) => answers[uid] || null;
  */
 const THEME_TO_LESSON = [
   { re: /номенклатур|изомер|радикал|гомолог|классификац/i, n: 1, title: "Классификация, номенклатура и изомерия" },
-  { re: /стереоизомер|пространствен|оптическ/i, n: 2, title: "Пространственная изомерия" },
+  { re: /стереоизомер|пространствен|оптическ|энантиомер|диастереомер|хиральн|поляризованн|проекци|цис-|транс-/i, n: 2, title: "Пространственная изомерия" },
   { re: /электронн|сопряжен|индуктивн|мезомерн|гибридизац/i, n: 3, title: "Химическая связь и электронные эффекты" },
   { re: /кислотн|основн/i, n: 4, title: "Кислотные и основные свойства" },
   { re: /спектр|пмр|ик|хромофор/i, n: 6, title: "Спектральные методы" },
@@ -81,6 +90,10 @@ const THEME_TO_LESSON = [
   { re: /оксосоединен|альдегид|кетон/i, n: 14, title: "Альдегиды и кетоны" },
   { re: /карбонов|сложн[ыо]й эфир|ангидрид|амид/i, n: 15, title: "Карбоновые кислоты и их производные" },
 ];
+
+/** Название темы (из разметки) → номер занятия плана, если тема ему соответствует. */
+const TITLE_TO_LESSON = new Map();
+for (const m of THEME_TO_LESSON) TITLE_TO_LESSON.set(m.title, { n: m.n, title: m.title });
 
 const themeKey = (theme) => String(theme || "").split(".")[0].trim() || "Без темы";
 
@@ -109,41 +122,93 @@ function lessonOfTheme(theme) {
 const buckets = new Map();
 let items = 0, withAnswer = 0, withoutAnswer = 0;
 
+const classifyText = (t) => {
+  for (const map of THEME_TO_LESSON) if (map.re.test(t)) return { n: map.n, title: map.title };
+  for (const canon of THEME_CANON) if (canon.re.test(t)) return { n: 0, title: canon.title };
+  return null;
+};
+
+const part2 = [];
 for (const part of data.parts) {
   for (const it of part.items) {
     items++;
     const ans = answerFor(it.uid);
     if (ans) withAnswer++; else withoutAnswer++;
 
-    let key, lesson;
-    if (it.uid.startsWith("II-")) {
-      const block = Math.floor((Number(it.numbers?.[0] ?? 1) - 1) / 25);
-      key = `ii-${block + 1}`;
-      lesson = { n: 0, title: `Тесты ${block * 25 + 1}–${block * 25 + 25}` };
-    } else {
-      const theme = themeKey(ans?.theme);
-      lesson = lessonOfTheme(theme);
-      key = `i-${slugify(lesson.title) || "bez-temy"}`;
-    }
+    if (String(it.uid).startsWith("II-")) { part2.push({ it, ans }); continue; }
+
+    const theme = themeKey(ans && ans.theme);
+    const lesson = lessonOfTheme(theme);
+    const key = lesson.n ? `l${lesson.n}` : `t-${slugify(lesson.title)}`;
     if (!buckets.has(key)) buckets.set(key, { key, lesson, items: [] });
-    buckets.get(key).items.push({ ...it, __answer: ans, __theme: ans ? themeKey(ans.theme) : "" });
+    buckets.get(key).items.push({ ...it, __answer: ans, __theme: theme });
   }
 }
+
+// Часть II: тема по ключевым словам текста, вариантов и ответа.
+// Неопознанные идут сериями: короткую серию (≤5 подряд) отдаём соседям,
+// длинную — в «Прочие разделы», иначе каскад съедает пол-сборника.
+const PART2_THEMES_PATH = process.env.CHEM_PART2_THEMES
+  || "C:/Users/MISTACEN/AppData/Local/hermes/profiles/medbiochim/cache/scratch/chem-part2-themes.json";
+const part2Themes = fs.existsSync(PART2_THEMES_PATH)
+  ? JSON.parse(fs.readFileSync(PART2_THEMES_PATH, "utf8"))
+  : null;
+if (part2Themes) console.log(`разметка Части II: ${Object.keys(part2Themes).length} пунктов из файла`);
+
+const marks = part2.map(({ it, ans }) => {
+  if (part2Themes && part2Themes[it.uid]) {
+    const title = String(part2Themes[it.uid]).trim();
+    const mapped = TITLE_TO_LESSON.get(title);
+    return mapped ? { ...mapped } : { n: 0, title };
+  }
+  const hay = [
+    it.question,
+    (it.options || []).map((o) => o.text).join(" "),
+    (it.enumerations || []).map((e) => e.text).join(" "),
+    ans ? ans.answer : "",
+  ].join(" ");
+  return classifyText(hay);
+});
+
+let i = 0;
+while (i < marks.length) {
+  if (marks[i]) { i++; continue; }
+  let j = i;
+  while (j < marks.length && !marks[j]) j++;
+  const runLen = j - i;
+  if (runLen <= 2) {
+    const left = i > 0 ? marks[i - 1] : null;
+    const right = j < marks.length ? marks[j] : null;
+    const fill = left || right;
+    if (fill) for (let k = i; k < j; k++) marks[k] = fill;
+  }
+  i = j;
+}
+
+part2.forEach(({ it, ans }, idx) => {
+  const lesson = marks[idx] || { n: 0, title: "Прочие разделы" };
+  const key = lesson.n ? `l${lesson.n}` : `t-${slugify(lesson.title)}`;
+  if (!buckets.has(key)) buckets.set(key, { key, lesson, items: [] });
+  buckets.get(key).items.push({ ...it, __answer: ans, __theme: lesson.title });
+});
 
 /** Мелкие разделы (меньше 5 пунктов) собираем в один — иначе банки по 1–2 вопроса. */
 const MIN_BANK = 5;
 const finalBuckets = new Map();
 let misc = null;
 for (const [key, b] of buckets) {
-  const isBlock = String(b.lesson.title).startsWith("Тесты ");
-  if ((b.lesson.n && b.items.length >= 3) || isBlock || b.items.length >= MIN_BANK) {
+  if ((b.lesson.n && b.items.length >= 3) || b.items.length >= MIN_BANK) {
     finalBuckets.set(key, b);
   } else {
-    if (!misc) misc = { key: "misc", lesson: { n: 0, title: "Прочие разделы" }, items: [] };
+    if (!misc) misc = { key: `t-${slugify("Прочие разделы")}`, lesson: { n: 0, title: "Прочие разделы" }, items: [] };
     misc.items.push(...b.items);
   }
 }
-if (misc) finalBuckets.set(misc.key, misc);
+if (misc) {
+  const same = finalBuckets.get(misc.key);
+  if (same) same.items.push(...misc.items);
+  else finalBuckets.set(misc.key, misc);
+}
 const mergedCount = buckets.size - finalBuckets.size + (misc ? 1 : 0);
 
 console.log(`пунктов: ${items} | с ответом: ${withAnswer} | без ответа: ${withoutAnswer}`);
@@ -249,6 +314,16 @@ for (const b of ordered) {
   written.push({ id, count: questions.length, images: questions.filter((q) => q.image).length });
 }
 
+// Убираем банки архива, которых нет в этом прогоне, и их записи в индексе.
+const fresh = new Set(written.map((w) => w.id));
+for (const f of fs.readdirSync(OUT_DIR)) {
+  const m = /^mc-(chem-archive-.+)\.json$/.exec(f);
+  if (m && !fresh.has(m[1])) {
+    fs.unlinkSync(path.join(OUT_DIR, f));
+    console.log(`  удалён устаревший банк: ${f}`);
+  }
+}
+index.tests = index.tests.filter((t) => !String(t.id).startsWith("chem-archive-") || fresh.has(t.id));
 index.count = index.tests.length;
 fs.writeFileSync(INDEX, JSON.stringify(index, null, 1) + "\n", "utf8");
 

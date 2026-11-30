@@ -129,260 +129,12 @@
    "count": 26
   },
   {
-   "id": "chem-archive-misc",
-   "title": "Архив заданий · Прочие разделы",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Прочие разделы",
-   "count": 28
-  },
-  {
-   "id": "chem-archive-ii-2",
-   "title": "Архив заданий · Тесты 26–50",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 26–50",
-   "count": 25
-  },
-  {
-   "id": "chem-archive-ii-12",
-   "title": "Архив заданий · Тесты 276–300",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 276–300",
-   "count": 25
-  },
-  {
-   "id": "chem-archive-ii-11",
-   "title": "Архив заданий · Тесты 251–275",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 251–275",
-   "count": 22
-  },
-  {
-   "id": "chem-archive-ii-20",
-   "title": "Архив заданий · Тесты 476–500",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 476–500",
-   "count": 22
-  },
-  {
-   "id": "chem-archive-ii-15",
-   "title": "Архив заданий · Тесты 351–375",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 351–375",
-   "count": 21
-  },
-  {
-   "id": "chem-archive-ii-1",
-   "title": "Архив заданий · Тесты 1–25",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 1–25",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-3",
-   "title": "Архив заданий · Тесты 51–75",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 51–75",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-5",
-   "title": "Архив заданий · Тесты 101–125",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 101–125",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-7",
-   "title": "Архив заданий · Тесты 151–175",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 151–175",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-10",
-   "title": "Архив заданий · Тесты 226–250",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 226–250",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-13",
-   "title": "Архив заданий · Тесты 301–325",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 301–325",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-16",
-   "title": "Архив заданий · Тесты 376–400",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 376–400",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-17",
-   "title": "Архив заданий · Тесты 401–425",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 401–425",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-ii-19",
-   "title": "Архив заданий · Тесты 451–475",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 451–475",
-   "count": 20
-  },
-  {
-   "id": "chem-archive-i-амины-и-азокрасители",
-   "title": "Архив заданий · Амины и азокрасители",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Амины и азокрасители",
-   "count": 19
-  },
-  {
-   "id": "chem-archive-ii-6",
-   "title": "Архив заданий · Тесты 126–150",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 126–150",
-   "count": 19
-  },
-  {
-   "id": "chem-archive-ii-9",
-   "title": "Архив заданий · Тесты 201–225",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 201–225",
-   "count": 18
-  },
-  {
-   "id": "chem-archive-ii-8",
-   "title": "Архив заданий · Тесты 176–200",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 176–200",
-   "count": 17
-  },
-  {
-   "id": "chem-archive-ii-4",
-   "title": "Архив заданий · Тесты 76–100",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 76–100",
-   "count": 15
-  },
-  {
-   "id": "chem-archive-ii-18",
-   "title": "Архив заданий · Тесты 426–450",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 426–450",
-   "count": 15
-  },
-  {
-   "id": "chem-archive-ii-14",
-   "title": "Архив заданий · Тесты 326–350",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 326–350",
-   "count": 13
-  },
-  {
-   "id": "chem-archive-ii-21",
-   "title": "Архив заданий · Тесты 501–525",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Тесты 501–525",
-   "count": 12
-  },
-  {
-   "id": "chem-archive-i-синтез-лекарственных-веществ",
-   "title": "Архив заданий · Синтез лекарственных веществ",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Синтез лекарственных веществ",
-   "count": 10
-  },
-  {
-   "id": "chem-archive-i-липиды",
-   "title": "Архив заданий · Липиды",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Липиды",
-   "count": 10
-  },
-  {
-   "id": "chem-archive-i-терпены-и-терпеноиды",
-   "title": "Архив заданий · Терпены и терпеноиды",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Терпены и терпеноиды",
-   "count": 10
-  },
-  {
-   "id": "chem-archive-i-стероиды",
-   "title": "Архив заданий · Стероиды",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Стероиды",
-   "count": 10
-  },
-  {
-   "id": "chem-archive-i-алкалоиды",
-   "title": "Архив заданий · Алкалоиды",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Алкалоиды",
-   "count": 10
-  },
-  {
-   "id": "chem-archive-i-нуклеиновые-кислоты-и-нуклеотиды",
-   "title": "Архив заданий · Нуклеиновые кислоты и нуклеотиды",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Нуклеиновые кислоты и нуклеотиды",
-   "count": 10
-  },
-  {
-   "id": "chem-archive-i-углеводы",
-   "title": "Архив заданий · Углеводы",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Углеводы",
-   "count": 9
-  },
-  {
-   "id": "chem-archive-i-качественные-реакции",
-   "title": "Архив заданий · Качественные реакции",
-   "subject": "Органическая и физическая химия",
-   "subjectId": "chemistry",
-   "topic": "Архив · Качественные реакции",
-   "count": 7
-  },
-  {
    "id": "chem-archive-l1",
    "title": "Архив заданий · Занятие 1. Классификация, номенклатура и изомерия",
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 1",
-   "count": 23
+   "count": 84
   },
   {
    "id": "chem-archive-l3",
@@ -390,7 +142,7 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 3",
-   "count": 12
+   "count": 30
   },
   {
    "id": "chem-archive-l4",
@@ -398,7 +150,7 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 4",
-   "count": 27
+   "count": 49
   },
   {
    "id": "chem-archive-l6",
@@ -406,7 +158,7 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 6",
-   "count": 34
+   "count": 121
   },
   {
    "id": "chem-archive-l7",
@@ -414,7 +166,7 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 7",
-   "count": 3
+   "count": 11
   },
   {
    "id": "chem-archive-l8",
@@ -422,7 +174,7 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 8",
-   "count": 3
+   "count": 17
   },
   {
    "id": "chem-archive-l11",
@@ -430,7 +182,7 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 11",
-   "count": 8
+   "count": 52
   },
   {
    "id": "chem-archive-l14",
@@ -438,7 +190,7 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 14",
-   "count": 20
+   "count": 44
   },
   {
    "id": "chem-archive-l15",
@@ -446,6 +198,94 @@
    "subject": "Органическая и физическая химия",
    "subjectId": "chemistry",
    "topic": "Архив · занятие 15",
+   "count": 18
+  },
+  {
+   "id": "chem-archive-l2",
+   "title": "Архив заданий · Занятие 2. Пространственная изомерия",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 2",
+   "count": 23
+  },
+  {
+   "id": "chem-archive-t-prochie-razdely",
+   "title": "Архив заданий · Прочие разделы",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Прочие разделы",
+   "count": 71
+  },
+  {
+   "id": "chem-archive-t-aminy-i-azokrasiteli",
+   "title": "Архив заданий · Амины и азокрасители",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Амины и азокрасители",
+   "count": 46
+  },
+  {
+   "id": "chem-archive-t-nukleinovye-kisloty-i-nukleotidy",
+   "title": "Архив заданий · Нуклеиновые кислоты и нуклеотиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Нуклеиновые кислоты и нуклеотиды",
+   "count": 17
+  },
+  {
+   "id": "chem-archive-t-alkaloidy",
+   "title": "Архив заданий · Алкалоиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Алкалоиды",
+   "count": 15
+  },
+  {
+   "id": "chem-archive-t-lipidy",
+   "title": "Архив заданий · Липиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Липиды",
+   "count": 14
+  },
+  {
+   "id": "chem-archive-t-uglevody",
+   "title": "Архив заданий · Углеводы",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Углеводы",
+   "count": 12
+  },
+  {
+   "id": "chem-archive-t-steroidy",
+   "title": "Архив заданий · Стероиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Стероиды",
+   "count": 12
+  },
+  {
+   "id": "chem-archive-t-terpeny-i-terpenoidy",
+   "title": "Архив заданий · Терпены и терпеноиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Терпены и терпеноиды",
+   "count": 11
+  },
+  {
+   "id": "chem-archive-t-sintez-lekarstvennyh-veschestv",
+   "title": "Архив заданий · Синтез лекарственных веществ",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Синтез лекарственных веществ",
+   "count": 10
+  },
+  {
+   "id": "chem-archive-t-kachestvennye-reaktsii",
+   "title": "Архив заданий · Качественные реакции",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Качественные реакции",
    "count": 7
   }
  ],
@@ -622,5 +462,5 @@
    "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
   }
  ],
- "count": 56
+ "count": 36
 }
