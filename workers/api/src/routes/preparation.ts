@@ -206,9 +206,14 @@ preparation.patch("/preparation/:id", requireAuth, async (c) => {
       const accepted =
         grade.verdict === "correct" ||
         (grade.verdict === "partial" && grade.score >= PARTIAL_MIN_SCORE && grade.confidence >= 0.6);
-      const feedback = [grade.reason, grade.missing ? `Чего не хватает: ${grade.missing}` : ""]
+      // Точка между обоснованием и недостающим: иначе строки слипаются
+      // («…пропускает детали Чего не хватает: …»).
+      const feedback = [
+        String(grade.reason || "").replace(/[.\s]+$/, ""),
+        grade.missing ? `Чего не хватает: ${grade.missing}` : "",
+      ]
         .filter(Boolean)
-        .join(" ");
+        .join(". ");
       return {
         is_correct: accepted,
         score: accepted ? (grade.verdict === "correct" ? 100 : grade.score) : 0,
