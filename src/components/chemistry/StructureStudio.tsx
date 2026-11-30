@@ -44,9 +44,10 @@ export default function StructureStudio() {
     if (!smiles.trim()) return;
     try {
       const mod = await import("smiles-drawer");
-      const SmiDrawer = (mod as { default?: unknown }).default ?? mod;
-      // API v2: цель передаётся в draw(smiles, target, theme), а не в конструктор.
-      const Drawer = SmiDrawer as new (options?: unknown) => {
+      // Пакет отдаёт namespace: конструктор лежит в default.SmiDrawer, у самого
+      // namespace метода draw нет. Цель передаётся в draw(smiles, target, theme).
+      const ns = ((mod as { default?: Record<string, unknown> }).default ?? mod) as Record<string, unknown>;
+      const Drawer = (ns.SmiDrawer ?? ns.default ?? ns) as new (options?: unknown) => {
         draw: (value: string, target: Element, theme?: string, ok?: unknown, fail?: unknown) => void;
       };
       const drawer = new Drawer({ width: 420, height: 260, padding: 12 });
