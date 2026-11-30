@@ -74,6 +74,8 @@ export type PortalMcQuestion = {
   acceptedAnswers?: string[];
   note?: string;
   topic?: string;
+  /** Картинка к вопросу (спектр, схема) — путь от корня сайта. */
+  image?: string;
 };
 export type PortalMcTest = {
   id: string;

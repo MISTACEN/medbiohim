@@ -1,306 +1,626 @@
 {
-  "tests": [
-    {
-      "id": "biology-bio-genetics",
-      "title": "Общая генетика — базовый",
-      "subject": "Биология",
-      "subjectId": "biology",
-      "topic": "Генетика",
-      "count": 6
-    },
-    {
-      "id": "biology-bio-helminths",
-      "title": "Гельминты — пути заражения",
-      "subject": "Биология",
-      "subjectId": "biology",
-      "topic": "Паразитология",
-      "count": 5
-    },
-    {
-      "id": "biology-bio-protists",
-      "title": "Протисты — возбудители",
-      "subject": "Биология",
-      "subjectId": "biology",
-      "topic": "Паразитология",
-      "count": 6
-    },
-    {
-      "id": "biology-parasitology-arthropods-mc",
-      "title": "Паразитология · членистоногие — тест",
-      "subject": "Биология",
-      "subjectId": "biology",
-      "topic": "Паразитология",
-      "count": 59
-    },
-    {
-      "id": "history-hist-intro",
-      "title": "История — вводный",
-      "subject": "История России",
-      "subjectId": "history",
-      "topic": "Общее",
-      "count": 3
-    },
-    {
-      "id": "math-math-derivatives-basic",
-      "title": "Производная — базовый тест",
-      "subject": "Математический анализ",
-      "subjectId": "math",
-      "topic": "Производная функции",
-      "count": 4
-    },
-    {
-      "id": "math-math-vectors-basic",
-      "title": "Векторы — базовый тест",
-      "subject": "Математический анализ",
-      "subjectId": "math",
-      "topic": "Векторная алгебра",
-      "count": 5
-    },
-    {
-      "id": "physics-phys-mech",
-      "title": "Механика — базовый",
-      "subject": "Физика",
-      "subjectId": "physics",
-      "topic": "Механика",
-      "count": 5
-    },
-    {
-      "id": "physics-phys-optics",
-      "title": "Оптика — базовый",
-      "subject": "Физика",
-      "subjectId": "physics",
-      "topic": "Оптика",
-      "count": 4
-    },
-    {
-      "id": "physiology-physio-blood",
-      "title": "Кровь — базовый",
-      "subject": "Физиология",
-      "subjectId": "physiology",
-      "topic": "Кровь",
-      "count": 3
-    },
-    {
-      "id": "physiology-physio-cardio",
-      "title": "Кровообращение — базовый",
-      "subject": "Физиология",
-      "subjectId": "physiology",
-      "topic": "Сердечно-сосудистая система",
-      "count": 4
-    },
-    {
-      "id": "physiology-physio-excitable",
-      "title": "Возбудимые ткани и мембраны — базовый",
-      "subject": "Физиология",
-      "subjectId": "physiology",
-      "topic": "Возбудимые ткани",
-      "count": 20
-    },
-    {
-      "id": "physiology-physio-respiration",
-      "title": "Дыхание — базовый",
-      "subject": "Физиология",
-      "subjectId": "physiology",
-      "topic": "Дыхательная система",
-      "count": 20
-    },
-    {
-      "id": "physiology-physio-digestion",
-      "title": "Пищеварение — базовый",
-      "subject": "Физиология",
-      "subjectId": "physiology",
-      "topic": "Пищеварительная система",
-      "count": 20
-    },
-    {
-      "id": "histology-cito-embriologiya",
-      "title": "Цитология и эмбриология — контрольная",
-      "subject": "Гистология, цитология и эмбриология",
-      "subjectId": "histology",
-      "topic": "Цитология и эмбриология",
-      "count": 25
-    },
-    {
-      "id": "histology-obschaya",
-      "title": "Общая гистология — контрольная",
-      "subject": "Гистология, цитология и эмбриология",
-      "subjectId": "histology",
-      "topic": "Общая гистология",
-      "count": 26
-    }
-  ],
-  "archivedTests": [
-    {
-      "id": "chem2-alkaloids",
-      "title": "Алкалоиды — тесты (сборник, chem2)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник chem2 · алкалоиды",
-      "count": 24,
-      "file": "mc-chem2-alkaloids.json",
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chem3-2-1-metody-identifikacii-org",
-      "title": "МЕТОДЫ ИДЕНТИФИКАЦИИ ОРГАНИЧЕСКИХ СОЕДИНЕНИЙ — тесты (сборник, chem3)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник chem3 · 2.1",
-      "count": 30,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chem3-3-2-alkeny-alkiny-dieny",
-      "title": "АЛКЕНЫ, АЛКИНЫ, ДИЕНЫ — тесты (сборник, chem3)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник chem3 · 3.2",
-      "count": 30,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chem3-3-3-monoyadernye-areny",
-      "title": "МОНОЯДЕРНЫЕ АРЕНЫ — тесты (сборник, chem3)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник chem3 · 3.3",
-      "count": 30,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chem3-3-4-galogenproizvodnye-uglev",
-      "title": "ГАЛОГЕНПРОИЗВОДНЫЕ УГЛЕВОДОРОДОВ — тесты (сборник, chem3)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник chem3 · 3.4",
-      "count": 16,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chemistry-alcohols-phenols-ethers",
-      "title": "Спирты. Фенолы. Простые эфиры — полный тест",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Тема 3.5",
-      "count": 80,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chemistry-organic-part2-aldegidy-ketony",
-      "title": "Альдегиды и кетоны — самопроверка (по лекции МБХ-201)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Лекция 3.8",
-      "count": 15,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chemistry-organic-part2-alkany-cikloalkany",
-      "title": "Алканы. Циклоалканы — тесты (сборник, часть II)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник часть II · 3.1",
-      "count": 16,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chemistry-organic-part2-aminy",
-      "title": "Амины — тесты (сборник, часть II)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник часть II · 3.6",
-      "count": 12,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chemistry-organic-part2-geterocikly",
-      "title": "Гетероциклы и алкалоиды — самопроверка (по лекции МБХ-201)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Лекция 3.11–3.13",
-      "count": 15,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chemistry-organic-part2-geterofunkcionalnye",
-      "title": "Гетерофункциональные соединения — самопроверка (по лекции МБХ-201)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Лекция 3.10",
-      "count": 15,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "chemistry-organic-part2-karbonovye-kisloty",
-      "title": "Карбоновые кислоты и их производные — самопроверка (по лекции МБХ-201)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Лекция 3.9",
-      "count": 15,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "organic-part1-enantiomeriya-diastereomeriya-st",
-      "title": "Энантиомерия. σ-, π-диастереомерия. Стереохимическая номенклатура — тесты (сборник, часть I)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник часть I · 1.3",
-      "count": 26,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "organic-part1-himicheskaya-svyaz-elektronnye-e",
-      "title": "Химическая связь. Электронные эффекты заместителей — тесты (сборник, часть I)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник часть I · 1.2",
-      "count": 30,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "organic-part1-kislotnost-i-osnovnost-organiche",
-      "title": "Кислотность и основность органических соединений — тесты (сборник, часть I)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник часть I · 1.4",
-      "count": 34,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "organic-part1-klassifikaciya-i-nomenklatura-or",
-      "title": "Классификация и номенклатура органических соединений — тесты (сборник, часть I)",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Сборник часть I · 1.1",
-      "count": 32,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    },
-    {
-      "id": "orgchem-chem-kinetics",
-      "title": "Химическая кинетика",
-      "subject": "Органическая и физическая химия",
-      "subjectId": "chemistry",
-      "topic": "Физхимия",
-      "count": 5,
-      "archivedAt": "2026-11-24",
-      "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
-    }
-  ],
-  "count": 0
+ "tests": [
+  {
+   "id": "biology-bio-genetics",
+   "title": "Общая генетика — базовый",
+   "subject": "Биология",
+   "subjectId": "biology",
+   "topic": "Генетика",
+   "count": 6
+  },
+  {
+   "id": "biology-bio-helminths",
+   "title": "Гельминты — пути заражения",
+   "subject": "Биология",
+   "subjectId": "biology",
+   "topic": "Паразитология",
+   "count": 5
+  },
+  {
+   "id": "biology-bio-protists",
+   "title": "Протисты — возбудители",
+   "subject": "Биология",
+   "subjectId": "biology",
+   "topic": "Паразитология",
+   "count": 6
+  },
+  {
+   "id": "biology-parasitology-arthropods-mc",
+   "title": "Паразитология · членистоногие — тест",
+   "subject": "Биология",
+   "subjectId": "biology",
+   "topic": "Паразитология",
+   "count": 59
+  },
+  {
+   "id": "history-hist-intro",
+   "title": "История — вводный",
+   "subject": "История России",
+   "subjectId": "history",
+   "topic": "Общее",
+   "count": 3
+  },
+  {
+   "id": "math-math-derivatives-basic",
+   "title": "Производная — базовый тест",
+   "subject": "Математический анализ",
+   "subjectId": "math",
+   "topic": "Производная функции",
+   "count": 4
+  },
+  {
+   "id": "math-math-vectors-basic",
+   "title": "Векторы — базовый тест",
+   "subject": "Математический анализ",
+   "subjectId": "math",
+   "topic": "Векторная алгебра",
+   "count": 5
+  },
+  {
+   "id": "physics-phys-mech",
+   "title": "Механика — базовый",
+   "subject": "Физика",
+   "subjectId": "physics",
+   "topic": "Механика",
+   "count": 5
+  },
+  {
+   "id": "physics-phys-optics",
+   "title": "Оптика — базовый",
+   "subject": "Физика",
+   "subjectId": "physics",
+   "topic": "Оптика",
+   "count": 4
+  },
+  {
+   "id": "physiology-physio-blood",
+   "title": "Кровь — базовый",
+   "subject": "Физиология",
+   "subjectId": "physiology",
+   "topic": "Кровь",
+   "count": 3
+  },
+  {
+   "id": "physiology-physio-cardio",
+   "title": "Кровообращение — базовый",
+   "subject": "Физиология",
+   "subjectId": "physiology",
+   "topic": "Сердечно-сосудистая система",
+   "count": 4
+  },
+  {
+   "id": "physiology-physio-excitable",
+   "title": "Возбудимые ткани и мембраны — базовый",
+   "subject": "Физиология",
+   "subjectId": "physiology",
+   "topic": "Возбудимые ткани",
+   "count": 20
+  },
+  {
+   "id": "physiology-physio-respiration",
+   "title": "Дыхание — базовый",
+   "subject": "Физиология",
+   "subjectId": "physiology",
+   "topic": "Дыхательная система",
+   "count": 20
+  },
+  {
+   "id": "physiology-physio-digestion",
+   "title": "Пищеварение — базовый",
+   "subject": "Физиология",
+   "subjectId": "physiology",
+   "topic": "Пищеварительная система",
+   "count": 20
+  },
+  {
+   "id": "histology-cito-embriologiya",
+   "title": "Цитология и эмбриология — контрольная",
+   "subject": "Гистология, цитология и эмбриология",
+   "subjectId": "histology",
+   "topic": "Цитология и эмбриология",
+   "count": 25
+  },
+  {
+   "id": "histology-obschaya",
+   "title": "Общая гистология — контрольная",
+   "subject": "Гистология, цитология и эмбриология",
+   "subjectId": "histology",
+   "topic": "Общая гистология",
+   "count": 26
+  },
+  {
+   "id": "chem-archive-misc",
+   "title": "Архив заданий · Прочие разделы",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Прочие разделы",
+   "count": 28
+  },
+  {
+   "id": "chem-archive-ii-2",
+   "title": "Архив заданий · Тесты 26–50",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 26–50",
+   "count": 25
+  },
+  {
+   "id": "chem-archive-ii-12",
+   "title": "Архив заданий · Тесты 276–300",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 276–300",
+   "count": 25
+  },
+  {
+   "id": "chem-archive-ii-11",
+   "title": "Архив заданий · Тесты 251–275",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 251–275",
+   "count": 22
+  },
+  {
+   "id": "chem-archive-ii-20",
+   "title": "Архив заданий · Тесты 476–500",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 476–500",
+   "count": 22
+  },
+  {
+   "id": "chem-archive-ii-15",
+   "title": "Архив заданий · Тесты 351–375",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 351–375",
+   "count": 21
+  },
+  {
+   "id": "chem-archive-ii-1",
+   "title": "Архив заданий · Тесты 1–25",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 1–25",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-3",
+   "title": "Архив заданий · Тесты 51–75",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 51–75",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-5",
+   "title": "Архив заданий · Тесты 101–125",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 101–125",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-7",
+   "title": "Архив заданий · Тесты 151–175",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 151–175",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-10",
+   "title": "Архив заданий · Тесты 226–250",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 226–250",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-13",
+   "title": "Архив заданий · Тесты 301–325",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 301–325",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-16",
+   "title": "Архив заданий · Тесты 376–400",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 376–400",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-17",
+   "title": "Архив заданий · Тесты 401–425",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 401–425",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-ii-19",
+   "title": "Архив заданий · Тесты 451–475",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 451–475",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-i-амины-и-азокрасители",
+   "title": "Архив заданий · Амины и азокрасители",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Амины и азокрасители",
+   "count": 19
+  },
+  {
+   "id": "chem-archive-ii-6",
+   "title": "Архив заданий · Тесты 126–150",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 126–150",
+   "count": 19
+  },
+  {
+   "id": "chem-archive-ii-9",
+   "title": "Архив заданий · Тесты 201–225",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 201–225",
+   "count": 18
+  },
+  {
+   "id": "chem-archive-ii-8",
+   "title": "Архив заданий · Тесты 176–200",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 176–200",
+   "count": 17
+  },
+  {
+   "id": "chem-archive-ii-4",
+   "title": "Архив заданий · Тесты 76–100",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 76–100",
+   "count": 15
+  },
+  {
+   "id": "chem-archive-ii-18",
+   "title": "Архив заданий · Тесты 426–450",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 426–450",
+   "count": 15
+  },
+  {
+   "id": "chem-archive-ii-14",
+   "title": "Архив заданий · Тесты 326–350",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 326–350",
+   "count": 13
+  },
+  {
+   "id": "chem-archive-ii-21",
+   "title": "Архив заданий · Тесты 501–525",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Тесты 501–525",
+   "count": 12
+  },
+  {
+   "id": "chem-archive-i-синтез-лекарственных-веществ",
+   "title": "Архив заданий · Синтез лекарственных веществ",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Синтез лекарственных веществ",
+   "count": 10
+  },
+  {
+   "id": "chem-archive-i-липиды",
+   "title": "Архив заданий · Липиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Липиды",
+   "count": 10
+  },
+  {
+   "id": "chem-archive-i-терпены-и-терпеноиды",
+   "title": "Архив заданий · Терпены и терпеноиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Терпены и терпеноиды",
+   "count": 10
+  },
+  {
+   "id": "chem-archive-i-стероиды",
+   "title": "Архив заданий · Стероиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Стероиды",
+   "count": 10
+  },
+  {
+   "id": "chem-archive-i-алкалоиды",
+   "title": "Архив заданий · Алкалоиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Алкалоиды",
+   "count": 10
+  },
+  {
+   "id": "chem-archive-i-нуклеиновые-кислоты-и-нуклеотиды",
+   "title": "Архив заданий · Нуклеиновые кислоты и нуклеотиды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Нуклеиновые кислоты и нуклеотиды",
+   "count": 10
+  },
+  {
+   "id": "chem-archive-i-углеводы",
+   "title": "Архив заданий · Углеводы",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Углеводы",
+   "count": 9
+  },
+  {
+   "id": "chem-archive-i-качественные-реакции",
+   "title": "Архив заданий · Качественные реакции",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · Качественные реакции",
+   "count": 7
+  },
+  {
+   "id": "chem-archive-l1",
+   "title": "Архив заданий · Занятие 1. Классификация, номенклатура и изомерия",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 1",
+   "count": 23
+  },
+  {
+   "id": "chem-archive-l3",
+   "title": "Архив заданий · Занятие 3. Химическая связь и электронные эффекты",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 3",
+   "count": 12
+  },
+  {
+   "id": "chem-archive-l4",
+   "title": "Архив заданий · Занятие 4. Кислотные и основные свойства",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 4",
+   "count": 27
+  },
+  {
+   "id": "chem-archive-l6",
+   "title": "Архив заданий · Занятие 6. Спектральные методы",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 6",
+   "count": 34
+  },
+  {
+   "id": "chem-archive-l7",
+   "title": "Архив заданий · Занятие 7. Углеводороды",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 7",
+   "count": 3
+  },
+  {
+   "id": "chem-archive-l8",
+   "title": "Архив заданий · Занятие 8. Арены",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 8",
+   "count": 3
+  },
+  {
+   "id": "chem-archive-l11",
+   "title": "Архив заданий · Занятие 11. Спирты, фенолы, простые эфиры",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 11",
+   "count": 8
+  },
+  {
+   "id": "chem-archive-l14",
+   "title": "Архив заданий · Занятие 14. Альдегиды и кетоны",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 14",
+   "count": 20
+  },
+  {
+   "id": "chem-archive-l15",
+   "title": "Архив заданий · Занятие 15. Карбоновые кислоты и их производные",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Архив · занятие 15",
+   "count": 7
+  }
+ ],
+ "archivedTests": [
+  {
+   "id": "chem2-alkaloids",
+   "title": "Алкалоиды — тесты (сборник, chem2)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник chem2 · алкалоиды",
+   "count": 24,
+   "file": "mc-chem2-alkaloids.json",
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chem3-2-1-metody-identifikacii-org",
+   "title": "МЕТОДЫ ИДЕНТИФИКАЦИИ ОРГАНИЧЕСКИХ СОЕДИНЕНИЙ — тесты (сборник, chem3)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник chem3 · 2.1",
+   "count": 30,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chem3-3-2-alkeny-alkiny-dieny",
+   "title": "АЛКЕНЫ, АЛКИНЫ, ДИЕНЫ — тесты (сборник, chem3)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник chem3 · 3.2",
+   "count": 30,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chem3-3-3-monoyadernye-areny",
+   "title": "МОНОЯДЕРНЫЕ АРЕНЫ — тесты (сборник, chem3)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник chem3 · 3.3",
+   "count": 30,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chem3-3-4-galogenproizvodnye-uglev",
+   "title": "ГАЛОГЕНПРОИЗВОДНЫЕ УГЛЕВОДОРОДОВ — тесты (сборник, chem3)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник chem3 · 3.4",
+   "count": 16,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chemistry-alcohols-phenols-ethers",
+   "title": "Спирты. Фенолы. Простые эфиры — полный тест",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Тема 3.5",
+   "count": 80,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chemistry-organic-part2-aldegidy-ketony",
+   "title": "Альдегиды и кетоны — самопроверка (по лекции МБХ-201)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Лекция 3.8",
+   "count": 15,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chemistry-organic-part2-alkany-cikloalkany",
+   "title": "Алканы. Циклоалканы — тесты (сборник, часть II)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник часть II · 3.1",
+   "count": 16,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chemistry-organic-part2-aminy",
+   "title": "Амины — тесты (сборник, часть II)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник часть II · 3.6",
+   "count": 12,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chemistry-organic-part2-geterocikly",
+   "title": "Гетероциклы и алкалоиды — самопроверка (по лекции МБХ-201)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Лекция 3.11–3.13",
+   "count": 15,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chemistry-organic-part2-geterofunkcionalnye",
+   "title": "Гетерофункциональные соединения — самопроверка (по лекции МБХ-201)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Лекция 3.10",
+   "count": 15,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "chemistry-organic-part2-karbonovye-kisloty",
+   "title": "Карбоновые кислоты и их производные — самопроверка (по лекции МБХ-201)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Лекция 3.9",
+   "count": 15,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "organic-part1-enantiomeriya-diastereomeriya-st",
+   "title": "Энантиомерия. σ-, π-диастереомерия. Стереохимическая номенклатура — тесты (сборник, часть I)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник часть I · 1.3",
+   "count": 26,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "organic-part1-himicheskaya-svyaz-elektronnye-e",
+   "title": "Химическая связь. Электронные эффекты заместителей — тесты (сборник, часть I)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник часть I · 1.2",
+   "count": 30,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "organic-part1-kislotnost-i-osnovnost-organiche",
+   "title": "Кислотность и основность органических соединений — тесты (сборник, часть I)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник часть I · 1.4",
+   "count": 34,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "organic-part1-klassifikaciya-i-nomenklatura-or",
+   "title": "Классификация и номенклатура органических соединений — тесты (сборник, часть I)",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Сборник часть I · 1.1",
+   "count": 32,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  },
+  {
+   "id": "orgchem-chem-kinetics",
+   "title": "Химическая кинетика",
+   "subject": "Органическая и физическая химия",
+   "subjectId": "chemistry",
+   "topic": "Физхимия",
+   "count": 5,
+   "archivedAt": "2026-11-24",
+   "archivedReason": "Дублирует «Сборник тестовых заданий. Часть I (ДВГМУ, 2016)»; заменено тематическими тестами chemistry_master_documents v3 (2026-11-24). Файлы mc-*.json сохранены, чтобы можно было вернуть."
+  }
+ ],
+ "count": 56
 }

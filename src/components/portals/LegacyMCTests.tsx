@@ -116,6 +116,14 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                 return (
                   <article key={String(q.id)} className="card p-4">
                     <h3 className="font-semibold text-slate-800">{qi + 1}. {q.text}</h3>
+                    {q.image && (
+                      <img
+                        src={q.image}
+                        alt={`Иллюстрация к вопросу ${qi + 1}`}
+                        loading="lazy"
+                        className="mt-3 max-h-80 w-auto rounded-xl border border-slate-200 bg-white"
+                      />
+                    )}
                     {q.kind === "text" ? (
                       <label className="mt-3 block">
                         <span className="sr-only">Ответ на вопрос {qi + 1}</span>
