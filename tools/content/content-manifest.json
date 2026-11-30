@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T07:15:10.679Z",
+ "generated_at": "2026-11-30T07:34:23.469Z",
  "bucket": "content-mirror",
  "base_url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror",
  "note": "Зеркало статики из public: path — путь в репо, storage_path — ключ в бакете. JSON из public/content дополнительно лежит в site_content под ключом static_content:<путь без .json>.",
@@ -10,7 +10,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/bonus-manifest.json",
    "size": 35122,
    "sha1": "1ad8c4fab01fb0b10a10851d9a1d599baea3128b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-171.jpg",
@@ -18,7 +18,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-171.jpg",
    "size": 144027,
    "sha1": "88f58c255306de14d5868cc102b780c080b898f1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-172.jpg",
@@ -26,7 +26,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-172.jpg",
    "size": 169215,
    "sha1": "a50a7f95071f272b71d4ab8921fa94423eefad03",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-173.jpg",
@@ -34,7 +34,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-173.jpg",
    "size": 195534,
    "sha1": "30ae59a140f4697fd3f342ad68e6727eb8e03beb",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-174.jpg",
@@ -42,7 +42,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-174.jpg",
    "size": 216913,
    "sha1": "84e67d361c29e625ee24ba91b23fce7959bb5a5c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-175.jpg",
@@ -50,7 +50,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-175.jpg",
    "size": 208843,
    "sha1": "f4624c753e54341c6dd722e7b32c18b04666fc32",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-176.jpg",
@@ -58,7 +58,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-176.jpg",
    "size": 218757,
    "sha1": "01b4c87be72a1bb4323b81bb9bc3ce5b1ed49127",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-177.jpg",
@@ -66,7 +66,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-177.jpg",
    "size": 220106,
    "sha1": "baa5a7ae74b3d015fabb3bf62bdf9cda75fd7ee0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-178.jpg",
@@ -74,7 +74,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-178.jpg",
    "size": 251303,
    "sha1": "bee3d48a50cfa590673caf5e6805c9481890e4cd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-179.jpg",
@@ -82,7 +82,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-179.jpg",
    "size": 221494,
    "sha1": "550dcc68a54a6fcf32682a7b0639d31c443e15df",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-180.jpg",
@@ -90,7 +90,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-180.jpg",
    "size": 271845,
    "sha1": "d242675b3f0253432feaeee68556d9fc33afd433",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-232.jpg",
@@ -98,7 +98,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-232.jpg",
    "size": 187726,
    "sha1": "ff3ec228c808b17431f06a75ae7bbf53694eadff",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-235.jpg",
@@ -106,7 +106,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-235.jpg",
    "size": 194363,
    "sha1": "39b4ae8be855df230547e8f9059233170b989f1d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-240.jpg",
@@ -114,7 +114,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-240.jpg",
    "size": 79199,
    "sha1": "707a9fe9254466229bbd7656c73a13725543f667",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-65.jpg",
@@ -122,7 +122,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-65.jpg",
    "size": 492618,
    "sha1": "e2f5af78270bd15626584b5cbd190c3bc780d58c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-66.jpg",
@@ -130,7 +130,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-66.jpg",
    "size": 495670,
    "sha1": "73584bf26f387d8fcc21e945d93289d0e825b7e8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-67.jpg",
@@ -138,7 +138,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-67.jpg",
    "size": 407622,
    "sha1": "25166c78221c43ab5309cdd42ff784efd168e457",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/I-68.jpg",
@@ -146,7 +146,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/I-68.jpg",
    "size": 330800,
    "sha1": "c733958843d186bbf8dd02c3e2f9a2c1ca5853cc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-1.jpg",
@@ -154,7 +154,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-1.jpg",
    "size": 81717,
    "sha1": "d00ec41d3b92f531791ea6c6e5759931137a2dfb",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-101.jpg",
@@ -162,7 +162,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-101.jpg",
    "size": 79249,
    "sha1": "c42e1a3708734797ffd3bf3c12e97714f0cbde45",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-103.jpg",
@@ -170,7 +170,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-103.jpg",
    "size": 75795,
    "sha1": "443773ba9bca8f1191da0f6c188c497269b4b424",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-105.jpg",
@@ -178,7 +178,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-105.jpg",
    "size": 66046,
    "sha1": "7b2724d11f9e5c8de0700cb8ecf228bde6e8c84a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-107.jpg",
@@ -186,7 +186,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-107.jpg",
    "size": 74600,
    "sha1": "929c10e6e5df44a8810f4c080f417e96f01550a0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-109.jpg",
@@ -194,7 +194,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-109.jpg",
    "size": 56156,
    "sha1": "8e5a0d2e4625fdbfc0d3fd7d0f794082e635e04c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-127.jpg",
@@ -202,7 +202,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-127.jpg",
    "size": 64694,
    "sha1": "3851c3d4ea9211e9875d1af920e0586e00e84160",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-129.jpg",
@@ -210,7 +210,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-129.jpg",
    "size": 70172,
    "sha1": "8df7490c011507edb3d5cf6e2cef9244991140a6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-131.jpg",
@@ -218,7 +218,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-131.jpg",
    "size": 80214,
    "sha1": "051af9f231441aa888d4382399996c98a963fe47",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-133.jpg",
@@ -226,7 +226,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-133.jpg",
    "size": 69549,
    "sha1": "4bfa4dc5b247053716045066a5c556530aa017aa",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-135.jpg",
@@ -234,7 +234,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-135.jpg",
    "size": 71691,
    "sha1": "04009123497b5163785dc6b137bc5576070bb436",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-137.jpg",
@@ -242,7 +242,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-137.jpg",
    "size": 44921,
    "sha1": "a82fd2f8ed8cd0ca5e9ecf512377526c78210d1c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-156.jpg",
@@ -250,7 +250,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-156.jpg",
    "size": 83854,
    "sha1": "615bb8d8b36af3ac4997c56d9cb3f1e9c6b2770b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-158.jpg",
@@ -258,7 +258,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-158.jpg",
    "size": 84757,
    "sha1": "b87b55c6f36f9b29f4f9e3683e17ad6b833a7f09",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-160.jpg",
@@ -266,7 +266,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-160.jpg",
    "size": 84691,
    "sha1": "f4587a1ecd35c0cfeb7e5ea7f6e0b20eaed7e279",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-162.jpg",
@@ -274,7 +274,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-162.jpg",
    "size": 86377,
    "sha1": "6d3554fa9ad45a455ae291a5f9ec8c266628dd85",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-164.jpg",
@@ -282,7 +282,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-164.jpg",
    "size": 86604,
    "sha1": "76d585db2ef6f76ef84bfd78fbf615eb63fc32e4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-184.jpg",
@@ -290,7 +290,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-184.jpg",
    "size": 73636,
    "sha1": "6bc4767745862b7d645c6804aa9997704ab0e813",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-186.jpg",
@@ -298,7 +298,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-186.jpg",
    "size": 44225,
    "sha1": "5d2921b0314d14d167dde1d0d630c6bc7ad72b10",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-188.jpg",
@@ -306,7 +306,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-188.jpg",
    "size": 71494,
    "sha1": "62605597ffe6036b2a26ec16007f4a422ca77f24",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-190.jpg",
@@ -314,7 +314,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-190.jpg",
    "size": 91737,
    "sha1": "639d8f6ad405a641a995cea6daad66c594cb5d52",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-192.jpg",
@@ -322,7 +322,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-192.jpg",
    "size": 92947,
    "sha1": "10ee43bbbdf010f3b1493473eb568d82e29f1c6a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-194.jpg",
@@ -330,7 +330,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-194.jpg",
    "size": 91038,
    "sha1": "1efb491d2226616970855cdf0aa1cc953ff5e682",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-196.jpg",
@@ -338,7 +338,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-196.jpg",
    "size": 110125,
    "sha1": "d132681755099740fa9cd564b73441c513a29036",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-198.jpg",
@@ -346,7 +346,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-198.jpg",
    "size": 100807,
    "sha1": "5c3a77fa0ba98f2e97255cd8dcc23002c0aa566e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-200.jpg",
@@ -354,7 +354,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-200.jpg",
    "size": 97176,
    "sha1": "94751a79efeaf4e139817cf5d1a581d8e89c067c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-202.jpg",
@@ -362,7 +362,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-202.jpg",
    "size": 80252,
    "sha1": "6cae8d390e9cbd229df99e60d4fb2a186428263a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-204.jpg",
@@ -370,7 +370,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-204.jpg",
    "size": 83858,
    "sha1": "8d72ba378ddd4b11944063e7e8cf4e947d8b71fd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-206.jpg",
@@ -378,7 +378,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-206.jpg",
    "size": 105554,
    "sha1": "9f38425e7e4cc0efcb23683af3612867c35ba418",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-214.jpg",
@@ -386,7 +386,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-214.jpg",
    "size": 70293,
    "sha1": "940d574e2b5b48b936fefc7741748d4f91b00ec5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-216.jpg",
@@ -394,7 +394,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-216.jpg",
    "size": 74321,
    "sha1": "e588daedcb95ee05682f189b619dc850cbfc7e51",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-218.jpg",
@@ -402,7 +402,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-218.jpg",
    "size": 76785,
    "sha1": "dee01ffda1fe0587c1fcb4fbed5b2454efbadda3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-229.jpg",
@@ -410,7 +410,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-229.jpg",
    "size": 71827,
    "sha1": "3618db9a2fed26f346fda374003f6f851a0afa80",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-231.jpg",
@@ -418,7 +418,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-231.jpg",
    "size": 81986,
    "sha1": "c2492ac0a70eb638ef02277effee3190645c2084",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-233.jpg",
@@ -426,7 +426,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-233.jpg",
    "size": 90334,
    "sha1": "43fda5709801736e66f8ae68707a6d6d46149911",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-247.jpg",
@@ -434,7 +434,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-247.jpg",
    "size": 72671,
    "sha1": "c0b84dd8ae02d7c0f97d6171945852854c0453e8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-249.jpg",
@@ -442,7 +442,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-249.jpg",
    "size": 81686,
    "sha1": "2e3a14ee4a7f7477de3f31dcd10fb5d18f655f4c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-251.jpg",
@@ -450,7 +450,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-251.jpg",
    "size": 90711,
    "sha1": "7ac69eb9890cedc1d606bee3503de054a8757129",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-253.jpg",
@@ -458,7 +458,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-253.jpg",
    "size": 88958,
    "sha1": "bbe7f41ca68dffb6be165f256a0eeb7c138c4011",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-255.jpg",
@@ -466,7 +466,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-255.jpg",
    "size": 73915,
    "sha1": "12d8e8e4d5dbd8ef876a0c5c0d965c2d88c51011",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-3.jpg",
@@ -474,7 +474,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-3.jpg",
    "size": 88787,
    "sha1": "bd38b12f2afe8487208b4d81dee8122731cdc7af",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-307.jpg",
@@ -482,7 +482,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-307.jpg",
    "size": 104607,
    "sha1": "3ac09036d631e8a8cc734b1617425bf768db5c14",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-309.jpg",
@@ -490,7 +490,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-309.jpg",
    "size": 108845,
    "sha1": "0efe930e28f6c62436d90f048b9f289bb43e9315",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-311.jpg",
@@ -498,7 +498,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-311.jpg",
    "size": 79445,
    "sha1": "d5203d4ca5822074199255323790aab85502adad",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-313.jpg",
@@ -506,7 +506,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-313.jpg",
    "size": 74805,
    "sha1": "f1ccd07912e1b641a378e9b48b63df7f8cf442e9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-315.jpg",
@@ -514,7 +514,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-315.jpg",
    "size": 99922,
    "sha1": "187f0ba68c3213703f3799b69b07e0fdf22b872b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-327.jpg",
@@ -522,7 +522,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-327.jpg",
    "size": 85683,
    "sha1": "cd92fbc1c450e3164406a4011aeff82716dee84e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-329.jpg",
@@ -530,7 +530,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-329.jpg",
    "size": 83594,
    "sha1": "cdeab283899318e22d87dc430ae5b81aeaf2f9be",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-331.jpg",
@@ -538,7 +538,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-331.jpg",
    "size": 84122,
    "sha1": "230aa52db04b565f6c7f4ff4368093d886cab531",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-333.jpg",
@@ -546,7 +546,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-333.jpg",
    "size": 89110,
    "sha1": "8797f80a876af0c5d3ceb78726fa315033f9948e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-335.jpg",
@@ -554,7 +554,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-335.jpg",
    "size": 87105,
    "sha1": "4005350dda6594141a6c8dd6d94189535f7beb9d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-337.jpg",
@@ -562,7 +562,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-337.jpg",
    "size": 84099,
    "sha1": "85d839b37a415fba5fde49fad1292231ab3d7e4b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-339.jpg",
@@ -570,7 +570,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-339.jpg",
    "size": 91309,
    "sha1": "8c7128e963544564bf0ecf47083843867460cdf8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-341.jpg",
@@ -578,7 +578,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-341.jpg",
    "size": 107446,
    "sha1": "bb7425231c3b00b55e38867c7ae03601dcdac7b4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-343.jpg",
@@ -586,7 +586,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-343.jpg",
    "size": 100372,
    "sha1": "b817ec06014ef19ac6c25b715dfab0f9ffe75815",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-345.jpg",
@@ -594,7 +594,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-345.jpg",
    "size": 94144,
    "sha1": "da911fc21daac887c0e806ae9382422e4c24f023",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-347.jpg",
@@ -602,7 +602,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-347.jpg",
    "size": 64873,
    "sha1": "78c25baaf7d8d78511b7c90455f3ba593bf7928f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-349.jpg",
@@ -610,7 +610,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-349.jpg",
    "size": 75149,
    "sha1": "d5079f1d9789b2d3acdb1fbe0d606d3eaf7f9a76",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-351.jpg",
@@ -618,7 +618,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-351.jpg",
    "size": 81697,
    "sha1": "1d431413d26a8b832fc84b8be3b2c591588c9eae",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-353.jpg",
@@ -626,7 +626,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-353.jpg",
    "size": 73429,
    "sha1": "97d10822594d275b7905d91de4d3a0302a427bed",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-355.jpg",
@@ -634,7 +634,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-355.jpg",
    "size": 60911,
    "sha1": "87309944e65d54064333135cc497438149c38422",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-373.jpg",
@@ -642,7 +642,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-373.jpg",
    "size": 95048,
    "sha1": "45c56e54fc77ef30cc80db63039939d6020aa9cb",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-375.jpg",
@@ -650,7 +650,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-375.jpg",
    "size": 75157,
    "sha1": "598f463c9288bc46160a1d10b609d2568ad7c19e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-377.jpg",
@@ -658,7 +658,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-377.jpg",
    "size": 78746,
    "sha1": "4475b183537df9cb132a4edc3b9cec21e60582a8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-379.jpg",
@@ -666,7 +666,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-379.jpg",
    "size": 80515,
    "sha1": "dd33782ee0b96220fdb7cf0a6b37a8571dcb42b5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-381.jpg",
@@ -674,7 +674,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-381.jpg",
    "size": 71196,
    "sha1": "dd536901ade03b779948e7dcc2e64c2b3bd214ae",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-383.jpg",
@@ -682,7 +682,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-383.jpg",
    "size": 62647,
    "sha1": "16709bc72610cbbf5cbd115c217c5bcce06fb3ac",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-402.jpg",
@@ -690,7 +690,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-402.jpg",
    "size": 61650,
    "sha1": "0a4d1d6205b135e737af1db2afec6ceb15d58f88",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-404.jpg",
@@ -698,7 +698,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-404.jpg",
    "size": 71417,
    "sha1": "e57ac72c38c72c0a1927f2ebbc05fa7c6ed3820c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-406.jpg",
@@ -706,7 +706,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-406.jpg",
    "size": 76244,
    "sha1": "49e61b07cfb5af3050e58eee71993a4633646b6e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-408.jpg",
@@ -714,7 +714,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-408.jpg",
    "size": 88017,
    "sha1": "ad56ef237199e2548d3d88a1f67165e9798b87fd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-410.jpg",
@@ -722,7 +722,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-410.jpg",
    "size": 80892,
    "sha1": "90e4d92f1eea2507362be3aceed65e2518ea0fbc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-430.jpg",
@@ -730,7 +730,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-430.jpg",
    "size": 68996,
    "sha1": "648a127e91024056d6183d9b7c2360a580f4e6e2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-432.jpg",
@@ -738,7 +738,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-432.jpg",
    "size": 67897,
    "sha1": "5287eab2e8ab1f3d0b55d7faa88fa972117591dd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-434.jpg",
@@ -746,7 +746,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-434.jpg",
    "size": 72109,
    "sha1": "5a960e86cc81f5528d10f83e0eadcb73b7b1578d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-436.jpg",
@@ -754,7 +754,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-436.jpg",
    "size": 75228,
    "sha1": "420bf770f478aa77bec0868e7e311c14dffccff6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-438.jpg",
@@ -762,7 +762,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-438.jpg",
    "size": 76102,
    "sha1": "6ac8b6fc2956c9a007fed8143dceb43389c2305a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-440.jpg",
@@ -770,7 +770,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-440.jpg",
    "size": 64666,
    "sha1": "7b8a91fa42c5a3e4d0e46fa99573c0ebe001fbae",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-442.jpg",
@@ -778,7 +778,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-442.jpg",
    "size": 63885,
    "sha1": "822e7bd41b0a71704c99969bc1af8eec66687235",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-444.jpg",
@@ -786,7 +786,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-444.jpg",
    "size": 68146,
    "sha1": "9dc61abf3f021eda64f574c9ec01276804e92bb2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-446.jpg",
@@ -794,7 +794,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-446.jpg",
    "size": 78476,
    "sha1": "39c458b2a6c5c3c9f89dfd1bc355355e2ba015e5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-448.jpg",
@@ -802,7 +802,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-448.jpg",
    "size": 100612,
    "sha1": "e8b69eea54cab394efbb1ae1d2dd038d760956a0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-450.jpg",
@@ -810,7 +810,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-450.jpg",
    "size": 92182,
    "sha1": "e156c27aa983a855627303c498f038c78f9f8e30",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-452.jpg",
@@ -818,7 +818,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-452.jpg",
    "size": 75848,
    "sha1": "5ea609c51e4e88f3820c730a38266bc322b1caa1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-460.jpg",
@@ -826,7 +826,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-460.jpg",
    "size": 68771,
    "sha1": "b4a2556eb3c7952aef7c9d0b10b8b62b86eb1939",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-462.jpg",
@@ -834,7 +834,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-462.jpg",
    "size": 90120,
    "sha1": "3f0832c9e0d0ea2d15f4073e32bfd1469ce66059",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-464.jpg",
@@ -842,7 +842,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-464.jpg",
    "size": 99154,
    "sha1": "921e9463294d15ef092fec8d93c5b40c8bd13b7c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-475.jpg",
@@ -850,7 +850,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-475.jpg",
    "size": 84019,
    "sha1": "49c39f11e827ab95d852ca9b54bf44dc9ba5ae56",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-477.jpg",
@@ -858,7 +858,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-477.jpg",
    "size": 91203,
    "sha1": "3bdb5035d6be6d0739c6294d5288ad9e27476249",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-479.jpg",
@@ -866,7 +866,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-479.jpg",
    "size": 95067,
    "sha1": "96394eafe3d3d8e5acd43abfe5dea6db223e02d8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-5.jpg",
@@ -874,7 +874,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-5.jpg",
    "size": 86630,
    "sha1": "4e48d3d9dd14506d92515d0797e414b35c333a67",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-61.jpg",
@@ -882,7 +882,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-61.jpg",
    "size": 67137,
    "sha1": "ab35c9776094a7b9d269bb7230e2de0755524ec0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-63.jpg",
@@ -890,7 +890,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-63.jpg",
    "size": 67349,
    "sha1": "ca5d62095b31baf68fb2cd1114aecc74189a0b19",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-65.jpg",
@@ -898,7 +898,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-65.jpg",
    "size": 62500,
    "sha1": "abe9c18157bd729cecb2eee07a7bd05ec43bb45f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-67.jpg",
@@ -906,7 +906,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-67.jpg",
    "size": 64769,
    "sha1": "6e37faac1283beabc9d724ed8f3edaced8b9ca1b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-69.jpg",
@@ -914,7 +914,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-69.jpg",
    "size": 69940,
    "sha1": "442491d0495cab8cc6d182c4741212aaad0a4247",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-7.jpg",
@@ -922,7 +922,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-7.jpg",
    "size": 75363,
    "sha1": "cb5217e861060043fe0182cee7f9407d046c622f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-81.jpg",
@@ -930,7 +930,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-81.jpg",
    "size": 70835,
    "sha1": "969426fa9507a49cc061a9c075c5dd56e6a63b46",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-83.jpg",
@@ -938,7 +938,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-83.jpg",
    "size": 71455,
    "sha1": "6f7dad4382a83cd8d073deac82fb5d3d82ba924d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-85.jpg",
@@ -946,7 +946,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-85.jpg",
    "size": 72686,
    "sha1": "49bb82f941dc48fa488cdced8d271a5784c509d4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-87.jpg",
@@ -954,7 +954,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-87.jpg",
    "size": 73945,
    "sha1": "54a4df76c3b6868f202685b8d3a3e5116a6f6ed1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-89.jpg",
@@ -962,7 +962,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-89.jpg",
    "size": 79799,
    "sha1": "643aa419e2463a0b4f2e9a9b25429c0da215332d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-9.jpg",
@@ -970,7 +970,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-9.jpg",
    "size": 57624,
    "sha1": "76e6780c7efed6d93307b32c5f6cf452e4cb80ed",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-91.jpg",
@@ -978,7 +978,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-91.jpg",
    "size": 81885,
    "sha1": "2dcfc41b62c3f9b3fa0cde6e3bd1e27637fe23ee",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-93.jpg",
@@ -986,7 +986,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-93.jpg",
    "size": 77281,
    "sha1": "de3b3b3ebc2ddc65504e5dbadb519d240cef6a99",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-95.jpg",
@@ -994,7 +994,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-95.jpg",
    "size": 70306,
    "sha1": "5adb79b981c13896d74ca137c09673f036f608a2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-97.jpg",
@@ -1002,7 +1002,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-97.jpg",
    "size": 88868,
    "sha1": "a8b6919e81e2535d6260be588211a8351fc4a682",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/images/archive/II-99.jpg",
@@ -1010,7 +1010,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/images/archive/II-99.jpg",
    "size": 77132,
    "sha1": "b4eee77c07b3a3ae401071a62b47ba072ef93fa3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/plan-informatics-2025-2026.json",
@@ -1018,7 +1018,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/plan-informatics-2025-2026.json",
    "size": 3279,
    "sha1": "7598a1a4e642b220ae50ce5679b4d709d5d46ddd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/plan-optics-2025-2026.json",
@@ -1026,7 +1026,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/plan-optics-2025-2026.json",
    "size": 5224,
    "sha1": "5e77a8c00c7f58e1489af5d7f1d5586d596d5e4f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/plan-organic-2025-2026.json",
@@ -1034,7 +1034,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/plan-organic-2025-2026.json",
    "size": 18173,
    "sha1": "43da40d22d54016f0245cf00415b7cc6ba6bb6ac",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/chem/plan-probability-2025-2026.json",
@@ -1042,7 +1042,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/chem/plan-probability-2025-2026.json",
    "size": 5553,
    "sha1": "5b09835b67cce66f83de9439ca0154933196760f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/em-captions.json",
@@ -1050,7 +1050,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/em-captions.json",
    "size": 23817,
    "sha1": "162622888755038788f11bfa6e0af984608752d5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/histology/chastnaya-gistologiya.json",
@@ -1058,7 +1058,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/histology/chastnaya-gistologiya.json",
    "size": 215988,
    "sha1": "8c94fba83e50f35deee71c0f39d4b1f935f769cf",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/histology/citologiya-embriologiya.json",
@@ -1066,7 +1066,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/histology/citologiya-embriologiya.json",
    "size": 162494,
    "sha1": "52d9cb6b50164ed0c38b0ca0d5e008502172d372",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/histology/index.json",
@@ -1074,7 +1074,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/histology/index.json",
    "size": 2272,
    "sha1": "6bb9e09195ff8303f41559d56ef91644223d5ba7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/histology/obschaya-gistologiya.json",
@@ -1082,7 +1082,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/histology/obschaya-gistologiya.json",
    "size": 213540,
    "sha1": "d4472ace783da0893e14286a85f37c32ec455495",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/histology/plan-semester3-2026-2027.json",
@@ -1090,7 +1090,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/histology/plan-semester3-2026-2027.json",
    "size": 26258,
    "sha1": "5c139f94c77b06250bfd094c888551f1ef0d7cb4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide10-image2.png",
@@ -1098,7 +1098,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide10-image2.png",
    "size": 120649,
    "sha1": "a30a0551df8aaa99ac423bbcbde1b95a8a85ae9f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide11-image3.png",
@@ -1106,7 +1106,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide11-image3.png",
    "size": 73751,
    "sha1": "321e67fb0b4fb748066d510c0b02b80f162efc8f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide11-image4.png",
@@ -1114,7 +1114,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide11-image4.png",
    "size": 135036,
    "sha1": "2e413a1a96a1d25bfdbfc640d4e20d11dac9df24",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide11-image5.png",
@@ -1122,7 +1122,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide11-image5.png",
    "size": 27531,
    "sha1": "fa75c145f3363791275e9d15b65ea4cdd98ae77e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide11-image6.png",
@@ -1130,7 +1130,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide11-image6.png",
    "size": 92528,
    "sha1": "35900c8fc6017f8dd399989db317dceb1b19bdf7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide14-image7.jpeg",
@@ -1138,7 +1138,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide14-image7.jpeg",
    "size": 173320,
    "sha1": "0d74e5f61639ebaf9ef06bc3815531b6a1ab3c44",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide17-image9.jpeg",
@@ -1146,7 +1146,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide17-image9.jpeg",
    "size": 57183,
    "sha1": "8830cfc478d70bd3e183bd0cc622fc38176c6d34",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide18-image10.jpeg",
@@ -1154,7 +1154,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide18-image10.jpeg",
    "size": 50641,
    "sha1": "de0f1a0513f84a3589e8c40f338333d503fb1f52",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide20-image12.jpeg",
@@ -1162,7 +1162,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide20-image12.jpeg",
    "size": 63344,
    "sha1": "6d003f481222c3391dc05d34f27dda10bd4d6b7c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide23-image14.jpeg",
@@ -1170,7 +1170,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide23-image14.jpeg",
    "size": 29403,
    "sha1": "64b7944092737ccce495a84a84af28abd1184db4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide24-image15.jpeg",
@@ -1178,7 +1178,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide24-image15.jpeg",
    "size": 23625,
    "sha1": "8ab1648aac45798583c9fdc1ede10272fa8b9b72",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide25-image16.jpeg",
@@ -1186,7 +1186,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide25-image16.jpeg",
    "size": 40391,
    "sha1": "729d77ec183e2a3cdde0f5039c9d7df9b76979a3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide26-image17.jpeg",
@@ -1194,7 +1194,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide26-image17.jpeg",
    "size": 95529,
    "sha1": "baf25acad2d2e476d02496bbe6650659ea0cd6c7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide27-image18.jpeg",
@@ -1202,7 +1202,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide27-image18.jpeg",
    "size": 36682,
    "sha1": "7a5eb895549ef285207d79d83830e8b50e9c320b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide28-image19.png",
@@ -1210,7 +1210,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide28-image19.png",
    "size": 12006,
    "sha1": "fdf208ba270e2d8db89649f2860be6e431cb60e7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide30-image20.jpeg",
@@ -1218,7 +1218,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide30-image20.jpeg",
    "size": 59460,
    "sha1": "6fb84e6cf88966ca5db5d89b35092258a7a40d1c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-biosynthesis-slides/slide8-image1.jpeg",
@@ -1226,7 +1226,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-biosynthesis-slides/slide8-image1.jpeg",
    "size": 570984,
    "sha1": "a35e984dd8babc24cec63c0ebc38f8296082fa55",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-replication-slides/slide10-image7.jpeg",
@@ -1234,7 +1234,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-replication-slides/slide10-image7.jpeg",
    "size": 95453,
    "sha1": "0b21db815ad17284ddf0dd71bd672ba299737bb8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-replication-slides/slide11-image8.jpeg",
@@ -1242,7 +1242,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-replication-slides/slide11-image8.jpeg",
    "size": 80775,
    "sha1": "f6718faf6ae2b9afcc05ab316bb5717ff566c3f6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-replication-slides/slide3-image3.jpeg",
@@ -1250,7 +1250,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-replication-slides/slide3-image3.jpeg",
    "size": 101925,
    "sha1": "25bd3474639f7992b7edf01f63595db4d287612c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-replication-slides/slide5-image4.jpeg",
@@ -1258,7 +1258,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-replication-slides/slide5-image4.jpeg",
    "size": 100913,
    "sha1": "d963dcab0d76fcee8487160096c643868bf55c58",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-replication-slides/slide6-image5.jpeg",
@@ -1266,7 +1266,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-replication-slides/slide6-image5.jpeg",
    "size": 51664,
    "sha1": "96948e770d95a3291b00b1a034613bcb509063fc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/bio-replication-slides/slide8-image6.jpeg",
@@ -1274,7 +1274,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/bio-replication-slides/slide8-image6.jpeg",
    "size": 81516,
    "sha1": "9d75129e7fd534fa146e3ee1f6a7a85a483971c1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide10-image13.jpg",
@@ -1282,7 +1282,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide10-image13.jpg",
    "size": 17905,
    "sha1": "061e02330bf971247b51773027e3cc4f4cb66c2a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide10-image14.jpg",
@@ -1290,7 +1290,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide10-image14.jpg",
    "size": 11755,
    "sha1": "337237116201bab21ac763854a81f7e6361e6f35",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide3-image2.jpg",
@@ -1298,7 +1298,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide3-image2.jpg",
    "size": 15601,
    "sha1": "0241ab2db3f07fe0fe140a2d8da14da529b5255c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide4-image3.jpg",
@@ -1306,7 +1306,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide4-image3.jpg",
    "size": 14515,
    "sha1": "216faaa03485c37a5fe80d9ee76116f0e48fe94d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide4-image4.jpg",
@@ -1314,7 +1314,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide4-image4.jpg",
    "size": 12009,
    "sha1": "08b91e7aeaefd0cf77ad99d5c9ec98ad8615182c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide5-image5.jpg",
@@ -1322,7 +1322,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide5-image5.jpg",
    "size": 7482,
    "sha1": "5dde4736e285da02f4a31478e871180f49bec5c7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide5-image6.jpg",
@@ -1330,7 +1330,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide5-image6.jpg",
    "size": 13390,
    "sha1": "f48de6a8e229a890d0f487ace146094cb7f553bf",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide7-image7.jpg",
@@ -1338,7 +1338,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide7-image7.jpg",
    "size": 16066,
    "sha1": "0f41e662d887d182761329dff6c9c006f60ca303",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide7-image8.jpg",
@@ -1346,7 +1346,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide7-image8.jpg",
    "size": 17378,
    "sha1": "4ded803d07648099c7603ba103d5c75a29d44bd6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide8-image10.jpg",
@@ -1354,7 +1354,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide8-image10.jpg",
    "size": 8822,
    "sha1": "11a43733ddef4516006188ef5a63203ecc08910b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide8-image9.jpg",
@@ -1362,7 +1362,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide8-image9.jpg",
    "size": 7169,
    "sha1": "b18180883406821ae240e330940c00a4d25f9e01",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide9-image11.jpg",
@@ -1370,7 +1370,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide9-image11.jpg",
    "size": 7432,
    "sha1": "048a811d22f62ba7a12b8bac6295f096b67beefd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/hist-historiography-slides/slide9-image12.jpg",
@@ -1378,7 +1378,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/hist-historiography-slides/slide9-image12.jpg",
    "size": 5062,
    "sha1": "a839a65352cb315de29bda4a7e7121b04b9c32db",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide2-image6.png",
@@ -1386,7 +1386,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide2-image6.png",
    "size": 31556,
    "sha1": "6ff8d038d9b987d7f256a3456a0cd72d592ff513",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide3-image7.png",
@@ -1394,7 +1394,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide3-image7.png",
    "size": 32804,
    "sha1": "efb1c7e44086872ae7220a62b88afe52c5964926",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide3-image8.png",
@@ -1402,7 +1402,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide3-image8.png",
    "size": 24565,
    "sha1": "b8463d857c75c108b4e0a6f4452eb4c6fcf9ba58",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide4-image10.png",
@@ -1410,7 +1410,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide4-image10.png",
    "size": 12049,
    "sha1": "1998f20ee51221c93e1f238f23d4df2e54984de0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide4-image9.png",
@@ -1418,7 +1418,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide4-image9.png",
    "size": 21300,
    "sha1": "195e94a650e2f234654b028ef6ea98c2a62be5ae",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide5-image11.png",
@@ -1426,7 +1426,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide5-image11.png",
    "size": 132658,
    "sha1": "4c29d9a33731427dd27e647e9498488bd703e34c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide5-image12.jpg",
@@ -1434,7 +1434,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide5-image12.jpg",
    "size": 9351,
    "sha1": "139960337bb126245626ee1775801ee52639c513",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide7-image13.png",
@@ -1442,7 +1442,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide7-image13.png",
    "size": 13922,
    "sha1": "e5da516fc4cfcf5a9e4d29ecf8cbaa1064009a12",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide8-image14.jpg",
@@ -1450,7 +1450,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide8-image14.jpg",
    "size": 53045,
    "sha1": "55947491eed318a85f8cdf32cd6dd49a8d187615",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide8-image15.png",
@@ -1458,7 +1458,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide8-image15.png",
    "size": 28043,
    "sha1": "d5f36b57addfa907641506d136e0f043855b5d84",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide9-image16.png",
@@ -1466,7 +1466,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide9-image16.png",
    "size": 12979,
    "sha1": "112713632be5c92c6871488ef5c87fe3a75b4b70",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-cycles-slides/slide9-image17.png",
@@ -1474,7 +1474,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-cycles-slides/slide9-image17.png",
    "size": 21452,
    "sha1": "5628040f47f97f8ea93376f9e48dfa872a6b2b4f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide11-image11.png",
@@ -1482,7 +1482,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide11-image11.png",
    "size": 42481,
    "sha1": "6eabd0f5a4fd8579d07e3db09db22835275dcc13",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide2-image2.png",
@@ -1490,7 +1490,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide2-image2.png",
    "size": 37080,
    "sha1": "9ee460878b8071b5e0d56939aa68046dd1a098d3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide3-image3.png",
@@ -1498,7 +1498,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide3-image3.png",
    "size": 21456,
    "sha1": "631c845dcb612a18b346fc027b78169f996413d5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide3-image4.png",
@@ -1506,7 +1506,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide3-image4.png",
    "size": 26274,
    "sha1": "5ac2e7e5005b18ae328deacbb5af13cfb4d6eaa7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide4-image5.png",
@@ -1514,7 +1514,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide4-image5.png",
    "size": 22360,
    "sha1": "82188f6eed4a4789880b037df5fadd8b0f369cac",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide4-image6.png",
@@ -1522,7 +1522,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide4-image6.png",
    "size": 24498,
    "sha1": "5484247b465fac76219f7d9b2d9c122712bfb197",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide5-image7.png",
@@ -1530,7 +1530,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide5-image7.png",
    "size": 19626,
    "sha1": "231b8ce94f5e2683c5a496be094907e901588474",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide6-image8.png",
@@ -1538,7 +1538,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide6-image8.png",
    "size": 22084,
    "sha1": "7fd5fadaa7257f5a17500d4bf27fbe55902afa6e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide6-image9.png",
@@ -1546,7 +1546,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide6-image9.png",
    "size": 15324,
    "sha1": "c54aeb48c6fb87f4a57af866af5e2edb16fcbb89",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-electrolysis-slides/slide7-image10.png",
@@ -1554,7 +1554,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-electrolysis-slides/slide7-image10.png",
    "size": 17843,
    "sha1": "eeeccda7144947a96395a3d88195467b48810014",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-surface-tension-slides/slide1-image2.png",
@@ -1562,7 +1562,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-surface-tension-slides/slide1-image2.png",
    "size": 2847673,
    "sha1": "f6952acbe7ca1650c0067653829a6f129130ae88",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-surface-tension-slides/slide4-image3.png",
@@ -1570,7 +1570,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-surface-tension-slides/slide4-image3.png",
    "size": 80669,
    "sha1": "fc0e80937ad55c7b4da0e8d12450824df0fecae0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-surface-tension-slides/slide5-image4.png",
@@ -1578,7 +1578,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-surface-tension-slides/slide5-image4.png",
    "size": 31736,
    "sha1": "a540271a7e5ab96cc7206a148e9d552da887cbbd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-surface-tension-slides/slide6-image5.png",
@@ -1586,7 +1586,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-surface-tension-slides/slide6-image5.png",
    "size": 44356,
    "sha1": "2fa6ba032fbb8d264d575a7e9985a0a9bd2c1c8d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-assets/phys-surface-tension-slides/slide7-image6.png",
@@ -1594,7 +1594,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-assets/phys-surface-tension-slides/slide7-image6.png",
    "size": 39832,
    "sha1": "4a37b06909a3a9fdbaa76d59d458855e4bfa18e4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures-search-index.json",
@@ -1602,7 +1602,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures-search-index.json",
    "size": 25588,
    "sha1": "7d29d5b33c69651505c43e67ccbbd891c338490b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/chemistry/lec-chem-areny.md",
@@ -1610,7 +1610,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/chemistry/lec-chem-areny.md",
    "size": 22551,
    "sha1": "50e0894fba016307476e6d3e3bed3bf23de0af65",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/chemistry/lec-chem-fenoly-efiry.md",
@@ -1618,7 +1618,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/chemistry/lec-chem-fenoly-efiry.md",
    "size": 22620,
    "sha1": "ee78b40cc9983f4d9f71d8ba82d90037d8417491",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md",
@@ -1626,7 +1626,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md",
    "size": 22665,
    "sha1": "9a5c129958541dc52a20793272bf3300c732133b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/chemistry/lec-chem-karbonovye-kisloty.md",
@@ -1634,7 +1634,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/chemistry/lec-chem-karbonovye-kisloty.md",
    "size": 23882,
    "sha1": "9cd5f9668f4fabbfc933c9e7d951ee831a90744b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/chemistry/lec-chem-oksosoedineniya.md",
@@ -1642,7 +1642,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/chemistry/lec-chem-oksosoedineniya.md",
    "size": 21142,
    "sha1": "aeadcbb2cb5e9d25b4f3b54ed9698c50d4921503",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/chemistry/lec-chem-spirty.md",
@@ -1650,7 +1650,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/chemistry/lec-chem-spirty.md",
    "size": 25504,
    "sha1": "77893fe0fa35fe3ebefc1ade84e892bb24aa1a28",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-00-gistotekhnika.md",
@@ -1658,7 +1658,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-00-gistotekhnika.md",
    "size": 40471,
    "sha1": "57eaf778d2a908894ea72c238b65eff3abba36c5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-01-citologiya-organelly.md",
@@ -1666,7 +1666,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-01-citologiya-organelly.md",
    "size": 75198,
    "sha1": "943fd3d7d85357480581d2c2a782f27d465d532a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-02-citologiya-yadro-cikl.md",
@@ -1674,7 +1674,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-02-citologiya-yadro-cikl.md",
    "size": 52564,
    "sha1": "6f99a34c3a4d695aa2d9ecb7e6ec91997b182322",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-03-embriologiya.md",
@@ -1682,7 +1682,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-03-embriologiya.md",
    "size": 64638,
    "sha1": "f0253b52e0611f5f60961f54a2bb6cfb1216bf49",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-04-epitelialnye-tkani.md",
@@ -1690,7 +1690,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-04-epitelialnye-tkani.md",
    "size": 51440,
    "sha1": "0df540f5b1d513ee3e06928285f1cfd6f4f311cd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-05-krov.md",
@@ -1698,7 +1698,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-05-krov.md",
    "size": 78743,
    "sha1": "c93f653e60b2a885f53e93be3b950fafa3325002",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-06-sobstvenno-st.md",
@@ -1706,7 +1706,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-06-sobstvenno-st.md",
    "size": 48706,
    "sha1": "82e6642a4dd56fc4dbeb7c42c05f66ec5760f1bd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-07-hryaschevye-kostnye.md",
@@ -1714,7 +1714,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-07-hryaschevye-kostnye.md",
    "size": 46241,
    "sha1": "6899a4ed69259674ef4aa595a554f23a603bb571",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-08-myishechnye-tkani.md",
@@ -1722,7 +1722,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-08-myishechnye-tkani.md",
    "size": 49712,
    "sha1": "560f46f92434cfdcf86283553ecdcc23fe275e53",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-09-nervnaya-tkan.md",
@@ -1730,7 +1730,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-09-nervnaya-tkan.md",
    "size": 38257,
    "sha1": "935734b70a3c9c0ab1ddae222473c00fa4552fc7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-10-nervnaya-sistema.md",
@@ -1738,7 +1738,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-10-nervnaya-sistema.md",
    "size": 31837,
    "sha1": "85d1393c76bc95a6fa384568282711fd1e83759b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-11-kora-mozzhechok-vns.md",
@@ -1746,7 +1746,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-11-kora-mozzhechok-vns.md",
    "size": 49814,
    "sha1": "d7efef60ed232f25e6f98a07febcc7f29f5da05b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-12-zrenie-obonyanie.md",
@@ -1754,7 +1754,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-12-zrenie-obonyanie.md",
    "size": 34016,
    "sha1": "a159c6b7340e0326d7a2f51fe21ebf2dc4848c47",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-13-sluh-vkus.md",
@@ -1762,7 +1762,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-13-sluh-vkus.md",
    "size": 35707,
    "sha1": "4282fd936d5583e05059253381137ef58d5efa46",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-14-serdechno-sosudistaya.md",
@@ -1770,7 +1770,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-14-serdechno-sosudistaya.md",
    "size": 34669,
    "sha1": "6b34cca9cca285e00bf6df7677a3292579329bfc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-15-endokrinnaya.md",
@@ -1778,7 +1778,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-15-endokrinnaya.md",
    "size": 32488,
    "sha1": "97baa8fb23775f5adf0d09135662bdda50ce3c81",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-16-krovetvorenie.md",
@@ -1786,7 +1786,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-16-krovetvorenie.md",
    "size": 25764,
    "sha1": "1ebb38aa8cfcb2ceb90d0de38bcbf9b7d808d107",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-17-limfoidnye-organy.md",
@@ -1794,7 +1794,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-17-limfoidnye-organy.md",
    "size": 26156,
    "sha1": "1d9bbb01371f9ea6cc7fdc7680f0b9280adeede5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/histology/hist-18-pishchevaritelnyy-kanal.md",
@@ -1802,7 +1802,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/histology/hist-18-pishchevaritelnyy-kanal.md",
    "size": 28512,
    "sha1": "5bdefcf940c700eb79b563498a0719c812568389",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/digest-01.md",
@@ -1810,7 +1810,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/digest-01.md",
    "size": 25574,
    "sha1": "7999a8aed97c69cd8e7e2fbe9a459fa32457ad0f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/digest-02.md",
@@ -1818,7 +1818,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/digest-02.md",
    "size": 25434,
    "sha1": "f9a26b4bceef79ac66f2c8bca1cf6417b9bd2fbf",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/digest-03.md",
@@ -1826,7 +1826,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/digest-03.md",
    "size": 20096,
    "sha1": "b5c2cf324c6d3da345bf46785985b42d8b303d2b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/digest-04.md",
@@ -1834,7 +1834,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/digest-04.md",
    "size": 19576,
    "sha1": "d2097a766ff05a43baadb671c1eb45abd4a73792",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/digest-05.md",
@@ -1842,7 +1842,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/digest-05.md",
    "size": 17776,
    "sha1": "02bd04a07d8042cd1f0f18d5ac835a5d328c8ff7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/krov-01.md",
@@ -1850,7 +1850,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/krov-01.md",
    "size": 43680,
    "sha1": "272fbead72303e118eceddef8ddcf753d3aafde1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-44db6ebee0344e24.md",
@@ -1858,7 +1858,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-44db6ebee0344e24.md",
    "size": 96379,
    "sha1": "c5527630d07f79e0267be3a73808785e19a15dbd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-6940f5d6a7884a58.md",
@@ -1866,7 +1866,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-6940f5d6a7884a58.md",
    "size": 103733,
    "sha1": "fb7ae6208eaf8e26a6f23010e37fc3c8011becaf",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-6fb509db7efb4fbd.md",
@@ -1874,7 +1874,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-6fb509db7efb4fbd.md",
    "size": 98588,
    "sha1": "8bfba37b95510361a3803ac16400d269b56a964f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-75da7a3c6a354eed.md",
@@ -1882,7 +1882,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-75da7a3c6a354eed.md",
    "size": 96969,
    "sha1": "db396de4b79638d5a5a0f5939aeed644bd4a3687",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-7689425cf2c14023.md",
@@ -1890,7 +1890,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-7689425cf2c14023.md",
    "size": 64445,
    "sha1": "5cc2e4258cb5427d03fb81cf08f983e3e522f258",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-7a1a41c1be12466b.md",
@@ -1898,7 +1898,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-7a1a41c1be12466b.md",
    "size": 85304,
    "sha1": "b200b8962a082c6fc260fb535555d101bf81fe7c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-7f9d0be106de460f.md",
@@ -1906,7 +1906,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-7f9d0be106de460f.md",
    "size": 98044,
    "sha1": "fb2070b06a809439bd5de94b51f1fc210dd9e906",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-8c7c3b4980a04971.md",
@@ -1914,7 +1914,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-8c7c3b4980a04971.md",
    "size": 57124,
    "sha1": "27e96cea04cacf9b581acd8c7b584c292d0e6b8c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-c549c1fe308d4bbb.md",
@@ -1922,7 +1922,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-c549c1fe308d4bbb.md",
    "size": 175625,
    "sha1": "4c5e698f3eb064f5f755eff8a499508fccb5b8c7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-f032784e3caf4e67.md",
@@ -1930,7 +1930,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-f032784e3caf4e67.md",
    "size": 114434,
    "sha1": "c849bbeed1abe6bd35cedb756866283a82b25b98",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/lec-fc517dbd545b422c.md",
@@ -1938,7 +1938,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/lec-fc517dbd545b422c.md",
    "size": 126302,
    "sha1": "158b3a7e986b1cd857e3704d189c32966594fb9e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/resp-01.md",
@@ -1946,7 +1946,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/resp-01.md",
    "size": 21862,
    "sha1": "aa1b09073df060aca472eb8ba3612135d5d1030b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/resp-02.md",
@@ -1954,7 +1954,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/resp-02.md",
    "size": 17599,
    "sha1": "a904b4f464eac1d99a6000f85bba179406761726",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/resp-03.md",
@@ -1962,7 +1962,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/resp-03.md",
    "size": 21639,
    "sha1": "0c0253e15abfffd43c14a3052c4ff801433ce620",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/sense-01.md",
@@ -1970,7 +1970,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/sense-01.md",
    "size": 28568,
    "sha1": "727d6a49b4d82c5f129c5e7fcd4c709bcdbd82e2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/sense-02.md",
@@ -1978,7 +1978,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/sense-02.md",
    "size": 20219,
    "sha1": "2887604ceca9bc370259d20781786a530ec319e3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/sense-03.md",
@@ -1986,7 +1986,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/sense-03.md",
    "size": 19658,
    "sha1": "823fe177bc3e594ebbd80534b3565fa00dcb7076",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/lectures/physiology/sense-04.md",
@@ -1994,7 +1994,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/lectures/physiology/sense-04.md",
    "size": 21040,
    "sha1": "92ec2424f4c58d7bcd2110803b17d7fdab58ff39",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/library-media.json",
@@ -2002,7 +2002,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/library-media.json",
    "size": 4589,
    "sha1": "818f1ba12411554e7e5069268e466bcf14be56af",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/cns.json",
@@ -2010,7 +2010,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/cns.json",
    "size": 559073,
    "sha1": "c691fb2018d30fca32f5f0b4624ad7d1362649f9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/digests/cns.json",
@@ -2018,7 +2018,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/cns.json",
    "size": 220298,
    "sha1": "93963ee2fa828dbe37447a208423afbc3bdd75a1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/digests/dyhanie-vydelenie.json",
@@ -2026,7 +2026,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/dyhanie-vydelenie.json",
    "size": 233289,
    "sha1": "14744dbf6b753877661e191dc5b6a7a91f93f4b9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/digests/krov-endokrin.json",
@@ -2034,7 +2034,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/krov-endokrin.json",
    "size": 262897,
    "sha1": "becc6b91f118243ea7a0db7035115f63c04d7229",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/digests/pishchevarenie-obmen.json",
@@ -2042,7 +2042,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/pishchevarenie-obmen.json",
    "size": 317795,
    "sha1": "66a9afee4e6ef4b948c9edecee367c816aeef7b0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/digests/sensornye-vnd.json",
@@ -2050,7 +2050,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/sensornye-vnd.json",
    "size": 212936,
    "sha1": "cc4113d6bdb4c386a4ffab14a546beab410acd69",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/digests/serdce-sosudistaya.json",
@@ -2058,7 +2058,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/serdce-sosudistaya.json",
    "size": 229680,
    "sha1": "8c42f41a66cb6d199bc56dbfc62357a5fe83f09d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/digests/vozbudimye-sistemy.json",
@@ -2066,7 +2066,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/digests/vozbudimye-sistemy.json",
    "size": 248194,
    "sha1": "d150cc2b879743d6fab8b849462355a61f96be1e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/dyhanie-vydelenie.json",
@@ -2074,7 +2074,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/dyhanie-vydelenie.json",
    "size": 559615,
    "sha1": "e38fc40b0f4bbdfa7bcbdcb81b5bc46759bc8c61",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-eeg.png",
@@ -2082,7 +2082,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-eeg.png",
    "size": 248210,
    "sha1": "04257eba954bfaf290dc81f9180b9a9355451bb0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-position-scheme.png",
@@ -2090,7 +2090,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-position-scheme.png",
    "size": 293137,
    "sha1": "c4cb1257a61f6c304cdbcf4217d86af62fa0abb7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-reflex-arc-task.png",
@@ -2098,7 +2098,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-reflex-arc-task.png",
    "size": 368741,
    "sha1": "cddfa4837048eda706b5165e6a81abc4ce5ab9d9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-reflex-arc.png",
@@ -2106,7 +2106,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-reflex-arc.png",
    "size": 262361,
    "sha1": "71bc3b6defaf167249096c938e6466cf8c2ecd04",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-reflex-ring.png",
@@ -2114,7 +2114,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-reflex-ring.png",
    "size": 888345,
    "sha1": "b45b10b717b54398e4b203a62b1574d9efec46b6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-righting-reflexes.png",
@@ -2122,7 +2122,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-righting-reflexes.png",
    "size": 226095,
    "sha1": "9ca8fe165a58ec9d217629791c89a0be295a3c7e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-static-reflexes.png",
@@ -2130,7 +2130,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-static-reflexes.png",
    "size": 98527,
    "sha1": "432fe8fadb193f603fe7ddf1eb80d6a9a7ab481e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/cns-statokinetic-reflexes.png",
@@ -2138,7 +2138,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/cns-statokinetic-reflexes.png",
    "size": 240675,
    "sha1": "022f060d8a8ad4af6e3d9a9ff5b09c2a6c9344c1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/dyhanie-pulse-oximetry.png",
@@ -2146,7 +2146,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/dyhanie-pulse-oximetry.png",
    "size": 21330,
    "sha1": "161dae9b96cf8f40e593e7220189df698e62328e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/sens-binaural.png",
@@ -2154,7 +2154,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/sens-binaural.png",
    "size": 82031,
    "sha1": "bd06b88fb8af74ee7a9e3866c4ef93bc7c1372d3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/sens-esthesiometry.png",
@@ -2162,7 +2162,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/sens-esthesiometry.png",
    "size": 201583,
    "sha1": "46710405b24bc651cfbe9193f62e6c8eb996b476",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/sens-visual-fields.png",
@@ -2170,7 +2170,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/sens-visual-fields.png",
    "size": 820167,
    "sha1": "ebc8b109e78f1a30b487f0c108a1acd69fe984c7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-akkomodaciya.png",
@@ -2178,7 +2178,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-akkomodaciya.png",
    "size": 44847,
    "sha1": "12edf6c82c38c3a7fa326add7ae3c37fde7f921f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-depolyarizaciya.png",
@@ -2186,7 +2186,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-depolyarizaciya.png",
    "size": 55363,
    "sha1": "01c938fccf4ef695cf81a3401d267fc6043e1cd2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-elektromehanicheskoe-sopryazhenie.png",
@@ -2194,7 +2194,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-elektromehanicheskoe-sopryazhenie.png",
    "size": 67114,
    "sha1": "aaad20e76e70d4af28ed948793afb77343ab8718",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-emg.png",
@@ -2202,7 +2202,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-emg.png",
    "size": 20340,
    "sha1": "64974c86e114f96ce5172060729e001f30afd8f8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-erlangera-gassera.png",
@@ -2210,7 +2210,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-erlangera-gassera.png",
    "size": 430124,
    "sha1": "9bbd1ecdb717ac429acd6cf289afec96e6cf749d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-galvani.png",
@@ -2218,7 +2218,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-galvani.png",
    "size": 11425,
    "sha1": "36d1db2f25eda1df16687cc998aa606d2adb1d88",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-hronaksiya.png",
@@ -2226,7 +2226,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-hronaksiya.png",
    "size": 45885,
    "sha1": "f4916b693b2a82b327c13a922157e8b837476ed4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-membrana.png",
@@ -2234,7 +2234,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-membrana.png",
    "size": 31851,
    "sha1": "bb48619abe94a83b261cd5051cbc992ab3245270",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-neironografiya.png",
@@ -2242,7 +2242,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-neironografiya.png",
    "size": 34894,
    "sha1": "7caf92c6cef4345aecd9287a72445221e98b277f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-optimum-pessimum.png",
@@ -2250,7 +2250,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-optimum-pessimum.png",
    "size": 38365,
    "sha1": "021f56a156ed7b264532809dff6dabfc76b53ecd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-pd-grafik.png",
@@ -2258,7 +2258,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-pd-grafik.png",
    "size": 69321,
    "sha1": "bde6e7bdd8d2e9f28ac3567d60731b9da6927bd5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-pd-toki-fazy.png",
@@ -2266,7 +2266,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-pd-toki-fazy.png",
    "size": 477516,
    "sha1": "fa969cd6665f170e76562567d95fe3cbbd992806",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-polyarnyj-zakon.png",
@@ -2274,7 +2274,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-polyarnyj-zakon.png",
    "size": 28673,
    "sha1": "52611b808b7be35023e614728537a08d5d0769e6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-potencial-pokoya.png",
@@ -2282,7 +2282,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-potencial-pokoya.png",
    "size": 157501,
    "sha1": "df764c9052a26cc24805cab4826b229e8a56615b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-predmet-fiziologii.png",
@@ -2290,7 +2290,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-predmet-fiziologii.png",
    "size": 65684,
    "sha1": "1d887d5307588b1b876ccc79fcf3dc7dc6e40b93",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-repolyarizaciya.png",
@@ -2298,7 +2298,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-repolyarizaciya.png",
    "size": 49901,
    "sha1": "05e62f0e152e51211c73f9995b23a6005b47fea4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-sila-dlitelnost.png",
@@ -2306,7 +2306,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sila-dlitelnost.png",
    "size": 88622,
    "sha1": "2785425b8ca119384d1bfd9636891870a589bce4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-sinaps-shema.png",
@@ -2314,7 +2314,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sinaps-shema.png",
    "size": 31931,
    "sha1": "72a4720bae8e9b1b1757f9d8d2882d2f482ec692",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-sinapsy.png",
@@ -2322,7 +2322,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sinapsy.png",
    "size": 102766,
    "sha1": "aac52dc741b725dd4bb23c2a7e8add37c8962cc6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-sistemnyj-podhod.png",
@@ -2330,7 +2330,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-sistemnyj-podhod.png",
    "size": 63886,
    "sha1": "e1705c7f010e2746158856fc6d19e3e4190e7d76",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-tetanus.png",
@@ -2338,7 +2338,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-tetanus.png",
    "size": 16343,
    "sha1": "5a8659f504ee2fdbf770caa60bbf2bb4db4dd41b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/images/vozb-transport.png",
@@ -2346,7 +2346,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/images/vozb-transport.png",
    "size": 196223,
    "sha1": "2c1bfa8fd2039b3f58f11865440dc1f37073913b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/index.json",
@@ -2354,7 +2354,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/index.json",
    "size": 3228,
    "sha1": "3f6b2ec8926b1d1a9078e550a38db455435b844d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/krov-endokrin.json",
@@ -2362,7 +2362,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/krov-endokrin.json",
    "size": 835907,
    "sha1": "c448d0e562a658b00ab2c1e3ce7ea65f948807ec",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/pishchevarenie-obmen.json",
@@ -2370,7 +2370,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/pishchevarenie-obmen.json",
    "size": 755818,
    "sha1": "25e8013b710ee945318251f4e359bfd7b05d7702",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/plan-semester3-2026-2027.json",
@@ -2378,7 +2378,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/plan-semester3-2026-2027.json",
    "size": 12553,
    "sha1": "51bef8f25ef803be30a45eb19ac32c0a6ef8fcd9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/sensornye-vnd.json",
@@ -2386,7 +2386,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/sensornye-vnd.json",
    "size": 522904,
    "sha1": "f9508bac6b2ba8a18082b8cfe0d89739f475dabf",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/serdce-sosudistaya.json",
@@ -2394,7 +2394,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/serdce-sosudistaya.json",
    "size": 682538,
    "sha1": "7b91771bdb696d104e85a8ac50fc88d3e028d8d3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/physiology/vozbudimye-sistemy.json",
@@ -2402,7 +2402,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/physiology/vozbudimye-sistemy.json",
    "size": 625013,
    "sha1": "4a193be490951de1fe9fd17ad28daf7da8a20c8f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/chem-sdf.json",
@@ -2410,7 +2410,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/chem-sdf.json",
    "size": 139251,
    "sha1": "da0cee7c20def379c557ae75846541bbc1f674a0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.1-p6-q16-17.webp",
@@ -2418,7 +2418,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.1-p6-q16-17.webp",
    "size": 16616,
    "sha1": "93b3b5ff05beb2e6cabc11e428d45c9071bc02c1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.1-p6-q2.webp",
@@ -2426,7 +2426,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.1-p6-q2.webp",
    "size": 10746,
    "sha1": "e885752ffa8a95d1e8221c6cae0501627f82e6f5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.1-p6-q4.webp",
@@ -2434,7 +2434,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.1-p6-q4.webp",
    "size": 10194,
    "sha1": "eb4c6593c88e8af100bbb1390f711fed1fbb91c8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.1-p6-q5.webp",
@@ -2442,7 +2442,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.1-p6-q5.webp",
    "size": 10640,
    "sha1": "bbcdd49a5c4bc0d06804852d8e7016c2ad9d76c7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.1-p7-q25.webp",
@@ -2450,7 +2450,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.1-p7-q25.webp",
    "size": 153746,
    "sha1": "926a5a65178992ae2c318cab5818a77b35206f81",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.2-p10-q15.webp",
@@ -2458,7 +2458,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.2-p10-q15.webp",
    "size": 26798,
    "sha1": "1a91f651d22a43a8f31dabefde728b44376f1ea3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.2-p10-q17.webp",
@@ -2466,7 +2466,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.2-p10-q17.webp",
    "size": 74228,
    "sha1": "b3f3bc55ea4bd5f6f52f2a725eff5509c28769c5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p14-q18-19.webp",
@@ -2474,7 +2474,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p14-q18-19.webp",
    "size": 26938,
    "sha1": "58fa56b203d8b5b7ccbddff9f979a3bf3728f8a5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p14-q20-21.webp",
@@ -2482,7 +2482,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p14-q20-21.webp",
    "size": 19038,
    "sha1": "d1f2e691e6f139d84370d37e5a204ff437a3c628",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p14-q22-23.webp",
@@ -2490,7 +2490,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p14-q22-23.webp",
    "size": 26430,
    "sha1": "3bfc2bd1dc7672023acecadf6c757d762b3d79f6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p15-q26-27.webp",
@@ -2498,7 +2498,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p15-q26-27.webp",
    "size": 15940,
    "sha1": "336340cf147542ad55a735bd44834c10b2d6ffcb",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p15-q28-29.webp",
@@ -2506,7 +2506,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p15-q28-29.webp",
    "size": 16722,
    "sha1": "be8b17570cdfb97b5cb8fbf426caa8123e3d2340",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p15-q30-31.webp",
@@ -2514,7 +2514,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p15-q30-31.webp",
    "size": 18532,
    "sha1": "00f17179a5fb3bda0e1918661a3044a135c080e3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p15-q32.webp",
@@ -2522,7 +2522,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p15-q32.webp",
    "size": 12980,
    "sha1": "1c798fd93732a16bf81dbd4e68bb3b2ccb8ef5c7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p15-q33.webp",
@@ -2530,7 +2530,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p15-q33.webp",
    "size": 15180,
    "sha1": "2531c2d7db2b1ba93039859484f8689116684ef2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p15-q34.webp",
@@ -2538,7 +2538,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p15-q34.webp",
    "size": 10336,
    "sha1": "4a9d84ad26b1a1a2f1b58671a290f26cf8b5c34d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p15-q35.webp",
@@ -2546,7 +2546,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p15-q35.webp",
    "size": 8832,
    "sha1": "ee55f41c23e075ede6dd4631b8343c637abe683e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p16-q36.webp",
@@ -2554,7 +2554,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p16-q36.webp",
    "size": 11904,
    "sha1": "9fcb2b5b303d1e092c0c2141395ca9b6dec8334a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.3-p16-q37.webp",
@@ -2562,7 +2562,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p16-q37.webp",
    "size": 13810,
    "sha1": "494b085a305a3c2fc118282d0d8b1b3c382308cc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.4-p16-q38.webp",
@@ -2570,7 +2570,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.4-p16-q38.webp",
    "size": 11538,
    "sha1": "640982334213948393383726c181533e460b51dd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.4-p16-q39.webp",
@@ -2578,7 +2578,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.4-p16-q39.webp",
    "size": 97120,
    "sha1": "23872a556fb3fcf5d4050aae0f3656e22c206443",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.4-p20-q47-50.webp",
@@ -2586,7 +2586,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.4-p20-q47-50.webp",
    "size": 17312,
    "sha1": "96c1e21a18a4feaa8c40cf3d03d5a0dbc89c8504",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.4-p20-q48.webp",
@@ -2594,7 +2594,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.4-p20-q48.webp",
    "size": 14220,
    "sha1": "8fc4af84832b50e4c801126a9cc4d5453852f325",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t1.4-p20-q49.webp",
@@ -2602,7 +2602,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.4-p20-q49.webp",
    "size": 14294,
    "sha1": "a91bc3135e3c6fb36e6b0bef69f57202c7a76e39",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.1-p27-q10.webp",
@@ -2610,7 +2610,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.1-p27-q10.webp",
    "size": 8062,
    "sha1": "f787c11ba6d35bebcfee05c01d340ac9605086dd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.1-p27-q11.webp",
@@ -2618,7 +2618,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.1-p27-q11.webp",
    "size": 8360,
    "sha1": "60833de91a0c1dfad34953a2877a08c9f9382cf0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.1-p27-q12.webp",
@@ -2626,7 +2626,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.1-p27-q12.webp",
    "size": 7366,
    "sha1": "2d2769103ec568c3839379fa19fc939754a9988c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.1-p27-q42.webp",
@@ -2634,7 +2634,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.1-p27-q42.webp",
    "size": 11764,
    "sha1": "fefb3f9e2fc67e54057ff4cc948feb97dd24dc57",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.1-p27-q43.webp",
@@ -2642,7 +2642,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.1-p27-q43.webp",
    "size": 10874,
    "sha1": "09ed1a77ecf3de52b637ade87136ad13e3f1148f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.1-p27-q9.webp",
@@ -2650,7 +2650,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.1-p27-q9.webp",
    "size": 7162,
    "sha1": "b00771e46ee3668c22b9b2ebb330dd693936af10",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.1-p28-q45.webp",
@@ -2658,7 +2658,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.1-p28-q45.webp",
    "size": 61326,
    "sha1": "3c0a205234a92f559ff7a612eb1c810eabfc4517",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.11-p78-q27-28.webp",
@@ -2666,7 +2666,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.11-p78-q27-28.webp",
    "size": 12954,
    "sha1": "450a493722565783b2797b12eff0879023e68c3d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.11-p78-q29-30.webp",
@@ -2674,7 +2674,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.11-p78-q29-30.webp",
    "size": 15440,
    "sha1": "b8fa8a0e3199aa77c1dda1e607457353e6cee404",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p81-q11-12.webp",
@@ -2682,7 +2682,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p81-q11-12.webp",
    "size": 12000,
    "sha1": "ea0a6ad1503c8b420356bfb469982eaa24572240",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p81-q13.webp",
@@ -2690,7 +2690,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p81-q13.webp",
    "size": 18624,
    "sha1": "3eb4c76c2c7bdb8bcc48723908540c143331f0c8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p81-q14.webp",
@@ -2698,7 +2698,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p81-q14.webp",
    "size": 14186,
    "sha1": "9aa545deafdc53d1439f9e7b60d81b5d95c48832",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p81-q5-6.webp",
@@ -2706,7 +2706,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p81-q5-6.webp",
    "size": 12888,
    "sha1": "4403ac3fd0402ee758962e8e74a5edc64debad6b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p81-q7-8.webp",
@@ -2714,7 +2714,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p81-q7-8.webp",
    "size": 11694,
    "sha1": "a7783232cc10527fecc7b4ec814d03b4952cc889",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p81-q9-10.webp",
@@ -2722,7 +2722,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p81-q9-10.webp",
    "size": 13990,
    "sha1": "98d3678575438e96b97def7dae26ed38e305ffe0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p82-q15.webp",
@@ -2730,7 +2730,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p82-q15.webp",
    "size": 8936,
    "sha1": "abfb57a3417a2f3eb49e9090f277c99b5aa5800e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p82-q31.webp",
@@ -2738,7 +2738,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p82-q31.webp",
    "size": 25526,
    "sha1": "903d453514b9c1cee785c0181784a1955b66f3d0",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p82-q37.webp",
@@ -2746,7 +2746,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p82-q37.webp",
    "size": 20458,
    "sha1": "ccf2b9222da6ba2c51e4dc2ddd931ad770d172d3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p82-q41.webp",
@@ -2754,7 +2754,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p82-q41.webp",
    "size": 15310,
    "sha1": "4ef07c393cbfaca2430a8c28982161ba59be42b9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p82-q42.webp",
@@ -2762,7 +2762,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p82-q42.webp",
    "size": 16194,
    "sha1": "024514d067d2b160ffe948aabc1383d63336d022",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p82-q46.webp",
@@ -2770,7 +2770,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p82-q46.webp",
    "size": 9468,
    "sha1": "570803a2c1cec1005741e0b3ac82dabd61424b44",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p83-q47.webp",
@@ -2778,7 +2778,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p83-q47.webp",
    "size": 14090,
    "sha1": "5cbeff11d35ae35c4890d1b34bd96f8bb4d4f5b8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p83-q48.webp",
@@ -2786,7 +2786,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p83-q48.webp",
    "size": 9168,
    "sha1": "98dc4255350b9e00c0c7387234a964ec6eba720b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p83-q49.webp",
@@ -2794,7 +2794,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p83-q49.webp",
    "size": 9316,
    "sha1": "802ff6838b9354ceef7bca81b6eb422d7e64c1ab",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p83-q50.webp",
@@ -2802,7 +2802,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p83-q50.webp",
    "size": 30998,
    "sha1": "012015562642e21ece7913ee182f8c30ea0aa850",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.12-p83-q51.webp",
@@ -2810,7 +2810,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.12-p83-q51.webp",
    "size": 19518,
    "sha1": "625c08f44dcdf9a450711cdd245081d4f923ea79",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p88-q1.webp",
@@ -2818,7 +2818,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p88-q1.webp",
    "size": 16262,
    "sha1": "f1868b53f2cbbfe548cfe753a2cb056f396e5076",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p88-q10.webp",
@@ -2826,7 +2826,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p88-q10.webp",
    "size": 12900,
    "sha1": "b5bc711ee4c06863874138fcb963457526c0e60b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p88-q2.webp",
@@ -2834,7 +2834,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p88-q2.webp",
    "size": 15376,
    "sha1": "5b6c3f279c93248bb2ea02071d4e25c800f55463",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p88-q3.webp",
@@ -2842,7 +2842,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p88-q3.webp",
    "size": 13516,
    "sha1": "ecf919c8762e591bfc99f94a16aa3900b9c1bafd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p88-q4.webp",
@@ -2850,7 +2850,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p88-q4.webp",
    "size": 21974,
    "sha1": "c2823ca5817911c9149383dbce20e4934ea0f01a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p88-q8-9.webp",
@@ -2858,7 +2858,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p88-q8-9.webp",
    "size": 11874,
    "sha1": "ddc0a9328b02d32cfd70500ecd34874165b0a138",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p89-q11.webp",
@@ -2866,7 +2866,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p89-q11.webp",
    "size": 20624,
    "sha1": "55c9ec0b61bb69595057f9d8a770708c4f73b506",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p89-q12.webp",
@@ -2874,7 +2874,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p89-q12.webp",
    "size": 19706,
    "sha1": "418f0d5c8ea2e1cf6a94f60f4e18876af14206f9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p89-q13-14-15-16-17-18.webp",
@@ -2882,7 +2882,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p89-q13-14-15-16-17-18.webp",
    "size": 32628,
    "sha1": "37f33638f4a42d53b9f59f6ba018fb0e14d93bdc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p89-q21.webp",
@@ -2890,7 +2890,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p89-q21.webp",
    "size": 10528,
    "sha1": "524773fe843418339171f2fb271f516b43c80f6d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p90-q22-23.webp",
@@ -2898,7 +2898,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p90-q22-23.webp",
    "size": 9472,
    "sha1": "9f68a76d8544e94dcf1b0059f9579b9a0d48e0dc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p90-q24.webp",
@@ -2906,7 +2906,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p90-q24.webp",
    "size": 32914,
    "sha1": "5d9c890426e7e004143174cd680b1916b78ab025",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p90-q52.webp",
@@ -2914,7 +2914,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p90-q52.webp",
    "size": 7146,
    "sha1": "1bbf53b2769f5ef76928b8d260e04f6e18a10f07",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p90-q54.webp",
@@ -2922,7 +2922,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p90-q54.webp",
    "size": 5176,
    "sha1": "cb6dd831c017b6baf130037d90396526cbeae0d2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p91-q55.webp",
@@ -2930,7 +2930,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p91-q55.webp",
    "size": 12684,
    "sha1": "4b840425ae886ac18973b26d20a962e98c4f423a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.13-p91-q56.webp",
@@ -2938,7 +2938,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.13-p91-q56.webp",
    "size": 90458,
    "sha1": "9d609cdf60f64eb543006079c95f3108c53431ce",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p28-q44.webp",
@@ -2946,7 +2946,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p28-q44.webp",
    "size": 15472,
    "sha1": "2413b76f5c676aca84079e3f5b86bd3d5c3fb6be",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p32-q26.webp",
@@ -2954,7 +2954,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p32-q26.webp",
    "size": 10162,
    "sha1": "b471114870a31a3543a281c77f4e33ba55803f1b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p32-q27.webp",
@@ -2962,7 +2962,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p32-q27.webp",
    "size": 11892,
    "sha1": "178a80429a8ffde917594bf6b04868b763f804c8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p32-q28.webp",
@@ -2970,7 +2970,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p32-q28.webp",
    "size": 11690,
    "sha1": "4daf9052e69f770f971c7675d7b1dc60ceb886bc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p32-q29.webp",
@@ -2978,7 +2978,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p32-q29.webp",
    "size": 12114,
    "sha1": "2bf7808c597441184cb1f301fae3d5fec1ac9bf8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p32-q30.webp",
@@ -2986,7 +2986,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p32-q30.webp",
    "size": 11096,
    "sha1": "fb5a480ecbae2a7727a7e2b04196c4cd916fe429",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p32-q31.webp",
@@ -2994,7 +2994,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p32-q31.webp",
    "size": 11994,
    "sha1": "9a6b649d13fcbc4405628e5cb48d43d7dc009cc4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.2-p32-q32.webp",
@@ -3002,7 +3002,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.2-p32-q32.webp",
    "size": 20226,
    "sha1": "8987e4fa01ab9272ca84f45435824eaeef2de7df",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.4-p41-q36.webp",
@@ -3010,7 +3010,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.4-p41-q36.webp",
    "size": 15580,
    "sha1": "56ade828bc201189fb7b6263eade3b6ab0b22d35",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.4-p41-q37.webp",
@@ -3018,7 +3018,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.4-p41-q37.webp",
    "size": 21316,
    "sha1": "12798f2acb18de393274b2895fc3ffa2f03c0987",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.4-p41-q38.webp",
@@ -3026,7 +3026,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.4-p41-q38.webp",
    "size": 18010,
    "sha1": "9a6e78ff621a1e498e824fcd2f56496c9f147ee2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.4-p41-q39.webp",
@@ -3034,7 +3034,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.4-p41-q39.webp",
    "size": 19982,
    "sha1": "a4864dd6a605ee07db32d374527e642d918f970c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.4-p41-q40.webp",
@@ -3042,7 +3042,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.4-p41-q40.webp",
    "size": 32772,
    "sha1": "27c71088f2b1099eab96ea53f05429584349df8d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p57-q12-13-14.webp",
@@ -3050,7 +3050,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p57-q12-13-14.webp",
    "size": 17546,
    "sha1": "780554646ac511f44b8520739a50e399b33d849a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p57-q22-23.webp",
@@ -3058,7 +3058,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p57-q22-23.webp",
    "size": 12978,
    "sha1": "e1227168cf12900a1e5841178f669e3f30f5a348",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p57-q24-25.webp",
@@ -3066,7 +3066,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p57-q24-25.webp",
    "size": 12808,
    "sha1": "e6e9050930073b17dbdb499124a6b6eb031765b1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p57-q26-27.webp",
@@ -3074,7 +3074,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p57-q26-27.webp",
    "size": 6818,
    "sha1": "97e6f03c763f5d31561740e168e7d8190c10053d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p57-q9-10-11.webp",
@@ -3082,7 +3082,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p57-q9-10-11.webp",
    "size": 17200,
    "sha1": "282990e280470a3edbdaee6c60f6d2cf3aac9e70",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p58-q28-29.webp",
@@ -3090,7 +3090,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p58-q28-29.webp",
    "size": 12510,
    "sha1": "362e9df6c2e880b5eba3e52f1e6cb56eff3a1463",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p58-q30-31.webp",
@@ -3098,7 +3098,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p58-q30-31.webp",
    "size": 11806,
    "sha1": "ff1b7ad4a0a40d554a9a1ab075ff4ee674bcae53",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p58-q32-33.webp",
@@ -3106,7 +3106,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p58-q32-33.webp",
    "size": 16008,
    "sha1": "a015f987c411ead81bdab47852a07336f850c5c8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p58-q34-35.webp",
@@ -3114,7 +3114,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p58-q34-35.webp",
    "size": 15120,
    "sha1": "c7a79c48bfb9d40cb15604e20b81e33c3ddd9a13",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p58-q36-37.webp",
@@ -3122,7 +3122,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p58-q36-37.webp",
    "size": 8560,
    "sha1": "4911a05774d171b8d42dba62db46de292faf5475",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.7-p59-q42-formulas.webp",
@@ -3130,7 +3130,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p59-q42-formulas.webp",
    "size": 35162,
    "sha1": "8c38d654298eb24e3424d927228405e0bc7be0ba",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/figures/chem-p1/t3.8-p63-q50.webp",
@@ -3138,7 +3138,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.8-p63-q50.webp",
    "size": 164374,
    "sha1": "b97e1a4a82f2f4dfd9c736c3fc024105f0fc38ea",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/hoba-extra.json",
@@ -3146,7 +3146,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/hoba-extra.json",
    "size": 53700,
    "sha1": "b6d1c12607ba23cb561b4ba380fe345477b5411d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/hoba-practical.json",
@@ -3154,7 +3154,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/hoba-practical.json",
    "size": 247354,
    "sha1": "e4dfd9987a2bf0277120af5b6c2110923f388dd8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/hoba-tasks.json",
@@ -3162,7 +3162,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/hoba-tasks.json",
    "size": 20617,
    "sha1": "a892239b21050fe9649afd05ea86cba116f93e79",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/hoba-theory.json",
@@ -3170,7 +3170,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/hoba-theory.json",
    "size": 289985,
    "sha1": "0df3dd5da86e5ea3b73cce145ead3bdf160eb193",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/latin-recipes.json",
@@ -3178,7 +3178,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/latin-recipes.json",
    "size": 25956,
    "sha1": "ea53fede348d2252290bf9a5b89cc2f87afdecd9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-bio.json",
@@ -3186,7 +3186,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-bio.json",
    "size": 394597,
    "sha1": "4171db91bd8dfca33c998f3c021d7da3876e1568",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-chem-organic.json",
@@ -3194,7 +3194,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-chem-organic.json",
    "size": 1473839,
    "sha1": "9b6a729a362b2df6848c6fd9b091be3f7d0cbc04",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-chem.json",
@@ -3202,7 +3202,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-chem.json",
    "size": 303634,
    "sha1": "3f00606f5df96d7be2b21fec44f515f0e3a97a0f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-english.json",
@@ -3210,7 +3210,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-english.json",
    "size": 43319,
    "sha1": "250a1fec7dde84494cec9db5523e2ae15dbff00a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-hist.json",
@@ -3218,7 +3218,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-hist.json",
    "size": 49570,
    "sha1": "8597489c258ec43ff3b314bbcce76ef2ccc896ac",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-history.json",
@@ -3226,7 +3226,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-history.json",
    "size": 156979,
    "sha1": "d51e3772676e90de5895b0cd89af9f279ed74392",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-latin.json",
@@ -3234,7 +3234,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-latin.json",
    "size": 131952,
    "sha1": "e327ee28c81e7d14160cc4ef19e349d2db45e686",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-math.json",
@@ -3242,7 +3242,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-math.json",
    "size": 163919,
    "sha1": "2be62d820ee1f9adfbdeb48c7b44239096666817",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/lectures-phys.json",
@@ -3250,7 +3250,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/lectures-phys.json",
    "size": 219608,
    "sha1": "bd3baa947896335311cdb806cc6bb56f1b5a1285",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-biology-bio-genetics.json",
@@ -3258,7 +3258,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-biology-bio-genetics.json",
    "size": 2549,
    "sha1": "5cf2cfcfcb6d8d01aa6b7b25d33ac6120b13bcd9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-biology-bio-helminths.json",
@@ -3266,7 +3266,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-biology-bio-helminths.json",
    "size": 2073,
    "sha1": "ebbe76a084687fbab0bfc78376ca129f002a21c1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-biology-bio-protists.json",
@@ -3274,7 +3274,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-biology-bio-protists.json",
    "size": 2261,
    "sha1": "f4b976312aa5341c39edcdbb22de45eff26593b8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-biology-parasitology-arthropods-mc.json",
@@ -3282,103 +3282,127 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-biology-parasitology-arthropods-mc.json",
    "size": 26283,
    "sha1": "c221daeaf37565623df104df762c4dcd534819d9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l1.json",
    "storage_path": "content/portals/mc-chem-archive-l1.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l1.json",
-   "size": 94362,
-   "sha1": "b738c83473020189ee471ce62a6b433336d35d1d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 84485,
+   "sha1": "f1926f2d8128797915d7b8780cbbe9c1ca9529ba",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
+  },
+  {
+   "path": "public/content/portals/mc-chem-archive-l10.json",
+   "storage_path": "content/portals/mc-chem-archive-l10.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l10.json",
+   "size": 7076,
+   "sha1": "6ddfc2a5cc99f26c527482f05a4799edefe97adb",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l11.json",
    "storage_path": "content/portals/mc-chem-archive-l11.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l11.json",
-   "size": 50281,
-   "sha1": "69d45a1b2a24d251d59fafba412f7e2111ac91cd",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 30067,
+   "sha1": "dab6efc372c45e91397ad60a4d439d421437cc41",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l14.json",
    "storage_path": "content/portals/mc-chem-archive-l14.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l14.json",
-   "size": 56028,
-   "sha1": "741f637991638b929b7935a74178efc63861f72e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 53716,
+   "sha1": "4f45c662871732450a3a9821874d8cccb6e86974",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l15.json",
    "storage_path": "content/portals/mc-chem-archive-l15.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l15.json",
-   "size": 24614,
-   "sha1": "eda336211017cc9ee5362d3000abc2b8a44b3008",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 44283,
+   "sha1": "e85a4e233dbe3fc4385ef76abc0ad4330e5289fc",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l2.json",
    "storage_path": "content/portals/mc-chem-archive-l2.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l2.json",
-   "size": 18601,
-   "sha1": "dcbf3f9ff5ff78b67e3493e417738ee6fed396b5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 24639,
+   "sha1": "6228968fbf7a0bc2f814d40dc8ac868236b72ae4",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l3.json",
    "storage_path": "content/portals/mc-chem-archive-l3.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l3.json",
-   "size": 41933,
-   "sha1": "f0f542bb4a964907504bf1066e5e4895bf47f9b9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 40998,
+   "sha1": "fc5532190eb7d4b6165ffbb134763a6a74de749f",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l4.json",
    "storage_path": "content/portals/mc-chem-archive-l4.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l4.json",
-   "size": 67541,
-   "sha1": "5b4172413cdb0ae7c07d64758488648f405ed6e7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 61434,
+   "sha1": "645d6dd42629a0e8879aa7f2992b75d49a1502cb",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l6.json",
    "storage_path": "content/portals/mc-chem-archive-l6.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l6.json",
-   "size": 128319,
-   "sha1": "94044a79e2101e4e69ab674e82cf640a93c0d76b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 86342,
+   "sha1": "0902134aabb312ad6a72e5df62bd51880c14f89f",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l7.json",
    "storage_path": "content/portals/mc-chem-archive-l7.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l7.json",
-   "size": 10150,
-   "sha1": "f3ddf162aaae98af22ab8e9740e6d3374e2c34f3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 23617,
+   "sha1": "692f8ce20a5f8a3aa9aecf8c4b88fc586a9ef102",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-l8.json",
    "storage_path": "content/portals/mc-chem-archive-l8.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-l8.json",
-   "size": 14092,
-   "sha1": "70ae650e6ceee01e73cdf1306e51d23e97b3d86d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 15999,
+   "sha1": "14b2b623d470bde2e52ad1efd9063e7b4281c9ef",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-alkaloidy.json",
    "storage_path": "content/portals/mc-chem-archive-t-alkaloidy.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-alkaloidy.json",
-   "size": 22103,
-   "sha1": "0fe95aef1d3e395635bc56ff04037b84873479c7",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 24890,
+   "sha1": "623a99f22da0c1f066fb01193dafaa6ad110f0bb",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json",
    "storage_path": "content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json",
-   "size": 53121,
-   "sha1": "ed3470bde45a6469187bebfac81f7e47c0073ee3",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 61814,
+   "sha1": "2960040e6c779c7a511fcac0ab26ad2cb090196b",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
+  },
+  {
+   "path": "public/content/portals/mc-chem-archive-t-dikarbonovye-kisloty.json",
+   "storage_path": "content/portals/mc-chem-archive-t-dikarbonovye-kisloty.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-dikarbonovye-kisloty.json",
+   "size": 5866,
+   "sha1": "1e5cfa3fecd7ffcbefefef34e6410df73f015c54",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
+  },
+  {
+   "path": "public/content/portals/mc-chem-archive-t-geterotsikly.json",
+   "storage_path": "content/portals/mc-chem-archive-t-geterotsikly.json",
+   "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-geterotsikly.json",
+   "size": 12762,
+   "sha1": "25cd563651ce3772194dcc41100a748b6bd1e000",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-kachestvennye-reaktsii.json",
@@ -3386,63 +3410,63 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-kachestvennye-reaktsii.json",
    "size": 12711,
    "sha1": "57f031e559a5f6324c27e22c156dcddf1fca85ee",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-lipidy.json",
    "storage_path": "content/portals/mc-chem-archive-t-lipidy.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-lipidy.json",
-   "size": 21895,
-   "sha1": "05cfdf453c74844d67e297e493f6b0514e94f5b6",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 24905,
+   "sha1": "4afb7c3de2486eef7e3d3b351c17157b2d719080",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-nukleinovye-kisloty-i-nukleotidy.json",
    "storage_path": "content/portals/mc-chem-archive-t-nukleinovye-kisloty-i-nukleotidy.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-nukleinovye-kisloty-i-nukleotidy.json",
-   "size": 23797,
-   "sha1": "e0b490b80bb01a7f310bc4e52b8dd931d23ec705",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 29100,
+   "sha1": "6670a9a7b9081623431dcc22f3a015f906670374",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-prochie-razdely.json",
    "storage_path": "content/portals/mc-chem-archive-t-prochie-razdely.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-prochie-razdely.json",
-   "size": 89252,
-   "sha1": "6681df8ebf5c0d7fc6c508ed034833615ee0175f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 63121,
+   "sha1": "f4778dacf31aaf341257b57ec3acd4831a0649cd",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-sintez-lekarstvennyh-veschestv.json",
    "storage_path": "content/portals/mc-chem-archive-t-sintez-lekarstvennyh-veschestv.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-sintez-lekarstvennyh-veschestv.json",
-   "size": 19858,
-   "sha1": "c1cf1264dae440a0b4247eb163776c0405a5f2e1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 23757,
+   "sha1": "e22ed7531ed12c7990d253b20ba81849c59c30fa",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-steroidy.json",
    "storage_path": "content/portals/mc-chem-archive-t-steroidy.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-steroidy.json",
-   "size": 20837,
-   "sha1": "ccd225dbd942c25b8749d50cd1fa4b37973e8ac4",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 31030,
+   "sha1": "8b054c5666665ce6062fbd356836b31aa4b155ac",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-terpeny-i-terpenoidy.json",
    "storage_path": "content/portals/mc-chem-archive-t-terpeny-i-terpenoidy.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-terpeny-i-terpenoidy.json",
-   "size": 19109,
-   "sha1": "b5bd7bc14a54e2b10bfd7641a956ae42570fdc8a",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 24395,
+   "sha1": "0c4af56fff295f808e44052ccd411c91ce0e3f07",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem-archive-t-uglevody.json",
    "storage_path": "content/portals/mc-chem-archive-t-uglevody.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem-archive-t-uglevody.json",
-   "size": 26688,
-   "sha1": "8901952abc2769b026a81c4acf914234e12fc920",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 28194,
+   "sha1": "d9f13868901121c9c65c2ba04324936823b5af52",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem2-alkaloids.json",
@@ -3450,7 +3474,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem2-alkaloids.json",
    "size": 15421,
    "sha1": "a7afcbcd77fb99b2fbcc0c2fcd43289afd53315d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem3-2-1-metody-identifikacii-org.json",
@@ -3458,7 +3482,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem3-2-1-metody-identifikacii-org.json",
    "size": 18452,
    "sha1": "f3128b7f450890ff881f4a6336b639fd5f927741",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json",
@@ -3466,7 +3490,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json",
    "size": 15448,
    "sha1": "85e67d1d24a4151b234d32ffefb273d8006a22b9",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem3-3-3-monoyadernye-areny.json",
@@ -3474,7 +3498,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem3-3-3-monoyadernye-areny.json",
    "size": 15166,
    "sha1": "1f9837a3a5f8efdc25ba2900238a41ec56400d0f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chem3-3-4-galogenproizvodnye-uglev.json",
@@ -3482,7 +3506,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chem3-3-4-galogenproizvodnye-uglev.json",
    "size": 5951,
    "sha1": "c18b1ca8e372975abea92e432db29e5ca75f04ca",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chemistry-alcohols-phenols-ethers.json",
@@ -3490,7 +3514,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chemistry-alcohols-phenols-ethers.json",
    "size": 27487,
    "sha1": "86316495847c63df88efce8e92f59cf95d300f41",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json",
@@ -3498,7 +3522,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json",
    "size": 16007,
    "sha1": "311c483a9f6c4011aea869f1d2f873a85ec888be",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json",
@@ -3506,7 +3530,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json",
    "size": 6415,
    "sha1": "811f39143de82f29fbcb65c4b936e6b41494472c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chemistry-organic-part2-aminy.json",
@@ -3514,7 +3538,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chemistry-organic-part2-aminy.json",
    "size": 4794,
    "sha1": "4738fa0d6c16ddacb119e32560c6c51f02acb78b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chemistry-organic-part2-geterocikly.json",
@@ -3522,7 +3546,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chemistry-organic-part2-geterocikly.json",
    "size": 13905,
    "sha1": "4d3e86ef78749451e2b6b3d84dc4ae8c562f862d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json",
@@ -3530,7 +3554,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json",
    "size": 14556,
    "sha1": "14ad07f79b4181dccf4e9f755c814249e883a64b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json",
@@ -3538,7 +3562,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json",
    "size": 14902,
    "sha1": "7a96bbc4b9167e7c228812d825d04c8c8f7ce416",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-histology-cito-embriologiya.json",
@@ -3546,7 +3570,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-histology-cito-embriologiya.json",
    "size": 12623,
    "sha1": "7abcfc360929e5d5981e4b6aec4fc9e46e6b7f7d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-histology-obschaya.json",
@@ -3554,7 +3578,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-histology-obschaya.json",
    "size": 13785,
    "sha1": "662b2d25c1a5a5d8af1e5175b8902c433104a72d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-history-hist-intro.json",
@@ -3562,15 +3586,15 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-history-hist-intro.json",
    "size": 1097,
    "sha1": "57af3c962e254b8afcea64dbd5fa5741799b7e9c",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-index.json",
    "storage_path": "content/portals/mc-index.json",
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-index.json",
-   "size": 21926,
-   "sha1": "17b49aab023f013ae3d8984c88e6091f25a2dc50",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "size": 22849,
+   "sha1": "8c8aaa59dbdcfd6013b6d5acdaf5f0b9e0dea9eb",
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-math-math-derivatives-basic.json",
@@ -3578,7 +3602,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-math-math-derivatives-basic.json",
    "size": 1655,
    "sha1": "89376b5ae159a8c124e9d6117329c4ce5df38312",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-math-math-vectors-basic.json",
@@ -3586,7 +3610,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-math-math-vectors-basic.json",
    "size": 2181,
    "sha1": "d93157699b22ccd0e50075c6d9e39ff3c4ec518e",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json",
@@ -3594,7 +3618,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json",
    "size": 13524,
    "sha1": "3e246cb42c9c77a9a1aa0a61634ffd2b5673775d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json",
@@ -3602,7 +3626,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json",
    "size": 14524,
    "sha1": "742c5595bf53c05ccf1360885a442702ea250fd8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json",
@@ -3610,7 +3634,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json",
    "size": 15776,
    "sha1": "8f14283926fd1fe837e8f6f214cf7df97147f8cc",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json",
@@ -3618,7 +3642,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json",
    "size": 17915,
    "sha1": "3a101aa00f5790ed4139934102962bec3274a1c2",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-orgchem-chem-kinetics.json",
@@ -3626,7 +3650,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-orgchem-chem-kinetics.json",
    "size": 2019,
    "sha1": "ad8b2d080f3dcc8a068738812a6e85436bf9e2d1",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-physics-phys-mech.json",
@@ -3634,7 +3658,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-physics-phys-mech.json",
    "size": 1420,
    "sha1": "0b3425d883718b0c64c0b3519ef13612a233baeb",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-physics-phys-optics.json",
@@ -3642,7 +3666,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-physics-phys-optics.json",
    "size": 1564,
    "sha1": "23288347598a8bbecfa3e0d6b9cc1dcefe6dfa51",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-physiology-physio-blood.json",
@@ -3650,7 +3674,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-physiology-physio-blood.json",
    "size": 1155,
    "sha1": "9e0c7afd8ca2a08ec3aeebc76b79e9e785481863",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-physiology-physio-cardio.json",
@@ -3658,7 +3682,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-physiology-physio-cardio.json",
    "size": 1758,
    "sha1": "a1842ed767999c9887555c5498279662099ffc8d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-physiology-physio-digestion.json",
@@ -3666,7 +3690,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-physiology-physio-digestion.json",
    "size": 12830,
    "sha1": "2a7ba43d05dd9824c1814357e1fde9c444d6a037",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-physiology-physio-excitable.json",
@@ -3674,7 +3698,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-physiology-physio-excitable.json",
    "size": 14272,
    "sha1": "6c0b90bb4e0d4a40f719289863e75c2ea99faea5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/mc-physiology-physio-respiration.json",
@@ -3682,7 +3706,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/mc-physiology-physio-respiration.json",
    "size": 13155,
    "sha1": "d124db74732b7bc1f21d39bf892433119aab710f",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/parasitology-tests.json",
@@ -3690,7 +3714,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/parasitology-tests.json",
    "size": 103289,
    "sha1": "6f1cc5f8fed50d998619ae3934f17af7ee395d54",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/biology.json",
@@ -3698,7 +3722,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/biology.json",
    "size": 93928,
    "sha1": "6a9430e60e64b741181cb0017bcb7e6f608cfe5b",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/histology.json",
@@ -3706,7 +3730,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/histology.json",
    "size": 251949,
    "sha1": "544e8a6cd4693c98911c3e6d15af10b062624157",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/history.json",
@@ -3714,7 +3738,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/history.json",
    "size": 38539,
    "sha1": "c4be7946628f181c6db5836c14d3325a5b8cb7a5",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/index.json",
@@ -3722,7 +3746,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/index.json",
    "size": 889,
    "sha1": "5826006de624b9b5c6087cb132f7bd290930bf60",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/inorganic_chemistry.json",
@@ -3730,7 +3754,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/inorganic_chemistry.json",
    "size": 586387,
    "sha1": "dc6f64335f98cd59030bd0b657c9200b79d46e22",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/math.json",
@@ -3738,7 +3762,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/math.json",
    "size": 44356,
    "sha1": "62ef237e9995402f0b50254369cd08ae3d426456",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/organic_chemistry.json",
@@ -3746,7 +3770,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/organic_chemistry.json",
    "size": 110171,
    "sha1": "03ef1c21049c81f6c5947be60bc5a29dbb4d8f88",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/physics.json",
@@ -3754,7 +3778,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/physics.json",
    "size": 52888,
    "sha1": "ca3b8fb090ea4cb13ce8db81d3d782ad06df068d",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/portals/ticket-banks/physiology.json",
@@ -3762,7 +3786,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/ticket-banks/physiology.json",
    "size": 2927,
    "sha1": "c5c84e141692f1b065b25e6d9773a723181bb6f8",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/study/electronograms.json",
@@ -3770,7 +3794,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/study/electronograms.json",
    "size": 8949,
    "sha1": "aae1ae8080d6c8e5068d35d85971f7e3320fa494",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   },
   {
    "path": "public/content/study/nerve-electronograms.json",
@@ -3778,7 +3802,7 @@
    "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/study/nerve-electronograms.json",
    "size": 5506,
    "sha1": "30119b1710e52026be4814d48f512c53cc8a2299",
-   "uploaded_at": "2026-11-30T07:15:10.679Z"
+   "uploaded_at": "2026-11-30T07:34:23.469Z"
   }
  ]
 }
