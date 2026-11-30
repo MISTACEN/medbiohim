@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildPrompt, parseGrade, PARTIAL_MIN_SCORE } from "../src/routes/tests/open-answer-ai.ts";
+import { textOfAiResponse } from "../src/routes/diagnosticum/ai-grade.ts";
 
 test("промпт содержит задание, эталон, пояснение и ответ", () => {
   const prompt = buildPrompt({
@@ -64,4 +65,14 @@ test("проза вокруг вердикта тоже принимается",
   assert.equal(parseGrade("Ответ верный, студент назвал тот же объект").verdict, "correct");
   assert.equal(parseGrade("Частично верно, пропущены формулы").verdict, "partial");
   assert.equal(parseGrade("Неверно, это другой класс соединений").verdict, "incorrect");
+});
+
+test("ответ Workers AI разворачивается из любой формы", () => {
+  assert.equal(textOfAiResponse("просто строка"), "просто строка");
+  assert.equal(textOfAiResponse({ response: "строка внутри" }), "строка внутри");
+  assert.equal(textOfAiResponse({ result: { response: "вложенно" } }), "вложенно");
+  const structured = textOfAiResponse({ response: { verdict: "correct", score: 90 } });
+  assert.match(structured, /"verdict":"correct"/);
+  assert.equal(textOfAiResponse(null), "");
+  assert.equal(textOfAiResponse({}), "{}");
 });

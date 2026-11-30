@@ -168,11 +168,8 @@ async function viaWorkersAi(input: {
       const timeout = new Promise<never>((_, reject) =>
         setTimeout(() => reject(new Error("timeout")), 8000),
       );
-      const response = (await Promise.race([request, timeout])) as
-        | string
-        | { response?: string }
-        | null;
-      const content = typeof response === "string" ? response : String(response?.response || "");
+      const response = await Promise.race([request, timeout]);
+      const content = textOfAiResponse(response);
       const grade = parseVerdict(content);
       if (grade) {
         return {
@@ -260,6 +257,38 @@ export async function aiCompareAnswer(input: {
   return viaGemini(input);
 }
 
+
+/**
+ * Workers AI возвращает текст только для части моделей: нередко приходит объект
+ * (`{response: {...}}`, `{result: "..."}`), и `String(response.response)` даёт
+ * «[object Object]» — разбор уходил в null. Разворачиваем вложенные формы и
+ * структурированный JSON тоже принимаем.
+ */
+export function textOfAiResponse(response: unknown): string {
+  if (typeof response === "string") return response;
+  if (response == null || typeof response !== "object") return "";
+  const obj = response as Record<string, unknown>;
+  for (const key of ["response", "result", "text", "output", "content", "message"]) {
+    const value = obj[key];
+    if (typeof value === "string" && value.trim()) return value;
+    if (value && typeof value === "object") {
+      const nested = value as Record<string, unknown>;
+      if (typeof nested.response === "string" && nested.response.trim()) return nested.response;
+      if (typeof nested.text === "string" && nested.text.trim()) return nested.text;
+      try {
+        return JSON.stringify(value);
+      } catch {
+        return "";
+      }
+    }
+  }
+  try {
+    return JSON.stringify(obj);
+  } catch {
+    return "";
+  }
+}
+
 /**
  * Универсальный провайдер: тот же порядок (Workers AI внутри Cloudflare, затем
  * Gemini и только вне RU), но с произвольными system/user и свободным текстом
@@ -302,11 +331,8 @@ export async function aiRunText(input: {
         const timeout = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error("timeout")), timeoutMs),
         );
-        const response = (await Promise.race([request, timeout])) as
-          | string
-          | { response?: string }
-          | null;
-        const content = typeof response === "string" ? response : String(response?.response || "");
+        const response = await Promise.race([request, timeout]);
+        const content = textOfAiResponse(response);
         if (content.trim()) {
           return {
             text: content,
