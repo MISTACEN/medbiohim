@@ -45,9 +45,18 @@ export default function StructureStudio() {
     try {
       const mod = await import("smiles-drawer");
       const SmiDrawer = (mod as { default?: unknown }).default ?? mod;
-      const Drawer = SmiDrawer as new (options: unknown, target: Element) => { draw: (value: string) => void };
-      const drawer = new Drawer({ width: 420, height: 260, padding: 12 }, svg);
-      drawer.draw(smiles.trim());
+      // API v2: цель передаётся в draw(smiles, target, theme), а не в конструктор.
+      const Drawer = SmiDrawer as new (options?: unknown) => {
+        draw: (value: string, target: Element, theme?: string, ok?: unknown, fail?: unknown) => void;
+      };
+      const drawer = new Drawer({ width: 420, height: 260, padding: 12 });
+      drawer.draw(
+        smiles.trim(),
+        svg,
+        "light",
+        null,
+        () => setDrawError("Не удалось нарисовать структуру: проверьте запись SMILES."),
+      );
     } catch {
       setDrawError("Не удалось нарисовать структуру: проверьте запись SMILES.");
     }
