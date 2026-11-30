@@ -654,11 +654,90 @@ export function gradeClosedAnswer(question, given) {
 }
 
 /** Совместимость: открытый ответ сравниваем по нормализованному тексту. */
+/** Форма «без пробелов и дефисов»: «цис-транс-изомерия» = «цистрансизомерия». */
+function squashed(value) {
+  return String(value || "").replace(/\s+/g, "");
+}
+
+/**
+ * Варианты написания эталона: сам эталон, текст без скобок, содержимое скобок,
+ * элементы перечислений через запятую, «;», «/» и «или».
+ * Пример: «Цис-транс-изомерия (геометрическая, π-диастереомерия)» даёт
+ * «цис-транс-изомерия», «геометрическая», «π-диастереомерия».
+ */
+export function answerVariants(expected) {
+  const text = plainText(expected);
+  const variants = new Set([text]);
+  const withoutParens = text.replace(/\([^)]*\)/g, " ");
+  variants.add(withoutParens);
+  const groups = text.match(/\(([^)]*)\)/g) || [];
+  for (const group of groups) {
+    const inner = group.slice(1, -1);
+    variants.add(inner);
+    for (const part of inner.split(/[,;]/)) variants.add(part);
+  }
+  for (const base of [...variants]) {
+    for (const part of String(base).split(/[;/]|\s+или\s+/i)) variants.add(part);
+  }
+  return [...variants].map((value) => String(value).trim()).filter(Boolean);
+}
+
+/** Расстояние Левенштейна с ранним выходом — только чтобы прощать опечатки. */
+function editDistance(a, b, limit) {
+  if (a === b) return 0;
+  if (Math.abs(a.length - b.length) > limit) return limit + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      const value = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+      row.push(value);
+      if (value < best) best = value;
+    }
+    if (best > limit) return limit + 1;
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/** Опечатка, а не другой ответ: короткие ответы прощаем на 1 символ, длинные на 2. */
+function typoClose(given, reference) {
+  if (given.length < 4) return false;
+  const limit = given.length >= 12 ? 2 : 1;
+  if (given.length >= 8 && reference.includes(given)) return true;
+  return editDistance(given, reference, limit) <= limit;
+}
+
+/**
+ * Проверка открытого ответа: точное совпадение больше не единственный критерий.
+ * Студент пишет «цистрансизомерия», эталон — «Цис-транс-изомерия
+ * (геометрическая, π-диастереомерия)»: это верный ответ, и он засчитывается.
+ */
 export function gradeOpenAnswer(expected, given) {
   const target = normalizedAnswer(expected);
   const actual = normalizedAnswer(given);
   if (!target) return null;
-  return target === actual;
+  if (!actual) return false;
+  if (target === actual) return true;
+
+  const givenSquash = squashed(actual);
+  if (givenSquash.length < 3) return false;
+
+  for (const variant of answerVariants(expected)) {
+    const reference = normalizedAnswer(variant);
+    if (!reference) continue;
+    const referenceSquash = squashed(reference);
+    if (referenceSquash === givenSquash) return true;
+    // Краткая форма названия: «цистрансизомерия» ⊂ «цистрансизомерия…».
+    if (givenSquash.length >= 5 && referenceSquash.startsWith(givenSquash)) return true;
+    // Студент добавил пояснение к точному термину: «геометрическая изомерия».
+    if (referenceSquash.length >= 5 && givenSquash.startsWith(referenceSquash) && givenSquash.length - referenceSquash.length <= 15) return true;
+    // Опечатки и слитное написание отдельных слов.
+    if (typoClose(givenSquash, referenceSquash)) return true;
+  }
+  return false;
 }
 
 export const questionFormatTypes = {

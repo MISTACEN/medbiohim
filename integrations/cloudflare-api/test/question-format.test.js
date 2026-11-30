@@ -201,6 +201,22 @@ test("открытый ответ сравнивается без HTML и пун
   assert.equal(normalizedAnswer("ГЭБ — это..."), "гэб это");
 });
 
+test("открытый ответ: краткая форма и опечатки не снижают результат", () => {
+  const reference = "Цис-транс-изомерия (геометрическая, π-диастереомерия)";
+  assert.equal(gradeOpenAnswer(reference, "цистрансизомерия"), true);
+  assert.equal(gradeOpenAnswer(reference, "цис-транс изомерия"), true);
+  assert.equal(gradeOpenAnswer(reference, "геометрическая изомерия"), true);
+  assert.equal(gradeOpenAnswer("Итаконовая (метиленбутандиовая) кислота.", "итаконовая кислота"), true);
+  assert.equal(gradeOpenAnswer("Янтарный ангидрид.", "янтарныи ангидрид"), true);
+});
+
+test("открытый ответ: другой ответ по смыслу остаётся ошибкой", () => {
+  assert.equal(gradeOpenAnswer("Янтарный ангидрид.", "щавелевая кислота"), false);
+  assert.equal(gradeOpenAnswer("Янтарный ангидрид.", "абракадабра qwerty 12345"), false);
+  assert.equal(gradeOpenAnswer("Пиррол", "фуран"), false);
+  assert.equal(gradeOpenAnswer("Янтарный ангидрид.", ""), false);
+});
+
 test("клиент может отправить ключ варианта, а не его текст", () => {
   const question = normalizeQuestion({
     type: "mcq",
