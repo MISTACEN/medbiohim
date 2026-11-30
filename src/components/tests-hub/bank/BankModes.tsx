@@ -22,7 +22,7 @@ export function BankModes({ modeLinks, questionCount, progress, answered, total,
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">Режим прохождения</h2>
-          <p className="text-sm text-slate-500">Для «весь банк» вопросы идут строго подряд и после завершения показывается 41/41.</p>
+          <p className="text-sm text-slate-500">Для «весь банк» вопросы идут строго подряд, и после завершения показывается счёт по всему банку.</p>
         </div>
         {progress && (
           <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm">
