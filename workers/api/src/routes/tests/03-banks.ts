@@ -31,7 +31,7 @@ tests.get("/preview/:id", requireAuth, async (c) => {
       return c.json(body, status as 404);
     }
     const { data: links, error: linkError } = await db.from("test_questions")
-      .select("order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,media,difficulty,is_published,archived_at,topic:topics(title))")
+      .select("order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))")
       .eq("test_id", id)
       .order("order_index", { ascending: true });
     if (linkError) {
@@ -75,6 +75,8 @@ tests.get("/preview/:id", requireAuth, async (c) => {
         answer_display: normalized.answer_display || "",
         answer_resolution: normalized.resolution,
         answer_indexes: normalized.correct_indexes,
+        // Разбор кафедры: у банков архива он есть у большинства вопросов.
+        explanation: q.explanation == null ? null : String(q.explanation),
       }];
     });
     return c.json(ok({ test, questions, mode: "author_preview" }, rid));
@@ -163,7 +165,7 @@ tests.get("/:id", requireAuth, async (c) => {
       }
     }
     const { data: links, error: linkError } = await db.from("test_questions")
-      .select("order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,media,difficulty,is_published,archived_at,topic:topics(title))")
+      .select("order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))")
       .eq("test_id", id)
       .order("order_index", { ascending: true });
     if (linkError) {
@@ -209,6 +211,7 @@ tests.get("/:id", requireAuth, async (c) => {
         item.answer_display = normalized.answer_display || "";
         item.answer_resolution = normalized.resolution;
         item.answer_indexes = normalized.correct_indexes;
+        item.explanation = q.explanation == null ? null : String(q.explanation);
       }
       return [item];
     });

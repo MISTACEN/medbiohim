@@ -119,6 +119,13 @@ export function BankQuestions({ page }: Props) {
                 <div className="mt-3 text-xs text-slate-400">Эталон для этого вопроса пока не заполнен.</div>
               )}
 
+              {showAnswers && q.explanation && (
+                <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-sm">
+                  <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Разбор</div>
+                  <ChemRichText text={String(q.explanation)} className="mt-1 space-y-1" />
+                </div>
+              )}
+
               {isAdmin && editingId === q.id && draft && (
                 <QuestionEditor
                   number={i + 1}

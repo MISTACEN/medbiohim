@@ -10,6 +10,8 @@ export type BankQuestion = {
   is_closed?: boolean | null;
   requires_order?: boolean;
   topicTitle?: string | null;
+  /** Разбор кафедры: у банков второй методички он есть почти у каждого вопроса. */
+  explanation?: string | null;
   media?: Array<{ url?: string; label?: string; width?: number; height?: number; alt?: string }>;
 };
 

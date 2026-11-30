@@ -92,6 +92,7 @@ export function useTestBank(params: Promise<{ id: string }>) {
             requires_order: q.requires_order === true,
             topicTitle: q.topic_title == null ? null : String(q.topic_title),
             media: Array.isArray(q.media) ? (q.media as BankQuestion["media"]) : [],
+            explanation: q.explanation == null ? null : String(q.explanation),
           }))
         : [],
       progress: bankProgress.ok ? bankProgress.data : null,
