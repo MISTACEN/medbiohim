@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Download, Loader2, Search } from "lucide-react";
 import { chemResolve, chemStructure, type ChemStructure } from "@/lib/features-api";
+import StructureBuilder from "@/components/chemistry/StructureBuilder";
 
 const EXAMPLES: Array<{ label: string; smiles: string }> = [
   { label: "Аспирин", smiles: "CC(=O)Oc1ccccc1C(=O)O" },
@@ -26,7 +27,7 @@ const EXAMPLES: Array<{ label: string; smiles: string }> = [
 
 type Mode = "smiles" | "formula" | "name";
 
-export default function StructureStudio() {
+function StructureParse() {
   const [mode, setMode] = useState<Mode>("smiles");
   const [query, setQuery] = useState("CC(=O)Oc1ccccc1C(=O)O");
   const [busy, setBusy] = useState(false);
@@ -34,14 +35,25 @@ export default function StructureStudio() {
   const [data, setData] = useState<ChemStructure | null>(null);
   const [drawError, setDrawError] = useState("");
   const [copied, setCopied] = useState("");
+  const boxRef = useRef<HTMLDivElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   async function draw(smiles: string) {
     setDrawError("");
-    const svg = svgRef.current;
-    if (!svg) return;
-    svg.innerHTML = "";
+    const box = boxRef.current;
+    if (!box) return;
+    box.innerHTML = "";
     if (!smiles.trim()) return;
+    // Библиотека рисует в переданный элемент и считает размеры по нему: пустой
+    // SVG из разметки к моменту отрисовки имеет нулевой размер, и структура
+    // схлопывается. Поэтому создаём SVG сами, с явными шириной и высотой.
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("width", "420");
+    svg.setAttribute("height", "260");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Структурная формула");
+    box.appendChild(svg);
+    svgRef.current = svg;
     try {
       const mod = await import("smiles-drawer");
       // Пакет отдаёт namespace: конструктор лежит в default.SmiDrawer, у самого
@@ -211,7 +223,7 @@ export default function StructureStudio() {
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div className="rounded-xl border border-slate-200 bg-white p-2">
-          <svg ref={svgRef} className="h-[260px] w-full" role="img" aria-label="Структурная формула" />
+          <div ref={boxRef} className="flex h-[260px] w-full items-center justify-center overflow-hidden" />
           {drawError && <div className="px-2 pb-2 text-xs text-[var(--status-critical-fg)]">{drawError}</div>}
           <div className="flex flex-wrap gap-2 px-2 pb-2">
             <button type="button" onClick={downloadSvg} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600">
@@ -288,5 +300,43 @@ export default function StructureStudio() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Раздел «Формулы»: два способа — собрать структуру руками на сетке или
+ * разобрать готовую запись. По умолчанию открывается сборка: в задачах чаще
+ * нужно нарисовать формулу, чем вводить SMILES.
+ */
+export default function StructureStudio() {
+  const [view, setView] = useState<"builder" | "parse">("builder");
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => setView("builder")}
+          className={
+            view === "builder"
+              ? "rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"
+              : "rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600"
+          }
+        >
+          Собрать вручную
+        </button>
+        <button
+          type="button"
+          onClick={() => setView("parse")}
+          className={
+            view === "parse"
+              ? "rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white"
+              : "rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600"
+          }
+        >
+          Разобрать запись
+        </button>
+      </div>
+      {view === "builder" ? <StructureBuilder /> : <StructureParse />}
+    </div>
   );
 }
