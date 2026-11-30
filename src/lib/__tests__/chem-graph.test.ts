@@ -53,6 +53,16 @@ describe("схема, собранная на сетке", () => {
     expect(graphToSmiles(graph, bonds)).toContain("(");
   });
 
+  it("связь в удалённый атом не портит валентность и формулу", () => {
+    const ring = atoms(["C", "C"]);
+    const bonds: GraphBond[] = [
+      { a: "a0", b: "a1", order: 1 },
+      { a: "a1", b: "ghost", order: 1 },
+    ];
+    expect(formulaFromGraph(ring, bonds).formula).toBe("C2H6");
+    expect(graphToSmiles(ring, bonds)).toBe("CC");
+  });
+
   it("пустая схема не ломает вывод", () => {
     expect(graphToSmiles([], [])).toBe("");
     expect(formulaFromGraph([], []).formula).toBe("");

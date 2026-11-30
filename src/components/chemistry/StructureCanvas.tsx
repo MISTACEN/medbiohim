@@ -48,7 +48,14 @@ export default function StructureCanvas() {
   const atoms = state.atoms;
   const bonds = state.bonds;
   const [tool, setTool] = useState<Tool>({ kind: "atom", element: "C" });
-  const [anchor, setAnchor] = useState<string | null>(null);
+  // Якорь (атом, от которого тянется следующая связь) держим и в ref: несколько
+  // кликов подряд в одном такте иначе читают старое значение из замыкания.
+  const [anchor, setAnchorView] = useState<string | null>(null);
+  const anchorRef = useRef<string | null>(null);
+  const setAnchor = (id: string | null) => {
+    anchorRef.current = id;
+    setAnchorView(id);
+  };
   const [info, setInfo] = useState<ChemStructure | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -138,7 +145,7 @@ export default function StructureCanvas() {
         setAnchor(id);
         return;
       }
-      const from = anchor;
+      const from = anchorRef.current;
       commit((prev) => {
         const nextAtoms = { ...prev.atoms, [id]: tool.element };
         const nextBonds =
@@ -152,16 +159,17 @@ export default function StructureCanvas() {
     }
     // инструмент связи
     if (!existing) return;
-    if (!anchor || anchor === id) {
+    const fromAtom = anchorRef.current;
+    if (!fromAtom || fromAtom === id) {
       setAnchor(id);
       return;
     }
-    if (!areNeighbours(anchor, id)) {
+    if (!areNeighbours(fromAtom, id)) {
       setAnchor(id);
       setError("Связь можно ставить только между соседними узлами.");
       return;
     }
-    const from = anchor;
+    const from = fromAtom;
     const wanted = tool.order;
     commit((prev) => {
       const index = prev.bonds.findIndex(
@@ -184,14 +192,15 @@ export default function StructureCanvas() {
     const fragment = FRAGMENTS[name];
     if (!fragment) return;
     const current = stateRef.current;
+    const liveAnchor = anchorRef.current && current.atoms[anchorRef.current] ? anchorRef.current : null;
     const occupied = new Set(Object.keys(current.atoms));
-    const origin = anchor ? parseKey(anchor) : { r: 0, c: 0 };
+    const origin = liveAnchor ? parseKey(liveAnchor) : { r: 0, c: 0 };
     const placed = placeFragment(fragment, origin, ROWS, COLS, occupied);
     if (!placed) {
       setError("Не хватило места на поле — очистите часть схемы.");
       return;
     }
-    const from = anchor;
+    const from = liveAnchor;
     commit((prev) => {
       const nextAtoms = { ...prev.atoms };
       placed.forEach((atom) => {
@@ -201,7 +210,13 @@ export default function StructureCanvas() {
       fragment.bonds.forEach(([i, j, order]) => {
         nextBonds.push({ a: placed[i].id, b: placed[j].id, order });
       });
-      if (from && placed.length && areNeighbours(from, placed[0].id) && !bondExists(prev.bonds, from, placed[0].id)) {
+      if (
+        from &&
+        prev.atoms[from] &&
+        placed.length &&
+        areNeighbours(from, placed[0].id) &&
+        !bondExists(prev.bonds, from, placed[0].id)
+      ) {
         nextBonds.push({ a: from, b: placed[0].id, order: 1 });
       }
       return { atoms: nextAtoms, bonds: nextBonds };

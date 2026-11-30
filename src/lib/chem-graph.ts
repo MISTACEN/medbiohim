@@ -45,7 +45,11 @@ export type GraphFormula = {
 /** Формула и масса по схеме: атомы + водороды по свободным валентностям. */
 export function formulaFromGraph(atoms: GraphAtom[], bonds: GraphBond[]): GraphFormula {
   const used = new Map<string, number>();
+  // Связь, ведущая в удалённый атом, не должна менять валентность: иначе у
+  // циклогексана после «Очистить» появлялось C6H11 вместо C6H12.
+  const known = new Set(atoms.map((atom) => atom.id));
   for (const bond of bonds) {
+    if (!known.has(bond.a) || !known.has(bond.b)) continue;
     used.set(bond.a, (used.get(bond.a) || 0) + bond.order);
     used.set(bond.b, (used.get(bond.b) || 0) + bond.order);
   }
