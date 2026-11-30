@@ -13,6 +13,14 @@ test("простые углеводороды и спирты", () => {
   assert.equal(parseSmiles("OC(=O)c1ccccc1O").formula, "C7H6O3");
 });
 
+test("двухбуквенный символ берётся только если это элемент", () => {
+  // «Oc1ccccc1» — кислород и кольцо, а не элемент «Oc».
+  assert.equal(parseSmiles("Oc1ccccc1").formula, "C6H6O");
+  assert.equal(parseSmiles("CC(=O)Oc1ccccc1C(=O)O").formula, "C9H8O4"); // аспирин
+  assert.equal(parseSmiles("c1ccccc1C(=O)O").formula, "C7H6O2"); // бензойная
+  assert.equal(parseSmiles("CC(=O)Cl").formula, "C2H3ClO"); // ацетилхлорид: Cl — элемент
+});
+
 test("гетероатомы, скобки и заряды", () => {
   assert.equal(parseSmiles("CCN").formula, "C2H7N");
   assert.equal(parseSmiles("C[NH3+]").formula, "CH6N");

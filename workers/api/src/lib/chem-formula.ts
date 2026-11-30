@@ -112,7 +112,9 @@ export function parseSmiles(smiles: string): FormulaResult {
 
     if (upper(ch)) {
       let element = ch;
-      if (i + 1 < text.length && lower(text[i + 1])) {
+      // «Oc1…» — это кислород и ароматический углерод, а не элемент «Oc»:
+      // двухбуквенный символ берём только когда он есть в таблице.
+      if (i + 1 < text.length && lower(text[i + 1]) && MASSES[ch + text[i + 1]]) {
         element = ch + text[i + 1];
         i += 1;
       }
