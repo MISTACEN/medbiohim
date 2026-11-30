@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Copy, Download, Loader2, Search } from "lucide-react";
 import { chemResolve, chemStructure, type ChemStructure } from "@/lib/features-api";
-import StructureBuilder from "@/components/chemistry/StructureBuilder";
+import StructureCanvas from "@/components/chemistry/StructureCanvas";
 import { drawMolecule } from "@/lib/smiles-drawer-loader";
 
 const EXAMPLES: Array<{ label: string; smiles: string }> = [
@@ -311,7 +311,7 @@ export default function StructureStudio() {
           Разобрать запись
         </button>
       </div>
-      {view === "builder" ? <StructureBuilder /> : <StructureParse />}
+      {view === "builder" ? <StructureCanvas /> : <StructureParse />}
     </div>
   );
 }
