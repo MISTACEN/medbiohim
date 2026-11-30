@@ -166,6 +166,7 @@ export async function withAiCall<T>(
       provider: seen?.provider ?? null,
       model: seen?.model ?? null,
       latencyMs: now() - started,
+      metadata: seen?.metadata,
     }, options.client);
     return result;
   } catch (error) {

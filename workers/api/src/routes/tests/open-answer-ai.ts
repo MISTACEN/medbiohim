@@ -39,75 +39,92 @@ const SYSTEM = [
   "Поле missing заполняй всегда: для correct — что можно добавить для полноты, для partial — какие элементы пропущены.",
 ].join(" ");
 
-export function parseGrade(raw: string): OpenGrade | null {
-  const text = String(raw || "").trim();
-  if (!text) return null;
-
-  const fromJson = parseGradeJson(text);
-  if (fromJson) return fromJson;
-
-  // Небольшие модели добавляют текст вокруг JSON или обрезают строку:
-  // вытаскиваем поля регулярками, а вердикт — ещё и по русским словам.
-  const verdictHit = text.match(/verdict\s*[:=]\s*"?\s*(correct|partial|incorrect)/i);
-  const scoreHit = text.match(/score\s*[:=]\s*(\d{1,3})/i);
-  const confidenceHit = text.match(/confidence\s*[:=]\s*(0?\.\d+|1|0)/i);
-  const missingHit = text.match(/missing\s*[:=]\s*"([^"]*)"/i);
-  const reasonHit = text.match(/reason\s*[:=]\s*"([^"]*)"/i);
-
-  let verdict = verdictHit ? (verdictHit[1].toLowerCase() as OpenGradeVerdict) : null;
-  if (!verdict) {
-    const lower = text.toLowerCase();
-    if (/частично|неполн/.test(lower)) verdict = "partial";
-    else if (/неверн|ошибк|другой ответ/.test(lower)) verdict = "incorrect";
-    else if (/верн|правильн|засчит/.test(lower)) verdict = "correct";
-  }
-  if (!verdict) return null;
-
-  const score = scoreHit
-    ? Math.max(0, Math.min(100, Number(scoreHit[1])))
-    : verdict === "correct"
-      ? 100
-      : verdict === "partial"
-        ? 70
-        : 0;
-  const confidence = confidenceHit ? Math.max(0, Math.min(1, Number(confidenceHit[1]))) : 0.6;
-  return {
-    verdict,
-    score,
-    confidence: Number.isFinite(confidence) ? confidence : 0.6,
-    missing: (missingHit ? missingHit[1] : "").slice(0, 300),
-    reason: (reasonHit ? reasonHit[1] : "").slice(0, 300),
-  };
-}
-
-function parseGradeJson(text: string): OpenGrade | null {
+function asObject(text: string): Record<string, unknown> | null {
   const cleaned = text.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
   try {
-    const value = JSON.parse(cleaned.slice(start, end + 1)) as Record<string, unknown>;
-    const verdict = String(value.verdict || "").toLowerCase();
-    if (!["correct", "partial", "incorrect"].includes(verdict)) return null;
-    const scoreRaw = Number(value.score);
-    const confidenceRaw = Number(value.confidence);
-    const score = Number.isFinite(scoreRaw)
-      ? Math.max(0, Math.min(100, Math.round(scoreRaw)))
-      : verdict === "correct"
-        ? 100
-        : verdict === "partial"
-          ? 70
-          : 0;
-    return {
-      verdict: verdict as OpenGradeVerdict,
-      score,
-      confidence: Number.isFinite(confidenceRaw) ? Math.max(0, Math.min(1, confidenceRaw)) : 0.6,
-      missing: String(value.missing || "").slice(0, 300),
-      reason: String(value.reason || "").slice(0, 300),
-    };
+    const value = JSON.parse(cleaned.slice(start, end + 1));
+    return value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
   } catch {
     return null;
   }
+}
+
+/** Модели пишут ключи и по-русски: берём первое найденное имя поля. */
+function pick(obj: Record<string, unknown> | null, keys: string[]): unknown {
+  if (!obj) return undefined;
+  for (const key of keys) {
+    if (valuePresent(obj[key])) return obj[key];
+  }
+  const lower = new Map(Object.keys(obj).map((k) => [k.toLowerCase(), obj[k]]));
+  for (const key of keys) {
+    const hit = lower.get(key.toLowerCase());
+    if (valuePresent(hit)) return hit;
+  }
+  return undefined;
+}
+
+function valuePresent(value: unknown): boolean {
+  return value !== undefined && value !== null && String(value).trim() !== "";
+}
+
+function verdictFromWord(word: string): OpenGradeVerdict | null {
+  const lower = word.toLowerCase();
+  // «incorrect» содержит «correct», поэтому порядок важен.
+  if (/incorrect|неверн|неправильн|ошибк|другой ответ/.test(lower)) return "incorrect";
+  if (/partial|частичн|неполн/.test(lower)) return "partial";
+  if (/correct|верн|правильн|засчит/.test(lower)) return "correct";
+  return null;
+}
+
+export function parseGrade(raw: string): OpenGrade | null {
+  const text = String(raw || "").trim();
+  if (!text) return null;
+  const obj = asObject(text);
+
+  let verdict: OpenGradeVerdict | null = null;
+  const verdictField = pick(obj, ["verdict", "вердикт", "оценка", "result"]);
+  if (verdictField != null) verdict = verdictFromWord(String(verdictField));
+  if (!verdict) {
+    // Латинские вердикты в любом месте ответа — от «incorrect» к «correct».
+    const latin = text.match(/\b(incorrect|partial|correct)\b/i);
+    if (latin) verdict = verdictFromWord(latin[1]);
+  }
+  if (!verdict) {
+    const line = text.match(/(verdict|вердикт|оценка)\s*[:=]\s*"?([^"\n,}]+)/i);
+    if (line) verdict = verdictFromWord(line[2]);
+  }
+  if (!verdict) verdict = verdictFromWord(text);
+  if (!verdict) return null;
+
+  const scoreField = pick(obj, ["score", "балл", "оценка", "percent"]);
+  const scoreMatch = text.match(/(score|балл)\s*[:=]\s*(\d{1,3})/i);
+  const scoreRaw = Number(scoreField ?? (scoreMatch ? scoreMatch[2] : NaN));
+  const score = Number.isFinite(scoreRaw)
+    ? Math.max(0, Math.min(100, Math.round(scoreRaw)))
+    : verdict === "correct"
+      ? 100
+      : verdict === "partial"
+        ? 70
+        : 0;
+
+  const confidenceField = pick(obj, ["confidence", "уверенность"]);
+  const confidenceMatch = text.match(/(confidence|уверенность)\s*[:=]\s*(0?\.\d+|1|0)/i);
+  const confidenceRaw = Number(confidenceField ?? (confidenceMatch ? confidenceMatch[2] : NaN));
+  const confidence = Number.isFinite(confidenceRaw) ? Math.max(0, Math.min(1, confidenceRaw)) : 0.6;
+
+  const missingField = pick(obj, ["missing", "не_хватает", "чего_не_хватает", "недостает", "чего не хватает"]);
+  const missingMatch = text.match(/(missing|не\s*хватает|недоста\w*)\s*[:=]\s*"?([^"\n}]{0,300})/i);
+  const missing = String(missingField ?? (missingMatch ? missingMatch[2] : "")).trim().slice(0, 300);
+
+  const reasonField = pick(obj, ["reason", "обоснование", "пояснение", "комментарий"]);
+  const reason = String(reasonField || "").trim().slice(0, 300);
+
+  return { verdict, score, confidence, missing, reason };
 }
 
 /** Собирает запрос к модели: задание, эталон, пояснение кафедры, ответ студента. */

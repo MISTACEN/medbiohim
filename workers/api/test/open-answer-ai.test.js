@@ -49,6 +49,17 @@ test("обрезанный JSON разбирается регулярками", 
   assert.match(grade.missing, /дисахариды/);
 });
 
+test("русские ключи и латинские вердикты разбираются", () => {
+  const ru = parseGrade('{"вердикт":"correct","балл":95,"уверенность":0.85,"чего не хватает":"детали реакций"}');
+  assert.equal(ru.verdict, "correct");
+  assert.equal(ru.score, 95);
+  assert.match(ru.missing, /детали/);
+
+  assert.equal(parseGrade('Ответ: {"verdict": "partial", "score": 50} — пропущены формулы').verdict, "partial");
+  assert.equal(parseGrade("итог: correct").verdict, "correct");
+  assert.equal(parseGrade("итог: incorrect").verdict, "incorrect");
+});
+
 test("проза вокруг вердикта тоже принимается", () => {
   assert.equal(parseGrade("Ответ верный, студент назвал тот же объект").verdict, "correct");
   assert.equal(parseGrade("Частично верно, пропущены формулы").verdict, "partial");

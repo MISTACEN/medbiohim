@@ -178,7 +178,17 @@ preparation.patch("/preparation/:id", requireAuth, async (c) => {
         c.env,
         usage,
         () => aiGradeOpenAnswer({ ...payload, env: c.env }),
-        { describe: (result) => ({ provider: result.debug.provider, model: null }) },
+        {
+          describe: (result) => ({
+            provider: result.debug.provider,
+            model: null,
+            metadata: {
+              // Сырой ответ модели — только в служебный журнал ai_call_log.
+              raw: String(result.debug.raw || "").slice(0, 300),
+              parsed: Boolean(result.grade),
+            },
+          }),
+        },
       );
       const grade = ai.grade;
       if (!grade) {
