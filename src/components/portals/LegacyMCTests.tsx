@@ -123,7 +123,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                         width={q.imageWidth}
                         height={q.imageHeight}
                         loading="lazy"
-                        className="mt-3 h-auto max-h-80 w-auto max-w-full rounded-xl border border-slate-200 bg-white"
+                        className="mt-3 max-h-80 max-w-full rounded-xl border border-slate-200 bg-white"
                       />
                     )}
                     {q.kind === "text" ? (
