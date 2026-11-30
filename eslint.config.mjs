@@ -20,6 +20,8 @@ const eslintConfig = [
       ".next/**",
       "node_modules/**",
       "**/node_modules/**",
+      // Сторонний минифицированный код, отданный браузеру как есть.
+      "public/vendor/**",
       // Scratch владельца: черновики и утилиты вне сборки.
       "tmp/**",
       "backend/**",

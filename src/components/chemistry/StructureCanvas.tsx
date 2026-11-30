@@ -39,11 +39,14 @@ const pointOf = (id: string) => {
   return { x: PAD + c * STEP, y: PAD + r * STEP };
 };
 
-const bondOrderSymbol: Record<number, string> = { 1: "—", 2: "=", 3: "≡" };
-
 export default function StructureCanvas() {
-  const [atoms, setAtoms] = useState<Record<string, string>>({});
-  const [bonds, setBonds] = useState<LatticeBond[]>([]);
+  // Состояние схемы — один объект: два обновления в одном такте (например,
+  // «Очистить» и сразу шаблон) должны видеть результат друг друга, иначе
+  // обработчики читают старое замыкание и шаблон добавляется к старой схеме.
+  const [state, setState] = useState<Snapshot>({ atoms: {}, bonds: [] });
+  const stateRef = useRef<Snapshot>(state);
+  const atoms = state.atoms;
+  const bonds = state.bonds;
   const [tool, setTool] = useState<Tool>({ kind: "atom", element: "C" });
   const [anchor, setAnchor] = useState<string | null>(null);
   const [info, setInfo] = useState<ChemStructure | null>(null);
@@ -67,35 +70,38 @@ export default function StructureCanvas() {
   const formula = useMemo(() => formulaFromGraph(atomList, bonds), [atomList, bonds]);
   const smiles = useMemo(() => graphToSmiles(atomList, bonds), [atomList, bonds]);
 
-  function remember(nextAtoms: Record<string, string>, nextBonds: LatticeBond[]) {
-    setHistory((prev) => [...prev.slice(-39), { atoms, bonds }]);
+  function commit(mutator: (prev: Snapshot) => Snapshot) {
+    const prev = stateRef.current;
+    const next = mutator(prev);
+    stateRef.current = next;
+    setHistory((historyPrev) => [...historyPrev.slice(-39), prev]);
     setFuture([]);
-    setAtoms(nextAtoms);
-    setBonds(nextBonds);
+    setState(next);
   }
 
+  const bondExists = (list: LatticeBond[], a: string, b: string) =>
+    list.some((bond) => (bond.a === a && bond.b === b) || (bond.a === b && bond.b === a));
+
   function undo() {
-    setHistory((prev) => {
-      if (!prev.length) return prev;
-      const last = prev[prev.length - 1];
-      setFuture((futurePrev) => [{ atoms, bonds }, ...futurePrev].slice(0, 40));
-      setAtoms(last.atoms);
-      setBonds(last.bonds);
-      setAnchor(null);
-      return prev.slice(0, -1);
-    });
+    if (!history.length) return;
+    const last = history[history.length - 1];
+    const current = stateRef.current;
+    setFuture((prev) => [current, ...prev].slice(0, 40));
+    setHistory((prev) => prev.slice(0, -1));
+    stateRef.current = last;
+    setState(last);
+    setAnchor(null);
   }
 
   function redo() {
-    setFuture((prev) => {
-      if (!prev.length) return prev;
-      const [first, ...rest] = prev;
-      setHistory((hist) => [...hist, { atoms, bonds }]);
-      setAtoms(first.atoms);
-      setBonds(first.bonds);
-      setAnchor(null);
-      return rest;
-    });
+    if (!future.length) return;
+    const [first, ...rest] = future;
+    const current = stateRef.current;
+    setHistory((prev) => [...prev.slice(-39), current]);
+    setFuture(rest);
+    stateRef.current = first;
+    setState(first);
+    setAnchor(null);
   }
 
   const nodeUnder = (event: MouseEvent<SVGSVGElement>) => {
@@ -112,12 +118,18 @@ export default function StructureCanvas() {
   };
 
   function handleNode(id: string) {
-    const existing = atoms[id];
+    const current = stateRef.current;
+    const existing = current.atoms[id];
     if (tool.kind === "erase") {
       if (!existing) return;
-      const nextAtoms = { ...atoms };
-      delete nextAtoms[id];
-      remember(nextAtoms, bonds.filter((bond) => bond.a !== id && bond.b !== id));
+      commit((prev) => {
+        const nextAtoms = { ...prev.atoms };
+        delete nextAtoms[id];
+        return {
+          atoms: nextAtoms,
+          bonds: prev.bonds.filter((bond) => bond.a !== id && bond.b !== id),
+        };
+      });
       setAnchor(null);
       return;
     }
@@ -126,12 +138,15 @@ export default function StructureCanvas() {
         setAnchor(id);
         return;
       }
-      const nextAtoms = { ...atoms, [id]: tool.element };
-      let nextBonds = bonds;
-      if (anchor && areNeighbours(anchor, id)) {
-        nextBonds = [...bonds, { a: anchor, b: id, order: 1 }];
-      }
-      remember(nextAtoms, nextBonds);
+      const from = anchor;
+      commit((prev) => {
+        const nextAtoms = { ...prev.atoms, [id]: tool.element };
+        const nextBonds =
+          from && areNeighbours(from, id) && !bondExists(prev.bonds, from, id)
+            ? [...prev.bonds, { a: from, b: id, order: 1 }]
+            : prev.bonds;
+        return { atoms: nextAtoms, bonds: nextBonds };
+      });
       setAnchor(id);
       return;
     }
@@ -146,17 +161,21 @@ export default function StructureCanvas() {
       setError("Связь можно ставить только между соседними узлами.");
       return;
     }
-    const index = bonds.findIndex(
-      (bond) => (bond.a === anchor && bond.b === id) || (bond.a === id && bond.b === anchor),
-    );
-    const nextBonds = [...bonds];
-    if (index >= 0) {
-      const current = nextBonds[index].order;
-      nextBonds[index] = { ...nextBonds[index], order: current >= 3 ? 1 : current + 1 };
-    } else {
-      nextBonds.push({ a: anchor, b: id, order: tool.order });
-    }
-    remember(atoms, nextBonds);
+    const from = anchor;
+    const wanted = tool.order;
+    commit((prev) => {
+      const index = prev.bonds.findIndex(
+        (bond) => (bond.a === from && bond.b === id) || (bond.a === id && bond.b === from),
+      );
+      const nextBonds = [...prev.bonds];
+      if (index >= 0) {
+        const order = nextBonds[index].order;
+        nextBonds[index] = { ...nextBonds[index], order: order >= 3 ? 1 : order + 1 };
+      } else {
+        nextBonds.push({ a: from, b: id, order: wanted });
+      }
+      return { atoms: prev.atoms, bonds: nextBonds };
+    });
     setAnchor(id);
     setError("");
   }
@@ -164,31 +183,35 @@ export default function StructureCanvas() {
   function insertFragment(name: string) {
     const fragment = FRAGMENTS[name];
     if (!fragment) return;
-    const occupied = new Set(Object.keys(atoms));
+    const current = stateRef.current;
+    const occupied = new Set(Object.keys(current.atoms));
     const origin = anchor ? parseKey(anchor) : { r: 0, c: 0 };
     const placed = placeFragment(fragment, origin, ROWS, COLS, occupied);
     if (!placed) {
       setError("Не хватило места на поле — очистите часть схемы.");
       return;
     }
-    const nextAtoms = { ...atoms };
-    placed.forEach((atom) => {
-      nextAtoms[atom.id] = atom.element;
+    const from = anchor;
+    commit((prev) => {
+      const nextAtoms = { ...prev.atoms };
+      placed.forEach((atom) => {
+        nextAtoms[atom.id] = atom.element;
+      });
+      const nextBonds = [...prev.bonds];
+      fragment.bonds.forEach(([i, j, order]) => {
+        nextBonds.push({ a: placed[i].id, b: placed[j].id, order });
+      });
+      if (from && placed.length && areNeighbours(from, placed[0].id) && !bondExists(prev.bonds, from, placed[0].id)) {
+        nextBonds.push({ a: from, b: placed[0].id, order: 1 });
+      }
+      return { atoms: nextAtoms, bonds: nextBonds };
     });
-    const nextBonds = [...bonds];
-    fragment.bonds.forEach(([i, j, order]) => {
-      nextBonds.push({ a: placed[i].id, b: placed[j].id, order });
-    });
-    if (anchor && placed.length && areNeighbours(anchor, placed[0].id)) {
-      nextBonds.push({ a: anchor, b: placed[0].id, order: 1 });
-    }
-    remember(nextAtoms, nextBonds);
     setAnchor(placed[0].id);
     setError("");
   }
 
   function clearAll() {
-    remember({}, []);
+    commit(() => ({ atoms: {}, bonds: [] }));
     setAnchor(null);
     setInfo(null);
     setError("");
