@@ -47,7 +47,14 @@ export default function StructureCanvas() {
   const stateRef = useRef<Snapshot>(state);
   const atoms = state.atoms;
   const bonds = state.bonds;
-  const [tool, setTool] = useState<Tool>({ kind: "atom", element: "C" });
+  const [tool, setToolView] = useState<Tool>({ kind: "atom", element: "C" });
+  // Инструмент тоже в ref: выбор атома и клик по узлу в одном такте иначе
+  // размещают предыдущий элемент (выбрал O — поставился C).
+  const toolRef = useRef<Tool>({ kind: "atom", element: "C" });
+  const setTool = (next: Tool) => {
+    toolRef.current = next;
+    setToolView(next);
+  };
   // Якорь (атом, от которого тянется следующая связь) держим и в ref: несколько
   // кликов подряд в одном такте иначе читают старое значение из замыкания.
   const [anchor, setAnchorView] = useState<string | null>(null);
@@ -127,7 +134,8 @@ export default function StructureCanvas() {
   function handleNode(id: string) {
     const current = stateRef.current;
     const existing = current.atoms[id];
-    if (tool.kind === "erase") {
+    const activeTool = toolRef.current;
+    if (activeTool.kind === "erase") {
       if (!existing) return;
       commit((prev) => {
         const nextAtoms = { ...prev.atoms };
@@ -140,14 +148,14 @@ export default function StructureCanvas() {
       setAnchor(null);
       return;
     }
-    if (tool.kind === "atom") {
+    if (activeTool.kind === "atom") {
       if (existing) {
         setAnchor(id);
         return;
       }
       const from = anchorRef.current;
       commit((prev) => {
-        const nextAtoms = { ...prev.atoms, [id]: tool.element };
+        const nextAtoms = { ...prev.atoms, [id]: activeTool.element };
         const nextBonds =
           from && areNeighbours(from, id) && !bondExists(prev.bonds, from, id)
             ? [...prev.bonds, { a: from, b: id, order: 1 }]
@@ -170,7 +178,7 @@ export default function StructureCanvas() {
       return;
     }
     const from = fromAtom;
-    const wanted = tool.order;
+    const wanted = activeTool.order;
     commit((prev) => {
       const index = prev.bonds.findIndex(
         (bond) => (bond.a === from && bond.b === id) || (bond.a === id && bond.b === from),
