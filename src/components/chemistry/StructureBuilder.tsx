@@ -13,6 +13,7 @@ import { useMemo, useRef, useState } from "react";
 import { Copy, Download, Eraser, Loader2, Trash2 } from "lucide-react";
 import { formulaFromGraph, graphToSmiles, type GraphAtom, type GraphBond } from "@/lib/chem-graph";
 import { chemStructure, type ChemStructure } from "@/lib/features-api";
+import { drawMolecule } from "@/lib/smiles-drawer-loader";
 
 const COLS = 12;
 const ROWS = 8;
@@ -162,31 +163,12 @@ export default function StructureBuilder() {
     setError("");
     const box = boxRef.current;
     if (!box) return;
-    box.innerHTML = "";
     if (!value) {
+      box.innerHTML = "";
       setError("Сначала поставьте атомы и связи.");
       return;
     }
-    try {
-      const mod = await import("smiles-drawer");
-      const ns = ((mod as { default?: Record<string, unknown> }).default ?? mod) as Record<string, unknown>;
-      const Drawer = (ns.SmiDrawer ?? ns.default ?? ns) as new (options?: unknown) => {
-        draw: (value: string, target: Element, theme?: string, ok?: unknown, fail?: unknown) => void;
-      };
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("width", "460");
-      svg.setAttribute("height", "260");
-      box.appendChild(svg);
-      new Drawer({ width: 460, height: 260, padding: 12 }).draw(
-        value,
-        svg,
-        "light",
-        null,
-        () => setError("Схема не читается как молекула: проверьте связи."),
-      );
-    } catch {
-      setError("Не удалось нарисовать структуру.");
-    }
+    await drawMolecule(box, value, { width: 460, height: 260 }, setError);
   }
 
   async function askName() {

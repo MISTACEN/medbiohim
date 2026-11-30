@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from "react";
 import { Copy, Download, Loader2, Search } from "lucide-react";
 import { chemResolve, chemStructure, type ChemStructure } from "@/lib/features-api";
 import StructureBuilder from "@/components/chemistry/StructureBuilder";
+import { drawMolecule } from "@/lib/smiles-drawer-loader";
 
 const EXAMPLES: Array<{ label: string; smiles: string }> = [
   { label: "Аспирин", smiles: "CC(=O)Oc1ccccc1C(=O)O" },
@@ -42,37 +43,11 @@ function StructureParse() {
     setDrawError("");
     const box = boxRef.current;
     if (!box) return;
-    box.innerHTML = "";
-    if (!smiles.trim()) return;
-    // Библиотека рисует в переданный элемент и считает размеры по нему: пустой
-    // SVG из разметки к моменту отрисовки имеет нулевой размер, и структура
-    // схлопывается. Поэтому создаём SVG сами, с явными шириной и высотой.
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("width", "420");
-    svg.setAttribute("height", "260");
-    svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "Структурная формула");
-    box.appendChild(svg);
-    svgRef.current = svg;
-    try {
-      const mod = await import("smiles-drawer");
-      // Пакет отдаёт namespace: конструктор лежит в default.SmiDrawer, у самого
-      // namespace метода draw нет. Цель передаётся в draw(smiles, target, theme).
-      const ns = ((mod as { default?: Record<string, unknown> }).default ?? mod) as Record<string, unknown>;
-      const Drawer = (ns.SmiDrawer ?? ns.default ?? ns) as new (options?: unknown) => {
-        draw: (value: string, target: Element, theme?: string, ok?: unknown, fail?: unknown) => void;
-      };
-      const drawer = new Drawer({ width: 420, height: 260, padding: 12 });
-      drawer.draw(
-        smiles.trim(),
-        svg,
-        "light",
-        null,
-        () => setDrawError("Не удалось нарисовать структуру: проверьте запись SMILES."),
-      );
-    } catch {
-      setDrawError("Не удалось нарисовать структуру: проверьте запись SMILES.");
+    if (!smiles.trim()) {
+      box.innerHTML = "";
+      return;
     }
+    svgRef.current = await drawMolecule(box, smiles, { width: 420, height: 260 }, setDrawError);
   }
 
   async function run(nextMode: Mode = mode, value: string = query) {

@@ -44,7 +44,6 @@
     "pptxgenjs": "^4.0.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "smiles-drawer": "^2.4.2",
     "unpdf": "2.1.0",
     "xlsx": "npm:@keep-lts/xlsx@^0.18.6"
   },
