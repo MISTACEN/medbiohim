@@ -38,7 +38,19 @@ test("JSON в обёртке из markdown тоже разбирается", () 
 });
 
 test("непонятный ответ модели не даёт ложного вердикта", () => {
-  assert.equal(parseGrade("ДА, это верно"), null);
   assert.equal(parseGrade('{"verdict":"может быть"}'), null);
   assert.equal(parseGrade(""), null);
+});
+
+test("обрезанный JSON разбирается регулярками", () => {
+  const grade = parseGrade('verdict: "partial", score: 65, confidence: 0.7, missing: "не названы дисахариды"');
+  assert.equal(grade.verdict, "partial");
+  assert.equal(grade.score, 65);
+  assert.match(grade.missing, /дисахариды/);
+});
+
+test("проза вокруг вердикта тоже принимается", () => {
+  assert.equal(parseGrade("Ответ верный, студент назвал тот же объект").verdict, "correct");
+  assert.equal(parseGrade("Частично верно, пропущены формулы").verdict, "partial");
+  assert.equal(parseGrade("Неверно, это другой класс соединений").verdict, "incorrect");
 });

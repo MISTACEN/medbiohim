@@ -32,7 +32,7 @@ const SYSTEM = [
   "не снижай за орфографию, порядок слов, слитное написание и за то, что ответ короче эталона;",
   "считай верным, если названы те же соединения, реакции и признаки, что в эталоне,",
   "даже если формулировка другая и часть пояснений опущена.",
-  "Верни строго JSON без пояснений вокруг:",
+  "Верни ОДНУ строку JSON, без markdown и без текста вокруг:",
   '{"verdict":"correct|partial|incorrect","score":0-100,"confidence":0-1,"missing":"чего не хватает до идеального ответа, одной фразой","reason":"краткое обоснование"}',
   "correct — смысл совпадает; partial — главное есть, но пропущены важные элементы;",
   "incorrect — другой ответ или пусто.",
@@ -40,7 +40,48 @@ const SYSTEM = [
 ].join(" ");
 
 export function parseGrade(raw: string): OpenGrade | null {
-  const cleaned = String(raw || "").replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+  const text = String(raw || "").trim();
+  if (!text) return null;
+
+  const fromJson = parseGradeJson(text);
+  if (fromJson) return fromJson;
+
+  // Небольшие модели добавляют текст вокруг JSON или обрезают строку:
+  // вытаскиваем поля регулярками, а вердикт — ещё и по русским словам.
+  const verdictHit = text.match(/verdict\s*[:=]\s*"?\s*(correct|partial|incorrect)/i);
+  const scoreHit = text.match(/score\s*[:=]\s*(\d{1,3})/i);
+  const confidenceHit = text.match(/confidence\s*[:=]\s*(0?\.\d+|1|0)/i);
+  const missingHit = text.match(/missing\s*[:=]\s*"([^"]*)"/i);
+  const reasonHit = text.match(/reason\s*[:=]\s*"([^"]*)"/i);
+
+  let verdict = verdictHit ? (verdictHit[1].toLowerCase() as OpenGradeVerdict) : null;
+  if (!verdict) {
+    const lower = text.toLowerCase();
+    if (/частично|неполн/.test(lower)) verdict = "partial";
+    else if (/неверн|ошибк|другой ответ/.test(lower)) verdict = "incorrect";
+    else if (/верн|правильн|засчит/.test(lower)) verdict = "correct";
+  }
+  if (!verdict) return null;
+
+  const score = scoreHit
+    ? Math.max(0, Math.min(100, Number(scoreHit[1])))
+    : verdict === "correct"
+      ? 100
+      : verdict === "partial"
+        ? 70
+        : 0;
+  const confidence = confidenceHit ? Math.max(0, Math.min(1, Number(confidenceHit[1]))) : 0.6;
+  return {
+    verdict,
+    score,
+    confidence: Number.isFinite(confidence) ? confidence : 0.6,
+    missing: (missingHit ? missingHit[1] : "").slice(0, 300),
+    reason: (reasonHit ? reasonHit[1] : "").slice(0, 300),
+  };
+}
+
+function parseGradeJson(text: string): OpenGrade | null {
+  const cleaned = text.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
   const start = cleaned.indexOf("{");
   const end = cleaned.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
@@ -101,8 +142,8 @@ export async function aiGradeOpenAnswer(input: {
     system: SYSTEM,
     user: buildPrompt(input),
     env: input.env,
-    maxTokens: 320,
-    timeoutMs: 12000,
+    maxTokens: 600,
+    timeoutMs: 15000,
   });
   if (!result.text) return { grade: null, debug: result.debug };
   const grade = parseGrade(result.text);
