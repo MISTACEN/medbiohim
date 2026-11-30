@@ -4,6 +4,8 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { logActivity } from "../lib/activity";
 import { attachQuestionMedia } from "../lib/question-media";
+import { aiDailyQuota, logAiQuotaRejection, withAiCall } from "../lib/ai-usage";
+import { aiGradeOpenAnswer, PARTIAL_MIN_SCORE } from "./tests/open-answer-ai";
 // Reuse the archived, already hardened Supabase/RLS preparation implementation while
 // the API is consolidated into one Worker. This is bundled into this Worker, not a
 // runtime proxy to PHP/SpaceWeb or the Shadow Worker.
@@ -149,7 +151,71 @@ preparation.patch("/preparation/:id", requireAuth, async (c) => {
       const { body, status } = fail("TIME_EXCEEDED", "Время теста вышло — завершите попытку, чтобы увидеть результат", 422, rid, { deadline_at: deadline });
       return c.json(body, status as 422);
     }
-    return respond(c, rid, await saveSupabasePreparation(c.req.raw.clone(), c.env, id, input), "Не удалось сохранить ответ");
+    // Вторая ступень проверки — ИИ, как в диагностикуме: правила сравнивают
+    // формулировки, а смысл развёрнутого ответа оценивает модель. Если модель
+    // недоступна, ответ помечается «требует проверки», а не «неверно».
+    const gradeOpen = async (payload: {
+      question: string;
+      reference: string;
+      explanation?: string | null;
+      answer: string;
+    }) => {
+      const user = c.get("user");
+      const usage = {
+        route: "POST /tests/preparation/:id/save",
+        feature: "tests_open" as const,
+        userId: user?.id ?? null,
+        requestId: rid,
+      };
+      const quota = user?.id
+        ? await aiDailyQuota(c.env, "tests_open", user.id)
+        : { allowed: true };
+      if (!quota.allowed) {
+        await logAiQuotaRejection(c.env, usage);
+        return null;
+      }
+      const ai = await withAiCall(
+        c.env,
+        usage,
+        () => aiGradeOpenAnswer({ ...payload, env: c.env }),
+        { describe: (result) => ({ provider: result.debug.provider, model: null }) },
+      );
+      const grade = ai.grade;
+      if (!grade) {
+        return {
+          is_correct: null,
+          score: null,
+          grading_status: "pending",
+          grading_source: "ai",
+          confidence: null,
+          feedback: "Проверка смысла временно недоступна: ответ сохранён и будет проверен позже.",
+          model: null,
+          graded_at: null,
+        };
+      }
+      const accepted =
+        grade.verdict === "correct" ||
+        (grade.verdict === "partial" && grade.score >= PARTIAL_MIN_SCORE && grade.confidence >= 0.6);
+      const feedback = [grade.reason, grade.missing ? `Чего не хватает: ${grade.missing}` : ""]
+        .filter(Boolean)
+        .join(" ");
+      return {
+        is_correct: accepted,
+        score: accepted ? (grade.verdict === "correct" ? 100 : grade.score) : 0,
+        grading_status: "ai",
+        grading_source: "ai",
+        confidence: grade.confidence,
+        feedback,
+        model: null,
+        graded_at: new Date().toISOString(),
+      };
+    };
+    return respond(
+      c,
+      rid,
+      await saveSupabasePreparation(c.req.raw.clone(), c.env, id, input, fetch, { gradeOpen }),
+      "Не удалось сохранить ответ",
+    );
   } catch {
     const { body, status } = fail("PREPARATION_UNAVAILABLE", "Не удалось сохранить ответ", 503, rid);
     return c.json(body, status as 503);

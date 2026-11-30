@@ -10,7 +10,7 @@
  * Ответ модели разбирается терпимо: маленькие модели добавляют «Ответ:» и точки,
  * поэтому ищем слово ДА/НЕТ/НЕЗНАЮ в любом месте, а JSON поддерживаем отдельно.
  */
-import { fetchWithTimeout } from "../../lib/fetch-with-timeout";
+import { fetchWithTimeout } from "../../lib/fetch-with-timeout.ts";
 
 export type AiEnv = {
   AI?: unknown;
@@ -258,4 +258,110 @@ export async function aiCompareAnswer(input: {
     return workers.debug.provider === "none" ? workers : { grade: null, debug: workers.debug };
   }
   return viaGemini(input);
+}
+
+/**
+ * Универсальный провайдер: тот же порядок (Workers AI внутри Cloudflare, затем
+ * Gemini и только вне RU), но с произвольными system/user и свободным текстом
+ * ответа. Нужен проверке открытых ответов в тестах: там модель возвращает JSON
+ * с оценкой и разбором, а не одно слово ДА/НЕТ.
+ */
+export async function aiRunText(input: {
+  system: string;
+  user: string;
+  env: AiEnv;
+  maxTokens?: number;
+  timeoutMs?: number;
+}): Promise<{ text: string | null; debug: AiDebug }> {
+  if (!aiGradingEnabled(input.env)) {
+    return { text: null, debug: { provider: "none", ok: false, error: "disabled" } };
+  }
+  const maxTokens = input.maxTokens ?? 260;
+  const timeoutMs = input.timeoutMs ?? 12000;
+
+  const ai = input.env.AI as
+    | { run?: (model: string, payload: unknown) => Promise<unknown> }
+    | undefined;
+  let workersError = "AI binding missing";
+  if (ai && typeof ai.run === "function") {
+    const configured = String(input.env.CLOUDFLARE_AI_MODEL || "").trim();
+    const models = [configured, ...WORKERS_AI_MODELS].filter(
+      (model, index, all) => Boolean(model) && all.indexOf(model) === index,
+    );
+    for (const model of models) {
+      try {
+        const request = ai.run(model, {
+          messages: [
+            { role: "system", content: input.system },
+            { role: "user", content: input.user },
+          ],
+          temperature: 0,
+          max_tokens: maxTokens,
+          stream: false,
+        });
+        const timeout = new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("timeout")), timeoutMs),
+        );
+        const response = (await Promise.race([request, timeout])) as
+          | string
+          | { response?: string }
+          | null;
+        const content = typeof response === "string" ? response : String(response?.response || "");
+        if (content.trim()) {
+          return {
+            text: content,
+            debug: { provider: "workers-ai", ok: true, raw: `${model}: ${content.slice(0, 200)}` },
+          };
+        }
+        workersError = `empty (${model})`;
+      } catch (error) {
+        workersError = `${model}: ${error instanceof Error ? error.message.slice(0, 100) : "run failed"}`;
+      }
+    }
+  }
+
+  const region = String(input.env.AI_BACKEND_REGION || "ru").trim().toLowerCase();
+  const key = String(input.env.GEMINI_API_KEY || "").trim();
+  if (region === "ru" && !input.env.GEMINI_VERCEL_PROXY_URL) {
+    return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
+  }
+  if (!key) {
+    return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
+  }
+
+  const model = String(input.env.GEMINI_MODEL || "gemini-2.0-flash").trim();
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  try {
+    const response = await fetchWithTimeout(url, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: input.system }] },
+        contents: [{ role: "user", parts: [{ text: input.user }] }],
+        generationConfig: { temperature: 0, maxOutputTokens: maxTokens },
+      }),
+      timeoutMs,
+    });
+    if (!response.ok) {
+      return { text: null, debug: { provider: "gemini", ok: false, error: `http ${response.status}` } };
+    }
+    const payload = (await response.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const text =
+      payload.candidates?.[0]?.content?.parts?.map((part) => String(part.text || "")).join("") || "";
+    if (!text.trim()) {
+      return { text: null, debug: { provider: "gemini", ok: false, error: "empty" } };
+    }
+    return { text, debug: { provider: "gemini", ok: true, raw: text.slice(0, 200) } };
+  } catch (error) {
+    return {
+      text: null,
+      debug: {
+        provider: "gemini",
+        ok: false,
+        error: error instanceof Error ? error.message.slice(0, 120) : "fetch failed",
+      },
+    };
+  }
 }

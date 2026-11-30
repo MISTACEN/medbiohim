@@ -989,7 +989,7 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
   }
 }
 
-export async function saveSupabasePreparation(request, env, sessionId, input, fetcher = fetch) {
+export async function saveSupabasePreparation(request, env, sessionId, input, fetcher = fetch, options = {}) {
   const c = await client(request, env, fetcher);
   if (!c.ok) return c;
   const body = input && typeof input === "object" && !Array.isArray(input) ? input : {};
@@ -1006,7 +1006,29 @@ export async function saveSupabasePreparation(request, env, sessionId, input, fe
       const q = Array.isArray(snapshot) ? snapshot.find((item) => String(item?.id) === questionId) : null;
       if (!q) return fail(422, "QUESTION_NOT_IN_SESSION", "Вопрос не входит в эту сессию");
       const answerText = body.answer_text == null ? null : String(body.answer_text);
-      const grade = gradePreparationAnswer(q, answerText);
+      let grade = gradePreparationAnswer(q, answerText);
+      // Вторая ступень — ИИ, как в диагностикуме: правила сравнивают формулировки,
+      // а смысл развёрнутого ответа проверяет модель. Подключается снаружи, чтобы
+      // planner оставался без зависимости от Workers AI.
+      const questionView = normalizeQuestion(q);
+      if (
+        typeof options.gradeOpen === "function" &&
+        !questionView.is_closed &&
+        String(answerText || "").trim() &&
+        grade.is_correct !== true
+      ) {
+        try {
+          const ai = await options.gradeOpen({
+            question: questionView.text,
+            reference: questionView.answer,
+            explanation: questionView.explanation,
+            answer: String(answerText),
+          });
+          if (ai && typeof ai === "object") grade = { ...grade, ...ai };
+        } catch {
+          // ИИ недоступен — остаётся вердикт правил, ответ не считается ошибкой зря.
+        }
+      }
       const now = new Date().toISOString();
       const saved = await c.rows("test_preparation_results", { on_conflict: "session_id,question_id", select: "*" }, {
         method: "POST", headers: { prefer: "resolution=merge-duplicates,return=representation" },
