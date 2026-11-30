@@ -49,7 +49,7 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
           {portal?.mcSubjectIds?.length ? (
             <section className="space-y-3">
               <h2 className="px-1 text-sm font-bold uppercase tracking-wide text-slate-400">Тестовые тренировки</h2>
-              <LegacyMCTests subjectIds={portal.mcSubjectIds} />
+              <LegacyMCTests subjectIds={portal.mcSubjectIds} initialTestId={page.searchParams?.get("mc") || undefined} />
             </section>
           ) : null}
           <ExternalPlatformLinks subjectSlug={slug} />
