@@ -226,6 +226,30 @@ export async function aiChat(messages:Array<{role:"system"|"user"|"assistant";co
 export type AiAnswerCheck = { verdict: "key" | "user" | "both"; correct: string; why: string; provider: string; model: string };
 export async function aiCheckAnswer(payload:{question:string;key:string;chosen:string;options?:string[]}){ return api<AiAnswerCheck>("/ai/check-answer",{method:"POST",body:JSON.stringify(payload),timeoutMs:45000}); }
 
+/* —— Проверка свободного ответа в практикуме: вопрос + эталон → вердикт и «чего не хватает» —— */
+export type PracticeGrade = {
+  unavailable?: boolean;
+  verdict: "correct" | "partial" | "incorrect" | null;
+  accepted?: boolean;
+  score?: number | null;
+  confidence?: number | null;
+  missing?: string;
+  reason?: string;
+};
+export async function gradePracticeAnswer(payload: {
+  question: string;
+  reference: string;
+  explanation?: string;
+  answer: string;
+  subject_slug?: string;
+}) {
+  return api<PracticeGrade>("/practice/grade-open", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    timeoutMs: 45000,
+  });
+}
+
 export type OralVerdict = { score: number; verdict: string; missed: string[]; mistakes: string[]; follow_up: string; provider: string; model: string };
 export async function aiOralEvaluate(payload:{question:string;reference?:string;answer:string}){ return api<OralVerdict>("/ai/oral-evaluate",{method:"POST",body:JSON.stringify(payload),timeoutMs:60000}); }
 

@@ -87,6 +87,7 @@ import adminWorkshopConvert from "./routes/admin-workshop-convert";
 import adminAiUsage from "./routes/admin-ai-usage";
 import mentor from "./routes/mentor";
 import diagnosticum from "./routes/diagnosticum";
+import practice from "./routes/practice";
 import staff from "./routes/staff";
 import teacher from "./routes/teacher/index";
 import access from "./routes/access";
@@ -301,7 +302,8 @@ v1.route("/questions", gatedModule("subjects", questionComments));
 // Блок 8: инвайт-ссылки в группы (с подтверждением старосты) + тревожная кнопка.
 v1.route("/", block8);
 v1.route("/mentor", mentor); // Bridge API для PdfMentor (SSO, документы, контекст)
-v1.route("/diagnosticum", diagnosticum); // Диагностикум гистологии (18 препаратов)
+v1.route("/diagnosticum", diagnosticum);
+v1.route("/practice", practice); // проверка свободного ответа в практикуме (вторая ступень — ИИ) // Диагностикум гистологии (18 препаратов)
 
 v1.get("/subjects-catalog", (c) =>
   plans.fetch(rewriteRequest(c.req.raw, "/subjects-catalog"), c.env)

@@ -34,6 +34,7 @@ export const AI_FEATURES = [
   "diagnostics",
   "diagnosticum_text",
   "tests_open",
+  "practice_open",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];
@@ -58,6 +59,7 @@ export const AI_DAILY_LIMITS: Record<AiFeature, number | null> = {
   diagnostics: null,
   diagnosticum_text: 40,
   tests_open: 60,
+  practice_open: 60,
 };
 
 const FEATURE_LABELS: Record<AiFeature, string> = {
@@ -75,6 +77,7 @@ const FEATURE_LABELS: Record<AiFeature, string> = {
   diagnostics: "проверок провайдеров",
   diagnosticum_text: "ИИ-проверок свободного ответа",
   tests_open: "ИИ-проверок открытых ответов в тестах",
+  practice_open: "ИИ-проверок открытых ответов в практикуме",
 };
 
 const KNOWN_FEATURES = new Set<string>(AI_FEATURES);
