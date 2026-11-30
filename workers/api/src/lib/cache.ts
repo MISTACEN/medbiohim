@@ -29,6 +29,8 @@ export const CACHE_POLICIES = {
   // Резолвер PubChem: одинаковый query → одинаковый ответ; экономит внешний
   // вызов. Отрицательный результат (null = «не найдено») кэшируется тоже.
   "chem:resolve": { ttlSeconds: 3600, staleSeconds: 86400 },
+  // Структура по SMILES: ответ PubChem тот же для одной и той же записи.
+  "chem:structure": { ttlSeconds: 3600, staleSeconds: 86400 },
   // Агрегат переходов на внешние платформы: публичный, одинаковый для всех,
   // каждый запрос без кэша читал до 5000 строк Supabase.
   "external:stats": { ttlSeconds: 60, staleSeconds: 600 },

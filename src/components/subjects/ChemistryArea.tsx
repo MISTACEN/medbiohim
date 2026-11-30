@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { Atom, Beaker, Calculator, Droplets, FlaskConical, Layers, ListChecks, Sigma } from "lucide-react";
+import { Atom, Beaker, Calculator, Droplets, FlaskConical, Layers, ListChecks, Shapes, Sigma } from "lucide-react";
 import {
   ChemTools,
   ChemistryWorkbench,
@@ -24,11 +24,13 @@ import {
   ReactionBalancer,
 } from "@/modules/subjects/submodules/chemistry";
 import { SolubilityTableView } from "@/components/tools/SolubilityTableView";
+import StructureStudio from "@/components/chemistry/StructureStudio";
 
-type ChemSection = "core" | "effects" | "elements" | "reactions" | "solutions" | "practice" | "lab" | "solubility";
+type ChemSection = "core" | "structures" | "effects" | "elements" | "reactions" | "solutions" | "practice" | "lab" | "solubility";
 
 const SECTIONS: Array<{ id: ChemSection; label: string; Icon: typeof Atom }> = [
   { id: "core", label: "Ядро", Icon: Layers },
+  { id: "structures", label: "Формулы", Icon: Shapes },
   { id: "effects", label: "Эффекты", Icon: Sigma },
   { id: "elements", label: "Элементы", Icon: Atom },
   { id: "reactions", label: "Реакции", Icon: FlaskConical },
@@ -90,6 +92,7 @@ export function ChemistryArea() {
       </div>
 
       {section === "core" && <ChemistryWorkbench embedded />}
+      {section === "structures" && <StructureStudio />}
       {section === "effects" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Электронные эффекты</h2>

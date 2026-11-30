@@ -226,6 +226,39 @@ export async function aiChat(messages:Array<{role:"system"|"user"|"assistant";co
 export type AiAnswerCheck = { verdict: "key" | "user" | "both"; correct: string; why: string; provider: string; model: string };
 export async function aiCheckAnswer(payload:{question:string;key:string;chosen:string;options?:string[]}){ return api<AiAnswerCheck>("/ai/check-answer",{method:"POST",body:JSON.stringify(payload),timeoutMs:45000}); }
 
+/* —— Конструктор формул: SMILES/формула → формула, масса, название, синонимы —— */
+export type ChemStructure = {
+  input: string;
+  kind: "smiles" | "formula";
+  formula: string;
+  mass: number;
+  atoms: Record<string, number>;
+  pubchem: {
+    cid?: number | string | null;
+    name?: string | null;
+    iupacName?: string | null;
+    formula?: string | null;
+    molecularWeight?: number | null;
+    isomericSmiles?: string | null;
+    synonyms?: string[];
+    url?: string | null;
+  } | null;
+};
+
+export async function chemStructure(query: { smiles?: string; formula?: string }) {
+  const params = new URLSearchParams();
+  if (query.smiles) params.set("smiles", query.smiles);
+  if (query.formula) params.set("formula", query.formula);
+  return api<ChemStructure>(`/chemistry/structure?${params.toString()}`, { timeoutMs: 20000 });
+}
+
+export async function chemResolve(query: string) {
+  return api<{ molecule: { name?: string; formula?: string; molecularWeight?: number; isomericSmiles?: string; canonicalSmiles?: string; cid?: number | string; image2dUrl?: string } }>(
+    `/chemistry/resolve?${new URLSearchParams({ query }).toString()}`,
+    { timeoutMs: 20000 },
+  );
+}
+
 /* —— Проверка свободного ответа в практикуме: вопрос + эталон → вердикт и «чего не хватает» —— */
 export type PracticeGrade = {
   unavailable?: boolean;
