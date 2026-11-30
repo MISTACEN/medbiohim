@@ -49,7 +49,9 @@
     "1 (CₙH₂ₙ) — Б (этилен); 2 (CₙH₂ₙ₋₂) — А (ацетилен). Пропан и бутан — алканы, диен — CₙH₂ₙ₋₂, но не алкин."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-101.jpg"
+   "image": "/content/chem/images/archive/II-101.jpg",
+   "imageWidth": 890,
+   "imageHeight": 284
   },
   {
    "id": "II-103",
@@ -61,7 +63,9 @@
     "1 (CₙH₂ₙ) — В (циклобутан); 2 (CₙH₂ₙ₊₂) — Г (бутан). Пропин и бутин — CₙH₂ₙ₋₂, бутадиен — CₙH₂ₙ₋₂."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-103.jpg"
+   "image": "/content/chem/images/archive/II-103.jpg",
+   "imageWidth": 890,
+   "imageHeight": 278
   },
   {
    "id": "II-105",
@@ -73,7 +77,9 @@
     "1 (CₙH₂ₙ₊₂) — В (бутан); 2 (CₙH₂ₙ₋₂) — Д (ацетилен). Циклопропан — CₙH₂ₙ, бензол — CₙH₂ₙ₋₆."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-105.jpg"
+   "image": "/content/chem/images/archive/II-105.jpg",
+   "imageWidth": 890,
+   "imageHeight": 269
   },
   {
    "id": "II-107",
@@ -85,7 +91,9 @@
     "1 (изолированные) — Б (CH₂=CH–CH₂–CH₂–CH=CH₂); 2 (сопряжённые) — В (CH₂=CH–CH=CH₂)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-107.jpg"
+   "image": "/content/chem/images/archive/II-107.jpg",
+   "imageWidth": 1160,
+   "imageHeight": 260
   },
   {
    "id": "II-109",
@@ -97,7 +105,9 @@
     "1 (изопрен) — Д (2-метилбутадиен-1,3); 2 (дивинил) — Г (бутадиен-1,3)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-109.jpg"
+   "image": "/content/chem/images/archive/II-109.jpg",
+   "imageWidth": 880,
+   "imageHeight": 206
   },
   {
    "id": "II-116",
@@ -209,7 +219,9 @@
     "1 (этилен/этан) — Д (бромная вода); 2 (пропин/пропен) — В (CuCl, осадок ацетиленида)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-156.jpg"
+   "image": "/content/chem/images/archive/II-156.jpg",
+   "imageWidth": 890,
+   "imageHeight": 275
   },
   {
    "id": "II-158",
@@ -221,7 +233,9 @@
     "1 (бутин-1/бутин-2) — В (CuCl); 2 (гексан/циклогексен) — А (конц. H₂SO₄ растворяет алкен)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-158.jpg"
+   "image": "/content/chem/images/archive/II-158.jpg",
+   "imageWidth": 890,
+   "imageHeight": 360
   },
   {
    "id": "II-160",
@@ -233,7 +247,9 @@
     "1 (этилен/этан) — Д; 2 (пентин-1/пентин-2) — В."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-160.jpg"
+   "image": "/content/chem/images/archive/II-160.jpg",
+   "imageWidth": 890,
+   "imageHeight": 307
   },
   {
    "id": "II-162",
@@ -245,7 +261,9 @@
     "1 (этан/этилен) — А (конц. H₂SO₄); 2 (этилен/ацетилен) — В (CuCl)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-162.jpg"
+   "image": "/content/chem/images/archive/II-162.jpg",
+   "imageWidth": 890,
+   "imageHeight": 302
   },
   {
    "id": "II-164",
@@ -257,7 +275,9 @@
     "1 (этилен/ацетилен) — В (CuCl); 2 (пентан/пентен-2) — Д (бромная вода)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-164.jpg"
+   "image": "/content/chem/images/archive/II-164.jpg",
+   "imageWidth": 890,
+   "imageHeight": 299
   },
   {
    "id": "II-172",

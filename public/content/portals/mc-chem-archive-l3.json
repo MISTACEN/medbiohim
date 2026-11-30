@@ -311,7 +311,9 @@
     "1 (π,π) — Б (CH₂=CH–COOH); 2 (p,π) — Г (CH₂=CH–OCH₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-127.jpg"
+   "image": "/content/chem/images/archive/II-127.jpg",
+   "imageWidth": 880,
+   "imageHeight": 263
   },
   {
    "id": "II-129",
@@ -323,7 +325,9 @@
     "1 (π,π) — Б (CH₂=CH–CH=NH); 2 (p,π) — Г (C₆H₅–NH₂)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-129.jpg"
+   "image": "/content/chem/images/archive/II-129.jpg",
+   "imageWidth": 880,
+   "imageHeight": 265
   },
   {
    "id": "II-131",
@@ -335,7 +339,9 @@
     "1 (π,π) — Б (единственный вариант с двумя π-связями; строго они изолированы, но других кандидатов в списке нет); 2 (p,π) — А (C₆H₅–Cl)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-131.jpg"
+   "image": "/content/chem/images/archive/II-131.jpg",
+   "imageWidth": 880,
+   "imageHeight": 301
   }
  ]
 }

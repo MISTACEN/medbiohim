@@ -203,7 +203,9 @@
     "1 (циклический монотерпен) — А (камфора); 2 (дитерпен) — Д (ретинол)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-436.jpg"
+   "image": "/content/chem/images/archive/II-436.jpg",
+   "imageWidth": 880,
+   "imageHeight": 279
   },
   {
    "id": "II-438",
@@ -215,7 +217,9 @@
     "1 (алифатический монотерпен) — Б (гераниол); 2 (тритерпен) — В (сквален)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-438.jpg"
+   "image": "/content/chem/images/archive/II-438.jpg",
+   "imageWidth": 880,
+   "imageHeight": 271
   },
   {
    "id": "II-440",
@@ -227,7 +231,9 @@
     "1 (циклический монотерпен) — А (пинен); 2 (тетратерпен) — Г (каротин)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-440.jpg"
+   "image": "/content/chem/images/archive/II-440.jpg",
+   "imageWidth": 880,
+   "imageHeight": 252
   },
   {
    "id": "II-466",

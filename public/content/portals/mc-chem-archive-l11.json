@@ -104,7 +104,9 @@
     "1 (первичный) — Б (C₆H₅CH₂OH); 2 (вторичный) — Г (CH₃CH₂CHOHCH₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-184.jpg"
+   "image": "/content/chem/images/archive/II-184.jpg",
+   "imageWidth": 830,
+   "imageHeight": 381
   },
   {
    "id": "II-186",
@@ -116,7 +118,9 @@
     "1 (третичный) — В ((CH₃)₃COH); 2 (фенол) — А (C₆H₅OH)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-186.jpg"
+   "image": "/content/chem/images/archive/II-186.jpg",
+   "imageWidth": 880,
+   "imageHeight": 155
   },
   {
    "id": "II-188",
@@ -128,7 +132,9 @@
     "1 (ароматический спирт) — Б; 2 (простой эфир) — Д (CH₃OCH₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-188.jpg"
+   "image": "/content/chem/images/archive/II-188.jpg",
+   "imageWidth": 880,
+   "imageHeight": 250
   },
   {
    "id": "II-190",
@@ -140,7 +146,9 @@
     "1 — Б (метилизопропиловый эфир); 2 — В (этилизобутиловый эфир)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-190.jpg"
+   "image": "/content/chem/images/archive/II-190.jpg",
+   "imageWidth": 880,
+   "imageHeight": 284
   },
   {
    "id": "II-192",
@@ -152,7 +160,9 @@
     "1 — Г (1-изобутоксипропан); 2 — А (2-изопропоксибутан)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-192.jpg"
+   "image": "/content/chem/images/archive/II-192.jpg",
+   "imageWidth": 880,
+   "imageHeight": 309
   },
   {
    "id": "II-194",
@@ -164,7 +174,9 @@
     "1 — В (изопропилэтиловый эфир); 2 — Г (втор-бутилпропиловый эфир)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-194.jpg"
+   "image": "/content/chem/images/archive/II-194.jpg",
+   "imageWidth": 880,
+   "imageHeight": 315
   },
   {
    "id": "II-196",
@@ -176,7 +188,9 @@
     "1 (метан/диметиловый эфир) — Г (конц. H₂SO₄); 2 (фенол/этанол) — Б (FeCl₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-196.jpg"
+   "image": "/content/chem/images/archive/II-196.jpg",
+   "imageWidth": 880,
+   "imageHeight": 367
   },
   {
    "id": "II-198",
@@ -188,7 +202,9 @@
     "1 (диизопропиловый/дивиниловый эфир) — Б (бромная вода); 2 (этанол/этантиол) — Д (ацетат свинца)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-198.jpg"
+   "image": "/content/chem/images/archive/II-198.jpg",
+   "imageWidth": 880,
+   "imageHeight": 317
   },
   {
    "id": "II-200",
@@ -200,7 +216,9 @@
     "1 (диэтиловый эфир/этиленгликоль) — А (Cu(OH)₂); 2 (этанол/диэтиловый эфир) — Д (I₂/KOH, иодоформ)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-200.jpg"
+   "image": "/content/chem/images/archive/II-200.jpg",
+   "imageWidth": 880,
+   "imageHeight": 338
   },
   {
    "id": "II-227",

@@ -287,7 +287,9 @@
     "1 — В (COOH сверху, OH слева, H справа, CH₃ снизу); 2 — В (L-молочная = S-молочная)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-61.jpg"
+   "image": "/content/chem/images/archive/II-61.jpg",
+   "imageWidth": 880,
+   "imageHeight": 248
   },
   {
    "id": "II-63",
@@ -299,7 +301,9 @@
     "1 — Б (COOH сверху, H слева, OH справа); 2 — Б (D-молочная = R-молочная)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-63.jpg"
+   "image": "/content/chem/images/archive/II-63.jpg",
+   "imageWidth": 880,
+   "imageHeight": 220
   },
   {
    "id": "II-65",
@@ -311,7 +315,9 @@
     "1 — В (COOH сверху, NH₂ слева, H справа); 2 — В (L-аланин = S-аланин)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-65.jpg"
+   "image": "/content/chem/images/archive/II-65.jpg",
+   "imageWidth": 880,
+   "imageHeight": 189
   },
   {
    "id": "II-67",
@@ -323,7 +329,9 @@
     "1 — Б (COOH сверху, H слева, NH₂ справа); 2 — Б (D-аланин = R-аланин)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-67.jpg"
+   "image": "/content/chem/images/archive/II-67.jpg",
+   "imageWidth": 880,
+   "imageHeight": 185
   },
   {
    "id": "II-69",
@@ -335,7 +343,9 @@
     "1 — В (L-аланин); 2 — Д (CHO сверху, H слева, OH справа, CH₂OH снизу)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-69.jpg"
+   "image": "/content/chem/images/archive/II-69.jpg",
+   "imageWidth": 880,
+   "imageHeight": 209
   },
   {
    "id": "II-71",

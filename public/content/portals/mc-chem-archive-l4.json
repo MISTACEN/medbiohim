@@ -313,7 +313,9 @@
     "1 (NH-кислота) — А (CH₃CONH₂); 2 (SH-кислота) — Д (C₂H₅SH)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-133.jpg"
+   "image": "/content/chem/images/archive/II-133.jpg",
+   "imageWidth": 880,
+   "imageHeight": 266
   },
   {
    "id": "II-135",
@@ -325,7 +327,9 @@
     "1 (Бренстед, OH) — В (CH₃SO₃H); 2 (Льюис) — А (AlCl₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-135.jpg"
+   "image": "/content/chem/images/archive/II-135.jpg",
+   "imageWidth": 880,
+   "imageHeight": 316
   },
   {
    "id": "II-137",
@@ -337,7 +341,9 @@
     "1 (Бренстед, OH) — А (H₂SO₄); 2 (Льюис) — В (FeBr₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-137.jpg"
+   "image": "/content/chem/images/archive/II-137.jpg",
+   "imageWidth": 830,
+   "imageHeight": 199
   },
   {
    "id": "II-267",

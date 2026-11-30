@@ -126,7 +126,9 @@
     "1 (пикриновая кислота) — Б (хинуклидиновый азот); 2 (олеум) — В (бензольное кольцо)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-406.jpg"
+   "image": "/content/chem/images/archive/II-406.jpg",
+   "imageWidth": 880,
+   "imageHeight": 259
   },
   {
    "id": "II-408",
@@ -138,7 +140,9 @@
     "1 (папаверин/хинин) — Б (таллейохинная проба); 2 (кодеин/морфин) — А (FeCl₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-408.jpg"
+   "image": "/content/chem/images/archive/II-408.jpg",
+   "imageWidth": 880,
+   "imageHeight": 292
   },
   {
    "id": "II-410",
@@ -150,7 +154,9 @@
     "1 (кофеин) — Д (мурексидная проба); 2 (хинин) — Б (таллейохинная проба)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-410.jpg"
+   "image": "/content/chem/images/archive/II-410.jpg",
+   "imageWidth": 880,
+   "imageHeight": 290
   },
   {
    "id": "II-415",

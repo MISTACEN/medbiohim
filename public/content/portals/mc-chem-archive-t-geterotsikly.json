@@ -16,7 +16,9 @@
     "1 (пиррол) — А (азол); 2 (пиразол) — Г (1,2-диазол)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-379.jpg"
+   "image": "/content/chem/images/archive/II-379.jpg",
+   "imageWidth": 880,
+   "imageHeight": 264
   },
   {
    "id": "II-381",
@@ -28,7 +30,9 @@
     "1 (тиофен) — В (тиол); 2 (имидазол) — Д (1,3-диазол)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-381.jpg"
+   "image": "/content/chem/images/archive/II-381.jpg",
+   "imageWidth": 880,
+   "imageHeight": 257
   },
   {
    "id": "II-383",
@@ -40,7 +44,9 @@
     "1 (пиразол) — Г (1,2-диазол); 2 (фуран) — Б (оксол)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-383.jpg"
+   "image": "/content/chem/images/archive/II-383.jpg",
+   "imageWidth": 880,
+   "imageHeight": 275
   },
   {
    "id": "II-388",
@@ -219,7 +225,9 @@
     "1 (основные) — Б (H₂SO₄); 2 (нуклеофильные) — Г (NaNH₂)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-402.jpg"
+   "image": "/content/chem/images/archive/II-402.jpg",
+   "imageWidth": 880,
+   "imageHeight": 262
   },
   {
    "id": "II-404",
@@ -231,7 +239,9 @@
     "1 (основные) — Д (HCl); 2 (нуклеофильные) — Г (NaNH₂)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-404.jpg"
+   "image": "/content/chem/images/archive/II-404.jpg",
+   "imageWidth": 880,
+   "imageHeight": 260
   },
   {
    "id": "II-412",

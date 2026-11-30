@@ -520,7 +520,9 @@
     "1 (пропаналь/пентанон-3) — В (Cu(OH)₂ при нагревании); 2 (метилэтилкетон/этилизопропилкетон) — Б (I₂/NaOH, иодоформ только у метилкетона)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-309.jpg"
+   "image": "/content/chem/images/archive/II-309.jpg",
+   "imageWidth": 880,
+   "imageHeight": 329
   },
   {
    "id": "II-311",
@@ -532,7 +534,9 @@
     "1 (альдольно-кротоновая) — Б (ненасыщенное оксосоединение); 2 (кетон + NH₃) — А (имин)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-311.jpg"
+   "image": "/content/chem/images/archive/II-311.jpg",
+   "imageWidth": 880,
+   "imageHeight": 268
   }
  ]
 }

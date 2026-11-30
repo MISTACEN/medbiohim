@@ -269,7 +269,9 @@
     "1 — В (кетон, CH₃COCH₃); 2 — А (сложный эфир, CH₃COOCH₃). Остальные классы не подходят: простой эфир — R–O–R, альдегид — CHO, кислота — COOH."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-1.jpg"
+   "image": "/content/chem/images/archive/II-1.jpg",
+   "imageWidth": 950,
+   "imageHeight": 289
   },
   {
    "id": "II-3",
@@ -281,7 +283,9 @@
     "1 — Г (альдегид, CH₃COH = этаналь); 2 — Б (простой эфир, CH₃OCH₃). Кетон и сложный эфир требуют иного окружения карбонила."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-3.jpg"
+   "image": "/content/chem/images/archive/II-3.jpg",
+   "imageWidth": 950,
+   "imageHeight": 293
   },
   {
    "id": "II-5",
@@ -293,7 +297,9 @@
     "1 — Б (ангидрид, (CH₃CO)₂O); 2 — В (кетон). Сложный эфир содержал бы OR, кислота — OH."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-5.jpg"
+   "image": "/content/chem/images/archive/II-5.jpg",
+   "imageWidth": 950,
+   "imageHeight": 294
   },
   {
    "id": "II-7",
@@ -305,7 +311,9 @@
     "1 — Г (альдегид); 2 — А (сложный эфир, HCOOCH₃). Простой эфир — CH₃OCH₃, не формиат."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-7.jpg"
+   "image": "/content/chem/images/archive/II-7.jpg",
+   "imageWidth": 950,
+   "imageHeight": 298
   },
   {
    "id": "II-9",
@@ -317,7 +325,9 @@
     "1 — В (кетон, ацетофенон); 2 — Г (спирт, пропан-2-ол). Ангидрид и сложный эфир не подходят."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-9.jpg"
+   "image": "/content/chem/images/archive/II-9.jpg",
+   "imageWidth": 950,
+   "imageHeight": 204
   },
   {
    "id": "II-11",
@@ -679,7 +689,9 @@
     "1 — Б (кетон); 2 — Г (сложный эфир). Альдегид, простой эфир и кислота не соответствуют."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-81.jpg"
+   "image": "/content/chem/images/archive/II-81.jpg",
+   "imageWidth": 890,
+   "imageHeight": 252
   },
   {
    "id": "II-83",
@@ -691,7 +703,9 @@
     "1 — В (простой эфир, CH₃OCH₃); 2 — Г (сложный эфир, HCOOCH₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-83.jpg"
+   "image": "/content/chem/images/archive/II-83.jpg",
+   "imageWidth": 890,
+   "imageHeight": 254
   },
   {
    "id": "II-85",
@@ -703,7 +717,9 @@
     "1 — В (этоксиэтан); 2 — Г (метилбензоат)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-85.jpg"
+   "image": "/content/chem/images/archive/II-85.jpg",
+   "imageWidth": 890,
+   "imageHeight": 306
   },
   {
    "id": "II-87",
@@ -715,7 +731,9 @@
     "1 — Б (CH₃COOCH₃); 2 — А (CH₃CH₂CH₂OCH₃). Остальные формулы — другие эфиры."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-87.jpg"
+   "image": "/content/chem/images/archive/II-87.jpg",
+   "imageWidth": 890,
+   "imageHeight": 276
   },
   {
    "id": "II-89",
@@ -727,7 +745,9 @@
     "1 — Г (CH₃OOC₂H₅ — единственный вариант с пропионатным фрагментом); 2 — Д (HCOOCH₃)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-89.jpg"
+   "image": "/content/chem/images/archive/II-89.jpg",
+   "imageWidth": 890,
+   "imageHeight": 276
   },
   {
    "id": "II-91",
@@ -739,7 +759,9 @@
     "1 — Д (изопропил); 2 — В (изобутил)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-91.jpg"
+   "image": "/content/chem/images/archive/II-91.jpg",
+   "imageWidth": 890,
+   "imageHeight": 278
   },
   {
    "id": "II-93",
@@ -751,7 +773,9 @@
     "1 — Г (пропил); 2 — А (трет-бутил)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-93.jpg"
+   "image": "/content/chem/images/archive/II-93.jpg",
+   "imageWidth": 890,
+   "imageHeight": 277
   },
   {
    "id": "II-95",
@@ -763,7 +787,9 @@
     "1 — В (изобутил); 2 — Б (втор-бутил)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-95.jpg"
+   "image": "/content/chem/images/archive/II-95.jpg",
+   "imageWidth": 890,
+   "imageHeight": 279
   },
   {
    "id": "II-97",
@@ -775,7 +801,9 @@
     "1 — Д (изопропил); 2 — Г (н-бутил)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-97.jpg"
+   "image": "/content/chem/images/archive/II-97.jpg",
+   "imageWidth": 890,
+   "imageHeight": 431
   },
   {
    "id": "II-99",
@@ -787,7 +815,9 @@
     "1 — Г (неопентил); 2 — В (изопропил)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-99.jpg"
+   "image": "/content/chem/images/archive/II-99.jpg",
+   "imageWidth": 890,
+   "imageHeight": 289
   }
  ]
 }

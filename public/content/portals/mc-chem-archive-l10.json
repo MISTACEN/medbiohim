@@ -71,7 +71,9 @@
     "1 (1,1,1-трихлорэтан) — Г (уксусная кислота); 2 (2,2-дибромпропан) — Б (ацетон)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-229.jpg"
+   "image": "/content/chem/images/archive/II-229.jpg",
+   "imageWidth": 880,
+   "imageHeight": 238
   },
   {
    "id": "II-231",
@@ -83,7 +85,9 @@
     "1 (1,1-дихлорэтан) — А (уксусный альдегид); 2 (1,1,1-трибромбутан) — Д (масляная кислота)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-231.jpg"
+   "image": "/content/chem/images/archive/II-231.jpg",
+   "imageWidth": 880,
+   "imageHeight": 272
   },
   {
    "id": "II-233",
@@ -95,7 +99,9 @@
     "1 (1,1,1-трихлорпропан) — В (пропионовая кислота); 2 (2,2-дииодпропан) — Б (ацетон)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-233.jpg"
+   "image": "/content/chem/images/archive/II-233.jpg",
+   "imageWidth": 880,
+   "imageHeight": 283
   }
  ]
 }

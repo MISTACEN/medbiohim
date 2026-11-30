@@ -235,6 +235,22 @@ if (!APPLY) {
 const SRC_ITEMS = process.env.CHEM_MEDIA
   || "C:/Users/MISTACEN/AppData/Local/hermes/profiles/medbiochim/cache/scratch/media";
 
+/** Размеры JPEG из SOF-маркера: без них ленивая загрузка видит блок 2×2 и не грузит файл. */
+function jpegSize(file) {
+  const buf = fs.readFileSync(file);
+  let i = 2;
+  while (i < buf.length - 9) {
+    if (buf[i] !== 0xff) { i++; continue; }
+    const marker = buf[i + 1];
+    const len = buf.readUInt16BE(i + 2);
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    }
+    i += 2 + len;
+  }
+  return null;
+}
+
 function answerIndex(text) {
   const m = String(text || "").trim().match(/^(\d{1,2})\s*[).]/);
   if (!m) return null;
@@ -287,8 +303,11 @@ for (const b of ordered) {
       const src = path.join(SRC_ITEMS, path.basename(img.file));
       if (fs.existsSync(src)) {
         const name = `${it.uid}.jpg`;
-        fs.copyFileSync(src, path.join(IMG_DIR, name));
+        const dst = path.join(IMG_DIR, name);
+        fs.copyFileSync(src, dst);
         q.image = `/content/chem/images/archive/${name}`;
+        const size = jpegSize(dst);
+        if (size) { q.imageWidth = size.width; q.imageHeight = size.height; }
       }
     }
     return q;

@@ -115,7 +115,9 @@
     "1 (альдогексоза) — А (глюкоза); 2 (альдопентоза) — В (рибоза)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-373.jpg"
+   "image": "/content/chem/images/archive/II-373.jpg",
+   "imageWidth": 880,
+   "imageHeight": 455
   },
   {
    "id": "II-375",
@@ -127,7 +129,9 @@
     "1 (кетогексоза) — Б (фруктоза); 2 (альдопентоза) — В (дезоксирибоза)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-375.jpg"
+   "image": "/content/chem/images/archive/II-375.jpg",
+   "imageWidth": 880,
+   "imageHeight": 274
   },
   {
    "id": "II-377",
@@ -139,7 +143,9 @@
     "1 (альдогексоза) — В (галактоза); 2 (кетопентоза) — Г (ксилулоза)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-377.jpg"
+   "image": "/content/chem/images/archive/II-377.jpg",
+   "imageWidth": 880,
+   "imageHeight": 269
   },
   {
    "id": "II-385",

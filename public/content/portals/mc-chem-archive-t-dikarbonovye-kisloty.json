@@ -46,7 +46,9 @@
     "1 (кето- и дикарбоновая) — Г (2,4-ДНФГ); 2 (кетокислота и альдегидокислота) — Б (Толленс)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-337.jpg"
+   "image": "/content/chem/images/archive/II-337.jpg",
+   "imageWidth": 880,
+   "imageHeight": 317
   },
   {
    "id": "II-339",
@@ -58,7 +60,9 @@
     "1 (малоновая/малеиновая) — В (бромная вода); 2 (гидроксикислота/альдегидокислота) — Б (Толленс)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-339.jpg"
+   "image": "/content/chem/images/archive/II-339.jpg",
+   "imageWidth": 880,
+   "imageHeight": 301
   },
   {
    "id": "II-360",

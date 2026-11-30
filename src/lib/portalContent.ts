@@ -76,6 +76,9 @@ export type PortalMcQuestion = {
   topic?: string;
   /** Картинка к вопросу (спектр, схема) — путь от корня сайта. */
   image?: string;
+  /** Размеры картинки: без них ленивая загрузка не грузит файл (блок 2×2). */
+  imageWidth?: number;
+  imageHeight?: number;
 };
 export type PortalMcTest = {
   id: string;

@@ -126,7 +126,9 @@
     "1 (стеролы) — В (холестан); 2 (кортикостероиды) — Д (прегнан)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-430.jpg"
+   "image": "/content/chem/images/archive/II-430.jpg",
+   "imageWidth": 880,
+   "imageHeight": 265
   },
   {
    "id": "II-432",
@@ -138,7 +140,9 @@
     "1 (агликоны сердечных гликозидов) — Б (карденолид); 2 (андрогены) — А (андростан)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-432.jpg"
+   "image": "/content/chem/images/archive/II-432.jpg",
+   "imageWidth": 880,
+   "imageHeight": 275
   },
   {
    "id": "II-434",
@@ -150,7 +154,9 @@
     "1 (желчные кислоты) — В (холестан); 2 (эстрогены) — Г (эстран)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-434.jpg"
+   "image": "/content/chem/images/archive/II-434.jpg",
+   "imageWidth": 880,
+   "imageHeight": 283
   },
   {
    "id": "II-460",
@@ -162,7 +168,9 @@
     "1 (эстрадиол/холестерин) — Б (FeCl₃, фенольный OH); 2 (холевая кислота/холан) — Г (NaHCO₃, COOH)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-460.jpg"
+   "image": "/content/chem/images/archive/II-460.jpg",
+   "imageWidth": 860,
+   "imageHeight": 285
   },
   {
    "id": "II-462",
@@ -174,7 +182,9 @@
     "1 (эстрадиол/витамин D₂) — В (Br₂, двойная связь); 2 (холевая кислота/прогестерон) — А (K₂Cr₂O₇)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-462.jpg"
+   "image": "/content/chem/images/archive/II-462.jpg",
+   "imageWidth": 890,
+   "imageHeight": 358
   },
   {
    "id": "II-464",
@@ -186,7 +196,9 @@
     "1 (холестерин/холестан) — Б (бромная вода); 2 (эстрон/гидрокортизон) — В (гидразин)."
    ],
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
-   "image": "/content/chem/images/archive/II-464.jpg"
+   "image": "/content/chem/images/archive/II-464.jpg",
+   "imageWidth": 890,
+   "imageHeight": 305
   },
   {
    "id": "II-468",
