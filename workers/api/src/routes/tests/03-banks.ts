@@ -70,6 +70,7 @@ tests.get("/preview/:id", requireAuth, async (c) => {
         allow_multiple: normalized.allow_multiple,
         requires_order: normalized.order_indexes.length > 0,
         difficulty: q.difficulty ?? null,
+        media: Array.isArray(q.media) ? q.media : [],
         answer: normalized.answer || null,
         answer_display: normalized.answer_display || "",
         answer_resolution: normalized.resolution,
@@ -198,6 +199,9 @@ tests.get("/:id", requireAuth, async (c) => {
         requires_order: normalized.order_indexes.length > 0,
         has_answer: Boolean(String(normalized.answer || "").trim()),
         difficulty: q.difficulty ?? null,
+        // Рисунки к вопросу: в банке они рендерятся компонентом QuestionMedia,
+        // но без этого поля до клиента не доезжают вовсе.
+        media: Array.isArray(q.media) ? q.media : [],
       };
       // Answers/correct option markers are available only in the dedicated study bank view.
       if (bankView) {
