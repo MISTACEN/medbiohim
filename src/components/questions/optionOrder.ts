@@ -12,6 +12,8 @@ export type OptionEntry<T> = {
   key: string;
   /** Индекс варианта в исходном массиве. */
   index: number;
+  /** Буква для отображения в текущем порядке (А, Б, В, Г...). Обновляется при каждом рендере. */
+  displayLetter?: string;
 };
 
 /** FNV-1a: короткий стабильный сид из строки. */
@@ -38,6 +40,7 @@ export function displayOptionEntries<T>(
     option,
     key: keyOf ? keyOf(option, index) : String.fromCharCode(65 + index),
     index,
+    displayLetter: String.fromCharCode(65 + index),
   }));
   if (!question || question.requires_order === true || entries.length < 2) return entries;
   // LCG поверх FNV-сида: один проход Фишера—Йетса, без Math.random —

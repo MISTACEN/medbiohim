@@ -16,7 +16,7 @@ import { describeApiError } from "@/lib/errors";
 import { createCardsFromAttempt } from "@/lib/api/tests";
 
 type QOption = string | { key?: unknown; label?: unknown };
-export type AttemptQuestion = { id: string; text: string; options: QOption[]; type?: string; is_closed?: boolean; allow_multiple?: boolean };
+export type AttemptQuestion = { id: string; text: string; options: QOption[]; type?: string; is_closed?: boolean; allow_multiple?: boolean; requires_order?: boolean };
 
 export const optionLabel = (o: QOption) => (typeof o === "string" ? o : String(o?.label ?? ""));
 
@@ -51,10 +51,18 @@ export function useAttemptRunner(testId: string) {
         // 1) Запуск попытки (RPC создаёт snapshot и возвращает attempt)
         const start = await api<any>(endpoints.tests.attemptStart(testId), { method: "POST", body: JSON.stringify(user?.groupId ? { group_id: user.groupId } : {}) });
         if (!start.ok) {
-          // Attempt-движок требует предмет из курса группы (INVALID_SUBJECT_CONTEXT).
-          // Fallback: prep-движок с mode=solve — результат также попадает в ведомость.
-          // count=all, а не случайные 30: КР проходится по всем вопросам темы.
-          window.location.href = `/tests/preparation/${testId}?mode=solve&count=all`;
+          // Попытка не создана. Раньше на любой сбой (истёкший дедлайн, 401, 5xx,
+          // лимит) мы молча уходили в свободную тренировку — и студент думал, что
+          // пишет контрольную, а результат не попадал в ведомость. Теперь
+          // подменяем движок только в одном известном случае, когда попытку
+          // создать нельзя по устройству курса; остальное — честная ошибка.
+          if (start.error?.code === "INVALID_SUBJECT_CONTEXT") {
+            // count=all, а не случайные 30: КР проходится по всем вопросам темы.
+            window.location.href = `/tests/preparation/${testId}?mode=solve&count=all`;
+            return;
+          }
+          setError(describeApiError(start.error));
+          setLoading(false);
           return;
         }
         const attempt = start.data?.attempt;
@@ -96,12 +104,34 @@ export function useAttemptRunner(testId: string) {
     });
   }
 
+  /**
+   * Ответ уходит на сервер ярлыками вариантов, а не ключами.
+   *
+   * RPC `medbiohim_save_test_answer` сравнивает нормализованные **подписи**
+   * вариантов; ключи (`А`, `Б`) он видит как текст ответа, поэтому верный выбор
+   * засчитывался ошибкой. Мультивыбор — JSON-массивом: строку с `;` RPC считает
+   * одной подписью.
+   */
+  function answerPayload(): string {
+    const raw = answers[q?.id ?? ""] || "";
+    // Открытый ответ и задания на упорядочивание/соответствие уходят как есть:
+    // там строка — это текст или ряд, а не ключи вариантов.
+    if (!isClosed || q?.requires_order) return raw;
+    const keys = raw.split(";").filter(Boolean);
+    if (!keys.length) return "";
+    const labelOf = (key: string) => {
+      const entry = entries.find((item) => item.key === key);
+      return entry ? optionLabel(entry.option).trim() : key;
+    };
+    return isMulti ? JSON.stringify(keys.map(labelOf)) : labelOf(keys[0]);
+  }
+
   async function answer() {
     if (!q || !attemptId || busy) return;
     setBusy(true);
     const result = await api<any>(endpoints.tests.attemptsAnswers(attemptId), {
       method: "POST",
-      body: JSON.stringify({ question_id: q.id, answer_text: answers[q.id] || "" }),
+      body: JSON.stringify({ question_id: q.id, answer_text: answerPayload() }),
     });
     setBusy(false);
     if (result.ok) {

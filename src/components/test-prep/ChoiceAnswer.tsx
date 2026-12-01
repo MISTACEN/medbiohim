@@ -48,6 +48,10 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
         const label = optionLabel(o as QuestionOption);
         const selected = selectedOptionKeys.includes(key);
         const isCorrectOption = checked[q.id] && correctOptionKeys.has(key);
+        // В банке бывают закрытые вопросы без эталона (и контрольный режим, где
+        // правильные флаги скрыты). Красить тогда нечего: подсветка «неверно»
+        // на всех выбранных — ложь, а не проверка.
+        const markable = correctOptionKeys.size > 0;
         const position = q.requires_order && selected ? selectedOptionKeys.indexOf(key) + 1 : null;
         return (
           <AnswerOption
@@ -55,7 +59,7 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
             as="label"
             variant="choice"
             state={
-              !revealAnswers
+              !revealAnswers || !markable
                 ? selected
                   ? "selected"
                   : "idle"

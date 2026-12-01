@@ -31,7 +31,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
   if (!q) return null;
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+    <section className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
       <header>
         <h1 className="page-title">Контролируемое тестирование</h1>
         <p className="page-subtitle">Вопрос {idx + 1} из {questions.length} · отвечено {answeredCount} · результат уйдёт преподавателю</p>
@@ -50,17 +50,28 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
         ) : null}
         {isClosed ? (
           <div className="space-y-2">
-            {entries.map(({ option, key, index }) => {
+            {entries.map(({ option, key, index, displayLetter }) => {
               const selected = selectedKeys.includes(key);
               // Несколько верных вариантов: подсвечиваем ВСЕ ключи, а не первый,
               // иначе студент видит одну «галочку» и решает, что ответил частично.
               const isCorrect = checked[q.id] && gradingRow?.is_correct === true
                 && (gradingRow?.correct_keys || []).includes(key);
+              // Сервер в контрольном режиме намеренно не отдаёт вердикт по
+              // вопросу (B-005: иначе эталон утекает до конца попытки). Без
+              // вердикта нельзя красить выбор красным — это выглядело как
+              // «всё неверно», даже когда ответ верный.
+              const hasVerdict = !!gradingRow && gradingRow.is_correct != null;
               const label = optionLabel(option);
               return (
                 <AnswerOption key={key + "-" + index} as="label" variant="choice"
-                  state={checked[q.id] ? (isCorrect ? "correct" : selected ? "wrong" : "idle") : selected ? "selected" : "idle"}
-                  badge={key} badgeVariant="square"
+                  state={
+                    !checked[q.id]
+                      ? selected ? "selected" : "idle"
+                      : hasVerdict
+                        ? (isCorrect ? "correct" : selected ? "wrong" : "idle")
+                        : selected ? "selected" : "idle"
+                  }
+                  badge={displayLetter ?? key} badgeVariant="square"
                   leading={<input type={isMulti ? "checkbox" : "radio"} name={"a-" + q.id} checked={selected} disabled={checked[q.id]} onChange={() => toggle(key)} className="mt-1" />}>
                   <ChemRichText text={label} className="flex-1 space-y-1" />
                 </AnswerOption>
@@ -85,6 +96,11 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
             <>
               {gradingRow?.is_correct === true && <span className="rounded-xl bg-[var(--status-ok-bg)] px-4 py-2 text-sm font-bold text-[var(--status-ok-fg)]">✓ Верно</span>}
               {gradingRow?.is_correct === false && <span className="rounded-xl bg-[var(--status-critical-bg)] px-4 py-2 text-sm font-bold text-[var(--status-critical-fg)]">✗ Неверно</span>}
+              {!gradingRow || gradingRow.is_correct == null ? (
+                <span className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--muted-foreground)]">
+                  Ответ сохранён · результат после завершения
+                </span>
+              ) : null}
               <button type="button" onClick={() => { if (idx < questions.length - 1) setIdx(idx + 1); else void finish(); }} className="btn-secondary">
                 {idx < questions.length - 1 ? "Следующий" : "Завершить тестирование"}
               </button>
@@ -112,6 +128,6 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
         )}
         {error && <div className="rounded-xl bg-[var(--status-critical-bg)] px-4 py-2 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       </div>
-    </main>
+    </section>
   );
 }
