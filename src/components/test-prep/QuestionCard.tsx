@@ -11,6 +11,7 @@ import { AnswerVerdict } from "@/components/test-prep/AnswerVerdict";
 import { ChoiceAnswer } from "@/components/test-prep/ChoiceAnswer";
 import { ClozeAnswer, MatchAnswer, OpenAnswer } from "@/components/test-prep/OtherAnswers";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
+import { MissingFigureNotice } from "@/components/test-prep/MissingFigureNotice";
 import { InlineStructures } from "@/components/chemistry/InlineStructures";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
@@ -43,6 +44,7 @@ export function QuestionCard({ page, view }: { page: PreparationController; view
       </div>
       <ChemRichText text={String(q.text || q.body || "")} className="text-lg font-semibold" />
       <QuestionMedia media={q.media} />
+      <MissingFigureNotice text={String(q.text || q.body || "")} hasMedia={Array.isArray(q.media) && q.media.length > 0} />
 
       {/* Структуры по названиям — только в тренировке. Раскрытие идёт в потоке
           карточки, под текстом вопроса: ни модалки, ни оверлея, ни автопрокрутки,
