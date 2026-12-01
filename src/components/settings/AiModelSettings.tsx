@@ -179,17 +179,17 @@ export function AiModelSettings() {
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={startEditing} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">Изменить</button>
-              <button type="button" onClick={() => void togglePreferOwn()} disabled={busy} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">
+              <button type="button" onClick={startEditing} className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">Изменить</button>
+              <button type="button" onClick={() => void togglePreferOwn()} disabled={busy} className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">
                 {config.prefer_own ? "Отдать приоритет платформенным" : "Сделать моей моделью первый приоритет"}
               </button>
-              <button type="button" onClick={() => void remove()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold text-[var(--status-critical-fg)]">
+              <button type="button" onClick={() => void remove()} disabled={busy} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold text-[var(--status-critical-fg)]">
                 <Trash2 className="h-4 w-4" /> Отключить
               </button>
             </div>
           </>
         ) : (
-          <button type="button" onClick={startEditing} className="btn-primary inline-flex items-center gap-2">
+          <button type="button" onClick={startEditing} className="btn-primary inline-flex min-h-11 items-center gap-2">
             <Bot className="h-4 w-4" /> Подключить свою модель
           </button>
         )
@@ -198,34 +198,34 @@ export function AiModelSettings() {
           <div className="grid gap-2 sm:grid-cols-2">
             <label className="text-sm">
               Провайдер
-              <select value={provider} onChange={(e) => setProvider(e.target.value as "openai_compatible" | "anthropic")} className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm">
+              <select value={provider} onChange={(e) => setProvider(e.target.value as "openai_compatible" | "anthropic")} className="mt-1 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm">
                 <option value="openai_compatible">{PROVIDER_LABEL.openai_compatible}</option>
                 <option value="anthropic">{PROVIDER_LABEL.anthropic}</option>
               </select>
             </label>
             <label className="text-sm">
               Модель
-              <input value={model} onChange={(e) => setModel(e.target.value)} placeholder={provider === "anthropic" ? "claude-sonnet-4-5" : "gpt-4.1-mini"} className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              <input value={model} onChange={(e) => setModel(e.target.value)} placeholder={provider === "anthropic" ? "claude-sonnet-4-5" : "gpt-4.1-mini"} className="mt-1 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
             </label>
             <label className="text-sm sm:col-span-2">
               base_url провайдера
-              <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder={BASE_HINT[provider]} className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder={BASE_HINT[provider]} className="mt-1 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
             </label>
             <label className="text-sm sm:col-span-2">
               api_key {config ? <span className="text-xs text-[var(--muted)]">(текущий скрыт — введите, только если меняете)</span> : null}
-              <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={config ? "••••" + config.key_hint : "sk-…"} className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+              <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} placeholder={config ? "••••" + config.key_hint : "sk-…"} className="mt-1 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
             </label>
           </div>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-sm">
             <input type="checkbox" checked={preferOwn} onChange={(e) => setPreferOwn(e.target.checked)} />
             Ваша модель отвечает первой (при отказе — платформенные провайдеры)
           </label>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void runTest()} disabled={busy} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">Проверить ключ</button>
-            <button type="button" onClick={() => void save()} disabled={busy || !model.trim() || !baseUrl.trim()} className="btn-primary inline-flex items-center gap-2 disabled:opacity-40">
+            <button type="button" onClick={() => void runTest()} disabled={busy} className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">Проверить ключ</button>
+            <button type="button" onClick={() => void save()} disabled={busy || !model.trim() || !baseUrl.trim()} className="btn-primary inline-flex min-h-11 items-center gap-2 disabled:opacity-40">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Сохранить
             </button>
-            <button type="button" onClick={() => { setEditing(false); setError(null); setTestResult(null); }} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm">Отмена</button>
+            <button type="button" onClick={() => { setEditing(false); setError(null); setTestResult(null); }} className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-3 py-2 text-sm">Отмена</button>
           </div>
           {testResult ? (
             <div className={"inline-flex items-center gap-1.5 text-sm " + (testResult.ok ? "text-[var(--status-ok-fg)]" : "text-[var(--status-critical-fg)]")}>

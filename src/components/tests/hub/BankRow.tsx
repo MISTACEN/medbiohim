@@ -69,7 +69,7 @@ export function BankRow({
       <div className="flex shrink-0 items-center gap-1.5">
         <Link
           href={preparationHref(test)}
-          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
         >
           Открыть
           <ChevronRight className="h-4 w-4" />
@@ -78,7 +78,7 @@ export function BankRow({
           href={
             `/tests/bank/${encodeURIComponent(test.id)}`
           }
-          className="hidden min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700 sm:inline-flex"
+          className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700 sm:inline-flex"
           title="Посмотреть вопросы банка без запуска"
         >
           <BookOpenCheck className="h-4 w-4" />

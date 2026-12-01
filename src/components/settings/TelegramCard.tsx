@@ -46,7 +46,7 @@ export function TelegramCard({
             <div className="font-semibold">✓ Telegram привязан</div>
             <div className="text-xs">{telegramStatus.account?.username ? "@" + telegramStatus.account.username : telegramStatus.account?.first_name || "Аккаунт Telegram"}</div>
           </div>
-          <button type="button" disabled={!!busy} onClick={onUnlink} className="inline-flex items-center gap-1 rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50">
+          <button type="button" disabled={!!busy} onClick={onUnlink} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50">
             <Unlink className="h-3.5 w-3.5" /> Отвязать
           </button>
         </div>
@@ -59,20 +59,20 @@ export function TelegramCard({
             После подтверждения статус обновится сам — перезагружать страницу не нужно.
           </p>
           <div className="flex flex-wrap gap-2">
-            <a href={telegramWait.url} target="_blank" rel="noreferrer" className="rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-semibold">
+            <a href={telegramWait.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-semibold">
               Открыть бота
             </a>
             <button
               type="button"
               onClick={onCancelWait}
-              className="rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold"
+              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold"
             >
               Отменить ожидание
             </button>
           </div>
         </div>
       ) : (
-        <button type="button" disabled={!!busy} onClick={onStart} className="btn-primary disabled:opacity-60">
+        <button type="button" disabled={!!busy} onClick={onStart} className="btn-primary min-h-11 disabled:opacity-60">
           {busy === "telegram-link" ? "Создаём ссылку…" : "Привязать через @MEDBIOCHIM_bot"}
         </button>
       )}
@@ -85,7 +85,7 @@ export function TelegramCard({
         type="button"
         disabled={loading}
         onClick={onCheckStatus}
-        className="rounded-xl border border-[var(--border)] px-3 py-2 text-xs"
+        className="min-h-11 rounded-xl border border-[var(--border)] px-3 py-2 text-xs"
       >
         Проверить статус привязки
       </button>

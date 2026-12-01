@@ -47,7 +47,7 @@ export function DataExportCard({ page }: { page: DataAccountState }) {
         type="button"
         onClick={() => void onDownload()}
         disabled={busy !== null}
-        className="btn-primary inline-flex items-center gap-2 disabled:opacity-60"
+        className="btn-primary inline-flex min-h-11 items-center gap-2 disabled:opacity-60"
       >
         {busy === "download" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
         {busy === "download" ? "Собираем файл…" : "Скачать мои данные"}

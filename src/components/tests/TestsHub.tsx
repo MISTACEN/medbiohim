@@ -332,7 +332,7 @@ export function TestsHub({
     return (
       <div className="card p-8 text-center">
         <p className="text-sm text-[var(--muted)]">Войдите, чтобы открыть тесты и банки вопросов.</p>
-        <Link href="/login" className="btn-primary mt-4 inline-flex">Войти</Link>
+        <Link href="/login" className="btn-primary mt-4 inline-flex min-h-11 items-center justify-center">Войти</Link>
       </div>
     );
   }
@@ -397,7 +397,7 @@ export function TestsHub({
                 type="button"
                 onClick={() => setLevelFilter(lv)}
                 className={
-                  "shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-bold transition " +
+                  "inline-flex shrink-0 items-center justify-center min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold transition " +
                   (levelFilter === lv ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-white")
                 }
               >
@@ -413,7 +413,7 @@ export function TestsHub({
               type="button"
               onClick={() => { setSubjectFilter("all"); setModuleFilter("all"); }}
               className={
-                "shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition " +
+                "inline-flex shrink-0 items-center min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-bold transition " +
                 (subjectFilter === "all"
                   ? "border-indigo-600 bg-indigo-600 text-white"
                   : "border-[var(--border)] text-slate-700 hover:border-indigo-300")
@@ -427,7 +427,7 @@ export function TestsHub({
                 type="button"
                 onClick={() => { setSubjectFilter(subject.key); setModuleFilter("all"); }}
                 className={
-                  "shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition " +
+                  "inline-flex shrink-0 items-center min-h-11 rounded-full border px-3.5 py-1.5 text-xs font-bold transition " +
                   (subjectFilter === subject.key
                     ? "border-indigo-600 bg-indigo-600 text-white"
                     : "border-[var(--border)] text-slate-700 hover:border-indigo-300")
@@ -452,7 +452,7 @@ export function TestsHub({
                   window.history.replaceState({}, "", url);
                 }
               }}
-              className="ml-auto rounded-lg bg-white px-2.5 py-1 font-semibold text-indigo-700 hover:underline"
+              className="ml-auto inline-flex min-h-11 items-center rounded-lg bg-white px-3 py-1 font-semibold text-indigo-700 hover:underline"
             >
               Показать все темы
             </button>
@@ -461,7 +461,7 @@ export function TestsHub({
 
         {showModuleFilter && (
           <details className="mt-2 border-t border-[var(--border)] pt-2">
-            <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-slate-600">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-slate-600">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Разделы:{moduleFilter === "all" ? "все" : modules.find((m) => m.key === moduleFilter)?.title}
               <span className="font-normal text-[var(--muted)]">({modules.length})</span>
@@ -471,7 +471,7 @@ export function TestsHub({
                 type="button"
                 onClick={() => setModuleFilter("all")}
                 className={
-                  "rounded-full border px-3 py-1 text-xs font-bold transition " +
+                  "inline-flex items-center min-h-11 rounded-full border px-3.5 py-1 text-xs font-bold transition " +
                   (moduleFilter === "all"
                     ? "border-indigo-500 bg-indigo-50 text-indigo-800"
                     : "border-[var(--border)] text-slate-600 hover:border-indigo-300")
@@ -485,7 +485,7 @@ export function TestsHub({
                   type="button"
                   onClick={() => setModuleFilter(module.key)}
                   className={
-                    "rounded-full border px-3 py-1 text-xs font-bold transition " +
+                    "inline-flex items-center min-h-11 rounded-full border px-3.5 py-1 text-xs font-bold transition " +
                     (moduleFilter === module.key
                       ? "border-indigo-500 bg-indigo-50 text-indigo-800"
                       : "border-[var(--border)] text-slate-600 hover:border-indigo-300")
@@ -514,7 +514,7 @@ export function TestsHub({
               : "Измените поиск или сбросьте фильтры."}
           </p>
           {hasActiveFilters && enriched.length > 0 && (
-            <button type="button" onClick={resetFilters} className="mt-4 rounded-xl border px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={resetFilters} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-semibold">
               Сбросить фильтры
             </button>
           )}

@@ -11,7 +11,7 @@ export function DataAccountCard() {
       <p className="text-sm text-[var(--muted)]">
         Выгрузка своих данных одним JSON-файлом и удаление аккаунта с недельным сроком, в течение которого запрос можно отменить.
       </p>
-      <Link href="/settings/data" className="inline-flex w-fit items-center gap-2 rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold hover:border-[var(--primary)]">
+      <Link href="/settings/data" className="inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold hover:border-[var(--primary)]">
         Открыть «Данные и аккаунт» <ArrowRight className="h-4 w-4" />
       </Link>
     </section>

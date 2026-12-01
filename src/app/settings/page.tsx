@@ -29,7 +29,7 @@ function SettingsPageInner() {
           <h1 className="page-title">Настройки</h1>
           <p className="page-subtitle">Один аккаунт · почта / Google / Telegram · темы и уведомления</p>
         </div>
-        <button type="button" onClick={() => void settings.load()} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm">
+        <button type="button" onClick={() => void settings.load()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm">
           <RefreshCw className={clsx("h-4 w-4", settings.loading && "animate-spin")} /> Обновить
         </button>
       </div>

@@ -63,7 +63,7 @@ export function ProfileCard({
           <div className="flex flex-wrap items-center gap-2">
             {avatarUploadEnabled ? (
               <label className={clsx(
-                "cursor-pointer rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold",
+                "inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold",
                 avatarBusy && "pointer-events-none opacity-60"
               )}>
                 {avatarBusy ? "Загрузка…" : avatarPreview ? "Заменить фото" : "Загрузить фото"}
@@ -75,7 +75,7 @@ export function ProfileCard({
                 type="button"
                 onClick={onAvatarRemove}
                 disabled={avatarBusy}
-                className="rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-60"
               >
                 Удалить фото
               </button>
@@ -97,10 +97,10 @@ export function ProfileCard({
       </div>
       <form onSubmit={onSaveProfile} className="space-y-3">
         <label className="block text-sm"><span className="mb-1 block text-xs text-[var(--muted)]">Имя</span>
-          <input value={fullName} onChange={(e) => onFullName(e.target.value)} className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" /></label>
+          <input value={fullName} onChange={(e) => onFullName(e.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" /></label>
         <div className="block text-sm">
           <label htmlFor="settings-email" className="mb-1 block text-xs text-[var(--muted)]">Email</label>
-          <input id="settings-email" type="email" value={email} onChange={(e) => onEmail(e.target.value)} className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
+          <input id="settings-email" type="email" value={email} onChange={(e) => onEmail(e.target.value)} className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm" />
           {emailPending ? (
             <div className="mt-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
               <div className="font-semibold">Адрес {emailPending} ждёт подтверждения</div>
@@ -112,14 +112,14 @@ export function ProfileCard({
                 type="button"
                 disabled={busy === "email-resend"}
                 onClick={onResendEmailChange}
-                className="mt-2 rounded-lg border border-[var(--status-warn-border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+                className="mt-2 inline-flex min-h-11 items-center rounded-lg border border-[var(--status-warn-border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
               >
                 {busy === "email-resend" ? "Отправляем…" : "Отправить письмо снова"}
               </button>
             </div>
           ) : null}
         </div>
-        <button type="submit" disabled={busy === "profile"} className="btn-primary disabled:opacity-60">{busy === "profile" ? "…" : "Сохранить профиль"}</button>
+        <button type="submit" disabled={busy === "profile"} className="btn-primary min-h-11 disabled:opacity-60">{busy === "profile" ? "…" : "Сохранить профиль"}</button>
       </form>
     </section>
   );

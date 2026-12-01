@@ -151,14 +151,14 @@ export function AssignedTests() {
               <div className="flex shrink-0 gap-2">
                 <Link
                   href={`/tests/preparation/${item.test_id}?mode=prepare&count=${item.question_count || 10}`}
-                  className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-slate-700"
+                  className="inline-flex min-h-11 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-slate-700"
                   title="Свободный прогон с проверкой сразу — не считается"
                 >
                   Подготовка
                 </Link>
                 <Link
                   href={`/tests/attempt/${item.test_id}`}
-                  className={item.exhausted ? "inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-slate-500" : "btn-primary inline-flex items-center gap-1 text-sm"}
+                  className={item.exhausted ? "inline-flex min-h-11 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-slate-500" : "btn-primary inline-flex min-h-11 items-center gap-1 text-sm"}
                 >
                   <PlayCircle className="h-4 w-4" />
                   {item.inProgress ? "Продолжить" : item.exhausted ? "Просмотреть" : "Пройти назначение"}

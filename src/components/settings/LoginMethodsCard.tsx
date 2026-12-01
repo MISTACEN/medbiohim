@@ -49,7 +49,7 @@ export function LoginMethodsCard({
               <div className="font-semibold">{id.provider_label}</div>
               <div className="text-xs text-[var(--muted)]">{[id.email, id.name].filter(Boolean).join(" · ") || id.provider}</div>
             </div>
-            <button type="button" disabled={!id.can_unlink} onClick={() => onUnlink(id)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-40">
+            <button type="button" disabled={!id.can_unlink} onClick={() => onUnlink(id)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-40">
               <Unlink className="h-3.5 w-3.5" /> Отвязать
             </button>
           </div>

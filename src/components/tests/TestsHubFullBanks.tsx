@@ -66,10 +66,10 @@ export function TestsHubFullBanks({
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              <Link href={preparationHref(fullMega)} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700">
+              <Link href={preparationHref(fullMega)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700">
                 <Play className="h-3.5 w-3.5" /> Открыть
               </Link>
-              <Link href={`/tests/bank/${encodeURIComponent(fullMega.id)}`} className="hidden min-h-9 items-center gap-1.5 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-1.5 text-xs font-bold text-[var(--status-ok-fg)] sm:inline-flex">
+              <Link href={`/tests/bank/${encodeURIComponent(fullMega.id)}`} className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-1.5 text-xs font-bold text-[var(--status-ok-fg)] sm:inline-flex">
                 <BookOpenCheck className="h-3.5 w-3.5" /> Вопросы
               </Link>
             </div>
@@ -80,7 +80,7 @@ export function TestsHubFullBanks({
           <button
             type="button"
             onClick={() => setShowFullBanks((v) => !v)}
-            className="w-full rounded-xl border border-dashed border-indigo-300 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-white"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-dashed border-indigo-300 px-3 py-1.5 text-xs font-bold text-indigo-700 transition hover:bg-white"
           >
             {showFullBanks ? "Свернуть полные банки" : `Показать полные банки методичек (${fullManuals.length})`}
           </button>
@@ -106,20 +106,20 @@ export function TestsHubFullBanks({
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <Link
                       href={preparationHref(test)}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
                     >
                       <Play className="h-3.5 w-3.5" /> Открыть
                     </Link>
                     <Link
                       href={`/tests/bank/${encodeURIComponent(test.id)}`}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-1.5 text-xs font-bold text-[var(--status-ok-fg)]"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-1.5 text-xs font-bold text-[var(--status-ok-fg)]"
                     >
                       <BookOpenCheck className="h-3.5 w-3.5" /> Вопросы
                     </Link>
                   </div>
                   {sections.length > 0 && (
                     <details className="group mt-2">
-                      <summary className="flex min-h-8 cursor-pointer list-none items-center gap-1.5 rounded-lg px-1 text-xs font-bold text-indigo-700 marker:hidden">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-1 text-xs font-bold text-indigo-700 marker:hidden">
                         <span className="transition group-open:rotate-90">▸</span>
                         По разделам
                       </summary>
@@ -146,7 +146,7 @@ export function TestsHubFullBanks({
                                         ? buildRangeHref(wholeTest, 1, wholeTest.questionCount)
                                         : hrefFor(first.from, last.to)
                                     }
-                                    className="shrink-0 rounded-full bg-indigo-600 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-indigo-700"
+                                    className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-indigo-600 px-3 py-1 text-[11px] font-bold text-white transition hover:bg-indigo-700"
                                   >
                                     Весь раздел
                                   </Link>
@@ -158,7 +158,7 @@ export function TestsHubFullBanks({
                                     <Link
                                       key={sub.title}
                                       href={hrefFor(sub.from, sub.to)}
-                                      className="inline-flex min-h-[32px] items-center rounded-full border border-[var(--border)] bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
+                                      className="inline-flex min-h-11 items-center rounded-full border border-[var(--border)] bg-white px-3 py-1 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700"
                                     >
                                       {sub.title} · {sub.count}
                                     </Link>

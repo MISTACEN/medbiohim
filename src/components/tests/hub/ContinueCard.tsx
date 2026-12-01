@@ -67,7 +67,7 @@ export function ContinueCard() {
       </div>
       <Link
         href={`/tests/attempt/${encodeURIComponent(attempt.test_id)}`}
-        className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
       >
         <Play className="h-4 w-4" /> Продолжить
       </Link>

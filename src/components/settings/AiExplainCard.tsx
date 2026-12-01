@@ -35,7 +35,7 @@ export function AiExplainCard({ value, onSelect }: AiExplainCardProps) {
             type="button"
             onClick={() => onSelect(id)}
             className={clsx(
-              "rounded-xl border px-3 py-2 text-sm font-semibold transition",
+              "inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-sm font-semibold transition",
               value === id
                 ? "border-indigo-500 bg-indigo-50 text-indigo-800"
                 : "border-[var(--border)] text-slate-600 hover:border-indigo-300",

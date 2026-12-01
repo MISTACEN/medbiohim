@@ -31,7 +31,7 @@ export function DensityCard() {
             role="radio"
             aria-checked={density === value}
             onClick={() => applyDensity(value)}
-            className={"rounded-xl px-4 py-2 text-sm font-semibold " + (density === value ? "bg-[var(--primary)] text-white" : "border")}
+            className={"inline-flex min-h-11 items-center rounded-xl px-4 py-2 text-sm font-semibold " + (density === value ? "bg-[var(--primary)] text-white" : "border")}
             style={density === value ? undefined : { borderColor: "var(--border)" }}
           >
             {value === "comfortable" ? "Обычная" : "Компактная"}

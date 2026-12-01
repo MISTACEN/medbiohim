@@ -31,18 +31,18 @@ export function PasswordCard({
       <form onSubmit={onSubmit} className="space-y-3">
         <label className="block text-sm font-semibold">
           Текущий пароль
-          <input type="password" required value={currentPassword} onChange={(e) => onCurrentPassword(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm font-normal" autoComplete="current-password" />
+          <input type="password" required value={currentPassword} onChange={(e) => onCurrentPassword(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm font-normal" autoComplete="current-password" />
         </label>
         <label className="block text-sm font-semibold">
           Новый пароль
-          <input type="password" required value={password} onChange={(e) => onPassword(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm font-normal" autoComplete="new-password" />
+          <input type="password" required value={password} onChange={(e) => onPassword(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm font-normal" autoComplete="new-password" />
           <span className="mt-1 block text-xs font-normal" style={{ color: "var(--muted)" }}>Не короче 8 символов.</span>
         </label>
         <label className="block text-sm font-semibold">
           Повтор нового пароля
-          <input type="password" required value={password2} onChange={(e) => onPassword2(e.target.value)} className="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm font-normal" autoComplete="new-password" />
+          <input type="password" required value={password2} onChange={(e) => onPassword2(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm font-normal" autoComplete="new-password" />
         </label>
-        <button type="submit" disabled={busy === "password"} className="rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-semibold">Сменить пароль</button>
+        <button type="submit" disabled={busy === "password"} className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-4 py-2.5 text-sm font-semibold">Сменить пароль</button>
       </form>
     </section>
   );

@@ -102,7 +102,7 @@ export function ActiveDevices({
         type="button"
         onClick={onRevokeOthers}
         disabled={busy === "others" || (sessions?.length ?? 0) < 2}
-        className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold disabled:opacity-60"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold disabled:opacity-60"
       >
         <LogOut className="h-4 w-4" /> {busy === "others" ? "Завершаем…" : "Выйти на всех других устройствах"}
       </button>

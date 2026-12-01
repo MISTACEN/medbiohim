@@ -81,7 +81,7 @@ export function DataDeletionCard({ page }: { page: DataAccountState }) {
             type="button"
             onClick={() => void onCancelDeletion()}
             disabled={busy !== null}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-4 py-2 text-sm font-semibold text-[var(--status-ok-fg)] disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-4 py-2 text-sm font-semibold text-[var(--status-ok-fg)] disabled:opacity-60"
           >
             {busy === "cancel" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
             {busy === "cancel" ? "Отменяем…" : "Отменить удаление"}
@@ -117,7 +117,7 @@ export function DataDeletionCard({ page }: { page: DataAccountState }) {
             <button
               type="button"
               onClick={() => setReasonOpen(true)}
-              className="text-sm text-[var(--muted)] underline"
+              className="inline-flex min-h-11 items-center text-sm text-[var(--muted)] underline"
             >
               Добавить причину удаления
             </button>
@@ -127,7 +127,7 @@ export function DataDeletionCard({ page }: { page: DataAccountState }) {
             type="button"
             onClick={() => void onRequestDeletion()}
             disabled={busy !== null}
-            className="inline-flex items-center gap-2 rounded-xl bg-[var(--status-critical-fg)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--status-critical-fg)] disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--status-critical-fg)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--status-critical-fg)] disabled:opacity-60"
           >
             {busy === "request" ? <Loader2 className="h-4 w-4 animate-spin" /> : <AlertTriangle className="h-4 w-4" />}
             {busy === "request" ? "Создаём запрос…" : "Запросить удаление аккаунта"}
