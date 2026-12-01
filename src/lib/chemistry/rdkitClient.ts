@@ -117,6 +117,66 @@ export async function smilesToSvg(
   }
 }
 
+export type RdkitRenderOptions = {
+  width?: number;
+  height?: number;
+  /** Атомы для подсветки: индексы из `get_json()`. */
+  highlightAtoms?: number[];
+  /** Связи для подсветки: индексы из `get_json()`. */
+  highlightBonds?: number[];
+  /** RGBA, компоненты 0..1. */
+  highlightColour?: [number, number, number, number];
+  /** Подписи поверх атомов: номер атома → текст. */
+  atomLabels?: Record<number, string>;
+};
+
+/**
+ * SMILES → SVG и JSON за один разбор.
+ *
+ * Ключи подсветки — `atoms`/`bonds`/`highlightColour`: именно их читает сборка
+ * @rdkit/rdkit 2026.3.6, которую грузит `loadRdkit`. Более новые
+ * `highlightAtomColors`/`highlightAtomMultipleColors` из свежего MinimalLib эта
+ * сборка молча игнорирует (проверено на RDKit_minimal.wasm 2026.03.6), а цвет
+ * за раз она принимает только один. Поэтому две группы атомов (π-система и
+ * донор неподелённой пары) рисуются двумя картинками, а не одной.
+ */
+export async function renderMolecule(
+  smiles: string,
+  options: RdkitRenderOptions = {},
+): Promise<{ svg: string; json: string } | null> {
+  const RDKit = await loadRdkit();
+  if (!RDKit) return null;
+  const mol = RDKit.get_mol(smiles);
+  if (!mol || !mol.is_valid()) {
+    mol?.delete();
+    return null;
+  }
+  const width = options.width ?? 420;
+  const height = options.height ?? 300;
+  try {
+    const hasDetails =
+      Boolean(options.highlightAtoms?.length) ||
+      Boolean(options.highlightBonds?.length) ||
+      Boolean(options.atomLabels && Object.keys(options.atomLabels).length);
+
+    const details: Record<string, unknown> = { width, height };
+    if (options.highlightAtoms?.length) details.atoms = options.highlightAtoms;
+    if (options.highlightBonds?.length) details.bonds = options.highlightBonds;
+    if (options.highlightColour) details.highlightColour = options.highlightColour;
+    if (options.atomLabels && Object.keys(options.atomLabels).length) details.atomLabels = options.atomLabels;
+
+    const svg =
+      hasDetails && mol.get_svg_with_highlights
+        ? mol.get_svg_with_highlights(JSON.stringify(details))
+        : mol.get_svg(width, height);
+    const json = mol.get_json?.() ?? "";
+    if (!svg || !json) return null;
+    return { svg, json };
+  } finally {
+    mol.delete();
+  }
+}
+
 /** SMILES → атомы/связи (UST JSON) + индексы ароматических атомов. */
 export async function moleculeStructure(smiles: string): Promise<string | null> {
   const RDKit = await loadRdkit();

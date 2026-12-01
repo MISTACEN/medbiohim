@@ -17,6 +17,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Search } from "lucide-react";
 import StructureCanvas, { type StructureCanvasChange } from "@/components/chemistry/StructureCanvas";
+import { ConjugationListPanel } from "@/components/chemistry/ConjugationView";
 import type { ChemStructure } from "@/lib/features-api";
 import type { ChemicalMolecule } from "@/lib/chemistry/types";
 import type { ProjectionKind } from "@/lib/chemistry/projections";
@@ -288,6 +289,8 @@ export function StructuresArea() {
           />
         </section>
       </div>
+
+      <ConjugationListPanel />
 
       <p className="text-xs text-[var(--muted)]">
         Название, синонимы и ссылка на первоисточник приходят из PubChem; брутто-формула и масса считаются

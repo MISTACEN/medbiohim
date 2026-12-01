@@ -19,8 +19,9 @@ import { StructureView } from "./StructureView";
 import { ProjectionView } from "./ProjectionView";
 import { VseprView } from "./VseprView";
 import { MechanismView } from "./MechanismView";
+import { ConjugationView } from "@/components/chemistry/ConjugationView";
 
-export type StructureTab = "2d" | "3d" | "vsepr" | "projection" | "mechanisms" | "card";
+export type StructureTab = "2d" | "3d" | "vsepr" | "projection" | "mechanisms" | "conjugation" | "card";
 
 export const STRUCTURE_TABS: Array<{ key: StructureTab; label: string; hint: string }> = [
   { key: "2d", label: "2D", hint: "Плоская структурная формула" },
@@ -28,6 +29,7 @@ export const STRUCTURE_TABS: Array<{ key: StructureTab; label: string; hint: str
   { key: "vsepr", label: "VSEPR", hint: "Стерическое число, геометрия и гибридизация" },
   { key: "projection", label: "Проекции", hint: "Fischer, Haworth, Newman и кресло" },
   { key: "mechanisms", label: "Механизмы", hint: "Стрелки электронных пар и энергопрофиль" },
+  { key: "conjugation", label: "Сопряжение", hint: "Где перекрываются p-орбитали: подсветка π-системы и неподелённых пар" },
   { key: "card", label: "Карточка вещества", hint: "Название, формула, масса, синонимы, источник" },
 ];
 
@@ -293,6 +295,10 @@ export function StructurePanelBody({
           "Введите SMILES, брутто-формулу, название или нарисуйте схему по клеткам — представления появятся здесь, для всех вкладок сразу."}
       </p>
     );
+  }
+
+  if (tab === "conjugation") {
+    return <ConjugationView smiles={molecule.isomericSmiles || molecule.canonicalSmiles} name={molecule.name} />;
   }
 
   if (tab === "card") {
