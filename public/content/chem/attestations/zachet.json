@@ -153,7 +153,9 @@
           "explanation": "Чем лучше уходящая группа, тем быстрее реакция: Cl⁻ и RCOO⁻ уходят легко, NH₂⁻ — плохо."
         }
       ],
-      "test_id": "850e48d2-ed0d-59e2-b3e7-531d06cea63e"
+      "test_id": "850e48d2-ed0d-59e2-b3e7-531d06cea63e",
+      "question_count": 1386,
+      "topic_count": 18
     }
   ],
   "topic_keys": [
