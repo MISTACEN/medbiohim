@@ -67,10 +67,14 @@ function plural(count: number, one: string, few: string, many: string) {
   return rule === "one" ? one : rule === "few" ? few : many;
 }
 
-export function fullPassHref(testId: string) {
-  // scope=bank: сервер берёт весь опубликованный банк предмета теста, а не
-  // только вопросы одного теста (иначе максимум — 98 вопросов из 1816).
-  return `/tests/preparation/${encodeURIComponent(testId)}?mode=prepare&count=all&scope=bank`;
+export function fullPassHref(testId: string, topicKeys?: string[] | null) {
+  // scope=bank: сервер берёт опубликованный банк предмета теста, а не только
+  // вопросы одного теста (иначе максимум — 98 вопросов из 1816).
+  // topics=1.1,1.2 сужает банк до тем контрольной — это и есть собирательный
+  // тест по теме КР; без тем получается проход по всему предмету.
+  const base = `/tests/preparation/${encodeURIComponent(testId)}?mode=prepare&count=all&scope=bank`;
+  const keys = (topicKeys || []).map((key) => String(key).trim()).filter(Boolean);
+  return keys.length ? `${base}&topics=${encodeURIComponent(keys.join(","))}` : base;
 }
 
 export function quickSliceHref(testId: string) {
@@ -80,18 +84,22 @@ export function quickSliceHref(testId: string) {
 export function FullPassBlock({
   stage,
   fallbackTestId,
+  fallbackTopicKeys,
 }: {
   stage: AttestationStage;
   /** Тест всей аттестации: этап может его не задавать, тогда берём общий. */
   fallbackTestId?: string | null;
+  /** Темы контрольной: этап может не задавать свои, берём общие для КР. */
+  fallbackTopicKeys?: string[] | null;
 }) {
   // Без теста банка полный проход запускать не из чего — блок не нужен.
   const testId = stageTestId(stage) || String(fallbackTestId ?? "").trim();
   if (!testId) return null;
-  return <FullPassCard stage={stage} testId={testId} />;
+  const topicKeys = (stage.topic_keys?.length ? stage.topic_keys : fallbackTopicKeys) || [];
+  return <FullPassCard stage={stage} testId={testId} topicKeys={topicKeys} />;
 }
 
-function FullPassCard({ stage, testId }: { stage: AttestationStage; testId: string }) {
+function FullPassCard({ stage, testId, topicKeys }: { stage: AttestationStage; testId: string; topicKeys: string[] }) {
   const server = stageTotals(stage);
   const [fetched, setFetched] = useState<{ total: number; topics: number } | null>(null);
 
@@ -115,7 +123,7 @@ function FullPassCard({ stage, testId }: { stage: AttestationStage; testId: stri
 
   return (
     <section
-      aria-label="Полный проход по банку предмета"
+      aria-label={topicKeys.length ? "Собирательный тест по темам контрольной" : "Полный проход по банку предмета"}
       className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/80 via-[var(--card)] to-[var(--card)] p-4 shadow-sm sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -124,10 +132,12 @@ function FullPassCard({ stage, testId }: { stage: AttestationStage; testId: stri
             <BookOpenCheck className="h-3.5 w-3.5" /> Полный проход
           </div>
           <h3 className="mt-1 text-[15px] font-semibold leading-6 text-[var(--text)]">
-            Весь банк предмета — по темам и с прогрессом
+            {topicKeys.length ? "Собирательный тест по темам контрольной" : "Весь банк предмета — по темам и с прогрессом"}
           </h3>
           <p className="mt-1 max-w-xl text-xs leading-5 text-slate-500">
-            Все опубликованные вопросы предмета, без привязки к одному тесту: видно, в какой теме вы сейчас и сколько осталось.
+            {topicKeys.length
+              ? `Только вопросы банка по темам этой работы (${topicKeys.join(", ")}): всё, что к ней относится, и ничего из соседних тем. Порядок — по темам, прогресс сохраняется.`
+              : "Все опубликованные вопросы предмета, без привязки к одному тесту: видно, в какой теме вы сейчас и сколько осталось."}
           </p>
         </div>
 
@@ -155,11 +165,11 @@ function FullPassCard({ stage, testId }: { stage: AttestationStage; testId: stri
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         <Link
-          href={fullPassHref(testId)}
+          href={fullPassHref(testId, topicKeys)}
           className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
         >
           <Layers className="h-4 w-4" />
-          Пройти весь банк предмета{total != null ? ` (${total})` : ""}
+          {topicKeys.length ? "Пройти тест по темам КР" : "Пройти весь банк предмета"}{total != null ? ` (${total})` : ""}
           <ArrowRight className="h-4 w-4" />
         </Link>
         <Link

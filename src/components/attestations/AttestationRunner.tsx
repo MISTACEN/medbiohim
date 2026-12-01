@@ -307,7 +307,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
               {/* Полный проход по банку: только в этапах с тестами и только
                   если сервер привязал к этапу тест (`test_id`). */}
               {stage.items.some((item) => item.kind === "test") && (
-                <FullPassBlock stage={stage} fallbackTestId={attestation.test_id} />
+                <FullPassBlock stage={stage} fallbackTestId={attestation.test_id} fallbackTopicKeys={attestation.topic_keys} />
               )}
 
               {stage.items.length === 0 && (

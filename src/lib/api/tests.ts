@@ -160,6 +160,9 @@ export async function retryTestAnswerGrading(attemptId: string, questionId: stri
  *
  * `scope: "bank"` — не только вопросы конкретного теста, а весь опубликованный
  * банк его предмета (с дедупликацией повторов текста на сервере).
+ *
+ * `topics` — ключи тем («1.1», «3.5»): собирательный проход по банку ограничен
+ * темами контрольной, а не всем предметом. Без них scope=bank берёт всё.
  */
 export async function startPreparation(
   testId: string,
@@ -170,6 +173,7 @@ export async function startPreparation(
   range?: { from: number; to: number } | null,
   count?: number | "all",
   scope?: "bank",
+  topics?: string[],
 ): Promise<any> {
   return api(endpoints.tests.preparationStart(testId), {
     method: "POST",
@@ -182,6 +186,7 @@ export async function startPreparation(
       from: range?.from,
       to: range?.to,
       scope,
+      topics: topics && topics.length ? topics : undefined,
     }),
   }) as any;
 }

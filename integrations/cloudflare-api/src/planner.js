@@ -1044,7 +1044,27 @@ export async function startSupabasePreparation(request, env, testId, input = {},
           archived_at: "is.null",
           order: "created_at.asc,id.asc",
         });
-        ids = [...new Set(dedupeBankQuestions(bankRows).map((row) => String(row.id || "")).filter(uuid))];
+        // Собирательный тест контрольной: body.topics = ["1.1","1.2", …] или id тем.
+        // Ключ темы — начало названия ("1.1 · Классификация…"), поэтому ищем по
+        // префиксу, а не по точному совпадению: названия тем в банке меняются.
+        const requestedTopics = Array.isArray(body.topics)
+          ? body.topics.map((value) => String(value || "").trim()).filter(Boolean)
+          : [];
+        let topicRows = bankRows;
+        if (requestedTopics.length) {
+          const moduleId = String(tests[0]?.module_id || "");
+          const topics = await rowsAll(c, "topics", uuid(moduleId)
+            ? { select: "id,title", module_id: "eq." + moduleId }
+            : { select: "id,title" });
+          const wanted = new Set(topics
+            .filter((row) => requestedTopics.some((key) => String(row.id) === key
+              || String(row.title || "").startsWith(key + " ")
+              || String(row.title || "").startsWith(key + "\u00a0")
+              || String(row.title || "").startsWith(key + "·")))
+            .map((row) => String(row.id)));
+          if (wanted.size) topicRows = bankRows.filter((row) => wanted.has(String(row.topic_id || "")));
+        }
+        ids = [...new Set(dedupeBankQuestions(topicRows).map((row) => String(row.id || "")).filter(uuid))];
       }
       // У теста нет subject_id — банк предмета не определить, работаем как раньше
       // (test_questions / тема / модуль), чтобы проход не падал.

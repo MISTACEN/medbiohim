@@ -162,5 +162,9 @@
       "test_id": "3099bcdb-8f19-4d46-b952-6852a8261a9c",
       "question_count": 80
     }
+  ],
+  "topic_keys": [
+    "3.4",
+    "3.5"
   ]
 }

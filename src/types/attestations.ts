@@ -33,6 +33,11 @@ export type AttestationStage = {
   /** Группы вопросов по темам: принимаем и `groups`, и `topics`. */
   groups?: AttestationStageTopic[] | null;
   topics?: AttestationStageTopic[] | null;
+  /**
+   * Ключи тем банка, из которых собирается тест контрольной («1.1»…«3.9»).
+   * Полный проход с ними идёт не по всему предмету, а только по темам КР.
+   */
+  topic_keys?: string[] | null;
   /** Вложенный объект теста — альтернативная форма ответа сервера. */
   test?: { id?: string | null; question_count?: number | null; topic_count?: number | null } | null;
 };
@@ -49,6 +54,8 @@ export type Attestation = {
   pass_score?: number;
   /** Тест банка, общий для всей аттестации (если этапы не задают свой). */
   test_id?: string | null;
+  /** Темы контрольной целиком: этап может не задавать свои `topic_keys`. */
+  topic_keys?: string[] | null;
   is_published: boolean;
   available_from?: string | null;
   available_to?: string | null;

@@ -168,5 +168,11 @@
       "test_id": "850e48d2-ed0d-59e2-b3e7-531d06cea63e",
       "question_count": 50
     }
+  ],
+  "topic_keys": [
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4"
   ]
 }

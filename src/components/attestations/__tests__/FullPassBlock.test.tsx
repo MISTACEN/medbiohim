@@ -135,3 +135,42 @@ describe("хелперы блока", () => {
     expect(stageTotals(stage({ question_count: 0 }))).toEqual({ total: null, topics: null });
   });
 });
+
+describe("FullPassBlock: собирательный тест по темам КР", () => {
+  it("сужает банк до тем работы: topics в ссылке и свой заголовок", () => {
+    render(
+      <FullPassBlock
+        stage={stage({ test_id: "t-kr1", question_count: 355, topic_count: 4 })}
+        fallbackTopicKeys={["1.1", "1.2", "1.3", "1.4"]}
+      />,
+    );
+    const full = screen.getByRole("link", { name: /Пройти тест по темам КР \(355\)/ });
+    expect(full).toHaveAttribute(
+      "href",
+      "/tests/preparation/t-kr1?mode=prepare&count=all&scope=bank&topics=1.1%2C1.2%2C1.3%2C1.4",
+    );
+    expect(screen.getByText(/Собирательный тест по темам контрольной/)).toBeInTheDocument();
+    expect(screen.getByText(/1\.1, 1\.2, 1\.3, 1\.4/)).toBeInTheDocument();
+  });
+
+  it("темы этапа важнее общих тем аттестации", () => {
+    render(
+      <FullPassBlock
+        stage={stage({ test_id: "t-3", topic_keys: ["3.4", "3.5"] })}
+        fallbackTopicKeys={["1.1"]}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /Пройти тест по темам КР/ })).toHaveAttribute(
+      "href",
+      "/tests/preparation/t-3?mode=prepare&count=all&scope=bank&topics=3.4%2C3.5",
+    );
+  });
+
+  it("без тем остаётся прежний проход по всему предмету", () => {
+    render(<FullPassBlock stage={stage({ test_id: "t-1" })} />);
+    expect(screen.getByRole("link", { name: /Пройти весь банк предмета/ })).toHaveAttribute(
+      "href",
+      "/tests/preparation/t-1?mode=prepare&count=all&scope=bank",
+    );
+  });
+});

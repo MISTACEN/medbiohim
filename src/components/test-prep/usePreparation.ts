@@ -66,6 +66,12 @@ export function usePreparation() {
   const countParam = (search.get("count") || "").trim().toLowerCase();
   // `scope=bank` — весь опубликованный банк предмета, а не вопросы одного теста.
   const bankScopeParam = (search.get("scope") || "").trim().toLowerCase() === "bank";
+  // `topics=1.1,1.2` — собирательный проход по темам контрольной: банк предмета
+  // сужается до этих тем. Без параметра работает прежний «весь банк».
+  const topicKeys = useMemo(() => {
+    const raw = (search.get("topics") || "").split(",");
+    return raw.map((value) => value.trim()).filter((value) => /^\d+(\.\d+)?$/.test(value));
+  }, [search]);
   const requestedFullPass = countParam === "all" || bankScopeParam;
   // Возврат в предмет после тренировки, начатой из карточки модуля.
   // Принимаем только внутренний путь: `//host` и абсолютные URL отбрасываются.
@@ -102,6 +108,7 @@ export function usePreparation() {
       m === "sequential" ? range : null,
       count,
       scope,
+      topicKeys,
     );
     if (!s.ok) {
       setError(describeApiError(s.error));
