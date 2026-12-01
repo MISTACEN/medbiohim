@@ -38,3 +38,44 @@ export function looksLikeSmiles(value: string): boolean {
   if (!/^[A-Za-z0-9@+\-\[\]()=#$:/\\.%]+$/.test(s)) return false;
   return /[A-Za-z]/.test(s);
 }
+
+/**
+ * SMILES без разметки: модель часто пишет списком «Phenol (правильный ответ):
+ * c1ccc(cc1)O». Такую строку нельзя показать студенту как текст — из неё нужно
+ * нарисовать структуру. Возвращает текст без найденных SMILES и токены с
+ * подписью из начала строки.
+ */
+const SMILES_TOKEN = /^[A-Za-z0-9@+\-\[\]()=#$:/\\.%]{4,200}$/;
+const LINE_WITH_SMILES = /^([^:\n]{2,120}):\s*([A-Za-z0-9@+\-\[\]()=#$:/\\.%]{4,200})\s*$/;
+
+/** Похоже ли на SMILES: есть атомы и хотя бы один признак структуры. */
+export function looksLikeStructure(value: string): boolean {
+  const s = value.trim();
+  if (!SMILES_TOKEN.test(s)) return false;
+  if (!/[A-Za-z]/.test(s)) return false;
+  // «Benzonitrile» — слово, а не SMILES: нужен знак связи, скобка или ring closure.
+  return /[=#()\[\]]/.test(s) || /[A-Za-z]\d/.test(s);
+}
+
+export function findBareSmiles(input: string): { text: string; tokens: AiStructureToken[] } {
+  const lines = String(input || "").split("\n");
+  const tokens: AiStructureToken[] = [];
+  const kept: string[] = [];
+  for (const line of lines) {
+    const match = LINE_WITH_SMILES.exec(line.trim());
+    if (match && looksLikeStructure(match[2])) {
+      const label = match[1]
+        .replace(/\((?:правильный|верный|ваш)\s+[^)]*\)/gi, "")
+        .replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "")
+        .replace(/[—–-]\s*$/, "")
+        .trim();
+      tokens.push({ smiles: match[2].trim(), label: label || undefined });
+      kept.push(label ? `${label}:` : "");
+      continue;
+    }
+    kept.push(line);
+  }
+  if (!tokens.length) return { text: input, tokens: [] };
+  const text = kept.join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return { text, tokens: tokens.slice(0, 6) };
+}

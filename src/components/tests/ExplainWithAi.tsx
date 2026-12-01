@@ -21,7 +21,7 @@ import { describeApiError } from "@/lib/errors";
 import { getAccountSettings } from "@/lib/settings-api";
 import { AnswerSources } from "@/components/ai/AnswerSources";
 import { mdToHtml } from "@/lib/lectures/markdown";
-import { extractSmilesTokens } from "@/lib/chemistry/aiStructures";
+import { extractSmilesTokens, findBareSmiles } from "@/lib/chemistry/aiStructures";
 import { latexToText } from "@/lib/chemistry/aiLatex";
 import { AiStructureCards } from "@/components/ai/AiStructureCards";
 import { stripInlineSourceList } from "@/components/tutor/model";
@@ -171,10 +171,15 @@ function AnswerMarkdown({ content }: { content: string }) {
   // а сам токен в текст разбора не попадает.
   // Модель иногда отвечает формулами в LaTeX — без KaTeX он выглядел бы как
   // «\[ \text{Ar–C≡N} \rightleftharpoons … \]». Переводим в Unicode.
-  const { text, tokens } = useMemo(
-    () => extractSmilesTokens(latexToText(String(content || ""))),
-    [content],
-  );
+  const { text, tokens } = useMemo(() => {
+    const parsed = extractSmilesTokens(latexToText(String(content || "")));
+    // Модель часто перечисляет вещества без разметки: «Phenol: c1ccc(cc1)O».
+    // Такие строки тоже превращаются в карточки со структурами.
+    const bare = findBareSmiles(parsed.text);
+    const seen = new Set(parsed.tokens.map((token) => token.smiles));
+    const merged = [...parsed.tokens, ...bare.tokens.filter((token) => !seen.has(token.smiles))].slice(0, 6);
+    return { text: bare.text, tokens: merged };
+  }, [content]);
   // mdToHtml понимает только маркеры в начале строки, а модели любят вложенные
   // списки с отступом и «•». Иначе вместо списка получался абзац с дефисами.
   const html = useMemo(
