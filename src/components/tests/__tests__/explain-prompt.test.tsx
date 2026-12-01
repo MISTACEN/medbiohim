@@ -69,4 +69,24 @@ describe("промпт разбора ошибки", () => {
     expect(prompt).toContain("задание на соответствие");
     expect(prompt).toContain("буква варианта → номер/тип");
   });
+
+  it("−M объясняет поляризацией π-связи и низкой π*, а не неподелённой парой", () => {
+    const prompt = buildExplainPrompt({
+      question: "Какой заместитель проявляет −M-эффект сильнее?",
+      chosen: "–NH₂",
+      correct: "–C≡N",
+      review: false,
+      options: ["–NH₂", "–C≡N", "–CH₃"],
+    });
+    expect(prompt).toContain("π*-орбиталь");
+    expect(prompt).toContain("поляризац");
+    expect(prompt).toContain("sp-орбитали");
+    expect(prompt).toContain("Ar⁺=C=N⁻");
+    // Запрет на химически неверную формулировку идёт вместе с отрицанием,
+    // а не утверждением: «принимает неподелённая пара» — только под «не пиши».
+    expect(prompt).toMatch(/Не пиши[\s\S]{0,160}принимает неподелённая пара/);
+    // +M оставляем как есть: там пара действительно в p-орбитали кольца.
+    expect(prompt).toContain("p-орбитали параллельно π-системе кольца");
+    expect(prompt).toContain("p,π — неподелённая пара O/N/S рядом с π-связью");
+  });
 });
