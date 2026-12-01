@@ -731,6 +731,25 @@ function gradePreparationAnswer(snapshot, given) {
     graded_at: now,
   };
 }
+/**
+ * Вердикт по ответу показывается сразу только в тренировке («Подготовка»),
+ * где проверка обещана до сдачи. Решение/экзамен/контроль получают эталон и
+ * is_correct после завершения попытки.
+ */
+function verdictRevealed(session) {
+  // Сессии, созданные до появления experience, были подготовкой.
+  return String(session?.experience || "prepare") === "prepare";
+}
+
+/** Нейтральное подтверждение сохранения: ни вердикта, ни эталона. */
+function savedOnlyGrading(questionId) {
+  return {
+    question_id: String(questionId),
+    saved: true,
+    feedback: "Ответ сохранён. Результат будет показан после завершения.",
+  };
+}
+
 function publicPreparationQuestion(snapshot, completed) {
   const question = normalizeQuestion(snapshot);
   const options = publicOptions(question, completed);
@@ -1210,6 +1229,41 @@ export async function startSupabasePreparation(request, env, testId, input = {},
       const sameQuestions = bankScope ? sameSet : sameLength;
       if (resumeRow.question_limit != null || !sameQuestions) resumeRow = null;
     }
+    // B-023: режим возвращённой сессии не подменяем молча.
+    // Если студент просит другой experience (подготовка → контроль), сервер
+    // раньше отдавал 200 с чужой сессией, и клиент считал, что открыл контрольный
+    // режим. Теперь явный 409: можно завершить старую сессию или повторить запрос
+    // с switch_experience: true — тогда прогресс осознанно закрывается.
+    const requestedExperience = ["prepare", "solve", "exam", "control"].includes(String(body.experience))
+      ? String(body.experience)
+      : "prepare";
+    if (resumeRow && String(resumeRow.experience || "prepare") !== requestedExperience) {
+      if (body.switch_experience === true) {
+        try {
+          await c.rows("test_preparation_sessions", { id: "eq." + String(resumeRow.id), user_id: "eq." + c.identity.id },
+            { method: "PATCH", body: JSON.stringify({ status: "abandoned", last_saved_at: new Date().toISOString() }) });
+        } catch {}
+        resumeRow = null;
+      } else if (body.resume_existing === true) {
+        // Клиент явно согласился продолжить сохранённую сессию: отдаём её как есть
+        // и говорим, какой в ней режим — интерфейс переключится сам.
+        if (String(resumeRow.status) !== "in_progress") {
+          try {
+            await c.rows("test_preparation_sessions", { id: "eq." + String(resumeRow.id), user_id: "eq." + c.identity.id },
+              { method: "PATCH", body: JSON.stringify({ status: "in_progress", last_saved_at: new Date().toISOString() }) });
+          } catch {}
+          resumeRow.status = "in_progress";
+        }
+        const safeAdopted = { ...resumeRow, question_ids: parsePreparationIds(resumeRow.question_ids) };
+        delete safeAdopted.question_snapshot;
+        return { ok: true, data: { session: safeAdopted, resumed: true, adopted_experience: String(resumeRow.experience || "prepare") } };
+      } else {
+        return fail(409, "SESSION_MODE_CONFLICT",
+          `У вас есть незавершённая сессия в режиме «${String(resumeRow.experience || "prepare")}». `
+          + "Завершите её или продолжите — либо начните заново, чтобы переключить режим.",
+          { session_id: String(resumeRow.id), experience: String(resumeRow.experience || "prepare") });
+      }
+    }
     if (resumeRow) {
       // Возрождаем abandoned → in_progress (закрыв другой in_progress, если он есть):
       // иначе уникальный ключ (user_id, test_id, status) не даст продолжать.
@@ -1250,7 +1304,7 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     const created = await c.rows("test_preparation_sessions", { select: "*" }, { method: "POST", body: JSON.stringify({
       user_id: c.identity.id, test_id: testId, mode, question_limit: questionLimit, question_ids: ids,
       current_index: 0, status: "in_progress", started_at: now, last_saved_at: now, group_id: groupId, question_snapshot: snapshot,
-      experience: ["prepare", "solve", "exam", "control"].includes(String(body.experience)) ? String(body.experience) : "prepare",
+      experience: requestedExperience,
     }) });
     if (!created[0]) return fail(503, "PREPARATION_ERROR", "Не удалось создать сессию подготовки");
     const safe = { ...created[0], question_ids: parsePreparationIds(created[0].question_ids) };
@@ -1279,10 +1333,22 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
     const byId = new Map((Array.isArray(snapshot) ? snapshot : []).filter((q) => q && q.id).map((q) => [String(q.id), q]));
     const answerRows = await rowsAll(c, "test_preparation_results", { select: "question_id,answer_text,grading_status,grading_source,grading_confidence,grading_feedback,grading_model,graded_at,is_correct,score,answered_at,answer_snapshot",
       session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, order: "answered_at.asc,question_id.asc" });
-    // Вердикт восстанавливается вместе с ответом: без эталона клиент считал,
-    // что ключа нет, и писал «ответ не считается ошибкой» вопросу, который
-    // уже был проверен и неверен. answer_snapshot хранит ключ на момент ответа.
+    const completed = String(session.status) === "completed";
+    // B-005: до завершения попытки решение/экзамен/контроль не получают ни
+    // вердикта, ни эталона — иначе ответ подбирается по is_correct. Тренировка
+    // (`prepare`) работает как раньше и восстанавливает вердикт вместе с
+    // ответом: без ключа клиент считал проверенный неверный ответ «без эталона».
+    const verdictVisible = completed || verdictRevealed(session);
     const answers = answerRows.map((row) => {
+      if (!verdictVisible) {
+        // answer_snapshot — внутренняя копия вопроса с правильными вариантами;
+        // клиенту для восстановления нужен только текст ответа.
+        return {
+          question_id: row.question_id,
+          answer_text: row.answer_text ?? null,
+          answered_at: row.answered_at ?? null,
+        };
+      }
       const snap = row.answer_snapshot && typeof row.answer_snapshot === "object" ? row.answer_snapshot : null;
       let answerDisplay = String(snap?.answer_display || "");
       let correctKeys = [];
@@ -1295,7 +1361,6 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
       }
       return { ...row, answer_display: answerDisplay, correct_keys: correctKeys };
     });
-    const completed = String(session.status) === "completed";
     // Устный экзаменатор (страница /oral) сверяет ответ студента с эталоном
     // банка ДО ответа: по ?oral=1 отдаём answer_display своей сессии и в
     // незавершённом статусе (correct_keys по-прежнему не отдаём).
@@ -1405,20 +1470,14 @@ export async function saveSupabasePreparation(request, env, sessionId, input, fe
           grading_feedback: grade.feedback, grading_model: grade.model, graded_at: grade.graded_at, answered_at: now }),
       });
       if (!saved[0]) return fail(503, "SAVE_ERROR", "Не удалось сохранить ответ");
-      // Эталон и правильные ключи отдаём только в режиме подготовки, где
-      // проверка сразу. В «решении» и «экзамене» ответ не должен утекать
-      // вместе с промежуточным сохранением.
-      grading = body.reveal === true
+      // B-005: вердикт отдаём сразу только в тренировке. В решении/экзамене/
+      // контроле промежуточное сохранение не должно содержать is_correct, score,
+      // correct_keys, эталон и feedback — иначе тест проходится подбором.
+      // Решает сервер по experience сессии; `body.reveal` клиенту не доверяем
+      // (раньше reveal:true включал показ эталона в контрольном режиме).
+      grading = verdictRevealed(session)
         ? { ...grade, question_id: questionId }
-        : {
-            ...grade,
-            question_id: questionId,
-            correct_keys: [],
-            answer_display: "",
-            feedback: grade.grading_status === "pending"
-              ? "Ответ сохранён; вопрос требует ручной проверки."
-              : "Ответ сохранён.",
-          };
+        : savedOnlyGrading(questionId);
     }
     const updated = await c.rows("test_preparation_sessions", { id: "eq." + String(session.id), user_id: "eq." + c.identity.id, select: "*" }, {
       method: "PATCH", body: JSON.stringify({ current_index: current, last_saved_at: new Date().toISOString() }),
@@ -1591,7 +1650,11 @@ export async function retrySupabasePreparationGrading(request, env, sessionId, q
       }, { method: "PATCH", body: JSON.stringify({ is_correct: finalGrade.is_correct, score: finalGrade.score,
         grading_status: finalGrade.grading_status, grading_source: finalGrade.grading_source, grading_confidence: finalGrade.confidence,
         grading_feedback: finalGrade.feedback, grading_model: finalGrade.model, graded_at: finalGrade.graded_at }) });
-      if (updated[0]) items.push(updated[0]);
+      // B-005: повторная проверка тоже не раскрывает вердикт до завершения.
+      if (updated[0]) {
+        const visible = verdictRevealed(session) || String(session.status) === "completed";
+        items.push(visible ? updated[0] : { question_id: String(row.question_id) });
+      }
     }
     return { ok: true, data: { items, retried: items.length } };
   } catch (error) {

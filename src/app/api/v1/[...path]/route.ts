@@ -79,7 +79,11 @@ function requestInit(req: NextRequest, bodyBuffer: ArrayBuffer | null, timeoutMs
   // Фиксированный allowlist заголовков. Ранее здесь пробрасывался
   // x-bootstrap-secret одноразового маршрута миграций — маршрут удалён
   // (test/bootstrap-route-removed.test.mjs), секретный заголовок не forwarding-ся.
-  for (const h of ["content-type", "authorization", "accept", "x-request-id"]) {
+  // B-031: guard в воркере сравнивает Origin, но браузерный признак CSRF —
+  // `Sec-Fetch-Site` (`cross-site` ставит сам браузер, подделать из JS нельзя).
+  // Пробрасываем только его: Origin не форвардим, иначе мутации с preview-доменов
+  // (`*.vercel.app`) упирались бы в белый список прода и ломали тестовые деплои.
+  for (const h of ["content-type", "authorization", "accept", "x-request-id", "sec-fetch-site"]) {
     const v = req.headers.get(h);
     if (v) headers.set(h, v);
   }

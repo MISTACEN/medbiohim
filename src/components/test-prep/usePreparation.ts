@@ -99,7 +99,7 @@ export function usePreparation() {
     const range = Number.isFinite(rawFrom) && Number.isFinite(rawTo) && rawFrom >= 1 && rawTo >= rawFrom
       ? { from: rawFrom, to: rawTo }
       : null;
-    const s = await startPreparation(
+    const started = () => startPreparation(
       id,
       m,
       m === "count" ? (n ?? limit) : undefined,
@@ -110,6 +110,22 @@ export function usePreparation() {
       scope,
       topicKeys,
     );
+    let s = await started();
+    // B-023: у студента уже есть незавершённая сессия в другом режиме (например,
+    // «подготовка», а он открыл контрольную). Раньше сервер молча отдавал её и
+    // отвечал 200 — теперь 409. Продолжаем сохранённую сессию, а интерфейс ниже
+    // сам переключится на её mode/experience: прогресс не теряется, режим не
+    // подменяется незаметно.
+    if (!s.ok && s.error?.code === "SESSION_MODE_CONFLICT") {
+      s = await startPreparation(
+        id, m,
+        m === "count" ? (n ?? limit) : undefined,
+        user?.groupId, experience,
+        m === "sequential" ? range : null,
+        count, scope, topicKeys,
+        { resumeExisting: true },
+      );
+    }
     if (!s.ok) {
       setError(describeApiError(s.error));
       setLoading(false);

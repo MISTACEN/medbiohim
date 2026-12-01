@@ -30,6 +30,11 @@ export function SubjectCard({ item, examWindows, openTutor }: {
             {controlLabel(s.control_type) && <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[var(--primary)]">{controlLabel(s.control_type)}</span>}
             {s.total_hours != null && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.total_hours} ч{s.credits != null ? ` / ${s.credits} з.е.` : ""}</span>}
             {s.hours_note && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.hours_note}</span>}
+            {/* B-015: у «Физики» и «Математики» плана с часами нет — молчаливая
+                дырка в карточке читается как «предмет без объёма». Пишем честно. */}
+            {s.total_hours == null && !s.hours_note && (
+              <span className="rounded-full border border-dashed border-[var(--border)] px-2 py-0.5">часы не указаны</span>
+            )}
           </div>
         </div>
         <ChevronRight className="mt-1 h-4 w-4 shrink-0 opacity-40 transition group-hover:opacity-80" />

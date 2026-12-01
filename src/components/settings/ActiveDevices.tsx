@@ -77,9 +77,18 @@ export function ActiveDevices({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => onRevoke(session.session_id)}
+                    // B-027: у каждого сеанса свой aria-label — скринридер больше не
+                    // слышит двенадцать одинаковых «Завершить», а студент видит,
+                    // какое устройство выкидывает. Перед отзывом — подтверждение:
+                    // случайный тап стоил выхода из нужного браузера.
+                    aria-label={`Завершить сеанс: ${device.label}, вход ${describeLastSeen(session.created_at)}`}
+                    onClick={() => {
+                      if (window.confirm(`Завершить сеанс на «${device.label}»? Устройство выйдет из аккаунта.`)) {
+                        onRevoke(session.session_id);
+                      }
+                    }}
                     disabled={busy === session.session_id}
-                    className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+                    className="min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold disabled:opacity-60"
                   >
                     {busy === session.session_id ? "Завершаем…" : "Завершить"}
                   </button>

@@ -174,6 +174,7 @@ export async function startPreparation(
   count?: number | "all",
   scope?: "bank",
   topics?: string[],
+  flags?: { resumeExisting?: boolean; switchExperience?: boolean },
 ): Promise<any> {
   return api(endpoints.tests.preparationStart(testId), {
     method: "POST",
@@ -187,6 +188,11 @@ export async function startPreparation(
       to: range?.to,
       scope,
       topics: topics && topics.length ? topics : undefined,
+      // B-023: сервер отвечает 409 при смене режима. resumeExisting — продолжить
+      // сохранённую сессию (клиент затем переключит интерфейс на её режим),
+      // switchExperience — осознанно закрыть прогресс и начать в новом режиме.
+      resume_existing: flags?.resumeExisting || undefined,
+      switch_experience: flags?.switchExperience || undefined,
     }),
   }) as any;
 }
