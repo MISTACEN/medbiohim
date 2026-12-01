@@ -22,6 +22,7 @@ import { getAccountSettings } from "@/lib/settings-api";
 import { AnswerSources } from "@/components/ai/AnswerSources";
 import { mdToHtml } from "@/lib/lectures/markdown";
 import { extractSmilesTokens } from "@/lib/chemistry/aiStructures";
+import { latexToText } from "@/lib/chemistry/aiLatex";
 import { AiStructureCards } from "@/components/ai/AiStructureCards";
 import { stripInlineSourceList } from "@/components/tutor/model";
 import { arbiterLine } from "@/components/tests/arbiter-line";
@@ -67,6 +68,7 @@ export function buildExplainPrompt({
     "Если карбонильное соединение может существовать в енольной форме, скажи об этом отдельной строкой: в кето-форме сопряжения может не быть, в енольной — есть.",
     "Название вещества должно соответствовать его формуле: CH₃OCH₂–CH₂OH — это 2-метоксиэтанол, а не «эфир + спирт».",
     "Если задание на соответствие («установите соответствие»), дай ответ таблицей: буква варианта → номер/тип — и одной строкой объясни признак, по которому выбрано.",
+    "Не используй LaTeX: никаких $…$, \\[…\\], \\text{}, \\rightleftharpoons. Пиши Unicode-символами: ⇌, →, ⁺, ⁻, ≡, ± и обычными индексами.",
   ];
   // «Не понял вопрос» прямо во время теста: объясняем смысл и термины, но не
   // отдаём готовый вариант — иначе прохождение теста теряет смысл.
@@ -167,7 +169,12 @@ function ArbiterNote({
 function AnswerMarkdown({ content }: { content: string }) {
   // Модель помечает вещества токеном [smiles:…]; из него рисуется структура,
   // а сам токен в текст разбора не попадает.
-  const { text, tokens } = useMemo(() => extractSmilesTokens(String(content || "")), [content]);
+  // Модель иногда отвечает формулами в LaTeX — без KaTeX он выглядел бы как
+  // «\[ \text{Ar–C≡N} \rightleftharpoons … \]». Переводим в Unicode.
+  const { text, tokens } = useMemo(
+    () => extractSmilesTokens(latexToText(String(content || ""))),
+    [content],
+  );
   // mdToHtml понимает только маркеры в начале строки, а модели любят вложенные
   // списки с отступом и «•». Иначе вместо списка получался абзац с дефисами.
   const html = useMemo(
