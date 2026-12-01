@@ -689,6 +689,12 @@ function gradePreparationAnswer(snapshot, given) {
     }
     return {
       ...base,
+      // У соответствий и прочих «нетривиальных» форм эталон разбирает именно
+      // gradeClosedAnswer, а normalizeQuestion отдаёт пустой список. Без этой
+      // подмены после проверки не показывался правильный ответ.
+      correct_keys: Array.isArray(graded.correct_keys) && graded.correct_keys.length
+        ? graded.correct_keys
+        : base.correct_keys,
       is_correct: graded.is_correct,
       score: graded.is_correct ? 100 : 0,
       grading_status: "deterministic",
