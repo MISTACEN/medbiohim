@@ -97,13 +97,26 @@ export async function groupModuleGrants(
   groupIds: readonly string[],
 ): Promise<Record<string, GrantRow[]>> {
   if (!groupIds.length) return {};
-  const { data, error } = await db
-    .from("group_module_access")
-    .select("id,group_id,module_key,mode,expires_at")
-    .in("group_id", [...groupIds] as string[])
-    .limit(20000);
-  if (error) throw error;
-  return groupByModule(((data || []) as GrantRow[]).filter((row) => !isExpired(row)));
+  // `.limit(20000)` — тот же класс дефекта, что B-039: строки сверх потолка
+  // отбрасывались молча, и часть групповых разрешений исчезала. Читаем
+  // страницами до короткой; предохранитель от бесконечного цикла — 20 страниц.
+  const PAGE = 1000;
+  const rows: GrantRow[] = [];
+  for (let page = 0; page < 20; page += 1) {
+    let query: any = db
+      .from("group_module_access")
+      .select("id,group_id,module_key,mode,expires_at")
+      .in("group_id", [...groupIds] as string[]);
+    const canPage = typeof query.range === "function";
+    if (canPage && typeof query.order === "function") query = query.order("id", { ascending: true });
+    if (canPage) query = query.range(page * PAGE, page * PAGE + PAGE - 1);
+    const { data, error } = await query;
+    if (error) throw error;
+    const batch = (data || []) as GrantRow[];
+    rows.push(...batch);
+    if (!canPage || batch.length < PAGE) break;
+  }
+  return groupByModule(rows.filter((row) => !isExpired(row)));
 }
 
 /**

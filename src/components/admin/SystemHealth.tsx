@@ -32,11 +32,27 @@ export function SystemHealth() {
 
   const run = useCallback(async () => {
     setBusy(true);
+    // Проверки не зависят друг от друга, а раньше шли строго последовательно:
+    // `/admin/system` складывал задержки всех запросов и в замерах реестра
+    // (B-018) стоил 7 890 мс. Параллельный запуск даёт время самого медленного
+    // запроса; порядок карточек ниже сохранён, чтобы экран не «прыгал».
+    const emptyJson = { status: 0, body: null, source: "" };
+    const manifestProbe: Promise<{ ok: boolean; status: number }> = fetch("/content/em-captions.json", { method: "HEAD" })
+      .catch(() => ({ ok: false, status: 0 }));
+    const [overview, cards, sessions, stats, manifest, atlas] = await Promise.all([
+      getJson<ApiResult<{ migrated?: boolean; total_guides?: number; total_cards?: number; sections?: unknown[] }>>(
+        "/api/v1/diagnosticum",
+      ).catch(() => emptyJson),
+      getJson<ApiResult<{ items?: unknown[] }>>("/api/v1/admin/trainer-cards").catch(() => emptyJson),
+      getJson<ApiResult<{ total?: number }>>("/api/v1/diagnosticum/sessions").catch(() => emptyJson),
+      getJson<ApiResult<{ answered?: number; legacy?: { available?: boolean; total?: number } }>>(
+        "/api/v1/diagnosticum/stats",
+      ).catch(() => emptyJson),
+      manifestProbe,
+      getJson<unknown>("/api/v1/trainers/feed?subject=histology&specialty=mbh&catalog=1&limit=1").catch(() => emptyJson),
+    ]);
     const next: Check[] = [];
 
-    const overview = await getJson<ApiResult<{ migrated?: boolean; total_guides?: number; total_cards?: number; sections?: unknown[] }>>(
-      "/api/v1/diagnosticum",
-    );
     next.push({
       id: "api",
       title: "API отвечает",
@@ -53,7 +69,6 @@ export function SystemHealth() {
         : "нет данных",
     });
 
-    const cards = await getJson<ApiResult<{ items?: unknown[] }>>("/api/v1/admin/trainer-cards");
     next.push({
       id: "cards",
       title: "Карточки препаратов",
@@ -61,7 +76,6 @@ export function SystemHealth() {
       detail: cards.status === 200 ? `доступно: ${cards.body?.data?.items?.length ?? 0}` : `HTTP ${cards.status}`,
     });
 
-    const sessions = await getJson<ApiResult<{ total?: number }>>("/api/v1/diagnosticum/sessions");
     next.push({
       id: "sessions",
       title: "История серий",
@@ -69,9 +83,6 @@ export function SystemHealth() {
       detail: sessions.status === 200 ? `серий: ${sessions.body?.data?.total ?? 0}` : `HTTP ${sessions.status}`,
     });
 
-    const stats = await getJson<ApiResult<{ answered?: number; legacy?: { available?: boolean; total?: number } }>>(
-      "/api/v1/diagnosticum/stats",
-    );
     next.push({
       id: "stats",
       title: "Статистика и legacy",
@@ -82,7 +93,6 @@ export function SystemHealth() {
           : `HTTP ${stats.status}`,
     });
 
-    const manifest = await fetch("/content/em-captions.json", { method: "HEAD" });
     next.push({
       id: "manifest",
       title: "Манифест подписей ЭМ",
@@ -90,7 +100,6 @@ export function SystemHealth() {
       detail: manifest.ok ? "отдаётся статикой" : `HTTP ${manifest.status}`,
     });
 
-    const atlas = await getJson<unknown>("/api/v1/trainers/feed?subject=histology&specialty=mbh&catalog=1&limit=1");
     next.push({
       id: "atlas",
       title: "Каталог атласа",
