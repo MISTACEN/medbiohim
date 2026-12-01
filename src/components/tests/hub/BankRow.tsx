@@ -50,7 +50,9 @@ export function BankRow({
           {test.maxAttempts != null && (
             <span className="inline-flex items-center gap-1">
               <Repeat className="h-3.5 w-3.5" />
-              до {test.maxAttempts}
+              {/* «до 3» читалось как «до третьего»: после «до» нужен родительный
+                  падеж множественного числа, он один для всех чисел. */}
+              до {test.maxAttempts} попыток
             </span>
           )}
           {showSubject && test.subjectName && (
