@@ -6,6 +6,7 @@ import {
   gradeClosedAnswer,
   gradeOpenAnswer,
   normalizedAnswer,
+  matchRightsOf,
 } from "../src/question-format.js";
 
 function labels(question) {
@@ -227,4 +228,37 @@ test("клиент может отправить ключ варианта, а �
   assert.equal(gradeClosedAnswer(question, ["Б"]).is_correct, true);
   assert.equal(gradeClosedAnswer(question, JSON.stringify(["два"])).is_correct, true);
   assert.equal(gradeClosedAnswer(question, ["В"]).is_correct, false);
+});
+
+test("соответствие: JSON-массив правых частей засчитывается", () => {
+  const question = normalizeQuestion({
+    type: "matching",
+    text: "Установите соответствие. Класс соединений — обозначение в префиксах",
+    options: [
+      { key: "12", label: "тиол" },
+      { key: "13", label: "кетон" },
+    ],
+    answer: "меркапто-|оксо-",
+  });
+  // Клиент присылает выбранные правые части JSON-массивом — раньше строка
+  // разбиралась по ";" и весь массив считался одним токеном.
+  assert.deepEqual(gradeClosedAnswer(question, JSON.stringify(["меркапто-", "оксо-"])), {
+    is_correct: true,
+    selected_keys: ["меркапто-", "оксо-"],
+    correct_keys: ["меркапто-", "оксо-"],
+  });
+  assert.equal(gradeClosedAnswer(question, JSON.stringify(["оксо-", "меркапто-"])).is_correct, false);
+  // Старый формат через разделитель продолжает работать.
+  assert.equal(gradeClosedAnswer(question, "меркапто-|оксо-").is_correct, true);
+});
+
+test("соответствие: правые части отдаются до проверки", () => {
+  const question = normalizeQuestion({
+    type: "matching",
+    text: "Установите соответствие",
+    options: [{ key: "1", label: "тиол" }],
+    answer: "меркапто-|оксо-",
+  });
+  assert.deepEqual(matchRightsOf(question), ["меркапто-", "оксо-"]);
+  assert.deepEqual(matchRightsOf({ type: "mcq", answer: "a|b" }), []);
 });

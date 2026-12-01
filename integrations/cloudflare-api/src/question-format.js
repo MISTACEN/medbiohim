@@ -600,9 +600,21 @@ export function gradeClosedAnswer(question, given) {
     if (!expected.length) {
       return { is_correct: null, selected_keys: tokens, correct_keys: [] };
     }
-    const givenParts = (Array.isArray(given) ? given : String(given ?? "").split(/[;|]/))
-      .map((part) => String(part ?? "").trim())
-      .filter(Boolean);
+    // Клиент присылает выбранные правые части JSON-массивом. Раньше строка
+    // разбиралась по ";" и "|", и весь массив оставался одним токеном —
+    // поэтому верный ответ на соответствие никогда не засчитывался.
+    const rawGiven = (() => {
+      if (Array.isArray(given)) return given;
+      const text = String(given ?? "").trim();
+      if (text.startsWith("[")) {
+        try {
+          const arr = JSON.parse(text);
+          if (Array.isArray(arr)) return arr;
+        } catch {}
+      }
+      return text.split(/[;|]/);
+    })();
+    const givenParts = rawGiven.map((part) => String(part ?? "").trim()).filter(Boolean);
     const isCorrect =
       givenParts.length === expected.length &&
       expected.every((part, index) => normalizedAnswer(part) === normalizedAnswer(givenParts[index] || ""));
