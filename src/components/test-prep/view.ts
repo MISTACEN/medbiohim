@@ -71,7 +71,9 @@ export function questionView(args: {
   const isMatch = q.type === "match" || q.type === "matching";
   // Сервер присылает правые части заранее (match_rights): без них до проверки
   // нечего выбирать в списках. Старый путь — разбор эталона — оставлен как fallback.
-  const serverRights = Array.isArray((q as any).match_rights) ? (q as any).match_rights.map(String) : [];
+  const serverRights: string[] = Array.isArray((q as any).match_rights)
+    ? ((q as any).match_rights as unknown[]).map((part) => String(part ?? ""))
+    : [];
   const matchRights = isMatch
     ? (serverRights.length
         ? [...new Set(serverRights.map((part: string) => part.trim()).filter(Boolean))]
