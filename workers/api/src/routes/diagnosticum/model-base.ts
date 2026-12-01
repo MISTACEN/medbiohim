@@ -6,9 +6,9 @@
  * задания (`model-questions.ts`) пользовались одними правилами без цикла
  * импортов. Здесь нет ни Hono, ни Supabase — только чистые функции.
  */
-import { preparationKey } from "../../../../../src/shared/histology/preparation-match";
+import { preparationKey } from "../../../../../src/shared/histology/preparation-match.ts";
 
-import type { GuideRow } from "./types";
+import type { GuideRow } from "./types.ts";
 
 /** Строка без пробелов по краям; экспортируется для `grading.ts`. */
 export const text = (value: unknown): string => String(value ?? "").trim();

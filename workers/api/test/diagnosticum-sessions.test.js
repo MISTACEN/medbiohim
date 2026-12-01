@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { hintFor } from "../src/routes/diagnosticum/grading.ts";
+import { buildModeQuestion } from "../src/routes/diagnosticum/model-questions.ts";
 
 const source = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -41,16 +43,151 @@ test("серии: старт, восстановление и идемпотен
   assert.match(model, /if \(String\(found\.data\.user_id\) !== userId\) return \{ error: "NOT_FOUND"/);
 });
 
-test("приёмка DIA: полная подсказка, без дублей вариантов, статистика по режимам", async () => {
-  const grading = await source("../src/routes/diagnosticum/grading.ts");
-  // Подсказка 2 перечисляет все структуры препарата, а не три из четырёх.
-  assert.match(grading, /const labels = guideStructures\(guide\)\.map\(title\)/);
-  assert.doesNotMatch(grading, /guideStructures\(guide\)\.slice\(/);
+test("приёмка DIA: подсказка не раскрывает структуры, утверждения не дублируют их", async () => {
+  // Контракт проверяется поведением, а не поиском строки в исходнике: задание и
+  // подсказку собирают те же публичные функции, которыми пользуется маршрут.
+  const titles = {
+    "hyaline-cartilage-matrix": "Однородная базофильная матрица",
+    "chondrocyte-isogenous-group": "Изогенные группы хондроцитов",
+    perichondrium: "Надхрящница",
+  };
+  const guide = {
+    key: "hyaline-cartilage",
+    name: "Гиалиновый хрящ",
+    system: "Опорные ткани",
+    section: "Соединительные ткани",
+    structures: Object.keys(titles),
+    // В методичке features — те же подписи структур словами: если утверждения
+    // снова начнут собираться из features, дубли вернутся (B-007).
+    features: Object.values(titles),
+    mistakes: [
+      "Матрица базофильная и однородная",
+      "Хондроциты собраны в изогенные группы",
+      "По периферии видна надхрящница",
+    ],
+    low_magnification: "Ровный край препарата, умеренная окраска",
+    steps: ["Найди край препарата", "Оцени окраску его матрицы"],
+  };
+  const others = [
+    {
+      key: "liver",
+      name: "Печень",
+      system: "Пищеварительная система",
+      section: "Пищеварительная система",
+      structures: ["hepatocyte-beams"],
+      features: ["Гепатоциты в балках"],
+      mistakes: ["Балочное строение печени", "Гепатоциты с округлыми ядрами"],
+    },
+    {
+      key: "spleen",
+      name: "Селезёнка",
+      system: "Иммунная система",
+      section: "Иммунная система",
+      structures: ["white-pulp"],
+      features: ["Белая пульпа"],
+      mistakes: ["Белая и красная пульпа различимы", "Фолликулы с артерией в центре"],
+    },
+  ];
+  const seeded = () => {
+    let seed = 7;
+    return () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+  };
+  const build = (mode) =>
+    buildModeQuestion({
+      guide,
+      mode,
+      others,
+      sameSection: others,
+      distractorPool: others,
+      title: (slug) => titles[slug] ?? slug,
+      random: seeded(),
+      base: { image_card_id: "card-1" },
+    });
+  const partOf = (built, id) => built?.question.parts.find((item) => item.id === id) ?? null;
+  const correctLabels = (built, id) => {
+    const ids = new Set(built.answers.parts[id]?.correct ?? []);
+    return (partOf(built, id)?.options ?? [])
+      .filter((option) => ids.has(option.id))
+      .map((option) => option.label);
+  };
 
-  const model = await source("../src/routes/diagnosticum/model-questions.ts");
-  // Обманки уникальны по названию и не дублируют сам препарат.
-  assert.match(model, /const seen = new Set<string>\(\[guide\.name\.trim\(\)\]\)/);
-  assert.match(model, /if \(!name \|\| seen\.has\(name\)\) return false/);
+  // B-006: подсказка 2-го уровня перечисляла верный набор структур. Теперь она
+  // называет область внимания, но не ответ — и остаётся полезной.
+  const structuresTask = build("structures");
+  const answerLabels = correctLabels(structuresTask, "structures");
+  assert.equal(answerLabels.length, guide.structures.length, "в задании все структуры препарата");
+  assert.deepEqual(new Set(answerLabels), new Set(Object.values(titles)));
+
+  const hint = hintFor(guide, 2, titles);
+  assert.ok(hint, "подсказка 2-го уровня не должна пропадать");
+  for (const level of [1, 2, 3, 4]) {
+    const text = hintFor(guide, level, titles);
+    if (!text) continue;
+    assert.ok(!text.includes(guide.name), `уровень ${level} раскрывает название препарата`);
+    for (const label of answerLabels) {
+      assert.ok(!text.includes(label), `уровень ${level} раскрывает структуру «${label}»`);
+    }
+    for (const slug of guide.structures) {
+      assert.ok(
+        !text.includes(slug) && !text.includes(slug.replaceAll("-", " ")),
+        `уровень ${level} отдаёт slug «${slug}»`,
+      );
+    }
+  }
+  // ...и остаётся полезной: называет систему и область поиска, а не молчит.
+  assert.match(hint, /характерные структуры/, "подсказка направляет внимание, а не молчит");
+  assert.ok(hint.includes(guide.system), "подсказка называет систему препарата");
+  // Без системы подсказка остаётся общей, но по-прежнему не перечисляет ответ.
+  const bare = hintFor({ ...guide, system: null, section: null }, 2, titles) ?? "";
+  assert.match(bare, /характерные структуры/);
+  for (const label of answerLabels) {
+    assert.ok(!bare.includes(label), `подсказка без системы раскрывает «${label}»`);
+  }
+
+  // B-007: утверждения собирались из тех же features, что и подписи структур,
+  // и студент второй раз отмечал «структуры». Наборы вариантов не пересекаются.
+  const complex = build("complex");
+  const structurePart = partOf(complex, "structures");
+  const statementsPart = partOf(complex, "statements");
+  assert.ok(structurePart && statementsPart, "complex собирает обе оси");
+  const structureOptions = new Set(
+    structurePart.options.map((option) => option.label.trim().toLowerCase()),
+  );
+  const statementLabels = statementsPart.options.map((option) => option.label);
+  assert.equal(
+    new Set(statementLabels.map((label) => label.trim().toLowerCase())).size,
+    statementLabels.length,
+    "варианты утверждений не повторяются",
+  );
+  for (const label of statementLabels) {
+    assert.ok(
+      !structureOptions.has(label.trim().toLowerCase()),
+      `утверждение дублирует подпись структуры: «${label}»`,
+    );
+  }
+  // Верные утверждения — связные формулировки о препарате, а не названия структур.
+  for (const label of correctLabels(complex, "statements")) {
+    assert.ok(label.trim().split(/\s+/).length >= 3, `утверждение «${label}» — обрубок, а не факт`);
+  }
+
+  // Обманки в «что это за препарат» уникальны по названию и не повторяют препарат.
+  const identify = buildModeQuestion({
+    guide,
+    mode: "identify",
+    others,
+    sameSection: others,
+    distractorPool: [guide, others[0], others[0], others[1], { key: "kidney", name: "Почка" }],
+    title: (slug) => titles[slug] ?? slug,
+    random: seeded(),
+    base: { image_card_id: "card-1" },
+  });
+  const nameLabels = partOf(identify, "preparation").options.map((option) => option.label);
+  assert.equal(nameLabels.length, 4, "один верный препарат и три обманочных варианта");
+  assert.equal(new Set(nameLabels).size, nameLabels.length, "варианты не должны повторяться");
+  assert.equal(nameLabels.filter((label) => label === guide.name).length, 1);
 
   const stats = await source("../../../src/components/trainers/DiagnosticumStats.tsx");
   assert.match(stats, /stats\.by_mode\.map/);

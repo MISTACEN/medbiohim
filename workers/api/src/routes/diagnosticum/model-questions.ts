@@ -10,9 +10,9 @@
  * ключ методички и не префикс правильности. Иначе правильный ответ читался по
  * разметке (см. `sealOptions` в `model-base.ts`).
  */
-import { guideStructures, sample, sealOptions, stringList } from "./model-base";
-import type { DiagnosticumMode } from "./model";
-import type { AnswerKey, GuideRow, Question, QuestionPart } from "./types";
+import { guideStructures, sample, sealOptions, stringList } from "./model-base.ts";
+import type { DiagnosticumMode } from "./model.ts";
+import type { AnswerKey, GuideRow, Question, QuestionPart } from "./types.ts";
 
 /** Разбор препарата словами: признаки, отличия, иначе само название. */
 function exploration(guide: GuideRow): string {
@@ -104,7 +104,7 @@ export function buildModeQuestion(input: {
     const pool = new Set<string>();
     for (const group of groups) {
       for (const item of group) {
-        for (const fact of stringList(item.features)) {
+        for (const fact of stringList(item.mistakes)) {
           if (!informativeFact(fact) || facts.includes(fact)) continue;
           pool.add(fact);
         }
@@ -114,7 +114,7 @@ export function buildModeQuestion(input: {
   };
 
   const statementsPart = (): (BuiltPart & { explanation: string }) | null => {
-    const facts = stringList(guide.features).slice(0, 3);
+    const facts = stringList(guide.mistakes).slice(0, 3);
     if (facts.length < 2) return null;
     const fakes = statementOptions(facts, [sameSection, others]);
     if (!fakes.length) return null;

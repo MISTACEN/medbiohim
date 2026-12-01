@@ -12,6 +12,15 @@ import {
   hintFor,
 } from "../../../workers/api/src/routes/diagnosticum/grading";
 
+/**
+ * Утверждения о препарате — отдельные фразы, а не подписи структур: ось
+ * «утверждения» не должна повторять варианты оси «структуры».
+ */
+const mitosisStatements = [
+  "В метафазе хромосомы выстроены по экватору клетки",
+  "Фигуры митоза отличают от интерфазных ядер по конденсированным хромосомам",
+];
+
 const guide = (overrides: Partial<GuideRow> = {}): GuideRow => ({
   key: "cytology-mitosis",
   name: "Митоз",
@@ -23,6 +32,7 @@ const guide = (overrides: Partial<GuideRow> = {}): GuideRow => ({
   high_magnification: "хромосомы в метафазе",
   steps: ["Найди кончик корешка.", "Перейди на большое увеличение."],
   features: ["хромосомы", "веретено деления"],
+  mistakes: mitosisStatements,
   differential: ["от амитоза — нет веретена"],
   structures: ["chromosomes", "spindle"],
   ...overrides,
@@ -42,6 +52,10 @@ const guides: GuideRow[] = [
     section: "3. Соединительная ткань",
     system: "Кровь",
     features: ["эритроциты без ядра", "лейкоциты с ядром"],
+    mistakes: [
+      "Лимфоциты отличаются от эритроцитов круглым ядром",
+      "Нейтрофилы узнают по сегментированному ядру",
+    ],
     structures: ["erythrocytes", "leukocytes"],
   }),
   guide({
@@ -50,11 +64,12 @@ const guides: GuideRow[] = [
     section: "3. Соединительная ткань",
     system: "Опорно-двигательная",
     features: ["хондроциты в лакунах"],
+    mistakes: ["В гиалиновом хряще эластические волокна не видны в матриксе"],
     structures: ["chondrocytes", "matrix"],
   }),
 ];
 
-const structureTitles = {
+const structureTitles: Record<string, string> = {
   chromosomes: "Хромосомы",
   spindle: "Веретено деления",
   erythrocytes: "Эритроциты",
@@ -109,7 +124,7 @@ describe("разбор препарата", () => {
   });
 
   it("части, для которых у препарата нет данных, не появляются", () => {
-    const thin = guide({ features: ["хромосомы"], structures: [] });
+    const thin = guide({ features: ["хромосомы"], structures: [], mistakes: [] });
     const built = buildQuestion({
       guide: thin,
       guides: [thin, ...guides.slice(1)],
@@ -178,12 +193,19 @@ describe("buildQuestion", () => {
     const statements = built.question.parts[0];
     expect(statements.kind).toBe("multi");
 
-    // Верные утверждения — из методички препарата, остальные — чужие признаки.
+    // Верные утверждения — фразы о препарате из источника, а не подписи структур.
     const chosen = built.answers.parts.statements.correct.map(
       (id) => statements.options.find((option) => option.id === id)?.label,
     );
-    expect(chosen).toEqual(["хромосомы", "веретено деления"]);
+    expect([...chosen].sort()).toEqual([...mitosisStatements].sort());
     expect(statements.options.length).toBe(4);
+    // Утверждения не повторяют варианты оси структур: иначе одна ось задания
+    // подсказывала бы ответ для другой.
+    const structureLabels = (guides[0].structures ?? []).map((slug) => structureTitles[slug]);
+    expect(structureLabels).toEqual(["Хромосомы", "Веретено деления"]);
+    for (const option of statements.options) {
+      expect(structureLabels).not.toContain(option.label);
+    }
     // Ни «f», ни «x» в id: иначе правильные утверждения видны без чтения.
     expect(statements.options.every((option) => /^a\d+$/.test(option.id))).toBe(true);
     expect(built.answers.parts.preparation.correct).toHaveLength(1);
@@ -195,7 +217,8 @@ describe("buildQuestion", () => {
       key: "ct-noise",
       name: "Шумный препарат",
       section: "3. Соединительная ткань",
-      features: ["Хвост", "Наружная капсула", "капсула лимфатического узла с трабекулами"],
+      features: [],
+      mistakes: ["Хвост", "Наружная капсула", "капсула лимфатического узла с трабекулами"],
       structures: [],
     });
     const built = buildQuestion({
@@ -213,9 +236,9 @@ describe("buildQuestion", () => {
     expect(labels).toContain("капсула лимфатического узла с трабекулами");
   });
 
-  it("«схема» без признаков в источнике не строится", () => {
+  it("«схема» без утверждений в источнике не строится", () => {
     const built = buildQuestion({
-      guide: guide({ features: [] }),
+      guide: guide({ mistakes: [] }),
       guides,
       cards,
       mode: "schema",
@@ -284,13 +307,34 @@ describe("gradeAnswer", () => {
 
 describe("hintFor", () => {
   it("четыре уровня раскрываются по порядку и не называют ответ", () => {
-    expect(hintFor(guides[0], 1)).toContain("Клетка");
-    expect(hintFor(guides[0], 2, structureTitles)).toContain("Хромосомы");
-    expect(hintFor(guides[0], 3)).toContain("зону деления");
-    expect(hintFor(guides[0], 4)).toContain("кончик корешка");
-    expect(hintFor(guides[0], 5)).toBeNull();
-    for (const level of [1, 2, 3]) {
-      expect(hintFor(guides[0], level, structureTitles)).not.toContain("«Митоз»");
+    const target = guides[0];
+    const answerLabels = ["Хромосомы", "Веретено деления"];
+
+    expect(hintFor(target, 1)).toContain("Клетка");
+    // Уровень 2 указывает область внимания, а не перечисляет структуры.
+    const second = hintFor(target, 2, structureTitles)!;
+    expect(second).toContain("Клетка");
+    expect(second).toMatch(/характерные структуры/);
+    for (const title of Object.values(structureTitles)) {
+      expect(second).not.toContain(title);
+    }
+    expect(hintFor(target, 3)).toContain("зону деления");
+    expect(hintFor(target, 4)).toContain("кончик корешка");
+    expect(hintFor(target, 5)).toBeNull();
+
+    // Ответ не раскрывается ни на одном уровне: в тексте нет ни названия
+    // препарата, ни подписей его структур, ни его признаков.
+    const features = (target.features as string[]).map((feature) => feature.toLowerCase());
+    for (const level of [1, 2, 3, 4]) {
+      const hint = hintFor(target, level, structureTitles) ?? "";
+      expect(hint.length).toBeGreaterThan(0);
+      expect(hint.toLowerCase()).not.toContain(target.name.toLowerCase());
+      for (const label of answerLabels) {
+        expect(hint.toLowerCase()).not.toContain(label.toLowerCase());
+      }
+      for (const feature of features) {
+        expect(hint.toLowerCase()).not.toContain(feature);
+      }
     }
   });
 
@@ -299,14 +343,20 @@ describe("hintFor", () => {
       system: "",
       section: "",
       structures: [],
+      features: [],
+      mistakes: [],
       low_magnification: "",
       steps: [],
       high_magnification: "",
     });
     expect(hintFor(empty, 1)).toBeNull();
-    expect(hintFor(empty, 2)).toBeNull();
     expect(hintFor(empty, 3)).toBeNull();
     expect(hintFor(empty, 4)).toBeNull();
+    // Уровень 2 не опирается на поля гида: это общая область внимания.
+    // Она остаётся подсказкой, но по-прежнему не называет ответ.
+    const second = hintFor(empty, 2, structureTitles);
+    expect(second).toBe("Ищи характерные структуры этого препарата.");
+    expect((second ?? "").toLowerCase()).not.toContain(empty.name.toLowerCase());
   });
 });
 

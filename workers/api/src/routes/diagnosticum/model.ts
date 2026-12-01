@@ -20,7 +20,7 @@ import {
   preparationContains,
   preparationKey,
   preparationNames,
-} from "../../../../../src/shared/histology/preparation-match";
+} from "../../../../../src/shared/histology/preparation-match.ts";
 
 /**
  * `schema` — «схема препарата»: две оси в одном задании. Сначала студент
@@ -72,7 +72,7 @@ import type {
   CardRow,
   GuideRow,
   Question,
-} from "./types";
+} from "./types.ts";
 
 export type {
   AnswerKey,
@@ -84,9 +84,9 @@ export type {
   QuestionOption,
   QuestionPart,
   Submitted,
-} from "./types";
+} from "./types.ts";
 
-import { normalizeName, sample, sealOptions, shuffle, text } from "./model-base";
+import { normalizeName, sample, sealOptions, shuffle, text } from "./model-base.ts";
 
 // Публичные имена остаются в `model.ts`, чтобы импорты соседей не менялись.
 export {
@@ -95,9 +95,9 @@ export {
   shuffle,
   stringList,
   text,
-} from "./model-base";
+} from "./model-base.ts";
 
-import { buildModeQuestion } from "./model-questions";
+import { buildModeQuestion } from "./model-questions.ts";
 
 /** Карточка с изображением: без картинки диагностировать нечего. */
 export function hasImage(card: CardRow): boolean {

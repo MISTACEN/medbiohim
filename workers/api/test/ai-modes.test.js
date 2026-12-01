@@ -6,6 +6,14 @@ import { readAiDomain } from "./ai-source.js";
 
 const source = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 
+// head 0e164401: промпты разбора вынесены из ExplainWithAi в explainPrompt.
+// Контракт проверяем по обоим файлам — утверждения не ослабевают, просто
+// следуют за переездом текста в отдельный модуль.
+const explainSource = async () =>
+  (await source("../../../src/components/tests/ExplainWithAi.tsx")) +
+  "\n" +
+  (await source("../../../src/components/tests/explainPrompt.ts"));
+
 test("tutor has two answer modes with fixed temperatures", async () => {
   const route = await readAiDomain();
   assert.match(route, /MODE_TEMPERATURE: Record<ChatMode, number> = \{ precise: 0\.2, fast: 0\.5 \}/);
@@ -87,7 +95,7 @@ test("tutor prompt forbids material excuses and key worship", async () => {
 });
 
 test("explain renders markdown, course photos and follow-up questions", async () => {
-  const explain = await source("../../../src/components/tests/ExplainWithAi.tsx");
+  const explain = await explainSource();
   // Markdown-рендер вместо стены текста с сырыми ** … **.
   assert.match(explain, /mdToHtml/);
   assert.match(explain, /getTrainerImageUrl/);
@@ -101,7 +109,7 @@ test("explain renders markdown, course photos and follow-up questions", async ()
 });
 
 test("во время теста можно спросить ИИ, не получая готовый ответ", async () => {
-  const explain = await source("../../../src/components/tests/ExplainWithAi.tsx");
+  const explain = await explainSource();
   assert.match(explain, /clarify/);
   assert.match(explain, /Не называй правильный вариант и не подсказывай/);
   assert.match(explain, /Не понял вопрос — спросить ИИ/);

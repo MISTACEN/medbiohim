@@ -7,7 +7,6 @@
  */
 import {
   HINT_PENALTY,
-  guideStructures,
   stringList,
   text,
   type AnswerKey,
@@ -15,9 +14,9 @@ import {
   type PartFeedback,
   type GradeResult,
   type Submitted,
-} from "./model";
+} from "./model.ts";
 
-export type { PartFeedback, GradeResult } from "./model";
+export type { PartFeedback, GradeResult } from "./model.ts";
 
 /**
  * Проверка ответа. Часть считается верной только при точном совпадении набора:
@@ -70,18 +69,20 @@ export function gradeAnswer(
 export function hintFor(
   guide: GuideRow,
   level: number,
-  structureTitles: Record<string, string> = {},
+  // Подписи структур маршрут передаёт по-прежнему (сигнатура не меняется), но
+  // подсказки больше не печатают набор структур: это и был ответ (B-006).
+  _structureTitles: Record<string, string> = {},
 ): string | null {
-  const title = (slug: string) => structureTitles[slug] || slug.replace(/-/g, " ");
   if (level === 1) {
     const system = text(guide.system) || text(guide.section);
     return system ? `Это препарат системы: ${system}.` : null;
   }
   if (level === 2) {
-    // Все структуры препарата: раньше срез 3 из 4 прятал последнюю и подсказка
-    // становилась неполной (DIA: «Ищи характерные структуры» без одной из них).
-    const labels = guideStructures(guide).map(title);
-    return labels.length ? `Ищи характерные структуры: ${labels.join(", ")}.` : null;
+    // Уровень 2 — область внимания, а не список верных структур.
+    const system = text(guide.system) || text(guide.section);
+    return system
+      ? `В препарате системы ${system}: ищи характерные структуры.`
+      : `Ищи характерные структуры этого препарата.`;
   }
   if (level === 3) {
     return text(guide.low_magnification) ? `Малое увеличение: ${text(guide.low_magnification)}` : null;
