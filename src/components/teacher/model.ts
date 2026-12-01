@@ -17,6 +17,35 @@ export const TABS: Array<{ id: Tab; label: string; icon: typeof UsersRound }> = 
   { id: "publications", label: "Публикации и редактор", icon: BookOpen },
 ];
 
+export type TestCoverage = {
+  targeted: number;
+  completed: number;
+  /** Процент охвата; null — если считать нечего или данные несогласованы. */
+  percent: number | null;
+  /** Сдали больше, чем было назначено: дубли студентов/попыток в выборке. */
+  inconsistent: boolean;
+};
+
+/**
+ * Охват тестирований по сумме назначений. Сервер отдаёт `completed` числом
+ * студентов, но старые/смешанные выборки присылали число попыток: 3 сдачи на
+ * 1 назначенного студента — это не «300% охвата», а дефект данных. Такой
+ * случай помечаем, а не обрезаем процент до 100 (B-037).
+ */
+export function testCoverage(
+  assignments: Array<{ students_targeted?: number | null; completed?: number | null }>,
+): TestCoverage {
+  let targeted = 0;
+  let completed = 0;
+  for (const item of assignments) {
+    targeted += Math.max(0, Math.trunc(Number(item.students_targeted) || 0));
+    completed += Math.max(0, Math.trunc(Number(item.completed) || 0));
+  }
+  const inconsistent = targeted > 0 && completed > targeted;
+  const percent = targeted > 0 && !inconsistent ? Math.round((completed / targeted) * 100) : null;
+  return { targeted, completed, percent, inconsistent };
+}
+
 export function chipStyle(kind: "ok" | "warn" | "info" | "neutral") {
   if (kind === "ok")
     return { background: "var(--status-ok-bg)", color: "var(--status-ok-fg)", borderColor: "var(--status-ok-border)" };

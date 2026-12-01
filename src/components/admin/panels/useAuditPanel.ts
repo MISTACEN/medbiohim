@@ -55,10 +55,15 @@ export function useAuditPanel() {
 
   async function rollback(row: AuditRow) {
     const label = AUDIT_TABLE_LABEL[row.table_name] || row.table_name;
+    // Откат необратимо меняет текущие значения, поэтому спрашиваем явно и
+    // не отправляем запрос, пока пользователь не подтвердил (B-035).
     const agreed = await confirm({
-      title: `Откатить к версии №${row.version_no}?`,
-      description: `${label} вернётся к значениям этой версии. Текущее состояние тоже попадёт в журнал, так что откат обратим.`,
+      title: "Откатить версию?",
+      description:
+        `Текущая будет заменена значениями версии №${row.version_no} (${label}). ` +
+        "Текущее состояние тоже попадёт в журнал, так что откат обратим.",
       confirmLabel: "Откатить",
+      danger: true,
     });
     if (!agreed) return;
     setBusy("rollback-" + row.id);

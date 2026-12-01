@@ -208,6 +208,11 @@ groups.get("/:id/members", requireAuth, async (c) => {
   const rid = requestId(); const db = c.get("supabase"); const id = String(c.req.param("id") ?? "");
   if (!UUID.test(id)) { const { body, status } = fail("VALIDATION_ERROR", "Bad id", 422, rid); return c.json(body, status as 422); }
   if (!(await requireAdmin(c))) return;
+  // Сначала существование группы: иначе несуществующий id отдавал 200 и пустой
+  // список, и админка показывала «в группе 0 студентов» вместо 404.
+  const { data: group, error: groupError } = await db.from("groups").select("id,is_active").eq("id", id).maybeSingle();
+  if (groupError) { const { body, status } = fail("DB_UNAVAILABLE", "Group unavailable", 503, rid); return c.json(body, status as 503); }
+  if (!group) { const { body, status } = fail("NOT_FOUND", "Группа не найдена", 404, rid); return c.json(body, status as 404); }
   const { data, error } = await db.from("group_memberships")
     .select("id,user_id,role_in_group,course_override,groups(course_number,admission_year,stream),users(id,email,full_name,display_name,course_number,semester)")
     .eq("group_id", id).eq("is_active", true).limit(500);

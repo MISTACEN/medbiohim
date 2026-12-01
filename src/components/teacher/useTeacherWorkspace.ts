@@ -24,7 +24,7 @@ import {
   type TeacherTestAssignment,
 } from "@/lib/api/teacher";
 
-import { type Draft, type Tab } from "./model";
+import { testCoverage, type Draft, type Tab } from "./model";
 
 /**
  * Данные и действия кабинета преподавателя: загрузка overview/очереди/состава/
@@ -114,10 +114,15 @@ export function useTeacherWorkspace() {
       scored.length > 0
         ? Math.round((scored.reduce((sum, student) => sum + (student.avg_percent || 0), 0) / scored.length) * 10) / 10
         : null;
-    const targeted = assignments.reduce((sum, item) => sum + (item.students_targeted || 0), 0);
-    const completed = assignments.reduce((sum, item) => sum + (item.completed || 0), 0);
-    const coverage = targeted > 0 ? Math.round((completed / targeted) * 100) : null;
-    return { average, scored: scored.length, targeted, completed, coverage };
+    const coverage = testCoverage(assignments);
+    return {
+      average,
+      scored: scored.length,
+      targeted: coverage.targeted,
+      completed: coverage.completed,
+      coverage: coverage.percent,
+      coverageInconsistent: coverage.inconsistent,
+    };
   }, [students, assignments]);
 
   const counts = overview?.counts;
@@ -144,12 +149,17 @@ export function useTeacherWorkspace() {
       label: "Активные тестирования",
       value: String(assignments.length),
       hint: "назначено",
-      footer:
-        kpi.coverage == null
+      footer: kpi.coverageInconsistent
+        ? `Сдали ${kpi.completed} из ${kpi.targeted} · данные расходятся: дубли студентов или попыток`
+        : kpi.coverage == null
           ? "Назначений пока нет"
           : `Сдали ${kpi.completed} из ${kpi.targeted} · ${kpi.coverage}% охват`,
-      chip: kpi.coverage == null ? "" : `${kpi.coverage}%`,
-      chipKind: "info" as const,
+      chip: kpi.coverageInconsistent
+        ? "проверить выборку"
+        : kpi.coverage == null
+          ? ""
+          : `${kpi.coverage}%`,
+      chipKind: kpi.coverageInconsistent ? ("warn" as const) : ("info" as const),
       icon: FlaskConical,
       tone: "var(--primary)",
       toneBg: "var(--status-info-bg)",

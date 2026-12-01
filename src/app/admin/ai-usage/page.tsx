@@ -14,7 +14,15 @@ import { ArrowLeft, Bot, Loader2, RefreshCw } from "lucide-react";
 import { hasToken } from "@/lib/api";
 import { adminAiUsage } from "@/lib/api/admin";
 import { describeApiError } from "@/lib/errors";
-import { SplitTable, ms, pct, type SplitRow } from "@/components/admin/AiUsageTable";
+import {
+  MODEL_LABELS,
+  PROVIDER_LABELS,
+  SplitTable,
+  ms,
+  pct,
+  prettyModelKey,
+  type SplitRow,
+} from "@/components/admin/AiUsageTable";
 
 type UsageStats = {
   days: number;
@@ -152,8 +160,13 @@ export default function AdminAiUsagePage() {
           </div>
 
           <SplitTable title="По функциям" rows={stats.by_feature || []} labels={FEATURE_LABELS} />
-          <SplitTable title="По провайдерам" rows={stats.by_provider || []} />
-          <SplitTable title="По моделям" rows={stats.by_model || []} />
+          <SplitTable title="По провайдерам" rows={stats.by_provider || []} labels={PROVIDER_LABELS} />
+          <SplitTable
+            title="По моделям"
+            rows={stats.by_model || []}
+            labels={MODEL_LABELS}
+            formatters={{ "По моделям": prettyModelKey }}
+          />
           <SplitTable title="По дням" rows={stats.by_day || []} formatters={{ "По дням": dayLabel }} />
 
           {Object.keys(limits).length ? (

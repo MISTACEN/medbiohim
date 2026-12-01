@@ -3,8 +3,20 @@ import { requireAuth } from "../../../middleware/auth";
 import { canAdminister, callerRoles, requireTeachingCapability } from "../../../lib/permissions";
 import { createServiceClient } from "../../../lib/supabase";
 import { error, uniqueIds, visibleResultTestIds } from "../_shared";
+import { finishedStudents } from "../../../lib/attempt-stats";
 
 import type { TeacherEnv } from "./types";
+
+/**
+ * Попытка относится к этому назначению. Один тест может быть назначен
+ * нескольким группам: без сверки group_id попытки чужой группы попадали в
+ * «сдали» этого назначения. Старые попытки без group_id считаем своими, чтобы
+ * не обнулить историю.
+ */
+function sameAssignmentScope(attempt: any, assignment: any): boolean {
+  if (!assignment.group_id || !attempt.group_id) return true;
+  return String(attempt.group_id) === String(assignment.group_id);
+}
 
 export function registerListRoutes(teacher: TeacherEnv) {
 teacher.get("/test-assignments", requireAuth, async (c) => {
@@ -58,12 +70,15 @@ teacher.get("/test-assignments", requireAuth, async (c) => {
         if (group) for (const member of group) targets.add(member);
       }
       const relevant = attemptRows.filter((a) =>
-        String(a.test_id) === String(row.test_id) && targets.has(String(a.user_id)),
+        String(a.test_id) === String(row.test_id)
+        && targets.has(String(a.user_id))
+        && sameAssignmentScope(a, row),
       );
-      const finished = relevant.filter((a) => a.finished_at);
-      const percents = finished
-        .map((a) => Number(a.percent))
-        .filter((value) => Number.isFinite(value));
+      // Считаем людей, а не строки попыток: при max_attempts > 1 один студент
+      // давал 2–3 завершённые попытки, и KPI показывал «Сдали 3 из 1 · 300%».
+      const finishedByUser = finishedStudents(relevant);
+      const completed = finishedByUser.size;
+      const percents = [...finishedByUser.values()];
       return {
         id: row.id,
         test_id: row.test_id,
@@ -79,8 +94,8 @@ teacher.get("/test-assignments", requireAuth, async (c) => {
         question_count: row.question_count,
         instructions: row.instructions,
         created_at: row.created_at,
-        completed: finished.length,
-        pending: Math.max(0, targets.size - finished.length),
+        completed,
+        pending: Math.max(0, targets.size - completed),
         avg_percent: percents.length
           ? Math.round(percents.reduce((sum, value) => sum + value, 0) / percents.length)
           : null,
