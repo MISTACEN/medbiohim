@@ -55,4 +55,18 @@ describe("промпт разбора ошибки", () => {
     expect(prompt).toContain("1. рисунок");
     expect(prompt).toContain("5. рисунок");
   });
+
+  it("требует различать π,π и p,π и разбирать задания на соответствие таблицей", () => {
+    const prompt = buildExplainPrompt({
+      question: "Установите соответствие. Вид сопряжения: p,π-",
+      chosen: "А-2, Б-1",
+      correct: "А-3",
+      review: false,
+      options: ["CH₂=CH-OCH₃", "CH₃-CH₂-NH₂", "CH₂=CH-COOH"],
+    });
+    expect(prompt).toContain("π,π — две π-связи через одну σ-связь");
+    expect(prompt).toContain("енольной форме");
+    expect(prompt).toContain("задание на соответствие");
+    expect(prompt).toContain("буква варианта → номер/тип");
+  });
 });

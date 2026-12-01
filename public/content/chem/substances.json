@@ -56,7 +56,10 @@
  {
   "name": "акриловая кислота",
   "synonyms": [
-   "проп-2-еновая кислота"
+   "CH2=CH-COOH",
+   "CH₂=CH–COOH",
+   "проп-2-еновая кислота",
+   "пропеновая кислота"
   ],
   "smiles": "C=CC(=O)O",
   "formula": "C3H4O2",
@@ -1090,7 +1093,10 @@
  {
   "name": "этиламин",
   "synonyms": [
-   "аминоэтан"
+   "CH3-CH2-NH2",
+   "CH₃–CH₂–NH₂",
+   "аминоэтан",
+   "этанамин"
   ],
   "smiles": "CCN",
   "formula": "C2H7N",
@@ -1154,6 +1160,39 @@
   ],
   "smiles": "O=C(O)CCC(=O)O",
   "formula": "C4H6O4",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "винилметиловый эфир",
+  "synonyms": [
+   "метилвиниловый эфир",
+   "CH2=CH-OCH3",
+   "CH₂=CH–OCH₃"
+  ],
+  "smiles": "COC=C",
+  "formula": "C3H6O",
+  "group": "простые эфиры"
+ },
+ {
+  "name": "2-метоксиэтанол",
+  "synonyms": [
+   "метилцеллозольв",
+   "CH3OCH2-CH2OH",
+   "CH₃OCH₂–CH₂OH"
+  ],
+  "smiles": "COCCO",
+  "formula": "C3H8O2",
+  "group": "спирты"
+ },
+ {
+  "name": "ацетоуксусная кислота",
+  "synonyms": [
+   "3-оксобутановая кислота",
+   "CH3-CO-CH2-COOH",
+   "CH₃–CO–CH₂–COOH"
+  ],
+  "smiles": "CC(=O)CC(=O)O",
+  "formula": "C4H6O3",
   "group": "карбоновые кислоты"
  }
 ]

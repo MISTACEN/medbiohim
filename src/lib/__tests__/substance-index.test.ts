@@ -187,4 +187,13 @@ describe("поиск веществ в тексте", () => {
     expect(names("кислотный остаток")).toEqual([]);
     expect(names("бензольное кольцо")).toEqual([]);
   });
+
+  it("находит конденсированные формулы из задания на сопряжение", () => {
+    const names = (text: string) => findSubstances(text).map((item) => item.name);
+    expect(names("CH₂=CH–OCH₃")).toEqual(["винилметиловый эфир"]);
+    expect(names("CH3OCH2-CH2OH")).toEqual(["2-метоксиэтанол"]);
+    expect(names("CH₃–CH₂–NH₂")).toEqual(["этиламин"]);
+    expect(names("CH₂=CH–COOH")).toEqual(["акриловая кислота"]);
+    expect(names("CH₃–CO–CH₂–COOH")).toEqual(["ацетоуксусная кислота"]);
+  });
 });

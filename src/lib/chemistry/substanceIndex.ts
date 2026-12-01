@@ -140,6 +140,34 @@ function buildIndex(list: SubstanceRecord[]): Pattern[] {
 
 const DEFAULT_INDEX = buildIndex(SUBSTANCES);
 
+/**
+ * Конденсированные формулы вроде «CH₃–CH₂–NH₂» ищутся отдельно: это не слова,
+ * а строки символов. Ключ — только латиница и цифры, подстрочные индексы
+ * приводятся к обычным, поэтому «CH₂=CH–COOH» и «CH2=CH-COOH» — один ключ.
+ */
+const SUBSCRIPT_DIGITS = "₀₁₂₃₄₅₆₇₈₉";
+function formulaKey(value: string): string {
+  return String(value || "")
+    .split("")
+    .map((ch) => {
+      const index = SUBSCRIPT_DIGITS.indexOf(ch);
+      return index >= 0 ? String(index) : ch;
+    })
+    .join("")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+}
+
+const FORMULA_INDEX = new Map<string, SubstanceRecord>();
+for (const entry of SUBSTANCES) {
+  for (const label of [entry.name, ...(entry.synonyms || [])]) {
+    const text = String(label || "");
+    if (/[а-яё]/i.test(text) || !/[a-z]/i.test(text)) continue;
+    const key = formulaKey(text);
+    if (key.length >= 4 && !FORMULA_INDEX.has(key)) FORMULA_INDEX.set(key, entry);
+  }
+}
+
 type Candidate = { entry: SubstanceRecord; start: number; end: number; words: number };
 
 /**
@@ -173,6 +201,15 @@ export function findSubstances(text: string, substances?: SubstanceRecord[]): Fo
       candidates.push({ entry: pattern.entry, start: tokens[i].start, end: last.end, words: pattern.words.length });
     }
   }
+  // Конденсированные формулы: ищем «CH₂=CH–COOH» как отдельный токен.
+  const formulaRe = /[A-Za-z][A-Za-z0-9₀-₉()\[\]=#+\-–—]{3,}/g;
+  let formulaMatch: RegExpExecArray | null;
+  while ((formulaMatch = formulaRe.exec(text))) {
+    const entry = FORMULA_INDEX.get(formulaKey(formulaMatch[0]));
+    if (!entry) continue;
+    candidates.push({ entry, start: formulaMatch.index, end: formulaMatch.index + formulaMatch[0].length, words: 1 });
+  }
+
   if (!candidates.length) return [];
 
   // Самое длинное совпадение первым: «глицериновый альдегид» забирает оба
