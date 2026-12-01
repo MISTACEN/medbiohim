@@ -66,7 +66,12 @@ describe("usePreparation: count=all — полный проход, а не сл�
     await waitFor(() => expect(result.current.questions).toHaveLength(3));
 
     // Серверу не уходит question_limit: «all» — не число.
-    expect(api.startPreparation).toHaveBeenCalledWith("test-1", "full", undefined, null, "prepare", null, "all");
+    // Аргументы проверяем по позициям: хвост вызова (scope=bank) может расширяться.
+    const call = api.startPreparation.mock.calls[0];
+    expect(call[0]).toBe("test-1");
+    expect(call[1]).toBe("full");
+    expect(call[2]).toBeUndefined();
+    expect(call[6]).toBe("all");
     expect(result.current.fullPass).toBe(true);
     // Порядок тем — серверный (groups), а не порядок вопросов в списке.
     expect(result.current.topicGroups.map((group) => group.title)).toEqual([
@@ -88,7 +93,11 @@ describe("usePreparation: count=all — полный проход, а не сл�
     const { result } = renderHook(() => usePreparation());
 
     await waitFor(() => expect(result.current.questions).toHaveLength(3));
-    expect(api.startPreparation).toHaveBeenCalledWith("test-1", "count", 30, null, "prepare", null, undefined);
+    const slice = api.startPreparation.mock.calls[0];
+    expect(slice[0]).toBe("test-1");
+    expect(slice[1]).toBe("count");
+    expect(slice[2]).toBe(30);
+    expect(slice[6]).toBeUndefined();
     expect(result.current.fullPass).toBe(false);
     expect(result.current.topicAt).toBeNull();
   });

@@ -157,6 +157,9 @@ export async function retryTestAnswerGrading(attemptId: string, questionId: stri
  * все вопросы в детерминированном порядке по темам и возвращает `groups`.
  * Старый сервер это поле игнорирует и отдаёт весь банк по `mode=full`, поэтому
  * запрос не ломается.
+ *
+ * `scope: "bank"` — не только вопросы конкретного теста, а весь опубликованный
+ * банк его предмета (с дедупликацией повторов текста на сервере).
  */
 export async function startPreparation(
   testId: string,
@@ -166,6 +169,7 @@ export async function startPreparation(
   experience?: "prepare" | "solve" | "exam" | "control",
   range?: { from: number; to: number } | null,
   count?: number | "all",
+  scope?: "bank",
 ): Promise<any> {
   return api(endpoints.tests.preparationStart(testId), {
     method: "POST",
@@ -177,6 +181,7 @@ export async function startPreparation(
       experience,
       from: range?.from,
       to: range?.to,
+      scope,
     }),
   }) as any;
 }

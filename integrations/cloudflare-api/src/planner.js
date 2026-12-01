@@ -784,6 +784,92 @@ export function isFullBankCount(value) {
   return parseAttemptCount(value) === "all";
 }
 
+/**
+ * scope=bank — полный проход по всему опубликованному банку ПРЕДМЕТА теста,
+ * а не по test_questions. Самый большой тест покрывает ~100 вопросов, поэтому
+ * count=all без scope давал «срез теста», а не банк предмета.
+ */
+export function isBankScope(value) {
+  return String(value ?? "").trim().toLowerCase() === "bank";
+}
+
+/**
+ * Ключ сравнения ТЕКСТА вопроса для дедупликации полного банка: регистр, ё/е,
+ * пробелы и пунктуация не делают вопрос новым. Применяется только в scope=bank
+ * и только к строкам без рисунка.
+ */
+function bankTextKey(text) {
+  return String(text ?? "")
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^0-9a-zа-я]+/g, " ")
+    .trim();
+}
+
+function bankMediaCount(row) {
+  return Array.isArray(row?.media) ? row.media.length : 0;
+}
+
+function bankRowNewer(a, b) {
+  const at = Date.parse(String(a?.created_at || ""));
+  const bt = Date.parse(String(b?.created_at || ""));
+  const av = Number.isFinite(at) ? at : Number.NEGATIVE_INFINITY;
+  const bv = Number.isFinite(bt) ? bt : Number.NEGATIVE_INFINITY;
+  if (av !== bv) return av > bv;
+  return String(a?.id || "").localeCompare(String(b?.id || ""));
+}
+
+/**
+ * Дедупликация полного банка предмета (scope=bank).
+ *
+ * Импорт методичек приносит один и тот же вопрос несколько раз: разные id,
+ * одинаковый текст, отличаются числом подчёркиваний, регистром или точкой.
+ * Выбрасываем такую копию, но ТОЛЬКО если у вопроса нет рисунка: в гистологии
+ * десятки фото-вопросов имеют общий текст «Какой препарат изображён на
+ * фотографии?» и различаются лишь картинкой — склейка по тексту выбросила бы
+ * реальные задания.
+ *
+ * Приоритет остаётся у строки с media, затем у более новой (created_at, id).
+ * Пустой текст не склеиваем: у него нет ключа сравнения.
+ */
+export function dedupeBankQuestions(rows) {
+  const kept = [];
+  const byText = new Map();
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const key = bankTextKey(row?.text);
+    if (!key) {
+      kept.push(row);
+      continue;
+    }
+    const media = bankMediaCount(row);
+    const prev = byText.get(key);
+    if (!prev) {
+      byText.set(key, row);
+      kept.push(row);
+      continue;
+    }
+    const prevMedia = bankMediaCount(prev);
+    // Два фото-вопроса с одинаковым текстом — разные картинки, оба нужны.
+    if (media > 0 && prevMedia > 0) {
+      kept.push(row);
+      continue;
+    }
+    if (media > prevMedia) {
+      const at = kept.indexOf(prev);
+      if (at >= 0) kept[at] = row;
+      byText.set(key, row);
+      continue;
+    }
+    if (media < prevMedia) continue; // текстовый близнец фото-вопроса
+    if (bankRowNewer(row, prev)) {
+      const at = kept.indexOf(prev);
+      if (at >= 0) kept[at] = row;
+      byText.set(key, row);
+    }
+  }
+  return kept;
+}
+
 function attemptTopicOrder(row) {
   const order = Number(row?.topic_order_index ?? row?.order_index);
   return Number.isFinite(order) ? order : Number.MAX_SAFE_INTEGER;
@@ -919,7 +1005,10 @@ export async function startSupabasePreparation(request, env, testId, input = {},
   // count=all (он же count=0 / count=full / question_limit=all): полный проход по
   // всем опубликованным вопросам банка без случайной выборки и без обрезки до 30.
   const requestedCount = parseAttemptCount(body.count);
-  const fullBank = requestedCount === "all" || isFullBankCount(body.question_limit) || requestedMode === "all";
+  // scope=bank — «весь банк предмета»: вопросы берутся по subject_id теста, а не
+  // по его test_questions, поэтому полный проход не упирается в самый большой тест.
+  const bankScope = isBankScope(body.scope);
+  const fullBank = bankScope || requestedCount === "all" || isFullBankCount(body.question_limit) || requestedMode === "all";
   const mode = requestedMode === "sequential" ? "sequential" : (requestedMode === "count" || fullBank) ? "count" : "full";
   // count=N (в т.ч. в поле count, а не только question_limit) — прежняя выборка.
   const requestedLimit = requestedCount != null && requestedCount !== "all" ? requestedCount : body.question_limit;
@@ -930,29 +1019,53 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     const groupResult = await groupFor(c.rows, c.identity.id, String(body.group_id || ""));
     if (!groupResult.ok) return groupResult;
     const groupId = groupResult.group.group_id;
-    const links = await rowsAll(c, "test_questions", { select: "question_id,order_index", test_id: "eq." + testId, order: "order_index.asc,question_id.asc" });
-    let ids = [...new Set(links.map((row) => String(row.question_id || "")).filter(uuid))];
-    // Банки из методичек часто созданы без строк в test_questions. Тогда берём
-    // опубликованные вопросы темы теста, затем — его раздела, чтобы набор по
-    // каждой теме реально запускался, а не отвечал «в тесте нет вопросов».
+    // scope=bank: ВСЕ опубликованные вопросы предмета теста, без привязки к
+    // test_questions (74 вопроса химии живут только в неопубликованных тестах).
+    // Дедупликация текста — тоже только здесь: в обычном срезе склейка по тексту
+    // выбросила бы фото-вопросы гистологии с одинаковой формулировкой.
+    let ids = [];
+    if (bankScope) {
+      const subjectId = String(tests[0]?.subject_id || "");
+      if (uuid(subjectId)) {
+        const bankRows = await rowsAll(c, "questions", {
+          select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation,created_at,media",
+          subject_id: "eq." + subjectId,
+          is_published: "eq.true",
+          archived_at: "is.null",
+          order: "created_at.asc,id.asc",
+        });
+        ids = [...new Set(dedupeBankQuestions(bankRows).map((row) => String(row.id || "")).filter(uuid))];
+      }
+      // У теста нет subject_id — банк предмета не определить, работаем как раньше
+      // (test_questions / тема / модуль), чтобы проход не падал.
+    }
     if (!ids.length) {
-      const test = tests[0];
-      const scope = [
-        { column: "topic_id", value: test?.topic_id },
-        { column: "module_id", value: test?.module_id },
-      ];
-      for (const { column, value } of scope) {
-        if (!uuid(value)) continue;
-        const rows = await rowsAll(c, "questions", { select: "id", [column]: "eq." + String(value), is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });
-        ids = [...new Set(rows.map((row) => String(row.id || "")).filter(uuid))];
-        if (ids.length) break;
+      const links = await rowsAll(c, "test_questions", { select: "question_id,order_index", test_id: "eq." + testId, order: "order_index.asc,question_id.asc" });
+      ids = [...new Set(links.map((row) => String(row.question_id || "")).filter(uuid))];
+      // Банки из методичек часто созданы без строк в test_questions. Тогда берём
+      // опубликованные вопросы темы теста, затем — его раздела, чтобы набор по
+      // каждой теме реально запускался, а не отвечал «в тесте нет вопросов».
+      if (!ids.length) {
+        const test = tests[0];
+        const scope = [
+          { column: "topic_id", value: test?.topic_id },
+          { column: "module_id", value: test?.module_id },
+        ];
+        for (const { column, value } of scope) {
+          if (!uuid(value)) continue;
+          const rows = await rowsAll(c, "questions", { select: "id", [column]: "eq." + String(value), is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });
+          ids = [...new Set(rows.map((row) => String(row.id || "")).filter(uuid))];
+          if (ids.length) break;
+        }
       }
     }
     // Прохождение по разделу/подразделу: позиции 1-based в порядке банка.
     // Режем ДО перемешивания, иначе «вопросы 1–20» станут случайными.
+    // В scope=bank позиции считаются уже после сортировки по темам, поэтому
+    // диапазон здесь не применяем.
     const rangeFrom = Number.parseInt(String(body.from ?? ""), 10);
     const rangeTo = Number.parseInt(String(body.to ?? ""), 10);
-    if (Number.isFinite(rangeFrom) && Number.isFinite(rangeTo) && rangeFrom >= 1 && rangeTo >= rangeFrom) {
+    if (!bankScope && Number.isFinite(rangeFrom) && Number.isFinite(rangeTo) && rangeFrom >= 1 && rangeTo >= rangeFrom) {
       ids = ids.slice(rangeFrom - 1, rangeTo);
     }
     if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет опубликованных вопросов");
@@ -1058,7 +1171,14 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     // count=all, снова получал бы сохранённые 30 вопросов.
     if (resumeRow && fullBank) {
       const resumedIds = parsePreparationIds(resumeRow.question_ids);
-      if (resumeRow.question_limit != null || resumedIds.length !== ids.length) resumeRow = null;
+      const sameLength = resumedIds.length === ids.length;
+      // scope=bank: одинаковый размер ещё не значит тот же набор — тест и банк
+      // предмета могут дать по 90 вопросов. Сверяем состав, иначе студент
+      // получил бы сохранённую выборку теста вместо банка предмета.
+      const current = new Set(ids);
+      const sameSet = sameLength && resumedIds.every((id) => current.has(id));
+      const sameQuestions = bankScope ? sameSet : sameLength;
+      if (resumeRow.question_limit != null || !sameQuestions) resumeRow = null;
     }
     if (resumeRow) {
       // Возрождаем abandoned → in_progress (закрыв другой in_progress, если он есть):

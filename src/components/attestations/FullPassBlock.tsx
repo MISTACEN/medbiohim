@@ -68,7 +68,9 @@ function plural(count: number, one: string, few: string, many: string) {
 }
 
 export function fullPassHref(testId: string) {
-  return `/tests/preparation/${encodeURIComponent(testId)}?mode=prepare&count=all`;
+  // scope=bank: сервер берёт весь опубликованный банк предмета теста, а не
+  // только вопросы одного теста (иначе максимум — 98 вопросов из 1816).
+  return `/tests/preparation/${encodeURIComponent(testId)}?mode=prepare&count=all&scope=bank`;
 }
 
 export function quickSliceHref(testId: string) {
@@ -113,7 +115,7 @@ function FullPassCard({ stage, testId }: { stage: AttestationStage; testId: stri
 
   return (
     <section
-      aria-label="Полный проход по вопросам темы"
+      aria-label="Полный проход по банку предмета"
       className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/80 via-[var(--card)] to-[var(--card)] p-4 shadow-sm sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -122,10 +124,10 @@ function FullPassCard({ stage, testId }: { stage: AttestationStage; testId: stri
             <BookOpenCheck className="h-3.5 w-3.5" /> Полный проход
           </div>
           <h3 className="mt-1 text-[15px] font-semibold leading-6 text-[var(--text)]">
-            Все вопросы темы — по разделам и с прогрессом
+            Весь банк предмета — по темам и с прогрессом
           </h3>
           <p className="mt-1 max-w-xl text-xs leading-5 text-slate-500">
-            Без случайной выборки: видно, в какой теме вы сейчас и сколько вопросов осталось.
+            Все опубликованные вопросы предмета, без привязки к одному тесту: видно, в какой теме вы сейчас и сколько осталось.
           </p>
         </div>
 
@@ -157,7 +159,7 @@ function FullPassCard({ stage, testId }: { stage: AttestationStage; testId: stri
           className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
         >
           <Layers className="h-4 w-4" />
-          Пройти все вопросы{total != null ? ` (${total})` : ""}
+          Пройти весь банк предмета{total != null ? ` (${total})` : ""}
           <ArrowRight className="h-4 w-4" />
         </Link>
         <Link

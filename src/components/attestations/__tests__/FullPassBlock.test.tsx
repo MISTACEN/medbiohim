@@ -41,22 +41,23 @@ describe("FullPassBlock: блок «Полный проход» в этапе К
 
   it("берёт тест аттестации, если этап его не задаёт", () => {
     render(<FullPassBlock stage={stage()} fallbackTestId="common-1" />);
-    expect(screen.getByRole("link", { name: /Пройти все вопросы/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Пройти весь банк предмета/ })).toHaveAttribute(
       "href",
-      "/tests/preparation/common-1?mode=prepare&count=all",
+      "/tests/preparation/common-1?mode=prepare&count=all&scope=bank",
     );
   });
 
-  it("показывает вопросы и темы из полей сервера и ведёт на count=all", () => {
+  it("показывает вопросы и темы из полей сервера и ведёт на весь банк предмета", () => {
     render(<FullPassBlock stage={stage({ test_id: "t-1", question_count: 340, topic_count: 5 })} />);
 
     expect(screen.getByText("340")).toBeInTheDocument();
     expect(screen.getByText("вопросов")).toBeInTheDocument();
     expect(screen.getByText("5")).toBeInTheDocument();
     expect(screen.getByText("тем")).toBeInTheDocument();
+    expect(screen.getByText(/Весь банк предмета/)).toBeInTheDocument();
 
-    const full = screen.getByRole("link", { name: /Пройти все вопросы \(340\)/ });
-    expect(full).toHaveAttribute("href", "/tests/preparation/t-1?mode=prepare&count=all");
+    const full = screen.getByRole("link", { name: /Пройти весь банк предмета \(340\)/ });
+    expect(full).toHaveAttribute("href", "/tests/preparation/t-1?mode=prepare&count=all&scope=bank");
 
     const quick = screen.getByRole("link", { name: /Быстрый срез/ });
     expect(quick).toHaveAttribute("href", "/tests/preparation/t-1?mode=prepare&count=30");
@@ -75,7 +76,7 @@ describe("FullPassBlock: блок «Полный проход» в этапе К
       />,
     );
 
-    expect(screen.getByRole("link", { name: /Пройти все вопросы \(20\)/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Пройти весь банк предмета \(20\)/ })).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.getByText("темы")).toBeInTheDocument();
     expect(getTest).not.toHaveBeenCalled();
@@ -96,7 +97,7 @@ describe("FullPassBlock: блок «Полный проход» в этапе К
     render(<FullPassBlock stage={stage({ test_id: "t-3" })} />);
 
     await waitFor(() => expect(getTest).toHaveBeenCalledWith("t-3"));
-    expect(await screen.findByRole("link", { name: /Пройти все вопросы \(3\)/ })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: /Пройти весь банк предмета \(3\)/ })).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
   });
 
@@ -115,7 +116,7 @@ describe("FullPassBlock: блок «Полный проход» в этапе К
     render(<FullPassBlock stage={stage({ test_id: "t-5" })} />);
 
     await waitFor(() => expect(getTest).toHaveBeenCalled());
-    expect(screen.getByRole("link", { name: /Пройти все вопросы/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Пройти весь банк предмета/ })).toBeInTheDocument();
     expect(screen.queryByText(/пока нет опубликованных вопросов/i)).not.toBeInTheDocument();
   });
 });

@@ -64,7 +64,9 @@ export function usePreparation() {
   // серверу уходит mode=full (старый API отдаёт так весь банк) и count=all
   // (новый упорядочивает вопросы по темам и возвращает groups).
   const countParam = (search.get("count") || "").trim().toLowerCase();
-  const requestedFullPass = countParam === "all";
+  // `scope=bank` — весь опубликованный банк предмета, а не вопросы одного теста.
+  const bankScopeParam = (search.get("scope") || "").trim().toLowerCase() === "bank";
+  const requestedFullPass = countParam === "all" || bankScopeParam;
   // Возврат в предмет после тренировки, начатой из карточки модуля.
   // Принимаем только внутренний путь: `//host` и абсолютные URL отбрасываются.
   const returnHref = useMemo(() => {
@@ -81,7 +83,7 @@ export function usePreparation() {
           : "prepare"
   );
 
-  async function begin(m: PreparationMode, n?: number, count?: number | "all") {
+  async function begin(m: PreparationMode, n?: number, count?: number | "all", scope?: "bank") {
     setMode(m);
     setLoading(true);
     setError("");
@@ -99,6 +101,7 @@ export function usePreparation() {
       experience,
       m === "sequential" ? range : null,
       count,
+      scope,
     );
     if (!s.ok) {
       setError(describeApiError(s.error));
@@ -171,8 +174,9 @@ export function usePreparation() {
     // Считаем здесь, а не снаружи: effect зависит от `search`, и лишняя
     // внешняя переменная только добавила бы ему зависимость.
     const wantsFullPass = (search.get("count") || "").trim().toLowerCase() === "all";
+    const wantsBankScope = (search.get("scope") || "").trim().toLowerCase() === "bank";
     const n = Math.max(1, Number(search.get("count") || limit));
-    if (!wantsFullPass) setLimit(n);
+    if (!wantsFullPass && !wantsBankScope) setLimit(n);
     setExperience(
       requested === "exam"
         ? "exam"
@@ -185,9 +189,10 @@ export function usePreparation() {
     // count=all уходит и в режим (старый сервер отдаёт весь банк по mode=full),
     // и в `count` (новый сервер упорядочивает вопросы по темам и считает groups).
     void begin(
-      flow === "sequential" ? "sequential" : wantsFullPass ? "full" : "count",
-      flow === "sequential" || wantsFullPass ? undefined : n,
-      wantsFullPass ? "all" : undefined,
+      flow === "sequential" ? "sequential" : wantsFullPass || wantsBankScope ? "full" : "count",
+      flow === "sequential" || wantsFullPass || wantsBankScope ? undefined : n,
+      wantsFullPass || wantsBankScope ? "all" : undefined,
+      wantsBankScope ? "bank" : undefined,
     );
     // The URL is the only trigger for auto-start; `begin` is intentionally not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
