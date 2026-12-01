@@ -4,6 +4,17 @@ import { useId } from "react";
 import type { ElectronArrow, MechanismStep } from "@/lib/chemistry/mechanism";
 import { ATOM_RADIUS, arrowGeometry, bondStyle } from "@/lib/chemistry/mechanism";
 import { effectByKey, effectRole } from "@/lib/chemistry/effects";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import motion from "./MechanismMotion.module.css";
+
+type Props = {
+  step: MechanismStep;
+  width?: number;
+  height?: number;
+  showArrows?: boolean;
+  /** Печать и prefers-reduced-motion: без SMIL-прорисовки и пульсации. */
+  animate?: boolean;
+};
 
 /** Шаг механизма как настоящий SVG: стрелки считаются от атомов и связей. */
 export function MechanismFigure({
@@ -11,15 +22,13 @@ export function MechanismFigure({
   width = 480,
   height = 300,
   showArrows = true,
-}: {
-  step: MechanismStep;
-  width?: number;
-  height?: number;
-  showArrows?: boolean;
-}) {
+  animate = true,
+}: Props) {
   const uid = useId().replace(/[:]/g, "");
   const full = `arrow-full-${uid}`;
   const half = `arrow-half-${uid}`;
+  const reducedMotion = usePrefersReducedMotion();
+  const canAnimate = animate && !reducedMotion;
 
   return (
     <svg
@@ -27,6 +36,7 @@ export function MechanismFigure({
       className="h-auto w-full"
       role="img"
       aria-label={`${step.title}. ${step.description ?? ""}`}
+      data-step-id={step.id}
     >
       <defs>
         <marker id={full} markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
@@ -43,8 +53,13 @@ export function MechanismFigure({
         if (!a || !b) return null;
         const st = bondStyle(bond.status);
         const offsets = bond.order === 3 ? [-5, 0, 5] : bond.order === 2 ? [-4, 4] : [0];
+        const changed = bond.status === "breaking" || bond.status === "forming";
         return (
-          <g key={bond.id}>
+          <g
+            key={bond.id}
+            className={changed && canAnimate ? motion.bondPulse : undefined}
+            data-bond-status={bond.status ?? "unchanged"}
+          >
             {offsets.map((off) => (
               <line
                 key={off}
@@ -76,16 +91,18 @@ export function MechanismFigure({
                 strokeLinecap="round"
                 pathLength={1}
                 strokeDasharray={1}
-                strokeDashoffset={1}
+                strokeDashoffset={canAnimate ? 1 : 0}
                 markerEnd={arrow.type === "single-electron" ? `url(#${half})` : `url(#${full})`}
               >
-                <animate
-                  attributeName="stroke-dashoffset"
-                  from="1"
-                  to="0"
-                  dur="0.45s"
-                  fill="freeze"
-                />
+                {canAnimate && (
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="1"
+                    to="0"
+                    dur="0.45s"
+                    fill="freeze"
+                  />
+                )}
               </path>
               {arrow.label && (
                 <text

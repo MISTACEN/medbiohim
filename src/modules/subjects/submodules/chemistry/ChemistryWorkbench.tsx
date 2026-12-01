@@ -3,37 +3,32 @@
 import { FormEvent, useState } from "react";
 import type { ChemicalMolecule } from "@/lib/chemistry/types";
 import type { ProjectionKind } from "@/lib/chemistry/projections";
-import { StructureView } from "./StructureView";
-import { ProjectionView } from "./ProjectionView";
-import { MechanismView } from "./MechanismView";
-import { VseprView } from "./VseprView";
-import { mechanismDemos } from "@/lib/chemistry/mechanism";
+import { StructurePanelBody, StructureTabStrip, type StructureTab } from "./StructurePanels";
 
-const structureTabs = [
-  { key: "2d", label: "2D", available: true },
-  { key: "3d", label: "3D", available: true },
-  { key: "vsepr", label: "VSEPR", available: true },
-  { key: "fischer", label: "Fischer", available: true },
-  { key: "haworth", label: "Haworth", available: true },
-  { key: "newman", label: "Newman", available: true },
-  { key: "chair", label: "Chair", available: true },
-] as const;
-
-type TabKey = (typeof structureTabs)[number]["key"];
-const projectionKeys: ProjectionKind[] = ["fischer", "haworth", "newman", "chair"];
-
-/** Химическое ядро: resolver + 2D/3D + проекции + механизмы. */
+/**
+ * Химическое ядро: resolver + 2D/3D/VSEPR/проекции/механизмы/карточка.
+ *
+ * Вкладки и сами панели живут в `StructurePanels` — тот же набор использует
+ * раздел «Структуры» страницы предмета, поэтому модуль лекции и предмет
+ * показывают одинаковые представления. Здесь остаётся только ввод запроса.
+ */
 export function ChemistryWorkbench({
   embedded = false,
   initialSubstances,
+  initialQuery,
+  initialTab,
 }: {
   embedded?: boolean;
   /** Вещества из лекции: первое подставляется в запрос, остальные — чипами. */
   initialSubstances?: string[];
+  /** Готовая запись (SMILES/формула/название), если её уже выбрали снаружи. */
+  initialQuery?: string;
+  initialTab?: StructureTab;
 }) {
-  const [query, setQuery] = useState(initialSubstances?.[0] ?? "glucose");
+  const [query, setQuery] = useState(initialQuery ?? initialSubstances?.[0] ?? "glucose");
   const [molecule, setMolecule] = useState<ChemicalMolecule | null>(null);
-  const [tab, setTab] = useState<TabKey>("2d");
+  const [tab, setTab] = useState<StructureTab>(initialTab ?? "2d");
+  const [projection, setProjection] = useState<ProjectionKind>("fischer");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -67,8 +62,6 @@ export function ChemistryWorkbench({
       setLoading(false);
     }
   }
-
-  const isProjection = projectionKeys.includes(tab as ProjectionKind);
 
   return (
     <section className={embedded ? "space-y-4" : "mx-auto max-w-6xl space-y-6"}>
@@ -117,72 +110,16 @@ export function ChemistryWorkbench({
 
       {error && <p role="alert" className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-4 text-sm text-[var(--status-critical-fg)]">{error}</p>}
 
-      {molecule && (
-        <section className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6">
-          <div className="flex flex-wrap gap-2">
-            {structureTabs.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                disabled={!t.available}
-                onClick={() => setTab(t.key)}
-                className={
-                  "rounded-lg border px-3 py-2 text-sm disabled:opacity-40 " +
-                  (tab === t.key
-                    ? "border-indigo-600 bg-indigo-600 font-semibold text-white"
-                    : "border-[var(--border)] text-slate-700 hover:border-indigo-300")
-                }
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid gap-6 md:grid-cols-[minmax(0,1.1fr)_1fr]">
-            {tab === "vsepr" ? (
-              <div className="md:col-span-2">
-                <VseprView molecule={molecule} />
-              </div>
-            ) : isProjection ? (
-              <ProjectionView molecule={molecule} kind={tab as ProjectionKind} />
-            ) : (
-              <StructureView molecule={molecule} representation={tab === "3d" ? "3d" : "2d"} />
-            )}
-
-            <div className="space-y-3 text-sm text-slate-700">
-              <h2 className="text-2xl font-semibold text-slate-900">{molecule.name}</h2>
-              {molecule.formula && (
-                <p><strong>Формула:</strong> {molecule.formula}</p>
-              )}
-              {molecule.molecularWeight != null && (
-                <p><strong>Молекулярная масса:</strong> {molecule.molecularWeight}</p>
-              )}
-              {molecule.isomericSmiles && (
-                <p className="break-all text-xs"><strong>SMILES:</strong> {molecule.isomericSmiles}</p>
-              )}
-              <div className="space-y-1 rounded-xl border border-[var(--border)] p-4 text-xs">
-                <p><strong>Источник записи:</strong> {molecule.provenance.label || molecule.provenance.source}</p>
-                {molecule.cid != null && <p><strong>CID:</strong> {molecule.cid}</p>}
-                {molecule.provenance.sourceUrl && (
-                  <a className="mt-2 inline-block font-semibold text-indigo-700 underline" href={molecule.provenance.sourceUrl} target="_blank" rel="noreferrer">
-                    Открыть источник
-                  </a>
-                )}
-              </div>
-              <p className="text-xs text-slate-500">
-                Fischer/Haworth — попробуйте glucose. Newman/Chair — учебные шаблоны.
-              </p>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6">
-        <header>
-          <h2 className="text-xl font-bold">Механизмы · стрелки электронов</h2>
-          <p className="mt-1 text-sm text-slate-500">Curly arrows: пары e⁻, шаги, энергопрофиль. Стрелки привязаны к атомам и связям, а не к картинке.</p>
-        </header>
-        <MechanismView mechanisms={mechanismDemos} />
+      {/* Панели видны и без молекулы: «Механизмы» — учебные схемы, им вещество не нужно. */}
+      <section className="space-y-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6">
+        <StructureTabStrip value={tab} onChange={setTab} />
+        <StructurePanelBody
+          molecule={molecule}
+          tab={tab}
+          projection={projection}
+          onProjectionChange={setProjection}
+          emptyHint="Введите название, SMILES или брутто-формулу — 2D, 3D, VSEPR, проекции и карточка откроются здесь."
+        />
       </section>
     </section>
   );

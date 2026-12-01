@@ -18,4 +18,13 @@ export { PracticeRunner } from "./PracticeRunner";
 export { ReactionBalancer } from "./ReactionBalancer";
 export { ProjectionView } from "./ProjectionView";
 export { StructureView } from "./StructureView";
+export {
+  MoleculeCard,
+  MoleculeFacts,
+  PROJECTION_TABS,
+  STRUCTURE_TABS,
+  StructurePanelBody,
+  StructureTabStrip,
+} from "./StructurePanels";
+export type { StructurePanelExtras, StructureTab } from "./StructurePanels";
 export { VseprView } from "./VseprView";

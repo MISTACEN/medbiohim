@@ -32,6 +32,14 @@ const PAD = 26;
 const ATOMS = ["C", "O", "N", "S", "Cl", "F", "Br", "I", "P", "Na", "K"];
 
 type Tool = { kind: "atom"; element: string } | { kind: "bond"; order: number } | { kind: "erase" };
+
+/** Что схема отдаёт наружу: SMILES, локальная формула/масса и ответ PubChem. */
+export type StructureCanvasChange = {
+  smiles: string;
+  formula: string;
+  mass: number;
+  info: ChemStructure | null;
+};
 type Snapshot = { atoms: Record<string, string>; bonds: LatticeBond[] };
 
 const pointOf = (id: string) => {
@@ -39,7 +47,19 @@ const pointOf = (id: string) => {
   return { x: PAD + c * STEP, y: PAD + r * STEP };
 };
 
-export default function StructureCanvas() {
+export default function StructureCanvas({
+  embedded = false,
+  onChange,
+}: {
+  /**
+   * Встроенный режим: поле и инструменты без собственного превью и карточки —
+   * их показывает контейнер (`StructuresArea`), иначе одна и та же структура
+   * рисуется дважды в одной колонке.
+   */
+  embedded?: boolean;
+  /** Схема изменилась: контейнер обновляет молекулу для вкладок 2D/3D/VSEPR. */
+  onChange?: (payload: StructureCanvasChange) => void;
+} = {}) {
   // Состояние схемы — один объект: два обновления в одном такте (например,
   // «Очистить» и сразу шаблон) должны видеть результат друг друга, иначе
   // обработчики читают старое замыкание и шаблон добавляется к старой схеме.
@@ -240,6 +260,16 @@ export default function StructureCanvas() {
     setError("");
   }
 
+  // Наружу отдаём результат в стабильном эффекте: колбэк держим в ref, иначе
+  // новая функция из пропсов на каждом рендере зациклила бы обновление.
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  useEffect(() => {
+    onChangeRef.current?.({ smiles, formula: formula.formula, mass: formula.mass, info });
+  }, [smiles, formula.formula, formula.mass, info]);
+
   // живое название: схема → SMILES → PubChem (с задержкой и кэшем)
   useEffect(() => {
     setError("");
@@ -415,9 +445,11 @@ export default function StructureCanvas() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => void drawPreview()} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">
-          Показать структуру
-        </button>
+        {embedded ? null : (
+          <button type="button" onClick={() => void drawPreview()} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white">
+            Показать структуру
+          </button>
+        )}
         <button type="button" onClick={downloadCanvas} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">
           <Download className="h-3.5 w-3.5" /> SVG
         </button>
@@ -427,6 +459,14 @@ export default function StructureCanvas() {
         {busy && <span className="inline-flex items-center gap-1.5 text-xs text-slate-500"><Loader2 className="h-3.5 w-3.5 animate-spin" /> ищу название</span>}
       </div>
 
+      {embedded && (
+        <p className="text-xs text-[var(--muted)]">
+          Формула: <span className="font-mono font-semibold">{formula.formula || "—"}</span>
+          {formula.mass ? <> · {formula.mass} г/моль</> : null}
+        </p>
+      )}
+
+      {embedded ? null : (
       <div className="grid gap-4 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
         <div ref={previewRef} className="flex h-[240px] w-full items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white" />
         <div className="space-y-2 text-sm">
@@ -458,6 +498,7 @@ export default function StructureCanvas() {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -11,11 +11,22 @@ import { AnswerVerdict } from "@/components/test-prep/AnswerVerdict";
 import { ChoiceAnswer } from "@/components/test-prep/ChoiceAnswer";
 import { ClozeAnswer, MatchAnswer, OpenAnswer } from "@/components/test-prep/OtherAnswers";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
+import { InlineStructures } from "@/components/chemistry/InlineStructures";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
 
 export function QuestionCard({ page, view }: { page: PreparationController; view: QuestionView }) {
   const { q, idx, questions, mode, experience, next, finish, setIdx } = page;
+
+  // Названия веществ из вопроса и вариантов — одной строкой для поиска структур.
+  // Строится здесь, а не в InlineStructures: компонент получает уже готовый текст
+  // и остаётся переиспользуемым (разбор, объяснение, теория).
+  const structureText = [
+    String(q.text || q.body || ""),
+    ...view.displayEntries.map(({ option }) => optionLabel(option as Parameters<typeof optionLabel>[0])),
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return (
     <div className="test-question-card card space-y-4 sm:space-y-5">
@@ -32,6 +43,11 @@ export function QuestionCard({ page, view }: { page: PreparationController; view
       </div>
       <ChemRichText text={String(q.text || q.body || "")} className="text-lg font-semibold" />
       <QuestionMedia media={q.media} />
+
+      {/* Структуры по названиям — только в тренировке. Раскрытие идёт в потоке
+          карточки, под текстом вопроса: ни модалки, ни оверлея, ни автопрокрутки,
+          поэтому варианты остаются на экране и кликабельными. */}
+      {experience === "prepare" ? <InlineStructures text={structureText} /> : null}
 
       {/* Пометка о нескольких верных: иначе выбор идёт наугад и теряется
           второй правильный вариант. */}

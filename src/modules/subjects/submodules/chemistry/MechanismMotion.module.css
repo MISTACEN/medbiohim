@@ -1,0 +1,41 @@
+/*
+ * Плавная смена шага механизма: SVG шага перемонтируется по key, поэтому
+ * CSS-анимация входа перезапускается сама — без таймеров в React.
+ * 180 мс — в диапазоне 150–250 мс из требований, не «тормозит» клик по шагу.
+ */
+.swap {
+  animation: mech-swap-in 180ms ease-out both;
+}
+
+@keyframes mech-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Изменившиеся связи (рвётся/образуется) пульсируют ровно один цикл. */
+.bondPulse {
+  animation: mech-bond-pulse 720ms ease-in-out 1;
+}
+
+@keyframes mech-bond-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swap,
+  .bondPulse {
+    animation: none !important;
+  }
+}

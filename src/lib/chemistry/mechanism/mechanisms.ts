@@ -68,6 +68,7 @@ const sn2: Mechanism = {
     { label: "переходное состояние", energy: 90, stepId: "sn2-1" },
     { label: "продукты", energy: -20, stepId: "sn2-2" },
   ],
+  energyNote: "один горб",
   provenance: { note: "Один горб — признак согласованного SN2" },
 };
 
@@ -151,6 +152,7 @@ const sn1: Mechanism = {
     { label: "второе TS", energy: 40, stepId: "sn1-2" },
     { label: "продукт", energy: -25, stepId: "sn1-3" },
   ],
+  energyNote: "два горба и интермедиат",
   provenance: { note: "Два горба и «яма» интермедиата — признак SN1" },
 };
 

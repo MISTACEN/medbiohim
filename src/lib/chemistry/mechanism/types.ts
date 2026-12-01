@@ -70,5 +70,7 @@ export interface Mechanism {
   steps: MechanismStep[];
   /** Энергетический профиль: один горб у SN2, два у SN1. */
   energy?: EnergyPoint[];
+  /** Подпись к профилю для человека: «один горб», «два горба и интермедиат». */
+  energyNote?: string;
   provenance?: { source?: string; note?: string };
 }

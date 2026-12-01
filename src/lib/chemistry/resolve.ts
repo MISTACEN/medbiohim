@@ -1,4 +1,5 @@
 import type { ChemicalMolecule } from "./types";
+import { findRuSubstance } from "./ruNames.ts";
 
 /**
  * Ответ Worker'а `/chemistry/resolve` приходит в общем конверте
@@ -29,6 +30,26 @@ export function readChemistryResolve(httpOk: boolean, payload: unknown): Chemist
     return { ok: false, message: httpOk ? "Вещество не найдено" : "Сервис структур недоступен" };
   }
   return { ok: true, molecule };
+}
+
+/**
+ * Локальный шаг резолвера: русское название из словаря кафедры превращаем
+ * в молекулу с SMILES, чтобы не ходить в PubChem там, где ответ уже известен.
+ */
+export function localMoleculeFromRuName(query: string): ChemicalMolecule | null {
+  const hit = findRuSubstance(query);
+  if (!hit) return null;
+  return {
+    name: hit.name,
+    formula: hit.formula,
+    isomericSmiles: hit.smiles,
+    canonicalSmiles: hit.smiles,
+    provenance: {
+      source: "local",
+      sourceId: hit.name,
+      label: `Словарь кафедры: ${hit.name}`,
+    },
+  };
 }
 
 function errorMessage(error: unknown): string {

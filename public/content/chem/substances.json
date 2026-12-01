@@ -1,0 +1,1159 @@
+[
+ {
+  "name": "1,2-дихлорэтан",
+  "synonyms": [
+   "дихлорэтан"
+  ],
+  "smiles": "ClCCCl",
+  "formula": "C2H4Cl2",
+  "group": "галогенопроизводные"
+ },
+ {
+  "name": "2-метилпропан",
+  "synonyms": [
+   "изобутан"
+  ],
+  "smiles": "CC(C)C",
+  "formula": "C4H10",
+  "group": "алканы"
+ },
+ {
+  "name": "2-метилпропан-1-ол",
+  "synonyms": [
+   "изобутиловый спирт"
+  ],
+  "smiles": "CC(C)CO",
+  "formula": "C4H10O",
+  "group": "спирты"
+ },
+ {
+  "name": "2-метилпропан-2-ол",
+  "synonyms": [
+   "трет-бутиловый спирт"
+  ],
+  "smiles": "CC(C)(C)O",
+  "formula": "C4H10O",
+  "group": "спирты"
+ },
+ {
+  "name": "2-метилпропановая кислота",
+  "synonyms": [
+   "изомасляная кислота"
+  ],
+  "smiles": "CC(C)C(=O)O",
+  "formula": "C4H8O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "2-метилпропен",
+  "synonyms": [
+   "изобутилен"
+  ],
+  "smiles": "C=C(C)C",
+  "formula": "C4H8",
+  "group": "алкены"
+ },
+ {
+  "name": "акриловая кислота",
+  "synonyms": [
+   "проп-2-еновая кислота"
+  ],
+  "smiles": "C=CC(=O)O",
+  "formula": "C3H4O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "аланин",
+  "synonyms": [
+   "2-аминопропановая кислота",
+   "α-аланин"
+  ],
+  "smiles": "C[C@H](N)C(=O)O",
+  "formula": "C3H7NO2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "анилин",
+  "synonyms": [
+   "аминобензол",
+   "фениламин"
+  ],
+  "smiles": "Nc1ccccc1",
+  "formula": "C6H7N",
+  "group": "амины"
+ },
+ {
+  "name": "антрацен",
+  "synonyms": [],
+  "smiles": "c1ccc2cc3ccccc3cc2c1",
+  "formula": "C14H10",
+  "group": "арены"
+ },
+ {
+  "name": "аргинин",
+  "synonyms": [
+   "2-амино-5-гуанидинопентановая кислота"
+  ],
+  "smiles": "N=C(N)NCCCC[C@H](N)C(=O)O",
+  "formula": "C7H16N4O2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "аспарагиновая кислота",
+  "synonyms": [
+   "2-аминобутандиовая кислота"
+  ],
+  "smiles": "N[C@@H](CC(=O)O)C(=O)O",
+  "formula": "C4H7NO4",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "ацетамид",
+  "synonyms": [
+   "этанамид"
+  ],
+  "smiles": "CC(N)=O",
+  "formula": "C2H5NO",
+  "group": "прочее"
+ },
+ {
+  "name": "ацетилен",
+  "synonyms": [],
+  "smiles": "C#C",
+  "formula": "C2H2",
+  "group": "прочее"
+ },
+ {
+  "name": "ацетилсалициловая кислота",
+  "synonyms": [
+   "аспирин",
+   "2-ацетоксибензойная кислота"
+  ],
+  "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+  "formula": "C9H8O4",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "ацетон",
+  "synonyms": [
+   "диметилкетон",
+   "пропан-2-он",
+   "пропанон",
+   "пропанон-2"
+  ],
+  "smiles": "CC(C)=O",
+  "formula": "C3H6O",
+  "group": "кетоны"
+ },
+ {
+  "name": "ацетофенон",
+  "synonyms": [
+   "ацетилбензол",
+   "метилфенилкетон",
+   "фенилэтанон"
+  ],
+  "smiles": "CC(=O)c1ccccc1",
+  "formula": "C8H8O",
+  "group": "кетоны"
+ },
+ {
+  "name": "бензальдегид",
+  "synonyms": [
+   "бензойный альдегид",
+   "фенилметаналь"
+  ],
+  "smiles": "O=Cc1ccccc1",
+  "formula": "C7H6O",
+  "group": "альдегиды",
+  "note": "Альдегид ароматического ряда; «бензойный альдегид» — то же вещество."
+ },
+ {
+  "name": "бензиловый спирт",
+  "synonyms": [
+   "фенилметанол"
+  ],
+  "smiles": "OCc1ccccc1",
+  "formula": "C7H8O",
+  "group": "спирты"
+ },
+ {
+  "name": "бензойная кислота",
+  "synonyms": [
+   "бензойная"
+  ],
+  "smiles": "O=C(O)c1ccccc1",
+  "formula": "C7H6O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "бензол",
+  "synonyms": [],
+  "smiles": "c1ccccc1",
+  "formula": "C6H6",
+  "group": "арены"
+ },
+ {
+  "name": "бромбензол",
+  "synonyms": [],
+  "smiles": "Brc1ccccc1",
+  "formula": "C6H5Br",
+  "group": "арены"
+ },
+ {
+  "name": "бромэтан",
+  "synonyms": [
+   "этилбромид"
+  ],
+  "smiles": "CCBr",
+  "formula": "C2H5Br",
+  "group": "галогенопроизводные"
+ },
+ {
+  "name": "бут-1-ен",
+  "synonyms": [
+   "бутилен"
+  ],
+  "smiles": "C=CCC",
+  "formula": "C4H8",
+  "group": "алкены"
+ },
+ {
+  "name": "бут-2-ен",
+  "synonyms": [],
+  "smiles": "CC=CC",
+  "formula": "C4H8",
+  "group": "алкены"
+ },
+ {
+  "name": "бута-1,3-диен",
+  "synonyms": [
+   "дивинил"
+  ],
+  "smiles": "C=CC=C",
+  "formula": "C4H6",
+  "group": "диены"
+ },
+ {
+  "name": "бутан",
+  "synonyms": [],
+  "smiles": "CCCC",
+  "formula": "C4H10",
+  "group": "алканы"
+ },
+ {
+  "name": "бутан-1-ол",
+  "synonyms": [
+   "бутиловый спирт",
+   "н-бутанол"
+  ],
+  "smiles": "CCCCO",
+  "formula": "C4H10O",
+  "group": "спирты"
+ },
+ {
+  "name": "бутан-2-ол",
+  "synonyms": [
+   "втор-бутиловый спирт"
+  ],
+  "smiles": "CCC(C)O",
+  "formula": "C4H10O",
+  "group": "спирты"
+ },
+ {
+  "name": "бутан-2-он",
+  "synonyms": [
+   "метилэтилкетон"
+  ],
+  "smiles": "CCCC(C)=O",
+  "formula": "C5H10O",
+  "group": "кетоны"
+ },
+ {
+  "name": "бутендиовая кислота",
+  "synonyms": [
+   "бутен-2-диовая",
+   "бутен-2-диовая кислота",
+   "малеиновая",
+   "малеиновая кислота",
+   "цис-бутен-2-диовая кислота",
+   "цис-бутендиовая кислота"
+  ],
+  "smiles": "OC(=O)/C=C\\C(O)=O",
+  "formula": "C4H4O4",
+  "note": "цис-Изомер; карбоксильные группы по одну сторону двойной связи.",
+  "group": "прочее"
+ },
+ {
+  "name": "бутин-2",
+  "synonyms": [
+   "2-бутин",
+   "диметилацетилен"
+  ],
+  "smiles": "CC#CC",
+  "formula": "C4H6",
+  "group": "алкины"
+ },
+ {
+  "name": "валин",
+  "synonyms": [
+   "2-амино-3-метилбутановая кислота"
+  ],
+  "smiles": "CC(C)[C@H](N)C(=O)O",
+  "formula": "C5H11NO2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "винная кислота",
+  "synonyms": [
+   "2,3-дигидроксибутандиовая кислота",
+   "винная"
+  ],
+  "smiles": "O=C(O)C(O)C(O)C(=O)O",
+  "formula": "C4H6O6",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "гидрохинон",
+  "synonyms": [
+   "бензол-1,4-диол"
+  ],
+  "smiles": "Oc1ccc(O)cc1",
+  "formula": "C6H6O2",
+  "group": "фенолы"
+ },
+ {
+  "name": "гистидин",
+  "synonyms": [
+   "2-амино-3-имидазол-4-илпропановая кислота"
+  ],
+  "smiles": "N[C@@H](Cc1c[nH]cn1)C(=O)O",
+  "formula": "C6H9N3O2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "глицерин",
+  "synonyms": [
+   "пропантриол-1,2,3",
+   "глицерол"
+  ],
+  "smiles": "OCC(O)CO",
+  "formula": "C3H8O3",
+  "note": "Трёхатомный спирт.",
+  "group": "прочее"
+ },
+ {
+  "name": "глицериновый альдегид",
+  "synonyms": [
+   "2,3-дигидроксипропаналь",
+   "глицеральдегид"
+  ],
+  "smiles": "O=C[C@@H](O)CO",
+  "formula": "C3H6O3",
+  "group": "альдегиды",
+  "note": "Простейшая альдотриоза: альдегидная группа и две гидроксильные."
+ },
+ {
+  "name": "глицин",
+  "synonyms": [
+   "аминоуксусная кислота",
+   "гликокол"
+  ],
+  "smiles": "NCC(=O)O",
+  "formula": "C2H5NO2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "глутаминовая кислота",
+  "synonyms": [
+   "2-аминопентандиовая кислота"
+  ],
+  "smiles": "N[C@@H](CCC(=O)O)C(=O)O",
+  "formula": "C5H9NO4",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "глутаровая кислота",
+  "synonyms": [
+   "пентандиовая кислота"
+  ],
+  "smiles": "O=C(O)CCCC(=O)O",
+  "formula": "C5H8O4",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "глюкоза",
+  "synonyms": [
+   "D-глюкоза",
+   "виноградный сахар",
+   "декстроза"
+  ],
+  "smiles": "OC[C@H]1OC(O)[C@H](O)[C@@H](O)[C@@H]1O",
+  "formula": "C6H12O6",
+  "group": "углеводы",
+  "note": "Пиранозная форма."
+ },
+ {
+  "name": "дезоксирибоза",
+  "synonyms": [
+   "2-дезокси-D-рибоза"
+  ],
+  "smiles": "OC[C@H]1O[C@H](O)C[C@@H]1O",
+  "formula": "C5H10O4",
+  "group": "углеводы"
+ },
+ {
+  "name": "диметиламин",
+  "synonyms": [],
+  "smiles": "CNC",
+  "formula": "C2H7N",
+  "group": "амины"
+ },
+ {
+  "name": "диэтиламин",
+  "synonyms": [],
+  "smiles": "CCNCC",
+  "formula": "C4H11N",
+  "group": "амины"
+ },
+ {
+  "name": "диэтиловый эфир",
+  "synonyms": [
+   "этоксиэтан",
+   "серный эфир"
+  ],
+  "smiles": "CCOCC",
+  "formula": "C4H10O",
+  "group": "простые эфиры"
+ },
+ {
+  "name": "изолейцин",
+  "synonyms": [
+   "2-амино-3-метилпентановая кислота"
+  ],
+  "smiles": "CC[C@H](C)[C@H](N)C(=O)O",
+  "formula": "C6H13NO2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "лактоза",
+  "synonyms": [
+   "молочный сахар"
+  ],
+  "smiles": "OC[C@H]1O[C@@H](O[C@H]2[C@H](O)[C@@H](O)[C@@H](O)O[C@@H]2CO)[C@H](O)[C@@H](O)[C@@H]1O",
+  "formula": "C12H22O11",
+  "group": "углеводы"
+ },
+ {
+  "name": "лейцин",
+  "synonyms": [
+   "2-амино-4-метилпентановая кислота"
+  ],
+  "smiles": "CC(C)C[C@H](N)C(=O)O",
+  "formula": "C6H13NO2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "лизин",
+  "synonyms": [
+   "2,6-диаминогексановая кислота"
+  ],
+  "smiles": "NCCCC[C@H](N)C(=O)O",
+  "formula": "C6H14N2O2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "лимонная кислота",
+  "synonyms": [
+   "2-гидроксипропан-1,2,3-трикарбоновая кислота",
+   "лимонная"
+  ],
+  "smiles": "O=C(O)CC(O)(CC(=O)O)C(=O)O",
+  "formula": "C6H8O7",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "малоновая кислота",
+  "synonyms": [
+   "малоновая",
+   "пропандиовая кислота"
+  ],
+  "smiles": "O=C(O)CC(=O)O",
+  "formula": "C3H4O4",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "мальтоза",
+  "synonyms": [
+   "солодовый сахар"
+  ],
+  "smiles": "OC[C@H]1O[C@@H](O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@H](O)[C@@H](O)[C@@H]1O",
+  "formula": "C12H22O11",
+  "group": "углеводы"
+ },
+ {
+  "name": "масляная кислота",
+  "synonyms": [
+   "бутановая кислота"
+  ],
+  "smiles": "CCCC(=O)O",
+  "formula": "C4H8O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "масляный альдегид",
+  "synonyms": [
+   "бутаналь"
+  ],
+  "smiles": "CCCC=O",
+  "formula": "C4H8O",
+  "group": "альдегиды"
+ },
+ {
+  "name": "метан",
+  "synonyms": [
+   "природный газ"
+  ],
+  "smiles": "C",
+  "formula": "CH4",
+  "group": "алканы"
+ },
+ {
+  "name": "метанол",
+  "synonyms": [
+   "древесный спирт",
+   "метиловый спирт"
+  ],
+  "smiles": "CO",
+  "formula": "CH4O",
+  "group": "спирты"
+ },
+ {
+  "name": "метил-трет-бутиловый эфир",
+  "synonyms": [
+   "МТБЭ"
+  ],
+  "smiles": "COC(C)(C)C",
+  "formula": "C5H12O",
+  "group": "простые эфиры"
+ },
+ {
+  "name": "метиламин",
+  "synonyms": [
+   "аминометан"
+  ],
+  "smiles": "CN",
+  "formula": "CH5N",
+  "group": "амины"
+ },
+ {
+  "name": "метилацетат",
+  "synonyms": [
+   "метиловый эфир уксусной кислоты"
+  ],
+  "smiles": "COC(C)=O",
+  "formula": "C3H6O2",
+  "group": "сложные эфиры"
+ },
+ {
+  "name": "метилбензоат",
+  "synonyms": [],
+  "smiles": "COC(=O)c1ccccc1",
+  "formula": "C8H8O2",
+  "group": "сложные эфиры"
+ },
+ {
+  "name": "метилформиат",
+  "synonyms": [
+   "метиловый эфир муравьиной кислоты"
+  ],
+  "smiles": "COC=O",
+  "formula": "C2H4O2",
+  "group": "сложные эфиры"
+ },
+ {
+  "name": "метилциклопропан",
+  "synonyms": [],
+  "smiles": "CC1CC1",
+  "formula": "C4H8",
+  "group": "прочее"
+ },
+ {
+  "name": "метионин",
+  "synonyms": [
+   "2-амино-4-метилтиобутановая кислота"
+  ],
+  "smiles": "CSCC[C@H](N)C(=O)O",
+  "formula": "C5H11NO2S",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "молочная кислота",
+  "synonyms": [
+   "2-гидроксипропановая кислота",
+   "молочная"
+  ],
+  "smiles": "CC(O)C(=O)O",
+  "formula": "C3H6O3",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "мочевина",
+  "synonyms": [
+   "диамид угольной кислоты",
+   "карбамид"
+  ],
+  "smiles": "NC(N)=O",
+  "formula": "CH4N2O",
+  "group": "амины"
+ },
+ {
+  "name": "муравьиная кислота",
+  "synonyms": [
+   "метановая кислота",
+   "муравьиная"
+  ],
+  "smiles": "O=CO",
+  "formula": "CH2O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "нафталин",
+  "synonyms": [],
+  "smiles": "c1ccc2ccccc2c1",
+  "formula": "C10H8",
+  "group": "арены"
+ },
+ {
+  "name": "нитробензол",
+  "synonyms": [],
+  "smiles": "O=[N+]([O-])c1ccccc1",
+  "formula": "C6H5NO2",
+  "group": "арены"
+ },
+ {
+  "name": "о-ксилол",
+  "synonyms": [
+   "1,2-диметилбензол",
+   "орто-ксилол"
+  ],
+  "smiles": "Cc1ccccc1C",
+  "formula": "C8H10",
+  "group": "арены"
+ },
+ {
+  "name": "олеиновая кислота",
+  "synonyms": [
+   "цис-октадец-9-еновая кислота"
+  ],
+  "smiles": "CCCCCCCC/C=C\\CCCCCCCC(=O)O",
+  "formula": "C18H34O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "п-крезол",
+  "synonyms": [
+   "4-метилфенол",
+   "пара-крезол"
+  ],
+  "smiles": "Cc1ccc(O)cc1",
+  "formula": "C7H8O",
+  "group": "фенолы"
+ },
+ {
+  "name": "п-нитрофенол",
+  "synonyms": [
+   "4-нитрофенол",
+   "нитрофенол"
+  ],
+  "smiles": "O=[N+]([O-])c1ccc(O)cc1",
+  "formula": "C6H5NO3",
+  "group": "прочее"
+ },
+ {
+  "name": "п-толуидин",
+  "synonyms": [
+   "4-метиланилин",
+   "пара-толуидин"
+  ],
+  "smiles": "Cc1ccc(N)cc1",
+  "formula": "C7H9N",
+  "group": "амины"
+ },
+ {
+  "name": "пентановая кислота",
+  "synonyms": [
+   "валериановая кислота"
+  ],
+  "smiles": "CCCCC(=O)O",
+  "formula": "C5H10O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "пиридин",
+  "synonyms": [],
+  "smiles": "c1ccncc1",
+  "formula": "C5H5N",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "пирокатехин",
+  "synonyms": [
+   "бензол-1,2-диол"
+  ],
+  "smiles": "Oc1ccccc1O",
+  "formula": "C6H6O2",
+  "group": "фенолы"
+ },
+ {
+  "name": "пиррол",
+  "synonyms": [],
+  "smiles": "c1cc[nH]c1",
+  "formula": "C4H5N",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "пролин",
+  "synonyms": [
+   "пирролидин-2-карбоновая кислота"
+  ],
+  "smiles": "O=C(O)[C@@H]1CCCN1",
+  "formula": "C5H9NO2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "пропан",
+  "synonyms": [],
+  "smiles": "CCC",
+  "formula": "C3H8",
+  "group": "алканы"
+ },
+ {
+  "name": "пропан-1,2,3-триол",
+  "synonyms": [
+   "глицерол"
+  ],
+  "smiles": "OCC(O)CO",
+  "formula": "C3H8O3",
+  "group": "спирты"
+ },
+ {
+  "name": "пропан-1-ол",
+  "synonyms": [
+   "пропиловый спирт",
+   "н-пропанол"
+  ],
+  "smiles": "CCCO",
+  "formula": "C3H8O",
+  "group": "спирты"
+ },
+ {
+  "name": "пропан-2-ол",
+  "synonyms": [
+   "изопропиловый спирт",
+   "изопропанол"
+  ],
+  "smiles": "CC(C)O",
+  "formula": "C3H8O",
+  "group": "спирты"
+ },
+ {
+  "name": "пропаналь",
+  "synonyms": [
+   "пропионовый альдегид"
+  ],
+  "smiles": "CCC=O",
+  "formula": "C3H6O",
+  "group": "альдегиды"
+ },
+ {
+  "name": "пропановая кислота",
+  "synonyms": [
+   "пропионовая кислота"
+  ],
+  "smiles": "CCC(=O)O",
+  "formula": "C3H6O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "пропен",
+  "synonyms": [
+   "пропилен"
+  ],
+  "smiles": "C=CC",
+  "formula": "C3H6",
+  "group": "алкены"
+ },
+ {
+  "name": "пропин",
+  "synonyms": [
+   "метилацетилен"
+  ],
+  "smiles": "C#CC",
+  "formula": "C3H4",
+  "group": "алкины"
+ },
+ {
+  "name": "рибоза",
+  "synonyms": [
+   "D-рибоза"
+  ],
+  "smiles": "OC[C@H]1O[C@H](O)[C@H](O)[C@@H]1O",
+  "formula": "C5H10O5",
+  "group": "углеводы"
+ },
+ {
+  "name": "салициловая кислота",
+  "synonyms": [
+   "2-гидроксибензойная кислота"
+  ],
+  "smiles": "O=C(O)c1ccccc1O",
+  "formula": "C7H6O3",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "сахароза",
+  "synonyms": [
+   "свекловичный сахар",
+   "тростниковый сахар"
+  ],
+  "smiles": "OC[C@H]1O[C@@](CO)(O[C@H]2O[C@H](CO)[C@@H](O)[C@H](O)[C@H]2O)[C@@H](O)[C@@H]1O",
+  "formula": "C12H22O11",
+  "group": "углеводы"
+ },
+ {
+  "name": "серин",
+  "synonyms": [
+   "2-амино-3-гидроксипропановая кислота"
+  ],
+  "smiles": "N[C@@H](CO)C(=O)O",
+  "formula": "C3H7NO3",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "стирол",
+  "synonyms": [
+   "винилбензол",
+   "этенилбензол"
+  ],
+  "smiles": "C=Cc1ccccc1",
+  "formula": "C8H8",
+  "group": "арены"
+ },
+ {
+  "name": "тетрахлорметан",
+  "synonyms": [
+   "четыреххлористый углерод"
+  ],
+  "smiles": "ClC(Cl)(Cl)Cl",
+  "formula": "CCl4",
+  "group": "галогенопроизводные"
+ },
+ {
+  "name": "тиофен",
+  "synonyms": [
+   "тиофуран"
+  ],
+  "smiles": "c1ccsc1",
+  "formula": "C4H4S",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "тирозин",
+  "synonyms": [
+   "2-амино-3-(4-гидроксифенил)пропановая кислота"
+  ],
+  "smiles": "N[C@@H](Cc1ccc(O)cc1)C(=O)O",
+  "formula": "C9H11NO3",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "толуол",
+  "synonyms": [
+   "метилбензол"
+  ],
+  "smiles": "Cc1ccccc1",
+  "formula": "C7H8",
+  "group": "арены"
+ },
+ {
+  "name": "треонин",
+  "synonyms": [
+   "2-амино-3-гидроксибутановая кислота"
+  ],
+  "smiles": "C[C@@H](O)[C@H](N)C(=O)O",
+  "formula": "C4H9NO3",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "триметиламин",
+  "synonyms": [],
+  "smiles": "CN(C)C",
+  "formula": "C3H9N",
+  "group": "амины"
+ },
+ {
+  "name": "триптофан",
+  "synonyms": [
+   "2-амино-3-индол-3-илпропановая кислота"
+  ],
+  "smiles": "N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O",
+  "formula": "C11H12N2O2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "трихлоруксусная кислота",
+  "synonyms": [],
+  "smiles": "O=C(O)C(Cl)(Cl)Cl",
+  "formula": "C2HCl3O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "уксусная кислота",
+  "synonyms": [
+   "уксусная",
+   "этановая кислота"
+  ],
+  "smiles": "CC(=O)O",
+  "formula": "C2H4O2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "уксусный альдегид",
+  "synonyms": [
+   "ацетальдегид",
+   "этаналь"
+  ],
+  "smiles": "CC=O",
+  "formula": "C2H4O",
+  "group": "альдегиды"
+ },
+ {
+  "name": "фенилаланин",
+  "synonyms": [
+   "2-амино-3-фенилпропановая кислота"
+  ],
+  "smiles": "N[C@@H](Cc1ccccc1)C(=O)O",
+  "formula": "C9H11NO2",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "фенол",
+  "synonyms": [
+   "гидроксибензол",
+   "карболовая кислота"
+  ],
+  "smiles": "Oc1ccccc1",
+  "formula": "C6H6O",
+  "group": "фенолы"
+ },
+ {
+  "name": "формальдегид",
+  "synonyms": [
+   "метаналь",
+   "муравьиный альдегид"
+  ],
+  "smiles": "C=O",
+  "formula": "CH2O",
+  "group": "альдегиды"
+ },
+ {
+  "name": "фруктоза",
+  "synonyms": [
+   "D-фруктоза",
+   "левулоза",
+   "фруктовый сахар"
+  ],
+  "smiles": "OC[C@H]1O[C@](O)(CO)[C@@H](O)[C@@H]1O",
+  "formula": "C6H12O6",
+  "group": "углеводы",
+  "note": "Фуранозная форма."
+ },
+ {
+  "name": "фумаровая кислота",
+  "synonyms": [
+   "транс-бутен-2-диовая кислота",
+   "транс-бутендиовая кислота",
+   "фумаровая"
+  ],
+  "smiles": "O=C(O)/C=C/C(=O)O",
+  "formula": "C4H4O4",
+  "group": "карбоновые кислоты",
+  "note": "транс-Изомер бутендиовой кислоты."
+ },
+ {
+  "name": "фуран",
+  "synonyms": [],
+  "smiles": "c1ccoc1",
+  "formula": "C4H4O",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "хлорбензол",
+  "synonyms": [],
+  "smiles": "Clc1ccccc1",
+  "formula": "C6H5Cl",
+  "group": "арены"
+ },
+ {
+  "name": "хлорометан",
+  "synonyms": [
+   "метилхлорид"
+  ],
+  "smiles": "CCl",
+  "formula": "CH3Cl",
+  "group": "галогенопроизводные"
+ },
+ {
+  "name": "хлороформ",
+  "synonyms": [
+   "трихлорметан"
+  ],
+  "smiles": "ClC(Cl)Cl",
+  "formula": "CHCl3",
+  "group": "галогенопроизводные"
+ },
+ {
+  "name": "хлоруксусная кислота",
+  "synonyms": [
+   "2-хлорэтановая кислота"
+  ],
+  "smiles": "O=C(O)CCl",
+  "formula": "C2H3ClO2",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "хлорэтан",
+  "synonyms": [
+   "этилхлорид"
+  ],
+  "smiles": "CCCl",
+  "formula": "C2H5Cl",
+  "group": "галогенопроизводные"
+ },
+ {
+  "name": "циклогексан",
+  "synonyms": [],
+  "smiles": "C1CCCCC1",
+  "formula": "C6H12",
+  "group": "алканы"
+ },
+ {
+  "name": "цистеин",
+  "synonyms": [
+   "2-амино-3-меркаптопропановая кислота"
+  ],
+  "smiles": "N[C@@H](CS)C(=O)O",
+  "formula": "C3H7NO2S",
+  "group": "аминокислоты"
+ },
+ {
+  "name": "щавелевая кислота",
+  "synonyms": [
+   "щавелевая",
+   "этандиовая кислота"
+  ],
+  "smiles": "O=C(O)C(=O)O",
+  "formula": "C2H2O4",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "этан",
+  "synonyms": [],
+  "smiles": "CC",
+  "formula": "C2H6",
+  "group": "алканы"
+ },
+ {
+  "name": "этан-1,2-диол",
+  "synonyms": [],
+  "smiles": "OCCO",
+  "formula": "C2H6O2",
+  "group": "спирты"
+ },
+ {
+  "name": "этанол",
+  "synonyms": [
+   "винный спирт",
+   "этиловый спирт"
+  ],
+  "smiles": "CCO",
+  "formula": "C2H6O",
+  "group": "спирты"
+ },
+ {
+  "name": "этен",
+  "synonyms": [],
+  "smiles": "C=C",
+  "formula": "C2H4",
+  "group": "алкены"
+ },
+ {
+  "name": "этиламин",
+  "synonyms": [
+   "аминоэтан"
+  ],
+  "smiles": "CCN",
+  "formula": "C2H7N",
+  "group": "амины"
+ },
+ {
+  "name": "этилацетат",
+  "synonyms": [
+   "этиловый эфир уксусной кислоты"
+  ],
+  "smiles": "CCOC(C)=O",
+  "formula": "C4H8O2",
+  "group": "сложные эфиры"
+ },
+ {
+  "name": "этилбензол",
+  "synonyms": [],
+  "smiles": "CCc1ccccc1",
+  "formula": "C8H10",
+  "group": "арены"
+ },
+ {
+  "name": "этилен",
+  "synonyms": [],
+  "smiles": "C=C",
+  "formula": "C2H4",
+  "group": "прочее"
+ },
+ {
+  "name": "этиленгликоль",
+  "synonyms": [
+   "этандиол-1,2"
+  ],
+  "smiles": "OCCO",
+  "formula": "C2H6O2",
+  "note": "Двухатомный спирт.",
+  "group": "прочее"
+ },
+ {
+  "name": "этин",
+  "synonyms": [],
+  "smiles": "C#C",
+  "formula": "C2H2",
+  "group": "алкины"
+ },
+ {
+  "name": "яблочная кислота",
+  "synonyms": [
+   "2-гидроксибутандиовая кислота",
+   "яблочная"
+  ],
+  "smiles": "O=C(O)CC(O)C(=O)O",
+  "formula": "C4H6O5",
+  "group": "карбоновые кислоты"
+ },
+ {
+  "name": "янтарная кислота",
+  "synonyms": [
+   "бутандиовая кислота",
+   "янтарная"
+  ],
+  "smiles": "O=C(O)CCC(=O)O",
+  "formula": "C4H6O4",
+  "group": "карбоновые кислоты"
+ }
+]

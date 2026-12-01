@@ -12,7 +12,14 @@ describe("ChemistryModule", () => {
   it("показывает все разделы, но монтирует только открытый", () => {
     render(<ChemistryModule />);
 
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+    // Рабочий стол структур внутри раздела «Структуры» рисует свои вкладки
+    // (2D/3D/VSEPR/…), поэтому берём только вкладки самого модуля по префиксу id.
+    expect(
+      screen
+        .getAllByRole("tab")
+        .filter((tab) => tab.id.startsWith("chem-tab-"))
+        .map((tab) => tab.textContent),
+    ).toEqual([
       "Структуры",
       "Эффекты",
       "Реакции",

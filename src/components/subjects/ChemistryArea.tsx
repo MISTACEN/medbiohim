@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * Химия внутри страницы предмета: ядро, таблица элементов, уравнивание реакций,
- * растворы и pH, генератор вариантов, лаборатория и растворимость — всё
- * рендерится здесь же, без перехода на отдельные страницы.
+ * Химия внутри страницы предмета: структуры (единый ввод + 2D/3D/VSEPR/проекции/
+ * механизмы/карточка), таблица элементов, уравнивание реакций, растворы и pH,
+ * генератор вариантов, лаборатория и растворимость — всё рендерится здесь же,
+ * без перехода на отдельные страницы.
  *
  * Раньше эти разделы жили на `/chemistry/*`, `/periodic` и во вкладках «Инструментов»,
  * то есть одно и то же открывалось из трёх мест. Теперь единственная точка входа —
@@ -13,10 +14,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import clsx from "clsx";
-import { Atom, Beaker, Calculator, Droplets, FlaskConical, Layers, ListChecks, Shapes, Sigma } from "lucide-react";
+import { Atom, Beaker, Calculator, Droplets, FlaskConical, ListChecks, Shapes, Sigma } from "lucide-react";
 import {
   ChemTools,
-  ChemistryWorkbench,
   EffectsReference,
   LabBench,
   PeriodicTable,
@@ -24,13 +24,12 @@ import {
   ReactionBalancer,
 } from "@/modules/subjects/submodules/chemistry";
 import { SolubilityTableView } from "@/components/tools/SolubilityTableView";
-import StructureStudio from "@/components/chemistry/StructureStudio";
+import { StructuresArea } from "@/components/subjects/StructuresArea";
 
-type ChemSection = "core" | "structures" | "effects" | "elements" | "reactions" | "solutions" | "practice" | "lab" | "solubility";
+type ChemSection = "structures" | "effects" | "elements" | "reactions" | "solutions" | "practice" | "lab" | "solubility";
 
 const SECTIONS: Array<{ id: ChemSection; label: string; Icon: typeof Atom }> = [
-  { id: "core", label: "Ядро", Icon: Layers },
-  { id: "structures", label: "Формулы", Icon: Shapes },
+  { id: "structures", label: "Структуры", Icon: Shapes },
   { id: "effects", label: "Эффекты", Icon: Sigma },
   { id: "elements", label: "Элементы", Icon: Atom },
   { id: "reactions", label: "Реакции", Icon: FlaskConical },
@@ -40,20 +39,22 @@ const SECTIONS: Array<{ id: ChemSection; label: string; Icon: typeof Atom }> = [
   { id: "solubility", label: "Растворимость", Icon: Calculator },
 ];
 
-function isChemSection(value: string | null): value is ChemSection {
-  return SECTIONS.some((section) => section.id === value);
+/**
+ * Раздел из адреса. `core` — прежний id рабочего стола структур (раздел «Ядро»):
+ * старые ссылки `?tab=chem&section=core` ведут в тот же единый раздел.
+ */
+function parseSection(value: string | null): ChemSection | null {
+  if (value === "core") return "structures";
+  return SECTIONS.some((section) => section.id === value) ? (value as ChemSection) : null;
 }
 
 export function ChemistryArea() {
   const search = useSearchParams();
-  const [section, setSection] = useState<ChemSection>(() => {
-    const fromUrl = search.get("section");
-    return isChemSection(fromUrl) ? fromUrl : "core";
-  });
+  const [section, setSection] = useState<ChemSection>(() => parseSection(search.get("section")) ?? "structures");
 
   useEffect(() => {
-    const fromUrl = search.get("section");
-    if (isChemSection(fromUrl) && fromUrl !== section) setSection(fromUrl);
+    const fromUrl = parseSection(search.get("section"));
+    if (fromUrl && fromUrl !== section) setSection(fromUrl);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
@@ -91,8 +92,7 @@ export function ChemistryArea() {
         ))}
       </div>
 
-      {section === "core" && <ChemistryWorkbench embedded />}
-      {section === "structures" && <StructureStudio />}
+      {section === "structures" && <StructuresArea />}
       {section === "effects" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Электронные эффекты</h2>

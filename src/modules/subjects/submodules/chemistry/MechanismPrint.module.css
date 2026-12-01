@@ -1,0 +1,81 @@
+/*
+ * Печать выбранного механизма. Портал печатного листа вставляется прямо
+ * в <body>, поэтому остальные дети body скрываются одним правилом — иначе
+ * пришлось бы «разворачивать» position/overflow у всех предков карточки.
+ * На экране лист не виден никогда: display:none вне @media print.
+ */
+.sheet {
+  display: none;
+}
+
+.section {
+  break-inside: auto;
+}
+
+.section + .section {
+  break-before: page;
+}
+
+.title {
+  margin: 0 0 2px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.summary {
+  margin: 0 0 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  break-inside: avoid;
+  margin: 0 0 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.stepTitle {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.figure {
+  max-width: 460px;
+}
+
+.text {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.footer {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+@media print {
+  .sheet {
+    display: block;
+    break-inside: auto;
+  }
+
+  /* На лист идёт только механизм, а не вся страница модуля. */
+  :global(html[data-print-scope="chem-mechanism"]) body > *:not(.sheet) {
+    display: none !important;
+  }
+
+  .figure {
+    max-width: 440px;
+  }
+}

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { resolvePubChem } from "@/lib/chemistry/pubchem";
+import { localMoleculeFromRuName } from "@/lib/chemistry/resolve";
 import { validateChemicalMolecule } from "@/lib/chemistry/validation";
 import type { ChemicalResolverResponse } from "@/lib/chemistry/types";
 
@@ -17,7 +18,8 @@ export async function GET(request: Request) {
   }
 
   try {
-    const molecule = await resolvePubChem(query);
+    // Русский словарь отвечает мгновенно и без сети; PubChem — запасной путь.
+    const molecule = localMoleculeFromRuName(query) ?? (await resolvePubChem(query));
     if (!molecule) {
       return NextResponse.json({ query, molecule: null, error: "Вещество не найдено" } satisfies ChemicalResolverResponse, { status: 404 });
     }
