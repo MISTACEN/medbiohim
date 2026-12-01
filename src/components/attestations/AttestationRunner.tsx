@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { RichChemText } from "@/components/chemistry/RichChemText";
 import type { Attestation, AttestationItem, AttestationType } from "@/types/attestations";
 import { ATTESTATION_TYPE_LABELS } from "@/types/attestations";
 
@@ -425,7 +426,12 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                               </div>
                               {isChecked && item.explanation && (
                                 <div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs leading-5 text-slate-500">
-                                  <ChemRichText text={item.explanation} className="space-y-1" />
+                                  <RichChemText
+                                  text={item.explanation}
+                                  renderText={(chunk, key) => (
+                                    <ChemRichText key={key} text={chunk} className="space-y-1" />
+                                  )}
+                                />
                                 </div>
                               )}
                             </div>
@@ -461,7 +467,12 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                               {revealed[item.id] && item.answer && (
                                 <div className="rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/50 px-3.5 py-3 text-sm leading-6 text-[var(--status-ok-fg)]">
                                   <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--status-ok-fg)]">Эталонный ответ</div>
-                                  <ChemRichText text={item.answer} className="space-y-1" />
+                                  <RichChemText
+                                  text={item.answer}
+                                  renderText={(chunk, key) => (
+                                    <ChemRichText key={key} text={chunk} className="space-y-1" />
+                                  )}
+                                />
                                 </div>
                               )}
                             </div>
@@ -478,7 +489,12 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                           )}
                           {isTheory && revealed[item.id] && item.answer && (
                             <div className="mt-2 rounded-xl bg-slate-50 px-3.5 py-3 text-sm leading-6 text-slate-600">
-                              <ChemRichText text={item.answer} className="space-y-2" />
+                              <RichChemText
+                                  text={item.answer}
+                                  renderText={(chunk, key) => (
+                                    <ChemRichText key={key} text={chunk} className="space-y-1" />
+                                  )}
+                                />
                             </div>
                           )}
                           {isTheory && !item.answer && (

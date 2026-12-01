@@ -36,7 +36,6 @@ export function ChemistryWorkbench({
   const [tab, setTab] = useState<TabKey>("2d");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [showMech, setShowMech] = useState(0);
 
   async function resolve(event?: FormEvent, override?: string) {
     event?.preventDefault();
@@ -181,26 +180,9 @@ export function ChemistryWorkbench({
       <section className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6">
         <header>
           <h2 className="text-xl font-bold">Механизмы · стрелки электронов</h2>
-          <p className="mt-1 text-sm text-slate-500">Curly arrows (пары e⁻). Позже — привязка к атомам RDKit и анимация шагов.</p>
+          <p className="mt-1 text-sm text-slate-500">Curly arrows: пары e⁻, шаги, энергопрофиль. Стрелки привязаны к атомам и связям, а не к картинке.</p>
         </header>
-        <div className="flex flex-wrap gap-2">
-          {mechanismDemos.map((m, i) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => setShowMech(i)}
-              className={
-                "rounded-lg border px-3 py-2 text-sm " +
-                (showMech === i
-                  ? "border-indigo-600 bg-indigo-600 font-semibold text-white"
-                  : "border-[var(--border)] text-slate-700 hover:border-indigo-300")
-              }
-            >
-              {m.name}
-            </button>
-          ))}
-        </div>
-        <MechanismView mechanism={mechanismDemos[showMech]} />
+        <MechanismView mechanisms={mechanismDemos} />
       </section>
     </section>
   );

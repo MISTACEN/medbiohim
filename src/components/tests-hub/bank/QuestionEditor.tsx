@@ -1,8 +1,10 @@
 "use client";
 
+import { useRef } from "react";
 import { Check, Plus, Save, Trash2 } from "lucide-react";
 
 import type { EditDraft, EditOption } from "./model";
+import { EffectInserter } from "./EffectInserter";
 
 type Props = {
   number: number;
@@ -19,6 +21,34 @@ type Props = {
 
 /** Быстрое admin-исправление вопроса внутри карточки банка. */
 export function QuestionEditor({ number, draft, setDraft, updateOption, addOption, removeOption, saveMessage, saving, onSave, onClose }: Props) {
+  const answerRef = useRef<HTMLInputElement>(null);
+  /** Последняя позиция курсора в поле эталона: select её не сбрасывает. */
+  const caretRef = useRef<number | null>(null);
+
+  function rememberCaret() {
+    const el = answerRef.current;
+    if (el && el.selectionStart != null) caretRef.current = el.selectionStart;
+  }
+
+  /** Вставка `{{eff:id}}` в позицию курсора, иначе — в конец эталона. */
+  function insertEffectToken(token: string) {
+    const el = answerRef.current;
+    const value = draft.answer;
+    const fromCaret = el != null && document.activeElement === el;
+    const caret = fromCaret ? el!.selectionStart ?? value.length : caretRef.current ?? value.length;
+    const start = Math.min(caret, value.length);
+    const end = fromCaret ? Math.min(el!.selectionEnd ?? start, value.length) : start;
+    setDraft({ ...draft, answer: value.slice(0, start) + token + value.slice(end) });
+    caretRef.current = start + token.length;
+    requestAnimationFrame(() => {
+      const node = answerRef.current;
+      if (!node) return;
+      node.focus();
+      const cursor = Math.min(caretRef.current ?? node.value.length, node.value.length);
+      node.setSelectionRange(cursor, cursor);
+    });
+  }
+
   return (
     <div className="mt-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -38,14 +68,19 @@ export function QuestionEditor({ number, draft, setDraft, updateOption, addOptio
         />
       </label>
 
-      <label className="mt-3 block">
-        <div className="mb-1 text-xs font-semibold text-slate-600">Эталонный ответ</div>
-        <input
-          value={draft.answer}
-          onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
-          className="w-full rounded-xl border bg-white px-3 py-2 text-sm"
-        />
-      </label>
+      <div className="mt-3">
+        <label className="block">
+          <div className="mb-1 text-xs font-semibold text-slate-600">Эталонный ответ</div>
+          <input
+            ref={answerRef}
+            value={draft.answer}
+            onChange={(e) => setDraft({ ...draft, answer: e.target.value })}
+            onSelect={rememberCaret}
+            className="w-full rounded-xl border bg-white px-3 py-2 text-sm"
+          />
+        </label>
+        <EffectInserter className="mt-2" onInsert={insertEffectToken} />
+      </div>
 
       <div className="mt-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

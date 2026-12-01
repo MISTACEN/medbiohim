@@ -46,7 +46,7 @@ export type Attestation = {
   stages: AttestationStage[];
 };
 
-const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const ID = /^[a-zA-Z0-9_-]{1,64}$/;
 
 export function attestationKey(subject: string, slug: string) {

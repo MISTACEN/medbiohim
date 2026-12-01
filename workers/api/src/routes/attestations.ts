@@ -31,7 +31,7 @@ async function listAttestations(c: any, subjectOverride?: string) {
   const rid = requestId();
   const subject = (subjectOverride ?? c.req.query("subject_slug") ?? "").trim();
   const type = (c.req.query("type") || "").trim();
-  if (subject && !/^[a-z0-9][a-z0-9-]{0,63}$/.test(subject)) {
+  if (subject && !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(subject)) {
     return c.json(fail("VALIDATION_ERROR", "Некорректный subject_slug", 422, rid), 422);
   }
   if (type && !ATTESTATION_TYPES.includes(type as any)) {
@@ -83,7 +83,7 @@ attestations.get("/:subject/:slug", requireAuth, async (c) => {
   const rid = requestId();
   const subject = c.req.param("subject") ?? "";
   const slug = c.req.param("slug") ?? "";
-  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+  if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug)) {
     return c.json(fail("VALIDATION_ERROR", "Некорректный адрес аттестации", 422, rid), 422);
   }
 

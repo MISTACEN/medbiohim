@@ -3,10 +3,19 @@
 /** Вердикт по ответу: верно/частично/ошибка, эталон и пояснение кафедры. */
 import { Loader2 } from "lucide-react";
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { RichChemText } from "@/components/chemistry/RichChemText";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { answerDisplay } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
+
+/**
+ * Кусок текста между чипами эффектов. Обычный текст остаётся строкой, чтобы
+ * чип не уезжал на отдельную строку; `chem`-схемы — блоком, как раньше.
+ */
+function chunkClass(chunk: string): string {
+  return /```chem|\[chem[: ]/i.test(chunk) ? "space-y-1" : "inline whitespace-pre-wrap";
+}
 
 export function AnswerVerdict({ page, view }: { page: PreparationController; view: QuestionView }) {
   const { q, answers, checked, experience, loading, meta, subjectSlugForAi, retryGrading } = page;
@@ -51,7 +60,15 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
           {reference ? (
             <div className="mt-1 text-sm">
               <span className="font-semibold">Правильный ответ: </span>
-              <ChemRichText text={reference} asHtml={isOpen} className="mt-1 whitespace-pre-wrap" />
+              {/* Чипы эффектов `{{eff:…}}` вставляются редактором банка и
+                  должны читаться в эталоне, не ломая формулы (ChemRichText). */}
+              <RichChemText
+                text={reference}
+                className="mt-1 block whitespace-pre-wrap"
+                renderText={(chunk, key) => (
+                  <ChemRichText key={key} text={chunk} asHtml={isOpen} className={chunkClass(chunk)} />
+                )}
+              />
             </div>
           ) : (
             <div className="mt-1 text-sm">Эталон для этого вопроса не заполнен — ответ не считается ошибкой.</div>
@@ -69,7 +86,11 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
           {q.explanation ? (
             <div className="mt-3 rounded-xl bg-white/70 p-3 text-left">
               <div className="text-xs font-bold uppercase tracking-wide opacity-70">Пояснение кафедры</div>
-              <ChemRichText text={String(q.explanation)} className="mt-1 space-y-1" />
+              <RichChemText
+                text={String(q.explanation)}
+                className="mt-1 block whitespace-pre-wrap"
+                renderText={(chunk, key) => <ChemRichText key={key} text={chunk} className={chunkClass(chunk)} />}
+              />
             </div>
           ) : null}
         </div>

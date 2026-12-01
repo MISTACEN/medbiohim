@@ -56,7 +56,7 @@ adminAttestations.get("/attestations", requireAuth, async (c) => {
       .limit(500);
     const subject = (c.req.query("subject_slug") || "").trim();
     if (subject) {
-      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(subject)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_slug");
+      if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(subject)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_slug");
       query = query.like("key", `attestation:${subject}:%`);
     }
     const { data, error: dbError } = await query;
@@ -78,7 +78,7 @@ adminAttestations.get("/attestations/:subject/:slug", requireAuth, async (c) => 
   if (!(await gate(c))) return;
   const subject = c.req.param("subject") ?? "";
   const slug = c.req.param("slug") ?? "";
-  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+  if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug)) {
     return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный адрес аттестации");
   }
   try {
@@ -103,7 +103,7 @@ adminAttestations.put("/attestations/:subject/:slug", requireAuth, async (c) => 
   if (!(await gate(c))) return;
   const subject = c.req.param("subject") ?? "";
   const slug = c.req.param("slug") ?? "";
-  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+  if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug)) {
     return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный адрес аттестации");
   }
   let input: unknown;
@@ -140,7 +140,7 @@ adminAttestations.delete("/attestations/:subject/:slug", requireAuth, async (c) 
   if (!(await gate(c, ["admin"]))) return;
   const subject = c.req.param("subject") ?? "";
   const slug = c.req.param("slug") ?? "";
-  if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(slug)) {
+  if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(subject) || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(slug)) {
     return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный адрес аттестации");
   }
   try {

@@ -1,5 +1,7 @@
 "use client";
 
+import { RichChemText } from "@/components/chemistry/RichChemText";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronLeft, Loader2, XCircle } from "lucide-react";
 import {
@@ -183,11 +185,14 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                     )}
                     {checked && q.answer && (
                       <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-                        {q.kind === "text" ? "Эталонный ответ: " : "Ответ: "}{q.answer}
+                        {q.kind === "text" ? "Эталонный ответ: " : "Ответ: "}
+                        <RichChemText text={q.answer} />
                       </p>
                     )}
                     {checked && q.note && (
-                      <p className="mt-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">{q.note}</p>
+                      <p className="mt-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
+                        <RichChemText text={q.note} />
+                      </p>
                     )}
                   </article>
                 );

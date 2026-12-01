@@ -1,91 +1,106 @@
 import type { ElectronArrow, MechanismAtomRef, MechanismStep } from "./types";
 import { escapeXml } from "../projections/svg";
+import { arrowGeometry, bondStyle } from "./layout";
 
-function resolvePoint(
-  ref: { x: number; y: number } | { atomId: string },
-  atoms: MechanismAtomRef[],
-): { x: number; y: number } {
-  if ("x" in ref) return { x: ref.x, y: ref.y };
-  const a = atoms.find((t) => t.id === ref.atomId);
-  return a ? { x: a.x, y: a.y } : { x: 0, y: 0 };
+type StepLike = Pick<MechanismStep, "atoms" | "bonds">;
+
+function markerFor(type: ElectronArrow["type"]): string {
+  return type === "single-electron" ? "url(#arrowhead-half)" : "url(#arrowhead-full)";
 }
 
-export function electronArrowPath(
-  arrow: ElectronArrow,
-  atoms: MechanismAtomRef[],
-): string {
-  const s = resolvePoint(arrow.from, atoms);
-  const e = resolvePoint(arrow.to, atoms);
-  const curve = arrow.curvature ?? 0.35;
-  const mx = (s.x + e.x) / 2;
-  const my = (s.y + e.y) / 2;
-  const dx = e.x - s.x;
-  const dy = e.y - s.y;
-  const len = Math.hypot(dx, dy) || 1;
-  const ox = (-dy / len) * len * curve;
-  const oy = (dx / len) * len * curve;
-  const cx = mx + ox;
-  const cy = my + oy;
-  const marker =
-    arrow.type === "single-electron" ? "url(#arrowhead-half)" : "url(#arrowhead-full)";
+/** SVG-путь стрелки; концы привязаны к атомам/связям, а не к координатам. */
+export function electronArrowPath(arrow: ElectronArrow, step: StepLike): string {
+  const geo = arrowGeometry(arrow.from, arrow.to, step, arrow.curvature ?? 0.35);
+  if (!geo) return "";
+  const label = arrow.label
+    ? `<text x="${geo.labelAt.x}" y="${geo.labelAt.y}" text-anchor="middle" font-size="11" fill="#c02626">${escapeXml(arrow.label)}</text>`
+    : "";
   return (
-    `<path d="M ${s.x} ${s.y} Q ${cx} ${cy} ${e.x} ${e.y}" fill="none" stroke="#c02626" ` +
-    `stroke-width="2" marker-end="${marker}"/>` +
-    (arrow.label
-      ? `<text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="11" fill="#c02626">${escapeXml(arrow.label)}</text>`
-      : "")
+    `<path class="mech-arrow" d="${geo.d}" fill="none" stroke="#c02626" stroke-width="2" ` +
+    `stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" ` +
+    `marker-end="${markerFor(arrow.type)}">` +
+    `<animate attributeName="stroke-dashoffset" from="1" to="0" dur="0.45s" fill="freeze"/>` +
+    `</path>` +
+    label
   );
 }
 
-export function mechanismStepSvg(step: MechanismStep, width = 420, height = 280): string {
-  const defs = `
-  <defs>
-    <marker id="arrowhead-full" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6 Z" fill="#c02626"/>
-    </marker>
-    <marker id="arrowhead-half" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,3 Z" fill="#c02626"/>
-    </marker>
-  </defs>`;
+function lonePairDots(atom: MechanismAtomRef, count: number): string {
+  if (!count) return "";
+  let out = "";
+  for (let i = 0; i < count; i += 1) {
+    const angle = Math.PI / 2 + (i - (count - 1) / 2) * 0.34;
+    const x = atom.x + Math.cos(angle) * 24;
+    const y = atom.y + Math.sin(angle) * 24;
+    out += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="#c02626"/>`;
+  }
+  return out;
+}
 
-  const bonds = step.bonds
+function bondMarkup(step: StepLike): string {
+  return step.bonds
     .map((b) => {
       const a = step.atoms.find((t) => t.id === b.from);
       const c = step.atoms.find((t) => t.id === b.to);
       if (!a || !c) return "";
+      const st = bondStyle(b.status);
+      const dash = st.dash ? ` stroke-dasharray="${st.dash}"` : "";
       if (b.order === 2) {
         return (
-          `<line x1="${a.x}" y1="${a.y - 3}" x2="${c.x}" y2="${c.y - 3}" stroke="#111" stroke-width="2"/>` +
-          `<line x1="${a.x}" y1="${a.y + 3}" x2="${c.x}" y2="${c.y + 3}" stroke="#111" stroke-width="2"/>`
+          `<line x1="${a.x}" y1="${a.y - 4}" x2="${c.x}" y2="${c.y - 4}" stroke="${st.stroke}" stroke-width="${st.width}"${dash}/>` +
+          `<line x1="${a.x}" y1="${a.y + 4}" x2="${c.x}" y2="${c.y + 4}" stroke="${st.stroke}" stroke-width="${st.width}"${dash}/>`
         );
       }
-      return `<line x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}" stroke="#111" stroke-width="2.2" stroke-linecap="round"/>`;
+      if (b.order === 3) {
+        return [ -5, 0, 5 ]
+          .map((off) => `<line x1="${a.x}" y1="${a.y + off}" x2="${c.x}" y2="${c.y + off}" stroke="${st.stroke}" stroke-width="${st.width}"${dash}/>`)
+          .join("");
+      }
+      return `<line x1="${a.x}" y1="${a.y}" x2="${c.x}" y2="${c.y}" stroke="${st.stroke}" stroke-width="${st.width}" stroke-linecap="round"${dash}/>`;
     })
     .join("");
+}
 
-  const atoms = step.atoms
+function atomMarkup(step: StepLike): string {
+  return step.atoms
     .map((a) => {
+      const charge = a.charge
+        ? `<text x="${a.x + 13}" y="${a.y - 10}" font-size="11" font-weight="700" fill="#c02626">${escapeXml(a.charge)}</text>`
+        : "";
       return (
-        `<circle cx="${a.x}" cy="${a.y}" r="14" fill="#fff" stroke="#111" stroke-width="1.5"/>` +
-        `<text x="${a.x}" y="${a.y + 5}" text-anchor="middle" font-size="13" font-weight="600">${escapeXml(a.label)}</text>`
+        `<circle cx="${a.x}" cy="${a.y}" r="15" fill="#fff" stroke="#111" stroke-width="1.5"/>` +
+        `<text x="${a.x}" y="${a.y + 5}" text-anchor="middle" font-size="13" font-weight="600">${escapeXml(a.label)}</text>` +
+        charge +
+        lonePairDots(a, a.lonePairs ?? 0)
       );
     })
     .join("");
+}
 
-  const arrows = step.arrows.map((ar) => electronArrowPath(ar, step.atoms)).join("");
-
+/** Готовый SVG шага одной строкой (для тестов, экспорта и серверного рендера). */
+export function mechanismStepSvg(step: MechanismStep, width = 480, height = 300): string {
+  const defs =
+    `<defs>` +
+    `<marker id="arrowhead-full" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">` +
+    `<path d="M0,0 L8,3 L0,6 Z" fill="#c02626"/></marker>` +
+    `<marker id="arrowhead-half" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">` +
+    `<path d="M0,0 L8,3 L0,3 Z" fill="#c02626"/></marker>` +
+    `</defs>`;
+  const title = `<text x="12" y="22" font-size="13" font-weight="600" fill="#333">${escapeXml(step.title)}</text>`;
+  const note = step.note
+    ? `<text x="12" y="${height - 12}" font-size="11" fill="#666">${escapeXml(step.note)}</text>`
+    : "";
+  const arrows = step.arrows.map((a) => electronArrowPath(a, step)).join("");
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" ` +
-    `font-family="system-ui,Segoe UI,sans-serif">` +
+    `font-family="system-ui,Segoe UI,sans-serif" role="img" aria-label="${escapeXml(step.title)}">` +
     `<rect width="100%" height="100%" fill="#fff"/>` +
     defs +
-    bonds +
+    bondMarkup(step) +
     arrows +
-    atoms +
-    `<text x="12" y="22" font-size="13" font-weight="600" fill="#333">${escapeXml(step.title)}</text>` +
-    (step.note
-      ? `<text x="12" y="${height - 12}" font-size="11" fill="#666">${escapeXml(step.note)}</text>`
-      : "") +
+    atomMarkup(step) +
+    title +
+    note +
     `</svg>`
   );
 }

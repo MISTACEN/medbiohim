@@ -393,6 +393,17 @@ export const EFFECT_ENTRIES: EffectEntry[] = [
     note: "Активирует кольцо, но из-за объёма почти не даёт орто-продукт — пример стерического контроля.",
   },
   {
+    id: "carbonyl",
+    group: "C=O",
+    name: "карбонильная группа",
+    examples: "альдегиды, кетоны, хлорангидриды",
+    inductive: "-I", inductiveStrength: "сильный",
+    mesomeric: "-M", mesomericStrength: "сильный",
+    orientation: null, reactivity: null,
+    shifts: "Соседние C–H кислотнее (α-водороды), основной центр — кислород.",
+    note: "Углерод карбонила электрофилен: сюда идёт нуклеофил в Aₙ; в α,β-ненасыщенных карбонилах −M обедняет β-углерод, поэтому HBr идёт против правила Марковникова.",
+  },
+  {
     id: "phenyl",
     group: "−C₆H₅",
     name: "фенил",
@@ -438,4 +449,103 @@ export function filterEffects(query: string, filter: EffectFilter): EffectEntry[
   return EFFECT_ENTRIES.filter(
     (entry) => matchesEffectFilter(entry, filter) && matchesEffectQuery(entry, query),
   );
+}
+
+/* ------------------------------------------------------------------ */
+/* Мост «таблица → разметка → механизмы»                               */
+/* ------------------------------------------------------------------ */
+
+export type EffectRole = "donor" | "acceptor" | "mixed";
+
+const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉";
+
+/** `−CH₃`, `ch3`, `CH₃` → `ch3`: по такой форме ищем запись. */
+export function normalizeEffectKey(input: string): string {
+  return input
+    .trim()
+    .replace(/^[−-]+/, "")
+    .replace(/[₀-₉]/g, (d) => SUBSCRIPTS.indexOf(d).toString())
+    .replace(/\s+/g, "")
+    .toLowerCase();
+}
+
+/** Короткие имена, которые встречаются в схемах и разметке. */
+const EFFECT_ALIASES: Record<string, string> = {
+  hal: "cl",
+  "o-": "o-minus",
+  alk: "ch3",
+  "c(ch3)3": "tbu",
+  "c=o": "carbonyl",
+  c6h5: "phenyl",
+};
+
+const BY_KEY = new Map<string, EffectEntry>();
+for (const entry of EFFECT_ENTRIES) {
+  BY_KEY.set(normalizeEffectKey(entry.id), entry);
+  BY_KEY.set(normalizeEffectKey(entry.group), entry);
+}
+for (const [alias, id] of Object.entries(EFFECT_ALIASES)) {
+  const entry = EFFECT_ENTRIES.find((e) => e.id === id);
+  if (entry) BY_KEY.set(normalizeEffectKey(alias), entry);
+}
+
+/** Ищет запись по id, по записи группы или по короткому псевдониму. */
+export function effectByKey(key: string): EffectEntry | undefined {
+  return BY_KEY.get(normalizeEffectKey(key));
+}
+
+/** Роль заместителя по сумме знаков: спор знаков — «mixed». */
+export function effectRole(entry: EffectEntry): EffectRole {
+  if (entry.inductive === "+I") return "donor";
+  if (entry.mesomeric === "+M") return entry.inductive === "-I" ? "mixed" : "donor";
+  return "acceptor";
+}
+
+const ROLE_LABEL: Record<EffectRole, string> = {
+  donor: "донор",
+  acceptor: "акцептор",
+  mixed: "смешанный",
+};
+
+export function effectRoleLabel(entry: EffectEntry): string {
+  return ROLE_LABEL[effectRole(entry)];
+}
+
+/** «−I, +M» — компактная подпись к чипу. */
+export function effectSigns(entry: EffectEntry): string {
+  const signs = [entry.inductive, entry.mesomeric]
+    .filter(Boolean)
+    .map((sign) => sign!.replace(/^-/, "−"));
+  return signs.join(", ") || "без эффекта";
+}
+
+/** Готовая фраза для разбора: знаки, роль и что это значит. */
+export function explainEffect(key: string): string | null {
+  const entry = effectByKey(key);
+  if (!entry) return null;
+  return `${entry.group.replace(/^[−-]/, "")} — ${effectSigns(entry)} · ${effectRoleLabel(entry)}. ${entry.note}`;
+}
+
+/** Разметка `{{eff:NO2}}` в текстах ответов и описаниях шагов. */
+export type RichChunk = { kind: "text"; value: string } | { kind: "effect"; key: string };
+
+const EFFECT_TOKEN = /\{\{\s*eff\s*:\s*([A-Za-z0-9+\-()₀-₉=]+)\s*\}\}/g;
+
+export function parseEffectToken(token: string): string | null {
+  const match = /^\{\{\s*eff\s*:\s*([A-Za-z0-9+\-()₀-₉=]+)\s*\}\}$/.exec(token.trim());
+  return match ? match[1] : null;
+}
+
+export function splitEffectTokens(input: string): RichChunk[] {
+  const chunks: RichChunk[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+  EFFECT_TOKEN.lastIndex = 0;
+  while ((match = EFFECT_TOKEN.exec(input)) !== null) {
+    if (match.index > last) chunks.push({ kind: "text", value: input.slice(last, match.index) });
+    chunks.push({ kind: "effect", key: match[1] });
+    last = match.index + match[0].length;
+  }
+  if (last < input.length) chunks.push({ kind: "text", value: input.slice(last) });
+  return chunks;
 }
