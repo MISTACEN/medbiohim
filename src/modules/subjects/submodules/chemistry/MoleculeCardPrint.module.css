@@ -80,13 +80,4 @@
   .sheet {
     display: block;
   }
-
-  /* На лист идёт только карточка, а не вкладки «Структур» и страница предмета. */
-  :global(html[data-print-scope="chem-molecule-card"]) body > :not([data-molecule-print-root]) {
-    display: none !important;
-  }
-
-  @page {
-    margin: 14mm;
-  }
 }

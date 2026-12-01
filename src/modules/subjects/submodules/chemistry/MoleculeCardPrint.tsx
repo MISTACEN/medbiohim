@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import type { ChemicalMolecule } from "@/lib/chemistry/types";
 import { EffectChips } from "@/components/chemistry/EffectChips";
 import type { MoleculeProfile, StructurePanelExtras } from "./moleculeProfile";
+import "./MoleculeCardPrint.global.css";
 import sheet from "./MoleculeCardPrint.module.css";
 
 const PLACE_KIND: Record<string, string> = {
