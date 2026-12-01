@@ -1,7 +1,8 @@
 "use client";
 
 /** Подготовка к тесту: режим → попытка → разбор. Состояние — в хуке домена. */
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
+import { flushPendingAnswers } from "@/lib/api";
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { PreparationModePicker } from "@/components/test-prep/PreparationModePicker";
 import { PreparationResults } from "@/components/test-prep/PreparationResults";
@@ -12,6 +13,12 @@ const LOADING_TEXT = <div className="p-8 text-center text-sm text-slate-500">З�
 
 function PreparationInner() {
   const page = usePreparation();
+
+  // Ответы, не дошедшие до сервера в прошлый раз (403/обрыв), досылаем сразу
+  // при открытии страницы — иначе после перезагрузки они выглядели потерянными.
+  useEffect(() => {
+    void flushPendingAnswers();
+  }, []);
 
   if (!page.mode) return <PreparationModePicker page={page} />;
   if (page.loading && !page.session) {
