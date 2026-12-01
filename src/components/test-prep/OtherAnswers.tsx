@@ -2,6 +2,7 @@
 
 /** Нетекстовые ветки ответа: пропуски, соответствия и развёрнутый текст. */
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemAnswerInput } from "@/components/test-prep/ChemAnswerInput";
 import { optionKey, optionLabel } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
@@ -105,12 +106,11 @@ export function OpenAnswer({ page, view }: { page: PreparationController; view: 
 
   return (
     <>
-      <textarea
+      <ChemAnswerInput
         value={answers[q.id] || ""}
         disabled={!!checked[q.id] || isChecking}
-        onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+        onChange={(next) => setAnswers((a) => ({ ...a, [q.id]: next }))}
         placeholder="Введите свой ответ…"
-        className="min-h-40 w-full rounded-xl border p-4 text-sm outline-none focus:border-indigo-400"
       />
       <button
         disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}

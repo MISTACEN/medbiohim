@@ -55,3 +55,35 @@ export function chemicalFormulaPlain(input: string): string {
       return index < 10 ? String(index) : index === 10 ? "+" : "-";
     });
 }
+
+const SUBSCRIPTS = "₀₁₂₃₄₅₆₇₈₉";
+const SUPERSCRIPTS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+function toScript(digits: string, table: string): string {
+  return digits.replace(/\d/g, (d) => table[Number(d)] ?? d);
+}
+
+/**
+ * Черновик ответа студента → настоящая запись формулы: C2H5OH2+ → C₂H₅OH₂⁺,
+ * Fe^3+ → Fe³⁺, SO4^2- → SO₄²⁻.
+ *
+ * Нужно только для ввода: сервер сравнивает ответы по смыслу, поэтому
+ * «C2H5OH2+» и «C₂H₅OH₂⁺» равны, но глазами проверяющего это разные строки.
+ * Функция намеренно осторожна: кириллический текст и слова не трогаем.
+ */
+export function formulaToUnicode(input: string): string {
+  const raw = String(input || "");
+  if (!raw.trim() || /[А-Яа-яЁё]/.test(raw)) return raw;
+  return raw
+    // SO4^2- → SO₄²⁻ (заряд с числом), Fe^3+ → Fe³⁺
+    .replace(/\^\{?([0-9]*)([+\-−])\}?/g, (_m, digits: string, sign: string) => {
+      const sup = sign === "−" ? "⁻" : sign === "-" ? "⁻" : "⁺";
+      return toScript(digits || "", SUPERSCRIPTS) + sup;
+    })
+    // C2H5OH2+ → C₂H₅OH₂⁺: цифры после буквы или скобки — индекс
+    .replace(/([A-Za-z)\]}])(\d+)/g, (_m, head: string, digits: string) => head + toScript(digits, SUBSCRIPTS))
+    // заряд в конце или перед пробелом: ...2+ → ...₂⁺, ...- → ...⁻
+    .replace(/([A-Za-z₀-₉)\]}])([+\-−])(?=$|[\s,.;:])/g, (_m, head: string, sign: string) => {
+      return head + (sign === "+" ? "⁺" : "⁻");
+    });
+}

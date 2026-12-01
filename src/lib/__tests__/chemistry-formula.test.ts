@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chemicalFormulaHtml, chemicalFormulaInHtml } from "@/lib/chemistry/formula";
+import { chemicalFormulaHtml, chemicalFormulaInHtml, formulaToUnicode } from "@/lib/chemistry/formula";
 
 describe("chemicalFormulaHtml", () => {
   it("ставит индексы и заряды и экранирует HTML", () => {
@@ -28,5 +28,26 @@ describe("chemicalFormulaInHtml", () => {
       '<span class="lec-math">\\(x2\\)</span>'
     );
     expect(chemicalFormulaInHtml('<a href="/x">C6H6</a>')).toBe('<a href="/x">C6H6</a>');
+  });
+});
+
+describe("formulaToUnicode", () => {
+  it("сворачивает обычную запись в индексы и заряды", () => {
+    expect(formulaToUnicode("C2H5OH2+")).toBe("C₂H₅OH₂⁺");
+    expect(formulaToUnicode("H2SO4")).toBe("H₂SO₄");
+    expect(formulaToUnicode("Ca(OH)2")).toBe("Ca(OH)₂");
+    expect(formulaToUnicode("CH3COOH")).toBe("CH₃COOH");
+  });
+
+  it("понимает заряд со степенью", () => {
+    expect(formulaToUnicode("Fe^3+")).toBe("Fe³⁺");
+    expect(formulaToUnicode("SO4^2-")).toBe("SO₄²⁻");
+    expect(formulaToUnicode("NH4+")).toBe("NH₄⁺");
+  });
+
+  it("не трогает слова и кириллицу", () => {
+    expect(formulaToUnicode("этанол")).toBe("этанол");
+    expect(formulaToUnicode("2-метилпропан")).toBe("2-метилпропан");
+    expect(formulaToUnicode("")).toBe("");
   });
 });

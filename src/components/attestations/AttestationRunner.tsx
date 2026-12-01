@@ -16,6 +16,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { ChemAnswerInput } from "@/components/test-prep/ChemAnswerInput";
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { RichChemText } from "@/components/chemistry/RichChemText";
 import type { Attestation, AttestationItem, AttestationType } from "@/types/attestations";
@@ -446,13 +447,22 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
 
                           {isTask && (
                             <div className="mt-4 space-y-2">
-                              <textarea
-                                value={drafts[item.id] || ""}
-                                onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: event.target.value }))}
-                                placeholder="Запишите решение или ответ…"
-                                rows={3}
-                                className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--background)]/60 px-3.5 py-3 text-sm leading-6 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
-                              />
+                              {String(attestation.subject_slug || "").includes("chem") ? (
+                                <ChemAnswerInput
+                                  value={drafts[item.id] || ""}
+                                  onChange={(next) => setDrafts((current) => ({ ...current, [item.id]: next }))}
+                                  placeholder="Запишите решение или ответ…"
+                                  minRows={3}
+                                />
+                              ) : (
+                                <textarea
+                                  value={drafts[item.id] || ""}
+                                  onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: event.target.value }))}
+                                  placeholder="Запишите решение или ответ…"
+                                  rows={3}
+                                  className="w-full resize-y rounded-xl border border-[var(--border)] bg-[var(--background)]/60 px-3.5 py-3 text-sm leading-6 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+                                />
+                              )}
                               <div className="flex flex-wrap items-center gap-2">
                                 <button
                                   type="button"
