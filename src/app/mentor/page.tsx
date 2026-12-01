@@ -46,7 +46,9 @@ export default function MentorPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+    /* AppShell уже рендерит <main id="main">: второй <main> ломает разметку
+       (B-012/B-038) и скринридеры видят два лендмарка. */
+    <section className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
       <header className="space-y-2">
         <h1 className="page-title flex items-center gap-2">
           <BookOpen className="h-6 w-6" /> PdfMentor
@@ -82,9 +84,17 @@ export default function MentorPage() {
       )}
 
       {config && !config.enabled && (
-        <p className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-sm text-[var(--muted)]">
-          PdfMentor ещё не подключён к этому окружению: не задан адрес движка.
-        </p>
+        // Пока движок не настроен, кнопки не показываем вовсе: мёртвая кнопка
+        // «Открыть PdfMentor» хуже, чем честное объяснение и рабочие ссылки ниже.
+        <div
+          role="status"
+          className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-4 text-sm text-[var(--status-warn-fg)]"
+        >
+          <b>PdfMentor пока не открыт в этом окружении.</b>{" "}
+          Чтение документов с разметкой и ИИ-тьютором появится, когда платформу
+          подключат к движку. Пока материалов достаточно в разделах ниже —
+          препараты, химия и тесты работают как обычно.
+        </div>
       )}
 
       {!user && (
@@ -134,9 +144,9 @@ export default function MentorPage() {
         <b className="text-slate-700">Как это работает.</b>{" "}
         MEDBIOHIM — учебная платформа с предметами, тестами и прогрессом.
         PdfMentor — документный движок: чтение, разметка, ИИ-тьютор.
-        Повторная регистрация не нужна: MEDBIOHIM выдаёт одноразовый код, PdfMentor
-        обменивает его на свою сессию у себя на сервере.
+        Повторная регистрация не нужна: вход в PdfMentor идёт под вашей учётной
+        записью MEDBIOHIM.
       </section>
-    </main>
+    </section>
   );
 }

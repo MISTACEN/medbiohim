@@ -1589,7 +1589,11 @@ export async function reviewSupabasePreparation(request, env, sessionId, fetcher
     const rows = await c.rows("test_preparation_results", { select: "question_id,answer_text,is_correct,score,grading_status,grading_feedback",
       session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, order: "answered_at.asc", limit: "1000" });
     const incorrect = rows.filter((row) => row.is_correct === false), unresolved = rows.filter((row) => ["pending", "error"].includes(String(row.grading_status || "")));
-    const review = { summary: "Разбор сформирован автоматически по сохранённым результатам. Семантический AI-разбор в Worker пока не подключён.",
+    // B-014: раньше в тексте для студента торчала внутренняя фраза «в Worker
+    // пока не подключён». Разбор по правилам — это нормальный режим, а не
+    // извинение: говорим, что проверено и что делать дальше.
+    const review = { summary: `Разбор по сохранённым ответам: проверено ${rows.length}, ошибок ${incorrect.length}, ждут проверки ${unresolved.length}.`,
+      summary_type: "rules",
       generated_by: "rule_engine", answered: rows.length, incorrect: incorrect.length, unresolved: unresolved.length,
       items: [...incorrect, ...unresolved].map((row) => ({ question_id: row.question_id, is_correct: row.is_correct,
         grading_status: row.grading_status, feedback: row.grading_feedback || (row.is_correct === false ? "Сверьте ответ с эталоном." : "Требуется ручная проверка.") })) };
