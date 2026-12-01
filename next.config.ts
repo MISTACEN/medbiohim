@@ -58,6 +58,25 @@ const nextConfig: NextConfig = {
             key: "Referrer-Policy",
             value: "strict-origin-when-cross-origin",
           },
+          // B-017: кликджекинг и внешние скрипты. Политика честно допускает
+          // inline-стили и eval: Next.js вставляет inline-бутстрап, а RDKit WASM
+          // собирается из строки. Без 'unsafe-*' приложение ломается, поэтому
+          // защита здесь — запрет чужих источников скриптов, фреймов и
+          // frame-ancestors, а не полный отказ от inline.
+          {
+            key: "Content-Security-Policy",
+            value:
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://gnobvyjywtqbdfeejxmf.supabase.co wss://gnobvyjywtqbdfeejxmf.supabase.co https://*.supabase.co https://unpkg.com https://cdn.jsdelivr.net; media-src 'self' https: blob:; worker-src 'self' blob:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://rutube.ru https://vk.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            // HSTS включаем на самом домене: preload без явного решения не ставим.
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000; includeSubDomains",
+          },
           {
             key: "X-Medbiohim-Build",
             value: BUILD_FINGERPRINT,
