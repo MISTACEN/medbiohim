@@ -21,6 +21,8 @@ import { describeApiError } from "@/lib/errors";
 import { getAccountSettings } from "@/lib/settings-api";
 import { AnswerSources } from "@/components/ai/AnswerSources";
 import { mdToHtml } from "@/lib/lectures/markdown";
+import { extractSmilesTokens } from "@/lib/chemistry/aiStructures";
+import { AiStructureCards } from "@/components/ai/AiStructureCards";
 import { stripInlineSourceList } from "@/components/tutor/model";
 import { arbiterLine } from "@/components/tests/arbiter-line";
 
@@ -41,8 +43,8 @@ function savedExplainProvider(): Promise<AiProvider> {
 }
 
 /** Сообщение для модели: вопрос, оба ответа и требование проверить ключ. */
-function initialPrompt({
-  question, chosen, correct, subjectName, review, clarify, options,
+export function buildExplainPrompt({
+  question, chosen, correct, subjectName, review, clarify, options, optionsAreImages, referenceKind,
 }: {
   question: string;
   chosen?: string;
@@ -51,12 +53,16 @@ function initialPrompt({
   review: boolean;
   clarify?: boolean;
   options?: string[];
+  optionsAreImages?: boolean;
+  referenceKind?: "option" | "text";
 }) {
   const context = subjectName ? ` по предмету «${subjectName}»` : "";
   const common = [
     "Проверь себя перед ответом: факты верны по сути, противоречий внутри разбора нет.",
     "Оформи markdown-ом: прямая мысль, затем пункты механизма, в конце одна мнемоника.",
     "Ставь сноску [N] после утверждений из фрагментов.",
+    "Если разбор про конкретные вещества и ты уверен в точном строении, добавь в конце до двух строк [smiles:SMILES|Название] — по ним рисуется структурная формула.",
+    "Не добавляй SMILES, если не уверен, что он соответствует веществу: неверная формула хуже, чем её отсутствие. Стереохимию указывай только когда она есть в вопросе.",
   ];
   // «Не понял вопрос» прямо во время теста: объясняем смысл и термины, но не
   // отдаём готовый вариант — иначе прохождение теста теряет смысл.
@@ -64,7 +70,11 @@ function initialPrompt({
     return [
       `Помоги разобраться с тестовым вопросом${context}: я ещё не отвечал и не хочу видеть готовый ответ.`,
       `Вопрос: ${question}`,
-      options?.length ? `Варианты:\n${options.map((option, index) => `${index + 1}. ${option}`).join("\n")}` : "",
+      options?.length
+        ? `Варианты:\n${options
+            .map((option, index) => `${index + 1}. ${option.trim() || (optionsAreImages ? "рисунок" : "—")}`)
+            .join("\n")}`
+        : "",
       "Объясни простыми словами, что именно спрашивают, и что значит каждый термин и каждый вариант.",
       "Не называй правильный вариант и не подсказывай, какой выбрать — я решу сам.",
       ...common,
@@ -80,8 +90,26 @@ function initialPrompt({
       ...common,
     ].filter(Boolean).join("\n");
   }
+  const visualLines: string[] = [];
+  if (optionsAreImages) {
+    visualLines.push(
+      "Варианты ответа — рисунки (номера по порядку). Ты их не видишь и не должен делать вид, что видишь.",
+      "Объясни, что именно сравнивать на таких рисунках: аксиальные и экваториальные связи, 1,3-диаксиальные взаимодействия, торсионное и угловое напряжение, устойчивость конформера.",
+      "Затем скажи, каким признакам должен отвечать рисунок под номером из ключа, чтобы студент нашёл его сам.",
+    );
+  } else if (options?.length) {
+    visualLines.push(
+      `Варианты:\n${options.map((option, index) => `${index + 1}. ${option.trim() || "рисунок"}`).join("\n")}`,
+    );
+  }
+  if (referenceKind === "option" && correct && !optionsAreImages) {
+    visualLines.push(`В ключе указан номер варианта: ${correct}.`);
+  }
+
   return [
     `Разбери мою ошибку в тесте${context}.`,
+    ...visualLines,
+    "Структура ответа обязательна: 1) «**Что требует вопрос**» — своими словами, что надо найти; 2) «**Что смотреть**» — признаки, по которым это определяется; 3) «**Почему ответ из ключа**» — разбор; 4) «**Как проверить себя**» — короткий способ самопроверки.",
     `Вопрос: ${question}`,
     chosen ? `Мой ответ: ${chosen}` : "",
     correct ? `Ответ в ключе: ${correct}` : "",
@@ -133,22 +161,28 @@ function ArbiterNote({
  * и жирный текст — ответ короткий.
  */
 function AnswerMarkdown({ content }: { content: string }) {
+  // Модель помечает вещества токеном [smiles:…]; из него рисуется структура,
+  // а сам токен в текст разбора не попадает.
+  const { text, tokens } = useMemo(() => extractSmilesTokens(String(content || "")), [content]);
   // mdToHtml понимает только маркеры в начале строки, а модели любят вложенные
   // списки с отступом и «•». Иначе вместо списка получался абзац с дефисами.
   const html = useMemo(
     () => mdToHtml(
-      String(content || "")
+      text
         .replace(/\r\n?/g, "\n")
         .replace(/^[ \t]*[•·]\s+/gm, "- ")
         .replace(/^[ \t]+(-\s+|\d+\.\s+)/gm, "$1"),
     ),
-    [content],
+    [text],
   );
   return (
-    <div
-      className="prose prose-sm min-w-0 max-w-none break-words dark:prose-invert [&_.lec-table-wrap]:my-2 [&_.lec-table-wrap]:w-full [&_.lec-table-wrap]:max-w-full [&_.lec-table-wrap]:overflow-x-auto [&_table]:my-2 [&_table]:w-max [&_table]:min-w-full [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_td]:border [&_td]:px-2 [&_td]:py-1"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div className="min-w-0">
+      <div
+        className="prose prose-sm min-w-0 max-w-none break-words dark:prose-invert [&_.lec-table-wrap]:my-2 [&_.lec-table-wrap]:w-full [&_.lec-table-wrap]:max-w-full [&_.lec-table-wrap]:overflow-x-auto [&_table]:my-2 [&_table]:w-max [&_table]:min-w-full [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_td]:border [&_td]:px-2 [&_td]:py-1"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+      <AiStructureCards tokens={tokens} />
+    </div>
   );
 }
 
@@ -161,6 +195,8 @@ export function ExplainWithAi({
   review = false,
   clarify = false,
   options,
+  optionsAreImages = false,
+  referenceKind = "text",
   className = "",
 }: {
   /** Текст вопроса теста. */
@@ -169,6 +205,10 @@ export function ExplainWithAi({
   chosen?: string;
   /** Правильный ответ из ключа. */
   correct?: string;
+  /** Варианты — рисунки: модель их не видит, объясняет признаки. */
+  optionsAreImages?: boolean;
+  /** Что лежит в ключе: номер варианта или текстовый ответ. */
+  referenceKind?: "option" | "text";
   /** Слаг предмета: по нему тьютор берёт лекции. */
   subjectSlug?: string | null;
   subjectName?: string | null;
@@ -233,7 +273,7 @@ export function ExplainWithAi({
   }
 
   function explain() {
-    const prompt = initialPrompt({ question, chosen, correct, subjectName, review, clarify, options });
+    const prompt = buildExplainPrompt({ question, chosen, correct, subjectName, review, clarify, options, optionsAreImages, referenceKind });
     const history: Turn[] = [{ role: "user", content: prompt }];
     historyRef.current = history;
     setImages([]);

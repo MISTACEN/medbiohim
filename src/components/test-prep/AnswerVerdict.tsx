@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { RichChemText } from "@/components/chemistry/RichChemText";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
-import { answerDisplay } from "@/components/test-prep/answers";
+import { answerDisplay, optionLabel } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
 
@@ -96,16 +96,30 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
         </div>
       )}
 
-      {/* Разбор ошибки в один клик: тот же компонент, что в старом раннере. */}
-      {reveal && !unresolved && !isOpen && !correct && (
-        <ExplainWithAi
-          question={String(q.text || q.body || "")}
-          chosen={answerDisplay(q, answers[q.id])}
-          correct={reference}
-          subjectSlug={subjectSlugForAi || undefined}
-          subjectName={meta?.subject || undefined}
-        />
-      )}
+      {/* Разбор ошибки в один клик: и для закрытых, и для открытых заданий.
+          У вопросов с рисунками эталон — номер, поэтому ИИ объясняет признаки,
+          по которым номер выбирается, а не делает вид, что видит картинку. */}
+      {reveal && !unresolved && !correct && (() => {
+        const optionLabels = (view.displayEntries || []).map(({ option }) =>
+          optionLabel(option as Parameters<typeof optionLabel>[0]),
+        );
+        const numericReference = /^\d+$/.test(String(reference || "").trim());
+        const picturesInQuestion = /рисун|варианты\s*\d/i.test(String(q.text || q.body || ""));
+        const optionsAreImages =
+          picturesInQuestion || (optionLabels.length > 0 && optionLabels.every((label) => !label.trim()));
+        return (
+          <ExplainWithAi
+            question={String(q.text || q.body || "")}
+            chosen={answerDisplay(q, answers[q.id])}
+            correct={reference}
+            options={optionLabels.length ? optionLabels : undefined}
+            optionsAreImages={optionsAreImages}
+            referenceKind={numericReference ? "option" : "text"}
+            subjectSlug={subjectSlugForAi || undefined}
+            subjectName={meta?.subject || undefined}
+          />
+        );
+      })()}
     </>
   );
 }
