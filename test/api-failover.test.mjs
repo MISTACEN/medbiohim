@@ -32,10 +32,12 @@ test("Cloudflare proxy preserves caller request context and uses a bounded timeo
 
   // Список заголовков прокси зафиксирован: bootstrap-маршрут удалён
   // (test/bootstrap-route-removed.test.mjs) — секретный заголовок больше не
-  // должен пробрасываться.
-  assert.match(route, /\["content-type", "authorization", "accept", "x-request-id"\]/);
+  // должен пробрасываться. `sec-fetch-site` добавлен осознанно: по нему
+  // origin-guard в воркере отличает браузерный cross-site запрос от серверного
+  // (B-031), сам воркер этот заголовок не подделывает.
+  assert.match(route, /\["content-type", "authorization", "accept", "x-request-id", "sec-fetch-site"\]/);
   assert.ok(
-    !/\["content-type", "authorization", "accept", "x-request-id", "x-bootstrap-secret"\]/.test(route),
+    !/\["content-type", "authorization", "accept", "x-request-id", "sec-fetch-site", "x-bootstrap-secret"\]/.test(route),
     "bootstrap-заголовок удалён из allowlist прокси",
   );
 });
