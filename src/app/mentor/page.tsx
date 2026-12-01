@@ -57,11 +57,11 @@ export default function MentorPage() {
         </p>
       </header>
 
-      {user && (
+      {user && config?.enabled && (
         <div className="flex flex-col gap-2 sm:flex-row">
           <button
             onClick={() => void openMentor("login")}
-            disabled={busy !== null || config?.enabled === false}
+            disabled={busy !== null}
             className="btn-primary inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 disabled:opacity-50"
           >
             {busy === "login" ? "Открываем PdfMentor…" : "Открыть PdfMentor"}
@@ -69,7 +69,7 @@ export default function MentorPage() {
           </button>
           <button
             onClick={() => void openMentor("link")}
-            disabled={busy !== null || config?.enabled === false}
+            disabled={busy !== null}
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] px-6 py-3 text-sm font-semibold disabled:opacity-50"
           >
             {busy === "link" ? "Привязываем аккаунт…" : "Привязать мой аккаунт PdfMentor"}

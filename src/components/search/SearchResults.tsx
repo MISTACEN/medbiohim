@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { BookOpen, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { OPEN_LABEL, TYPE_ICON, TYPE_LABEL } from "@/components/search/model";
+import { OPEN_LABEL, TYPE_ICON, TYPE_LABEL, searchMetaLabel } from "@/components/search/model";
 import type { SearchState } from "@/components/search/useSearchPage";
 
 export function SearchResults({ page }: { page: SearchState }) {
@@ -77,8 +77,8 @@ export function SearchResults({ page }: { page: SearchState }) {
                     <span className="rounded-full bg-[var(--background)] px-2 py-0.5 font-medium">
                       {hit.type_label || TYPE_LABEL[hit.type] || hit.type}
                     </span>
-                    {hit.subject && <span>{hit.subject}</span>}
-                    {hit.topic && <span>· {hit.topic}</span>}
+                    {searchMetaLabel(hit.subject) && <span>{searchMetaLabel(hit.subject)}</span>}
+                    {searchMetaLabel(hit.topic) && <span>· {searchMetaLabel(hit.topic)}</span>}
                     {hit.count && hit.count > 1 && <span>· {hit.count} шт.</span>}
                   </div>
                   <div className="mt-1 font-semibold leading-snug">{hit.title}</div>

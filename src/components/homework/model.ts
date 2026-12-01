@@ -15,6 +15,8 @@ export type Submission = {
   grade?: number | string | null;
   teacher_comment?: string | null;
   text_answer?: string | null;
+  /** Вложение, если студент сдавал файлом. */
+  file_id?: string | null;
   submitted_at?: string | null;
   graded_at?: string | null;
 };

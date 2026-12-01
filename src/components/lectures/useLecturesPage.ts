@@ -80,9 +80,21 @@ export function useLecturesPage() {
     });
   }, [filtered, progress]);
 
+  /**
+   * Пункты фильтра: значением остаётся то, что понимает API (`subject` или
+   * `subject_slug`), а подписью — название предмета из реестра лекций.
+   * Раньше в списке висели служебные слаги («organic_chemistry») — B-026.
+   */
   const subjects = useMemo(() => {
-    const s = new Set(items.map((x) => x.subject || x.subject_slug).filter(Boolean) as string[]);
-    return Array.from(s).sort(compareRu);
+    const byValue = new Map<string, string>();
+    for (const item of items) {
+      const value = String(item.subject || item.subject_slug || "").trim();
+      if (!value || byValue.has(value)) continue;
+      byValue.set(value, subjectTitle(resolveLectureSubjectKey(item), item.subject || value));
+    }
+    return [...byValue.entries()]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => compareRu(a.label, b.label));
   }, [items]);
 
   return {

@@ -75,9 +75,21 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
   // разделять их переключателем значит заставлять выбирать до начала работы.
   // Один блок практики: режимы, включая атлас, выбираются в одном месте и на
   // одном экране, без второй навигации и без отдельного входа в атлас.
-  const [practice, setPractice] = useState<PracticeMode>(
-    searchParams.get("section") === "atlas" ? "atlas" : "complex",
-  );
+  // `section` приходит из старых адресов (`/trainers/diagnosticum` →
+  // `?section=diagnosticum`, `/trainers/feed/histology?section=atlas`). Режим
+  // выбираем явно: иначе редирект «работал» только за счёт дефолта (B-022).
+  const [practice, setPractice] = useState<PracticeMode>(() => {
+    const section = String(searchParams.get("section") || "").toLowerCase();
+    const bySection: Record<string, PracticeMode> = {
+      atlas: "atlas",
+      cards: "cards",
+      exam: "exam",
+      electronogram: "electronogram",
+      diagnosticum: "complex",
+      complex: "complex",
+    };
+    return bySection[section] ?? "complex";
+  });
   const [atlasOpen, setAtlasOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   // Методички препаратов: разбор показывает их прямо в карточке тренажёра,

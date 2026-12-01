@@ -105,7 +105,7 @@ export default function CommunityPage() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">Сообщество</h1>
-        <p className="page-subtitle">Обсуждения группы · живые посты из API</p>
+        <p className="page-subtitle">Обсуждения группы: вопросы, заметки и разборы заданий</p>
       </div>
 
       {note && (

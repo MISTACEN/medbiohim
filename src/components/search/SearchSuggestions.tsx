@@ -2,7 +2,7 @@
 
 /** Подсказки под полем поиска: клавиатура и клик ведут на карточку. */
 import { BookOpen, Sparkles } from "lucide-react";
-import { TYPE_ICON } from "@/components/search/model";
+import { TYPE_ICON, searchMetaLabel } from "@/components/search/model";
 import type { SearchState } from "@/components/search/useSearchPage";
 
 export function SearchSuggestions({ page }: { page: SearchState }) {
@@ -44,6 +44,7 @@ export function SearchSuggestions({ page }: { page: SearchState }) {
         )}
         {suggestions.map((item, index) => {
           const Icon = TYPE_ICON[item.type] || BookOpen;
+          const metaSubject = searchMetaLabel(item.subject);
           return (
             <li key={`${item.type}-${item.id}`} id={`search-suggestion-${index}`} role="option" aria-selected={index === activeSuggestion}>
               <button
@@ -61,7 +62,7 @@ export function SearchSuggestions({ page }: { page: SearchState }) {
                   <span className="block text-sm font-medium leading-snug">{item.title}</span>
                   <span className="mt-0.5 block text-xs text-[var(--muted)]">
                     <span className="font-semibold">{item.type_label}</span>
-                    {item.subject ? ` · ${item.subject}` : ""}
+                    {metaSubject ? ` · ${metaSubject}` : ""}
                     {item.hint ? ` · ${item.hint}` : ""}
                     {item.count > 1 ? ` · ${item.count} шт.` : ""}
                   </span>

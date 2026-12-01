@@ -22,6 +22,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { fmtDate } from "@/lib/study/agenda-fmt";
+import { pluralRu } from "@/lib/plural";
 import { isPrepTarget, type AgendaItem } from "@/lib/study/agenda";
 const KIND_ICON: Record<string, typeof CalendarDays> = {
   exam: GraduationCap,
@@ -172,7 +173,14 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
         </div>
         {open.length ? (
           <span className="text-xs font-semibold text-[var(--muted)]">
-            {important.length} важных{lessons.length ? ` · ${lessons.length} занятий` : ""}
+            {[
+              `${important.length} ${pluralRu(important.length, ["важное", "важных", "важных"])}`,
+              lessons.length
+                ? `${lessons.length} ${pluralRu(lessons.length, ["занятие", "занятия", "занятий"])}`
+                : "",
+            ]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         ) : null}
       </div>

@@ -6,8 +6,25 @@
  * `src/app/schedule/page.tsx` без изменений.
  */
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, Database } from "lucide-react";
+import { pluralRu } from "@/lib/plural";
 import { addDaysYmd, nowParts, startOfWeekYmd } from "@/components/schedule/utils";
 import type { ScheduleController } from "@/components/schedule/useSchedulePage";
+
+/**
+ * Источник расписания приходит из Worker'а техническим ключом (`supabase`,
+ * `ical`, `local`) — в шапке показываем только понятную формулировку, а
+ * неизвестный ключ не выводим вовсе (B-010).
+ */
+const SOURCE_LABEL: Record<string, string> = {
+  db: "база данных",
+  supabase: "база данных",
+  local: "резервные данные",
+  ical: "календарь",
+};
+
+function sourceLabel(source: string): string {
+  return SOURCE_LABEL[String(source || "").toLowerCase()] || "";
+}
 
 export function ScheduleHeader({ schedule }: { schedule: ScheduleController }) {
   const { groupName, course, semester, yearLabel, source, totalCount, now, setWeekStart, setSelectedDay } = schedule;
@@ -22,7 +39,8 @@ export function ScheduleHeader({ schedule }: { schedule: ScheduleController }) {
         <p className="page-subtitle">{groupName}{course != null ? ` · ${course} курс` : ""}{semester != null ? ` · семестр ${semester}` : ""} · {yearLabel}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
-            <Database className="h-3.5 w-3.5" /> {source === "db" ? "база данных" : source === "local" ? "резервные данные" : source} · {totalCount} занятий за семестр
+            <Database className="h-3.5 w-3.5" />{" "}
+            {`${sourceLabel(source) ? `${sourceLabel(source)} · ` : ""}${totalCount} ${pluralRu(totalCount, ["занятие", "занятия", "занятий"])} за семестр`}
           </div>
           <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "color-mix(in srgb, var(--primary) 12%, transparent)" }}>
             <Clock className="h-3.5 w-3.5" /> Хабаровск · {now.timeLabel}

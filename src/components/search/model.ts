@@ -3,6 +3,7 @@ import {
   BookOpen, ClipboardCheck, FileQuestion, FileText, GraduationCap, Layers, Library, Microscope,
 } from "lucide-react";
 import type { SearchHit, SearchSuggestion } from "@/lib/features-api";
+import { subjectTitle } from "@/lib/lectures/submodules";
 import { normalizeLibraryText, searchLibrary } from "@/lib/library";
 
 /**
@@ -100,6 +101,34 @@ export function withLibrary(
   const extra = local.filter((hit) => !seen.has(normalizeLibraryText(hit.title)));
   if (!extra.length) return hits;
   return [...hits, ...extra].sort((a, b) => (b.score || 0) - (a.score || 0));
+}
+
+/**
+ * Метаданные результата поиска для человека (B-011).
+ *
+ * Worker отдаёт `subject`/`topic` как есть: у части карточек там служебная
+ * метка («unclassified», «preparation») или внутренний слаг. В карточке
+ * показываем название предмета или «Без раздела», а технические ключи не
+ * выводим вовсе.
+ */
+const SERVICE_META: Record<string, string> = {
+  unclassified: "Без раздела",
+  preparation: "",
+  "preparation-card": "",
+  identify: "",
+  mbh: "",
+  none: "",
+  null: "",
+  undefined: "",
+};
+
+export function searchMetaLabel(value?: string | null): string {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  const key = raw.toLowerCase().replace(/\s+/g, "_");
+  if (key in SERVICE_META) return SERVICE_META[key];
+  if (/^[a-z0-9_]+$/.test(raw)) return subjectTitle(key);
+  return raw;
 }
 
 export function librarySuggestions(query: string): SearchSuggestion[] {

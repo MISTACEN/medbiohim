@@ -119,15 +119,21 @@ academic.get("/state", requireAuth, async (c) => {
       const prepTopics = Array.isArray(event.prep_topics) ? event.prep_topics : [];
       const isPrepEvent = PREP_KINDS.has(kind) || prepTopics.length > 0;
       if (!isPrepEvent) continue;
-      const kindLabel = kind === "exam" ? "экзамен" : kind === "credit" ? "зачёт"
-        : kind === "colloquium" ? "коллоквиум" : kind === "control_work" ? "контрольная"
-        : kind === "retake" ? "пересдача" : kind === "makeup" ? "отработка" : "аттестация";
+      // Форма для «готовиться к …»: винительный/дательный падеж, а не именительный
+      // («к контрольная» → «к контрольной»). B-025.
+      const kindPhrase = kind === "exam" ? "к экзамену" : kind === "credit" ? "к зачёту"
+        : kind === "colloquium" ? "к коллоквиуму" : kind === "control_work" ? "к контрольной"
+        : kind === "retake" ? "к пересдаче" : kind === "makeup" ? "к отработке" : "к аттестации";
       const firstTopic = prepTopics[0]?.title ? ` Начать с темы «${prepTopics[0].title}».` : "";
-      const readiness = Number.isFinite(Number(event.mastery_pct)) ? ` Готовность ${event.mastery_pct}%.` : "";
+      // Number(null) === 0 и проходит isFinite — проверяем именно тип, иначе
+      // в тексте появляется «Готовность null%». B-025.
+      const mastery = typeof event.mastery_pct === "number" && Number.isFinite(event.mastery_pct)
+        ? event.mastery_pct : null;
+      const readiness = mastery == null ? "" : ` Готовность ${mastery}%.`;
       recommendations.push({
         priority: ["exam", "credit"].includes(kind) ? "urgent" : "normal",
         action_type: kind === "exam" ? "prepare_exam" : kind === "credit" ? "close_debt" : "review",
-        title: (event.subject_name || "Предмет") + " — готовиться к " + kindLabel,
+        title: (event.subject_name || "Предмет") + " — готовиться " + kindPhrase,
         reason: (prepTopics.length ? `Тем в подготовке: ${prepTopics.length}.` : "Аттестация из расписания.") + readiness + firstTopic,
         due_at: event.date + (event.start_time ? "T" + event.start_time : ""),
         subject_id: event.subject_id ?? null, schedule_entry_id: event.id, event });

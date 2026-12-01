@@ -32,6 +32,11 @@ type Props<T> = {
   /** Дополнительные фильтры (селекты) рядом с поиском. */
   filters?: ReactNode;
   pageSize?: number;
+  /**
+   * Клиентская постраничность. Выключается там, где листает сервер
+   * («Загрузить ещё»): иначе на экране две пагинации и два счётчика строк.
+   */
+  paginate?: boolean;
   initialSort?: { key: string; dir: "asc" | "desc" };
   caption?: string;
 };
@@ -58,6 +63,7 @@ export function DataTable<T>({
   searchPlaceholder = "Поиск…",
   filters,
   pageSize = 25,
+  paginate = true,
   initialSort,
   caption,
 }: Props<T>) {
@@ -86,15 +92,15 @@ export function DataTable<T>({
     });
   }, [filtered, sort, columns]);
 
-  const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const pageCount = paginate ? Math.max(1, Math.ceil(sorted.length / pageSize)) : 1;
 
   // Новая выборка или поиск всегда начинают с первой страницы, иначе пользователь
   // остаётся на «странице 4» пустого результата.
   useEffect(() => { setPage(0); }, [query, rows, pageSize]);
   useEffect(() => { if (page > pageCount - 1) setPage(pageCount - 1); }, [page, pageCount]);
 
-  const start = page * pageSize;
-  const visible = sorted.slice(start, start + pageSize);
+  const start = paginate ? page * pageSize : 0;
+  const visible = paginate ? sorted.slice(start, start + pageSize) : sorted;
 
   function toggleSort(key: string) {
     const column = columns.find((item) => item.key === key);
@@ -203,7 +209,7 @@ export function DataTable<T>({
         </table>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      {paginate && <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span>
           {sorted.length === 0 ? "0 записей" : `${start + 1}–${Math.min(start + visible.length, sorted.length)} из ${sorted.length}`}
           {query && searchText && sorted.length !== rows.length ? ` · всего в базе ${rows.length}` : ""}
@@ -231,7 +237,7 @@ export function DataTable<T>({
             </Button>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

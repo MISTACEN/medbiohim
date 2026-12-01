@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import { hasToken } from "@/lib/api";
+import { pluralRu } from "@/lib/plural";
 import { SkeletonCards } from "@/components/ui/Skeleton";
 import IcalImportCard from "@/components/schedule/IcalImportCard";
 import { weekTitle } from "@/components/schedule/utils";
@@ -50,7 +51,9 @@ export default function SchedulePage() {
             <button key={id} type="button" onClick={() => schedule.setView(id)} className={schedule.view === id ? "schedule-tab schedule-tab-active" : "schedule-tab"}>{label}</button>
           ))}
         </div>
-        <div className="schedule-period">{weekTitle(schedule.weekStart)} · на неделе {schedule.weekCount}</div>
+        <div className="schedule-period">
+          {`${weekTitle(schedule.weekStart)} · на неделе ${schedule.weekCount} ${pluralRu(schedule.weekCount, ["занятие", "занятия", "занятий"])}`}
+        </div>
         {schedule.activePeriod && <div className="w-full rounded-xl border px-3 py-2 text-xs font-semibold" style={{ background: "color-mix(in srgb,var(--primary) 7%,transparent)", color: "var(--primary)" }}>{schedule.activePeriod.title}: {schedule.activePeriod.start_date}{schedule.activePeriod.end_date ? ` — ${schedule.activePeriod.end_date}` : ""}</div>}
       </div>
 
