@@ -14,6 +14,7 @@ import { questionView, scoreSummary } from "@/components/test-prep/view";
 export function RunHeader({ page }: { page: PreparationController }) {
   const {
     q, idx, questions, mode, experience, meta, loading, stats,
+    fullPass, topicAt,
     answers, checked, checking, grading,
     remainingSec, timeExpired, finish, exit,
   } = page;
@@ -94,6 +95,13 @@ export function RunHeader({ page }: { page: PreparationController }) {
           aria-hidden
         />
       </div>
+
+      {fullPass && (
+        <div className="border-t border-[var(--border)] px-3 py-1.5 text-[11px] font-semibold text-indigo-800 sm:px-4">
+          Полный проход · вопрос {idx + 1} из {questions.length}
+          {topicAt && topicAt.index >= 0 ? ` · тема ${topicAt.index + 1} из ${topicAt.total}` : ""}
+        </div>
+      )}
 
       {mode === "sequential" && (
         <div className="border-t border-[var(--border)] px-3 py-1.5 text-[11px] font-semibold text-indigo-800 sm:px-4">

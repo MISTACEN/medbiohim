@@ -20,6 +20,7 @@ import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { RichChemText } from "@/components/chemistry/RichChemText";
 import type { Attestation, AttestationItem, AttestationType } from "@/types/attestations";
 import { ATTESTATION_TYPE_LABELS } from "@/types/attestations";
+import { FullPassBlock } from "@/components/attestations/FullPassBlock";
 
 type Progress = {
   read: string[];
@@ -301,6 +302,12 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                   )}
                 </div>
               </div>
+
+              {/* Полный проход по банку: только в этапах с тестами и только
+                  если сервер привязал к этапу тест (`test_id`). */}
+              {stage.items.some((item) => item.kind === "test") && (
+                <FullPassBlock stage={stage} fallbackTestId={attestation.test_id} />
+              )}
 
               {stage.items.length === 0 && (
                 <div className="rounded-2xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-slate-400">

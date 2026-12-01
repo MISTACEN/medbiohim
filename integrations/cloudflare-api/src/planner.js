@@ -739,6 +739,8 @@ function publicPreparationQuestion(snapshot, completed) {
     topic_id: snapshot?.topic_id ?? null,
     module_name: snapshot?.module_name ?? null,
     topic_name: snapshot?.topic_name ?? null,
+    topic_title: snapshot?.topic_title ?? snapshot?.topic_name ?? null,
+    topic_order_index: snapshot?.topic_order_index ?? null,
     is_closed: question.is_closed,
     closed: question.is_closed,
     option_count: options.length,
@@ -764,22 +766,172 @@ async function getPreparationSession(c, sessionId) {
   return rows[0] || null;
 }
 
+/**
+ * Полный проход по банку вопросов: count=all, а также синонимы count=0/count=full.
+ * Возвращает "all" для полного прохода, число для выборки count=N и null, если
+ * параметр не задан (тогда действует прежнее поведение режима).
+ */
+export function parseAttemptCount(value) {
+  if (value == null) return null;
+  const raw = String(value).trim().toLowerCase();
+  if (!raw) return null;
+  if (raw === "all" || raw === "full" || raw === "0" || raw === "*" || raw === "true") return "all";
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export function isFullBankCount(value) {
+  return parseAttemptCount(value) === "all";
+}
+
+function attemptTopicOrder(row) {
+  const order = Number(row?.topic_order_index ?? row?.order_index);
+  return Number.isFinite(order) ? order : Number.MAX_SAFE_INTEGER;
+}
+function attemptTopicTitle(row) {
+  return String(row?.topic_title ?? row?.topic_name ?? "");
+}
+function attemptCreatedAt(row) {
+  const at = Date.parse(String(row?.created_at || ""));
+  return Number.isFinite(at) ? at : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * Детерминированный порядок попытки: тема по topics.order_index, затем по
+ * названию темы, внутри темы — created_at и id. Один и тот же банк всегда даёт
+ * один и тот же проход, поэтому «продолжить» не переставляет вопросы.
+ */
+export function compareAttemptQuestions(a, b) {
+  const byTopicOrder = attemptTopicOrder(a) - attemptTopicOrder(b);
+  if (byTopicOrder) return byTopicOrder;
+  const byTopicTitle = attemptTopicTitle(a).localeCompare(attemptTopicTitle(b), "ru");
+  if (byTopicTitle) return byTopicTitle;
+  const byCreatedAt = attemptCreatedAt(a) - attemptCreatedAt(b);
+  if (byCreatedAt) return byCreatedAt;
+  return String(a?.id || "").localeCompare(String(b?.id || ""));
+}
+
+/** Убирает вопросы без id и повторные id, сохраняя исходный порядок. */
+export function uniqueAttemptRows(rows) {
+  const seen = new Set();
+  const out = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const id = String(row?.id || "");
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push({ ...row, id });
+  }
+  return out;
+}
+
+/**
+ * Чистый выбор вопросов попытки.
+ * count === "all" — весь банк в детерминированном порядке (см. compareAttemptQuestions);
+ * count = N — не больше N вопросов без дублей (по умолчанию случайная выборка,
+ * options.shuffle === false сохраняет порядок банка, как в sequential);
+ * count == null трактуется как "all".
+ */
+export function selectAttemptQuestions(rows, count, options = {}) {
+  const unique = uniqueAttemptRows(rows);
+  if (count === "all" || count == null) return unique.slice().sort(compareAttemptQuestions);
+  const limit = Math.max(0, Math.min(unique.length, Number.parseInt(String(count), 10) || 0));
+  if (!limit) return [];
+  if (options.shuffle === false) return unique.slice(0, limit);
+  const random = typeof options.random === "function" ? options.random : Math.random;
+  const shuffled = unique.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, limit);
+}
+
+/**
+ * Группы вопросов по темам для клиента: [{topic_id, title, order_index, question_ids}].
+ * Порядок групп — как в полном проходе (order_index, title), вопросы внутри группы —
+ * от старого к новому. Клиент группирует без дополнительных запросов.
+ */
+export function groupAttemptQuestions(rows) {
+  const groups = [];
+  const byTopic = new Map();
+  for (const row of uniqueAttemptRows(rows).slice().sort(compareAttemptQuestions)) {
+    const topicId = row.topic_id ? String(row.topic_id) : "";
+    const key = topicId || "__no_topic__";
+    if (!byTopic.has(key)) {
+      byTopic.set(key, groups.length);
+      groups.push({
+        topic_id: topicId || null,
+        title: attemptTopicTitle(row) || "Без темы",
+        order_index: Number.isFinite(Number(row.topic_order_index)) ? Number(row.topic_order_index) : null,
+        question_ids: [],
+      });
+    }
+    groups[byTopic.get(key)].question_ids.push(row.id);
+  }
+  return groups;
+}
+
+/**
+ * Читает таблицу страницами: PostgREST отдаёт максимум 1000 строк за запрос
+ * (db-max-rows), поэтому хвост большего банка надо дочитывать offset-ом.
+ */
+export async function fetchAllRowsPaged(fetchPage, pageSize = 1000, maxRows = 20000) {
+  const size = Math.max(1, Math.min(1000, Number(pageSize) || 1000));
+  const cap = Math.max(size, Number(maxRows) || 20000);
+  const out = [];
+  for (let offset = 0; offset < cap; offset += size) {
+    const page = await fetchPage({ limit: size, offset });
+    if (!Array.isArray(page) || !page.length) break;
+    out.push(...page);
+    if (page.length < size) break;
+  }
+  return out;
+}
+
+async function rowsAll(c, table, params = {}, options = {}) {
+  return fetchAllRowsPaged(
+    ({ limit, offset }) => c.rows(table, { ...params, limit: String(limit), offset: String(offset) }),
+    options.pageSize,
+    options.maxRows,
+  );
+}
+
+// id:in.(...) — длинный список не влезает в URL, поэтому режем на чанки и
+// каждую часть дочитываем страницами.
+async function rowsByIds(c, table, ids, params = {}, options = {}) {
+  const chunkSize = Math.max(1, Number(options.chunkSize) || 100);
+  const out = [];
+  for (let i = 0; i < ids.length; i += chunkSize) {
+    const chunk = ids.slice(i, i + chunkSize).map(String).filter(uuid);
+    if (!chunk.length) continue;
+    const part = await rowsAll(c, table, { ...params, id: "in.(" + chunk.join(",") + ")" }, options);
+    out.push(...part);
+  }
+  return out;
+}
+
 export async function startSupabasePreparation(request, env, testId, input = {}, fetcher = fetch) {
   const c = await client(request, env, fetcher);
   if (!c.ok) return c;
   if (!uuid(testId)) return fail(422, "VALIDATION_ERROR", "Некорректный id теста");
   const body = input && typeof input === "object" && !Array.isArray(input) ? input : {};
   const requestedMode = String(body.mode || "full");
-  const mode = requestedMode === "sequential" ? "sequential" : requestedMode === "count" ? "count" : "full";
-  const questionLimit = mode === "count" ? Math.max(1, Math.min(200, Number.parseInt(String(body.question_limit ?? 10), 10) || 10)) : null;
+  // count=all (он же count=0 / count=full / question_limit=all): полный проход по
+  // всем опубликованным вопросам банка без случайной выборки и без обрезки до 30.
+  const requestedCount = parseAttemptCount(body.count);
+  const fullBank = requestedCount === "all" || isFullBankCount(body.question_limit) || requestedMode === "all";
+  const mode = requestedMode === "sequential" ? "sequential" : (requestedMode === "count" || fullBank) ? "count" : "full";
+  // count=N (в т.ч. в поле count, а не только question_limit) — прежняя выборка.
+  const requestedLimit = requestedCount != null && requestedCount !== "all" ? requestedCount : body.question_limit;
+  const questionLimit = fullBank ? null : mode === "count" ? Math.max(1, Math.min(200, Number.parseInt(String(requestedLimit ?? 10), 10) || 10)) : null;
   try {
     const tests = await c.rows("tests", { select: "id,title,subject_id,module_id,topic_id,is_published", id: "eq." + testId, is_published: "eq.true", limit: "1" });
     if (!tests[0]) return fail(404, "NOT_FOUND", "Тест не найден или не опубликован");
     const groupResult = await groupFor(c.rows, c.identity.id, String(body.group_id || ""));
     if (!groupResult.ok) return groupResult;
     const groupId = groupResult.group.group_id;
-    const links = await c.rows("test_questions", { select: "question_id,order_index", test_id: "eq." + testId, order: "order_index.asc,question_id.asc", limit: "1000" });
-    let ids = links.map((row) => String(row.question_id || "")).filter(uuid);
+    const links = await rowsAll(c, "test_questions", { select: "question_id,order_index", test_id: "eq." + testId, order: "order_index.asc,question_id.asc" });
+    let ids = [...new Set(links.map((row) => String(row.question_id || "")).filter(uuid))];
     // Банки из методичек часто созданы без строк в test_questions. Тогда берём
     // опубликованные вопросы темы теста, затем — его раздела, чтобы набор по
     // каждой теме реально запускался, а не отвечал «в тесте нет вопросов».
@@ -791,9 +943,8 @@ export async function startSupabasePreparation(request, env, testId, input = {},
       ];
       for (const { column, value } of scope) {
         if (!uuid(value)) continue;
-        const params = { select: "id", [column]: "eq." + String(value), is_published: "eq.true", archived_at: "is.null", order: "created_at.asc", limit: "1000" };
-        const rows = await c.rows("questions", params);
-        ids = rows.map((row) => String(row.id || "")).filter(uuid);
+        const rows = await rowsAll(c, "questions", { select: "id", [column]: "eq." + String(value), is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });
+        ids = [...new Set(rows.map((row) => String(row.id || "")).filter(uuid))];
         if (ids.length) break;
       }
     }
@@ -804,24 +955,43 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     if (Number.isFinite(rangeFrom) && Number.isFinite(rangeTo) && rangeFrom >= 1 && rangeTo >= rangeFrom) {
       ids = ids.slice(rangeFrom - 1, rangeTo);
     }
-    if (mode !== "sequential") {
-      for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
-    }
-    if (questionLimit != null) ids = ids.slice(0, questionLimit);
     if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет опубликованных вопросов");
-    const questions = await c.rows("questions", { select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation", id: "in.(" + ids.join(",") + ")", is_published: "eq.true", archived_at: "is.null", limit: "1000" });
+    // Вопросы читаем чанками по id: у большого банка in.(...) не влезает в URL,
+    // а одна страница PostgREST ограничена 1000 строками (db-max-rows).
+    const questions = await rowsByIds(c, "questions", ids, { select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation,created_at", is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });
     const questionById = new Map(questions.map((q) => [String(q.id), q]));
-    ids = ids.filter((id) => questionById.has(id));
-    if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет доступных опубликованных вопросов");
-    const records = ids.map((id) => questionById.get(id));
-    const moduleIds = [...new Set(records.map((q) => String(q.module_id || "")).filter(uuid))];
-    const topicIds = [...new Set(records.map((q) => String(q.topic_id || "")).filter(uuid))];
+    if (!questionById.size) return fail(422, "NO_QUESTIONS", "В тесте нет доступных опубликованных вопросов");
+    const moduleIds = [...new Set(questions.map((q) => String(q.module_id || "")).filter(uuid))];
+    const topicIds = [...new Set(questions.map((q) => String(q.topic_id || "")).filter(uuid))];
     const [modules, topics] = await Promise.all([
-      moduleIds.length ? c.rows("modules", { select: "id,title", id: "in.(" + moduleIds.join(",") + ")", limit: "500" }) : [],
-      topicIds.length ? c.rows("topics", { select: "id,title", id: "in.(" + topicIds.join(",") + ")", limit: "500" }) : [],
+      moduleIds.length ? rowsByIds(c, "modules", moduleIds, { select: "id,title", order: "title.asc" }) : [],
+      topicIds.length ? rowsByIds(c, "topics", topicIds, { select: "id,title,order_index", order: "order_index.asc,title.asc" }) : [],
     ]);
     const moduleNames = new Map(modules.map((row) => [String(row.id), row.title]));
-    const topicNames = new Map(topics.map((row) => [String(row.id), row.title]));
+    const topicMeta = new Map(topics.map((row) => [String(row.id), row]));
+    // Порядок попытки: count=all — детерминированно по темам (order_index, title,
+    // затем created_at, id); count=N — прежняя случайная выборка без дублей;
+    // sequential — порядок банка из test_questions.
+    const candidates = ids.filter((id) => questionById.has(id)).map((id) => {
+      const q = questionById.get(id);
+      const meta = topicMeta.get(String(q.topic_id || ""));
+      return {
+        id,
+        topic_id: q.topic_id ?? null,
+        topic_title: meta?.title ?? null,
+        topic_order_index: meta?.order_index ?? null,
+        created_at: q.created_at ?? null,
+      };
+    });
+    const selected = fullBank
+      ? selectAttemptQuestions(candidates, "all")
+      : mode === "sequential"
+        ? selectAttemptQuestions(candidates, candidates.length, { shuffle: false })
+        : selectAttemptQuestions(candidates, Math.min(candidates.length, questionLimit ?? candidates.length));
+    ids = selected.map((row) => row.id);
+    if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет доступных опубликованных вопросов");
+    // Группировка по темам для клиента: без неё фронту пришлось бы тянуть topics.
+    const groups = groupAttemptQuestions(selected);
     const snapshot = ids.map((id) => {
       const q = questionById.get(id);
       // Снимок хранит уже нормализованные варианты: у них есть key/label/correct.
@@ -852,7 +1022,10 @@ export async function startSupabasePreparation(request, env, testId, input = {},
         answer_resolution: normalized.resolution,
         order_indexes: normalized.order_indexes,
         module_name: moduleNames.get(String(q.module_id || "")) ?? null,
-        topic_name: topicNames.get(String(q.topic_id || "")) ?? null,
+        topic_name: topicMeta.get(String(q.topic_id || ""))?.title ?? null,
+        topic_title: topicMeta.get(String(q.topic_id || ""))?.title ?? null,
+        topic_order_index: topicMeta.get(String(q.topic_id || ""))?.order_index ?? null,
+        created_at: q.created_at ?? null,
       };
     });
     // Берём не только in_progress, но и abandoned: abandoned появлялась при старте
@@ -880,6 +1053,12 @@ export async function startSupabasePreparation(request, env, testId, input = {},
       } catch { results = []; }
       const withProgress = new Set(results.map((row) => String(row.session_id || "")));
       resumeRow = existingRows.find((row) => Number(row.current_index) > 0 || withProgress.has(String(row.id))) || null;
+    }
+    // Полный проход не «продолжает» старую выборку: иначе студент, запросив
+    // count=all, снова получал бы сохранённые 30 вопросов.
+    if (resumeRow && fullBank) {
+      const resumedIds = parsePreparationIds(resumeRow.question_ids);
+      if (resumeRow.question_limit != null || resumedIds.length !== ids.length) resumeRow = null;
     }
     if (resumeRow) {
       // Возрождаем abandoned → in_progress (закрыв другой in_progress, если он есть):
@@ -926,7 +1105,7 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     if (!created[0]) return fail(503, "PREPARATION_ERROR", "Не удалось создать сессию подготовки");
     const safe = { ...created[0], question_ids: parsePreparationIds(created[0].question_ids) };
     delete safe.question_snapshot;
-    return { ok: true, status: 201, data: { session: safe, question_ids: ids } };
+    return { ok: true, status: 201, data: { session: safe, question_ids: ids, groups, total_questions: ids.length } };
   } catch (error) {
     if (error?.status === 401) return fail(401, "UNAUTHORIZED", "Требуется войти в систему");
     if (error?.status === 403) return fail(403, "FORBIDDEN", "Недостаточно прав на этот тест");
@@ -948,8 +1127,8 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
     const ids = parsePreparationIds(session.question_ids);
     const snapshot = parsePreparationJson(session.question_snapshot, []);
     const byId = new Map((Array.isArray(snapshot) ? snapshot : []).filter((q) => q && q.id).map((q) => [String(q.id), q]));
-    const answerRows = await c.rows("test_preparation_results", { select: "question_id,answer_text,grading_status,grading_source,grading_confidence,grading_feedback,grading_model,graded_at,is_correct,score,answered_at,answer_snapshot",
-      session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, limit: "1000" });
+    const answerRows = await rowsAll(c, "test_preparation_results", { select: "question_id,answer_text,grading_status,grading_source,grading_confidence,grading_feedback,grading_model,graded_at,is_correct,score,answered_at,answer_snapshot",
+      session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, order: "answered_at.asc,question_id.asc" });
     // Вердикт восстанавливается вместе с ответом: без эталона клиент считал,
     // что ключа нет, и писал «ответ не считается ошибкой» вопросу, который
     // уже был проверен и неверен. answer_snapshot хранит ключ на момент ответа.
@@ -972,8 +1151,33 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
     // незавершённом статусе (correct_keys по-прежнему не отдаём).
     let oral = false;
     try { oral = new URL(request.url).searchParams.get("oral") === "1"; } catch { oral = false; }
+    // Группировка по темам без дополнительных запросов на клиенте: название и
+    // порядок темы берём из topics (старые снимки хранят только topic_name).
+    const snapshotRows = ids.map((id) => byId.get(id)).filter(Boolean);
+    const topicIds = [...new Set(snapshotRows.map((q) => String(q.topic_id || "")).filter(uuid))];
+    const topicRows = topicIds.length
+      ? await rowsByIds(c, "topics", topicIds, { select: "id,title,order_index", order: "order_index.asc,title.asc" }, { chunkSize: 150 })
+      : [];
+    const topicMeta = new Map(topicRows.map((row) => [String(row.id), row]));
+    const groupedRows = snapshotRows.map((q) => {
+      const meta = topicMeta.get(String(q.topic_id || ""));
+      return {
+        id: String(q.id),
+        topic_id: q.topic_id ?? null,
+        topic_title: q.topic_title ?? q.topic_name ?? meta?.title ?? null,
+        topic_order_index: q.topic_order_index ?? meta?.order_index ?? null,
+        created_at: q.created_at ?? null,
+      };
+    });
+    const groupedById = new Map(groupedRows.map((row) => [row.id, row]));
+    const groups = groupAttemptQuestions(groupedRows);
     const questions = ids.map((id) => byId.get(id)).filter(Boolean).map((q) => {
       const pub = publicPreparationQuestion(q, completed);
+      const meta = groupedById.get(String(q.id));
+      if (meta) {
+        pub.topic_title = meta.topic_title;
+        pub.topic_order_index = meta.topic_order_index;
+      }
       if (oral && !completed) {
         const normalized = normalizeQuestion(q);
         pub.answer_display = normalized.answer_display || null;
@@ -982,7 +1186,7 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
     });
     const safe = { ...session, question_ids: ids, test_title: testRows[0]?.title ?? null };
     delete safe.question_snapshot;
-    return { ok: true, data: { session: safe, questions, answers } };
+    return { ok: true, data: { session: safe, questions, answers, groups, total_questions: ids.length } };
   } catch (error) {
     if (error?.status === 401) return fail(401, "UNAUTHORIZED", "Требуется войти в систему");
     return fail(503, "PREPARATION_ERROR", "Подготовка к тесту временно недоступна");
@@ -1089,8 +1293,8 @@ export async function finishSupabasePreparation(request, env, sessionId, fetcher
     const ids = parsePreparationIds(session.question_ids);
     const snapshot = parsePreparationJson(session.question_snapshot, []);
     const byId = new Map((Array.isArray(snapshot) ? snapshot : []).filter((q) => q && q.id).map((q) => [String(q.id), q]));
-    const results = await c.rows("test_preparation_results", { select: "question_id,answer_text,is_correct,score,grading_status,grading_source,grading_confidence,grading_feedback,grading_model,graded_at",
-      session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, limit: "1000" });
+    const results = await rowsAll(c, "test_preparation_results", { select: "question_id,answer_text,is_correct,score,grading_status,grading_source,grading_confidence,grading_feedback,grading_model,graded_at",
+      session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, order: "answered_at.asc,question_id.asc" });
     const byQuestion = new Map(results.map((r) => [String(r.question_id), r]));
     let correct = 0, unresolved = 0;
     const topics = new Map();

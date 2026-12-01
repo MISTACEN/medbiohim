@@ -1,3 +1,5 @@
+import type { TestTopicGroup } from "@/lib/api/tests";
+
 export type AttestationType = "colloquium" | "exam" | "credit" | "test" | "control";
 export type AttestationItemKind = "theory" | "test" | "task";
 
@@ -12,11 +14,27 @@ export type AttestationItem = {
   correct?: number[];
 };
 
+/** Тема банка, привязанного к этапу: тот же формат, что `groups` у теста. */
+export type AttestationStageTopic = TestTopicGroup;
+
 export type AttestationStage = {
   id: string;
   title: string;
   description?: string;
   items: AttestationItem[];
+  /**
+   * Тест банка для «полного прохода» по этапу самопроверки. Поле опционально:
+   * пока сервер его не отдаёт, блок «Полный проход» просто не показывается.
+   */
+  test_id?: string | null;
+  /** Сколько всего вопросов и тем в банке этапа (если сервер уже посчитал). */
+  question_count?: number | null;
+  topic_count?: number | null;
+  /** Группы вопросов по темам: принимаем и `groups`, и `topics`. */
+  groups?: AttestationStageTopic[] | null;
+  topics?: AttestationStageTopic[] | null;
+  /** Вложенный объект теста — альтернативная форма ответа сервера. */
+  test?: { id?: string | null; question_count?: number | null; topic_count?: number | null } | null;
 };
 
 export type Attestation = {
@@ -29,6 +47,8 @@ export type Attestation = {
   course_number?: number;
   semester?: number;
   pass_score?: number;
+  /** Тест банка, общий для всей аттестации (если этапы не задают свой). */
+  test_id?: string | null;
   is_published: boolean;
   available_from?: string | null;
   available_to?: string | null;

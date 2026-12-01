@@ -25,6 +25,7 @@ import { useApiRequest } from "@/hooks/useApiRequest";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { correctKeys, sameSet, selectedKeys, toggleSelection } from "@/components/test-prep/answers";
 import type { Experience } from "@/components/test-prep/view";
+import { groupQuestionsByTopic, groupsFromServer, topicPosition, type ServerTopicGroup } from "@/lib/question-topics";
 
 export type PreparationMode = "full" | "count" | "sequential";
 
@@ -51,11 +52,19 @@ export function usePreparation() {
   const [mode, setMode] = useState<PreparationMode | null>(null);
   const [limit, setLimit] = useState(10);
   const [bankProgress, setBankProgress] = useState<any>(null);
+  // Группы тем с сервера (полный проход): порядок и названия уже посчитаны
+  // там, клиенту остаётся разложить по ним вопросы сессии.
+  const [serverGroups, setServerGroups] = useState<ServerTopicGroup[] | null>(null);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
   // FA11: дедлайн попытки отдаёт сервер (started_at + time_limit_sec теста).
   const [nowMs, setNowMs] = useState(() => Date.now());
   const autoFinished = useRef(false);
   const subjectParam = search.get("subject") || "";
+  // `count=all` — полный проход по всем вопросам темы: в ссылке это строка,
+  // серверу уходит mode=full (старый API отдаёт так весь банк) и count=all
+  // (новый упорядочивает вопросы по темам и возвращает groups).
+  const countParam = (search.get("count") || "").trim().toLowerCase();
+  const requestedFullPass = countParam === "all";
   // Возврат в предмет после тренировки, начатой из карточки модуля.
   // Принимаем только внутренний путь: `//host` и абсолютные URL отбрасываются.
   const returnHref = useMemo(() => {
@@ -72,7 +81,7 @@ export function usePreparation() {
           : "prepare"
   );
 
-  async function begin(m: PreparationMode, n?: number) {
+  async function begin(m: PreparationMode, n?: number, count?: number | "all") {
     setMode(m);
     setLoading(true);
     setError("");
@@ -82,7 +91,15 @@ export function usePreparation() {
     const range = Number.isFinite(rawFrom) && Number.isFinite(rawTo) && rawFrom >= 1 && rawTo >= rawFrom
       ? { from: rawFrom, to: rawTo }
       : null;
-    const s = await startPreparation(id, m, m === "count" ? (n ?? limit) : undefined, user?.groupId, experience, m === "sequential" ? range : null);
+    const s = await startPreparation(
+      id,
+      m,
+      m === "count" ? (n ?? limit) : undefined,
+      user?.groupId,
+      experience,
+      m === "sequential" ? range : null,
+      count,
+    );
     if (!s.ok) {
       setError(describeApiError(s.error));
       setLoading(false);
@@ -91,6 +108,7 @@ export function usePreparation() {
     const d = await getPreparation(s.data.session.id);
     if (d.ok) {
       setSession(d.data.session);
+      setServerGroups(Array.isArray(d.data.groups) ? d.data.groups : null);
       // Возобновлённая сессия приносит свои mode/experience: ссылка могла быть
       // открыта с другого устройства или из хаба с другим режимом, но прогресс
       // важнее — переключаемся на то, в чём студент реально остановился.
@@ -133,14 +151,28 @@ export function usePreparation() {
   }
 
   const q = questions[idx];
+  // Полный проход: `count=all` в URL или возобновлённая сессия mode=full.
+  const fullPass = requestedFullPass || mode === "full";
+  // Темы считаются по `topic_title` вопросов; при обычном срезе не используются.
+  const topicGroups = useMemo(
+    () => groupsFromServer(serverGroups, questions) ?? groupQuestionsByTopic(questions),
+    [serverGroups, questions],
+  );
+  const topicAt = useMemo(
+    () => (fullPass ? topicPosition(topicGroups, idx) : null),
+    [fullPass, topicGroups, idx],
+  );
 
   useEffect(() => {
     if (authLoading) return;
     const requested = search.get("mode");
     const flow = search.get("flow");
     if ((!requested && flow !== "sequential") || mode !== null) return;
+    // Считаем здесь, а не снаружи: effect зависит от `search`, и лишняя
+    // внешняя переменная только добавила бы ему зависимость.
+    const wantsFullPass = (search.get("count") || "").trim().toLowerCase() === "all";
     const n = Math.max(1, Number(search.get("count") || limit));
-    setLimit(n);
+    if (!wantsFullPass) setLimit(n);
     setExperience(
       requested === "exam"
         ? "exam"
@@ -150,7 +182,13 @@ export function usePreparation() {
             ? "solve"
             : "prepare",
     );
-    void begin(flow === "sequential" ? "sequential" : "count", flow === "sequential" ? undefined : n);
+    // count=all уходит и в режим (старый сервер отдаёт весь банк по mode=full),
+    // и в `count` (новый сервер упорядочивает вопросы по темам и считает groups).
+    void begin(
+      flow === "sequential" ? "sequential" : wantsFullPass ? "full" : "count",
+      flow === "sequential" || wantsFullPass ? undefined : n,
+      wantsFullPass ? "all" : undefined,
+    );
     // The URL is the only trigger for auto-start; `begin` is intentionally not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search, mode, authLoading, user?.groupId]);
@@ -372,6 +410,9 @@ export function usePreparation() {
     error,
     mode,
     limit,
+    fullPass,
+    topicGroups,
+    topicAt,
     bankProgress,
     idx,
     q,

@@ -50,5 +50,9 @@ test("сборка прохождения не фильтрует вопросы
   );
   assert.ok(!source.includes("questionTextKey"), "планировщик не должен использовать ключ аудита");
   assert.ok(!source.includes("seenQuestionText"), "склейка по тексту выбрасывает фото-вопросы гистологии");
-  assert.match(source, /const records = ids\.map\(\(id\) => questionById\.get\(id\)\)/);
+  // Раньше здесь стоял литерал «const records = ids.map(...questionById.get(id))».
+  // Полный проход по банку (count=all) строит тот же список как `candidates`:
+  // фильтр только по наличию вопроса в сессии, без склейки по тексту.
+  assert.match(source, /const (records|candidates) = ids/);
+  assert.match(source, /questionById\.get\(id\)/);
 });

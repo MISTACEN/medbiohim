@@ -53,7 +53,8 @@ export function useAttemptRunner(testId: string) {
         if (!start.ok) {
           // Attempt-движок требует предмет из курса группы (INVALID_SUBJECT_CONTEXT).
           // Fallback: prep-движок с mode=solve — результат также попадает в ведомость.
-          window.location.href = `/tests/preparation/${testId}?mode=solve&count=30`;
+          // count=all, а не случайные 30: КР проходится по всем вопросам темы.
+          window.location.href = `/tests/preparation/${testId}?mode=solve&count=all`;
           return;
         }
         const attempt = start.data?.attempt;

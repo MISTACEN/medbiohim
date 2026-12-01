@@ -45,10 +45,14 @@ export async function getTestBank(id: string, groupId?: string) {
  * размер приходит как `question_count` или `count`.
  */
 export type TestTopicGroup = {
+  topic_id?: string | null;
   topic_title?: string | null;
   title?: string | null;
+  order_index?: number | null;
   question_count?: number | null;
   count?: number | null;
+  /** Состав группы: в полном проходе сервер отдаёт сами id вопросов. */
+  question_ids?: string[] | null;
 };
 
 export type AssignedTest = {
@@ -146,8 +150,35 @@ export async function createCardsFromAttempt(attemptId: string, questionIds?: st
 export async function retryTestAnswerGrading(attemptId: string, questionId: string) {
   return api<any>(endpoints.tests.attemptsAnswerRegrade(attemptId, questionId), { method: "POST", body: "{}" });
 }
-export async function startPreparation(testId: string, mode: "full" | "count" | "sequential" = "full", questionLimit?: number, groupId?: string, experience?: "prepare" | "solve" | "exam" | "control", range?: { from: number; to: number } | null): Promise<any> {
-  return api(endpoints.tests.preparationStart(testId), { method: "POST", body: JSON.stringify({ mode, question_limit: questionLimit, group_id: groupId, experience, from: range?.from, to: range?.to }) }) as any;
+/**
+ * Запуск сессии подготовки.
+ *
+ * `count: "all"` — полный проход по банку (`count=all` в ссылке): сервер берёт
+ * все вопросы в детерминированном порядке по темам и возвращает `groups`.
+ * Старый сервер это поле игнорирует и отдаёт весь банк по `mode=full`, поэтому
+ * запрос не ломается.
+ */
+export async function startPreparation(
+  testId: string,
+  mode: "full" | "count" | "sequential" = "full",
+  questionLimit?: number,
+  groupId?: string,
+  experience?: "prepare" | "solve" | "exam" | "control",
+  range?: { from: number; to: number } | null,
+  count?: number | "all",
+): Promise<any> {
+  return api(endpoints.tests.preparationStart(testId), {
+    method: "POST",
+    body: JSON.stringify({
+      mode,
+      count,
+      question_limit: questionLimit,
+      group_id: groupId,
+      experience,
+      from: range?.from,
+      to: range?.to,
+    }),
+  }) as any;
 }
 export async function getPreparation(sessionId: string, opts?: { oral?: boolean }): Promise<any> { return api(endpoints.tests.preparation(sessionId) + (opts?.oral ? "?oral=1" : "")) as any; }
 /**

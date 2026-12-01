@@ -9,6 +9,7 @@
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { QuestionCard } from "@/components/test-prep/QuestionCard";
 import { QuestionNavigator } from "@/components/test-prep/QuestionNavigator";
+import { TopicNavigator } from "@/components/test-prep/TopicNavigator";
 import { RunHeader } from "@/components/test-prep/RunHeader";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import { questionView } from "@/components/test-prep/view";
@@ -37,7 +38,9 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
         <p className="text-xs font-semibold text-indigo-700">Проверяем ответ…</p>
       )}
 
-      <QuestionNavigator page={page} view={view} />
+      {/* Полный проход (count=all) навигируется темами: 340 номеров в ряд
+          не помещаются и не помогают ориентироваться. */}
+      {page.fullPass ? <TopicNavigator page={page} /> : <QuestionNavigator page={page} view={view} />}
 
       <QuestionCard page={page} view={view} />
 

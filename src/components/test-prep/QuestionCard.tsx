@@ -17,7 +17,7 @@ import type { PreparationController } from "@/components/test-prep/usePreparatio
 import type { QuestionView } from "@/components/test-prep/view";
 
 export function QuestionCard({ page, view }: { page: PreparationController; view: QuestionView }) {
-  const { q, idx, questions, mode, experience, next, finish, setIdx } = page;
+  const { q, idx, questions, mode, experience, next, finish, setIdx, fullPass, topicAt } = page;
 
   // Названия веществ из вопроса и вариантов — одной строкой для поиска структур.
   // Строится здесь, а не в InlineStructures: компонент получает уже готовый текст
@@ -39,9 +39,27 @@ export function QuestionCard({ page, view }: { page: PreparationController; view
           <div className="text-sm font-bold text-slate-700">
             {view.hideNumbers ? "Вопрос" : `Вопрос ${idx + 1} из ${questions.length}`}
           </div>
-          <div className="text-xs text-slate-400">{mode === "sequential" ? "Последовательный проход по всему банку" : "Текущий режим прохождения"}</div>
+          <div className="text-xs text-slate-400">
+            {fullPass
+              ? "Полный проход: все вопросы темы"
+              : mode === "sequential"
+                ? "Последовательный проход по всему банку"
+                : "Текущий режим прохождения"}
+          </div>
         </div>
       </div>
+      {/* Заголовок темы над вопросом: в полном проходе видно, где вы внутри
+          темы, а не только номер вопроса в общем списке. */}
+      {fullPass && topicAt?.group && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-indigo-600">
+          <span>{topicAt.group.title}</span>
+          {topicAt.index >= 0 && (
+            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-indigo-700">
+              тема {topicAt.index + 1} из {topicAt.total}
+            </span>
+          )}
+        </div>
+      )}
       <ChemRichText text={String(q.text || q.body || "")} className="text-lg font-semibold" />
       <QuestionMedia media={q.media} />
       <MissingFigureNotice text={String(q.text || q.body || "")} hasMedia={Array.isArray(q.media) && q.media.length > 0} />
