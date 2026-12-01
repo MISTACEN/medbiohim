@@ -39,6 +39,18 @@ export async function getTestBank(id: string, groupId?: string) {
   if (groupId) q.set("group_id", groupId);
   return api<any>(endpoints.tests.detail(id, q.toString()));
 }
+/**
+ * Группа вопросов банка по теме. Сервер отдаёт её в `groups` — и в детали
+ * теста, и в этапе аттестации: `topic_title` совпадает с полем вопроса,
+ * размер приходит как `question_count` или `count`.
+ */
+export type TestTopicGroup = {
+  topic_title?: string | null;
+  title?: string | null;
+  question_count?: number | null;
+  count?: number | null;
+};
+
 export type AssignedTest = {
   id: string;
   test_id: string;
@@ -138,7 +150,98 @@ export async function startPreparation(testId: string, mode: "full" | "count" | 
   return api(endpoints.tests.preparationStart(testId), { method: "POST", body: JSON.stringify({ mode, question_limit: questionLimit, group_id: groupId, experience, from: range?.from, to: range?.to }) }) as any;
 }
 export async function getPreparation(sessionId: string, opts?: { oral?: boolean }): Promise<any> { return api(endpoints.tests.preparation(sessionId) + (opts?.oral ? "?oral=1" : "")) as any; }
-export async function savePreparation(sessionId: string, payload: Record<string, unknown>): Promise<any> { return api(endpoints.tests.preparation(sessionId), { method: "PATCH", body: JSON.stringify(payload) }) as any; }
+/**
+ * Сохранение ответа с защитой от потери.
+ *
+ * PATCH идёт с повтором при временных отказах. Если сервер так и не принял
+ * (403 от защиты/RLS, 429, 5xx, обрыв сети), ответ кладётся в очередь на
+ * устройстве и досылается позже — раньше студент видел «Не удалось сохранить
+ * ответ», и работа терялась до перезагрузки.
+ */
+const PENDING_STORAGE_KEY = "mbh:pending-answers";
+const RETRY_AFTER_MS = 6000;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let flushing = false;
+
+export type PendingAnswer = { sessionId: string; payload: Record<string, unknown>; at: number };
+
+export function readPendingAnswers(): PendingAnswer[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(PENDING_STORAGE_KEY) || "[]");
+    return Array.isArray(raw) ? raw.filter((item) => item && item.sessionId && item.payload) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingAnswers(items: PendingAnswer[]) {
+  if (typeof window === "undefined") return;
+  try {
+    if (items.length) window.localStorage.setItem(PENDING_STORAGE_KEY, JSON.stringify(items.slice(-50)));
+    else window.localStorage.removeItem(PENDING_STORAGE_KEY);
+  } catch {
+    // localStorage переполнен или недоступен — очередь просто не переживёт перезагрузку
+  }
+}
+
+function rememberPending(sessionId: string, payload: Record<string, unknown>) {
+  const key = `${sessionId}:${String(payload.question_id ?? "")}`;
+  const rest = readPendingAnswers().filter(
+    (item) => `${item.sessionId}:${String(item.payload?.question_id ?? "")}` !== key,
+  );
+  writePendingAnswers([...rest, { sessionId, payload, at: Date.now() }]);
+  scheduleFlush();
+}
+
+function scheduleFlush() {
+  if (typeof window === "undefined" || flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    void flushPendingAnswers();
+  }, RETRY_AFTER_MS);
+}
+
+/** Досылает отложенные ответы. Возвращает число успешно отправленных. */
+export async function flushPendingAnswers(): Promise<number> {
+  if (typeof window === "undefined" || flushing) return 0;
+  const items = readPendingAnswers();
+  if (!items.length) return 0;
+  flushing = true;
+  const failed: PendingAnswer[] = [];
+  let sent = 0;
+  try {
+    for (const item of items) {
+      const result = await api(endpoints.tests.preparation(item.sessionId), {
+        method: "PATCH",
+        body: JSON.stringify(item.payload),
+      });
+      if (result.ok) sent += 1;
+      else if (Date.now() - item.at < 1000 * 60 * 60 * 6) failed.push(item);
+    }
+    writePendingAnswers(failed);
+    if (failed.length) scheduleFlush();
+  } finally {
+    flushing = false;
+  }
+  return sent;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("online", () => void flushPendingAnswers());
+}
+
+export async function savePreparation(sessionId: string, payload: Record<string, unknown>): Promise<any> {
+  // Перед новой отправкой пробуем дослать то, что зависло раньше.
+  if (readPendingAnswers().length) void flushPendingAnswers();
+  const result = await api(endpoints.tests.preparation(sessionId), {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+    retryTransient: true,
+  });
+  if (!result.ok && payload.question_id != null) rememberPending(sessionId, payload);
+  return result;
+}
 export async function finishPreparation(sessionId: string): Promise<any> { return api(endpoints.tests.preparationFinish(sessionId), { method: "POST", body: "{}" }) as any; }
 export async function preparationAiReview(sessionId: string): Promise<any> { return api(endpoints.tests.preparationAiReview(sessionId), { method: "POST", body: "{}" }) as any; }
 export async function retryPreparationGrading(sessionId: string, questionId?: string): Promise<any> { return api(endpoints.tests.preparationRetryGrading(sessionId), { method: "POST", body: JSON.stringify(questionId ? { question_id: questionId } : {}) }) as any; }

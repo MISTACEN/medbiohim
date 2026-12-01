@@ -12,7 +12,18 @@ import type { ApiResult } from "./types";
 export { API_URL };
 
 /** RequestInit plus an optional per-call timeout (AI generation needs longer than 20 s). */
-export type ApiRequestInit = RequestInit & { timeoutMs?: number };
+export type ApiRequestInit = RequestInit & {
+  timeoutMs?: number;
+  /**
+   * Разрешить повтор не-GET запроса при временном отказе сервера (403/429/5xx).
+   * Включается только там, где повтор безопасен: сохранение ответа перезаписывает
+   * то же поле тем же значением, поэтому дубля не будет.
+   */
+  retryTransient?: boolean;
+};
+
+/** Отказы, после которых повтор записи безопасен: сервер ничего не применил. */
+const TRANSIENT_WRITE = new Set(["FORBIDDEN", "RATE_LIMITED", "TOO_MANY_REQUESTS", "SERVICE_UNAVAILABLE"]);
 
 function notifyApiLoading(type: "start" | "end") {
   if (typeof window === "undefined") return;
@@ -136,7 +147,10 @@ async function request(path: string, options: ApiRequestInit = {}, tokenOverride
 async function requestOnce<T>(path: string, options: ApiRequestInit): Promise<ApiResult<T>> {
   try {
     let { res, text } = await request(path, options);
-    if (res.status === 401 && path !== "/auth/refresh") {
+    // 401 — истёк access-токен; 403 после обновления сессии — устаревшие права
+    // в уже выданном токене. Один раз обновляем сессию и повторяем запрос:
+    // без этого сохранение ответа падало одной попыткой и терялось.
+    if ((res.status === 401 || res.status === 403) && path !== "/auth/refresh") {
       const access = await refreshAccessToken();
       if (access) ({ res, text } = await request(path, options, access));
     }
@@ -164,6 +178,13 @@ export async function api<T>(path: string, options: ApiRequestInit = {}): Promis
       return await withRetry(
         () => requestOnce<T>(path, options),
         (result) => !result.ok && isTemporaryFailure(result.error.code),
+      );
+    }
+    if (options.retryTransient) {
+      return await withRetry(
+        () => requestOnce<T>(path, options),
+        (result) => !result.ok && (isTemporaryFailure(result.error.code) || TRANSIENT_WRITE.has(String(result.error.code || "").toUpperCase())),
+        { attempts: 3, baseDelayMs: 900, maxDelayMs: 4000 },
       );
     }
     return await requestOnce<T>(path, options);
