@@ -24,14 +24,16 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
   } = page;
 
   if (loading) return <div className="p-8 text-center text-sm text-slate-500"><Loader2 className="inline h-4 w-4 animate-spin" /> Запуск тестирования…</div>;
-  if (error) return <main className="mx-auto max-w-md p-8"><div className="card p-6 text-center"><h1 className="page-title">Не удалось начать</h1><p className="mt-2 text-sm text-[var(--status-critical-fg)]">{error}</p><Link href="/tests" className="btn-secondary mt-4 inline-flex">К тестам</Link></div></main>;
+  if (error) return <div className="mx-auto max-w-md p-8"><div className="card p-6 text-center"><h1 className="page-title">Не удалось начать</h1><p className="mt-2 text-sm text-[var(--status-critical-fg)]">{error}</p><Link href="/tests" className="btn-secondary mt-4 inline-flex">К тестам</Link></div></div>;
 
   if (finished) return <AttemptFinished page={page} />;
 
   if (!q) return null;
 
   return (
-    <section className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
+    // pb-24: на телефоне внизу висит меню AppShell, без запаса кнопка
+    // «Проверить ответ» уходит под него (B-019).
+    <section className="mx-auto max-w-3xl space-y-4 p-4 pb-24 sm:p-6">
       <header>
         <h1 className="page-title">Контролируемое тестирование</h1>
         <p className="page-subtitle">Вопрос {idx + 1} из {questions.length} · отвечено {answeredCount} · результат уйдёт преподавателю</p>

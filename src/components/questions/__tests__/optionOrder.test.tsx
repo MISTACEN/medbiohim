@@ -44,4 +44,19 @@ describe("displayOptionEntries", () => {
     expect(displayOptionEntries(null, labels).map((e) => e.index)).toEqual([0, 1, 2, 3, 4]);
     expect(displayOptionEntries({ id: "q1" }, [])).toEqual([]);
   });
+
+
+  it("буквы идут по порядку показа, а ключи остаются каноническими (B-016)", () => {
+    const entries = displayOptionEntries({ id: "q-abc" }, labels);
+    // Что видит студент: А, Б, В, Г, Д — без дыр и перестановок.
+    expect(entries.map((e) => e.displayLetter)).toEqual(["A", "B", "C", "D", "E"]);
+    // Что уходит на сервер: ключ исходного варианта, а не позиция на экране.
+    const reshuffled = entries.some((e, position) => e.key !== String.fromCharCode(65 + position));
+    expect(reshuffled).toBe(true);
+    // И связка «ключ → сам вариант» не поехала.
+    for (const entry of entries) {
+      const original = labels[entry.index];
+      expect(entry.option).toBe(original);
+    }
+  });
 });

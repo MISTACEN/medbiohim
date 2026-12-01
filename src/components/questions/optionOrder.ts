@@ -52,5 +52,11 @@ export function displayOptionEntries<T>(
     const j = seed % (i + 1);
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  return arr;
+  // Буквы — по порядку показа, а не по исходному положению (B-016): после
+  // перемешивания студент читает «А, Б, В…», хотя `key` остаётся каноническим
+  // и по нему сохраняется/сверяется ответ.
+  return arr.map((entry, position) => ({
+    ...entry,
+    displayLetter: String.fromCharCode(65 + position),
+  }));
 }
