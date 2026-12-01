@@ -13,6 +13,15 @@ const TESTS_READ_PAGE = 500;     // строк tests за один поход в
 const MAX_CATALOG_TESTS = 10_000; // предохранитель; срабатывание видно в `truncated`
 const LINK_READ_PAGE = 900;      // связей test_questions за поход
 const QUESTION_READ_PAGE = 1000; // вопросов темы/модуля за поход
+/* Фильтр `.in(...)` уходит в query string, а не в тело запроса: 120 UUID —
+ * это ~4,5 КБ URL. Без пачек каталог на 1000+ тестов упирался бы в лимит
+ * длины URL (PostgREST/Cloudflare отвечают 414) — то есть «сняли потолок 200»
+ * обменяли бы на отказ на больших предметах. */
+const LINK_ID_CHUNK = 120;
+const QUESTION_ID_CHUNK = 120;
+/* Одновременных страниц: воркер не должен открывать десятки соединений к
+ * PostgREST сразу (10 000 связей — это 12 страниц). */
+const LINK_PAGE_PARALLEL = 4;
 const CHEMISTRY_DOC_LIMIT = 100; // документов химии за запрос (было 20)
 
 type CatalogSnapshot = {
@@ -62,13 +71,12 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
   if (ids.length) {
     // PostgREST отдаёт не больше max-rows (обычно 1000) строк за запрос, а связей
     // у предмета тысячи: без постраничного чтения последние банки выглядели как
-    // «0 вопросов». Раньше страницы читались последовательно — на 10 000 связей
-    // это давало 12 круговых запросов и ~17 с ответа меню тестов. Теперь общее
-    // число строк считается одним head-запросом, а страницы читаются
-    // параллельно; если подсчёт не удался — прежний последовательный путь.
-    const pageQuery = (from: number) => db.from("test_questions")
+    // «0 вопросов». Число строк считается head-запросом, страницы читаются
+    // параллельно (LINK_PAGE_PARALLEL), а id — пачками (LINK_ID_CHUNK), иначе
+    // `.in` с тысячами UUID не влезает в URL.
+    const pageQuery = (chunkIds: string[], from: number) => db.from("test_questions")
       .select("test_id,question_id,questions!inner(id,text,answer,options,is_published,archived_at)")
-      .in("test_id", ids)
+      .in("test_id", chunkIds)
       .eq("questions.is_published", true)
       .is("questions.archived_at", null)
       .order("test_id", { ascending: true })
@@ -84,28 +92,35 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
         set.add(testQuestionFingerprint(question, String((link as any).question_id)));
       }
     };
-
-    const { count: totalLinks, error: countError } = await db.from("test_questions")
-      .select("test_id,questions!inner(id)", { count: "exact", head: true })
-      .in("test_id", ids)
-      .eq("questions.is_published", true)
-      .is("questions.archived_at", null);
-
-    if (!countError && typeof totalLinks === "number") {
-      const pageCount = Math.ceil(totalLinks / LINK_READ_PAGE);
-      const pages = await Promise.all(
-        Array.from({ length: pageCount }, (_, index) => pageQuery(index * LINK_READ_PAGE)),
-      );
-      const failed = pages.find((page) => page.error);
-      if (failed) throw failed.error;
-      for (const page of pages) consume(page.data as any[] | null);
-    } else {
+    const readLinkChunk = async (chunkIds: string[]) => {
+      const { count: totalLinks, error: countError } = await db.from("test_questions")
+        .select("test_id,questions!inner(id)", { count: "exact", head: true })
+        .in("test_id", chunkIds)
+        .eq("questions.is_published", true)
+        .is("questions.archived_at", null);
+      if (!countError && typeof totalLinks === "number") {
+        const pageCount = Math.ceil(totalLinks / LINK_READ_PAGE);
+        for (let start = 0; start < pageCount; start += LINK_PAGE_PARALLEL) {
+          const pages = await Promise.all(Array.from(
+            { length: Math.min(LINK_PAGE_PARALLEL, pageCount - start) },
+            (_, index) => pageQuery(chunkIds, (start + index) * LINK_READ_PAGE),
+          ));
+          const failed = pages.find((page) => page.error);
+          if (failed) throw failed.error;
+          for (const page of pages) consume(page.data as any[] | null);
+        }
+        return;
+      }
+      // head-счёт не удался — прежний последовательный путь.
       for (let from = 0; ; from += LINK_READ_PAGE) {
-        const { data: links, error: linkError } = await pageQuery(from);
+        const { data: links, error: linkError } = await pageQuery(chunkIds, from);
         if (linkError) throw linkError;
         consume(links as any[] | null);
         if (!links || links.length < LINK_READ_PAGE) break;
       }
+    };
+    for (let offset = 0; offset < ids.length; offset += LINK_ID_CHUNK) {
+      await readLinkChunk(ids.slice(offset, offset + LINK_ID_CHUNK));
     }
   }
   // Банки из методичек созданы без test_questions, но у них есть тема/раздел.
@@ -116,31 +131,36 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
     const moduleIds = [...new Set(emptyScoped.map((item: any) => String(item.module_id || "")).filter((v: string) => UUID.test(v)))];
     const topicCounts = new Map<string, number>();
     const moduleCounts = new Map<string, number>();
-    if (topicIds.length || moduleIds.length) {
-      const filters: string[] = [];
-      if (topicIds.length) filters.push("topic_id.in.(" + topicIds.join(",") + ")");
-      if (moduleIds.length) filters.push("module_id.in.(" + moduleIds.join(",") + ")");
-      // Прежний `.limit(20000)` молча отбрасывал остаток, и questions_count у
-      // банков становился меньше реального. Читаем страницами, без потолка;
-      // сортировка по id нужна для стабильных страниц.
-      for (let from = 0; ; from += QUESTION_READ_PAGE) {
-        const { data: scopedQuestions, error: scopedError } = await db.from("questions")
-          .select("topic_id,module_id")
-          .eq("is_published", true).is("archived_at", null)
-          .or(filters.join(","))
-          .order("id", { ascending: true })
-          .range(from, from + QUESTION_READ_PAGE - 1);
-        // Счётчик необязателен: при ошибке карточка покажет 0, как и раньше.
-        if (scopedError) break;
-        for (const row of scopedQuestions || []) {
-          const topicKey = String((row as any).topic_id || "");
-          const moduleKey = String((row as any).module_id || "");
-          if (topicKey) topicCounts.set(topicKey, (topicCounts.get(topicKey) || 0) + 1);
-          if (moduleKey) moduleCounts.set(moduleKey, (moduleCounts.get(moduleKey) || 0) + 1);
+    // Прежний `.limit(20000)` молча отбрасывал остаток, и questions_count у
+    // банков становился меньше реального. Читаем страницами, без потолка, по
+    // одному ключу за запрос и пачками id — так URL не переполняется.
+    const countByScope = async (
+      column: "topic_id" | "module_id",
+      values: string[],
+      target: Map<string, number>,
+    ) => {
+      for (let offset = 0; offset < values.length; offset += QUESTION_ID_CHUNK) {
+        const slice = values.slice(offset, offset + QUESTION_ID_CHUNK);
+        const filter = column + ".in.(" + slice.join(",") + ")";
+        for (let from = 0; ; from += QUESTION_READ_PAGE) {
+          const { data: scopedQuestions, error: scopedError } = await db.from("questions")
+            .select(column)
+            .eq("is_published", true).is("archived_at", null)
+            .or(filter)
+            .order("id", { ascending: true })
+            .range(from, from + QUESTION_READ_PAGE - 1);
+          // Счётчик необязателен: при ошибке карточка покажет 0, как и раньше.
+          if (scopedError) break;
+          for (const row of scopedQuestions || []) {
+            const key = String((row as any)[column] || "");
+            if (key) target.set(key, (target.get(key) || 0) + 1);
+          }
+          if (!scopedQuestions || scopedQuestions.length < QUESTION_READ_PAGE) break;
         }
-        if (!scopedQuestions || scopedQuestions.length < QUESTION_READ_PAGE) break;
       }
-    }
+    };
+    await countByScope("topic_id", topicIds, topicCounts);
+    await countByScope("module_id", moduleIds, moduleCounts);
     for (const item of emptyScoped as any[]) {
       const fallback = topicCounts.get(String(item.topic_id || "")) || moduleCounts.get(String(item.module_id || "")) || 0;
       if (fallback) counts.set(String(item.id), fallback);

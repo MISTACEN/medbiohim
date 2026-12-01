@@ -257,6 +257,40 @@ test("B-039: каталог длиннее 200 тестов больше не о
   );
 });
 
+test("B-039: связи читаются пачками, `.in` не уносит тысячи id в URL", async () => {
+  const rows = Array.from({ length: 300 }, (_, index) => testRow(index + 1));
+  const links = rows.map((row, index) => ({
+    test_id: row.id,
+    question_id: `q${index}`,
+    questions: {
+      id: `q${index}`,
+      text: `Вопрос ${index}`,
+      answer: "A",
+      options: [],
+      is_published: true,
+      archived_at: null,
+    },
+  }));
+  const state = makeDb({ tests: { rows }, test_questions: { rows: links } });
+
+  const data = await get(state, "?limit=500");
+  assert.equal(data.total, 300);
+  assert.equal(data.items.length, 300);
+  assert.ok(data.items.every((item) => item.questions_count === 1), "у каждого теста посчитан его вопрос");
+
+  const reads = state.calls.filter((call) => call.table === "test_questions");
+  assert.ok(reads.length > 1, "одна пачка id — недостаточно для 300 тестов");
+  assert.ok(
+    reads.every((call) => call.inFilter.values.length <= 120),
+    "в одном .in не больше 120 UUID: иначе PostgREST отвечает 414 на длинный URL",
+  );
+  assert.equal(
+    [...new Set(reads.flatMap((call) => call.inFilter.values))].length,
+    300,
+    "все тесты попали в выборку связей",
+  );
+});
+
 test("B-039: счётчик вопросов по теме не режется на 20 000", async () => {
   const TOPIC = "b2000000-0000-4000-8000-000000000001";
   const rows = [testRow(1, { topic_id: TOPIC })];
@@ -291,6 +325,8 @@ test("B-040: chemistry-master читает больше 20 документов 
 
   const page = await get(state, "/chemistry-master?page=1&limit=12");
   assert.equal(page.items.length, 12);
+  const read = state.calls.find((call) => call.table === "chemistry_master_documents");
+  assert.equal(read.limit, 100, "лимит документов осмысленный, а не 20");
   assert.equal(page.documents.loaded, 100, "запрос читает осмысленный лимит документов, а не 20");
   assert.equal(page.documents.total, 130);
   assert.equal(page.documents.truncated, true);
