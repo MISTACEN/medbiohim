@@ -19,6 +19,12 @@ export function normalizeAnswer(raw: string): string {
     // латинской I. Студент отвечает современным I, поэтому J и I равнозначны.
     .replace(/j/g, "i")
     .replace(/йод/g, "иод")
+    // Греческие обозначения: студент пишет «пи-пи», «сигма-связь», эталон — π/σ.
+    .replace(/π/g, "pi")
+    .replace(/σ/g, "sigma")
+    // \b в JS не считает кириллицу словом — границы задаём lookaround'ами.
+    .replace(/(?<![а-яё])пи(?![а-яё])/g, "pi")
+    .replace(/(?<![а-яё])сигма(?![а-яё])/g, "sigma")
     .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (ch) => String("₀₁₂₃₄₅₆₇₈₉".indexOf(ch)))
     .replace(/\s+/g, " ")
     .trim();
@@ -35,7 +41,10 @@ const LOOKALIKE: Record<string, string> = {
 };
 
 export function canonicalFormula(raw: string): string {
-  const text = normalizeAnswer(raw).replace(/[^a-zа-я0-9+\-]/g, "");
+  // Запятая, пробел и дефис — один разделитель: «π,π», «пи-пи» и «пи пи»
+  // описывают одно и то же. Знак (+/-) при этом сохраняется: «-I» и «+I»
+  // остаются разными.
+  const text = normalizeAnswer(raw).replace(/[,\s]+/g, "-").replace(/[^a-zа-я0-9+\-]/g, "");
   // Латинские двойники включаем только в формульной записи: там есть цифры и
   // нет русских слов, которые от такой замены могли бы исказиться.
   const formulaLike = /\d/.test(text) && !/[бгдзжлфцчшщъыьэюя]/.test(text);

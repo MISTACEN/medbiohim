@@ -46,3 +46,11 @@ test("разные вещества не засчитываются", () => {
   assert.equal(answersEquivalent("CH₃Br", "CH₃J"), false);
   assert.equal(answersEquivalent("пропанол-1", "пропанол-2"), false);
 });
+
+test("греческие обозначения: «пи» и π, «сигма» и σ — одно и то же", () => {
+  assert.equal(answersEquivalent("пи-пи", "π,π"), true);
+  assert.equal(answersEquivalent("π,π", "пи-пи"), true);
+  assert.equal(answersEquivalent("пи, пи", "π,π"), true);
+  assert.equal(answersEquivalent("сигма", "σ"), true);
+  assert.equal(answersEquivalent("пи-пи", "p,π"), false, "тип сопряжения всё ещё различается");
+});
