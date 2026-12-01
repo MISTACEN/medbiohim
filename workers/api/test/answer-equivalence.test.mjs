@@ -34,3 +34,15 @@ test("метки эффектов разбираются", () => {
   assert.deepEqual(effectTags("+M"), [{ kind: "mesomeric", sign: "+" }]);
   assert.deepEqual(effectTags("индуктивный"), [{ kind: "inductive", sign: null }]);
 });
+
+test("старая нотация йода J и современная I равнозначны", () => {
+  assert.equal(answersEquivalent("CH₃I", "CH₃J"), true);
+  assert.equal(answersEquivalent("И₂ + NaOH", "J₂ + NaOH"), true);
+  assert.equal(answersEquivalent("индуктивный", "-J"), true, "опечатка -J в ключе");
+  assert.equal(answersEquivalent("CH₃I + CH₃-CH₂-CH₂-OH", "CH₃J + CH₃-CH₂-CH₂-OH"), true);
+});
+
+test("разные вещества не засчитываются", () => {
+  assert.equal(answersEquivalent("CH₃Br", "CH₃J"), false);
+  assert.equal(answersEquivalent("пропанол-1", "пропанол-2"), false);
+});

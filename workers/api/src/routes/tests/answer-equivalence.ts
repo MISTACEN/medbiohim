@@ -15,8 +15,33 @@ export function normalizeAnswer(raw: string): string {
     .toLowerCase()
     .replace(/ё/g, "е")
     .replace(DASHES, "-")
+    // В старой русской нотации йод — это J (CH₃J, J₂), а эффект записывают
+    // латинской I. Студент отвечает современным I, поэтому J и I равнозначны.
+    .replace(/j/g, "i")
+    .replace(/йод/g, "иод")
+    .replace(/[₀₁₂₃₄₅₆₇₈₉]/g, (ch) => String("₀₁₂₃₄₅₆₇₈₉".indexOf(ch)))
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Формульная запись ответа: без пробелов и знаков, кириллические двойники
+ * латиницы (И₂ → I2, СН₃ → CH3) приводятся к латинице — студент может набрать
+ * формулу русскими буквами, и это тот же ответ.
+ */
+const LOOKALIKE: Record<string, string> = {
+  а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p",
+  с: "c", т: "t", у: "y", х: "x", и: "i",
+};
+
+export function canonicalFormula(raw: string): string {
+  const text = normalizeAnswer(raw).replace(/[^a-zа-я0-9+\-]/g, "");
+  // Латинские двойники включаем только в формульной записи: там есть цифры и
+  // нет русских слов, которые от такой замены могли бы исказиться.
+  const formulaLike = /\d/.test(text) && !/[бгдзжлфцчшщъыьэюя]/.test(text);
+  return formulaLike
+    ? text.replace(/[а-я]/g, (ch) => LOOKALIKE[ch] ?? ch)
+    : text;
 }
 
 export type EffectTag = { kind: "inductive" | "mesomeric"; sign: "+" | "-" | null };
@@ -49,6 +74,11 @@ export function effectTags(raw: string): EffectTag[] {
  * «-I» — одно и то же, а «+I» и «-I» — нет.
  */
 export function answersEquivalent(answer: string, reference: string): boolean {
+  const leftText = canonicalFormula(answer);
+  const rightText = canonicalFormula(reference);
+  // Формулы и уравнения: различие только в J/I или индексах — тот же ответ.
+  if (leftText && leftText === rightText) return true;
+
   const left = effectTags(answer);
   const right = effectTags(reference);
   if (!left.length || !right.length) return false;
