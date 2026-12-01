@@ -10,6 +10,7 @@ import { Hono } from "hono";
 import type { Env } from "./env";
 import { corsMiddleware } from "./middleware/cors";
 import { securityHeaders } from "./middleware/security";
+import { originGuard } from "./middleware/origin";
 import { fail, requestId } from "./lib/response";
 
 import health from "./routes/health";
@@ -161,6 +162,9 @@ app.use("*", async (c, next) => {
 app.route("/", health);
 
 const v1 = new Hono<{ Bindings: Env }>();
+
+// B-031: мутации /api/v1 с чужим Origin — 403 до маршрута.
+v1.use("*", originGuard);
 
 v1.use("*", async (c, next) => {
   const legacyRequest = c.req.raw.clone();
