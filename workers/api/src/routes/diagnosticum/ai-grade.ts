@@ -30,7 +30,7 @@ export type AiTextGrade = {
 
 /** Диагностика одного вызова: нужна, чтобы отличить «нет ИИ» от «не разобрали ответ». */
 export type AiDebug = {
-  provider: "workers-ai" | "gemini" | "none";
+  provider: "workers-ai" | "gemini" | "none" | "rules";
   ok: boolean;
   /** Сырой ответ модели (обрезан): только про ответ студента, без секретов. */
   raw?: string;

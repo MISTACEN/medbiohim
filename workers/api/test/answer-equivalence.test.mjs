@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { answersEquivalent, effectTags } from "../src/routes/tests/answer-equivalence.ts";
+
+test("символ и название индуктивного эффекта равнозначны", () => {
+  assert.equal(answersEquivalent("индуктивный", "-I"), true);
+  assert.equal(answersEquivalent("Индуктивный эффект", "-I"), true);
+  assert.equal(answersEquivalent("отрицательный индуктивный", "-I"), true);
+  assert.equal(answersEquivalent("-I", "индуктивный"), true);
+  assert.equal(answersEquivalent("−I", "-I"), true, "типографский минус");
+});
+
+test("знак сравнивается только когда назван в обоих", () => {
+  assert.equal(answersEquivalent("+I", "-I"), false);
+  assert.equal(answersEquivalent("положительный индуктивный", "-I"), false);
+  assert.equal(answersEquivalent("индуктивный", "+I"), true, "знак в эталоне, а в ответе только название");
+});
+
+test("мезомерный эффект не путается с индуктивным", () => {
+  assert.equal(answersEquivalent("мезомерный", "+M"), true);
+  assert.equal(answersEquivalent("мезомерный", "-I"), false);
+  assert.equal(answersEquivalent("эффект сопряжения", "-M"), true);
+});
+
+test("посторонний текст и пустой ответ не засчитываются", () => {
+  assert.equal(answersEquivalent("не знаю", "-I"), false);
+  assert.equal(answersEquivalent("", "-I"), false);
+  assert.equal(answersEquivalent("электронный эффект", "-I"), false);
+});
+
+test("метки эффектов разбираются", () => {
+  assert.deepEqual(effectTags("-I"), [{ kind: "inductive", sign: "-" }]);
+  assert.deepEqual(effectTags("+M"), [{ kind: "mesomeric", sign: "+" }]);
+  assert.deepEqual(effectTags("индуктивный"), [{ kind: "inductive", sign: null }]);
+});

@@ -12,6 +12,7 @@
  * а не как ошибка.
  */
 import { aiRunText, type AiDebug, type AiEnv } from "../diagnosticum/ai-grade.ts";
+import { answersEquivalent, equivalenceReason } from "./answer-equivalence.ts";
 
 export type OpenGradeVerdict = "correct" | "partial" | "incorrect";
 
@@ -30,6 +31,7 @@ const SYSTEM = [
   "Тебе дают задание, эталонный ответ кафедры, пояснение к нему (может отсутствовать) и ответ студента.",
   "Оцени, насколько ответ студента верен ПО СМЫСЛУ:",
   "не снижай за орфографию, порядок слов, слитное написание и за то, что ответ короче эталона;",
+  "символ и название эффекта равнозначны: «-I» — отрицательный индуктивный эффект, «+I» — положительный индуктивный, «-M» и «+M» — мезомерный эффект соответствующего знака; «E»/«Z», «R»/«S», «D»/«L» и их словесные формы — тоже;",
   "считай верным, если названы те же соединения, реакции и признаки, что в эталоне,",
   "даже если формулировка другая и часть пояснений опущена.",
   "Верни ОДНУ строку JSON, без markdown и без текста вокруг:",
@@ -154,6 +156,20 @@ export async function aiGradeOpenAnswer(input: {
   const answer = String(input.answer || "").trim();
   if (!answer) {
     return { grade: null, debug: { provider: "none", ok: false, error: "empty answer" } };
+  }
+  // «Индуктивный» вместо «-I» — верный ответ, и решать это моделью не нужно.
+  const reference = String(input.reference || "").trim();
+  if (reference && answersEquivalent(answer, reference)) {
+    return {
+      grade: {
+        verdict: "correct",
+        score: 100,
+        confidence: 1,
+        missing: "",
+        reason: equivalenceReason(answer, reference),
+      },
+      debug: { provider: "rules", ok: true, raw: "" },
+    };
   }
   const result = await aiRunText({
     system: SYSTEM,
