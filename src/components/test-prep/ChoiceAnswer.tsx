@@ -22,6 +22,23 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
 
   return (
     <>
+      {q.requires_order && (
+        <div className="rounded-xl border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-3 py-2 text-sm text-[var(--status-info-fg)]">
+          <b>Расставьте по порядку.</b> Нажимайте варианты в нужной последовательности — в квадрате появится
+          номер выбора. Повторное нажатие снимает вариант.
+          {selectedOptionKeys.length > 0 && (
+            <span className="mt-1 block text-xs">
+              Ваш ряд:{" "}
+              {selectedOptionKeys
+                .map((k) => {
+                  const entry = displayEntries.find((e) => e.key === k);
+                  return entry ? optionLabel(entry.option as QuestionOption) : k;
+                })
+                .join(" → ")}
+            </span>
+          )}
+        </div>
+      )}
       {options.length === 0 && (
         <div className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-4 text-sm text-[var(--status-warn-fg)]">
           Это закрытый вопрос, но варианты ответа не заполнены в банке. Ответ можно дать текстом — он уйдёт на ручную проверку.
@@ -89,8 +106,14 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
                 ? "Сохранить выбор"
                 : "Сохранить ответ"}
         </button>
-        {q.requires_order && (
-          <span className="text-xs text-[var(--muted)]">Нажимайте варианты в нужной последовательности: номер выбора появится в квадрате.</span>
+        {q.requires_order && selectedOptionKeys.length > 0 && (
+          <button
+            type="button"
+            onClick={() => selectedOptionKeys.forEach((k) => toggleOption(q, true, k))}
+            className="btn-ghost text-xs"
+          >
+            Сбросить порядок
+          </button>
         )}
       </div>
     </>
