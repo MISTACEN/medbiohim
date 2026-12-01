@@ -16,7 +16,7 @@ export function MechanismPrintSheet({ mechanisms }: { mechanisms: Mechanism[] })
   return (
     <div className={print.sheet} data-mechanism-print-root="true">
       {mechanisms.map((mechanism) => (
-        <section key={mechanism.id} className={print.section}>
+        <section key={mechanism.id} className={print.section} data-print-mechanism={mechanism.id}>
           <h1 className={print.title}>{mechanism.name}</h1>
           <p className={print.summary}>{mechanism.reactionSummary}</p>
 

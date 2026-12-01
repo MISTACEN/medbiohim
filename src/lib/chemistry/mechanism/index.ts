@@ -20,9 +20,12 @@ export {
   compareCaption,
   compareStepCount,
   countHumps,
+  defaultComparePair,
   energyShapeNote,
   hasEnergyProfile,
   pairMechanismSteps,
+  resolveComparePair,
   shortMechanismName,
+  stepPairDiff,
 } from "./compare";
-export type { BondDelta, ComparedStepPair } from "./compare";
+export type { BondDelta, ComparePair, ComparedStepPair, StepPairDiff } from "./compare";

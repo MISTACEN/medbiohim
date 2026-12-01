@@ -7,6 +7,10 @@ import type { Mechanism, MechanismStep } from "./types";
  * и третий шаг SN1 — пост-стадия (перенос протона), которой у SN2 нет.
  * Так «шаг 1» у обоих механизмов означает одно и то же место в координате
  * реакции, а не случайно совпавшее название.
+ *
+ * Никакой пары «по id» внутри функций нет: сравнивать можно любые два
+ * механизма каталога. Пара по умолчанию (SN1 vs SN2) задаётся отдельно,
+ * чтобы интерфейс открывался на привычном примере.
  */
 
 export type ComparedStepPair = {
@@ -41,6 +45,40 @@ export function pairMechanismSteps(left: Mechanism, right: Mechanism): ComparedS
   return pairs;
 }
 
+export type ComparePair = { left: Mechanism; right: Mechanism };
+
+/**
+ * Пара по умолчанию — SN1 и SN2. Если в каталоге их нет (свой набор механизмов
+ * в тесте или в разделе), берём первые два, чтобы сравнение оставалось
+ * доступным для любого списка.
+ */
+export function defaultComparePair(catalog: Mechanism[]): ComparePair | null {
+  if (catalog.length < 2) return null;
+  const sn2 = catalog.find((m) => m.id === "sn2");
+  const sn1 = catalog.find((m) => m.id === "sn1");
+  if (sn2 && sn1) return { left: sn2, right: sn1 };
+  const left = sn2 ?? catalog[0];
+  const right = catalog.find((m) => m.id !== left.id) ?? catalog[1];
+  if (!right) return null;
+  return { left, right };
+}
+
+/**
+ * Пара по выбранным id с откатом к паре по умолчанию: интерфейс может хранить
+ * id механизма, которого в этом каталоге нет (например, после смены набора).
+ */
+export function resolveComparePair(
+  catalog: Mechanism[],
+  leftId?: string,
+  rightId?: string,
+): ComparePair | null {
+  const fallback = defaultComparePair(catalog);
+  if (!fallback) return null;
+  const left = catalog.find((m) => m.id === leftId) ?? fallback.left;
+  const right = catalog.find((m) => m.id === rightId) ?? fallback.right;
+  return { left, right };
+}
+
 export type BondDelta = {
   /** Связи, помеченные на шаге как рвущиеся. */
   breaking: string[];
@@ -54,6 +92,16 @@ export type BondDelta = {
 
 function bondKey(from: string, to: string): string {
   return `${from}–${to}`;
+}
+
+/** Подпись изменения для человека: «c–br рвётся». */
+function bondChangeLabel(step: MechanismStep, bondId: string): string | null {
+  const bond = step.bonds.find((b) => b.id === bondId);
+  if (!bond) return null;
+  const key = bondKey(bond.from, bond.to);
+  if (bond.status === "breaking") return `${key} рвётся`;
+  if (bond.status === "forming") return `${key} образуется`;
+  return key;
 }
 
 /**
@@ -72,6 +120,47 @@ export function bondDelta(prev: MechanismStep | null, next: MechanismStep): Bond
     appeared: prev
       ? next.bonds.filter((b) => !prevIds.has(b.id)).map((b) => bondKey(b.from, b.to))
       : [],
+  };
+}
+
+export type StepPairDiff = {
+  /** Изменения, которых нет у правого механизма. */
+  leftOnly: string[];
+  /** Изменения, которых нет у левого механизма. */
+  rightOnly: string[];
+  /** Изменения, совпавшие у обоих. */
+  shared: string[];
+};
+
+/** Помеченные изменения шага (рвётся/образуется) в виде читаемых строк. */
+function markedChanges(step: MechanismStep | null): string[] {
+  if (!step) return [];
+  const out: string[] = [];
+  for (const bond of step.bonds) {
+    if (bond.status !== "breaking" && bond.status !== "forming") continue;
+    const label = bondChangeLabel(step, bond.id);
+    if (label) out.push(label);
+  }
+  return out;
+}
+
+/**
+ * Чем шаги двух механизмов отличаются друг от друга на одном и том же месте
+ * координаты реакции. Нужно для подсветки различий в сравнении: SN1 на шаге 1
+ * рвёт только C–Br, SN2 — ещё C–Br и сразу образует C–O.
+ */
+export function stepPairDiff(
+  left: MechanismStep | null,
+  right: MechanismStep | null,
+): StepPairDiff {
+  const leftChanges = markedChanges(left);
+  const rightChanges = markedChanges(right);
+  const leftSet = new Set(leftChanges);
+  const rightSet = new Set(rightChanges);
+  return {
+    leftOnly: leftChanges.filter((item) => !rightSet.has(item)),
+    rightOnly: rightChanges.filter((item) => !leftSet.has(item)),
+    shared: leftChanges.filter((item) => rightSet.has(item)),
   };
 }
 

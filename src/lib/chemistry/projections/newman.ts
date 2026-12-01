@@ -1,60 +1,62 @@
-import type { ProjectionInput, ProjectionResult } from "./types";
-import { svgWrap, text } from "./svg";
+import type { ProjectionInput, ProjectionResult, Triple } from "./types";
+import { conformationOf, normalizeAngle } from "./common";
+import { line, svgWrap, text } from "./svg";
 
-/** Newman projection along a C–C bond. Default: ethane staggered. */
+const CX = 160;
+const CY = 160;
+const R = 66;
+const FRONT_ANGLES = [-90, 30, 150];
+
+/**
+ * Newman: вид строго вдоль связи C–C. Угол поворота заднего углерода кратен 60°:
+ * 0° — заслонённая (eclipsed), 60° — заторможённая (staggered).
+ */
 export function renderNewman(input: ProjectionInput): ProjectionResult {
-  const conf = input.newman?.conformation || "staggered";
-  const front = input.newman?.front || ["H", "H", "H"];
-  const back = input.newman?.back || ["H", "H", "H"];
-  const name = input.name || "C–C";
-
+  const angle = normalizeAngle(input.newman?.angle, input.newman?.conformation);
+  const front = input.newman?.front ?? ["H", "H", "H"];
+  const back = input.newman?.back ?? ["H", "H", "H"];
+  const conf = conformationOf(angle);
+  const label = input.name || "C–C";
+  const confRu = conf === "eclipsed" ? "заслонённая" : "заторможённая";
   return {
     kind: "newman",
     fidelity: input.newman ? "educational" : "approximate",
-    note: `Newman · ${conf} · вид вдоль связи C–C`,
-    svg: newmanSvg(front, back, conf, name),
+    note: `Newman · ${confRu} (поворот ${angle}°) · вид вдоль связи C–C${input.newman ? "" : "; заместители по умолчанию — H"}.`,
+    svg: newmanSvg(front, back, angle, label, confRu),
   };
 }
 
-function newmanSvg(
-  front: [string, string, string],
-  back: [string, string, string],
-  conf: "staggered" | "eclipsed",
-  label: string,
-) {
-  const cx = 160;
-  const cy = 150;
-  const r = 70;
-  const frontAngles = [-90, 30, 150];
-  const backAngles =
-    conf === "eclipsed" ? frontAngles : frontAngles.map((a) => a + 60);
+function polar(angleDeg: number, radius: number): [number, number] {
+  const rad = (angleDeg * Math.PI) / 180;
+  return [CX + Math.cos(rad) * radius, CY + Math.sin(rad) * radius];
+}
 
+function newmanSvg(front: Triple, back: Triple, angle: number, label: string, confRu: string): string {
   const parts: string[] = [
-    `<circle cx="${cx}" cy="${cy}" r="${r + 8}" fill="none" stroke="#999" stroke-width="1.5" stroke-dasharray="4 3"/>`,
-    `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="#111" stroke-width="2.5"/>`,
-    `<circle cx="${cx}" cy="${cy}" r="10" fill="#111"/>`,
+    `<circle cx="${CX}" cy="${CY}" r="${R}" fill="#fff" stroke="#111" stroke-width="2.5"/>`,
+    `<circle cx="${CX}" cy="${CY}" r="4" fill="#111"/>`,
   ];
 
-  function arm(angleDeg: number, labelText: string, color: string, len: number) {
-    const rad = (angleDeg * Math.PI) / 180;
-    const x2 = cx + Math.cos(rad) * len;
-    const y2 = cy + Math.sin(rad) * len;
-    const tx = cx + Math.cos(rad) * (len + 18);
-    const ty = cy + Math.sin(rad) * (len + 18);
-    return (
-      `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>` +
-      text(tx, ty + 4, labelText, { size: 13, fill: color })
-    );
-  }
-
-  frontAngles.forEach((a, i) => {
-    parts.push(arm(a, front[i], "#111", r - 5));
-  });
-  backAngles.forEach((a, i) => {
-    parts.push(arm(a, back[i], "#2563eb", r + 28));
+  // Передний углерод: три связи из центра, подписи ближе к кольцу.
+  FRONT_ANGLES.forEach((a, i) => {
+    const [x2, y2] = polar(a, R - 4);
+    const [tx, ty] = polar(a, R + 16);
+    parts.push(line(CX, CY, x2, y2, "#111", 2.2));
+    parts.push(text(tx, ty + 4, front[i], { size: 13, weight: "600" }));
   });
 
-  parts.push(text(cx, 300, `${label} · Newman (${conf})`, { size: 12, fill: "#555" }));
-  parts.push(text(cx, 318, "front ●  back — blue", { size: 11, fill: "#888" }));
-  return svgWrap(parts.join(""), 320, 340);
+  // Задний углерод спрятан за передним: видны только вышедшие из-за него связи.
+  FRONT_ANGLES.forEach((a, i) => {
+    const shifted = a + angle;
+    const [x1, y1] = polar(shifted, R + 4);
+    const [x2, y2] = polar(shifted, R + 40);
+    const [tx, ty] = polar(shifted, R + 52);
+    parts.push(line(x1, y1, x2, y2, "#2563eb", 2.2));
+    parts.push(text(tx, ty + 4, back[i], { size: 13, fill: "#2563eb" }));
+  });
+
+  parts.push(text(CX, 306, `${label} · Newman · ${confRu} (${angle}°)`, { size: 12, fill: "#555" }));
+  parts.push(text(CX, 324, `front: ${front.join(" – ")} · back: ${back.join(" – ")}`, { size: 10, fill: "#94a3b8" }));
+  parts.push(text(CX, 340, "передний ● чёрный · задний ● синий · поворот кратен 60°", { size: 10, fill: "#94a3b8" }));
+  return svgWrap(parts.join(""), 320, 352);
 }

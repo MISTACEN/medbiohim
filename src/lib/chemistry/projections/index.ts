@@ -1,15 +1,51 @@
 import type { ProjectionInput, ProjectionKind, ProjectionResult } from "./types";
+import { inspectMolecule, projectionApplicability } from "./capability";
+import { panelSvg } from "./svg";
 import { renderFischer } from "./fischer";
 import { renderHaworth } from "./haworth";
 import { renderNewman } from "./newman";
+import { renderSawhorse } from "./sawhorse";
 import { renderChair } from "./chair";
 
-export type { ProjectionInput, ProjectionKind, ProjectionResult };
+export type { ProjectionInput, ProjectionKind, ProjectionResult, ProjectionFidelity, Triple } from "./types";
+export { inspectMolecule, projectionApplicability } from "./capability";
 
-export function renderProjection(
-  kind: ProjectionKind,
-  input: ProjectionInput,
-): ProjectionResult {
+/** Вкладки проекций в порядке показа (ключ + подпись). */
+export const PROJECTION_TABS: Array<{ key: ProjectionKind; label: string }> = [
+  { key: "fischer", label: "Fischer" },
+  { key: "haworth", label: "Haworth" },
+  { key: "newman", label: "Newman" },
+  { key: "sawhorse", label: "Sawhorse" },
+  { key: "chair", label: "Кресло" },
+];
+
+const TITLE: Record<ProjectionKind, string> = {
+  fischer: "Проекция Фишера",
+  haworth: "Проекция Хоуорса",
+  newman: "Проекция Ньюмена",
+  sawhorse: "Косая проекция (sawhorse)",
+  chair: "Кресло циклогексана",
+};
+
+export function renderProjection(kind: ProjectionKind, input: ProjectionInput): ProjectionResult {
+  const result = render(kind, input);
+  const applicability = projectionApplicability(kind, inspectMolecule(input));
+  if (applicability.applies) return { ...result, applicable: true };
+
+  const name = input.name || input.formula || "эта молекула";
+  return {
+    kind,
+    fidelity: "schematic",
+    applicable: false,
+    note: applicability.note,
+    svg: panelSvg(`${TITLE[kind]} не применима`, [
+      applicability.note || "Для этой молекулы проекция бессмысленна.",
+      `Молекула: ${name}.`,
+    ], "Выберите другую проекцию: 2D-формулу, VSEPR или карточку вещества."),
+  };
+}
+
+function render(kind: ProjectionKind, input: ProjectionInput): ProjectionResult {
   switch (kind) {
     case "fischer":
       return renderFischer(input);
@@ -17,15 +53,10 @@ export function renderProjection(
       return renderHaworth(input);
     case "newman":
       return renderNewman(input);
+    case "sawhorse":
+      return renderSawhorse(input);
     case "chair":
       return renderChair(input);
-    case "sawhorse":
-      return {
-        kind: "sawhorse",
-        fidelity: "approximate",
-        note: "Sawhorse — следующий шаг (косой вид вдоль C–C)",
-        svg: renderNewman(input).svg.replace("Newman", "Sawhorse≈Newman"),
-      };
     default:
       return renderFischer(input);
   }

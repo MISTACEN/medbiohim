@@ -77,6 +77,17 @@ function atomMarkup(step: StepLike): string {
     .join("");
 }
 
+
+/** Подпись шага для экспортного SVG — одна строка, без разметки эффектов. */
+function svgNoteLine(note: string, maxChars = 72): string {
+  const plain = note
+    .replace(/\{\{\s*eff\s*:\s*[^}]+\}\}/g, "")
+    .replace(/\s*—\s*\./g, ".")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return plain.length > maxChars ? `${plain.slice(0, maxChars - 1).trimEnd()}…` : plain;
+}
+
 /** Готовый SVG шага одной строкой (для тестов, экспорта и серверного рендера). */
 export function mechanismStepSvg(step: MechanismStep, width = 480, height = 300): string {
   const defs =
@@ -88,7 +99,7 @@ export function mechanismStepSvg(step: MechanismStep, width = 480, height = 300)
     `</defs>`;
   const title = `<text x="12" y="22" font-size="13" font-weight="600" fill="#333">${escapeXml(step.title)}</text>`;
   const note = step.note
-    ? `<text x="12" y="${height - 12}" font-size="11" fill="#666">${escapeXml(step.note)}</text>`
+    ? `<text x="12" y="${height - 12}" font-size="11" fill="#666">${escapeXml(svgNoteLine(step.note))}</text>`
     : "";
   const arrows = step.arrows.map((a) => electronArrowPath(a, step)).join("");
   return (

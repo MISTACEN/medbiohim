@@ -11,7 +11,6 @@
  * обоих компонентах, и правка одной копии оставляла вторую в старом виде.
  */
 import { useState, type ReactNode } from "react";
-import { Copy } from "lucide-react";
 import type { ChemicalMolecule } from "@/lib/chemistry/types";
 import type { ProjectionKind } from "@/lib/chemistry/projections";
 import { mechanismDemos } from "@/lib/chemistry/mechanism";
@@ -20,6 +19,10 @@ import { ProjectionView } from "./ProjectionView";
 import { VseprView } from "./VseprView";
 import { MechanismView } from "./MechanismView";
 import { ConjugationView } from "@/components/chemistry/ConjugationView";
+import { MoleculeCard } from "./MoleculeCard";
+import type { StructurePanelExtras } from "./moleculeProfile";
+
+export { MoleculeCard };
 
 export type StructureTab = "2d" | "3d" | "vsepr" | "projection" | "mechanisms" | "conjugation" | "card";
 
@@ -30,7 +33,7 @@ export const STRUCTURE_TABS: Array<{ key: StructureTab; label: string; hint: str
   { key: "projection", label: "Проекции", hint: "Fischer, Haworth, Newman и кресло" },
   { key: "mechanisms", label: "Механизмы", hint: "Стрелки электронных пар и энергопрофиль" },
   { key: "conjugation", label: "Сопряжение", hint: "Где перекрываются p-орбитали: подсветка π-системы и неподелённых пар" },
-  { key: "card", label: "Карточка вещества", hint: "Название, формула, масса, синонимы, источник" },
+  { key: "card", label: "Карточка вещества", hint: "Класс, функциональные группы, эффекты, где встречается, печать" },
 ];
 
 export const PROJECTION_TABS: Array<{ key: ProjectionKind; label: string }> = [
@@ -38,14 +41,17 @@ export const PROJECTION_TABS: Array<{ key: ProjectionKind; label: string }> = [
   { key: "haworth", label: "Haworth" },
   { key: "newman", label: "Newman" },
   { key: "chair", label: "Кресло" },
+  // Косая проекция — отдельный вид: раньше это была заглушка «≈ Newman».
+  { key: "sawhorse", label: "Sawhorse" },
 ];
 
-/** Что добавить к карточке поверх `ChemicalMolecule`: считает сервер. */
-export type StructurePanelExtras = {
-  atoms?: Record<string, number>;
-  synonyms?: string[];
-  iupacName?: string | null;
-};
+/**
+ * Данные карточки поверх `ChemicalMolecule` живут рядом с самой карточкой
+ * (`moleculeProfile.ts`): класс соединения, функциональные группы, эффекты
+ * заместителей и места в курсе. Здесь только реэкспорт, чтобы точки импорта
+ * снаружи (`index.ts`, `StructuresArea`) не менялись.
+ */
+export type { StructurePanelExtras };
 
 const ACTIVE = "border-[var(--accent)] bg-[var(--accent)] font-semibold text-white";
 const IDLE = "border-[var(--border)] text-[var(--text)] hover:border-[var(--accent)]";
@@ -150,116 +156,6 @@ export function MoleculeFacts({ molecule }: { molecule: ChemicalMolecule }) {
       <p className="text-xs text-[var(--muted)]">
         Fischer и Haworth — попробуйте глюкозу. Newman и кресло — учебные шаблоны.
       </p>
-    </div>
-  );
-}
-
-/** Карточка вещества: всё, что известно о найденной молекуле. */
-export function MoleculeCard({
-  molecule,
-  extras,
-}: {
-  molecule: ChemicalMolecule;
-  extras?: StructurePanelExtras;
-}) {
-  const [copied, setCopied] = useState(false);
-  const smiles = molecule.isomericSmiles || molecule.canonicalSmiles || "";
-  const iupac = extras?.iupacName ?? undefined;
-  const atoms = Object.entries(extras?.atoms ?? {});
-  const synonyms = extras?.synonyms ?? [];
-
-  async function copySmiles() {
-    try {
-      await navigator.clipboard.writeText(smiles);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <div className="space-y-4 text-sm">
-      <div>
-        <h2 className="text-2xl font-semibold">{molecule.name}</h2>
-        {iupac && iupac !== molecule.name && (
-          <p className="mt-1 text-xs text-[var(--muted)]">ИЮПАК: {iupac}</p>
-        )}
-      </div>
-
-      <div className="grid gap-2 rounded-xl border border-[var(--border)] p-4 sm:grid-cols-2">
-        {molecule.formula && (
-          <Row label="Брутто-формула">
-            <span className="font-mono">{molecule.formula}</span>
-          </Row>
-        )}
-        {molecule.molecularWeight != null && (
-          <Row label="Молярная масса">
-            <span className="font-mono">{molecule.molecularWeight}</span> г/моль
-          </Row>
-        )}
-        <Row label="Источник">{molecule.provenance.label || molecule.provenance.source}</Row>
-        {molecule.cid != null && <Row label="PubChem CID">{molecule.cid}</Row>}
-      </div>
-
-      {smiles && (
-        <div className="rounded-xl border border-[var(--border)] p-4">
-          <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">SMILES</div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <code className="break-all font-mono text-xs">{smiles}</code>
-            <button
-              type="button"
-              onClick={() => void copySmiles()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold"
-            >
-              <Copy className="h-3.5 w-3.5" /> {copied ? "Скопировано" : "Копировать"}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {atoms.length > 0 && (
-        <div className="rounded-xl border border-[var(--border)] p-4">
-          <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Состав</div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {atoms.map(([element, count]) => (
-              <span
-                key={element}
-                className="rounded-full border border-[var(--border)] px-2 py-0.5 font-mono text-xs"
-              >
-                {element} × {count}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {synonyms.length > 0 && (
-        <div className="rounded-xl border border-[var(--border)] p-4">
-          <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Синонимы</div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {synonyms.slice(0, 8).map((synonym) => (
-              <span
-                key={synonym}
-                className="rounded-full border border-[var(--border)] px-2 py-0.5 text-xs"
-              >
-                {synonym}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {molecule.provenance.sourceUrl && (
-        <a
-          className="inline-block text-xs font-semibold text-[var(--accent)] underline"
-          href={molecule.provenance.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Открыть в PubChem
-        </a>
-      )}
     </div>
   );
 }

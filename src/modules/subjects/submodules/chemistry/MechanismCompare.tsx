@@ -1,21 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Mechanism, MechanismStep } from "@/lib/chemistry/mechanism";
 import {
   bondDelta,
   compareCaption,
   energyShapeNote,
   pairMechanismSteps,
+  shortMechanismName,
+  stepPairDiff,
 } from "@/lib/chemistry/mechanism";
 import { MechanismFigure } from "./MechanismFigure";
 import { EnergyProfile } from "./EnergyProfile";
 import motion from "./MechanismMotion.module.css";
 
 type Side = {
+  key: "left" | "right";
   mechanism: Mechanism;
   step: MechanismStep | null;
   prev: MechanismStep | null;
+  onlyHere: string[];
 };
 
 function ChangedBonds({ prev, step }: { prev: MechanismStep | null; step: MechanismStep }) {
@@ -32,39 +36,113 @@ function ChangedBonds({ prev, step }: { prev: MechanismStep | null; step: Mechan
   );
 }
 
+function PairPicker({
+  catalog,
+  left,
+  right,
+  onPairChange,
+}: {
+  catalog: Mechanism[];
+  left: Mechanism;
+  right: Mechanism;
+  onPairChange: (leftId: string, rightId: string) => void;
+}) {
+  const selectClass =
+    "rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]";
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
+      <label className="flex items-center gap-1.5">
+        <span className="text-[var(--muted-foreground)]">первый:</span>
+        <select
+          aria-label="Первый механизм"
+          className={selectClass}
+          value={left.id}
+          onChange={(event) => onPairChange(event.target.value, right.id)}
+        >
+          {catalog.map((m) => (
+            <option key={m.id} value={m.id}>
+              {shortMechanismName(m)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex items-center gap-1.5">
+        <span className="text-[var(--muted-foreground)]">второй:</span>
+        <select
+          aria-label="Второй механизм"
+          className={selectClass}
+          value={right.id}
+          onChange={(event) => onPairChange(left.id, event.target.value)}
+        >
+          {catalog.map((m) => (
+            <option key={m.id} value={m.id}>
+              {shortMechanismName(m)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <span className="text-[var(--muted-foreground)]">
+        шагов: {left.steps.length} и {right.steps.length}
+      </span>
+    </div>
+  );
+}
+
 /**
- * SN1 и SN2 бок о бок: общие кнопки шагов, две схемы и два энергопрофиля.
- * Вынесено из MechanismView, чтобы просмотр одного механизма оставался
- * читаемым и не превышал лимит размера компонента.
+ * Два механизма бок о бок: общие кнопки шагов, две схемы и два энергопрофиля.
+ * Пара приходит извне (MechanismView хранит выбор), поэтому сравнивать можно
+ * любые механизмы каталога, а не только SN1/SN2.
  */
 export function MechanismCompare({
   left,
   right,
+  catalog,
+  onPairChange,
   className,
 }: {
   left: Mechanism;
   right: Mechanism;
+  catalog?: Mechanism[];
+  onPairChange?: (leftId: string, rightId: string) => void;
   className?: string;
 }) {
   const [stepIdx, setStepIdx] = useState(0);
   const pairs = useMemo(() => pairMechanismSteps(left, right), [left, right]);
   const active = pairs[Math.min(stepIdx, pairs.length - 1)];
+  const diff = stepPairDiff(active.left, active.right);
+
+  useEffect(() => {
+    setStepIdx(0);
+  }, [left.id, right.id]);
 
   const sides: Side[] = [
     {
+      key: "left",
       mechanism: left,
       step: active.left,
       prev: stepIdx > 0 ? (left.steps[stepIdx - 1] ?? null) : null,
+      onlyHere: diff.leftOnly,
     },
     {
+      key: "right",
       mechanism: right,
       step: active.right,
       prev: stepIdx > 0 ? (right.steps[stepIdx - 1] ?? null) : null,
+      onlyHere: diff.rightOnly,
     },
   ];
 
   return (
     <div className={className}>
+      {catalog && onPairChange && (
+        <PairPicker
+          catalog={catalog}
+          left={left}
+          right={right}
+          onPairChange={onPairChange}
+        />
+      )}
+
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Шаги сравнения">
         {pairs.map((pair) => (
           <button
@@ -72,6 +150,13 @@ export function MechanismCompare({
             type="button"
             aria-pressed={pair.index === stepIdx}
             onClick={() => setStepIdx(pair.index)}
+            title={
+              pair.left && pair.right
+                ? pair.left.title
+                : !pair.left
+                  ? `у ${shortMechanismName(left)} этого шага нет`
+                  : `у ${shortMechanismName(right)} этого шага нет`
+            }
             className={
               "rounded-lg border px-3 py-1.5 text-sm " +
               (pair.index === stepIdx
@@ -88,9 +173,11 @@ export function MechanismCompare({
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {sides.map(({ mechanism, step, prev }) => (
+        {sides.map(({ key, mechanism, step, prev, onlyHere }) => (
           <section
-            key={mechanism.id}
+            key={`${key}-${mechanism.id}`}
+            data-compare-side={key}
+            data-mechanism-id={mechanism.id}
             className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3"
             aria-label={mechanism.name}
           >
@@ -114,6 +201,11 @@ export function MechanismCompare({
             <p className="mt-2 text-xs font-semibold">{compareCaption(mechanism)}</p>
             {step && <p className="text-xs text-[var(--muted-foreground)]">{step.title}</p>}
             {step && <ChangedBonds prev={prev} step={step} />}
+            {onlyHere.length > 0 && (
+              <p className="text-xs text-[var(--status-warn-fg)]">
+                отличие: {onlyHere.join(", ")}
+              </p>
+            )}
           </section>
         ))}
       </div>
@@ -134,9 +226,10 @@ export function MechanismCompare({
       </div>
 
       <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-        Разница видна на профилях: у SN2 один горб — атака нуклеофила и уход уходящей группы
-        синхронны; у SN1 два горба и «яма» карбокатиона между ними. Стрелки на обеих схемах
-        двигайте общими кнопками шагов.
+        {shortMechanismName(left)}: {energyShapeNote(left) || "профиль не задан"} ·{" "}
+        {shortMechanismName(right)}: {energyShapeNote(right) || "профиль не задан"}. Общие кнопки
+        шагов двигают обе схемы; под каждой схемой — что изменилось по сравнению с её предыдущим
+        шагом, а красная строка «отличие» показывает то, чего на этой стороне нет.
       </p>
     </div>
   );

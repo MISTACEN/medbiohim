@@ -7,15 +7,17 @@
  * может представить, что с чем перекрывается. Здесь та же молекула нарисована
  * ещё раз, но с подсветкой: фиолетовым — атомы и связи, чьи p-орбитали
  * перекрываются бок о бок, синим — гетероатом, чья неподелённая пара уходит в
- * π-систему. Под картинкой — вердикт и «почему».
+ * π-систему. Под картинкой — вердикт: тип сопряжения и почему именно он.
  *
  * RDKit рисует только один цвет подсветки за вызов (сборка 2026.3.6 читает
  * `atoms`/`highlightColour`, новые ключи молча игнорирует — проверено по
  * `renderMolecule`), поэтому при двух типах сопряжения показываются две
  * картинки с подписями, а не одна двухцветная.
  *
- * Если RDKit не загрузился, экран не остаётся пустым: выводится таблица
- * признаков сопряжения, по которой задание можно разобрать вручную.
+ * Если RDKit не загрузился (офлайн, CDN закрыт), экран не остаётся пустым и не
+ * врёт: вердикт и системы считаются по SMILES встроенным разбором
+ * (`graphFromSmiles`), картинки честно не показываются, а рядом лежит шпаргалка
+ * по признакам сопряжения.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -24,210 +26,43 @@ import { Loader2 } from "lucide-react";
 import {
   analyzeConjugation,
   graphFromRdkitJson,
-  type ConjugationResult,
-  type ConjugationSystemType,
   type ConjugationVerdict,
 } from "@/lib/chemistry/conjugation";
+import { graphFromSmiles } from "@/lib/chemistry/conjugation-smiles";
 import { loadRdkit, renderMolecule } from "@/lib/chemistry/rdkitClient";
+import {
+  DONOR_RGBA,
+  EXAMPLES,
+  PI_RGBA,
+  ExampleButtons,
+  OrbitalLegend,
+  RulesTable,
+  StructureFigure,
+  SystemList,
+  TautomerBlock,
+  VerdictCard,
+  VerdictChip,
+  planHighlights,
+  type Analysis,
+  type Example,
+} from "@/components/chemistry/ConjugationParts";
 
-const PI_RGBA: [number, number, number, number] = [0.55, 0.36, 0.96, 0.5];
-const DONOR_RGBA: [number, number, number, number] = [0.02, 0.55, 0.93, 0.5];
-
-const VERDICT_TEXT: Record<ConjugationVerdict, string> = {
-  "p-pi": "p,π-сопряжение",
-  "pi-pi": "π,π-сопряжение",
-  both: "оба типа сопряжения",
-  aromatic: "ароматическая система",
-  none: "сопряжения нет",
-};
-
-const VERDICT_CLASS: Record<ConjugationVerdict, string> = {
-  "p-pi": "border-[var(--status-info-border)] bg-[var(--status-info-bg)] text-[var(--status-info-fg)]",
-  "pi-pi": "border-[var(--status-pending-border)] bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)]",
-  both: "border-[var(--status-pending-border)] bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)]",
-  aromatic: "border-[var(--status-pending-border)] bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)]",
-  none: "border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]",
-};
-
-const TYPE_TEXT: Record<ConjugationSystemType, string> = {
-  "pi-pi": "π,π",
-  "p-pi": "p,π",
-  aromatic: "ароматика",
-};
-
-type Analysis =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "unavailable" }
-  | { status: "invalid" }
-  | {
-      status: "ready";
-      result: ConjugationResult;
-      plainSvg: string | null;
-      piSvg: string | null;
-      donorSvg: string | null;
-    };
-
-type Highlights = {
-  pi: { atoms: number[]; bonds: number[] };
-  donor: { atoms: number[]; bonds: number[] };
-};
-
-/** Какие атомы и связи красить: π-система отдельно, донор пары отдельно. */
-function planHighlights(result: ConjugationResult): Highlights {
-  const piAtoms = new Set<number>();
-  const piBonds = new Set<number>();
-  const donorAtoms = new Set<number>();
-  const donorBonds = new Set<number>();
-
-  for (const system of result.systems) {
-    for (const index of system.atomIdx) {
-      if (index !== system.donorIdx) piAtoms.add(index);
-    }
-    for (const index of system.bondIdx) {
-      if (index !== system.donorBondIdx) piBonds.add(index);
-    }
-    if (system.donorIdx != null) donorAtoms.add(system.donorIdx);
-    if (system.donorBondIdx != null) donorBonds.add(system.donorBondIdx);
-  }
-
-  const sorted = (values: Set<number>) => [...values].sort((left, right) => left - right);
-  return { pi: { atoms: sorted(piAtoms), bonds: sorted(piBonds) }, donor: { atoms: sorted(donorAtoms), bonds: sorted(donorBonds) } };
-}
-
-/** Одна картинка RDKit с подписью и цветовым маркером. */
-function StructureFigure({
-  svg,
-  caption,
-  hint,
-  swatch,
-}: {
-  svg: string;
-  caption: string;
-  hint: string;
-  swatch: string;
-}) {
-  return (
-    <figure className="rounded-xl border border-[var(--border)] p-2">
-      <figcaption className="flex items-center gap-2 text-xs font-semibold">
-        <span className={`inline-block h-2.5 w-2.5 rounded-full ${swatch}`} aria-hidden />
-        {caption}
-      </figcaption>
-      <div className="mt-1 flex min-h-[180px] items-center justify-center rounded-lg bg-white p-1">
-        <div
-          role="img"
-          aria-label={`Структура: ${caption}`}
-          className="w-full [&_svg]:h-auto [&_svg]:w-full"
-          dangerouslySetInnerHTML={{ __html: svg }}
-        />
-      </div>
-      <p className="mt-1 text-[11px] text-[var(--muted)]">{hint}</p>
-    </figure>
-  );
-}
-
-function VerdictChip({ verdict }: { verdict: ConjugationVerdict }) {
-  return (
-    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${VERDICT_CLASS[verdict]}`}>
-      {VERDICT_TEXT[verdict]}
-    </span>
-  );
-}
-
-/** Шпаргалка: что искать глазами. Заменяет картинки, когда RDKit недоступен. */
-function RulesTable() {
-  const rows: Array<{ type: string; sign: string; example: string }> = [
-    { type: "p,π", sign: "Одинокая пара O/N/S рядом с sp²-атомом двойной связи", example: "CH₂=CH–OCH₃, Ar–NH₂" },
-    { type: "π,π", sign: "Две двойные связи через одну σ-связь", example: "C=C–C=O, C=C–C=C" },
-    { type: "ароматика", sign: "Замкнутое кольцо с делокализованными π-электронами", example: "бензол, пиридин" },
-    { type: "нет", sign: "Только σ-связи или двойные связи разнесены на две σ-связи", example: "этанол, ацетоуксусная кислота" },
-  ];
-  return (
-    <div className="space-y-2">
-      <p className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
-        RDKit не загрузился, поэтому подсветки нет. Ниже — признаки, по которым сопряжение разбирается вручную.
-      </p>
-      <div className="overflow-x-auto rounded-xl border border-[var(--border)]">
-        <table className="w-full text-left text-xs">
-          <thead className="bg-[var(--status-neutral-bg)] text-[var(--muted)]">
-            <tr>
-              <th className="px-3 py-2 font-semibold">Тип</th>
-              <th className="px-3 py-2 font-semibold">Признак</th>
-              <th className="px-3 py-2 font-semibold">Пример</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.type} className="border-t border-[var(--border)]">
-                <td className="px-3 py-2 font-mono font-semibold">{row.type}</td>
-                <td className="px-3 py-2">{row.sign}</td>
-                <td className="px-3 py-2 font-mono text-[var(--muted)]">{row.example}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-/** σ «лоб в лоб», π «бок о бок» и неподелённая пара — без библиотек. */
-function OrbitalLegend() {
-  return (
-    <figure className="rounded-xl border border-[var(--border)] p-3">
-      <figcaption className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
-        Как читать подсветку
-      </figcaption>
-      <div className="mt-2 grid gap-2 sm:grid-cols-3">
-        <div className="rounded-lg border border-[var(--border)] p-2">
-          <svg viewBox="0 0 200 110" role="img" aria-label="σ-перекрытие: орбитали лоб в лоб" className="h-auto w-full">
-            <circle cx="46" cy="55" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
-            <circle cx="154" cy="55" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
-            <ellipse cx="100" cy="55" rx="36" ry="14" fill="var(--accent)" opacity="0.45" />
-            <text x="46" y="59" textAnchor="middle" fontSize="11" fill="currentColor">C</text>
-            <text x="154" y="59" textAnchor="middle" fontSize="11" fill="currentColor">C</text>
-            <text x="100" y="92" textAnchor="middle" fontSize="12" fill="currentColor">σ: лоб в лоб</text>
-          </svg>
-          <p className="mt-1 text-[11px] text-[var(--muted)]">Одна σ-связь: вращение свободное, сопряжения нет.</p>
-        </div>
-
-        <div className="rounded-lg border border-[var(--border)] p-2">
-          <svg viewBox="0 0 200 110" role="img" aria-label="π-перекрытие: орбитали бок о бок" className="h-auto w-full">
-            <circle cx="72" cy="55" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
-            <circle cx="128" cy="55" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
-            <ellipse cx="72" cy="30" rx="13" ry="19" fill="var(--status-pending-fg)" opacity="0.45" />
-            <ellipse cx="128" cy="30" rx="13" ry="19" fill="var(--status-pending-fg)" opacity="0.45" />
-            <ellipse cx="72" cy="80" rx="13" ry="19" fill="var(--status-pending-fg)" opacity="0.45" />
-            <ellipse cx="128" cy="80" rx="13" ry="19" fill="var(--status-pending-fg)" opacity="0.45" />
-            <line x1="86" y1="30" x2="114" y2="30" stroke="var(--status-pending-fg)" strokeWidth="2" strokeDasharray="3 3" />
-            <text x="100" y="103" textAnchor="middle" fontSize="12" fill="currentColor">π: бок о бок</text>
-          </svg>
-          <p className="mt-1 text-[11px] text-[var(--muted)]">Двойная связь: p-орбитали параллельны и перекрываются сбоку.</p>
-        </div>
-
-        <div className="rounded-lg border border-[var(--border)] p-2">
-          <svg viewBox="0 0 200 110" role="img" aria-label="p-орбиталь с неподелённой парой" className="h-auto w-full">
-            <circle cx="52" cy="55" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
-            <ellipse cx="104" cy="55" rx="26" ry="20" fill="var(--status-info-fg)" opacity="0.3" stroke="var(--status-info-fg)" strokeWidth="1.5" />
-            <circle cx="98" cy="50" r="2.2" fill="currentColor" />
-            <circle cx="110" cy="60" r="2.2" fill="currentColor" />
-            <path d="M 134 55 L 168 55" stroke="var(--status-info-fg)" strokeWidth="2" />
-            <path d="M 168 55 L 158 50 L 158 60 z" fill="var(--status-info-fg)" />
-            <text x="100" y="93" textAnchor="middle" fontSize="12" fill="currentColor">p: пара в π</text>
-          </svg>
-          <p className="mt-1 text-[11px] text-[var(--muted)]">Неподелённая пара гетероатома уходит в соседнюю π-систему.</p>
-        </div>
-      </div>
-    </figure>
-  );
-}
 
 /** Одна молекула: структура с подсветкой, вердикт и разбор систем. */
 export function ConjugationView({ smiles, name }: { smiles?: string | null; name?: string }) {
+  const [picked, setPicked] = useState<Example | null>(null);
   const [analysis, setAnalysis] = useState<Analysis>({ status: "idle" });
 
+  const propSmiles = (smiles ?? "").trim();
+  const active = (picked?.smiles ?? propSmiles).trim();
+
+  // Сменилась молекула снаружи — пример больше не актуален.
   useEffect(() => {
-    const clean = (smiles ?? "").trim();
+    setPicked(null);
+  }, [smiles]);
+
+  useEffect(() => {
+    const clean = active;
     if (!clean) {
       setAnalysis({ status: "idle" });
       return;
@@ -238,20 +73,31 @@ export function ConjugationView({ smiles, name }: { smiles?: string | null; name
     void (async () => {
       const base = await renderMolecule(clean, { width: 720, height: 420 });
       if (!alive) return;
+
       if (!base) {
-        // Отделяем «RDKit не загрузился» от «SMILES не разобрался»: во втором
-        // случае шпаргалка по правилам не нужна, нужна ошибка ввода.
         const rdkit = await loadRdkit();
         if (!alive) return;
-        setAnalysis(rdkit ? { status: "invalid" } : { status: "unavailable" });
+        if (rdkit) {
+          // RDKit загружен, но молекулу не разобрал — это ошибка записи, не офлайн.
+          setAnalysis({ status: "invalid" });
+          return;
+        }
+        // RDKit нет: картинок не будет, но вердикт по SMILES посчитать можно.
+        const offline = graphFromSmiles(clean);
+        if (!alive) return;
+        setAnalysis(offline ? { status: "text", result: analyzeConjugation(offline) } : { status: "invalid" });
         return;
       }
-      const graph = graphFromRdkitJson(base.json);
-      if (!graph) {
-        setAnalysis({ status: "invalid" });
+
+      // Рисунок есть, но JSON недоступен — индексы под подсветку взять неоткуда,
+      // поэтому показываем разбор текстом, а не подсветку «на глазок».
+      const rdkitGraph = graphFromRdkitJson(base.json);
+      if (!rdkitGraph) {
+        const offline = graphFromSmiles(clean);
+        setAnalysis(offline ? { status: "text", result: analyzeConjugation(offline) } : { status: "invalid" });
         return;
       }
-      const result = analyzeConjugation(graph);
+      const result = analyzeConjugation(rdkitGraph);
       const plan = planHighlights(result);
 
       let piSvg: string | null = null;
@@ -286,123 +132,104 @@ export function ConjugationView({ smiles, name }: { smiles?: string | null; name
     return () => {
       alive = false;
     };
-  }, [smiles]);
+  }, [active]);
 
-  if (!smiles) {
-    return (
-      <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-sm text-[var(--muted)]">
-        Введите молекулу или нарисуйте схему — здесь появятся структура с подсветкой сопряжённого фрагмента и
-        разбор, где именно перекрываются орбитали.
-      </p>
-    );
-  }
-
-  if (analysis.status === "loading") {
-    return (
-      <p className="flex items-center gap-2 rounded-xl border border-[var(--border)] p-6 text-sm text-[var(--muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Разбираем сопряжение…
-      </p>
-    );
-  }
-
-  if (analysis.status === "invalid") {
-    return (
-      <p className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">
-        Не удалось разобрать SMILES «{smiles}». Проверьте запись: например, C=C–C=O записывается как CC=CC=O без
-        стрелок и пробелов.
-      </p>
-    );
-  }
-
-  if (analysis.status === "unavailable") {
-    return (
-      <div className="space-y-3 text-sm">
-        <p className="font-mono text-xs text-[var(--muted)]">{smiles}</p>
-        <RulesTable />
-      </div>
-    );
-  }
-
-  if (analysis.status !== "ready") return null;
-
-  const { result, plainSvg, piSvg, donorSvg } = analysis;
-  const both = Boolean(piSvg && donorSvg);
+  const title = picked ? `Пример: ${picked.label}` : name;
 
   return (
     <div className="space-y-4 text-sm">
-      <header className="flex flex-wrap items-baseline gap-2">
-        {name && <h3 className="text-lg font-semibold">{name}</h3>}
-        <code className="break-all font-mono text-xs text-[var(--muted)]">{smiles}</code>
-      </header>
+      <ExampleButtons active={picked?.smiles ?? null} onPick={(value) => setPicked(EXAMPLES.find((item) => item.smiles === value) ?? null)} />
 
-      <div className={`rounded-xl border p-4 ${VERDICT_CLASS[result.verdict]}`}>
-        <p className="text-xl font-bold sm:text-2xl">{VERDICT_TEXT[result.verdict]}</p>
-        <p className="mt-1 text-xs opacity-80">
-          {result.systems.length
-            ? `Найдено систем: ${result.systems.length}. Подсвеченные атомы и связи — те, где p-орбитали перекрываются.`
-            : "Кратных связей, связанных сопряжением, нет: электроны каждой связи остаются на своей орбитали."}
+      {!active ? (
+        <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-sm text-[var(--muted)]">
+          Введите молекулу, выберите готовый пример или нарисуйте схему — здесь появятся структура с подсветкой
+          сопряжённого фрагмента и разбор, где именно перекрываются орбитали.
         </p>
-      </div>
-
-      <div className={`grid gap-3 ${both ? "sm:grid-cols-2" : ""}`}>
-        {piSvg && (
-          <StructureFigure
-            svg={piSvg}
-            caption="π-система"
-            hint="Фиолетовым — атомы и связи, чьи p-орбитали перекрываются бок о бок."
-            swatch="bg-[var(--status-pending-fg)]"
-          />
-        )}
-        {donorSvg && (
-          <StructureFigure
-            svg={donorSvg}
-            caption="Неподелённая пара"
-            hint="Синим — гетероатом, чья неподелённая пара уходит в π-систему соседа."
-            swatch="bg-[var(--status-info-fg)]"
-          />
-        )}
-        {!piSvg && !donorSvg && plainSvg && (
-          <StructureFigure
-            svg={plainSvg}
-            caption="Структура"
-            hint="Сопряжённых кратных связей не найдено: подсвечивать нечего."
-            swatch="bg-[var(--muted)]"
-          />
-        )}
-      </div>
-
-      {result.systems.length > 0 && (
-        <ul className="space-y-2">
-          {result.systems.map((system, index) => (
-            <li key={`${system.type}-${system.label}-${index}`} className="rounded-xl border border-[var(--border)] p-3">
-              <div className="flex flex-wrap items-baseline gap-2">
-                <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold">
-                  {TYPE_TEXT[system.type]}
-                </span>
-                <span className="font-mono text-xs font-semibold">{system.label}</span>
-                <span className="text-[11px] text-[var(--muted)]">атомы: {system.atomIdx.join(", ")}</span>
-              </div>
-              <p className="mt-1 text-xs text-[var(--muted)]">{system.why}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {result.enolNote && (
-        <p className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
-          <strong>Кето-енольная таутомерия.</strong> {result.enolNote}
+      ) : analysis.status === "loading" ? (
+        <p className="flex items-center gap-2 rounded-xl border border-[var(--border)] p-6 text-sm text-[var(--muted)]">
+          <Loader2 className="h-4 w-4 animate-spin" /> Разбираем сопряжение…
         </p>
-      )}
-
-      {result.verdict === "none" && !result.enolNote && (
-        <p className="rounded-xl border border-[var(--border)] p-3 text-xs text-[var(--muted)]">
-          Сопряжения нет: либо все связи σ-одинарные, либо двойные связи разнесены на две σ-связи, либо рядом с
-          кратной связью нет гетероатома с неподелённой парой. Карбоновая кислота с изолированной COOH тоже сюда
-          относится — перекрывание OH с её же C=O считают локальным резонансом карбоксила.
+      ) : analysis.status === "invalid" ? (
+        <p className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">
+          Не удалось разобрать SMILES «{active}». Проверьте запись: например, C=C–C=O записывается как CC=CC=O без
+          стрелок и пробелов.
         </p>
-      )}
+      ) : analysis.status === "text" ? (
+        <div className="space-y-3">
+          <p className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
+            <strong>RDKit не загрузился</strong> (офлайн или CDN недоступен) — картинок и подсветки нет. Вердикт ниже
+            посчитан по самой записи SMILES, а разобрать молекулу можно по признакам в шпаргалке.
+          </p>
+          <header className="flex flex-wrap items-baseline gap-2">
+            {title && <h3 className="text-lg font-semibold">{title}</h3>}
+            <code className="break-all font-mono text-xs text-[var(--muted)]">{active}</code>
+            {picked && propSmiles && (
+              <button type="button" onClick={() => setPicked(null)} className="text-xs underline text-[var(--muted)]">
+                вернуться к молекуле
+              </button>
+            )}
+          </header>
+          <VerdictCard result={analysis.result} expected={picked?.expect} />
+          <SystemList result={analysis.result} />
+          <TautomerBlock result={analysis.result} />
+          <OrbitalLegend />
+          <RulesTable />
+        </div>
+      ) : analysis.status === "ready" ? (
+        <div className="space-y-4">
+          <header className="flex flex-wrap items-baseline gap-2">
+            {title && <h3 className="text-lg font-semibold">{title}</h3>}
+            <code className="break-all font-mono text-xs text-[var(--muted)]">{active}</code>
+            {picked && propSmiles && (
+              <button type="button" onClick={() => setPicked(null)} className="text-xs underline text-[var(--muted)]">
+                вернуться к молекуле
+              </button>
+            )}
+          </header>
 
-      <OrbitalLegend />
+          <VerdictCard result={analysis.result} expected={picked?.expect} />
+
+          <div className={`grid gap-3 ${analysis.piSvg && analysis.donorSvg ? "sm:grid-cols-2" : ""}`}>
+            {analysis.piSvg && (
+              <StructureFigure
+                svg={analysis.piSvg}
+                caption="π-система"
+                hint="Фиолетовым — атомы и связи, чьи p-орбитали перекрываются бок о бок."
+                swatch="bg-[var(--status-pending-fg)]"
+              />
+            )}
+            {analysis.donorSvg && (
+              <StructureFigure
+                svg={analysis.donorSvg}
+                caption="Неподелённая пара"
+                hint="Синим — гетероатом, чья неподелённая пара уходит в π-систему соседа."
+                swatch="bg-[var(--status-info-fg)]"
+              />
+            )}
+            {!analysis.piSvg && !analysis.donorSvg && analysis.plainSvg && (
+              <StructureFigure
+                svg={analysis.plainSvg}
+                caption="Структура"
+                hint="Сопряжённых кратных связей не найдено: подсвечивать нечего."
+                swatch="bg-[var(--muted)]"
+              />
+            )}
+          </div>
+
+          <SystemList result={analysis.result} />
+          <TautomerBlock result={analysis.result} />
+
+          {analysis.result.verdict === "none" && !analysis.result.enolNote && (
+            <p className="rounded-xl border border-[var(--border)] p-3 text-xs text-[var(--muted)]">
+              Сопряжения нет: либо все связи σ-одинарные, либо двойные связи разнесены на две σ-связи, либо рядом с
+              кратной связью нет гетероатома с неподелённой парой. Карбоновая кислота с изолированной COOH тоже сюда
+              относится — перекрывание OH с её же C=O считают локальным резонансом карбоксила.
+            </p>
+          )}
+
+          <OrbitalLegend />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -410,9 +237,27 @@ export function ConjugationView({ smiles, name }: { smiles?: string | null; name
 type ListCard =
   | { status: "loading" }
   | { status: "invalid" }
-  | { status: "ready"; svg: string | null; verdict: ConjugationVerdict; systems: number; enol: boolean };
+  | {
+      status: "ready";
+      svg: string | null;
+      verdict: ConjugationVerdict;
+      why: string;
+      systems: number;
+      enol: boolean;
+    };
 
 const MAX_LIST = 6;
+
+const LIST_PRESETS: Array<{ label: string; smiles: string[] }> = [
+  {
+    label: "Набор по типам",
+    smiles: ["COC=C", "C=CC(=O)O", "CC(=O)CC(=O)O", "CC(O)=CC(=O)O", "Oc1ccccc1", "[O-][N+](=O)c1ccccc1"],
+  },
+  {
+    label: "Ароматика и кольца",
+    smiles: ["c1ccccc1", "Cc1ccccc1", "C=Cc1ccccc1", "Oc1ccccc1", "[O-][N+](=O)c1ccccc1", "C1C=CC=C1"],
+  },
+];
 
 function parseSmilesList(input: string): { items: string[]; note: string } {
   const seen = new Set<string>();
@@ -431,13 +276,16 @@ function parseSmilesList(input: string): { items: string[]; note: string } {
  * «Разобрать список»: задание на соответствие целиком.
  *
  * Строки могут быть через перевод строки, запятую или точку с запятой; больше
- * шести молекул не берём, иначе карточки на телефоне выдавливают ввод.
+ * шести молекул не берём, иначе карточки на телефоне выдавливают ввод. Если
+ * RDKit не загрузился, карточки остаются без картинок, но с вердиктом и
+ * объяснением — список всё равно можно сверить.
  */
 export function ConjugationListPanel({ className }: { className?: string }) {
   const [input, setInput] = useState("");
   const [list, setList] = useState<string[]>([]);
   const [cards, setCards] = useState<Record<string, ListCard>>({});
   const [note, setNote] = useState("");
+  const [textOnly, setTextOnly] = useState(false);
 
   const parsed = useMemo(() => parseSmilesList(input), [input]);
 
@@ -450,15 +298,33 @@ export function ConjugationListPanel({ className }: { className?: string }) {
         setCards((prev) => ({ ...prev, [smiles]: { status: "loading" } }));
         const base = await renderMolecule(smiles, { width: 420, height: 280 });
         if (!alive) return;
-        const graph = base ? graphFromRdkitJson(base.json) : null;
-        const result = graph ? analyzeConjugation(graph) : null;
-        if (!base || !result) {
+        const rdkitGraph = base ? graphFromRdkitJson(base.json) : null;
+        const graph = rdkitGraph ?? graphFromSmiles(smiles);
+        if (!graph) {
           setCards((prev) => ({ ...prev, [smiles]: { status: "invalid" } }));
+          continue;
+        }
+        const result = analyzeConjugation(graph);
+
+        // Без RDKit-графа подсветку не рисуем: индексы атомов не с чем сверить.
+        if (!rdkitGraph) {
+          setTextOnly(true);
+          setCards((prev) => ({
+            ...prev,
+            [smiles]: {
+              status: "ready",
+              svg: base?.svg ?? null,
+              verdict: result.verdict,
+              why: result.verdictWhy,
+              systems: result.systems.length,
+              enol: Boolean(result.enolNote ?? result.tautomerNote),
+            },
+          }));
           continue;
         }
 
         const plan = planHighlights(result);
-        let svg = base.svg;
+        let svg = base?.svg ?? "";
         if (plan.pi.atoms.length || plan.pi.bonds.length) {
           const highlighted = await renderMolecule(smiles, {
             width: 420,
@@ -485,8 +351,9 @@ export function ConjugationListPanel({ className }: { className?: string }) {
             status: "ready",
             svg,
             verdict: result.verdict,
+            why: result.verdictWhy,
             systems: result.systems.length,
-            enol: Boolean(result.enolNote),
+            enol: Boolean(result.enolNote ?? result.tautomerNote),
           },
         }));
       }
@@ -503,8 +370,22 @@ export function ConjugationListPanel({ className }: { className?: string }) {
         <h2 className="text-lg font-bold">Разобрать список</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Задание на соответствие целиком: до шести SMILES через перевод строки или запятую. В каждой карточке —
-          структура с подсветкой и вердикт, чтобы сверить строки между собой.
+          структура с подсветкой (если RDKit загрузился) и вердикт, чтобы сверить строки между собой.
         </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs text-[var(--muted)]">Готовые наборы:</span>
+        {LIST_PRESETS.map((preset) => (
+          <button
+            key={preset.label}
+            type="button"
+            onClick={() => setInput(preset.smiles.join("\n"))}
+            className="rounded-full border border-[var(--border)] px-2.5 py-1 text-xs font-semibold hover:border-[var(--accent)]"
+          >
+            {preset.label}
+          </button>
+        ))}
       </div>
 
       <textarea
@@ -535,6 +416,12 @@ export function ConjugationListPanel({ className }: { className?: string }) {
         {note && <span className="text-xs text-[var(--status-warn-fg)]">{note}</span>}
       </div>
 
+      {textOnly && list.length > 0 && (
+        <p className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
+          RDKit не загрузился — картинок нет. Вердикты посчитаны по SMILES, объяснение есть в каждой карточке.
+        </p>
+      )}
+
       {list.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((smiles) => {
@@ -548,6 +435,8 @@ export function ConjugationListPanel({ className }: { className?: string }) {
                 <div className="mt-2 flex min-h-[130px] items-center justify-center rounded-lg bg-white p-1">
                   {card?.status === "ready" && card.svg ? (
                     <div className="w-full [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: card.svg }} />
+                  ) : card?.status === "ready" ? (
+                    <p className="px-1 text-left text-[11px] leading-snug text-slate-600">{card.why}</p>
                   ) : card?.status === "invalid" ? (
                     <span className="text-center text-xs text-slate-500">
                       Не удалось разобрать SMILES. Проверьте запись или дождитесь загрузки RDKit.

@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Mechanism } from "@/lib/chemistry/mechanism";
-import { energyShapeNote, mechanismCatalog } from "@/lib/chemistry/mechanism";
+import {
+  defaultComparePair,
+  energyShapeNote,
+  mechanismCatalog,
+  resolveComparePair,
+} from "@/lib/chemistry/mechanism";
 import { MechanismFigure } from "./MechanismFigure";
 import { MechanismCompare } from "./MechanismCompare";
 import { MechanismPrintSheet } from "./MechanismPrintSheet";
@@ -41,15 +46,19 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
   const [printing, setPrinting] = useState(false);
   const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
 
+  /** Выбранная пара для сравнения: по умолчанию SN1 vs SN2. */
+  const [compareIds, setCompareIds] = useState(() => {
+    const pair = defaultComparePair(catalog);
+    return pair ? { left: pair.left.id, right: pair.right.id } : { left: "", right: "" };
+  });
+  const comparePair = useMemo(
+    () => resolveComparePair(catalog, compareIds.left, compareIds.right),
+    [catalog, compareIds],
+  );
+  const comparing = mode === "compare" && comparePair !== null;
+
   const stepCount = active.steps.length;
   const step = active.steps[Math.min(stepIdx, stepCount - 1)];
-
-  /** Пара для сравнения: SN1 и SN2 из того же каталога. */
-  const comparePair = useMemo(() => {
-    const sn2 = catalog.find((m) => m.id === "sn2");
-    const sn1 = catalog.find((m) => m.id === "sn1");
-    return sn2 && sn1 ? { left: sn2, right: sn1 } : null;
-  }, [catalog]);
 
   useEffect(() => {
     setStepIdx(0);
@@ -110,10 +119,19 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
     [stepCount],
   );
 
+  /** На печать всегда идёт активный механизм целиком; в сравнении — ещё и пара. */
+  const printTargets = useMemo(() => {
+    const targets: Mechanism[] = [active];
+    if (comparing && comparePair) {
+      for (const item of [comparePair.left, comparePair.right]) {
+        if (!targets.some((t) => t.id === item.id)) targets.push(item);
+      }
+    }
+    return targets;
+  }, [active, comparing, comparePair]);
+
   const breaking = step.bonds.filter((b) => b.status === "breaking");
   const forming = step.bonds.filter((b) => b.status === "forming");
-  const comparing = mode === "compare" && comparePair !== null;
-  const printTargets = comparing && comparePair ? [comparePair.left, comparePair.right] : [active];
 
   return (
     <div className={className}>
@@ -141,7 +159,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
             <button
               type="button"
               aria-pressed={comparing}
-              title="Сравнить SN1 и SN2 бок о бок"
+              title="Сравнить два механизма бок о бок"
               onClick={() => setMode(comparing ? "single" : "compare")}
               className={
                 "rounded-lg border px-3 py-1.5 text-sm " +
@@ -156,7 +174,11 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
           <button
             type="button"
             onClick={() => setPrinting(true)}
-            title="Печать выбранного механизма со всеми шагами"
+            title={
+              comparing
+                ? "Печать активного механизма и выбранной пары — все шаги и профили"
+                : "Печать активного механизма: все шаги и энергопрофиль"
+            }
             className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted-foreground)] hover:border-[var(--accent)]"
           >
             Печать
@@ -165,7 +187,12 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
       </div>
 
       {comparing && comparePair ? (
-        <MechanismCompare left={comparePair.left} right={comparePair.right} />
+        <MechanismCompare
+          left={comparePair.left}
+          right={comparePair.right}
+          catalog={catalog}
+          onPairChange={(leftId, rightId) => setCompareIds({ left: leftId, right: rightId })}
+        />
       ) : (
         <>
           <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">

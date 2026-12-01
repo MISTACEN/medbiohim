@@ -20,9 +20,24 @@
  * и тогда пара OH действительно уходит в общую π-систему — такая p,π-система
  * показывается. Без этой оговорки уксусная и ацетоуксусная кислоты выглядели бы
  * «сопряжёнными», чего в задании нет.
+ *
+ * Отдельный случай — π,π с ароматическим кольцом: Ph–NO₂, Ph–CH=CH₂, Ph–COOH.
+ * Кратная связь заместителя отделена от кольца одной σ-связью и сопрягается с
+ * его π-системой (−M); это не p,π-система и не «просто ароматика».
+ *
+ * Для честного разбора, когда RDKit (WASM) не загрузился, в конце файла лежит
+ * `graphFromSmiles` — минимальный разбор SMILES (элементы, связи, ветвления,
+ * замыкания колец, заряды). Картинок он не даёт, но вердикт посчитать позволяет.
  */
 
 export type ConjugationSystemType = "pi-pi" | "p-pi" | "aromatic";
+
+/**
+ * Мезомерный эффект системы, если он однозначен:
+ * `+M` — гетероатом с неподелённой парой отдаёт её в π-систему;
+ * `−M` — π-связь заместителя тянет электронную плотность из ароматического кольца.
+ */
+export type ConjugationEffect = "+M" | "-M";
 
 export type ConjugationAtom = {
   /** Химический символ: C, N, O, S, Cl… */
@@ -67,6 +82,10 @@ export type ConjugationSystem = {
   donorIdx?: number;
   /** У p,π-системы: σ-связь донора с sp²-атомом (её не подсвечиваем как π). */
   donorBondIdx?: number;
+  /** +M / −M, когда эффект однозначен: донор пары или заместитель у кольца. */
+  effect?: ConjugationEffect;
+  /** π,π с ароматическим кольцом: π-связь заместителя сопряжена с кольцом. */
+  withRing?: boolean;
 };
 
 export type ConjugationVerdict = "p-pi" | "pi-pi" | "both" | "aromatic" | "none";
@@ -74,8 +93,12 @@ export type ConjugationVerdict = "p-pi" | "pi-pi" | "both" | "aromatic" | "none"
 export type ConjugationResult = {
   systems: ConjugationSystem[];
   verdict: ConjugationVerdict;
+  /** Одной фразой: какой тип сопряжения найден и почему именно он. */
+  verdictWhy: string;
   /** Кето-форма β-дикарбонила: сопряжения нет, но в еноле оно появляется. */
   enolNote?: string;
+  /** Наоборот: молекула уже енольная форма, в кето-форме сопряжение исчезнет. */
+  tautomerNote?: string;
 };
 
 const DONOR_ELEMENTS = new Set(["O", "N", "S"]);
@@ -107,6 +130,8 @@ type NormAtom = {
   charge: number;
   aromatic: boolean;
   degree: number;
+  /** Сколько водородов при атоме: нужно, чтобы отличить OH от простого эфира. */
+  hydrogens: number;
 };
 
 type NormBond = {
@@ -160,12 +185,14 @@ function normalize(graph: ConjugationGraph) {
 
   const atoms: NormAtom[] = rawAtoms.map((atom, index) => {
     const heavyDegree = incidentRaw[index].length;
-    const degree = atom.degree != null ? Number(atom.degree) : heavyDegree + (Number(atom.hydrogens) || 0);
+    const hydrogens = Math.max(0, Number(atom.hydrogens) || 0);
+    const degree = atom.degree != null ? Number(atom.degree) : heavyDegree + hydrogens;
     return {
       element: String(atom.element || "C"),
       charge: Number(atom.charge) || 0,
       aromatic: Boolean(atom.aromatic) || aromaticFromBonds.has(index),
       degree,
+      hydrogens,
     };
   });
 
@@ -303,13 +330,43 @@ export function analyzeConjugation(graph: ConjugationGraph): ConjugationResult {
     }
   }
 
-  const piSystemAtoms = new Set<number>();
+  // π-системы «настоящих» цепочек: только они позволяют паре OH карбоксила
+  // войти в общую π-систему (C=C–C(=O)OH). Сопряжение с кольцом сюда не
+  // входит: Ph–COOH остаётся −M-заместителем кольца, а не p,π-системой.
+  const chainAtoms = new Set<number>();
   for (const system of systems) {
-    if (system.type !== "pi-pi") continue;
-    system.atomIdx.forEach((index) => piSystemAtoms.add(index));
+    if (system.type !== "pi-pi" || system.withRing) continue;
+    system.atomIdx.forEach((index) => chainAtoms.add(index));
   }
 
-  // 3. p,π-сопряжение: неподелённая пара соседнего гетероатома уходит в π-связь.
+  // 3. π,π с ароматическим кольцом: кратная связь заместителя (Ph–NO₂,
+  //    Ph–CH=CH₂, Ph–C(=O)OH) отделена от кольца ровно одной σ-связью.
+  const ringLinkSeen = new Set<string>();
+  for (const piBond of piBonds) {
+    if (aromaticAtoms.has(piBond.a) || aromaticAtoms.has(piBond.b)) continue;
+    for (const end of [piBond.a, piBond.b]) {
+      for (const link of incident[end] ?? []) {
+        if (link.order !== 1 || link.aromatic) continue;
+        const ringAtom = other(link, end);
+        if (!aromaticAtoms.has(ringAtom)) continue;
+        const far = other(piBond, end);
+        const key = `${piBond.index}:${end}:${ringAtom}`;
+        if (ringLinkSeen.has(key)) continue;
+        ringLinkSeen.add(key);
+        systems.push({
+          type: "pi-pi",
+          atomIdx: [ringAtom, end, far],
+          bondIdx: [link.index, piBond.index],
+          label: `Ar–${atoms[end].element}${bondSymbol(piBond.order)}${atoms[far].element}`,
+          why: "π-связь заместителя отделена от ароматического кольца одной σ-связью: p-орбиталь заместителя параллельна p-орбиталям кольца и перекрывается с ними. Электронная плотность смещается из кольца в заместитель (−M).",
+          effect: "-M",
+          withRing: true,
+        });
+      }
+    }
+  }
+
+  // 4. p,π-сопряжение: неподелённая пара соседнего гетероатома уходит в π-связь.
   for (let donor = 0; donor < atoms.length; donor += 1) {
     const atom = atoms[donor];
     if (!DONOR_ELEMENTS.has(atom.element)) continue;
@@ -331,9 +388,10 @@ export function analyzeConjugation(graph: ConjugationGraph): ConjugationResult {
           atomIdx: [donor, acceptor],
           bondIdx: [donorBond.index],
           label: `${atom.element}–Ar`,
-          why: `Неподелённая пара ${ru} перекрывается с π-системой ароматического кольца.`,
+          why: `Неподелённая пара ${ru} перекрывается с π-системой ароматического кольца: электронная плотность смещается в кольцо (+M).`,
           donorIdx: donor,
           donorBondIdx: donorBond.index,
+          effect: "+M",
         });
         continue;
       }
@@ -342,7 +400,7 @@ export function analyzeConjugation(graph: ConjugationGraph): ConjugationResult {
       if (!acceptorPiBond) continue;
       // Локальный резонанс карбоксила: OH и C=O одной кислоты не считаем
       // отдельной p,π-системой, если карбонил ни с чем не сопряжён.
-      if (isCarboxylCarbon(acceptor, atoms, incident) && !piSystemAtoms.has(acceptor)) continue;
+      if (isCarboxylCarbon(acceptor, atoms, incident) && !chainAtoms.has(acceptor)) continue;
 
       const far = other(acceptorPiBond, acceptor);
       systems.push({
@@ -350,9 +408,10 @@ export function analyzeConjugation(graph: ConjugationGraph): ConjugationResult {
         atomIdx: [donor, acceptor, far],
         bondIdx: [donorBond.index, acceptorPiBond.index],
         label: `${atom.element}–${atoms[acceptor].element}${bondSymbol(acceptorPiBond.order)}${atoms[far].element}`,
-        why: `У ${ru} есть неподелённая пара; атом стоит рядом с sp²-атомом π-связи, поэтому p-орбиталь пары перекрывается с π-облаком.`,
+        why: `У ${ru} есть неподелённая пара; атом стоит рядом с sp²-атомом π-связи, поэтому p-орбиталь пары перекрывается с π-облаком и отдаёт в него электроны (+M).`,
         donorIdx: donor,
         donorBondIdx: donorBond.index,
+        effect: "+M",
       });
     }
   }
@@ -363,11 +422,26 @@ export function analyzeConjugation(graph: ConjugationGraph): ConjugationResult {
   const verdict: ConjugationVerdict =
     hasPiPi && hasPPi ? "both" : hasPPi ? "p-pi" : hasPiPi ? "pi-pi" : hasAromatic ? "aromatic" : "none";
 
-  const result: ConjugationResult = { systems, verdict };
+  const result: ConjugationResult = { systems, verdict, verdictWhy: explainVerdict(systems, verdict) };
+
   if (verdict === "none" && hasBetaDicarbonyl(atoms, bonds, incident)) {
     result.enolNote =
-      "Кето-форма: карбонилы разделены CH₂, то есть двумя σ-связями, — π,π-сопряжения нет. В енольной форме появляется цепочка C=C–C=O, и сопряжение возникает.";
+      "Кето-форма: карбонилы разделены CH₂, то есть двумя σ-связями, — π,π-сопряжения нет. В енольной форме появляется цепочка C=C–C=O (π,π), а OH при двойной связи даёт p,π; сопряжение возникает.";
   }
+
+  const enolDonor = systems.find((system) => {
+    if (system.type !== "p-pi" || system.donorIdx == null) return false;
+    const donorAtom = atoms[system.donorIdx];
+    if (donorAtom.element !== "O" || donorAtom.hydrogens < 1) return false;
+    const acceptor = system.atomIdx[1];
+    if (!chainAtoms.has(acceptor)) return false;
+    return !isCarboxylCarbon(acceptor, atoms, incident);
+  });
+  if (enolDonor) {
+    result.tautomerNote =
+      "Это енольная форма: OH стоит у атома двойной связи. В кето-форме двойная связь C=C заменяется на C–CH₂, цепочка C=C–C=O рвётся — π,π-сопряжение исчезает, остаётся только локальный резонанс карбонила.";
+  }
+
   return result;
 }
 
@@ -420,3 +494,48 @@ export function graphFromRdkitJson(raw: string): ConjugationGraph | null {
 
   return { atoms, bonds };
 }
+
+/** Уникальные подписи систем — без повторов в объяснении вердикта. */
+function uniqueLabels(systems: ConjugationSystem[]): string[] {
+  return [...new Set(systems.map((system) => system.label))];
+}
+
+/** Вердикт словами: какой тип найден и почему именно он. */
+function explainVerdict(systems: ConjugationSystem[], verdict: ConjugationVerdict): string {
+  const chain = uniqueLabels(systems.filter((system) => system.type === "pi-pi" && !system.withRing));
+  const ring = uniqueLabels(systems.filter((system) => system.type === "pi-pi" && system.withRing));
+  const donors = uniqueLabels(systems.filter((system) => system.type === "p-pi"));
+  const aromatic = systems.find((system) => system.type === "aromatic");
+
+  if (verdict === "both") {
+    const parts: string[] = [];
+    if (chain.length) parts.push(`π,π по цепочке — ${chain.join(", ")}`);
+    if (ring.length) parts.push(`π,π заместителя с кольцом — ${ring.join(", ")} (−M)`);
+    parts.push(`p,π по паре гетероатома — ${donors.join(", ")} (+M)`);
+    return `Оба типа сразу: ${parts.join("; ")}. Кратные связи и неподелённая пара лежат в одной π-системе, поэтому электронная плотность размазана по всей цепочке.`;
+  }
+
+  if (verdict === "p-pi") {
+    const toRing = systems.some((system) => system.type === "p-pi" && system.label.endsWith("–Ar"));
+    return `p,π: ${donors.join(", ")}. Неподелённая пара O/N/S стоит рядом с sp²-атомом ${toRing ? "ароматического кольца" : "кратной связи"}; её p-орбиталь параллельна π-облаку соседа и перекрывается с ним (+M: электронная плотность смещается ${toRing ? "в кольцо" : "к кратной связи"}).`;
+  }
+
+  if (verdict === "pi-pi") {
+    const parts: string[] = [];
+    if (chain.length) parts.push(`цепочка через одну σ-связь: ${chain.join(", ")}`);
+    if (ring.length) parts.push(`заместитель с π-связью у ароматического кольца: ${ring.join(", ")} (−M)`);
+    return `π,π: ${parts.join("; ")}. p-Орбитали соседних кратных связей параллельны и перекрываются бок о бок, электроны делокализованы по всей системе.`;
+  }
+
+  if (verdict === "aromatic") {
+    const size = aromatic?.atomIdx.length;
+    return `${size ? `Ароматическое кольцо из ${size} атомов` : "Ароматическая система"}: π-электроны делокализованы по всему кольцу; отдельных π,π- или p,π-фрагментов вне кольца нет.`;
+  }
+
+  return "Ни одной пары π-связей через одну σ-связь и ни одного гетероатома с неподелённой парой рядом с sp²-атомом: электроны остаются на своих связях.";
+}
+
+
+// SMILES-разбор вынесен в `conjugation-smiles.ts`: он импортирует только типы
+// этого модуля, поэтому реэкспорт здесь создал бы цикл импортов (ловится
+// architecture-fitness). Импортируйте `graphFromSmiles` из своего модуля.

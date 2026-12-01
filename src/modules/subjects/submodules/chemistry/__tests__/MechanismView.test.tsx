@@ -113,3 +113,88 @@ describe("MechanismView: печать", () => {
     printSpy.mockRestore();
   });
 });
+
+describe("MechanismView: сравнение любых двух механизмов", () => {
+  it("выбирает вторую пару через подписи механизмов, а не только SN1/SN2", () => {
+    const { container } = render(<MechanismView />);
+    fireEvent.click(screen.getByRole("button", { name: "Сравнить" }));
+
+    const second = screen.getByLabelText("Второй механизм") as HTMLSelectElement;
+    fireEvent.change(second, { target: { value: "sear-nitration" } });
+
+    expect(screen.getByRole("button", { name: "Шаг 4" })).toBeTruthy();
+    expect(screen.getByText("SEAr — два горба: атака электрофила и отщепление протона; между ними ареноний")).toBeTruthy();
+    expect(container.querySelector('[data-mechanism-id="sear-nitration"]')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Шаг 4" }));
+    const shown = [...container.querySelectorAll("[data-step-id]")].map((el) =>
+      el.getAttribute("data-step-id"),
+    );
+    expect(shown).toEqual(["sear-4"]);
+    expect(container.textContent).toContain("на этом шаге цепочка уже закончилась");
+  });
+
+  it("переключает первый механизм пары", () => {
+    const { container } = render(<MechanismView />);
+    fireEvent.click(screen.getByRole("button", { name: "Сравнить" }));
+
+    const first = screen.getByLabelText("Первый механизм") as HTMLSelectElement;
+    fireEvent.change(first, { target: { value: "ade-propene-hbr" } });
+
+    const shown = [...container.querySelectorAll("[data-step-id]")].map((el) =>
+      el.getAttribute("data-step-id"),
+    );
+    expect(shown).toEqual(["ade-1", "sn1-1"]);
+    expect(screen.getByRole("button", { name: "Шаг 4" })).toBeTruthy();
+  });
+});
+
+describe("MechanismView: печать активного механизма", () => {
+  it("печатает все шаги выбранного механизма, а не только первый", async () => {
+    const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
+    render(<MechanismView />);
+
+    fireEvent.click(screen.getByRole("button", { name: /AdE/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Печать" }));
+
+    const sheet = await waitFor(() => {
+      const node = document.querySelector<HTMLElement>("[data-mechanism-print-root]");
+      if (!node) throw new Error("печатный лист не появился");
+      return node;
+    });
+
+    expect(sheet.querySelectorAll("[data-print-mechanism]")).toHaveLength(1);
+    expect(sheet.querySelectorAll("[data-print-step]")).toHaveLength(4);
+    expect(sheet.querySelectorAll("svg[data-step-id]")).toHaveLength(4);
+    expect(sheet.textContent).toContain("CH₃–CHBr–CH₃");
+    expect(sheet.textContent).toContain("Продукт: 2-бромпропан");
+    expect(sheet.textContent).toContain("Энергетический профиль");
+
+    printSpy.mockRestore();
+  });
+
+  it("в сравнении печатает активный механизм и оба механизма пары", async () => {
+    const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
+    render(<MechanismView />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Сравнить" }));
+    fireEvent.change(screen.getByLabelText("Второй механизм"), {
+      target: { value: "sear-nitration" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Печать" }));
+
+    const sheet = await waitFor(() => {
+      const node = document.querySelector<HTMLElement>("[data-mechanism-print-root]");
+      if (!node) throw new Error("печатный лист не появился");
+      return node;
+    });
+
+    const ids = [...sheet.querySelectorAll("[data-print-mechanism]")].map((el) =>
+      el.getAttribute("data-print-mechanism"),
+    );
+    expect(ids).toEqual(["sn2", "sear-nitration"]);
+    expect(sheet.querySelectorAll('[data-print-step^="sear-"]')).toHaveLength(4);
+
+    printSpy.mockRestore();
+  });
+});
