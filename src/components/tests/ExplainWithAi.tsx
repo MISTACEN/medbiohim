@@ -13,19 +13,16 @@
  * фото препаратов курса и можно задать уточняющий вопрос — одним компонентом,
  * без перехода в чат.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Loader2, Send, Sparkles } from "lucide-react";
-import { aiChat, aiCheckAnswer, type AiAnswerCheck, type AiAnswerImage, type AiProvider } from "@/lib/features-api";
+import { useEffect, useRef, useState } from "react";
+import { BookOpen, ChevronDown, ChevronUp, Loader2, Send, Sparkles } from "lucide-react";
+import { aiBreakdownCreate, aiBreakdownGet, aiChat, aiCheckAnswer, type AiAnswerCheck, type AiAnswerImage, type AiProvider } from "@/lib/features-api";
 import { getTrainerImageUrl } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { getAccountSettings } from "@/lib/settings-api";
 import { AnswerSources } from "@/components/ai/AnswerSources";
-import { mdToHtml } from "@/lib/lectures/markdown";
-import { extractSmilesTokens, findBareSmiles } from "@/lib/chemistry/aiStructures";
-import { latexToText } from "@/lib/chemistry/aiLatex";
-import { AiStructureCards } from "@/components/ai/AiStructureCards";
 import { stripInlineSourceList } from "@/components/tutor/model";
 import { arbiterLine } from "@/components/tests/arbiter-line";
+import { BreakdownBody } from "@/components/tests/FullBreakdown";
 
 /** Провайдер из настроек аккаунта; один запрос на страницу. */
 let explainProviderPromise: Promise<AiProvider> | null = null;
@@ -43,9 +40,116 @@ function savedExplainProvider(): Promise<AiProvider> {
   return explainProviderPromise;
 }
 
+/** Режим разбора: обычная подсказка или полный разбор варианта контрольной. */
+export type ExplainMode = "full";
+
+/** Тип задания: от него зависит раздел «Почему не другие варианты». */
+export type QuestionKind = "closed" | "images" | "matching" | "ordering" | "open";
+
+/**
+ * Тип задания по тексту вопроса. Ключ теста в базе не размечен типом, поэтому
+ * смотрим формулировку: «установите соответствие», «расположите», «варианты —
+ * рисунки». Ошибка в определении не ломает разбор — меняется только правило
+ * для одного раздела, но таблица вместо абзаца появляется там, где нужна.
+ */
+export function detectQuestionKind(
+  question: string,
+  options?: string[],
+  optionsAreImages?: boolean,
+): QuestionKind {
+  const q = String(question || "").toLowerCase();
+  // `\w` в JS — только латиница, поэтому кириллические окончания берём классом
+  // [а-яё]: иначе «установите соответствие» не распознавалось как соответствие.
+  if (/установи[а-яё]*\s+соответств|в\s+соответствие|соответствие\s+между/.test(q)) return "matching";
+  if (/располож[а-яё]*|упорядоч[а-яё]*|в\s+порядке\s+(увеличени|убывани|возрастани)|ряд\s+(увеличени|убывани)/.test(q)) {
+    return "ordering";
+  }
+  if (optionsAreImages || (/варианты/.test(q) && /рисун/.test(q))) return "images";
+  if (options?.length) return "closed";
+  return "open";
+}
+
+/** Ключи чипов эффектов — ровно те, что есть в `src/lib/chemistry/effects.ts`. */
+const EFFECT_KEYS =
+  "no2, so3h, cn, cho, cooh, coor, conh2, ccl3, cf3, nh3plus, nr3plus, no, f, cl, br, i, "
+  + "oh, or, nh2, nr2, nhcor, ocor, o-minus, sr, ch3, ethyl, isopropyl, tbu, carbonyl, phenyl";
+
+/**
+ * Режим «Полный разбор»: не подсказка, а разбор варианта контрольной — что
+ * требует задание, какие правила нужны, пошаговое решение, почему остальные
+ * варианты не подходят, типичная ошибка, самопроверка и источник.
+ *
+ * Структура жёсткая: рендерер (`FullBreakdown`) и студент одинаково
+ * рассчитывают на эти семь заголовков, поэтому названия разделов — часть
+ * контракта, а не пожелание.
+ */
+export function buildFullPrompt({
+  question, chosen, correct, subjectName, options, optionsAreImages,
+}: {
+  question: string;
+  chosen?: string;
+  correct?: string;
+  subjectName?: string | null;
+  options?: string[];
+  optionsAreImages?: boolean;
+}) {
+  const context = subjectName ? ` по предмету «${subjectName}»` : "";
+  const kind = detectQuestionKind(question, options, optionsAreImages);
+  // Задания на соответствие и упорядочивание разваливаются в абзаце: студент
+  // не видит, какая пара где. Поэтому для них — таблица и одна строка с рядом.
+  const alternativesRule =
+    kind === "matching"
+      ? "Таблица `левый → правый`: по строке на каждый левый пункт, с признаком, по которому выбрано соответствие. После таблицы — одна строка с итоговым рядом: «А-2, Б-3, В-1»."
+      : kind === "ordering"
+        ? "Таблица `позиция → вещество → почему`: по строке на каждое вещество в порядке ответа. После таблицы — одна строка с итоговым рядом: «1 → …, 2 → …, 3 → …»."
+        : kind === "images"
+          ? "Таблица `номер рисунка → что на нём видно → подходит/не подходит`: разбери все номера по признакам (аксиальные и экваториальные связи, 1,3-диаксиальные взаимодействия, торсионное и угловое напряжение, устойчивость конформера) и отдельно скажи, каким признакам должен отвечать номер из ключа."
+          : kind === "open"
+            ? "Разбери, какие близкие к верному ответы не засчитываются и почему: что забыли бы в неполном ответе, какая формулировка была бы химически неверной."
+            : "Таблица `вариант → почему не подходит`: по строке на каждый неверный вариант. Причина должна быть химической («ориентирует в орто/пара, а в задании мета»), а не «не подходит по смыслу».";
+
+  return [
+    `Сделай полный разбор тестового вопроса${context} — такой же подробный, как разбор варианта контрольной: от «что требуется» до источника, с правилами, шагами решения и самопроверкой.`,
+    `Вопрос: ${question}`,
+    optionsAreImages
+      ? "Варианты 1–5 — рисунки. Ты их не видишь: не делай вид, что видишь, и не описывай конкретный рисунок. Разбирай признаки, по которым выбирается нужный."
+      : options?.length
+        ? `Варианты:\n${options.map((option, index) => `${index + 1}. ${option.trim() || "рисунок"}`).join("\n")}`
+        : "",
+    chosen ? `Мой ответ: ${chosen}` : "",
+    correct ? `Ответ в ключе: ${correct}` : "",
+    "Разбор — для студента, который хочет понять тему, а не угадать букву. Полнота важнее краткости: 400–800 слов, без повтора вопроса и без воды.",
+    "Если ключ или мой ответ расходятся с химией — скажи это прямо одной строкой в разделе «Решение по шагам», но не подгоняй разбор под ключ.",
+    "Структура ответа обязательна — ровно эти семь разделов, заголовками `##`, в этом порядке и с этими названиями:",
+    "## Что требует задание",
+    "Своими словами: что дано → что нужно найти → в какой форме записать ответ (номер варианта, ряд «А-2, Б-3», формула, число). Скажи, сколько пунктов в ответе и что считается полным ответом.",
+    "## Что нужно знать",
+    "3–6 правил и определений, на которых держится решение. По одному пункту на правило: название, определение в одну строку, формула или признак. Не пересказывай учебник — только то, что нужно ниже.",
+    "## Решение по шагам",
+    "Нумерованные шаги: что делаем и почему именно так. На каждом шаге — формула, структурная схема или расчёт.",
+    "Если задача на перебор (изомеры, конформеры, варианты) — сначала посчитай, сколько всего должно быть (DBE = (2C + 2 + N − H − X)/2, 2ⁿ для n стереоцентров), потом перечисляй и в конце сверь число: перебор с проверкой полноты, а не «и так далее».",
+    "Если нужен механизм — по стадиям: атака → интермедиат → перегруппировка → отщепление, с зарядами и резонансными структурами.",
+    "Если сравниваешь два вещества (устойчивость, кислотность, скорость) — дай таблицу сравнения по признакам, а не абзац.",
+    "## Почему не другие варианты",
+    alternativesRule,
+    "## Типичная ошибка",
+    "Одна конкретная ошибка, которую в этом задании делают чаще всего, и как её не допустить: что путают, на что смотреть, как проверить себя за десять секунд.",
+    "## Проверь себя",
+    "2–3 вопроса себе с коротким ответом в скобках; последний — «что изменится, если …» (заместитель, растворитель, температура, положение связи).",
+    "## Источник",
+    "Учебник и глава, например «Травень, т. 1, гл. 5». Том и главу указывай, только если знаешь; номер страницы не выдумывай никогда. Если главу не помнишь — назови тему курса и раздел лекции.",
+    "Формулы — только юникодом с подстрочными и надстрочными знаками: C₂H₅OH, H₃O⁺, CH₃–CH₂–OH, sp², π, σ, ⇌, →. Никакого LaTeX: ни $…$, ни \\[…\\], ни \\text{}, ни \\rightleftharpoons.",
+    "Структурные формулы — чипами `[chem:SMILES|Название]`, не больше трёх на разбор, каждый чип отдельной строкой. `[smiles:SMILES|Название]` — только если уверен в SMILES: неверная формула хуже, чем её отсутствие.",
+    `Электронные эффекты — токенами {{eff:key}}, тогда на сайте появляется чип с расшифровкой. Разрешённые ключи: ${EFFECT_KEYS}. Не заменяй чип словами «−M-эффект», но рядом объясняй словами, что эффект делает с плотностью.`,
+    "Сопряжение различай строго: π,π — две π-связи через одну σ-связь; p,π — неподелённая пара O/N/S рядом с π-связью. Для −M-заместителей (NO₂, C≡N, CHO, COOH) акцепторность создаёт поляризованная π-связь и низкая π*, а не неподелённая пара.",
+    "Таблицы — markdown-ом (`| … | … |`), не списком через дефис; 2–4 колонки, чтобы читалось на телефоне.",
+    "Не выдумывай номера страниц, ISBN, годы издания и названия глав, которых не знаешь.",
+  ].filter(Boolean).join("\n");
+}
+
 /** Сообщение для модели: вопрос, оба ответа и требование проверить ключ. */
 export function buildExplainPrompt({
-  question, chosen, correct, subjectName, review, clarify, options, optionsAreImages, referenceKind,
+  question, chosen, correct, subjectName, review, clarify, options, optionsAreImages, referenceKind, mode,
 }: {
   question: string;
   chosen?: string;
@@ -56,6 +160,8 @@ export function buildExplainPrompt({
   options?: string[];
   optionsAreImages?: boolean;
   referenceKind?: "option" | "text";
+  /** `full` — разбор как у варианта контрольной: 7 разделов, правила, шаги, источник. */
+  mode?: ExplainMode;
 }) {
   const context = subjectName ? ` по предмету «${subjectName}»` : "";
   const common = [
@@ -73,6 +179,12 @@ export function buildExplainPrompt({
     "Если задание на соответствие («установите соответствие»), дай ответ таблицей: буква варианта → номер/тип — и одной строкой объясни признак, по которому выбрано.",
     "Не используй LaTeX: никаких $…$, \\[…\\], \\text{}, \\rightleftharpoons. Пиши Unicode-символами: ⇌, →, ⁺, ⁻, ≡, ± и обычными индексами.",
   ];
+  // Полный разбор — отдельный контракт: семь разделов, правила, источник.
+  // Он возвращается раньше остальных режимов: «не понял вопрос» и разбор
+  // ошибки — это подсказки, а полный разбор отвечает на другой запрос.
+  if (mode === "full") {
+    return buildFullPrompt({ question, chosen, correct, subjectName, options, optionsAreImages });
+  }
   // «Не понял вопрос» прямо во время теста: объясняем смысл и термины, но не
   // отдаём готовый вариант — иначе прохождение теста теряет смысл.
   if (clarify) {
@@ -166,43 +278,14 @@ function ArbiterNote({
 
 /**
  * Ответ модели в markdown. Берём чистый mdToHtml, а не TutorMarkdown: тот тянет
- * KaTeX/Mermaid и весь рендерер лекций, а здесь нужны абзацы, списки, таблицы
- * и жирный текст — ответ короткий.
+ * KaTeX/Mermaid и весь рендерер лекций, а здесь нужны абзацы, списки, таблицы,
+ * чипы эффектов и структуры по SMILES.
  */
 function AnswerMarkdown({ content }: { content: string }) {
-  // Модель помечает вещества токеном [smiles:…]; из него рисуется структура,
-  // а сам токен в текст разбора не попадает.
-  // Модель иногда отвечает формулами в LaTeX — без KaTeX он выглядел бы как
-  // «\[ \text{Ar–C≡N} \rightleftharpoons … \]». Переводим в Unicode.
-  const { text, tokens } = useMemo(() => {
-    const parsed = extractSmilesTokens(latexToText(String(content || "")));
-    // Модель часто перечисляет вещества без разметки: «Phenol: c1ccc(cc1)O».
-    // Такие строки тоже превращаются в карточки со структурами.
-    const bare = findBareSmiles(parsed.text);
-    const seen = new Set(parsed.tokens.map((token) => token.smiles));
-    const merged = [...parsed.tokens, ...bare.tokens.filter((token) => !seen.has(token.smiles))].slice(0, 6);
-    return { text: bare.text, tokens: merged };
-  }, [content]);
-  // mdToHtml понимает только маркеры в начале строки, а модели любят вложенные
-  // списки с отступом и «•». Иначе вместо списка получался абзац с дефисами.
-  const html = useMemo(
-    () => mdToHtml(
-      text
-        .replace(/\r\n?/g, "\n")
-        .replace(/^[ \t]*[•·]\s+/gm, "- ")
-        .replace(/^[ \t]+(-\s+|\d+\.\s+)/gm, "$1"),
-    ),
-    [text],
-  );
-  return (
-    <div className="min-w-0">
-      <div
-        className="prose prose-sm min-w-0 max-w-none break-words dark:prose-invert [&_.lec-table-wrap]:my-2 [&_.lec-table-wrap]:w-full [&_.lec-table-wrap]:max-w-full [&_.lec-table-wrap]:overflow-x-auto [&_table]:my-2 [&_table]:w-max [&_table]:min-w-full [&_th]:border [&_th]:px-2 [&_th]:py-1 [&_td]:border [&_td]:px-2 [&_td]:py-1"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-      <AiStructureCards tokens={tokens} />
-    </div>
-  );
+  // Один рендерер на оба режима: обычная подсказка и полный разбор идут через
+  // BreakdownBody (markdown-таблицы, юникод-формулы, чипы эффектов, структуры
+  // RDKit). Второй рендерер неизбежно расходится с первым в разметке.
+  return <BreakdownBody content={content} />;
 }
 
 export function ExplainWithAi({
@@ -216,6 +299,8 @@ export function ExplainWithAi({
   options,
   optionsAreImages = false,
   referenceKind = "text",
+  fullOnly = false,
+  questionId,
   className = "",
 }: {
   /** Текст вопроса теста. */
@@ -237,6 +322,13 @@ export function ExplainWithAi({
   clarify?: boolean;
   /** Варианты ответа — чтобы ИИ объяснил, что значит каждый. */
   options?: string[];
+  /** Только кнопка «Полный разбор»: ответ верный, разбирать ошибку нечего. */
+  fullOnly?: boolean;
+  /**
+   * id вопроса банка: по нему сервер отдаёт готовый разбор из кэша. Без него
+   * работает локальный промпт — текст тот же, но каждый раз новый запрос.
+   */
+  questionId?: string;
   className?: string;
 }) {
   /** Что видит студент: ответы ИИ и его уточняющие вопросы. */
@@ -252,6 +344,15 @@ export function ExplainWithAi({
   const [provider, setProvider] = useState<AiProvider>("auto");
   /** Второе мнение независимого арбитра: только вердикт, без разбора. */
   const [arbiter, setArbiter] = useState<AiAnswerCheck | null>(null);
+  /**
+   * Полный разбор — отдельный ответ и своя история: не смешивается с разбором
+   * ошибки, иначе уточняющий вопрос уходит не в тот контекст.
+   */
+  const [full, setFull] = useState<string | null>(null);
+  const [fullBusy, setFullBusy] = useState(false);
+  const [fullError, setFullError] = useState<string | null>(null);
+  const [fullSources, setFullSources] = useState<unknown>(null);
+  const [fullOpen, setFullOpen] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -308,6 +409,50 @@ export function ExplainWithAi({
     void send(history, []);
   }
 
+  /**
+   * Полный разбор: тот же вопрос, но промпт требует семь разделов — правила,
+   * шаги, «почему не другие варианты», типичную ошибку, самопроверку и
+   * источник. Панель сворачиваемая и живёт ниже вопроса, задание не перекрывает.
+   */
+  async function explainFull() {
+    if (fullBusy) return;
+    setFullBusy(true);
+    setFullError(null);
+    setFullOpen(true);
+    // Разбор принадлежит вопросу, а не студенту: сервер держит один текст в
+    // `site_content`, поэтому повторный клик не тратит квоту и не даёт другого
+    // ответа. Локальный промпт остаётся путём для случаев, когда маршрут ещё не
+    // развёрнут или вопрос без id.
+    if (questionId) {
+      const cached = await aiBreakdownGet(questionId).catch(() => null);
+      if (cached?.ok && cached.data.markdown.trim()) {
+        setFull(cached.data.markdown);
+        setFullBusy(false);
+        return;
+      }
+      const created = await aiBreakdownCreate(questionId).catch(() => null);
+      if (created?.ok && created.data.markdown.trim()) {
+        setFull(created.data.markdown);
+        setFullBusy(false);
+        return;
+      }
+    }
+    const prompt = buildExplainPrompt({
+      question, chosen, correct, subjectName, review, options, optionsAreImages, referenceKind, mode: "full",
+    });
+    const response = await aiChat([{ role: "user", content: prompt }], provider, {
+      mode: "precise",
+      subjectSlug: subjectSlug || undefined,
+    });
+    setFullBusy(false);
+    if (!response.ok) {
+      setFullError(describeApiError(response.error));
+      return;
+    }
+    setFull(stripInlineSourceList(response.data.message.content));
+    setFullSources(response.data.sources ?? null);
+  }
+
   function askFollowUp() {
     const text = draft.trim();
     if (!text || busy) return;
@@ -321,15 +466,33 @@ export function ExplainWithAi({
 
   return (
     <div className={className}>
-      <button
-        type="button"
-        onClick={explain}
-        disabled={busy}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-50"
-      >
-        {busy && !answered ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-        {clarify ? "Не понял вопрос — спросить ИИ" : review ? "Разобрать · ИИ" : "Объяснить · ИИ"}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        {!fullOnly ? (
+          <button
+            type="button"
+            onClick={explain}
+            disabled={busy}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-50"
+          >
+            {busy && !answered ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            {clarify ? "Не понял вопрос — спросить ИИ" : review ? "Разобрать · ИИ" : "Объяснить · ИИ"}
+          </button>
+        ) : null}
+        {/* Полный разбор — для любого вопроса банка, в том числе когда ответ
+            верный или ключа нет. До ответа его не показываем: он раскрывает
+            решение целиком и обесценил бы прохождение теста. */}
+        {!clarify ? (
+          <button
+            type="button"
+            onClick={() => { void explainFull(); }}
+            disabled={fullBusy}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+          >
+            {fullBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BookOpen className="h-3.5 w-3.5" />}
+            Полный разбор
+          </button>
+        ) : null}
+      </div>
 
       {error ? <p className="mt-2 text-xs text-[var(--status-critical-fg)]">{error}</p> : null}
 
@@ -402,6 +565,39 @@ export function ExplainWithAi({
             </button>
           </form>
         </div>
+      ) : null}
+
+      {full || fullBusy || fullError ? (
+        <section
+          aria-label="Полный разбор"
+          className="mt-2 rounded-xl border border-[var(--primary)]/30 bg-[var(--background)] px-3 py-2.5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Полный разбор</div>
+            <button
+              type="button"
+              onClick={() => setFullOpen((value) => !value)}
+              aria-expanded={fullOpen}
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] transition hover:text-[var(--foreground)]"
+            >
+              {fullOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              {fullOpen ? "Свернуть" : "Развернуть"}
+            </button>
+          </div>
+
+          {fullOpen ? (
+            <div className="mt-2">
+              {fullError ? <p className="text-xs text-[var(--status-critical-fg)]">{fullError}</p> : null}
+              {fullBusy && !full ? (
+                <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                  <Loader2 className="h-3 w-3 animate-spin" /> ИИ собирает разбор по разделам…
+                </p>
+              ) : null}
+              {full ? <BreakdownBody content={full} /> : null}
+              <AnswerSources sources={fullSources} />
+            </div>
+          ) : null}
+        </section>
       ) : null}
     </div>
   );

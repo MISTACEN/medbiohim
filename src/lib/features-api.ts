@@ -226,6 +226,29 @@ export async function aiChat(messages:Array<{role:"system"|"user"|"assistant";co
 export type AiAnswerCheck = { verdict: "key" | "user" | "both"; correct: string; why: string; provider: string; model: string };
 export async function aiCheckAnswer(payload:{question:string;key:string;chosen:string;options?:string[]}){ return api<AiAnswerCheck>("/ai/check-answer",{method:"POST",body:JSON.stringify(payload),timeoutMs:45000}); }
 
+/* —— Полный разбор вопроса: сервер хранит один разбор на вопрос (`site_content`) —— */
+export type AiBreakdown = {
+  question_id: string;
+  subject_slug: string | null;
+  markdown: string;
+  model: string | null;
+  generated_at: string;
+  schema_version: number;
+  cached: boolean;
+};
+/** Читает готовый разбор. `404` — разбора ещё нет, тогда его создаёт POST. */
+export async function aiBreakdownGet(questionId: string) {
+  return api<AiBreakdown>(`/ai/breakdown?question_id=${encodeURIComponent(questionId)}`, { timeoutMs: 15000 });
+}
+/** Создаёт разбор (или отдаёт кэш). `force` — перегенерировать. */
+export async function aiBreakdownCreate(questionId: string, force?: boolean) {
+  return api<AiBreakdown>("/ai/breakdown", {
+    method: "POST",
+    body: JSON.stringify({ question_id: questionId, force }),
+    timeoutMs: 90000,
+  });
+}
+
 /* —— Конструктор формул: SMILES/формула → формула, масса, название, синонимы —— */
 export type ChemStructure = {
   input: string;

@@ -81,8 +81,8 @@ test("дорогие генерации ограничены суточной к
   const ai = await readAiDomain();
   assert.equal(
     (ai.match(/aiDailyQuota\(c\.env, "tutor_chat", user\.id\)/g) || []).length,
-    2,
-    "квота проверяется в обоих маршрутах тьютора",
+    3,
+    "квота тьютора проверяется в /ai/chat, /ai/check-answer и /ai/breakdown",
   );
   assert.match(await readCardPacksDomain(), /aiDailyQuota\(c\.env, "card_pack", userId\)/);
   assert.match(await readLecturesDomain(), /aiDailyQuota\(c\.env, "lecture_cloze", user\.id\)/);

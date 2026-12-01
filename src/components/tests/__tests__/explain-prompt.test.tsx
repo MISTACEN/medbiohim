@@ -90,3 +90,108 @@ describe("промпт разбора ошибки", () => {
     expect(prompt).toContain("p,π — неподелённая пара O/N/S рядом с π-связью");
   });
 });
+
+describe("промпт режима «Полный разбор»", () => {
+  const full = () =>
+    buildExplainPrompt({
+      question: "Установите соответствие: тип гибридизации → вещество",
+      chosen: "А-2, Б-1",
+      correct: "А-3, Б-1",
+      subjectName: "Органическая химия",
+      review: false,
+      options: ["sp²", "sp³", "sp"],
+      mode: "full",
+    });
+
+  it("требует ровно семь разделов и в этом порядке", () => {
+    const prompt = full();
+    const sections = [
+      "## Что требует задание",
+      "## Что нужно знать",
+      "## Решение по шагам",
+      "## Почему не другие варианты",
+      "## Типичная ошибка",
+      "## Проверь себя",
+      "## Источник",
+    ];
+    for (const heading of sections) expect(prompt).toContain(heading);
+    const positions = sections.map((heading) => prompt.indexOf(heading));
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  });
+
+  it("запрещает LaTeX и требует юникод-формулы", () => {
+    const prompt = full();
+    expect(prompt).toContain("Никакого LaTeX");
+    expect(prompt).toContain("C₂H₅OH");
+    expect(prompt).toContain("H₃O⁺");
+  });
+
+  it("задаёт правила разметки: чипы структур, эффекты, markdown-таблицы", () => {
+    const prompt = full();
+    expect(prompt).toContain("[chem:SMILES|Название]");
+    expect(prompt).toContain("не больше трёх на разбор");
+    expect(prompt).toContain("[smiles:SMILES|Название]");
+    expect(prompt).toContain("{{eff:key}}");
+    // Ключи чипов перечислены — иначе модель придумает свой и чип будет пустым.
+    expect(prompt).toContain("no2");
+    expect(prompt).toContain("nh2");
+    expect(prompt).toContain("markdown");
+  });
+
+  it("для соответствия требует таблицу «левый → правый» и итоговый ряд", () => {
+    const prompt = full();
+    expect(prompt).toContain("левый → правый");
+    expect(prompt).toContain("А-2, Б-3, В-1");
+  });
+
+  it("для упорядочивания требует «позиция → вещество → почему»", () => {
+    const prompt = buildExplainPrompt({
+      question: "Расположите вещества в порядке увеличения основности",
+      chosen: "2, 1, 3",
+      correct: "3, 1, 2",
+      review: false,
+      options: ["анилин", "метиламин", "нитробензол"],
+      mode: "full",
+    });
+    expect(prompt).toContain("позиция → вещество → почему");
+    expect(prompt).toContain("1 → …, 2 → …, 3 → …");
+    expect(prompt).not.toContain("левый → правый");
+  });
+
+  it("для открытого задания не требует разбора вариантов", () => {
+    const prompt = buildExplainPrompt({
+      question: "Напишите механизм нитрования бензола и обоснуйте ориентацию",
+      review: false,
+      mode: "full",
+    });
+    expect(prompt).toContain("## Почему не другие варианты");
+    expect(prompt).not.toContain("вариант → почему не подходит");
+    expect(prompt).toContain("близкие к верному ответы не засчитываются");
+  });
+
+  it("при рисунках запрещает описывать картинку, которую модель не видит", () => {
+    const prompt = buildExplainPrompt({
+      question: "Наиболее напряжённая конформация ментола. Варианты 1–5 — рисунки",
+      chosen: "3",
+      correct: "4",
+      review: false,
+      optionsAreImages: true,
+      mode: "full",
+    });
+    expect(prompt).toContain("не делай вид, что видишь");
+    expect(prompt).toContain("номер рисунка → что на нём видно");
+    expect(prompt).toContain("Ответ в ключе: 4");
+  });
+
+  it("не подменяет обычный разбор ошибки: без mode разделов «Полный разбор» нет", () => {
+    const prompt = buildExplainPrompt({
+      question: "Какой заместитель ориентирует в мета?",
+      chosen: "OH",
+      correct: "NO₂",
+      review: false,
+      options: ["OH", "NO₂", "CH₃"],
+    });
+    expect(prompt).not.toContain("## Решение по шагам");
+    expect(prompt).toContain("Что требует вопрос");
+  });
+});

@@ -96,10 +96,12 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
         </div>
       )}
 
-      {/* Разбор ошибки в один клик: и для закрытых, и для открытых заданий.
+      {/* Разбор в один клик: и для закрытых, и для открытых заданий.
           У вопросов с рисунками эталон — номер, поэтому ИИ объясняет признаки,
-          по которым номер выбирается, а не делает вид, что видит картинку. */}
-      {reveal && !unresolved && !correct && (() => {
+          по которым номер выбирается, а не делает вид, что видит картинку.
+          Если ответ верный — кнопки «Объяснить ошибку» нет, но «Полный разбор»
+          остаётся: тему разбирают и после правильного ответа. */}
+      {reveal && !unresolved && (() => {
         const optionLabels = (view.displayEntries || []).map(({ option }) =>
           optionLabel(option as Parameters<typeof optionLabel>[0]),
         );
@@ -117,6 +119,8 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
             referenceKind={numericReference ? "option" : "text"}
             subjectSlug={subjectSlugForAi || undefined}
             subjectName={meta?.subject || undefined}
+            fullOnly={correct}
+            questionId={q.id}
           />
         );
       })()}
