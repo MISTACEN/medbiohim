@@ -62,7 +62,7 @@ export async function listQuestions(params: Record<string, unknown> = {}): Promi
 export async function listQuestionSubjects(): Promise<any> { return api(endpoints.content.questionsSubjects()) as any; }
 export async function listQuestionTopics(subjectId: string): Promise<any> { return api(endpoints.content.questionTopics(`subject_id=${encodeURIComponent(subjectId)}`)) as any; }
 export async function getQuestion(id: string): Promise<any> { return api(endpoints.content.question(id)) as any; }
-export async function reportQuestion(questionId: string, category: string, message = ""): Promise<any> { return api(endpoints.content.questionReport(questionId), { method: "POST", body: JSON.stringify({ category, message }) }) as any; }
+export async function reportQuestion(questionId: string, category: string, message = ""): Promise<any> { return api(endpoints.content.questionReport(questionId), { method: "POST", body: JSON.stringify({ reason: category, comment: message }) }) as any; }
 export async function listQuestionComments(questionId: string) { return api<any>(endpoints.content.questionComments(questionId)); }
 export async function addQuestionComment(questionId: string, body: string) { return api<any>(endpoints.content.questionComments(questionId), { method: "POST", body: JSON.stringify({ body }) }); }
 export async function deleteQuestionComment(commentId: string) { return api<any>(endpoints.content.questionComment(commentId), { method: "DELETE" }); }

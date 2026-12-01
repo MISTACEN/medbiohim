@@ -8,7 +8,8 @@ import { describeApiError } from "@/lib/errors";
 
 const categories=[
  ["wrong_answer","Неверный ответ"],["wording","Ошибка в формулировке"],["multiple_correct","Несколько правильных ответов"],
- ["no_correct","Нет правильного варианта"],["typo","Опечатка"],["other","Другое"]
+ ["no_correct","Нет правильного варианта"],["no_options","Нет вариантов ответа — вопрос неполный"],
+ ["missing_image","Нет рисунка, который упомянут в вопросе"],["typo","Опечатка"],["other","Другое"]
 ] as const;
 
 export function QuestionReport({questionId}:{questionId:string}){

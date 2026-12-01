@@ -361,10 +361,21 @@ questions.post("/:id/report", requireAuth, async (c) => {
   const user = c.get("user");
   const supabase = c.get("supabase");
   const id = c.req.param("id");
-  let payload: { reason?: string; comment?: string } = {};
+  // Таблица question_reports хранит reporter_user_id/category/message — не
+  // user_id/reason/comment: из-за расхождения колонок вставка падала и любая
+  // жалоба заканчивалась «Не удалось отправить жалобу».
+  let payload: { reason?: string; comment?: string; category?: string; message?: string } = {};
   try { payload = await c.req.json(); } catch {}
+  const requested = String(payload.reason || payload.category || "other").slice(0, 40);
+  // CHECK на таблице знает шесть старых причин. Новые («нет вариантов», «нет
+  // рисунка») пишем как other, но саму причину сохраняем префиксом в тексте —
+  // после миграции ограничения они пойдут отдельными значениями.
+  const KNOWN = ["wrong_answer", "wording", "multiple_correct", "no_correct", "typo", "other"];
+  const category = KNOWN.includes(requested) ? requested : "other";
+  const rawMessage = String(payload.comment || payload.message || "").trim().slice(0, 2000);
+  const message = (category === requested ? rawMessage : `[${requested}] ${rawMessage}`.trim()) || null;
   try {
-    const { data, error } = await supabase.from("question_reports").insert({ question_id: id, user_id: user.id, reason: payload.reason || "other", comment: payload.comment || null }).select("id").maybeSingle();
+    const { data, error } = await supabase.from("question_reports").insert({ question_id: id, reporter_user_id: user.id, category, message, status: "new" }).select("id").maybeSingle();
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Не удалось отправить жалобу", 503, rid);
       return c.json(body, status as 503);
