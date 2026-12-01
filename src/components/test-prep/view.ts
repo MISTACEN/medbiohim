@@ -69,13 +69,18 @@ export function questionView(args: {
     : 0;
   // Соответствие: варианты — левые части, ответ — правые в том же порядке.
   const isMatch = q.type === "match" || q.type === "matching";
+  // Сервер присылает правые части заранее (match_rights): без них до проверки
+  // нечего выбирать в списках. Старый путь — разбор эталона — оставлен как fallback.
+  const serverRights = Array.isArray((q as any).match_rights) ? (q as any).match_rights.map(String) : [];
   const matchRights = isMatch
-    ? [...new Set(
-        String(q.answer || serverGrading?.answer_display || "")
-          .split("|")
-          .map((part) => part.trim())
-          .filter(Boolean),
-      )]
+    ? (serverRights.length
+        ? [...new Set(serverRights.map((part: string) => part.trim()).filter(Boolean))]
+        : [...new Set(
+            String(q.answer || serverGrading?.answer_display || "")
+              .split("|")
+              .map((part) => part.trim())
+              .filter(Boolean),
+          )])
     : [];
   // is_closed приходит с сервера; старые ответы API без него разбираем по типу.
   // Если закрытый вопрос остался без вариантов, даём текстовое поле, чтобы

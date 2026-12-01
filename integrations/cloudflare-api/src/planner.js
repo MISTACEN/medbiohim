@@ -746,6 +746,10 @@ function publicPreparationQuestion(snapshot, completed) {
     option_count: options.length,
     allow_multiple: question.allow_multiple,
     requires_order: question.order_indexes.length > 0,
+    // Соответствие: правые части нужны до проверки — это условие задания.
+    match_rights: question.type === "matching" || question.type === "match"
+      ? [...new Set(String(question.answer || "").split("|").map((part) => part.trim()).filter(Boolean))]
+      : [],
     has_answer: Boolean(String(question.answer || "").trim()),
   };
   if (completed) {

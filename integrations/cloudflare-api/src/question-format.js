@@ -744,3 +744,20 @@ export const questionFormatTypes = {
   open: [...OPEN_TYPES],
   closed: [...CLOSED_TYPES],
 };
+
+/**
+ * Правые части задания «установите соответствие» для показа ДО проверки.
+ *
+ * Эталон — «правая1|правая2|…», правые части видны студенту как варианты
+ * выбора (это условие задания, а не ответ), поэтому их можно отдавать.
+ */
+export function matchRightsOf(question) {
+  const type = String(question?.type || "").toLowerCase();
+  if (!MATCH_TYPES.has(type)) return [];
+  return [...new Set(
+    String(question?.answer || "")
+      .split("|")
+      .map((part) => part.trim())
+      .filter(Boolean),
+  )];
+}
