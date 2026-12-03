@@ -1,4 +1,4 @@
-import type { Mechanism, MechanismStep } from "./types";
+import type { Mechanism, MechanismKind, MechanismStep } from "./types";
 
 /**
  * Сравнение двух механизмов «бок о бок».
@@ -77,6 +77,31 @@ export function resolveComparePair(
   const left = catalog.find((m) => m.id === leftId) ?? fallback.left;
   const right = catalog.find((m) => m.id === rightId) ?? fallback.right;
   return { left, right };
+}
+
+/**
+ * Учебные пары одного типа: замещение SN2↔SN1, элиминирование E2↔E1.
+ * Функция нужна интерфейсу, который переключает «тип реакции» и хочет
+ * открыть осмысленную пару, а не два первых механизма каталога.
+ */
+const PREFERRED_PARTNERS: Partial<Record<MechanismKind, [string, string]>> = {
+  substitution: ["sn2", "sn1"],
+  elimination: ["e2", "e1"],
+};
+
+export function comparePairForKind(
+  catalog: Mechanism[],
+  kind: MechanismKind,
+): ComparePair | null {
+  const preferred = PREFERRED_PARTNERS[kind];
+  if (preferred) {
+    const left = catalog.find((m) => m.id === preferred[0]);
+    const right = catalog.find((m) => m.id === preferred[1]);
+    if (left && right && left.id !== right.id) return { left, right };
+  }
+  const sameKind = catalog.filter((m) => m.kind === kind);
+  if (sameKind.length >= 2) return { left: sameKind[0], right: sameKind[1] };
+  return defaultComparePair(catalog);
 }
 
 export type BondDelta = {

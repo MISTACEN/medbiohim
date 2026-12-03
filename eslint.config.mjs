@@ -37,6 +37,9 @@ const eslintConfig = [
       // Historical source snippets kept as reference material for retired CI workflows.
       "scripts/p0/**",
       // Local scratch directories: downloads, dumps and screenshots, not source.
+      // Маска общая: агенты создают .tmp2/, .tmp3/ и т. п., и CJS-скрипты оттуда
+      // валили линт сотней no-require-imports, хотя в репозиторий не входят.
+      ".tmp*/**",
       ".tmp/**",
       ".tmp-arch/**",
       ".tmp-figs/**",

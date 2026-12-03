@@ -5,6 +5,7 @@ import { UUID, invalid, accessibleSubjectIds, recentAttemptTestIds } from "./sha
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 
 import type { TestsRouter } from "./types";
+import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 
 export function registerBankRoutes(tests: TestsRouter) {
 tests.get("/preview/:id", requireAuth, async (c) => {
@@ -70,7 +71,7 @@ tests.get("/preview/:id", requireAuth, async (c) => {
         allow_multiple: normalized.allow_multiple,
         requires_order: normalized.order_indexes.length > 0,
         difficulty: q.difficulty ?? null,
-        media: Array.isArray(q.media) ? q.media : [],
+        media: uniqueMedia(q.media as MediaLike[] | null),
         answer: normalized.answer || null,
         answer_display: normalized.answer_display || "",
         answer_resolution: normalized.resolution,
@@ -202,8 +203,9 @@ tests.get("/:id", requireAuth, async (c) => {
         has_answer: Boolean(String(normalized.answer || "").trim()),
         difficulty: q.difficulty ?? null,
         // Рисунки к вопросу: в банке они рендерятся компонентом QuestionMedia,
-        // но без этого поля до клиента не доезжают вовсе.
-        media: Array.isArray(q.media) ? q.media : [],
+        // но без этого поля до клиента не доезжают вовсе. Повторы по url
+        // схлопываем: в архиве один файл был приложен дважды с разными подписями.
+        media: uniqueMedia(q.media as MediaLike[] | null),
       };
       // Answers/correct option markers are available only in the dedicated study bank view.
       if (bankView) {

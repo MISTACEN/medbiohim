@@ -18,6 +18,7 @@ export { sn2Mechanism, carbonylAdditionMechanism, mechanismDemos } from "./demos
 export {
   bondDelta,
   compareCaption,
+  comparePairForKind,
   compareStepCount,
   countHumps,
   defaultComparePair,

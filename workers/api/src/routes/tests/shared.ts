@@ -1,4 +1,5 @@
 import { fail, ok } from "../../lib/response";
+import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const SAFE_ATTEMPT_FIELDS = ["id", "test_id", "user_id", "status", "score", "max_score", "percent", "started_at", "finished_at", "group_id", "session_id", "context_version"];
@@ -73,7 +74,7 @@ export function normalizeChemistryItem(raw: any, doc: any): Record<string, unkno
     answer_indexes: Array.isArray(raw?.answer_indexes) && raw.answer_indexes.length ? raw.answer_indexes : undefined,
     pairs_left: Array.isArray(raw?.pairs_left) && raw.pairs_left.length ? raw.pairs_left : undefined,
     answer_pairs: Array.isArray(raw?.answer_pairs) && raw.answer_pairs.length ? raw.answer_pairs : undefined,
-    media: Array.isArray(raw?.media) && raw.media.length ? raw.media : undefined,
+    media: (() => { const list = uniqueMedia(raw?.media as MediaLike[] | null); return list.length ? list : undefined; })(),
     options_on_figure: raw?.options_on_figure === true || undefined,
     theme: String(raw?.theme || "").trim() || undefined,
     chemistry_note: raw?.chemistry_note ? String(raw.chemistry_note) : undefined,

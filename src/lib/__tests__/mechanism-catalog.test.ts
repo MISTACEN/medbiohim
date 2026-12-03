@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   arrowGeometry,
+  comparePairForKind,
   compareStepCount,
+  countHumps,
   defaultComparePair,
   energyProfile,
   mechanismById,
@@ -12,8 +14,16 @@ import {
 } from "@/lib/chemistry/mechanism";
 import type { Mechanism, MechanismStep } from "@/lib/chemistry/mechanism";
 
-/** Пять механизмов из учебного списка — они должны быть разобраны целиком. */
-const REQUIRED = ["sn2", "sn1", "ade-propene-hbr", "an-carbonyl", "sear-nitration"] as const;
+/** Семь механизмов из учебного списка — они должны быть разобраны целиком. */
+const REQUIRED = [
+  "sn2",
+  "sn1",
+  "ade-propene-hbr",
+  "an-carbonyl",
+  "sear-nitration",
+  "e2",
+  "e1",
+] as const;
 
 
 function stepById(mechanism: Mechanism, id: string): MechanismStep {
@@ -244,5 +254,81 @@ describe("сравнение любых двух механизмов", () => {
     const second = stepPairDiff(sn2.steps[1], sn1.steps[1]);
     expect(second.leftOnly).toEqual(["c–o образуется"]);
     expect(second.rightOnly).toEqual([]);
+  });
+});
+
+
+describe("E1: мономолекулярное элиминирование", () => {
+  it("каталог отдаёт E1 с тремя шагами и типом elimination", () => {
+    const e1 = mechanismById("e1");
+    expect(e1).toBeDefined();
+    expect(e1!.kind).toBe("elimination");
+    expect(e1!.steps.length).toBeGreaterThanOrEqual(3);
+    expect(e1!.steps.map((step) => step.id)).toEqual(["e1-1", "e1-2", "e1-3"]);
+    expect(mechanismCatalog).toHaveLength(7);
+  });
+
+  it("шаг 1 рвёт C–Br и даёт карбокатион, шаг 3 замыкает π-связь", () => {
+    const e1 = mechanismById("e1")!;
+    const ionization = e1.steps[0];
+    expect(ionization.atoms.find((a) => a.id === "br")?.charge).toBeUndefined();
+    expect(ionization.bonds.find((b) => b.id === "c-br")?.status).toBe("breaking");
+
+    const cation = e1.steps[1];
+    expect(cation.atoms.find((a) => a.id === "c")?.charge).toBe("+");
+    expect(cation.atoms.find((a) => a.id === "br")?.charge).toBe("−");
+    expect(cation.atoms.find((a) => a.id === "br")?.lonePairs).toBe(4);
+    // Основание снимает β-протон: рвётся C–H, пара уходит в связь C–CH₂.
+    expect(cation.bonds.find((b) => b.id === "me1-h")?.status).toBe("breaking");
+    const toPi = cation.arrows.find((a) => "bondId" in a.to && a.to.bondId === "c-me1");
+    expect(toPi).toBeDefined();
+
+    const product = e1.steps[2];
+    expect(product.bonds.find((b) => b.id === "c-me1")?.order).toBe(2);
+    expect(product.bonds.find((b) => b.id === "c-me1")?.status).toBe("forming");
+    expect(product.atoms.some((a) => a.id === "h")).toBe(false);
+  });
+
+  it("энергопрофиль: не меньше четырёх точек и два горба с ямой катиона", () => {
+    const e1 = mechanismById("e1")!;
+    expect(e1.energy!.length).toBeGreaterThanOrEqual(4);
+    expect(countHumps(e1.energy!)).toBe(2);
+    // Между горбами — карбокатион: ниже обоих переходных состояний.
+    const [, ts1, cation, ts2] = e1.energy!;
+    expect(cation.energy).toBeLessThan(ts1.energy);
+    expect(cation.energy).toBeLessThan(ts2.energy);
+    expect(e1.energyNote).toContain("два горба");
+  });
+
+  it("E1 сравнивается с E2: пары шагов и пара по типу реакции", () => {
+    const pair = resolveComparePair(mechanismCatalog, "e1", "e2")!;
+    expect([pair.left.id, pair.right.id]).toEqual(["e1", "e2"]);
+
+    const pairs = pairMechanismSteps(pair.left, pair.right);
+    expect(pairs).toHaveLength(3);
+    expect(pairs[0].left?.id).toBe("e1-1");
+    expect(pairs[0].right?.id).toBe("e2-1");
+    expect(pairs[2].left?.id).toBe("e1-3");
+    // У E2 всего два шага — третья позиция остаётся пустой.
+    expect(pairs[2].right).toBeNull();
+
+    const byKind = comparePairForKind(mechanismCatalog, "elimination")!;
+    expect([byKind.left.id, byKind.right.id]).toEqual(["e2", "e1"]);
+
+    const substitution = comparePairForKind(mechanismCatalog, "substitution")!;
+    expect([substitution.left.id, substitution.right.id]).toEqual(["sn2", "sn1"]);
+  });
+
+  it("SN2 не сломан: два шага, имя и пара по умолчанию", () => {
+    const sn2 = mechanismById("sn2")!;
+    expect(sn2.steps).toHaveLength(2);
+    expect(sn2.name).toContain("SN2");
+    expect(defaultComparePair(mechanismCatalog)!.left.id).toBe("sn2");
+
+    const sn1 = mechanismById("sn1")!;
+    const pairs = pairMechanismSteps(sn2, sn1);
+    expect(pairs).toHaveLength(3);
+    expect(pairs[1].left?.id).toBe("sn2-2");
+    expect(pairs[1].right?.id).toBe("sn1-2");
   });
 });

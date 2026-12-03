@@ -1194,5 +1194,95 @@
   "smiles": "CC(=O)CC(=O)O",
   "formula": "C4H6O3",
   "group": "карбоновые кислоты"
+ },
+ {
+  "name": "гексан",
+  "synonyms": [],
+  "smiles": "CCCCCC",
+  "formula": "C6H14",
+  "group": "алканы"
+ },
+ {
+  "name": "пентан",
+  "synonyms": [],
+  "smiles": "CCCCC",
+  "formula": "C5H12",
+  "group": "алканы"
+ },
+ {
+  "name": "циклопропан",
+  "synonyms": [],
+  "smiles": "C1CC1",
+  "formula": "C3H6",
+  "group": "алканы"
+ },
+ {
+  "name": "циклопентан",
+  "synonyms": [],
+  "smiles": "C1CCCC1",
+  "formula": "C5H10",
+  "group": "алканы"
+ },
+ {
+  "name": "дихлорметан",
+  "synonyms": [
+   "метиленхлорид",
+   "хлористый метилен"
+  ],
+  "smiles": "C(Cl)Cl",
+  "formula": "CH2Cl2",
+  "group": "галогенопроизводные"
+ },
+ {
+  "name": "фенантрен",
+  "synonyms": [],
+  "smiles": "C1=CC=C2C(=C1)C=CC3=CC=CC=C32",
+  "formula": "C14H10",
+  "group": "арены"
+ },
+ {
+  "name": "аденин",
+  "synonyms": [
+   "6-аминопурин"
+  ],
+  "smiles": "C1=NC2=NC=NC(=C2N1)N",
+  "formula": "C5H5N5",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "гуанин",
+  "synonyms": [
+   "2-амино-6-гидроксипурин"
+  ],
+  "smiles": "C1=NC2=C(N1)C(=O)N=C(N2)N",
+  "formula": "C5H5N5O",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "цитозин",
+  "synonyms": [
+   "4-амино-1H-пиримидин-2-он"
+  ],
+  "smiles": "C1=C(NC(=O)N=C1)N",
+  "formula": "C4H5N3O",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "тимин",
+  "synonyms": [
+   "5-метилурацил"
+  ],
+  "smiles": "CC1=CNC(=O)NC1=O",
+  "formula": "C5H6N2O2",
+  "group": "гетероциклы"
+ },
+ {
+  "name": "урацил",
+  "synonyms": [
+   "пиримидин-2,4-дион"
+  ],
+  "smiles": "C1=CNC(=O)NC1=O",
+  "formula": "C4H4N2O2",
+  "group": "гетероциклы"
  }
 ]
