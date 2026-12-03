@@ -9,6 +9,7 @@ import { EnglishArea } from "@/components/subjects/EnglishArea";
 import LegacyMCTests from "@/components/portals/LegacyMCTests";
 import MatchingTrainer from "@/components/portals/MatchingTrainer";
 import Colloquium from "@/components/physiology/Colloquium";
+import { COLLOQUIUM_SUBJECTS } from "@/components/physiology/colloquium/registry";
 import PhysiologyPractice from "@/components/physiology/PhysiologyPractice";
 import ExternalPlatformLinks from "@/components/university/ExternalPlatformLinks";
 import { ChemistryArea } from "@/components/subjects/ChemistryArea";
@@ -19,7 +20,7 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
 
   return (
     <>
-      {tab === "colloquium" && slug === "physiology" && <Colloquium embedded />}
+      {tab === "colloquium" && COLLOQUIUM_SUBJECTS.includes(slug) && <Colloquium embedded subject={slug} />}
 
       {/* Химия живёт целиком внутри предмета: ядро, элементы, реакции,
           растворы, практика, лаборатория и растворимость — без переходов наружу. */}

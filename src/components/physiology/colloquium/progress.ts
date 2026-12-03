@@ -1,5 +1,5 @@
 import type { Question, Topic, Verdict } from "./types";
-import type { ProgressMap } from "./storage";
+import { entryKey, type ProgressMap } from "./storage";
 
 export type Summary = { total: number; passed: number; attempted: number; percent: number };
 
@@ -19,7 +19,7 @@ export function summarize(items: Question[], map: ProgressMap): Summary {
   let passed = 0;
   let attempted = 0;
   for (const item of items) {
-    const entry = map[item.id];
+    const entry = map[entryKey(item.kind, item.id)];
     if (entry) {
       attempted += 1;
       if (entry.verdict === "pass") passed += 1;
@@ -35,7 +35,7 @@ export function topicStats(items: Question[], topics: Topic[], map: ProgressMap)
       let attempted = 0;
       let passed = 0;
       for (const item of scoped) {
-        const entry = map[item.id];
+        const entry = map[entryKey(item.kind, item.id)];
         if (!entry) continue;
         attempted += 1;
         if (entry.verdict === "pass") passed += 1;
@@ -60,7 +60,7 @@ export function weakTopics(items: Question[], topics: Topic[], map: ProgressMap)
 /** Следующий вопрос без pass: по кругу от текущего, затем с начала списка. */
 export function nextUnworked(items: Question[], map: ProgressMap, afterId?: number): Question | null {
   if (items.length === 0) return null;
-  const isDone = (item: Question) => map[item.id]?.verdict === "pass";
+  const isDone = (item: Question) => map[entryKey(item.kind, item.id)]?.verdict === "pass";
   const start = afterId === undefined ? -1 : items.findIndex((item) => item.id === afterId);
   for (let step = 1; step <= items.length; step += 1) {
     const index = (start + step + items.length) % items.length;
@@ -70,6 +70,6 @@ export function nextUnworked(items: Question[], map: ProgressMap, afterId?: numb
   return null;
 }
 
-export function verdictOf(map: ProgressMap, id: number): Verdict | null {
-  return map[id]?.verdict ?? null;
+export function verdictOf(map: ProgressMap, kind: Question["kind"], id: number): Verdict | null {
+  return map[entryKey(kind, id)]?.verdict ?? null;
 }

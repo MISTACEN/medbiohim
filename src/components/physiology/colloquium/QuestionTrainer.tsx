@@ -27,7 +27,7 @@ export default function QuestionTrainer({ question, attempts, onGraded, onNext }
   const [draft, setDraft] = useState("");
   // Черновик читаем после монтирования: SSR не знает localStorage, иначе — рассинхрон гидрации.
   useEffect(() => {
-    setDraft(readDraft(question.id));
+    setDraft(readDraft(question.kind, question.id));
   }, [question.id]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<GradeResult | null>(null);
@@ -39,7 +39,7 @@ export default function QuestionTrainer({ question, attempts, onGraded, onNext }
 
   function updateDraft(value: string) {
     setDraft(value);
-    writeDraft(question.id, value);
+    writeDraft(question.kind, question.id, value);
   }
 
   function appendVoice(text: string) {

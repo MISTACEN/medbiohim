@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { readProgress, writeProgress, type ProgressMap } from "./storage";
+import { entryKey, readProgress, writeProgress, type ProgressMap } from "./storage";
 import type { Verdict } from "./types";
 
 /**
- * Прогресс отработки: pass/partial/fail по id вопроса, попытки копятся и
- * переживают перезагрузку (localStorage). В SSR карта пустая до монтирования.
+ * Прогресс отработки: pass/partial/fail по единице (`question:id` / `task:id`),
+ * попытки копятся и переживают перезагрузку. В SSR карта пустая до монтирования.
  */
 export function useProgress() {
   const [map, setMap] = useState<ProgressMap>({});
@@ -15,11 +15,12 @@ export function useProgress() {
     setMap(readProgress());
   }, []);
 
-  const record = useCallback((id: number, verdict: Verdict) => {
+  const record = useCallback((kind: "question" | "task", id: number, verdict: Verdict) => {
     setMap((previous) => {
+      const key = entryKey(kind, id);
       const next: ProgressMap = {
         ...previous,
-        [id]: { verdict, attempts: (previous[id]?.attempts ?? 0) + 1, at: Date.now() },
+        [key]: { verdict, attempts: (previous[key]?.attempts ?? 0) + 1, at: Date.now() },
       };
       writeProgress(next);
       return next;

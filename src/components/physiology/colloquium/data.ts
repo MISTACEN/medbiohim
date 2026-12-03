@@ -20,6 +20,13 @@ const FALLBACK_TOPICS: Topic[] = [
 
 const ROSTER = rawJson as Raw;
 
+/** Метаданные источника: по ним строится реестр коллоквиумов. */
+export const colloquiumMeta = {
+  subject: text(ROSTER.subject) || "physiology",
+  title: text(ROSTER.title) || "Коллоквиум",
+  description: text(ROSTER.description),
+};
+
 function records(value: unknown): Raw[] {
   return Array.isArray(value) ? (value.filter((item) => item && typeof item === "object") as Raw[]) : [];
 }

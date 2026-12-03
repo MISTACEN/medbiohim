@@ -64,7 +64,7 @@ describe("QuestionTrainer", () => {
     fireEvent.change(screen.getByLabelText("Ответ своими словами"), {
       target: { value: "Калий выходит из клетки" },
     });
-    expect(readDraft(question.id)).toBe("Калий выходит из клетки");
+    expect(readDraft(question.kind, question.id)).toBe("Калий выходит из клетки");
   });
 
   it("прячет эталон до первой попытки и просит подтверждение", () => {

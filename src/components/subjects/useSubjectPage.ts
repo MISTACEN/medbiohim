@@ -54,6 +54,7 @@ import { useApiRequest } from "@/hooks/useApiRequest";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { describeApiError } from "@/lib/errors";
 import { sessionsFromApiPlanWeeks } from "@/lib/subject-plan-next";
+import { COLLOQUIUM_SUBJECTS } from "@/components/physiology/colloquium/registry";
 
 export type { Module, Subject } from "@/components/subjects/subject-loaders";
 
@@ -392,7 +393,7 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
           : group === "attestations"
             ? [
                 ...ATTESTATION_SUBNAV,
-                ...(slug === "physiology" ? [{ id: "colloquium" as TabId, label: "Коллоквиум" }] : []),
+                ...(COLLOQUIUM_SUBJECTS.includes(slug) ? [{ id: "colloquium" as TabId, label: "Коллоквиум" }] : []),
               ]
             : [];
 
