@@ -60,6 +60,12 @@ export const PREPARATION_ALIASES: Record<string, string[]> = {
   "embryology-axial-organs": ["Эмбриология.Осевые органы", "Осевые органы"],
 };
 
+/** Человекочитаемые алиасы гида (как они записаны в банке карточек). */
+export function preparationAliasNames(guide: { key?: unknown }): string[] {
+  const key = preparationKey(guide.key);
+  return key ? [...(PREPARATION_ALIASES[key] || [])] : [];
+}
+
 /** Нормализованные варианты названия гида: `key`, `name` и алиасы, без повторов. */
 export function preparationNames(guide: { key?: unknown; name?: unknown }): string[] {
   const key = preparationKey(guide.key);

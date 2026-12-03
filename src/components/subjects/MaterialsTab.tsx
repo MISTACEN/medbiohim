@@ -7,7 +7,7 @@
 import { FolderOpen, ExternalLink } from "lucide-react";
 import HistologyMaterials from "@/components/trainers/HistologyMaterials";
 import { EmbryologyTimeline } from "@/components/embryology/EmbryologyTimeline";
-import { materialTypeLabel, stripHtml } from "./tabs-config";
+import { materialTypeLabel, originalLinkLabel, previewText } from "./tabs-config";
 
 type Props = {
   histology: boolean;
@@ -73,21 +73,46 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
       )}
       {materialsRich.length > 0 && (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {materialsRich.map((m: any) => (
-            <article key={m.id} className="rounded-xl border bg-slate-50 p-4">
-              <div className="font-semibold leading-snug">{m.title}</div>
-              <div className="mt-1 text-xs text-slate-500">{materialTypeLabel(m.type)}{m.source?.name ? " · " + m.source.name : ""}</div>
-              {stripHtml(m.content_html) && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{stripHtml(m.content_html)}</p>}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className="btn-primary text-xs" onClick={() => onRead(m)}>Читать</button>
-                {m.source?.download_url ? (
-                  <a href={m.source.download_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100">
-                    <ExternalLink className="h-3.5 w-3.5" /> Исходник
-                  </a>
-                ) : null}
-              </div>
-            </article>
-          ))}
+          {materialsRich.map((m: any) => {
+            // В карточке — только превью: полный распознанный текст (до 82 534
+            // символов) под `line-clamp` всё равно оставался в DOM (B-208), а
+            // читается он в читалке — туда приходит отдельным запросом.
+            const preview = previewText(m.content_preview || m.content_html);
+            const original = String(m.source?.download_url || "");
+            const fileName = String(m.source?.file_name || m.source?.original_name || m.source?.name || "");
+            return (
+              <article key={m.id} className="rounded-xl border bg-slate-50 p-4">
+                <div className="font-semibold leading-snug">{m.title}</div>
+                <div className="mt-1 text-xs text-slate-500">
+                  {materialTypeLabel(m.type)}
+                  {fileName ? " · " + fileName : ""}
+                </div>
+                {preview && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{preview}</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    className="btn-primary text-xs"
+                    onClick={() => onRead(m)}
+                    aria-label={`Читать материал «${m.title}»`}
+                  >
+                    Читать
+                  </button>
+                  {original ? (
+                    <a
+                      href={original}
+                      target="_blank"
+                      rel="noreferrer"
+                      title={fileName || undefined}
+                      aria-label={`${originalLinkLabel(m.source)}${fileName ? ` «${fileName}»` : ` — ${m.title}`}`}
+                      className="inline-flex items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden /> {originalLinkLabel(m.source)}
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
       {!materialsRich.length && !subjectLibrary.length && (

@@ -2,32 +2,43 @@
 
 /**
  * Повторение (SRS) (SM-2). Не экзаменационные билеты — они на /tickets.
+ *
+ * Личные карточки (scope=personal) можно править и удалять: серверного PATCH
+ * для `srs_cards` нет, поэтому правка сохраняется как новая карточка, а старая
+ * удаляется. Оценка уходит через офлайн-очередь: при сетевой ошибке ответ не
+ * теряется, а ждёт связи на устройстве.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   srsSummary,
   srsDue,
-  srsReview,
   srsEnsure,
   srsAddCard,
   srsAddTrainerCards,
+  srsDeleteCard,
   type SrsCard,
   type SrsSummary,
 } from "@/lib/features-api";
-import { Brain, Loader2, RotateCcw, Check, Flame, ChevronLeft } from "lucide-react";
+import { Brain, Check, ChevronLeft, CloudOff, Flame, Loader2, RotateCcw } from "lucide-react";
 import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import { describeApiError } from "@/lib/errors";
+import { isQueuedResponse, pendingWrites, submitOrQueue } from "@/lib/offline";
 import { CardText } from "@/components/cards/CardText";
+import {
+  SrsCardEditor, SrsCardMenu, SrsDeleteConfirm, SrsRatingBar,
+  type Rating,
+} from "@/components/cards/SrsCardControls";
 
-type Rating = 1 | 2 | 3 | 4;
+type Scope = "shared" | "personal";
 
-const RATING_BTNS: Array<{ r: Rating; label: string; hint: string; className: string }> = [
-  { r: 1, label: "Снова", hint: "~1 мин", className: "bg-red-500 hover:bg-red-600 text-white" },
-  { r: 2, label: "Трудно", hint: "короче", className: "bg-[var(--status-warn-fg)] hover:bg-[var(--status-warn-fg)] text-white" },
-  { r: 3, label: "Хорошо", hint: "FSRS", className: "bg-[var(--status-ok-fg)] hover:bg-[var(--status-ok-fg)] text-white" },
-  { r: 4, label: "Легко", hint: "длиннее", className: "bg-sky-500 hover:bg-sky-600 text-white" },
+/** Тот же путь, что у `srsReview`; очередь повторяет ровно этот запрос. */
+const SRS_REVIEW_PATH = "/srs/review";
+
+const SCOPE_BTNS: Array<{ id: Scope; label: string }> = [
+  { id: "shared", label: "Общие" },
+  { id: "personal", label: "Мои" },
 ];
 
 export function SrsReview() {
@@ -59,6 +70,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [doneToday, setDoneToday] = useState(() => readStreak().doneToday);
   const [streak, setStreak] = useState(() => readStreak().streak);
 
@@ -73,12 +85,22 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     } catch {}
   }, [streak, doneToday]);
   const [subjectSlug, setSubjectSlug] = useState("");
-  const [scope, setScope] = useState<"shared" | "personal">(scopeFromUrl);
+  const [scope, setScope] = useState<Scope>(scopeFromUrl);
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [adding, setAdding] = useState(false);
 
-  const refresh = useCallback(async (slug?: string, selectedScope: "shared" | "personal" = scopeFromUrl) => {
+  // Действия с личной карточкой: меню, инлайн-подтверждение удаления и правка.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [editFront, setEditFront] = useState("");
+  const [editBack, setEditBack] = useState("");
+  const [cardBusy, setCardBusy] = useState(false);
+  /** Сколько ответов ждёт сети в офлайн-очереди (B-233). */
+  const [queued, setQueued] = useState(0);
+
+  const refresh = useCallback(async (slug?: string, selectedScope: Scope = scopeFromUrl) => {
     setLoading(true);
     setError(null);
     // ВАЖНО: у srsDue третий параметр — subject_slug. Раньше слаг уходил
@@ -106,7 +128,37 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     void refresh(fromUrl || undefined, scopeFromUrl);
   }, [refresh, fromUrl, scopeFromUrl]);
 
+  // Состояние офлайн-очереди: показываем остаток и обновляем его, когда сеть
+  // возвращается (отправкой занимается глобальный OfflineIndicator).
+  useEffect(() => {
+    void pendingWrites().then(setQueued);
+    const onOnline = () => { void pendingWrites().then(setQueued); };
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, []);
+
   const card = queue[idx] || null;
+
+  // B-234: после оценки кнопки рейтинга исчезают вместе с ответом, и фокус
+  // проваливается в `document.body`. Держим фокус на карточке: ставим его, как
+  // только React отрисовал следующую карточку (в том числе после `refresh`).
+  // Если очередь опустела — фокус уходит на действие пустого состояния.
+  const cardButtonRef = useRef<HTMLButtonElement | null>(null);
+  const emptyActionRef = useRef<HTMLButtonElement | null>(null);
+  const editFrontRef = useRef<HTMLTextAreaElement | null>(null);
+  const focusCardAfterRating = useRef(false);
+  useEffect(() => {
+    if (!focusCardAfterRating.current) return;
+    const target = cardButtonRef.current ?? emptyActionRef.current;
+    if (!target) return;
+    focusCardAfterRating.current = false;
+    target.focus({ preventScroll: true });
+  }, [card?.id, idx, loading, queue.length]);
+
+  // Правка начинается с поля «Вопрос», а не с тела документа.
+  useEffect(() => {
+    if (editing) editFrontRef.current?.focus();
+  }, [editing]);
 
   async function loadMore() {
     if (scope === "personal") return;
@@ -134,21 +186,144 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     if (res.data.added === 0) setError("Все доступные микропрепараты уже в колоде");
   }
 
+  /** Переключатель «Общие / Мои»: состояние и в aria-pressed, и в URL (B-135). */
+  function switchScope(next: Scope) {
+    if (next === scope) return;
+    setScope(next);
+    setMenuOpen(false);
+    setConfirmDelete(false);
+    setEditing(false);
+    setNotice(null);
+    setError(null);
+    setFlipped(false);
+    try {
+      const url = new URL(window.location.href);
+      if (next === "personal") url.searchParams.set("scope", "personal");
+      else url.searchParams.delete("scope");
+      window.history.replaceState(null, "", url.toString());
+    } catch { /* не критично: состояние уже переключено */ }
+    void refresh(subjectSlug || fromUrl || undefined, next);
+  }
+
   async function rate(r: Rating) {
     if (!card || busy) return;
     setBusy(true);
-    const res = await srsReview(card.id, r);
+    setError(null);
+    // B-233: оценка идёт через офлайн-очередь. При сетевой ошибке ответ
+    // сохраняется в outbox и уходит, когда связь вернётся, — карточка при этом
+    // уже не теряет выставленную оценку.
+    const res = await submitOrQueue<{ card: SrsCard; summary: SrsSummary }>(SRS_REVIEW_PATH, {
+      card_id: card.id,
+      rating: r,
+    });
     setBusy(false);
     if (!res.ok) {
       setError(describeApiError(res.error));
       return;
     }
-    setSummary(res.data.summary);
+    const offline = isQueuedResponse(res.data);
+    if (offline) {
+      setNotice("Нет сети — ответ сохранён в очередь и отправится, когда связь вернётся.");
+    } else {
+      const payload = res.data as { summary?: SrsSummary };
+      if (payload.summary) setSummary(payload.summary);
+      setNotice(null);
+    }
+    void pendingWrites().then(setQueued);
+    focusCardAfterRating.current = true;
     setDoneToday((n) => n + 1);
     setStreak((s) => s + 1);
     setFlipped(false);
+    setMenuOpen(false);
     if (idx + 1 < queue.length) setIdx(idx + 1);
     else await refresh(subjectSlug || undefined, scope);
+  }
+
+  function startEdit() {
+    if (!card) return;
+    setEditFront(card.front);
+    setEditBack(card.back);
+    setEditing(true);
+    setMenuOpen(false);
+    setConfirmDelete(false);
+    setError(null);
+  }
+
+  function cancelEdit() {
+    setEditing(false);
+    setMenuOpen(false);
+    focusCardAfterRating.current = true;
+  }
+
+  async function saveEdit() {
+    if (!card || cardBusy) return;
+    const nextFront = editFront.trim();
+    const nextBack = editBack.trim();
+    if (!nextFront) {
+      setError("Вопрос не может быть пустым.");
+      return;
+    }
+    if (nextFront === card.front && nextBack === card.back) {
+      cancelEdit();
+      return;
+    }
+    setCardBusy(true);
+    setError(null);
+    // Серверного PATCH для карточки нет: сохраняем новую версию и убираем старую.
+    const created = await srsAddCard({
+      front: nextFront,
+      back: nextBack,
+      subject_slug: card.subject_slug || subjectSlug || fromUrl || undefined,
+    });
+    if (!created.ok) {
+      setCardBusy(false);
+      setError(describeApiError(created.error));
+      return;
+    }
+    const removed = await srsDeleteCard(card.id);
+    setCardBusy(false);
+    setEditing(false);
+    setMenuOpen(false);
+    setFlipped(false);
+    if (!removed.ok) {
+      setError(`${describeApiError(removed.error)} Старая версия карточки осталась — удалите её вручную.`);
+      await refresh(subjectSlug || undefined, scope);
+      return;
+    }
+    setNotice("Карточка сохранена. Прогресс повторений начнётся заново — это новая версия.");
+    focusCardAfterRating.current = true;
+    // Держим пользователя на той же позиции: подменяем строку новой версией,
+    // а не перезапрашиваем всю деку (иначе он прыгает на первую карточку).
+    const createdCard = (created.data as { card?: SrsCard } | undefined)?.card;
+    if (createdCard?.id) {
+      setQueue((current) => current.map((row) => (row.id === card.id ? createdCard : row)));
+      return;
+    }
+    await refresh(subjectSlug || undefined, scope);
+  }
+
+  async function removeCard() {
+    if (!card || cardBusy) return;
+    setCardBusy(true);
+    setError(null);
+    const res = await srsDeleteCard(card.id);
+    setCardBusy(false);
+    if (!res.ok) {
+      setError(describeApiError(res.error));
+      return;
+    }
+    const rest = queue.filter((row) => row.id !== card.id);
+    setQueue(rest);
+    setIdx((current) => Math.min(current, Math.max(0, rest.length - 1)));
+    setConfirmDelete(false);
+    setMenuOpen(false);
+    setEditing(false);
+    setFlipped(false);
+    setSummary((current) => (current
+      ? { ...current, total: Math.max(0, current.total - 1), due: Math.max(0, current.due - 1) }
+      : current));
+    setNotice("Карточка удалена.");
+    focusCardAfterRating.current = true;
   }
 
   async function addPersonal() {
@@ -158,6 +333,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     setAdding(false);
     if (!res.ok) { setError(describeApiError(res.error)); return; }
     setFront(""); setBack("");
+    setNotice("Карточка добавлена.");
     await refresh(subjectSlug || fromUrl || undefined, "personal");
   }
 
@@ -214,12 +390,36 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
+        {/* B-135: переключатель источника карточек — состояние в aria-pressed,
+            а не только в цвете. */}
+        <div
+          role="group"
+          aria-label="Источник карточек"
+          className="inline-flex overflow-hidden rounded-xl border border-[var(--border)]"
+        >
+          {SCOPE_BTNS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={scope === item.id}
+              onClick={() => switchScope(item.id)}
+              className={
+                "px-3 py-2 text-sm font-semibold transition " +
+                (scope === item.id
+                  ? "bg-[var(--primary)] text-white"
+                  : "text-[var(--muted)] hover:text-[var(--text)]")
+              }
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
         <select
           className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm"
           value={subjectSlug}
           onChange={(e) => {
             setSubjectSlug(e.target.value);
-            void refresh(e.target.value || undefined);
+            void refresh(e.target.value || undefined, scope);
           }}
         >
           <option value="">Все предметы</option>
@@ -230,7 +430,13 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
           ))}
         </select>
         {scope === "personal" ? (
-          <button type="button" onClick={() => setFront("") } className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm">Новая личная карточка</button>
+          <button
+            type="button"
+            onClick={() => document.getElementById("srs-personal-front")?.focus()}
+            className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm"
+          >
+            Новая личная карточка
+          </button>
         ) : (
         <>
         <button
@@ -265,6 +471,16 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
         </div>
       )}
 
+      {notice && (
+        <div role="status" className="rounded-xl bg-[var(--status-ok-bg)] px-4 py-3 text-sm text-[var(--status-ok-fg)]">{notice}</div>
+      )}
+
+      {queued > 0 && (
+        <div role="status" className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)]">
+          <CloudOff className="h-4 w-4" /> Ждут сети: {queued} {queued === 1 ? "ответ" : "ответов"} — отправятся сами, когда связь вернётся.
+        </div>
+      )}
+
       {error && (
         <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
       )}
@@ -274,54 +490,79 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
           <Check className="mx-auto h-10 w-10 text-[var(--success)]" />
           <p className="mt-3 font-semibold">На сейчас карточек нет</p>
           {scope === "personal" ? (
-            <button type="button" onClick={() => document.getElementById("srs-personal-front")?.focus()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Создать личную карточку</button>
+            <button ref={emptyActionRef} type="button" onClick={() => document.getElementById("srs-personal-front")?.focus()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Создать личную карточку</button>
           ) : (
-            <button type="button" onClick={() => void loadMore()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Набрать колоду</button>
+            <button ref={emptyActionRef} type="button" onClick={() => void loadMore()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Набрать колоду</button>
           )}
         </div>
       ) : (
         <>
-          <div className="text-xs text-[var(--muted)]">
-            {idx + 1} / {queue.length}
-            {card.subject ? ` · ${card.subject}` : ""}
+          <div className="flex items-center justify-between gap-2">
+            <div className="text-xs text-[var(--muted)]" aria-live="polite">
+              {idx + 1} / {queue.length}
+              {card.subject ? ` · ${card.subject}` : ""}
+            </div>
+            {/* B-134: у личной карточки есть действия — раньше был только
+                «Показать ответ», и карточку нельзя было ни исправить, ни убрать. */}
+            {scope === "personal" ? (
+              <SrsCardMenu
+                open={menuOpen}
+                onToggle={() => setMenuOpen((open) => !open)}
+                onEdit={startEdit}
+                onDelete={() => { setMenuOpen(false); setConfirmDelete(true); }}
+              />
+            ) : null}
           </div>
-          <button
-            type="button"
-            onClick={() => setFlipped((f) => !f)}
-            className="min-h-[220px] w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-left shadow-sm"
-          >
-            <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-              {flipped ? "Ответ" : "Вопрос"}
-            </div>
-            <CardText text={flipped ? card.back || "—" : card.front} className="text-base leading-relaxed" />
-          </button>
-          {!flipped ? (
-            <button
-              type="button"
-              onClick={() => setFlipped(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] py-3 text-sm font-semibold"
-            >
-              <RotateCcw className="h-4 w-4" /> Показать ответ
-            </button>
+
+          {scope === "personal" && editing ? (
+            <SrsCardEditor
+              front={editFront}
+              back={editBack}
+              busy={cardBusy}
+              frontRef={editFrontRef}
+              onFrontChange={setEditFront}
+              onBackChange={setEditBack}
+              onSave={() => void saveEdit()}
+              onCancel={cancelEdit}
+            />
           ) : (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {RATING_BTNS.map((b) => (
+            <>
+              <button
+                ref={cardButtonRef}
+                type="button"
+                onClick={() => setFlipped((f) => !f)}
+                className="min-h-[220px] w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-left shadow-sm"
+              >
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                  {flipped ? "Ответ" : "Вопрос"}
+                </div>
+                <CardText text={flipped ? card.back || "—" : card.front} className="text-base leading-relaxed" />
+              </button>
+
+              {!flipped ? (
                 <button
-                  key={b.r}
                   type="button"
-                  disabled={busy}
-                  onClick={() => void rate(b.r)}
-                  className={`rounded-xl px-3 py-3 text-sm font-semibold shadow disabled:opacity-40 ${b.className}`}
+                  onClick={() => setFlipped(true)}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] py-3 text-sm font-semibold"
                 >
-                  <div>{b.label}</div>
-                  <div className="text-[10px] font-normal opacity-90">{b.hint}</div>
+                  <RotateCcw className="h-4 w-4" /> Показать ответ
                 </button>
-              ))}
-            </div>
+              ) : (
+                <SrsRatingBar disabled={busy} onRate={(next) => void rate(next)} />
+              )}
+            </>
           )}
+
+          {scope === "personal" && confirmDelete ? (
+            <SrsDeleteConfirm
+              name={card.front}
+              busy={cardBusy}
+              onConfirm={() => void removeCard()}
+              onCancel={() => setConfirmDelete(false)}
+            />
+          ) : null}
         </>
       )}
     </div>
   );
 }
-

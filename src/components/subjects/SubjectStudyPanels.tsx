@@ -35,6 +35,7 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
     openTopicMaterial,
     selectTab,
     openLectureById,
+    openMaterialById,
     activeLecture,
     setActiveLecture,
     lectureLoading,
@@ -44,7 +45,6 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
     planLectureWeeks,
     materialsRich,
     subjectLibrary,
-    setActiveMaterial,
     searchParams,
     histology,
   } = page;
@@ -155,7 +155,7 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
           histology={Boolean(histology)}
           materialsRich={materialsRich}
           subjectLibrary={subjectLibrary}
-          onRead={setActiveMaterial}
+          onRead={(m: any) => openMaterialById(String(m.id || ""), m)}
           onSelectTab={selectTab}
         />
       )}

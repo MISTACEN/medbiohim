@@ -68,9 +68,15 @@ export function wordOverlap(input: string, target: string): number {
  * Сравнивает ответ с набором допустимых названий.
  *
  * Порядок: точное совпадение → вхождение целого названия → близость слов.
- * Всё остальное — `incorrect`: решать по смыслу должен ИИ, а не догадка.
+ * `rejected` — подписи неверных вариантов: если студент назвал именно другой
+ * объект, так и пишем в разборе, а не сухое «формулировка не совпадает»
+ * (B-128). Всё остальное — `incorrect`: решать по смыслу должен ИИ.
  */
-export function compareAnswer(input: string, targets: string[]): TextGrade {
+export function compareAnswer(
+  input: string,
+  targets: string[],
+  rejected: string[] = [],
+): TextGrade {
   const answer = normalizeAnswer(input);
   if (!answer) return { verdict: "incorrect", confidence: 1, source: "none", reason: "Пустой ответ" };
 
@@ -94,6 +100,26 @@ export function compareAnswer(input: string, targets: string[]): TextGrade {
     const shortest = Math.min(answer.length, target.length);
     if (shortest >= 5 && editDistance(answer, target) <= 2) {
       return { verdict: "correct", confidence: 0.75, source: "fuzzy" };
+    }
+  }
+
+  // Ответ называет один из неправильных вариантов — это не «не та формулировка»,
+  // а именно другой объект. Причина должна это говорить прямо.
+  for (const label of rejected) {
+    const option = normalizeAnswer(label);
+    if (!option) continue;
+    const sameName =
+      option === answer ||
+      (Math.min(option.length, answer.length) >= 4 &&
+        (answer.includes(option) || option.includes(answer))) ||
+      wordOverlap(answer, option) >= 0.7;
+    if (sameName) {
+      return {
+        verdict: "incorrect",
+        confidence: 0.8,
+        source: "none",
+        reason: `Назван другой объект: «${label}»`,
+      };
     }
   }
 

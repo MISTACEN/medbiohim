@@ -11,7 +11,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
   const {
     visible, subjects, moduleOptions, topicOptions,
     subject, setSubject, module, setModule, topic, setTopic,
-    loading, error, load, openEditor, archive, busy,
+    loading, loadingMore, total, rows, error, load, loadMore, openEditor, archive, busy,
   } = page;
 
   const columns: Array<DataTableColumn<AdminDbRow>> = [
@@ -74,6 +74,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
         empty="Вопросов нет"
         caption="Вопросы тестов"
         pageSize={25}
+        paginate={false}
         filters={
           <>
             <select
@@ -106,6 +107,23 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
           </>
         }
       />
+
+      {/* B-183: банк читается страницами, а не целиком до первого рендера. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-3 text-xs text-slate-500">
+        <span>Загружено {rows.length} из {total || rows.length} · фильтры действуют по загруженным строкам</span>
+        {rows.length < total ? (
+          <button
+            type="button"
+            onClick={() => void loadMore()}
+            disabled={loadingMore}
+            className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+          >
+            {loadingMore ? "Загружаю…" : "Загрузить ещё"}
+          </button>
+        ) : (
+          <span>весь банк загружен</span>
+        )}
+      </div>
     </section>
   );
 }

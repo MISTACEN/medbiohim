@@ -27,11 +27,28 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((Date.UTC(ay, am - 1, ad) - Date.UTC(by, bm - 1, bd)) / 86_400_000);
 }
 
-export const ANCHORS = [
-  { href: "#today", label: "Сегодня" },
-  { href: "#timeline", label: "Ближайшее" },
-  { href: "#prep", label: "Подготовка" },
-  { href: "#plan", label: "Учебный план" },
-  { href: "#progress", label: "Прогресс" },
-  { href: "#assignments", label: "Отработки" },
-];
+/**
+ * Реестр секций /study: единственный источник правды для `id` секций и чипов
+ * навигации. B-239: раньше ссылки и секции могли разъехаться (`#plan` вёл к
+ * заголовку «Академическое состояние»), теперь и страница, и шапка берут один
+ * список, а тест проверяет, что каждая цель реально отрисована.
+ */
+export const STUDY_SECTIONS = [
+  { id: "today", label: "Сегодня", nav: true, sessionOnly: false },
+  { id: "timeline", label: "Ближайшее", nav: true, sessionOnly: false },
+  { id: "prep", label: "Подготовка", nav: true, sessionOnly: false },
+  { id: "plan", label: "Учебный план", nav: true, sessionOnly: true },
+  { id: "progress", label: "Прогресс", nav: true, sessionOnly: true },
+  { id: "assignments", label: "Отработки", nav: true, sessionOnly: true },
+  { id: "import", label: "Конспект из файла", nav: false, sessionOnly: false },
+] as const;
+
+export type StudySectionId = (typeof STUDY_SECTIONS)[number]["id"];
+
+/** Чипы шапки — по одной ссылке на каждую секцию с `nav: true`. */
+export const ANCHORS: ReadonlyArray<{ href: string; label: string; sessionOnly: boolean }> = STUDY_SECTIONS
+  .filter((section) => section.nav)
+  .map((section) => ({ href: `#${section.id}`, label: section.label, sessionOnly: section.sessionOnly }));
+
+/** Чипы, доступные без сессии: не ведут на ещё не смонтированные секции. */
+export const GUEST_ANCHORS = ANCHORS.filter((anchor) => !anchor.sessionOnly);

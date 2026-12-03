@@ -70,14 +70,14 @@ export default function AuthCallbackPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-4" style={{ background: "#f9fafb" }}>
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center shadow-sm">
+        <h1 className="text-xl font-bold text-[var(--text)]">
           {status === "working" ? "Вход" : status === "ok" ? "Готово" : "Ошибка"}
         </h1>
-        <p className="mt-3 text-sm text-slate-600">{message}</p>
+        <p className="mt-3 text-sm text-[var(--muted)]">{message}</p>
         {status === "error" && (
-          <Link href="/login" className="mt-6 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          <Link href="/login" className="mt-6 inline-block text-sm font-semibold text-[var(--primary)] hover:underline">
             Вернуться ко входу
           </Link>
         )}

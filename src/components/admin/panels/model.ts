@@ -58,6 +58,9 @@ export function formatModerationDate(value?: string | null) {
 
 export type AuditRow = {
   id: string;
+  /** Человекочитаемое имя объекта, если API его отдаёт (join на списке). */
+  row_label?: string | null;
+  title?: string | null;
   table_name: string;
   row_key?: { id?: string } | string | null;
   version_no?: number;
@@ -91,6 +94,27 @@ export const AUDIT_SOURCE_LABEL: Record<string, string> = {
 };
 
 export const AUDIT_PAGE_SIZE = 50;
+
+type AuditRowNamed = AuditRow & { row_label?: string | null; title?: string | null };
+
+/** Короткая ссылка на объект: полный UUID в строке журнала читать невозможно. */
+export function auditShortId(value: string, head = 8): string {
+  const id = String(value || "").trim();
+  if (!id) return "";
+  return id.length <= head + 1 ? id : `${id.slice(0, head)}…`;
+}
+
+/**
+ * Что показать в колонке «Объект» (B-177): раньше там стоял голый UUID.
+ * Порядок: имя из ответа API → сокращённый id; полный id всегда в title.
+ */
+export function auditObjectRef(row: AuditRowNamed): { label: string; title: string } {
+  const id = auditRowId(row);
+  const named = String(row.row_label || row.title || "").trim();
+  if (named) return { label: named, title: id ? `id ${id}` : named };
+  if (!id) return { label: "—", title: "id не указан" };
+  return { label: `id ${auditShortId(id)}`, title: `id ${id}` };
+}
 
 export function auditRowId(row: AuditRow): string {
   const key = row.row_key;

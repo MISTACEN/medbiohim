@@ -1,31 +1,73 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * B-156: приглушённый текст (--muted) обязан проходить AA (4.5:1) на фоне
- * своей же темы. В четырёх светлых стеклянных темах было 3.51–3.70 — так
- * покрашены подписи, неактивные вкладки и пояснения.
+ * Гейт контраста тем. Считает реальные пары «текст / его подложка» по
+ * значениям токенов в src/app/globals.css для каждой темы, а не «на глаз».
  *
- * decision 2026-12-03: темним сам цвет, а не ставим полужирный — вес шрифта
- * в теме задаёт компонент, а токен должен быть контрастным в любом месте.
+ * История:
+ * - B-156: --muted давал 3.51–3.70 на своём фоне (AA = 4.5:1).
+ * - B-163: подложка `.bg-background` была захардкожена #F8FAFC и не темнела.
+ * - B-172: выбранная карточка формата — bg-indigo-50 + текст темы = 1.1:1.
+ * - B-185: карточка и занятия расписания — bg-indigo-50, названия исчезали.
+ * - B-186: роли на bg-white наследовали светлый текст темы.
+ * - B-189: btn-primary на --status-warn-fg: белый на #FBBF24 = 1.67:1.
+ * - B-199: бейдж «Золото» — #FDE047 на жёлтой подложке = 1.2:1.
+ * - B-235: оценки SRS «Снова» red-500 (3.76:1) и «Легко» sky-500 (2.77:1).
+ *
+ * Правило проекта: контраст правится цветом токена, а не весом шрифта, не
+ * opacity текста и не !important. Поэтому гейт проверяет именно пары цветов
+ * из globals.css и запрещает светлые литералы в затронутых компонентах.
  */
 const ROOT = path.resolve(import.meta.dirname, "..");
+const CSS_PATH = path.join(ROOT, "src/app/globals.css");
+const AA = 4.5;
 
-function luminance(hex) {
-  const h = hex.replace("#", "");
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-  const lin = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+/* ── цвет ─────────────────────────────────────────────────────────────── */
+
+function parseColor(value) {
+  const raw = String(value ?? "").trim();
+  const hex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(raw);
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].split("").map((c) => c + c).join("") : hex[1];
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16), a: 1 };
+  }
+  const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)$/.exec(raw);
+  if (rgb) {
+    return { r: +rgb[1], g: +rgb[2], b: +rgb[3], a: rgb[4] === undefined ? 1 : +rgb[4] };
+  }
+  return null;
 }
 
-function contrast(a, b) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+/** Наложение полупрозрачного слоя на подложку — так браузер рисует токены dark-тем. */
+function over(top, bottom) {
+  const a = top.a;
+  return {
+    r: top.r * a + bottom.r * (1 - a),
+    g: top.g * a + bottom.g * (1 - a),
+    b: top.b * a + bottom.b * (1 - a),
+    a: 1,
+  };
+}
+
+function luminance(c) {
+  const ch = [c.r, c.g, c.b].map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+}
+
+function contrast(fg, bg) {
+  const [hi, lo] = [luminance(fg), luminance(bg)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Блоки-темы: тело селектора с html[data-theme="…"] и его объявления. */
+/* ── разбор globals.css ───────────────────────────────────────────────── */
+
+/** Блоки-темы: селектор с html[data-theme="…"] и тело в скобках. */
 function themeBlocks(css) {
   const out = [];
   const re = /([^{}]*html\[data-theme="[^"]+"\][^{}]*)\{/g;
@@ -44,17 +86,227 @@ function themeBlocks(css) {
   return out;
 }
 
-test("--muted проходит AA 4.5:1 на фоне своей темы", async () => {
-  const css = await readFile(path.join(ROOT, "src/app/globals.css"), "utf8");
-  const blocks = themeBlocks(css);
-  assert.ok(blocks.length >= 5, `ожидалось ≥5 тем, найдено ${blocks.length}`);
+function declarations(body) {
+  const map = new Map();
+  for (const m of body.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;{}]+);/gi)) {
+    map.set(m[1], m[2].trim());
+  }
+  return map;
+}
+
+/** Темы, где реально заданы токены поверхности (а не remap-блоки .bg-white). */
+function themes(css) {
+  const seen = new Set();
+  const out = [];
+  for (const { name, body } of themeBlocks(css)) {
+    const decls = declarations(body);
+    if (!decls.has("--background") || seen.has(name)) continue;
+    seen.add(name);
+    out.push({ name, decls });
+  }
+  return out;
+}
+
+/**
+ * Тема + унаследованные значения из :root (classic-light). Aero Glass задаёт
+ * только часть токенов и наследует статусную палитру — это законно, поэтому
+ * недостающие ключи берём из базовой темы, а не падаем.
+ */
+function tokenSets(css) {
+  const list = themes(css);
+  const base = list.find((t) => t.name === "classic-light");
+  assert.ok(base, "не найдена базовая тема classic-light");
+  return list.map((t) => {
+    const merged = new Map(base.decls);
+    for (const [k, v] of t.decls) merged.set(k, v);
+    return { name: t.name, tokens: merged };
+  });
+}
+
+function resolve(tokens, name, depth = 0) {
+  const raw = tokens.get(name);
+  if (!raw || depth > 4) return null;
+  const direct = parseColor(raw);
+  if (direct) return direct;
+  const ref = /var\(\s*(--[a-z0-9-]+)\s*(?:,[^)]*)?\)/i.exec(raw);
+  if (ref) return resolve(tokens, ref[1], depth + 1);
+  return null;
+}
+
+/** Цвет токена так, как он попадёт на экран: полупрозрачное кладём на фон темы. */
+function surface(tokens, name) {
+  const c = resolve(tokens, name);
+  if (!c) return null;
+  if (c.a === 1) return c;
+  const base = resolve(tokens, "--background");
+  return base ? over(c, base) : null;
+}
+
+function pair(tokens, fgName, bgName) {
+  const fg = surface(tokens, fgName);
+  const bg = surface(tokens, bgName);
+  if (!fg || !bg) return null;
+  return contrast(fg, bg);
+}
+
+const STATUS = ["ok", "warn", "critical", "info", "pending", "neutral"];
+
+async function css() {
+  return readFile(CSS_PATH, "utf8");
+}
+
+/* ── пары токенов ─────────────────────────────────────────────────────── */
+
+test("все темы используют токены поверхности, а не светлые литералы (B-163)", async () => {
+  const sets = tokenSets(await css());
+  assert.ok(sets.length >= 7, `ожидалось ≥7 тем, найдено ${sets.length}`);
+  for (const { name, tokens } of sets) {
+    for (const key of ["--background", "--card", "--text", "--muted", "--primary-soft"]) {
+      assert.ok(tokens.has(key), `${name}: не задан ${key}`);
+      assert.ok(parseColor(tokens.get(key)) || /var\(/.test(tokens.get(key)) || /rgba?\(/.test(tokens.get(key)),
+        `${name}: ${key} = ${tokens.get(key)} — не цвет`);
+    }
+  }
+});
+
+test("основной текст читается на своих подложках во всех темах", async () => {
   const failures = [];
-  for (const { name, body } of blocks) {
-    const muted = /--muted:\s*(#[0-9a-fA-F]{6})/.exec(body)?.[1];
-    const bg = /--background:\s*(#[0-9a-fA-F]{6})/.exec(body)?.[1];
-    if (!muted || !bg) continue;
-    const ratio = contrast(muted, bg);
-    if (ratio < 4.5) failures.push(`${name}: --muted ${muted} на ${bg} = ${ratio.toFixed(2)}`);
+  for (const { name, tokens } of tokenSets(await css())) {
+    for (const bg of ["--card", "--background", "--primary-soft"]) {
+      const ratio = pair(tokens, "--text", bg);
+      if (ratio === null) continue;
+      if (ratio < AA) failures.push(`${name}: --text на ${bg} = ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `низкий контраст текста:\n${failures.join("\n")}`);
+});
+
+test("--muted проходит AA на фоне и карточке своей темы (B-156)", async () => {
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    for (const bg of ["--background", "--card"]) {
+      const ratio = pair(tokens, "--muted", bg);
+      if (ratio === null) continue;
+      if (ratio < AA) failures.push(`${name}: --muted на ${bg} = ${ratio.toFixed(2)}`);
+    }
   }
   assert.deepEqual(failures, [], `низкий контраст приглушённого текста:\n${failures.join("\n")}`);
+});
+
+test("статусные тройки контрастны: fg на своей подложке и на карточке", async () => {
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    for (const key of STATUS) {
+      const onOwn = pair(tokens, `--status-${key}-fg`, `--status-${key}-bg`);
+      if (onOwn !== null && onOwn < AA) failures.push(`${name}: --status-${key}-fg на --status-${key}-bg = ${onOwn.toFixed(2)}`);
+      const onCard = pair(tokens, `--status-${key}-fg`, "--card");
+      if (onCard !== null && onCard < AA) failures.push(`${name}: --status-${key}-fg на --card = ${onCard.toFixed(2)}`);
+      // Вторичный (служебный) текст на подсвеченной поверхности — так покрашены
+      // преподаватель и тип занятия в сетке расписания (B-185).
+      const onSoft = pair(tokens, "--status-info-fg", "--primary-soft");
+      if (onSoft !== null && onSoft < AA) failures.push(`${name}: --status-info-fg на --primary-soft = ${onSoft.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `низкий контраст статусных пар:\n${failures.join("\n")}`);
+});
+
+test("--status-solid-ink читается на любой сплошной статусной заливке (B-189, B-235)", async () => {
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    assert.ok(tokens.has("--status-solid-ink"), `${name}: не задан --status-solid-ink`);
+    for (const key of STATUS) {
+      const ratio = pair(tokens, "--status-solid-ink", `--status-${key}-fg`);
+      if (ratio === null) continue;
+      if (ratio < AA) failures.push(`${name}: --status-solid-ink на --status-${key}-fg = ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `белый текст на пастельной заливке в тёмной теме:\n${failures.join("\n")}`);
+});
+
+/* ── источники: запрет литералов, из-за которых баги и появились ──────── */
+
+const LIGHT_LITERALS = /(?:^|[\s"'`])(?:hover:)?(?:bg|text|border)-(?:indigo|slate|yellow|red|sky|zinc|cyan|orange|emerald|rose|amber)-\d{2,3}(?![\w-])/;
+
+const BANNED_IN = {
+  // B-186: роли на bg-white с текстом темы.
+  "src/components/admin/panels/UsersUserCard.tsx": /(?:^|[\s"'`])(?:bg-(?:white|indigo-50|slate-50|indigo-100)|text-(?:indigo|slate)-\d{3})/,
+  // B-185: карточка и занятия расписания.
+  "src/components/admin/schedule-hub/ScheduleHubPanel.tsx": /(?:^|[\s"'`])(?:bg-(?:white|indigo-50|indigo-100)|text-(?:indigo|slate)-\d{3})/,
+  "src/components/admin/schedule-hub/ScheduleWeekGrid.tsx": /(?:^|[\s"'`])(?:bg-(?:white|indigo-50|indigo-100|slate-50)|text-(?:slate)-\d{3})/,
+  // B-199: бейдж лиги.
+  "src/components/study/LeagueCard.tsx": /(?:^|[\s"'`])(?:bg|text|border)-(?:yellow|cyan|zinc|orange|slate)-\d{2,3}/,
+  // B-235: кнопки оценки SRS.
+  "src/components/cards/SrsReview.tsx": /(?:^|[\s"'`])bg-(?:red|sky|green|emerald|amber)-\d{3}/,
+  "src/components/trainers/SubjectTrainersHub.tsx": /(?:^|[\s"'`])bg-(?:red|sky|green|emerald|amber)-\d{3}/,
+};
+
+test("затронутые компоненты берут цвет от темы, а не от светлого литерала", async () => {
+  const offenders = [];
+  for (const [rel, banned] of Object.entries(BANNED_IN)) {
+    const src = await readFile(path.join(ROOT, rel), "utf8");
+    for (const [i, line] of src.split("\n").entries()) {
+      if (!/className=|\?\s*"/.test(line)) continue;
+      if (banned.test(line)) offenders.push(`${rel}:${i + 1}: ${line.trim().slice(0, 120)}`);
+      else if (LIGHT_LITERALS.test(line) && /status-|school|page-title/.test(line)) continue;
+    }
+  }
+  assert.deepEqual(offenders, [], `светлый литерал вместо токена темы:\n${offenders.join("\n")}`);
+});
+
+test("ни одна страница не задаёт подложку цветовым литералом (B-163)", async () => {
+  // global-error.tsx рендерится вместо приложения, когда тема ещё не применена —
+  // там литералы законны, это аварийная заглушка без доступа к токенам.
+  const ALLOWED = new Set(["src/app/global-error.tsx"]);
+  async function walk(dir) {
+    const out = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await walk(full)));
+      else if (/\.tsx$/.test(entry.name) && !entry.name.includes(".test.")) out.push(full);
+    }
+    return out;
+  }
+  const offenders = [];
+  for (const file of await walk(path.join(ROOT, "src"))) {
+    const rel = path.relative(ROOT, file).split(path.sep).join("/");
+    if (ALLOWED.has(rel)) continue;
+    const src = await readFile(file, "utf8");
+    for (const [i, line] of src.split("\n").entries()) {
+      if (/background\s*:\s*["'`]#[0-9a-f]{3,8}["'`]/i.test(line)) offenders.push(`${rel}:${i + 1}`);
+    }
+  }
+  assert.deepEqual(offenders, [], `светлая подложка литералом не темнеет:\n${offenders.join("\n")}`);
+});
+
+test("подложка приложения и карточки в tailwind — переменные темы (B-163)", async () => {
+  // Комментарии в конфиге описывают сам баг — литерал ищем только в коде.
+  const cfg = (await readFile(path.join(ROOT, "tailwind.config.ts"), "utf8")).replace(/\/\/[^\n]*/g, "");
+  assert.match(cfg, /background:\s*"var\(--background\)"/, "colors.background должен идти от --background");
+  assert.match(cfg, /card:\s*"var\(--card\)"/, "colors.card должен идти от --card");
+  assert.doesNotMatch(cfg, /#F8FAFC/i, "литерал #F8FAFC вернёт B-163");
+});
+
+test("белый текст не ставится на сплошную статусную заливку (B-189, B-235)", async () => {
+  const ROOT_SRC = path.join(ROOT, "src");
+  async function walk(dir) {
+    const out = [];
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...(await walk(full)));
+      else if (/\.(tsx|ts)$/.test(entry.name) && !entry.name.includes(".test.")) out.push(full);
+    }
+    return out;
+  }
+  const offenders = [];
+  for (const file of await walk(ROOT_SRC)) {
+    const src = await readFile(file, "utf8");
+    for (const m of src.matchAll(/"[^"\n]*"/g)) {
+      const chunk = m[0];
+      if (!/bg-\[var\(--status-[a-z]+-fg\)\]/.test(chunk)) continue;
+      if (!/\btext-white\b/.test(chunk)) continue;
+      const line = src.slice(0, m.index).split("\n").length;
+      offenders.push(`${path.relative(ROOT, file)}:${line}`);
+    }
+  }
+  assert.deepEqual(offenders, [], `text-white на статусной заливке даёт 1.7:1 в тёмной теме:\n${offenders.join("\n")}`);
 });

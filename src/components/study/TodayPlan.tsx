@@ -53,18 +53,56 @@ export function fallbackPlan(agenda: AgendaItem[]): string[] {
   });
 }
 
-/** B-162: ИИ отвечает markdown — `**жирным**`, `#`, обратными кавычками. В
- * карточке это читалось как звёздочки. Срезаем разметку блока, а `**…**`
- * оставляем: его рисует renderInline. */
+/**
+ * B-162: ИИ отвечает markdown — `**жирным**`, `#`, списками, ссылками и
+ * обратными кавычками. В карточке это читалось как звёздочки и решётки.
+ *
+ * Нормализация сводит строку к одному разрешённому виду: обычный текст с
+ * парными `**…**`. Всё остальное (`*курсив*`, `__жирный__`, `~~зачёркнутый~~`,
+ * `[ссылка](url)`, одиночные маркеры) срезается до текста. Парный `**…**`
+ * остаётся — его рисует renderInlinePlan.
+ */
+export function normalizeInlineMarkdown(raw: string): string {
+  let text = String(raw || "");
+
+  // Картинки и ссылки → их подпись.
+  text = text.replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1");
+  text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1");
+
+  // Жирный в любом написании → канонический `**…**`.
+  text = text.replace(/\*{3}([^*]+)\*{3}/g, "**$1**");
+  text = text.replace(/_{2,3}([^_]+)_{2,3}/g, "**$1**");
+
+  // Парный жирный прячем, чтобы чистка одиночных маркеров его не съела.
+  const bold: string[] = [];
+  text = text.replace(/\*\*([^*]+)\*\*/g, (_match, inner: string) => {
+    bold.push(String(inner).replace(/[*_`~]/g, "").trim());
+    return `\u0000${bold.length - 1}\u0000`;
+  });
+
+  text = text.replace(/~~([^~]+)~~/g, "$1");
+  text = text.replace(/\*([^*]+)\*/g, "$1");
+  text = text.replace(/(^|[^0-9A-Za-zА-Яа-яЁё])_([^_]+)_(?![0-9A-Za-zА-Яа-яЁё])/g, "$1$2");
+  text = text.replace(/[*_`~]/g, "");
+
+  return text.replace(/\u0000(\d+)\u0000/g, (_match, index: string) => `**${bold[Number(index)] ?? ""}**`);
+}
+
+/**
+ * B-162: пункт списка. Маркер списка требует пробела после себя — иначе
+ * `**Отработка**` терял первую звёздочку и в карточке оставался `*Отработка**`.
+ */
 export function parsePlan(text: string): string[] {
-  return text
+  return String(text || "")
     .split("\n")
     .map((line) =>
-      line
-        .replace(/^\s*#{1,6}\s*/, "")
-        .replace(/^\s*(?:\d+[.)]|[-•*])\s*/, "")
-        .replace(/`/g, "")
-        .trim(),
+      normalizeInlineMarkdown(
+        line
+          .replace(/^\s*#{1,6}\s*/, "")
+          .replace(/^\s*>\s?/, "")
+          .replace(/^\s*(?:[-*+•]|\d+[.)])\s+/, "")
+          .trim(),
+      ),
     )
     .filter((line) => line.length > 3 && !/^(план|итог|примечание)/i.test(line))
     .slice(0, 7);
@@ -72,10 +110,10 @@ export function parsePlan(text: string): string[] {
 
 /** Инлайн-markdown пункта: **жирный** → <strong>, остальное — текстом. */
 export function renderInlinePlan(text: string) {
-  return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, index) =>
+  return String(text || "").split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, index) =>
     part.startsWith("**") && part.endsWith("**")
       ? <strong key={index}>{part.slice(2, -2)}</strong>
-      : <span key={index}>{part}</span>,
+      : <span key={index}>{part.replace(/\*/g, "")}</span>,
   );
 }
 

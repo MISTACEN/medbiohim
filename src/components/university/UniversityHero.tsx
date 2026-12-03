@@ -112,7 +112,7 @@ export function UniversityImportGuide({ portal }: { portal: UniversityOverview["
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/university/import" className="btn-primary inline-flex items-center gap-2 bg-[var(--status-warn-fg)] hover:bg-[var(--status-warn-fg)]">
+          <Link href="/university/import" className="btn-primary inline-flex items-center gap-2 bg-[var(--status-warn-fg)] text-[var(--status-solid-ink)] hover:bg-[var(--status-warn-fg)]">
             Открыть импорт <ChevronRight className="h-4 w-4" />
           </Link>
           <a href={portal?.testing_url || "http://test.fesmu.ru:8080/"} target="_blank" rel="noreferrer" className="btn-secondary inline-flex items-center gap-2">

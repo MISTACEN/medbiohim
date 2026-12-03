@@ -200,7 +200,7 @@ export function MyLectures() {
                     type="button"
                     disabled={busy === "publish-" + lecture.id}
                     onClick={() => void publish(lecture)}
-                    className="rounded-lg bg-[var(--status-ok-fg)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                    className="rounded-lg bg-[var(--status-ok-fg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)] disabled:opacity-50"
                   >
                     Опубликовать
                   </button>

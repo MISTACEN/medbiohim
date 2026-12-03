@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight, Menu, Microscope } from "lucide-react";
@@ -46,6 +46,28 @@ const PRACTICE_HINTS: Record<PracticeMode, string> = {
 };
 
 
+/**
+ * Клавиатурная навигация по вкладкам режимов: стрелки и Home/End.
+ * `role="tab"` без этого не даёт перейти на соседний режим без мыши (B-125).
+ */
+function handlePracticeKeys(
+  event: KeyboardEvent<HTMLDivElement>,
+  ids: readonly string[],
+  current: string,
+  select: (id: string) => void,
+) {
+  const index = ids.indexOf(current);
+  let next = -1;
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % ids.length;
+  else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + ids.length) % ids.length;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = ids.length - 1;
+  if (next < 0) return;
+  event.preventDefault();
+  select(ids[next]);
+  document.getElementById(`practice-tab-${ids[next]}`)?.focus();
+}
+
 function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
   const searchParams = useSearchParams();
   const [topics, setTopics] = useState<string[]>([]);
@@ -81,7 +103,7 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
   // `?section=diagnosticum`, `/trainers/feed/histology?section=atlas`). Режим
   // выбираем явно: иначе редирект «работал» только за счёт дефолта (B-022).
   const [practice, setPractice] = useState<PracticeMode>(() => {
-    const section = String(searchParams.get("section") || "").toLowerCase();
+    const section = String(searchParams?.get("section") || "").toLowerCase();
     const bySection: Record<string, PracticeMode> = {
       atlas: "atlas",
       cards: "cards",
@@ -166,7 +188,7 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
     setWorking(false);
   };
 
-  const trainingFromQuery = searchParams.get("training") || "";
+  const trainingFromQuery = searchParams?.get("training") || "";
   useEffect(() => {
     if (trainingFromQuery) void loadSession(trainingFromQuery);
   }, [trainingFromQuery]);
@@ -174,11 +196,11 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
   // Прямые ссылки из атласа и поиска:
   //  ?cards=<id,id> — сразу выбранные карточки,  ?topic=<занятие> — тема,
   //  ?all=1 — все карточки,  ?card=<id> — открытый препарат в атласе.
-  const cardsParam = searchParams.get("cards") || "";
-  const topicParam = searchParams.get("topic") || "";
-  const allParam = searchParams.get("all") || "";
-  const kindParam = searchParams.get("kind") || "";
-  const cardParam = searchParams.get("card") || "";
+  const cardsParam = searchParams?.get("cards") || "";
+  const topicParam = searchParams?.get("topic") || "";
+  const allParam = searchParams?.get("all") || "";
+  const kindParam = searchParams?.get("kind") || "";
+  const cardParam = searchParams?.get("card") || "";
   const deepLinkApplied = useRef(false);
   useEffect(() => {
     if (deepLinkApplied.current || !feedItems.length) return;
@@ -346,13 +368,26 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
                 <h2 className="font-bold">Практика по препаратам</h2>
                 <p className="mt-1 text-sm text-slate-500">{PRACTICE_HINTS[practice]}</p>
               </div>
-              <div className="flex flex-wrap gap-2" role="tablist" aria-label="Режим практики">
+              <div
+                className="flex flex-wrap gap-2"
+                role="tablist"
+                aria-label="Режим практики"
+                aria-orientation="horizontal"
+                onKeyDown={(event) =>
+                  handlePracticeKeys(event, PRACTICE_MODES.map((item) => item.id), practice, (id) =>
+                    setPractice(id as PracticeMode),
+                  )
+                }
+              >
                 {PRACTICE_MODES.map((item) => (
                   <button
                     key={item.id}
+                    id={`practice-tab-${item.id}`}
                     type="button"
                     role="tab"
                     aria-selected={practice === item.id}
+                    aria-controls={`practice-panel-${item.id}`}
+                    tabIndex={practice === item.id ? 0 : -1}
                     onClick={() => setPractice(item.id)}
                     className={
                       "rounded-full border px-3 py-1.5 text-sm font-semibold transition " +
@@ -365,6 +400,13 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
                   </button>
                 ))}
               </div>
+              <div
+                role="tabpanel"
+                id={`practice-panel-${practice}`}
+                aria-labelledby={`practice-tab-${practice}`}
+                tabIndex={0}
+                className="focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+              >
               {practice === "cards" ? (
                 <HistologyTrainerFilters
                   contentType={contentType}
@@ -403,6 +445,7 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
                   cardIds={selectedCardIds.slice(0, 30)}
                 />
               )}
+              </div>
             </section>
 
             {practice === "atlas" && (

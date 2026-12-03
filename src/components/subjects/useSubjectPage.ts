@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import {
   getLecture,
+  getMaterial,
   markMaterialOpened,
   setTopicProgress,
   type ApiTest,
@@ -44,6 +45,7 @@ import {
   isTabId,
   navIdsFor,
   normalizeTab,
+  openFailureMessage,
   type GroupId,
   type TabId,
 } from "@/components/subjects/tabs-config";
@@ -93,6 +95,10 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   const [activeLecture, setActiveLecture] = useState<Lecture | null>(null);
   const [lectureLoading, setLectureLoading] = useState(false);
   const [lectureError, setLectureError] = useState("");
+  // Материал: список приходит превью, полный текст и оригинал — детальным
+  // запросом, поэтому у читалки есть своё состояние загрузки (B-151).
+  const [materialLoading, setMaterialLoading] = useState(false);
+  const [materialError, setMaterialError] = useState("");
 
   // B-107: раздел живёт в URL. Источник — ?tab= (приоритет), затем #hash:
   // старые ссылки вида ?tab=exam#exam и закладки на якорь продолжают работать.
@@ -172,6 +178,18 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   // P-01: `ready` не выставляется на ошибке, и проверка `loading` в странице
   // съедала ветку ошибки — 404 показывал вечный скелетон.
   const loading = !error && (coreLoading || !coreLoad?.ready);
+
+  // B-159: адрес с якорем (#tests, ?tab=exam#exam) должен доводить до секции
+  // раздела, а закреплённая шапка — не накрывать её. Отступ задан scroll-mt на
+  // самой секции; здесь только прокрутка. Ждём, пока панель отрисуется.
+  useEffect(() => {
+    if (typeof window === "undefined" || loading) return;
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash || hash !== tab) return;
+    const el = document.getElementById(tab);
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "start" });
+  }, [tab, loading]);
 
   function selectTab(id: TabId) {
     // Алиасы (trainer → trainers) применяем и здесь: чип плана или лекции
@@ -333,17 +351,63 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     return String(a.title || "").localeCompare(String(b.title || ""), "ru");
   });
 
+  /**
+   * Открытие лекции. Каталог уже содержит полный текст (`body_markdown`), поэтому
+   * лекция открывается сразу из списка, без второго запроса: раньше клик упирался
+   * в `/api/v1/lectures/:id` и любой отказ — гейт раздела (403) или снятая с
+   * публикации запись (404) — превращался в «Не удалось выполнить запрос» (B-139).
+   * Детальный запрос идёт следом: он отмечает открытие в ленте и приносит свежую
+   * версию, а его отказ уже открытую лекцию не закрывает.
+   */
   function openLectureById(id: string) {
+    const key = String(id || "");
+    if (!key) return;
     setTab("lectures");
     setLectureError("");
-    setLectureLoading(true);
-    void getLecture(id).then((result) => {
-      // API отдаёт лекцию и вложенно (data.lecture), и плоско.
-      const payload = result.ok ? (result.data?.lecture || result.data) : null;
-      if (result.ok && payload) setActiveLecture(payload);
-      else setLectureError(describeApiError(result.error) || "Не удалось открыть лекцию.");
+    const fromCatalog = lectures.find((lecture: any) => String(lecture?.id || "") === key);
+    if (fromCatalog && String(fromCatalog.body_markdown || "").trim()) {
+      setActiveLecture(fromCatalog as Lecture);
       setLectureLoading(false);
-    });
+      void getLecture(key)
+        .then((result) => {
+          const fresh = result.ok ? result.data?.lecture || result.data : null;
+          if (fresh && String(fresh.id || key) === key) setActiveLecture(fresh as Lecture);
+        })
+        .catch(() => undefined);
+      return;
+    }
+    setLectureLoading(true);
+    void getLecture(key)
+      .then((result) => {
+        // API отдаёт лекцию и вложенно (data.lecture), и плоско.
+        const payload = result.ok ? result.data?.lecture || result.data : null;
+        if (result.ok && payload) setActiveLecture(payload);
+        else setLectureError(openFailureMessage(result, "lecture"));
+      })
+      .catch(() => setLectureError("Не удалось открыть лекцию. Проверьте связь и попробуйте снова."))
+      .finally(() => setLectureLoading(false));
+  }
+
+  /**
+   * Открытие материала: модалка появляется сразу с тем, что уже есть в списке,
+   * а полный текст/оригинал подтягивает детальный запрос. Пока он идёт, читалка
+   * показывает «Открываю материал…» — раньше на этом месте был лекционный
+   * лоадер и фрагмент OCR вместо документа (B-151, B-209).
+   */
+  function openMaterialById(id: string, seed?: any) {
+    const key = String(id || seed?.id || "");
+    if (!key) return;
+    setMaterialError("");
+    if (seed) setActiveMaterial(seed);
+    setMaterialLoading(true);
+    void getMaterial(key)
+      .then((result) => {
+        const item = result.ok ? result.data?.item || result.data : null;
+        if (item) setActiveMaterial((current: any) => ({ ...(current || {}), ...item }));
+        else setMaterialError(openFailureMessage(result, "material"));
+      })
+      .catch(() => setMaterialError("Не удалось открыть материал. Проверьте связь и попробуйте снова."))
+      .finally(() => setMaterialLoading(false));
   }
 
   const NAV_ICONS: Record<GroupId, ComponentType<{ className?: string }>> = {
@@ -441,6 +505,8 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     lectureError,
     activeMaterial,
     setActiveMaterial,
+    materialLoading,
+    materialError,
     // признаки предмета
     histology,
     chemistry,
@@ -453,6 +519,7 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     cycleTopicStatus,
     openTopicMaterial,
     openLectureById,
+    openMaterialById,
   };
 }
 

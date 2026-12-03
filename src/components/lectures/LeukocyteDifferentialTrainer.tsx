@@ -6,18 +6,28 @@ import { getTrainerImageUrl } from "@/lib/api";
 import { ImageLightbox } from "@/components/media/ImageLightbox";
 import { LeukocyteIllustration } from "@/components/lectures/LeukocyteIllustration";
 import {
+  caseRandom,
+  caseSeed,
+  cellMatches,
+  normMatches,
+  randomBetween,
+  resultLabel,
+  resultMatches,
+  textMatchesTerm,
+} from "@/components/lectures/leukocyteCheck";
+import {
   GUARANTEED_LEUKOCYTE_ORDER,
   VERIFIED_EXTERNAL_PHOTOS,
   VERIFIED_LOCAL_SINGLE_PHOTOS,
 } from "@/components/lectures/LeukocyteVisualBank";
 
-type CellKey = "neutrophils" | "lymphocytes" | "monocytes" | "eosinophils" | "basophils";
+export type CellKey = "neutrophils" | "lymphocytes" | "monocytes" | "eosinophils" | "basophils";
 type Mode = "percent" | "changes" | "morphology" | "mixed" | "case";
-type SourceMode = "local" | "external" | "mixed";
+export type SourceMode = "local" | "external" | "mixed";
 type Deviation = "normal" | "high" | "low";
 
-type VisualMode = "photo" | "drawing" | "mixed";
-type CoverageMode = "random" | "all";
+export type VisualMode = "photo" | "drawing" | "mixed";
+export type CoverageMode = "random" | "all";
 type Spec = {
   title?: string;
   mode?: Mode;
@@ -26,9 +36,9 @@ type Spec = {
   coverageMode?: CoverageMode;
   rounds: number;
 };
-type Norm = { text: string; min: number; max: number; approximate?: boolean };
+export type Norm = { text: string; min: number; max: number; approximate?: boolean };
 type AgeProfile = { id: string; label: string; norms: Record<CellKey, Norm> };
-type CellInfo = {
+export type CellInfo = {
   key: CellKey;
   name: string;
   morphology: string;
@@ -197,106 +207,6 @@ function cellByKey(key: CellKey) {
   return CELLS.find((item) => item.key === key) || CELLS[0];
 }
 
-function normalizeText(value: string) {
-  return value
-    .toLowerCase()
-    .replace(/ё/g, "е")
-    .replace(/й/g, "и")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function compactText(value: string) {
-  return normalizeText(value).replace(/\s+/g, "");
-}
-
-function levenshtein(a: string, b: string) {
-  if (a === b) return 0;
-  if (!a.length) return b.length;
-  if (!b.length) return a.length;
-
-  const previous = Array.from({ length: b.length + 1 }, (_, index) => index);
-  for (let i = 1; i <= a.length; i += 1) {
-    let diagonal = previous[0];
-    previous[0] = i;
-
-    for (let j = 1; j <= b.length; j += 1) {
-      const saved = previous[j];
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      previous[j] = Math.min(
-        previous[j] + 1,
-        previous[j - 1] + 1,
-        diagonal + cost,
-      );
-      diagonal = saved;
-    }
-  }
-  return previous[b.length];
-}
-
-/**
- * Учебная проверка текста:
- * - не учитывает регистр, ё/е, й/и, пробелы и дефисы;
- * - принимает обычные грамматические окончания («базофил» / «базофилы»);
- * - допускает небольшую опечатку в длинном термине.
- *
- * Смысл ответа не подменяется: числовые значения проверяются отдельно.
- */
-function textMatchesTerm(input: string, terms: string[]) {
-  const value = compactText(input);
-  if (!value) return false;
-
-  return terms.some((term) => {
-    const target = compactText(term);
-    if (!target) return false;
-    if (value.includes(target) || target.includes(value)) return true;
-
-    const distance = levenshtein(value, target);
-    const limit = target.length >= 9 ? 2 : 1;
-    return distance <= limit;
-  });
-}
-
-function cellMatches(input: string, cell: CellInfo) {
-  const aliases: Record<CellKey, string[]> = {
-    neutrophils: ["нейтрофил", "нейтрофилы"],
-    lymphocytes: ["лимфоцит", "лимфоциты"],
-    monocytes: ["моноцит", "моноциты"],
-    eosinophils: ["эозинофил", "эозинофилы"],
-    basophils: ["базофил", "базофилы"],
-  };
-
-  return textMatchesTerm(input, [cell.name, ...(aliases[cell.key] || [])]);
-}
-
-function numbers(value: string): number[] {
-  return (value.match(/\d+(?:[.,]\d+)?/g) || []).map((x) => Number(x.replace(",", ".")));
-}
-
-function closeNumber(a: number, b: number, tolerance = 0.15) {
-  return Math.abs(a - b) <= tolerance;
-}
-
-function normMatches(input: string, norm: Norm) {
-  const nums = numbers(input);
-  if (norm.approximate) return nums.length >= 1 && closeNumber(nums[0], norm.min, 1);
-  return nums.length >= 2 && closeNumber(nums[0], norm.min, 0.2) && closeNumber(nums[1], norm.max, 0.2);
-}
-
-function resultMatches(input: string, expected: number) {
-  const nums = numbers(input);
-  return nums.length >= 1 && closeNumber(nums[0], expected, 0.15);
-}
-
-function resultLabel(value: number) {
-  return String(value).replace(".", ",") + "%";
-}
-
-function randomBetween(min: number, max: number) {
-  return min + Math.random() * (max - min);
-}
-
 function createCase(
   round: number,
   sourceMode: SourceMode,
@@ -304,34 +214,37 @@ function createCase(
   coverageMode: CoverageMode,
   startCellOffset: number,
 ): Case {
-  const age = AGE_PROFILES[Math.floor(Math.random() * AGE_PROFILES.length)];
+  const seed = caseSeed(round, startCellOffset, sourceMode, visualMode, coverageMode);
+  const random = caseRandom(seed);
+  const age = AGE_PROFILES[Math.floor(random() * AGE_PROFILES.length)];
   const cellIndex =
     coverageMode === "all"
       ? (startCellOffset + round) % GUARANTEED_LEUKOCYTE_ORDER.length
-      : Math.floor(Math.random() * GUARANTEED_LEUKOCYTE_ORDER.length);
+      : Math.floor(random() * GUARANTEED_LEUKOCYTE_ORDER.length);
   const cell = CELLS.find((item) => item.key === GUARANTEED_LEUKOCYTE_ORDER[cellIndex]) || CELLS[0];
   const norm = age.norms[cell.key];
   const supportsLow = Boolean(CONCLUSION_TERMS[cell.key].low.length);
   const statusPool: Deviation[] = supportsLow ? ["normal", "high", "low"] : ["normal", "high"];
-  const deviation = statusPool[Math.floor(Math.random() * statusPool.length)];
+  const deviation = statusPool[Math.floor(random() * statusPool.length)];
 
   let result: number;
   if (norm.approximate) {
     if (deviation === "normal") result = norm.min;
-    else if (deviation === "high") result = Math.round((norm.max + randomBetween(8, 18)) * 10) / 10;
-    else result = Math.max(0.1, Math.round((norm.min - randomBetween(6, 15)) * 10) / 10);
+    else if (deviation === "high") result = Math.round((norm.max + randomBetween(8, 18, random)) * 10) / 10;
+    else result = Math.max(0.1, Math.round((norm.min - randomBetween(6, 15, random)) * 10) / 10);
   } else if (deviation === "normal") {
-    result = Math.round(randomBetween(norm.min, norm.max) * 10) / 10;
+    result = Math.round(randomBetween(norm.min, norm.max, random) * 10) / 10;
   } else if (deviation === "high") {
     const delta = Math.max(1, (norm.max - norm.min) * 0.35);
-    result = Math.round((norm.max + randomBetween(Math.max(0.5, delta * 0.35), delta)) * 10) / 10;
+    result = Math.round((norm.max + randomBetween(Math.max(0.5, delta * 0.35), delta, random)) * 10) / 10;
   } else {
     const delta = Math.max(0.5, norm.min * 0.45);
-    result = Math.round(Math.max(0.1, norm.min - randomBetween(Math.max(0.2, delta * 0.5), delta)) * 10) / 10;
+    result = Math.round(Math.max(0.1, norm.min - randomBetween(Math.max(0.2, delta * 0.5), delta, random)) * 10) / 10;
   }
 
-  const id = ["case", String(round), String(Date.now())].join("-");
-  const draw = visualMode === "drawing" || (visualMode === "mixed" && Math.random() < 0.5);
+  // id — стабильный ключ карточки: он же ключ кэша черновика ответа.
+  const id = ["case", String(round), String(seed)].join("-");
+  const draw = visualMode === "drawing" || (visualMode === "mixed" && random() < 0.5);
 
   if (draw) {
     return {
@@ -343,7 +256,7 @@ function createCase(
       deviation,
       source: "local",
       visual: "drawing",
-      drawingVariant: Math.random() < 0.5 ? 0 : 1,
+      drawingVariant: random() < 0.5 ? 0 : 1,
       identificationScope: "single_cell",
       identificationHint: "Определите клетку самостоятельно по её морфологии. Название клетки заранее не подсказывается.",
     };
@@ -358,7 +271,7 @@ function createCase(
   } else if (sourceMode === "external") {
     source = external.length ? "external" : "local";
   } else if (local.length && external.length) {
-    source = Math.random() < 0.55 ? "local" : "external";
+    source = random() < 0.55 ? "local" : "external";
   } else if (local.length) {
     source = "local";
   } else {
@@ -366,7 +279,7 @@ function createCase(
   }
 
   if (source === "local" && local.length) {
-    const visual = local[Math.floor(Math.random() * local.length)];
+    const visual = local[Math.floor(random() * local.length)];
     return {
       id,
       age,
@@ -384,7 +297,7 @@ function createCase(
   }
 
   if (source === "external" && external.length) {
-    const visual = external[Math.floor(Math.random() * external.length)];
+    const visual = external[Math.floor(random() * external.length)];
     return {
       id,
       age,
@@ -415,11 +328,20 @@ function createCase(
     deviation,
     source: "local",
     visual: "drawing",
-    drawingVariant: Math.random() < 0.5 ? 0 : 1,
+    drawingVariant: random() < 0.5 ? 0 : 1,
     identificationScope: "single_cell",
     identificationHint: "Реальный кадр для этой клетки недоступен в выбранном банке, поэтому используется проверенный учебный рисунок. Название заранее не подсказывается.",
   };
 }
+
+/**
+ * Стартовое смещение и черновики карточек — на уровне модуля: страница может
+ * перемонтировать тренажёр (смена вкладки, повторный рендер родителя), и
+ * карточка вместе с уже набранными ответами должна остаться той же (B-126).
+ * Ключ — стабильный id карточки, поэтому чужой раунд не подхватится.
+ */
+const SESSION_CELL_OFFSET = Math.floor(Math.random() * GUARANTEED_LEUKOCYTE_ORDER.length);
+const SESSION_CASES = new Map<string, RoundSnapshot>();
 
 const EMPTY: Answers = { cell: "", norm: "", result: "", conclusion: "", diagnosis: "" };
 
@@ -444,7 +366,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
   const [round, setRound] = useState(0);
   const [history, setHistory] = useState<RoundSnapshot[]>([]);
   const historyRef = useRef<RoundSnapshot[]>([]);
-  const [startCellOffset, setStartCellOffset] = useState(() => Math.floor(Math.random() * GUARANTEED_LEUKOCYTE_ORDER.length));
+  const [startCellOffset, setStartCellOffset] = useState(() => SESSION_CELL_OFFSET);
   const [currentCase, setCurrentCase] = useState<Case | null>(null);
   const [answers, setAnswers] = useState<Answers>(EMPTY);
   const [evaluation, setEvaluation] = useState<Evaluation | null>(null);
@@ -454,12 +376,28 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
   const [grades, setGrades] = useState<number[]>([]);
 
   const actualMode = spec.mode === "mixed" ? "case" : spec.mode;
+  // Пространство ключей кэша: два тренажёра с разными спеками не должны
+  // обмениваться черновиками, даже если раунд и смещение совпали.
+  const sessionKey = useMemo(
+    () => `${spec.title}|${spec.rounds}|${spec.mode}|${spec.sourceMode}|${spec.visualMode}|${spec.coverageMode}`,
+    [spec],
+  );
 
   useEffect(() => {
     if (actualMode !== "case") return;
 
-    const saved = historyRef.current[round];
+    const sourceMode = spec.sourceMode || "mixed";
+    const visualMode = spec.visualMode || "mixed";
+    const coverageMode = spec.coverageMode || "all";
+    const seed = caseSeed(round, startCellOffset, sourceMode, visualMode, coverageMode);
+    const caseId = ["case", String(round), String(seed)].join("-");
+    // Сначала — снимок этой сессии, затем черновик, переживший перемонтирование.
+    const saved = historyRef.current[round] ?? SESSION_CASES.get(`${sessionKey}:${caseId}`);
     if (saved) {
+      const rest = [...historyRef.current];
+      rest[round] = saved;
+      historyRef.current = rest;
+      setHistory(rest);
       setCurrentCase(saved.caseData);
       setAnswers(saved.answers);
       setEvaluation(saved.evaluation);
@@ -468,19 +406,15 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
       return;
     }
 
-    const nextCase = createCase(
-      round,
-      spec.sourceMode || "mixed",
-      spec.visualMode || "mixed",
-      spec.coverageMode || "all",
-      startCellOffset,
-    );
-    const next = [...historyRef.current];
-    next[round] = {
+    const nextCase = createCase(round, sourceMode, visualMode, coverageMode, startCellOffset);
+    const snapshot: RoundSnapshot = {
       caseData: nextCase,
       answers: EMPTY,
       evaluation: null,
     };
+    SESSION_CASES.set(`${sessionKey}:${nextCase.id}`, snapshot);
+    const next = [...historyRef.current];
+    next[round] = snapshot;
     historyRef.current = next;
     setHistory(next);
     setCurrentCase(nextCase);
@@ -488,7 +422,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
     setEvaluation(null);
     setImageUrl(null);
     setImageFailed(false);
-  }, [actualMode, round, spec.sourceMode, spec.visualMode, spec.coverageMode, startCellOffset]);
+  }, [actualMode, round, sessionKey, spec.sourceMode, spec.visualMode, spec.coverageMode, startCellOffset]);
 
   useEffect(() => {
     let cancelled = false;
@@ -512,44 +446,82 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
     return () => { cancelled = true; };
   }, [currentCase]);
 
+  /**
+   * Ввод сразу фиксируется в снимке раунда: проверка и восстановление читают
+   * один и тот же набор «карточка + ответы», поэтому ответы не могут уехать
+   * на другой препарат (B-126).
+   */
   function update(field: keyof Answers, value: string) {
-    setAnswers((prev) => ({ ...prev, [field]: value }));
+    setAnswers((prev) => {
+      const nextAnswers = { ...prev, [field]: value };
+      const caseData = historyRef.current[round]?.caseData ?? currentCase;
+      if (caseData) {
+        const draft: RoundSnapshot = {
+          caseData,
+          answers: nextAnswers,
+          evaluation: historyRef.current[round]?.evaluation ?? null,
+        };
+        const next = [...historyRef.current];
+        next[round] = draft;
+        historyRef.current = next;
+        SESSION_CASES.set(`${sessionKey}:${caseData.id}`, draft);
+      }
+      return nextAnswers;
+    });
   }
 
   function evaluate(event: FormEvent) {
     event.preventDefault();
     if (!currentCase || evaluation) return;
 
-    const info = cellByKey(currentCase.cell);
+    // Проверяем ровно ту карточку, к которой привязаны ответы, а не «текущую»:
+    // если состояние успело пересобраться, ответ всё равно останется честным.
+    const gradedCase = historyRef.current[round]?.caseData ?? currentCase;
+    const info = cellByKey(gradedCase.cell);
     const cellCorrect = cellMatches(answers.cell, info);
 
-    const normCorrect = normMatches(answers.norm, currentCase.norm);
-    const resultCorrect = resultMatches(answers.result, currentCase.result);
-    const conclusionTerms = CONCLUSION_TERMS[currentCase.cell][currentCase.deviation];
+    const normCorrect = normMatches(answers.norm, gradedCase.norm);
+    const resultCorrect = resultMatches(answers.result, gradedCase.result);
+    const conclusionTerms = CONCLUSION_TERMS[gradedCase.cell][gradedCase.deviation];
     const conclusionCorrect = textMatchesTerm(answers.conclusion, conclusionTerms);
 
     const diagnosisTerms =
-      currentCase.deviation === "normal"
+      gradedCase.deviation === "normal"
         ? ["норма", "норм", "нет отклонений", "без отклонений"]
-        : info[currentCase.deviation === "high" ? "highHypotheses" : "lowHypotheses"];
+        : info[gradedCase.deviation === "high" ? "highHypotheses" : "lowHypotheses"];
     const diagnosisCorrect = textMatchesTerm(answers.diagnosis, diagnosisTerms);
 
     const baseCorrect = [cellCorrect, normCorrect, resultCorrect, conclusionCorrect].every(Boolean);
     const grade: 2 | 4 | 5 = !baseCorrect ? 2 : diagnosisCorrect ? 5 : 4;
 
-    setEvaluation({ cell: cellCorrect, norm: normCorrect, result: resultCorrect, conclusion: conclusionCorrect, diagnosis: diagnosisCorrect, grade });
+    const nextEvaluation: Evaluation = {
+      cell: cellCorrect,
+      norm: normCorrect,
+      result: resultCorrect,
+      conclusion: conclusionCorrect,
+      diagnosis: diagnosisCorrect,
+      grade,
+    };
+    const snapshot: RoundSnapshot = { caseData: gradedCase, answers, evaluation: nextEvaluation };
+    const next = [...historyRef.current];
+    next[round] = snapshot;
+    historyRef.current = next;
+    SESSION_CASES.set(`${sessionKey}:${gradedCase.id}`, snapshot);
+    setEvaluation(nextEvaluation);
     setGrades((prev) => [...prev, grade]);
   }
 
   function saveCurrentSnapshot() {
     if (!currentCase) return;
     const next = [...historyRef.current];
-    next[round] = {
+    const snapshot: RoundSnapshot = {
       caseData: currentCase,
       answers,
       evaluation,
     };
+    next[round] = snapshot;
     historyRef.current = next;
+    SESSION_CASES.set(`${sessionKey}:${currentCase.id}`, snapshot);
     setHistory(next);
   }
 
@@ -574,6 +546,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
   function restart() {
     setRound(0);
     historyRef.current = [];
+    SESSION_CASES.clear();
     setHistory([]);
     setStartCellOffset(Math.floor(Math.random() * GUARANTEED_LEUKOCYTE_ORDER.length));
     setGrades([]);

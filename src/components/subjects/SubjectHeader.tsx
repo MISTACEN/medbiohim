@@ -1,20 +1,26 @@
 "use client";
 
 /**
- * Шапка предмета: возврат к каталогу, название и нагрузка, зачётка, верхняя
- * навигация разделов и чипсы подразделов.
+ * Шапка предмета: возврат к каталогу, название и нагрузка, зачётка и
+ * единственный ряд вкладок разделов.
+ *
+ * B-157: раньше под рядом разделов шла вторая строка «режимов» — вместе с
+ * вкладками внутри панелей это давало четыре уровня подряд до первого
+ * действия. Режимы переехали внутрь панели (SubjectModeNav), у шапки остался
+ * один ряд вкладок.
  */
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { semester } from "@/components/subjects/tabs-config";
+import { SubjectTabs } from "@/components/subjects/SubjectTabs";
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
 
 export function SubjectHeader({ page }: { page: SubjectController }) {
-  const { subject, course, sem, gradebook, nav, subnav, group, tab, selectTab, openGroup } = page;
+  const { subject, course, sem, gradebook, nav, group, openGroup } = page;
 
   return (
     <>
-      <Link href="/subjects" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+      <Link href="/subjects" className="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">
         <ChevronLeft className="h-4 w-4" />К предметам
       </Link>
 
@@ -50,52 +56,7 @@ export function SubjectHeader({ page }: { page: SubjectController }) {
         )}
       </section>
 
-      <nav className="mobile-scroll-x flex flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-wrap" role="tablist" aria-label="Разделы предмета">
-        {nav.map(({ id, label, Icon }) => {
-          const active = group === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              onClick={() => openGroup(id)}
-              className={
-                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
-                (active
-                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50")
-              }
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          );
-        })}
-      </nav>
-
-      {subnav.length > 1 && (
-        // Чипсы режимов на мобильных прокручиваются горизонтально, а не ломают строку.
-        <nav className="mobile-scroll-x flex flex-nowrap gap-1.5 overflow-x-auto pb-1 md:flex-wrap" aria-label="Режимы раздела">
-          {subnav.map(({ id, label }) => {
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={() => selectTab(id)}
-                className={
-                  "min-h-8 shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                  (active ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:bg-slate-100 hover:text-slate-700")
-                }
-              >
-                {label}
-              </button>
-            );
-          })}
-        </nav>
-      )}
+      <SubjectTabs nav={nav} active={group} onSelect={openGroup} />
     </>
   );
 }

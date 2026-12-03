@@ -57,7 +57,19 @@ export type Question = {
   parts: QuestionPart[];
 };
 export type AnswerKey = {
-  parts: Record<string, { correct: string[]; explanation: string }>;
+  parts: Record<
+    string,
+    {
+      correct: string[];
+      explanation: string;
+      /**
+       * Допустимые синонимы текстового ответа (название карточки, алиасы гида,
+       * подписи структур). В варианты они не попадают: это только словарь для
+       * проверки «по смыслу», иначе подсказка выдала бы ответ.
+       */
+      accept?: string[];
+    }
+  >;
 };
 export type Submitted = Record<string, string[] | undefined>;
 

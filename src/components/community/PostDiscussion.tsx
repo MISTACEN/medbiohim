@@ -179,7 +179,7 @@ export function PostDiscussion({ post, onChanged }: { post: Post; onChanged: () 
             className="w-full rounded-xl border border-[var(--status-critical-border)] px-3 py-2 text-sm"
           />
           <div className="mt-2 flex gap-2">
-            <button type="button" disabled={busy || !reportReason.trim()} onClick={() => void sendReport()} className="rounded-xl bg-[var(--status-critical-fg)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">Отправить жалобу</button>
+            <button type="button" disabled={busy || !reportReason.trim()} onClick={() => void sendReport()} className="rounded-xl bg-[var(--status-critical-fg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)] disabled:opacity-50">Отправить жалобу</button>
             <button type="button" onClick={() => setReporting(false)} className="rounded-xl border border-[var(--status-critical-border)] px-3 py-1.5 text-xs">Отмена</button>
           </div>
         </div>

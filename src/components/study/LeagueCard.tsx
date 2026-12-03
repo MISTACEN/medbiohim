@@ -4,25 +4,27 @@
  * Лига недели (фаза 2.10): очки за учебные события (тесты, ДЗ, отработки,
  * SRS, лекции) за текущую неделю — анти-чит по построению, события пишет
  * только воркер. Показываем свою лигу, место в топе и ближайших соперников.
+ *
+ * B-238: платформенный /league и групповой /study-prep/league грузит
+ * useStudyAside одной волной; блок получает готовый срез.
  */
-import { useEffect, useState } from "react";
-import { Award, Loader2, Trophy } from "lucide-react";
-import { getLeague, type LeagueData } from "@/lib/features-api";
-import { getWeeklyLeague, type WeeklyLeague as GroupLeague } from "@/lib/api/misc";
-import { describeApiError } from "@/lib/errors";
+import { Award, Trophy } from "lucide-react";
+import type { WeeklyLeague as GroupLeague } from "@/lib/api/misc";
+import type { StudyLeague } from "./use-study-aside";
 
 /**
- * B-199: цвета лиги были рассчитаны на тёмный фон (text-yellow-300 на
- * bg-yellow-400/10 = 1.32:1 в светлой теме). Теперь у уровня два оттенка:
- * тёмный для светлых тем и светлый для тёмных — `dark:` идёт от класса
- * `.dark`, который выставляет ThemeProvider.
+ * B-199: бейдж уровня красился парой Tailwind-палитр (text-yellow-300 на
+ * bg-yellow-400/15). Пара «жёлтый на жёлтом» давала 1.2:1, а `dark:`-вариант
+ * зависел от того, подсвечен ли контейнер классом `.dark`, а не от темы.
+ * Теперь у каждого уровня семантическая тройка темы (fg/bg/border), и она
+ * контрастна во всех семи темах по построению токенов.
  */
 const TIER_STYLES: Record<string, string> = {
-  "Алмаз": "text-cyan-700 dark:text-cyan-300 border-cyan-600/40 bg-cyan-500/10",
-  "Платина": "text-slate-700 dark:text-slate-200 border-slate-500/40 bg-slate-400/15",
-  "Золото": "text-yellow-700 dark:text-yellow-300 border-yellow-600/40 bg-yellow-400/15",
-  "Серебро": "text-zinc-700 dark:text-zinc-200 border-zinc-500/40 bg-zinc-400/15",
-  "Бронза": "text-orange-700 dark:text-orange-300 border-orange-600/40 bg-orange-500/10",
+  "Алмаз": "text-[var(--status-info-fg)] border-[var(--status-info-border)] bg-[var(--status-info-bg)]",
+  "Платина": "text-[var(--status-neutral-fg)] border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)]",
+  "Золото": "text-[var(--status-warn-fg)] border-[var(--status-warn-border)] bg-[var(--status-warn-bg)]",
+  "Серебро": "text-[var(--status-neutral-fg)] border-[var(--status-neutral-border)] bg-[var(--status-neutral-bg)]",
+  "Бронза": "text-[var(--status-critical-fg)] border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]",
 };
 
 const KIND_LABELS: Record<string, string> = {
@@ -39,44 +41,23 @@ function tierStyle(name: string): string {
   return TIER_STYLES[name] || "text-[var(--text)] border-[var(--border)] bg-[var(--primary-soft)]";
 }
 
-export function LeagueCard() {
-  const [data, setData] = useState<LeagueData | null>(null);
-  const [group, setGroup] = useState<GroupLeague | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      // Оба источника — платформенный /league (топ с именами) и групповой
-      // /study-prep/league (анонимное место в своей группе) — грузим параллельно;
-      // группа не обязательна: её строка рисуется, только если есть группа.
-      const [result, groupResult] = await Promise.all([getLeague(), getWeeklyLeague().catch(() => null)]);
-      if (cancelled) return;
-      setLoading(false);
-      if (groupResult?.ok) setGroup(groupResult.data);
-      if (!result.ok) {
-        setError(describeApiError(result.error));
-        return;
-      }
-      setData(result.data);
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
+export function LeagueCard({ data, loading }: { data: StudyLeague | null; loading: boolean }) {
   if (loading) {
     return (
       <section className="card p-4">
         <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold"><Trophy className="h-4 w-4 text-[var(--primary)]" /> Лига недели</h2>
-        <p className="mt-2 inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Считаем очки…</p>
+        <div className="mt-3 h-[84px] animate-pulse rounded-xl bg-[var(--border)]/40" aria-hidden />
       </section>
     );
   }
 
-  // Лига недоступна — тихо не рисуем блок: он не обязан появляться в каждой вкладке.
-  if (error || !data) return null;
+  const league = data?.league ?? null;
+  const group: GroupLeague | null = data?.group ?? null;
 
-  const { my, top, total } = data;
+  // Лига недоступна — тихо не рисуем блок: он не обязан появляться в каждой вкладке.
+  if (!league) return null;
+
+  const { my, top, total } = league;
   const progress = my.next_league && my.points > 0
     ? Math.min(100, Math.round(((my.points / (my.points + my.next_league.remaining)) * 100)))
     : my.points > 0 ? 100 : 0;

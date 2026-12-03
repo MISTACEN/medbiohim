@@ -491,7 +491,7 @@ export default function SubjectQuestionBank({
                             const correct = option && typeof option === "object" && option.correct === true;
                             return (
                               <li key={optionIndex} className={"flex items-start gap-2 rounded-lg px-1.5 py-1 " + (correct ? "bg-[var(--status-ok-bg)]" : "")}>
-                                <span className={"mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-bold " + (correct ? "bg-[var(--status-ok-fg)] text-white" : "bg-slate-100 text-slate-500")}>
+                                <span className={"mt-0.5 flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1 text-[11px] font-bold " + (correct ? "bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)]" : "bg-slate-100 text-slate-500")}>
                                   {option?.key != null && String(option.key).trim() ? String(option.key) : String.fromCharCode(65 + optionIndex)}
                                 </span>
                                 <span className="min-w-0 flex-1">

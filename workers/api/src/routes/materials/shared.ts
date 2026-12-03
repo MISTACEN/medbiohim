@@ -2,6 +2,10 @@ import type { Env } from "../../env";
 import { createServiceClient } from "../../lib/supabase";
 import { BlobError, Bucket } from "@upstash/blob";
 
+// Контракт списка материалов (превью и ссылка на оригинал) — в отдельном
+// модуле без импортов, чтобы он был проверяем тестами.
+export { attachSource, previewFromHtml, MATERIAL_PREVIEW_LIMIT } from "./attach";
+
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export function getBlobBucket(env: Env): Bucket | null {
@@ -132,50 +136,6 @@ export async function resolveSourceMeta(db: any, env: Env, sourceKey: string | n
   }
   if (looksLikePath) return { sourcePath: key, mime: null, title: null };
   return { sourcePath: key, mime: null, title: null };
-}
-
-export async function attachSource(db: any, rows: any[]) {
-  const keys = [...new Set(rows.map((row) => String(row.source_key || "")).filter(Boolean))];
-  const sourcesById = new Map<string, any>();
-  if (keys.length) {
-    const { data, error } = await db
-      .from("content_sources")
-      .select("id,title,source_path,mime_type,original_format,source_archive,note,file_id")
-      .in("id", keys);
-    if (!error) for (const source of data || []) sourcesById.set(String(source.id), source);
-  }
-  return rows.map((row) => {
-    const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
-    const file = Array.isArray(row.files) ? row.files[0] : row.files;
-    const source = sourcesById.get(String(row.source_key || ""));
-    return {
-      ...row,
-      subjects: subject || null,
-      files: file || null,
-      source: source
-        ? {
-            id: source.id,
-            title: source.title,
-            source_path: source.source_path,
-            mime_type: source.mime_type,
-            original_format: source.original_format,
-            source_archive: source.source_archive,
-            note: source.note,
-            file_id: source.file_id || row.file_id || file?.id || null,
-            download_url: null,
-          }
-        : file
-          ? {
-              id: file.id,
-              title: file.original_name,
-              source_path: file.object_key,
-              mime_type: file.mime_type,
-              file_id: file.id,
-              download_url: null,
-            }
-          : null,
-    };
-  });
 }
 
 export async function fetchBlobObject(bucket: Bucket, candidates: string[]) {

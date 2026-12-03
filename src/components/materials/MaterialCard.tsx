@@ -3,7 +3,8 @@
 /** Карточка материала в сетке: иконка типа, метаданные и действия. */
 import { BookOpen, ExternalLink, File, FileText, Presentation } from "lucide-react";
 import { type ApiMaterial } from "@/lib/api";
-import { stripHtml, typeLabel } from "@/components/materials/model";
+import { typeLabel } from "@/components/materials/model";
+import { originalLinkLabel, previewText } from "@/components/subjects/tabs-config";
 
 function FileIcon({ type }: { type?: string | null }) {
   const t = String(type || "").toLowerCase();
@@ -24,11 +25,35 @@ export function MaterialCard({ material, onRead }: { material: ApiMaterial; onRe
         <span>{typeLabel(m.type)}</span>
       </div>
       {m.source?.name && <div className="mt-1 line-clamp-1 text-xs text-slate-400">Источник: {m.source.name}</div>}
-      {stripHtml(m.content_html) && <p className="mt-3 line-clamp-3 text-sm text-slate-600">{stripHtml(m.content_html)}</p>}
+      {/* Превью вместо полного OCR-текста: `line-clamp-3` прячет вид, но не
+          узлы, поэтому под ним оставались все 82 534 символа (B-208). */}
+      {previewText(m.content_preview || m.content_html) && (
+        <p className="mt-3 line-clamp-3 text-sm text-slate-600">{previewText(m.content_preview || m.content_html)}</p>
+      )}
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" className="btn-primary text-xs" onClick={() => onRead(m)}>Читать</button>
-        {m.source?.id ? <a href={"/materials/source?key=" + encodeURIComponent(String(m.source.id))} className="btn-pill inline-flex items-center gap-1 text-xs"><FileText className="h-3.5 w-3.5" /> Метаданные</a> : null}
-        {m.source?.download_url ? <a href={m.source.download_url} target="_blank" rel="noreferrer" className="btn-pill inline-flex items-center gap-1 text-xs"><ExternalLink className="h-3.5 w-3.5" /> Исходник</a> : null}
+        <button type="button" className="btn-primary text-xs" onClick={() => onRead(m)} aria-label={`Читать материал «${m.title}»`}>
+          Читать
+        </button>
+        {m.source?.id ? (
+          <a
+            href={"/materials/source?key=" + encodeURIComponent(String(m.source.id))}
+            aria-label={`Метаданные материала «${m.title}»`}
+            className="btn-pill inline-flex items-center gap-1 text-xs"
+          >
+            <FileText className="h-3.5 w-3.5" aria-hidden /> Метаданные
+          </a>
+        ) : null}
+        {m.source?.download_url ? (
+          <a
+            href={m.source.download_url}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={`${originalLinkLabel(m.source)} — ${m.title}`}
+            className="btn-pill inline-flex items-center gap-1 text-xs"
+          >
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden /> {originalLinkLabel(m.source)}
+          </a>
+        ) : null}
       </div>
     </article>
   );

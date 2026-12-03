@@ -98,33 +98,43 @@ export function HistologyTrainerFilters({
   return (
     <>
       <div>
-        <h3 className="text-sm font-bold text-slate-900">Тип</h3>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <h3 id="content-type-label" className="text-sm font-bold text-slate-900">Тип</h3>
+        <div
+          className="mt-3 flex flex-wrap gap-2"
+          role="radiogroup"
+          aria-labelledby="content-type-label"
+        >
           {([["all", "Всё"], ["preparation", "Микропрепараты"], ["electronogram", "Электронограммы"]] as [TrainingContentType, string][]).map((x) => (
             <label key={x[0]} className={"rounded-xl border px-4 py-2 text-sm " + (contentType === x[0] ? "border-indigo-400 bg-indigo-50" : "")}>
-              <input type="radio" className="mr-2" checked={contentType === x[0]} onChange={() => setContentType(x[0])} />{x[1]}
+              <input type="radio" name="content-type" className="mr-2" checked={contentType === x[0]} onChange={() => setContentType(x[0])} />{x[1]}
             </label>
           ))}
         </div>
       </div>
       <div>
-        <h3 className="text-sm font-bold text-slate-900">Режим ответа</h3>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <h3 id="answer-mode-label" className="text-sm font-bold text-slate-900">Режим ответа</h3>
+        <div
+          className="mt-3 flex flex-wrap gap-2"
+          role="radiogroup"
+          aria-labelledby="answer-mode-label"
+        >
           {labelModes.map((x) => (
             <label key={x[0]} className={"inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm " + (labelMode === x[0] ? "border-indigo-400 bg-indigo-50" : "")}>
-              <input type="radio" className="mr-2" checked={labelMode === x[0]} onChange={() => setLabelMode(x[0])} />{x[1]}
+              <input type="radio" name="answer-mode" className="mr-2" checked={labelMode === x[0]} onChange={() => setLabelMode(x[0])} />{x[1]}
             </label>
           ))}
         </div>
       </div>
       <div>
-        <h3 className="text-sm font-bold text-slate-900">Количество</h3>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <h3 id="question-count-label" className="text-sm font-bold text-slate-900">Количество</h3>
+        {/* Это кнопки-переключатели, а не табы: выбранное количество сообщается
+            через `aria-pressed`, иначе состояние читается только по цвету (B-125). */}
+        <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-labelledby="question-count-label">
           {["10", "20", "30", "50"].map((n) => (
-            <button key={n} type="button" onClick={() => { setCount(n); setAllQuestions(false); }} className={"rounded-xl border px-3 py-2 text-sm " + (!allQuestions && count === n ? "border-indigo-400 bg-indigo-50 font-semibold" : "")}>{n}</button>
+            <button key={n} type="button" aria-pressed={!allQuestions && count === n} onClick={() => { setCount(n); setAllQuestions(false); }} className={"rounded-xl border px-3 py-2 text-sm " + (!allQuestions && count === n ? "border-indigo-400 bg-indigo-50 font-semibold" : "")}>{n}</button>
           ))}
-          <button type="button" onClick={() => setAllQuestions(true)} className={"rounded-xl border px-3 py-2 text-sm " + (allQuestions ? "border-indigo-400 bg-indigo-50 font-semibold" : "")}>Все</button>
-          <input value={custom} onChange={(e) => { setCustom(e.target.value); setAllQuestions(false); }} placeholder="своё" className="w-20 rounded-xl border px-3 py-2 text-sm" />
+          <button type="button" aria-pressed={allQuestions} onClick={() => setAllQuestions(true)} className={"rounded-xl border px-3 py-2 text-sm " + (allQuestions ? "border-indigo-400 bg-indigo-50 font-semibold" : "")}>Все</button>
+          <input value={custom} aria-label="Своё количество вопросов" inputMode="numeric" onChange={(e) => { setCustom(e.target.value); setAllQuestions(false); }} placeholder="своё" className="w-20 rounded-xl border px-3 py-2 text-sm" />
         </div>
       </div>
       <div>
@@ -138,7 +148,7 @@ export function HistologyTrainerFilters({
           {topicsForSetup.map((tg) => {
             const on = selectedTopics.includes(tg);
             return (
-              <button key={tg} type="button" onClick={() => setSelectedTopics((v) => on ? v.filter((x) => x !== tg) : [...v, tg])}
+              <button key={tg} type="button" aria-pressed={on} onClick={() => setSelectedTopics((v) => on ? v.filter((x) => x !== tg) : [...v, tg])}
                 className={"rounded-xl border px-3 py-2 text-sm " + (on ? "border-indigo-400 bg-indigo-50 font-semibold" : "")}>
                 {topicLabel(tg)}
               </button>

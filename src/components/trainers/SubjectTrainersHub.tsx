@@ -8,7 +8,7 @@
  * терялись среди крови. Теперь сверху четыре вкладки, и в каждый момент открыт
  * ровно один раздел: тренажёр, свои препараты, кровь или SRS.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import { BookOpen, Brain, Check, Droplets, Flame, ImagePlus, Microscope, RotateCcw } from "lucide-react";
 import MyPreparations from "@/components/trainers/MyPreparations";
 import { LeukocyteDifferentialTrainer } from "@/components/lectures/LeukocyteDifferentialTrainer";
@@ -26,10 +26,10 @@ import {
 type Rating = 1 | 2 | 3 | 4;
 
 const RATINGS: Array<{ r: Rating; label: string; hint: string; className: string }> = [
-  { r: 1, label: "Снова", hint: "~1 мин", className: "bg-red-500 hover:bg-red-600 text-white" },
-  { r: 2, label: "Трудно", hint: "короче", className: "bg-[var(--status-warn-fg)] hover:bg-[var(--status-warn-fg)] text-white" },
-  { r: 3, label: "Хорошо", hint: "SM-2", className: "bg-[var(--status-ok-fg)] hover:bg-[var(--status-ok-fg)] text-white" },
-  { r: 4, label: "Легко", hint: "длиннее", className: "bg-sky-500 hover:bg-sky-600 text-white" },
+  { r: 1, label: "Снова", hint: "~1 мин", className: "bg-[var(--status-critical-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
+  { r: 2, label: "Трудно", hint: "короче", className: "bg-[var(--status-warn-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
+  { r: 3, label: "Хорошо", hint: "SM-2", className: "bg-[var(--status-ok-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
+  { r: 4, label: "Легко", hint: "длиннее", className: "bg-[var(--status-info-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
 ];
 
 type Tab = "trainer" | "mine" | "blood" | "srs";
@@ -49,6 +49,30 @@ const BLOOD_TABS = [
 ] as const;
 
 type BloodTab = (typeof BLOOD_TABS)[number]["id"];
+
+/**
+ * Клавиатура вкладок: стрелки, Home/End. Без этого `role="tab"` — только
+ * декорация: скринридер и клавиатура не могут перейти на соседнюю вкладку.
+ * Фокус переводится на реальную кнопку, а не на иконку внутри неё (B-115/B-118).
+ */
+function handleTabKeys(
+  event: KeyboardEvent<HTMLDivElement>,
+  prefix: string,
+  ids: readonly string[],
+  current: string,
+  select: (id: string) => void,
+) {
+  const index = ids.indexOf(current);
+  let next = -1;
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % ids.length;
+  else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + ids.length) % ids.length;
+  else if (event.key === "Home") next = 0;
+  else if (event.key === "End") next = ids.length - 1;
+  if (next < 0) return;
+  event.preventDefault();
+  select(ids[next]);
+  document.getElementById(`${prefix}-tab-${ids[next]}`)?.focus();
+}
 
 function SrsPanel() {
   const [scope, setScope] = useState<"shared" | "personal">("shared");
@@ -160,11 +184,13 @@ function SrsPanel() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => { setScope("shared"); void refresh("shared"); }} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (scope === "shared" ? "border-indigo-500 bg-indigo-100 text-indigo-800" : "bg-white text-slate-600")}>Общие</button>
-        <button type="button" onClick={() => { setScope("personal"); void refresh("personal"); }} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (scope === "personal" ? "border-indigo-500 bg-indigo-100 text-indigo-800" : "bg-white text-slate-600")}>Мои</button>
+      {/* Переключатель источника колоды — кнопки-переключатели, поэтому
+          состояние сообщается через `aria-pressed`, а не только цветом (B-135). */}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Источник карточек">
+        <button type="button" aria-pressed={scope === "shared"} onClick={() => { setScope("shared"); void refresh("shared"); }} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (scope === "shared" ? "border-indigo-500 bg-indigo-100 text-indigo-800" : "bg-white text-slate-600")}>Общие</button>
+        <button type="button" aria-pressed={scope === "personal"} onClick={() => { setScope("personal"); void refresh("personal"); }} className={"rounded-full border px-3 py-1.5 text-xs font-bold " + (scope === "personal" ? "border-indigo-500 bg-indigo-100 text-indigo-800" : "bg-white text-slate-600")}>Мои</button>
         {scope === "shared" ? (
-          <button type="button" onClick={() => void loadMore()} disabled={busy} className="ml-auto rounded-full border px-3 py-1.5 text-xs font-semibold disabled:opacity-40">{busy ? "Загружаю…" : "+20 новых"}</button>
+          <button type="button" onClick={() => void loadMore()} disabled={busy} aria-label="Добавить 20 новых карточек в колоду" className="ml-auto rounded-full border px-3 py-1.5 text-xs font-semibold disabled:opacity-40">{busy ? "Загружаю…" : "+20 новых"}</button>
         ) : null}
       </div>
 
@@ -238,16 +264,25 @@ export function SubjectTrainersHub({ lectureHref = "?tab=lectures" }: { lectureH
         </a>
       </header>
 
-      <div role="tablist" aria-label="Разделы практики" className="sticky top-2 z-10 -mx-1 overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 px-2 py-2 backdrop-blur">
-        <div className="flex flex-nowrap items-center gap-1.5">
+      <div className="sticky top-2 z-10 -mx-1 overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--card)]/95 px-2 py-2 backdrop-blur">
+        <div
+          role="tablist"
+          aria-label="Разделы практики"
+          aria-orientation="horizontal"
+          className="flex flex-nowrap items-center gap-1.5"
+          onKeyDown={(event) => handleTabKeys(event, "hub", TABS.map((item) => item.id), tab, (id) => setTab(id as Tab))}
+        >
           {TABS.map(({ id, label, Icon }) => {
             const active = tab === id;
             return (
               <button
                 key={id}
+                id={`hub-tab-${id}`}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-controls={`hub-panel-${id}`}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setTab(id)}
                 className={
                   "inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition " +
@@ -256,13 +291,22 @@ export function SubjectTrainersHub({ lectureHref = "?tab=lectures" }: { lectureH
                     : "border-[var(--border)] bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-700")
                 }
               >
-                <Icon className="h-3.5 w-3.5" /> {label}
+                {/* Иконка декоративна: доступное имя вкладки — её текст, а не
+                    отдельный узел svg в a11y-tree. */}
+                <Icon aria-hidden="true" className="h-3.5 w-3.5" /> {label}
               </button>
             );
           })}
         </div>
       </div>
 
+      <div
+        role="tabpanel"
+        id={`hub-panel-${tab}`}
+        aria-labelledby={`hub-tab-${tab}`}
+        tabIndex={0}
+        className="focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+      >
       {tab === "trainer" && <HistologyTrainer embedded />}
 
       {tab === "mine" && (
@@ -274,15 +318,25 @@ export function SubjectTrainersHub({ lectureHref = "?tab=lectures" }: { lectureH
 
       {tab === "blood" && (
         <section className="space-y-4">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Тренажёры крови">
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Тренажёры крови"
+            onKeyDown={(event) =>
+              handleTabKeys(event, "blood", BLOOD_TABS.map((item) => item.id), bloodTab, (id) => setBloodTab(id as BloodTab))
+            }
+          >
             {BLOOD_TABS.map((item) => {
               const active = bloodTab === item.id;
               return (
                 <button
                   key={item.id}
+                  id={`blood-tab-${item.id}`}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  aria-controls={`blood-panel-${item.id}`}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setBloodTab(item.id)}
                   className={
                     "rounded-xl border px-3 py-2 text-sm font-semibold transition " +
@@ -297,12 +351,20 @@ export function SubjectTrainersHub({ lectureHref = "?tab=lectures" }: { lectureH
             })}
           </div>
 
+          <div
+            role="tabpanel"
+            id={`blood-panel-${bloodTab}`}
+            aria-labelledby={`blood-tab-${bloodTab}`}
+            tabIndex={0}
+            className="focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
+          >
           {bloodTab === "leukocytes" && (
             <LeukocyteDifferentialTrainer raw={JSON.stringify({ title: "Лейкоцитарная формула — тренажёр", mode: "case", sourceMode: "mixed", rounds: 12 })} />
           )}
           {bloodTab === "norms" && <BloodNormTableTrainer />}
           {bloodTab === "meaning" && <BloodMeaningTrainer />}
           {bloodTab === "blood-preparations" && <BloodPreparationTrainer />}
+          </div>
         </section>
       )}
 
@@ -312,6 +374,7 @@ export function SubjectTrainersHub({ lectureHref = "?tab=lectures" }: { lectureH
           <SrsPanel />
         </section>
       )}
+      </div>
     </div>
   );
 }

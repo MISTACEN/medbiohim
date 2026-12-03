@@ -10,50 +10,78 @@
  * академического состояния, прогресса и отработок; к ним ведут якоря в шапке,
  * чтобы страница не читалась одной сплошной простынёй.
  *
+ * B-236: защищённые разделы монтируются только после готовности сессии, поэтому
+ * истёкший токен больше не даёт пачку 401 до `auth/me`. B-238: правая колонка
+ * получает данные одним заходом из useStudyHub. B-239: id секций берутся из
+ * STUDY_SECTIONS, а HashScroll доводит переход к якорю после рендера.
+ *
  * Смысловые блоки страницы:
  *  1. сводка — прогресс, ДЗ, тесты, долги, дни до КР;
  *  2. план на сегодня — ИИ-план (context_scope=study) с фолбэком по срокам;
- *  3. лента «Ближайшее» — аттестации, ДЗ, отработки одним таймлайном
- *     (общий buildAgenda с /schedule), у аттестаций — ИИ-чеклист и план;
- *  4. слабые места и очередь карточек SRS;
+ *  3. лента «Ближайшее» — аттестации, ДЗ, отработки одним таймлайном;
+ *  4. слабые места, карточки SRS и вспомогательные виджеты справа;
  *  5. ИИ-ассистент с учебным контекстом;
- *  6. подробные разделы: план, прогресс, отработки, подготовка к КР.
+ *  6. подробные разделы: подготовка, учебный план, прогресс, отработки.
  *
  * Старые адреса /academic, /assignments и /progress ведут сюда якорями.
- *
- * Состояние — в useStudyHub, сводка в шапке — в StudySummaryHeader,
- * остальные блоки — готовые компоненты раздела study.
  */
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { FileText, Loader2, LogIn } from "lucide-react";
 
 import { AcademicSection } from "@/components/learning/AcademicSection";
 import { AssignmentsSection } from "@/components/learning/AssignmentsSection";
 import { ProgressSection } from "@/components/learning/ProgressSection";
 import { StudySection } from "@/components/learning/StudySection";
 import { AgendaTimeline } from "@/components/study/AgendaTimeline";
+import { BadgeCollection } from "@/components/study/BadgeCollection";
+import { DailyCard } from "@/components/study/DailyCard";
+import { DailyQuests } from "@/components/study/DailyQuests";
+import ExamAgent from "@/components/study/ExamAgent";
+import { HashScroll } from "@/components/study/HashScroll";
+import { LeagueCard } from "@/components/study/LeagueCard";
 import { PrepChecklist } from "@/components/study/PrepChecklist";
 import { PrepPlan } from "@/components/study/PrepPlan";
-import { RecentActivity } from "@/components/study/RecentActivity";
-import { StreakHeatmap } from "@/components/study/StreakHeatmap";
-import { DailyQuests } from "@/components/study/DailyQuests";
-import { DailyCard } from "@/components/study/DailyCard";
 import { PresenceBadge } from "@/components/study/PresenceBadge";
-import { BadgeCollection } from "@/components/study/BadgeCollection";
-import ExamAgent from "@/components/study/ExamAgent";
+import { RecentActivity } from "@/components/study/RecentActivity";
 import { SrsDueCard } from "@/components/study/SrsDueCard";
-import { LeagueCard } from "@/components/study/LeagueCard";
+import { StreakHeatmap } from "@/components/study/StreakHeatmap";
 import { StudyAssistant } from "@/components/study/StudyAssistant";
+import { StudySummaryHeader } from "@/components/study/StudySummaryHeader";
 import { TodayPlan } from "@/components/study/TodayPlan";
 import { WeakTopics } from "@/components/study/WeakTopics";
 import { useStudyHub } from "@/components/study/useStudyHub";
-import { StudySummaryHeader } from "@/components/study/StudySummaryHeader";
+
+/** Заглушка вместо защищённых разделов: пока сессия проверяется или её нет. */
+function SessionGate({ loading }: { loading: boolean }) {
+  if (loading) {
+    return (
+      <div className="card flex items-center gap-3 p-6 text-sm text-[var(--muted)]" role="status" aria-live="polite">
+        <Loader2 className="h-4 w-4 animate-spin" /> Проверяем сессию — разделы загрузятся сразу после входа.
+      </div>
+    );
+  }
+  return (
+    <div className="card flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 className="text-base font-bold">Прогресс, отработки и учебный план</h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Эти разделы считаются по вашей сессии. Войдите — и они загрузятся без лишних запросов и ошибок.
+        </p>
+      </div>
+      <Link href="/login?next=%2Fstudy" className="btn btn-primary inline-flex w-fit items-center gap-2 text-sm">
+        <LogIn className="h-4 w-4" /> Войти
+      </Link>
+    </div>
+  );
+}
 
 export default function StudyPage() {
   const hub = useStudyHub();
+  const { aside } = hub;
 
   return (
     <div className="mx-auto max-w-[1320px] space-y-5">
+      <HashScroll ready={hub.ready} />
       <StudySummaryHeader hub={hub} />
 
       <div className="grid gap-5 lg:grid-cols-3 lg:items-start">
@@ -66,25 +94,31 @@ export default function StudyPage() {
           </section>
         </div>
 
-        <aside className="space-y-5">
-          <div><PresenceBadge /></div>
-          <WeakTopics academic={hub.academic} />
-          <SrsDueCard />
-          <LeagueCard />
-          <RecentActivity />
-          <StreakHeatmap />
-          <DailyCard />
-          <DailyQuests />
-          <BadgeCollection />
-        </aside>
+        {hub.ready ? (
+          <aside className="space-y-5" aria-label="Сводка и вспомогательные блоки">
+            <div><PresenceBadge presence={aside.presence.data} loading={aside.presence.loading} /></div>
+            <WeakTopics academic={hub.academic} />
+            <SrsDueCard summary={aside.srs.data} loading={aside.srs.loading} />
+            <LeagueCard data={aside.league.data} loading={aside.league.loading} />
+            <RecentActivity items={aside.activity.data ?? []} loading={aside.activity.loading} error={aside.activity.error} />
+            <StreakHeatmap streak={aside.streak.data} loading={aside.streak.loading} />
+            <DailyCard card={aside.card.data} loading={aside.card.loading} />
+            <DailyQuests data={aside.quests.data} loading={aside.quests.loading} />
+            <BadgeCollection data={aside.badges.data} loading={aside.badges.loading} />
+          </aside>
+        ) : (
+          <aside aria-hidden />
+        )}
       </div>
 
-      <section id="prep" className="scroll-mt-24">
+      {/* Локальный план подготовки и импорт конспекта не требуют сессии:
+          StudySection читает программу и localStorage, запросов к API не делает. */}
+      <section id="prep" className="scroll-mt-24" aria-label="План подготовки">
         <StudySection />
       </section>
 
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-        <ExamAgent />
+        {hub.ready ? <ExamAgent /> : <div />}
         <StudyAssistant />
       </div>
 
@@ -103,17 +137,27 @@ export default function StudyPage() {
         </Link>
       </section>
 
-      <section id="plan" className="scroll-mt-24">
-        <AcademicSection />
-      </section>
+      {hub.ready ? (
+        <>
+          <section id="plan" className="scroll-mt-24" aria-labelledby="study-plan-title">
+            <div className="mb-3">
+              <h2 id="study-plan-title" className="text-lg font-bold tracking-tight">Учебный план</h2>
+              <p className="mt-0.5 text-sm text-[var(--muted)]">Официальный план кафедры, текущая сессия и академические требования.</p>
+            </div>
+            <AcademicSection />
+          </section>
 
-      <section id="progress" className="scroll-mt-24">
-        <ProgressSection />
-      </section>
+          <section id="progress" className="scroll-mt-24">
+            <ProgressSection />
+          </section>
 
-      <section id="assignments" className="scroll-mt-24">
-        <AssignmentsSection />
-      </section>
+          <section id="assignments" className="scroll-mt-24">
+            <AssignmentsSection />
+          </section>
+        </>
+      ) : (
+        <SessionGate loading={hub.session.status === "loading"} />
+      )}
 
       {hub.prepTarget ? <PrepChecklist item={hub.prepTarget} onClose={() => hub.setPrepTarget(null)} /> : null}
       {hub.planTarget ? <PrepPlan item={hub.planTarget} onClose={() => hub.setPlanTarget(null)} /> : null}

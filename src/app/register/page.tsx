@@ -75,17 +75,17 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4" style={{ background: "#F8FAFC" }}>
-      <div className="w-full max-w-md rounded-2xl border border-white/60 bg-white/90 p-8 shadow-lg">
+    <div className="relative flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-[var(--text)] shadow-lg">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
             <Shield className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Регистрация</h1>
-          <p className="text-sm text-slate-500">Создание аккаунта студента</p>
+          <h1 className="text-2xl font-extrabold text-[var(--text)]">Регистрация</h1>
+          <p className="text-sm text-[var(--muted)]">Создание аккаунта студента</p>
         </div>
 
-        <button type="button" onClick={() => startGoogleOAuth()} className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm hover:bg-slate-50">
+        <button type="button" onClick={() => startGoogleOAuth()} className="mb-5 flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] shadow-sm hover:bg-[var(--primary-soft)]">
           Продолжить с Google
         </button>
 
@@ -104,7 +104,7 @@ export default function RegisterPage() {
           </Field>
           {error && <div className="rounded-xl bg-[var(--status-critical-bg)] px-3 py-2 text-sm text-[var(--status-critical-fg)]">{error}</div>}
           {info && <div className="rounded-xl bg-[var(--status-ok-bg)] px-3 py-2 text-sm text-[var(--status-ok-fg)]">{info}</div>}
-          <button type="submit" disabled={loading} className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white disabled:opacity-60">
+          <button type="submit" disabled={loading} className="btn-primary w-full py-2.5 text-sm font-semibold disabled:opacity-60">
             {loading ? "Создание…" : "Создать аккаунт"}
           </button>
         </form>

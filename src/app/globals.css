@@ -38,6 +38,7 @@ html[data-theme="classic-light"] {
   --status-pending-fg: #6d28d9;
   --status-pending-bg: #f5f3ff;
   --status-pending-border: rgba(109, 40, 217, 0.3);
+  --status-solid-ink: #ffffff;
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
 
@@ -83,6 +84,7 @@ html.dark[data-theme="classic-dark"] {
   --status-pending-fg: #c4b5fd;
   --status-pending-bg: rgba(196, 181, 253, 0.12);
   --status-pending-border: rgba(196, 181, 253, 0.35);
+  --status-solid-ink: #0b1220;
   --input-border: rgba(226, 232, 240, 0.5);
 
   --hero-from: #0f172a;
@@ -127,6 +129,7 @@ html.dark[data-theme="midnight"] {
   --status-pending-fg: #c4b5fd;
   --status-pending-bg: rgba(196, 181, 253, 0.12);
   --status-pending-border: rgba(196, 181, 253, 0.35);
+  --status-solid-ink: #0f0a19;
   --input-border: rgba(226, 232, 240, 0.5);
 
   --hero-from: #1e1b4b;
@@ -170,6 +173,7 @@ html[data-theme="aurora-glass"] {
   --status-pending-fg: #6d28d9;
   --status-pending-bg: #f5f3ff;
   --status-pending-border: rgba(109, 40, 217, 0.3);
+  --status-solid-ink: #ffffff;
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
 
@@ -214,6 +218,7 @@ html[data-theme="medical-glass"] {
   --status-pending-fg: #6d28d9;
   --status-pending-bg: #f5f3ff;
   --status-pending-border: rgba(109, 40, 217, 0.3);
+  --status-solid-ink: #ffffff;
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
 
@@ -258,6 +263,7 @@ html[data-theme="crystal-glass"] {
   --status-pending-fg: #6d28d9;
   --status-pending-bg: #f5f3ff;
   --status-pending-border: rgba(109, 40, 217, 0.3);
+  --status-solid-ink: #ffffff;
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
 
@@ -426,6 +432,12 @@ html[data-theme="crystal-glass"] .border-indigo-100 { border-color: var(--border
 .schedule-day-pill{display:flex;min-width:76px;flex-direction:column;align-items:center;border:1px solid var(--border);border-radius:13px;padding:8px 10px;background:var(--card);color:var(--muted)}
 .schedule-day-pill b{color:var(--text)}
 .schedule-day-pill-active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+/* B-185: занятие в сетке недели красилось bg-indigo-50 — в тёмных темах
+   светлая подложка со светлым текстом давала 1.1:1, названия предметов
+   исчезали. Подложка и текст идут от темы, как у выбранного дня выше. */
+.schedule-lesson{background:var(--primary-soft);color:var(--text)}
+.schedule-lesson:hover{background:color-mix(in srgb,var(--primary) 14%,var(--primary-soft))}
+
 @media (max-width:767px){.schedule-grid{grid-template-columns:58px repeat(7,minmax(120px,1fr))}.schedule-day-head strong{font-size:14px}.schedule-tab{padding:7px 10px}}
 
 @media (max-width: 767px) {
@@ -452,6 +464,8 @@ html[data-theme="aero-glass"] {
   --sidebar-text: #294966;
   --sidebar-active: #087fe8;
   --border: rgba(57,151,214,.17);
+  /* B-189/B-235: текст на сплошной статусной заливке (--status-*-fg). */
+  --status-solid-ink: #ffffff;
   --hero-from: rgba(94,208,255,.95);
   --hero-to: rgba(49,205,166,.95);
   --body-art: radial-gradient(circle at 7% 9%,rgba(122,221,255,.48),transparent 30%),radial-gradient(circle at 92% 17%,rgba(71,231,184,.24),transparent 27%);
@@ -682,8 +696,21 @@ html[data-theme="aero-glass"] .text-slate-500 {
   100% { transform: translateX(100%); }
 }
 
-main > * {
-  animation: mbh-fade-up 320ms var(--motion-smooth) both;
+/*
+ * Анимируем только контент в потоке. Fixed-слои (backdrop модалки, нижняя
+ * навигация, тосты) исключены: `transform` от fade-up создаёт containing block,
+ * и `position: fixed` внутри `<main>` начинает считаться от документа, а не от
+ * вьюпорта — backdrop растягивается на высоту страницы, а карточка диалога
+ * уезжает ниже сгиба (B-223). `backwards` вместо `both` дополнительно не держит
+ * `transform` после окончания анимации.
+ */
+main > *:not(.fixed):not([data-motion="none"]) {
+  animation: mbh-fade-up 320ms var(--motion-smooth) backwards;
+}
+
+main > .fixed,
+main > [data-motion="none"] {
+  animation: none;
 }
 
 .card,
@@ -779,7 +806,9 @@ a:active,
 }
 
 @media (max-width: 640px) {
-  main > * { animation-duration: 260ms; }
+  main > *:not(.fixed):not([data-motion="none"]) {
+    animation-duration: 260ms;
+  }
 
   .mobile-scroll-x > * {
     scroll-snap-align: start;

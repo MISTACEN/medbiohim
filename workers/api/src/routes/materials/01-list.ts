@@ -53,7 +53,7 @@ materials.get("/", requireAuth, async (c) => {
         const { body, status } = fail("DB_UNAVAILABLE", "Материалы недоступны", 503, rid);
         return c.json(body, status as 503);
       }
-      const items = await attachSource(db, data || []);
+      const items = await attachSource(db, data || [], { list: true });
       return c.json(ok({ items }, rid));
     }
     const data = await cached("materials:list", { subjectId, type }, async () => {
@@ -83,7 +83,7 @@ materials.get("/", requireAuth, async (c) => {
       if (type) query = query.eq("type", type);
       const { data, error } = await query;
       if (error) throw new Error(error.message || "materials unavailable");
-      return attachSource(db, data || []);
+      return attachSource(db, data || [], { list: true });
     }, { store: getRedis(c.env), waitUntil });
     return c.json(ok({ items: data }, rid));
   } catch (error) {

@@ -26,7 +26,7 @@ export function SubjectCard({ item, examWindows, openTutor }: {
           <div className="font-semibold leading-snug text-[var(--text)]">{s.name}</div>
           {s.blurb && <p className="mt-1 line-clamp-2 text-xs text-[var(--muted)]">{s.blurb}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-            {ex && <span className={`rounded-full px-2 py-0.5 ${ex.tone === "exam" ? "bg-[var(--status-critical-fg)] text-white" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"}`}>{ex.tone === "exam" ? "⚡" : "📅"} {ex.label}</span>}
+            {ex && <span className={`rounded-full px-2 py-0.5 ${ex.tone === "exam" ? "bg-[var(--status-critical-fg)] text-[var(--status-solid-ink)]" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"}`}>{ex.tone === "exam" ? "⚡" : "📅"} {ex.label}</span>}
             {controlLabel(s.control_type) && <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[var(--primary)]">{controlLabel(s.control_type)}</span>}
             {s.total_hours != null && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.total_hours} ч{s.credits != null ? ` / ${s.credits} з.е.` : ""}</span>}
             {s.hours_note && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.hours_note}</span>}

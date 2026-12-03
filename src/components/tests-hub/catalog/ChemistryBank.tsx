@@ -51,7 +51,7 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
                 из того же раздела можно собрать вариант по seed. */}
             <Link
               href="/chemistry/practice"
-              className="inline-flex items-center gap-1 rounded-full bg-[var(--status-ok-fg)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--status-ok-fg)]"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--status-ok-fg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)] hover:bg-[var(--status-ok-fg)]"
             >
               <ListChecks className="h-3.5 w-3.5" /> Генератор вариантов
             </Link>

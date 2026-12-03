@@ -4,29 +4,16 @@
  * Блок «Повторить карточки» — очередь SRS (SM-2) из /srs/summary.
  * Ведёт в деку /cards (с подсказкой scope по умолчанию) и подсказывает
  * сформировать колоду из банка, если карточек ещё нет.
+ * Сводку грузит useStudyAside вместе с остальной правой колонкой (B-238).
  */
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Layers, Loader2 } from "lucide-react";
-import { srsSummary, type SrsSummary } from "@/lib/features-api";
+import { Layers } from "lucide-react";
+import type { SrsSummary } from "@/lib/features-api";
 
-export function SrsDueCard() {
-  const [summary, setSummary] = useState<SrsSummary | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    void srsSummary().then((response) => {
-      if (cancelled) return;
-      if (response.ok) setSummary(response.data);
-      setLoading(false);
-    });
-    return () => { cancelled = true; };
-  }, []);
-
+export function SrsDueCard({ summary, loading }: { summary: SrsSummary | null; loading: boolean }) {
   const due = Number(summary?.due ?? 0);
   const total = Number(summary?.total ?? 0);
-  const fresh = Number((summary as any)?.new_available ?? 0);
+  const fresh = Number(summary?.new_available ?? 0);
 
   return (
     <section className="card p-4">
@@ -37,7 +24,11 @@ export function SrsDueCard() {
         <Link href="/cards" className="text-xs font-semibold text-[var(--primary)]">Открыть деку →</Link>
       </div>
       {loading ? (
-        <p className="mt-3 inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Считаем очередь…</p>
+        <div className="mt-3 grid grid-cols-3 gap-2" aria-hidden>
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="h-[58px] animate-pulse rounded-xl bg-[var(--border)]/40" />
+          ))}
+        </div>
       ) : !summary ? (
         <p className="mt-3 text-sm text-[var(--muted)]">Дека недоступна — войдите, чтобы собирать и повторять карточки.</p>
       ) : (

@@ -5,20 +5,19 @@
  * повторение карточек, один тест и разбор лекции. Факт берётся из событий за
  * сегодня и очереди SRS на сервере, поэтому галочки честные и обновляются сами.
  * Без штрафов и таймеров: цель не сделана — просто осталась открытой.
+ * Загрузку целей делает useStudyAside (B-238), здесь только действие «Забрать».
  */
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Gift, Loader2, Target } from "lucide-react";
-import { claimDailyChest, getDailyQuests, type DailyChest, type DailyQuest } from "@/lib/api/misc";
+import { claimDailyChest, type DailyChest, type DailyQuest } from "@/lib/api/misc";
 import { describeApiError } from "@/lib/errors";
+import { useState } from "react";
+import type { StudyQuests } from "./use-study-aside";
 
-export function DailyQuests() {
-  const [quests, setQuests] = useState<DailyQuest[]>([]);
-  const [done, setDone] = useState(0);
-  const [chest, setChest] = useState<DailyChest | null>(null);
+export function DailyQuests({ data, loading }: { data: StudyQuests | null; loading: boolean }) {
   const [claiming, setClaiming] = useState(false);
+  const [claimed, setClaimed] = useState<DailyChest | null>(null);
   const [chestError, setChestError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
 
   async function claimChest() {
     if (claiming) return;
@@ -30,7 +29,7 @@ export function DailyQuests() {
       setChestError(describeApiError(response.error));
       return;
     }
-    setChest({
+    setClaimed({
       bonus: Number(response.data?.bonus || 0),
       unlocked: true,
       claimed: true,
@@ -38,31 +37,23 @@ export function DailyQuests() {
     });
   }
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const response = await getDailyQuests();
-      if (cancelled) return;
-      if (response.ok) {
-        setQuests(Array.isArray(response.data?.quests) ? response.data.quests : []);
-        setDone(Number(response.data?.done || 0));
-        setChest(response.data?.chest ?? null);
-      }
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm text-[var(--muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Цели дня…
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <div className="h-5 w-32 animate-pulse rounded bg-[var(--border)]/40" aria-hidden />
+        <div className="mt-3 space-y-2" aria-hidden>
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="h-12 animate-pulse rounded-xl bg-[var(--border)]/30" />
+          ))}
+        </div>
       </div>
     );
   }
+
+  const quests: DailyQuest[] = data?.quests ?? [];
+  const done = Number(data?.done || 0);
   if (!quests.length) return null;
+  const chest = claimed ?? data?.chest ?? null;
 
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm">
@@ -88,7 +79,7 @@ export function DailyQuests() {
                 className={
                   "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border " +
                   (quest.done
-                    ? "border-[var(--status-ok-fg)] bg-[var(--status-ok-fg)] text-white"
+                    ? "border-[var(--status-ok-fg)] bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)]"
                     : "border-[var(--border)]")
                 }
                 aria-hidden

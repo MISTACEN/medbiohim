@@ -164,7 +164,7 @@ export function EffectsReference({ className }: { className?: string }) {
         <div className="mt-3 flex flex-wrap gap-2">
           <Link
             href={`/tests/preparation/${EFFECT_TEST.id}?mode=prepare&count=20`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--status-ok-fg)] px-3 py-2 text-sm font-bold text-white"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--status-ok-fg)] px-3 py-2 text-sm font-bold text-[var(--status-solid-ink)]"
           >
             Тренировка · 20 вопросов <ArrowUpRight className="h-4 w-4" />
           </Link>

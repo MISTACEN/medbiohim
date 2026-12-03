@@ -228,6 +228,7 @@ export default function ExamAgent() {
                                   type="button"
                                   className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]"
                                   aria-expanded={expanded}
+                                  aria-controls={`exam-answer-${item.id}`}
                                   onClick={() =>
                                     setOpen((current) => {
                                       const next = new Set(current);
@@ -246,11 +247,15 @@ export default function ExamAgent() {
                                 </span>
                               )}
                             </div>
-                            {expanded && item.answer && (
-                              <p className="mt-2 whitespace-pre-line rounded-xl bg-slate-50 p-2.5 text-sm leading-6 text-slate-600">
+                            {item.answer ? (
+                              <p
+                                id={`exam-answer-${item.id}`}
+                                hidden={!expanded}
+                                className="mt-2 whitespace-pre-line rounded-xl bg-slate-50 p-2.5 text-sm leading-6 text-slate-600"
+                              >
                                 {item.answer}
                               </p>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                       </li>

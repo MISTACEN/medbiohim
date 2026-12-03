@@ -18,7 +18,8 @@ export function useAuditPanel() {
   const [offset, setOffset] = useState(0);
   const [table, setTable] = useState("");
   const [rollbackTables, setRollbackTables] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
+  // true с первого рендера: иначе до эффекта успевает мигнуть «Записей нет».
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [ok, setOk] = useState("");
   const [details, setDetails] = useState<Record<string, AuditDetail | null>>({});

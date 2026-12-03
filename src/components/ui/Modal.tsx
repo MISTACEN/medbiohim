@@ -11,12 +11,22 @@
  * Компонент — оболочка, а не диалог: заголовок, тело и кнопки передаёт
  * вызывающий, поэтому `useConfirm` может рисовать свой `alertdialog`
  * с иконкой предупреждения, а редактор — обычную форму.
+ *
+ * Фокус, Tab-ловушка, возврат фокуса и блокировка прокрутки страницы лежат в
+ * `useDialogA11y` (B-222): раньше окно открывалось с фокусом на `document.body`,
+ * а Tab уходил в страницу под затемнением.
+ *
+ * Затемнение помечено `data-motion="none"`: `main > *` анимирует fade-up
+ * (`transform`), а transform на прямом ребёнке `<main>` превращает
+ * `position: fixed` в relative-to-document и растягивает backdrop на высоту
+ * документа (B-223).
  */
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
+import { useDialogA11y } from "./dialogA11y";
 
 export type ModalRole = "dialog" | "alertdialog";
 export type ModalLevel = 50 | 60 | 70;
-export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl";
+export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl" | "5xl";
 
 const LEVEL_CLASSES: Record<ModalLevel, string> = {
   50: "z-50",
@@ -30,6 +40,7 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   lg: "max-w-2xl",
   xl: "max-w-4xl",
   "2xl": "max-w-6xl",
+  "5xl": "max-w-5xl",
 };
 
 type Props = {
@@ -47,6 +58,8 @@ type Props = {
   /** Клик по затемнению закрывает так же, как Escape. */
   closeOnBackdrop?: boolean;
   closeOnEscape?: boolean;
+  /** `false` — карточка без стилей `.card` (полноэкранные читалки задают свои). */
+  card?: boolean;
   className?: string;
 };
 
@@ -62,34 +75,33 @@ export function Modal({
   level = 60,
   closeOnBackdrop = true,
   closeOnEscape = true,
+  card = true,
   className = "",
 }: Props) {
-  useEffect(() => {
-    if (!open || !closeOnEscape) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, closeOnEscape, onClose]);
+  const dialogRef = useDialogA11y<HTMLDivElement>({
+    open,
+    onEscape: closeOnEscape ? onClose : undefined,
+  });
 
   if (!open) return null;
 
   return (
     <div
+      data-motion="none"
       className={"fixed inset-0 grid place-items-center bg-black/40 p-4 " + LEVEL_CLASSES[level]}
       onClick={closeOnBackdrop ? onClose : undefined}
     >
       <div
+        ref={dialogRef}
         role={role}
         aria-modal="true"
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}
         aria-label={labelledBy ? undefined : label}
-        className={["card w-full", SIZE_CLASSES[size], className].filter(Boolean).join(" ")}
+        tabIndex={-1}
+        className={["w-full focus:outline-none", card ? "card" : "", SIZE_CLASSES[size], className]
+          .filter(Boolean)
+          .join(" ")}
         onClick={(event) => event.stopPropagation()}
       >
         {children}

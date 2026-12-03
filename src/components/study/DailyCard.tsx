@@ -4,42 +4,39 @@
  * «Карточка дня» — одно повторение за 30 секунд прямо на /study.
  * Карточка берётся из очереди SRS (самая срочная), оценка уходит обычным
  * /srs/review: отдельного хранилища нет, прогресс тот же, что в /cards.
+ * Первую карточку приносит useStudyAside (B-238); следующую после оценки
+ * компонент запрашивает сам, уже по действию пользователя.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Loader2, RotateCcw, Sparkles, ThumbsUp } from "lucide-react";
 import { srsDue, srsReview, type SrsCard } from "@/lib/features-api";
 
-export function DailyCard() {
-  const [card, setCard] = useState<SrsCard | null>(null);
+export function DailyCard({ card, loading }: { card: SrsCard | null; loading: boolean }) {
+  const [current, setCurrent] = useState<SrsCard | null>(card);
   const [dueLeft, setDueLeft] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
 
-  const loadNext = useCallback(async () => {
+  useEffect(() => {
+    setCurrent(card);
+    setRevealed(false);
+    setDone(!card);
+  }, [card]);
+
+  async function loadNext() {
     const response = await srsDue(1);
-    if (!response.ok) {
-      setCard(null);
-      setLoading(false);
-      return;
-    }
-    const next = response.data?.items?.[0] ?? null;
-    setCard(next);
+    const next = response.ok ? response.data?.items?.[0] ?? null : null;
+    setCurrent(next);
     setRevealed(false);
     setDone(!next);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    void loadNext();
-  }, [loadNext]);
+  }
 
   async function rate(rating: 1 | 3) {
-    if (!card || busy) return;
+    if (!current || busy) return;
     setBusy(true);
-    const response = await srsReview(card.id, rating);
+    const response = await srsReview(current.id, rating);
     setBusy(false);
     if (response.ok) {
       const summary = response.data?.summary;
@@ -50,13 +47,14 @@ export function DailyCard() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm text-[var(--muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Карточка дня…
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <div className="h-5 w-36 animate-pulse rounded bg-[var(--border)]/40" aria-hidden />
+        <div className="mt-3 h-24 animate-pulse rounded-xl bg-[var(--border)]/30" aria-hidden />
       </div>
     );
   }
 
-  if (done || !card) {
+  if (done || !current) {
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm">
         <div className="flex items-center gap-2 font-bold">
@@ -83,11 +81,11 @@ export function DailyCard() {
 
       <div className="mt-3 rounded-xl border border-[var(--border)] bg-slate-50/60 px-3 py-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-          {card.subject || "Предмет"}{card.topic ? ` · ${card.topic}` : ""}
+          {current.subject || "Предмет"}{current.topic ? ` · ${current.topic}` : ""}
         </p>
-        <p className="mt-1 text-sm font-semibold leading-relaxed">{card.front}</p>
+        <p className="mt-1 text-sm font-semibold leading-relaxed">{current.front}</p>
         {revealed ? (
-          <p className="mt-2 border-t border-[var(--border)] pt-2 text-sm leading-relaxed text-[var(--muted)]">{card.back}</p>
+          <p className="mt-2 border-t border-[var(--border)] pt-2 text-sm leading-relaxed text-[var(--muted)]">{current.back}</p>
         ) : null}
       </div>
 

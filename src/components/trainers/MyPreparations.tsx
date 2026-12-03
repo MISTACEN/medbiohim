@@ -375,7 +375,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
                         type="button"
                         onClick={() => void remove(item)}
                         disabled={busyId === item.id}
-                        className="min-h-9 flex-1 rounded-lg bg-[var(--status-critical-fg)] px-3 text-[11px] font-bold text-white disabled:opacity-40"
+                        className="min-h-9 flex-1 rounded-lg bg-[var(--status-critical-fg)] px-3 text-[11px] font-bold text-[var(--status-solid-ink)] disabled:opacity-40"
                       >
                         {busyId === item.id ? "Удаляем…" : "Удалить"}
                       </button>

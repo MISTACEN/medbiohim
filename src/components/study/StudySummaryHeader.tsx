@@ -5,7 +5,7 @@ import { GraduationCap, Loader2, TriangleAlert } from "lucide-react";
 
 import { fmtDate } from "@/lib/study/agenda-fmt";
 
-import { ANCHORS } from "./study-hub-model";
+import { ANCHORS, GUEST_ANCHORS } from "./study-hub-model";
 import type { StudyHubView } from "./useStudyHub";
 
 /** Плитка сводки: цифра, пояснение и полоска прогресса. */
@@ -106,7 +106,7 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
         ) : null}
 
         <nav aria-label="Разделы страницы" className="mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3">
-          {ANCHORS.map((anchor) => (
+          {(hub.ready ? ANCHORS : GUEST_ANCHORS).map((anchor) => (
             <a
               key={anchor.href}
               href={anchor.href}

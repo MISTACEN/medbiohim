@@ -249,7 +249,7 @@ function BaseCard({ raw, lectureId }: { raw: string; lectureId?: string }) {
         <button
           type="button"
           onClick={() => { const next = !done; setDone(next); setBaseDone(lectureId || "", next); }}
-          className={"rounded-xl px-4 py-2 text-sm font-bold transition " + (done ? "bg-[var(--status-ok-fg)] text-white hover:bg-[var(--status-ok-fg)]" : "bg-white text-[var(--status-critical-fg)] shadow-sm hover:bg-[var(--status-critical-bg)]")}
+          className={"rounded-xl px-4 py-2 text-sm font-bold transition " + (done ? "bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)] hover:bg-[var(--status-ok-fg)]" : "bg-white text-[var(--status-critical-fg)] shadow-sm hover:bg-[var(--status-critical-bg)]")}
         >
           {done ? "✓ База выучена" : "Я выучил базу"}
         </button>

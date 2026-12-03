@@ -387,7 +387,7 @@ export default function StructureCanvas({
           onClick={() => setTool({ kind: "erase" })}
           className={
             tool.kind === "erase"
-              ? "inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--status-critical-fg)] px-3 text-xs font-bold text-white"
+              ? "inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--status-critical-fg)] px-3 text-xs font-bold text-[var(--status-solid-ink)]"
               : "inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700"
           }
         >

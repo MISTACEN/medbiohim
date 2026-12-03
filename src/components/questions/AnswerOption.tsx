@@ -58,9 +58,9 @@ function badgeNode(badge: ReactNode, variant: "circle" | "square", state: Answer
   if (variant === "square") {
     const tone =
       state === "correct"
-        ? "bg-[var(--status-ok-fg)] text-white"
+        ? "bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)]"
         : state === "partial"
-          ? "bg-[var(--status-warn-fg)] text-white"
+          ? "bg-[var(--status-warn-fg)] text-[var(--status-solid-ink)]"
           : state === "selected"
           ? "bg-indigo-600 text-white"
           : "bg-slate-100 text-slate-600";

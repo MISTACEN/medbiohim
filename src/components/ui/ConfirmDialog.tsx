@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
@@ -31,7 +31,6 @@ type Pending = { options: ConfirmOptions; resolve: (value: boolean) => void };
  */
 export function useConfirm() {
   const [pending, setPending] = useState<Pending | null>(null);
-  const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const confirm = useCallback((options: ConfirmOptions) => new Promise<boolean>((resolve) => {
     setPending({ options, resolve });
@@ -44,13 +43,9 @@ export function useConfirm() {
     });
   }, []);
 
-  useEffect(() => {
-    if (!pending) return;
-    // Фокус на подтверждении: Enter не должен случайно нажать «Отмена».
-    // Escape обрабатывает Modal — здесь остаётся только начальный фокус.
-    const timer = setTimeout(() => confirmButtonRef.current?.focus(), 0);
-    return () => clearTimeout(timer);
-  }, [pending]);
+  // Фокус на подтверждении: Enter не должен случайно нажать «Отмена».
+  // Ставит его `useDialogA11y` внутри `Modal` по маркеру `data-dialog-autofocus`;
+  // setTimeout здесь больше не нужен (и не гоняется с начальным фокусом окна).
 
   const dialog = pending ? (
     <Modal
@@ -74,7 +69,7 @@ export function useConfirm() {
           {pending.options.cancelLabel || "Отмена"}
         </Button>
         <Button
-          ref={confirmButtonRef}
+          data-dialog-autofocus=""
           variant={pending.options.danger ? "danger" : "primary"}
           onClick={() => close(true)}
         >

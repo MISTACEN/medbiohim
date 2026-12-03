@@ -255,6 +255,7 @@ export function buildQuestion(input: {
     distractorPool,
     title,
     random,
+    card,
     base: { image_card_id: String(card.id) },
   });
 }

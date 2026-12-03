@@ -23,7 +23,14 @@ import {
 export default function GroupManagePage() {
   const gm = useGroupManage();
 
-  if (gm.loading) return <div className="card flex items-center gap-2 p-6 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Загружаем группу…</div>;
+  if (gm.loading) {
+    return (
+      <div className="card flex items-center gap-2 p-6 text-sm text-slate-500">
+        <h1 className="sr-only">Кабинет старосты</h1>
+        <Loader2 className="h-4 w-4 animate-spin" />Загружаем группу…
+      </div>
+    );
+  }
 
   if (!gm.starosta) {
     return (
@@ -43,7 +50,7 @@ export default function GroupManagePage() {
           <p className="page-subtitle">{gm.data?.group?.display_name ? gm.data.group.display_name + " · " : ""}Поток, подгруппы, семестр, ДЗ и заявки — без изменения курса и года поступления</p>
         </div>
         <div className="flex items-center gap-2">
-          <select value={gm.groupId} onChange={(event) => void gm.load(event.target.value)} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm">
+          <select value={gm.groupId} onChange={(event) => void gm.load(event.target.value)} aria-label="Группа" className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm">
             {(gm.capabilities?.groups || []).map((group: any) => <option key={group.group_id} value={group.group_id}>{group.group_name || group.group_id}</option>)}
           </select>
           <Link href="/workshop" className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">Мастерская</Link>

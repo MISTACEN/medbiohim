@@ -38,7 +38,7 @@ export function WorkshopQueue({
                   <p className="text-xs text-slate-500">{formatWorkshopDate(item.created_at)} · v{item.version_no}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  <button type="button" onClick={() => onModerate(item.id, "approve")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-ok-fg)] px-2.5 py-1.5 text-xs font-semibold text-white"><Check className="h-3.5 w-3.5" />Одобрить</button>
+                  <button type="button" onClick={() => onModerate(item.id, "approve")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-ok-fg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)]"><Check className="h-3.5 w-3.5" />Одобрить</button>
                   <button type="button" onClick={() => onModerate(item.id, "reject")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"><X className="h-3.5 w-3.5" />Отклонить</button>
                   {item.status !== "hidden" && <button type="button" onClick={() => onModerate(item.id, "hide")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"><EyeOff className="h-3.5 w-3.5" />Скрыть</button>}
                   {/* Блок 1: хим-тесты из Workshop становятся полноценными вопросами банка. */}

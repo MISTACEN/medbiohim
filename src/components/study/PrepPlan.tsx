@@ -208,7 +208,7 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
                           className={
                             "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] transition " +
                             (entry.done
-                              ? "border-transparent bg-[var(--status-ok-fg)] text-white"
+                              ? "border-transparent bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)]"
                               : "border-[var(--border)] hover:border-[var(--primary)]")
                           }
                         >

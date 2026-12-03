@@ -27,7 +27,7 @@ export function TutorComposer({ chat }: { chat: TutorChatView }) {
           {chat.images.map((img,i)=>(
             <div key={i} className="relative">
               <img src={img} alt={"фото "+(i+1)} className="h-16 w-16 rounded-lg border border-[var(--border)] object-cover"/>
-              <button type="button" onClick={()=>chat.setImages((cur)=>cur.filter((_,j)=>j!==i))} className="absolute -right-1.5 -top-1.5 rounded-full bg-[var(--status-critical-fg)] p-0.5 text-white" aria-label="Убрать фото"><X className="h-3 w-3"/></button>
+              <button type="button" onClick={()=>chat.setImages((cur)=>cur.filter((_,j)=>j!==i))} className="absolute -right-1.5 -top-1.5 rounded-full bg-[var(--status-critical-fg)] p-0.5 text-[var(--status-solid-ink)]" aria-label="Убрать фото"><X className="h-3 w-3"/></button>
             </div>
           ))}
           {!VISION_PROVIDERS.has(chat.provider)&&<p className="self-center text-xs text-[var(--status-warn-fg)]">Модель {PROVIDER_LABEL[chat.provider]} не видит картинки — переключитесь на Gemini, GPT или Свою модель.</p>}

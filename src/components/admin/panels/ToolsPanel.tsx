@@ -7,6 +7,15 @@ import { hasToken } from "@/lib/api";
 import { AdminMissingTools } from "@/components/admin/AdminMissingTools";
 import { ToolsStorageTab } from "@/components/admin/panels/ToolsStorageTab";
 import { useToolsPanel, type ToolsTab } from "@/components/admin/panels/useToolsPanel";
+import { healthStatusRows, type HealthTone } from "@/components/admin/panels/healthStatus";
+
+const HEALTH_TONE_LABEL: Record<HealthTone, string> = { ok: "ок", warn: "внимание", fail: "сбой" };
+
+function healthToneClass(tone: HealthTone): string {
+  if (tone === "ok") return "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]";
+  if (tone === "warn") return "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]";
+  return "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]";
+}
 
 export function ToolsPanel() {
   const panel = useToolsPanel();
@@ -27,6 +36,8 @@ export function ToolsPanel() {
       </div>
     );
   }
+
+  const healthRows = backendHealth ? healthStatusRows(backendHealth) : [];
 
   const tabs: Array<[ToolsTab, string, typeof Activity]> = [
     ["learning", "ДЗ и сообщество", ShieldCheck],
@@ -108,10 +119,38 @@ export function ToolsPanel() {
       {tab === "system" && (
         <div className="card space-y-4">
           <h2 className="text-lg font-bold">Состояние backend</h2>
-          <pre className="overflow-auto rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-            {JSON.stringify(backendHealth || { status: "нет ответа" }, null, 2)}
-          </pre>
+          {/* B-219: вместо сырого JSON с ключами supabaseConfigured/storageProvider —
+              человеческие статусы; машинный ответ доступен в «технических деталях». */}
+          {healthRows.length ? (
+            <ul className="space-y-2">
+              {healthRows.map((row) => (
+                <li
+                  key={row.key}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"
+                  title={row.key}
+                >
+                  <span className="font-semibold text-slate-800">{row.label}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-xs text-slate-500">{row.value}</span>
+                    <span className={"rounded-full px-2 py-0.5 text-[11px] font-bold " + healthToneClass(row.tone)}>
+                      {HEALTH_TONE_LABEL[row.tone]}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="rounded-xl border border-dashed px-3 py-4 text-sm text-slate-500">
+              Ответа от /health пока нет — нажмите «Проверить снова».
+            </p>
+          )}
           <button type="button" className="btn-secondary" onClick={() => void load()}>Проверить снова</button>
+          <details className="rounded-xl border border-[var(--border)] px-3 py-2">
+            <summary className="cursor-pointer text-xs font-semibold text-slate-500">Технические детали (JSON)</summary>
+            <pre className="mt-2 overflow-auto rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+              {JSON.stringify(backendHealth || { status: "нет ответа" }, null, 2)}
+            </pre>
+          </details>
           <div className="rounded-2xl border p-4">
             <div className="flex items-center justify-between gap-3">
               <div>

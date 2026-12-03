@@ -21,7 +21,7 @@ export function ScheduleWeekGrid({
     <div className="overflow-x-auto rounded-2xl border">
       <table className="min-w-full border-collapse text-sm">
         <thead>
-          <tr className="bg-slate-50">
+          <tr className="bg-[var(--card)]">
             <th className="border-b p-2 text-left"> </th>
             {days.map((d) => (
               <th key={d.key} className="border-b p-2 text-center font-semibold">
@@ -33,7 +33,7 @@ export function ScheduleWeekGrid({
         <tbody>
           {SLOTS.map((hour) => (
             <tr key={hour}>
-              <td className="border-b px-2 py-6 text-xs text-slate-400">{String(hour).padStart(2, "0")}:00</td>
+              <td className="border-b px-2 py-6 text-xs text-[var(--muted)]">{String(hour).padStart(2, "0")}:00</td>
               {days.map((d) => {
                 const cell = (grouped.get(d.key) || []).filter((x) => Math.floor(timeToMinutes(x.start_time) / 60) === hour);
                 return (
@@ -49,11 +49,11 @@ export function ScheduleWeekGrid({
                         draggable
                         onDragStart={() => onDragItem(String(it.id))}
                         onClick={() => onOpenItem(it)}
-                        className="mb-1 cursor-grab rounded-lg bg-indigo-50 px-2 py-1 text-left text-xs shadow-sm hover:bg-indigo-100"
+                        className="schedule-lesson mb-1 cursor-grab rounded-lg px-2 py-1 text-left text-xs shadow-sm"
                       >
                         <div className="font-semibold">{it.subject_name || "—"}</div>
-                        <div className="text-[10px] text-slate-500">{it.teacher || ""}{it.week_parity ? ` · ${it.week_parity === "numerator" ? "числ." : it.week_parity === "denominator" ? "знам." : "все"}` : ""}</div>
-                        <div className="text-[10px] text-slate-500">{TYPE_LABELS[it.type || ""] || it.type} · {(it.start_time || "").slice(0, 5)}</div>
+                        <div className="text-[10px] text-[var(--status-info-fg)]">{it.teacher || ""}{it.week_parity ? ` · ${it.week_parity === "numerator" ? "числ." : it.week_parity === "denominator" ? "знам." : "все"}` : ""}</div>
+                        <div className="text-[10px] text-[var(--status-info-fg)]">{TYPE_LABELS[it.type || ""] || it.type} · {(it.start_time || "").slice(0, 5)}</div>
                       </div>
                     ))}
                   </td>

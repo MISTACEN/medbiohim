@@ -127,7 +127,7 @@ export function DataDeletionCard({ page }: { page: DataAccountState }) {
             type="button"
             onClick={() => void onRequestDeletion()}
             disabled={busy !== null}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--status-critical-fg)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--status-critical-fg)] disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--status-critical-fg)] px-4 py-2 text-sm font-semibold text-[var(--status-solid-ink)] transition hover:bg-[var(--status-critical-fg)] disabled:opacity-60"
           >
             {busy === "request" ? <Loader2 className="h-4 w-4 animate-spin" /> : <AlertTriangle className="h-4 w-4" />}
             {busy === "request" ? "Создаём запрос…" : "Запросить удаление аккаунта"}

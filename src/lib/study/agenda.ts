@@ -178,7 +178,10 @@ export type UseStudentAgendaResult = {
   refresh: () => void;
 };
 
-export function useStudentAgenda(): UseStudentAgendaResult {
+export function useStudentAgenda(options: { enabled?: boolean } = {}): UseStudentAgendaResult {
+  // B-236: до готовности сессии защищённые источники не запрашиваются.
+  // По умолчанию поведение прежнее (всегда включено) — /schedule не меняется.
+  const enabled = options.enabled ?? true;
   const [academic, setAcademic] = useState<AcademicState | null>(null);
   const [planner, setPlanner] = useState<AgendaData["planner"]>(null);
   const [assignments, setAssignments] = useState<MyAssignment[]>([]);
@@ -189,6 +192,10 @@ export function useStudentAgenda(): UseStudentAgendaResult {
   const refresh = useCallback(() => setReloadTick((t) => t + 1), []);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     const controller = new AbortController();
     setLoading(true);
@@ -226,7 +233,7 @@ export function useStudentAgenda(): UseStudentAgendaResult {
       cancelled = true;
       controller.abort();
     };
-  }, [reloadTick]);
+  }, [reloadTick, enabled]);
 
   const agenda = useMemo(
     () => buildAgenda({ academic, planner, assignments }),

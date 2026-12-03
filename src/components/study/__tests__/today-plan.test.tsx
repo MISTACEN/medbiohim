@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { parsePlan, renderInlinePlan } from "@/components/study/TodayPlan";
+import { normalizeInlineMarkdown, parsePlan, renderInlinePlan } from "@/components/study/TodayPlan";
 
 /**
  * B-162: ИИ-план на /study выводился markdown-разметкой — в карточке было
@@ -24,5 +24,39 @@ describe("renderInlinePlan", () => {
     render(<p>{renderInlinePlan("**Отработка** цитологии к КР")}</p>);
     expect(screen.getByText("Отработка").tagName).toBe("STRONG");
     expect(document.body.textContent).not.toContain("**");
+  });
+});
+describe("parsePlan: остатки markdown (B-162)", () => {
+  it("жирный в начале строки не теряет звёздочку", () => {
+    // Раньше маркер списка `*` съедал первую звёздочку и в карточке было
+    // «*Отработка цитологии**».
+    expect(parsePlan("**Отработка цитологии к КР** — пройти тест")).toEqual([
+      "**Отработка цитологии к КР** — пройти тест",
+    ]);
+  });
+
+  it("срезает курсив, подчёркивания, ссылки и цитаты", () => {
+    expect(parsePlan("> *важно*: __прочитать__ [тему](https://example.org)")).toEqual([
+      "важно: **прочитать** тему",
+    ]);
+  });
+
+  it("тройные маркеры сводит к одному жирному", () => {
+    expect(parsePlan("***оба*** пункта")).toEqual(["**оба** пункта"]);
+  });
+
+  it("не оставляет одиночных звёздочек и подчёркиваний", () => {
+    const [line] = parsePlan("Строка с *одиночным* и __двойным__ маркером и `кодом`");
+    // Парные **…** остаются намеренно (их рисует renderInlinePlan), одиночных быть не должно.
+    expect(line.replace(/\*\*/g, "")).not.toMatch(/[*_`]/);
+    expect(normalizeInlineMarkdown("a_b_c")).toBe("abc");
+  });
+});
+
+describe("renderInlinePlan: в DOM нет markdown", () => {
+  it("звёздочки и подчёркивания не видны как текст", () => {
+    const { container } = render(<p>{renderInlinePlan(normalizeInlineMarkdown("**Жирный** и *курсив*, __ещё__"))}</p>);
+    expect(container.textContent).not.toMatch(/[*_`]/);
+    expect(container.querySelector("strong")?.textContent).toBe("Жирный");
   });
 });

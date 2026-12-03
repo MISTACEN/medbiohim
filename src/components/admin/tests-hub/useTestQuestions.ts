@@ -6,12 +6,19 @@
  * `TestQuestionsTable` и `TestQuestionModal` этой папки.
  */
 import { useEffect, useMemo, useState } from "react";
-import { adminContentArchive, adminDbList, adminDbListAll, adminUpdateBankQuestion, hasToken, type AdminDbRow } from "@/lib/api";
+import { adminContentArchive, adminDbList, adminUpdateBankQuestion, hasToken, type AdminDbRow } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { CORRECT_TYPES, draftToPayload, toDraft, type QuestionDraft, type QuestionOption } from "./model";
 
 export type TestQuestionsController = ReturnType<typeof useTestQuestions>;
+
+/**
+ * B-183: страница грузила весь банк вопросами по 500 строк — 7 310 вопросов это
+ * ~15 последовательных запросов до первого рендера. Теперь первая страница и
+ * «Загрузить ещё»; сервер уже отдаёт `total`, поэтому счётчик честный.
+ */
+export const QUESTIONS_PAGE = 500;
 
 export function useTestQuestions() {
   const [rows, setRows] = useState<AdminDbRow[]>([]);
@@ -25,20 +32,24 @@ export function useTestQuestions() {
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [total, setTotal] = useState(0);
   const [busy, setBusy] = useState("");
   const { confirm, dialog } = useConfirm();
 
   async function load() {
     setLoading(true);
     const [questions, subjectRows, moduleRows, topicRows] = await Promise.all([
-      adminDbListAll("questions", 500, "id"),
+      adminDbList("questions", QUESTIONS_PAGE, 0, "id"),
       adminDbList("subjects", 500),
       adminDbList("modules", 500),
       adminDbList("topics", 1000),
     ]);
     setLoading(false);
     if (questions.ok) {
-      setRows(questions.data.items);
+      const items = (questions.data.items || []) as AdminDbRow[];
+      setRows(items);
+      setTotal(Number(questions.data.total ?? items.length));
       setError("");
     } else {
       setError(describeApiError(questions.error));
@@ -46,6 +57,21 @@ export function useTestQuestions() {
     if (subjectRows.ok) setSubjects(subjectRows.data.items);
     if (moduleRows.ok) setModules(moduleRows.data.items);
     if (topicRows.ok) setTopics(topicRows.data.items);
+  }
+
+  /** Следующая страница банка: тот же лимит, что и сервер, без повторов. */
+  async function loadMore() {
+    if (loadingMore || rows.length >= total) return;
+    setLoadingMore(true);
+    const result = await adminDbList("questions", QUESTIONS_PAGE, rows.length, "id");
+    setLoadingMore(false);
+    if (!result.ok) return setError(describeApiError(result.error));
+    const page = (result.data.items || []) as AdminDbRow[];
+    setRows((current) => {
+      const seen = new Set(current.map((row) => String(row.id)));
+      return [...current, ...page.filter((row) => !seen.has(String(row.id)))];
+    });
+    setTotal(Number(result.data.total ?? rows.length + page.length));
   }
 
   useEffect(() => { if (hasToken()) void load(); }, []);
@@ -157,8 +183,8 @@ export function useTestQuestions() {
     rows, subjects, modules, topics,
     subject, setSubject, module, setModule, topic, setTopic,
     moduleOptions, topicOptions, visible,
-    draft, setDraft, note, error, loading, busy,
-    load, openEditor, patchDraft, setType, addOption, removeOption, updateOption, save, archive,
+    draft, setDraft, note, error, loading, loadingMore, total, busy,
+    load, loadMore, openEditor, patchDraft, setType, addOption, removeOption, updateOption, save, archive,
     confirm, dialog,
   };
 }

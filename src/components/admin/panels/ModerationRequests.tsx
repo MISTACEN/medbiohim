@@ -33,7 +33,7 @@ export function ModerationRequests({
               {request.status === "pending" && (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <input value={notes[request.id] || ""} onChange={(event) => onNote(request.id, event.target.value)} placeholder="Комментарий" className="min-w-[160px] flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs" />
-                  <button type="button" onClick={() => onReview(request.id, true)} disabled={busy === request.id} className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-ok-fg)] px-2.5 py-1.5 text-xs font-semibold text-white"><Check className="h-3.5 w-3.5" />Одобрить</button>
+                  <button type="button" onClick={() => onReview(request.id, true)} disabled={busy === request.id} className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-ok-fg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)]"><Check className="h-3.5 w-3.5" />Одобрить</button>
                   <button type="button" onClick={() => onReview(request.id, false)} disabled={busy === request.id} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"><X className="h-3.5 w-3.5" />Отклонить</button>
                 </div>
               )}

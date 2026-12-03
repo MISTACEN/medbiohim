@@ -6,9 +6,8 @@
  * События пишет сервер (тест завершён, лекция открыта, вопрос тьютору, повторение
  * карточки, отметка ДЗ, отработка), клиент только читает свои строки. Пока
  * миграция activity_events не применена, блок честно молчит, а не показывает
- * пустую выдумку.
+ * пустую выдумку. Ленту грузит useStudyAside (B-238).
  */
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -17,10 +16,9 @@ import {
   HelpCircle,
   History,
   Layers,
-  Loader2,
   Sparkles,
 } from "lucide-react";
-import { getRecentActivity, type ActivityEvent } from "@/lib/api/misc";
+import type { ActivityEvent } from "@/lib/api/misc";
 
 const META: Record<string, { icon: typeof BookOpen; title: string; href: string }> = {
   test_finished: { icon: ClipboardCheck, title: "Тест завершён", href: "/tests" },
@@ -67,36 +65,31 @@ function detail(event: ActivityEvent): string {
   return event.subject_slug ? String(event.subject_slug) : "";
 }
 
-export function RecentActivity() {
-  const [items, setItems] = useState<ActivityEvent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [unavailable, setUnavailable] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void getRecentActivity(10).then((result) => {
-      if (cancelled) return;
-      if (result.ok) setItems(result.data.items || []);
-      else setUnavailable(true);
-      setLoading(false);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
+export function RecentActivity({
+  items,
+  loading,
+  error,
+}: {
+  items: ActivityEvent[];
+  loading: boolean;
+  error: string | null;
+}) {
   if (loading) {
     return (
       <section className="card p-4">
         <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold">
           <History className="h-4 w-4 text-[var(--primary)]" /> Недавно
         </h2>
-        <p className="mt-2 inline-flex items-center gap-2 text-sm text-[var(--muted)]">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Собираем события…
-        </p>
+        <div className="mt-3 space-y-1.5" aria-hidden>
+          {[0, 1, 2].map((index) => (
+            <div key={index} className="h-9 animate-pulse rounded-xl bg-[var(--border)]/40" />
+          ))}
+        </div>
       </section>
     );
   }
+
+  const unavailable = Boolean(error);
 
   if (!items.length) {
     return (

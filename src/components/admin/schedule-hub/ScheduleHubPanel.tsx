@@ -43,7 +43,7 @@ export function ScheduleHubPanel() {
           <Link href="/admin" className="text-sm text-primary">← Админ</Link>
           <h1 className="page-title mt-1">CMS · Расписание</h1>
           <p className="page-subtitle">Сетка · drag-and-drop · БД primary · {source || "—"}</p>
-          <div className="mt-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3"><div className="text-[11px] font-bold uppercase tracking-wide text-indigo-500">Сейчас редактируется расписание</div><div className="mt-1 text-lg font-bold text-indigo-950">{currentGroup?.name || "Группа не выбрана"}</div><div className="text-sm text-indigo-700">{currentGroup?.code || "—"} · {currentGroup?.course_number || "—"} курс · 3 семестр</div></div>
+          <div className="mt-3 rounded-2xl border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-4 py-3"><div className="text-[11px] font-bold uppercase tracking-wide text-[var(--status-info-fg)]">Сейчас редактируется расписание</div><div className="mt-1 text-lg font-bold text-[var(--text)]">{currentGroup?.name || "Группа не выбрана"}</div><div className="text-sm text-[var(--status-info-fg)]">{currentGroup?.code || "—"} · {currentGroup?.course_number || "—"} курс · 3 семестр</div></div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-secondary" onClick={addItem}><Plus className="h-4 w-4" /> Занятие</button>
@@ -76,7 +76,7 @@ export function ScheduleHubPanel() {
       {note && <div className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-2 text-sm text-[var(--status-warn-fg)]">{note}</div>}
 
       {draftOffer && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-900">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-4 py-2 text-sm text-[var(--status-info-fg)]">
           <span className="min-w-0 flex-1">
             Найден несохранённый черновик расписания от {formatDraftTime(draftOffer.savedAt)} — {draftOffer.data.items.length} занятий.
           </span>
@@ -85,7 +85,7 @@ export function ScheduleHubPanel() {
         </div>
       )}
       {loading ? (
-        <div className="flex items-center gap-2 p-8 text-slate-500"><Loader2 className="h-5 w-5 animate-spin" /> Загрузка…</div>
+        <div className="flex items-center gap-2 p-8 text-[var(--muted)]"><Loader2 className="h-5 w-5 animate-spin" /> Загрузка…</div>
       ) : (
         <ScheduleWeekGrid
           days={days}

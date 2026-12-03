@@ -10,9 +10,10 @@
  * ключ методички и не префикс правильности. Иначе правильный ответ читался по
  * разметке (см. `sealOptions` в `model-base.ts`).
  */
+import { acceptedAnswerNames } from "./answer-aliases.ts";
 import { guideStructures, sample, sealOptions, stringList } from "./model-base.ts";
 import type { DiagnosticumMode } from "./model.ts";
-import type { AnswerKey, GuideRow, Question, QuestionPart } from "./types.ts";
+import type { AnswerKey, CardRow, GuideRow, Question, QuestionPart } from "./types.ts";
 
 /** Разбор препарата словами: признаки, отличия, иначе само название. */
 function exploration(guide: GuideRow): string {
@@ -22,7 +23,7 @@ function exploration(guide: GuideRow): string {
 }
 
 /** Готовая часть задания вместе с id правильных вариантов — ключ остаётся на сервере. */
-type BuiltPart = { part: QuestionPart; correct: string[] };
+type BuiltPart = { part: QuestionPart; correct: string[]; accept?: string[] };
 
 /**
  * Собирает вопрос и ключ ответа для выбранного режима. Общие рамки задания
@@ -38,8 +39,10 @@ export function buildModeQuestion(input: {
   title: (slug: string) => string;
   random: () => number;
   base: { image_card_id: string };
+  /** Карточка банка: её название и подписи — допустимые синонимы ответа. */
+  card?: CardRow | null;
 }): { question: Question; answers: AnswerKey } | null {
-  const { base, distractorPool, guide, mode, others, random, sameSection, title } = input;
+  const { base, card, distractorPool, guide, mode, others, random, sameSection, title } = input;
 
   const namePart = (count: number): BuiltPart => {
     // Обманки без повторов и без самого препарата: иначе в задании оказывались
@@ -56,6 +59,14 @@ export function buildModeQuestion(input: {
       [{ label: guide.name, correct: true }, ...distractors.map((label) => ({ label, correct: false }))],
       random,
     );
+    // Словарь синонимов для текстового ответа: название карточки, алиасы гида и
+    // близкие структуры/подписи. В варианты он не попадает (B-128).
+    const accept = acceptedAnswerNames({
+      primary: guide.name,
+      card,
+      guide,
+      structures: structures.map(title),
+    });
     return {
       part: {
         id: "preparation",
@@ -64,6 +75,7 @@ export function buildModeQuestion(input: {
         options: sealed.options,
       },
       correct: sealed.correct,
+      accept,
     };
   };
 
@@ -143,7 +155,7 @@ export function buildModeQuestion(input: {
     const name = namePart(3);
     const parts: QuestionPart[] = [name.part];
     const answers: AnswerKey["parts"] = {
-      preparation: { correct: name.correct, explanation: exploration(guide) },
+      preparation: { correct: name.correct, accept: name.accept, explanation: exploration(guide) },
     };
 
     const structuresOnly = structuresPart();
@@ -183,7 +195,7 @@ export function buildModeQuestion(input: {
       },
       answers: {
         parts: {
-          preparation: { correct: name.correct, explanation: exploration(guide) },
+          preparation: { correct: name.correct, accept: name.accept, explanation: exploration(guide) },
         },
       },
     };
@@ -199,7 +211,7 @@ export function buildModeQuestion(input: {
       },
       answers: {
         parts: {
-          preparation: { correct: name.correct, explanation: exploration(guide) },
+          preparation: { correct: name.correct, accept: name.accept, explanation: exploration(guide) },
         },
       },
     };
@@ -240,7 +252,7 @@ export function buildModeQuestion(input: {
       answers: {
         parts: {
           statements: { correct: statements.correct, explanation: statements.explanation },
-          preparation: { correct: name.correct, explanation: exploration(guide) },
+          preparation: { correct: name.correct, accept: name.accept, explanation: exploration(guide) },
         },
       },
     };
@@ -276,6 +288,12 @@ export function buildModeQuestion(input: {
         parts: {
           preparation: {
             correct: sealed.correct,
+            accept: acceptedAnswerNames({
+              primary: guide.name,
+              card,
+              guide,
+              structures: structures.map(title),
+            }),
             explanation:
               (stringList(guide.differential).join("; ") ||
                 `Отличие от «${lookAlike.name}» — в строении и составе структур.`) +

@@ -177,10 +177,16 @@ export default function ExamQuestionsPanel({ subjectSlug }: { subjectSlug: strin
                       {item.topic && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold">{item.topic}</span>}
                       {item.type && <span className="rounded-full bg-slate-50 px-2 py-0.5">{item.type}</span>}
                       {item.has_answer ? (
+                        /* B-230: у 30+ кнопок было одно доступное имя на всех —
+                           скринридер не различал, к какому вопросу ответ.
+                           B-202: тап-таргет был ~20 px (WCAG 2.5.8 требует 24). */
                         <button
                           type="button"
                           onClick={() => toggleAnswer(item.id)}
-                          className="inline-flex items-center gap-1 rounded-full bg-[var(--status-ok-bg)] px-2 py-0.5 font-semibold text-[var(--status-ok-fg)]"
+                          aria-label={`${open ? "Скрыть" : "Показать"} ответ на вопрос ${index + 1}${
+                            item.topic ? " · " + item.topic : ""
+                          }`}
+                          className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[var(--status-ok-bg)] px-3 py-1 font-semibold text-[var(--status-ok-fg)]"
                           aria-expanded={open}
                         >
                           {open ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}

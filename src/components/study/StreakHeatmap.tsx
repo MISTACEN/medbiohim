@@ -5,10 +5,10 @@
  * активности за 16 недель. Считается на сервере из activity_events, поэтому
  * не требует отдельной таблицы и не расходится с лентой «Недавно».
  * Без наказаний: пропущенный день просто светлый, серия не «сгорает».
+ * Данные приходят из useStudyAside одним заходом (B-238).
  */
-import { useEffect, useState } from "react";
-import { Flame, Loader2 } from "lucide-react";
-import { getStudyStreak, type StudyStreak } from "@/lib/api/misc";
+import { Flame } from "lucide-react";
+import type { StudyStreak } from "@/lib/api/misc";
 
 const LEVELS = [
   "bg-[var(--border)]",
@@ -34,32 +34,18 @@ function plural(n: number): string {
   return "дней";
 }
 
-export function StreakHeatmap() {
-  const [data, setData] = useState<StudyStreak | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const response = await getStudyStreak();
-      if (cancelled) return;
-      setData(response.ok ? response.data : null);
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
+export function StreakHeatmap({ streak, loading }: { streak: StudyStreak | null; loading: boolean }) {
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm text-[var(--muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Серия дней…
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <div className="h-5 w-40 animate-pulse rounded bg-[var(--border)]/40" aria-hidden />
+        <div className="mt-3 h-[68px] animate-pulse rounded-xl bg-[var(--border)]/30" aria-hidden />
       </div>
     );
   }
-  if (!data) return null;
+  if (!streak) return null;
 
+  const data = streak;
   const current = Number(data.current_streak || 0);
   // Дни идут подряд, по 7 в столбце — недели слева направо.
   const weeks: Array<Array<{ date: string; count: number }>> = [];

@@ -134,7 +134,7 @@ export default function AdminAiUsagePage() {
       ) : null}
 
       {loading && !stats ? (
-        <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Читаем журнал…</p>
+        <p role="status" aria-live="polite" className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Читаем журнал…</p>
       ) : null}
 
       {stats ? (
@@ -186,7 +186,7 @@ export default function AdminAiUsagePage() {
             «Лимит» — запросы, отклонённые суточной квотой (до провайдера не дошли). Полные записи журнала с attempt-ами — таблица ai_call_log в Supabase (только service_role).
           </p>
         </>
-      ) : !error ? (
+      ) : !error && !loading ? (
         <div className="card p-6 text-sm text-[var(--muted)]">
           Журнал пуст: миграция 20261115_ai_call_log не применена или вызовов ещё не было.
         </div>

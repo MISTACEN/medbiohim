@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useAuth } from "@/components/auth/AuthProvider";
 import { getProgress } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { KR_DATE_DEFAULT, progressOf, HISTOLOGY_PROGRAM } from "@/lib/study/program";
@@ -9,26 +8,37 @@ import { useStudentAgenda } from "@/lib/study/agenda";
 import type { AgendaItem } from "@/lib/study/agenda";
 
 import { DONE_KEY, KR_KEY, daysBetween, isoTodayLocal, readJson, type ProgressPayload } from "./study-hub-model";
+import { useStudyAside } from "./use-study-aside";
+import { useStudySession } from "./useStudySession";
 
 /**
  * Данные хаба «Учёба»: прогресс с API, отметки плана подготовки и дата КР
- * из localStorage, лента «Ближайшее» (buildAgenda) и цели панелей подготовки.
+ * из localStorage, лента «Ближайшее» (buildAgenda), правая колонка (B-238)
+ * и единый гейт сессии (B-236).
+ *
+ * Все защищённые источники (прогресс, лента, правая колонка) включаются только
+ * когда AuthProvider уже знает пользователя. Пока сессия проверяется или её нет,
+ * запросы не уходят — иначе истёкший токен давал пачку 401 до готовности сессии.
  */
 export function useStudyHub() {
-  const { loading: authLoading, user } = useAuth();
+  const session = useStudySession();
+  const ready = session.ready;
+
   const [progress, setProgress] = useState<ProgressPayload | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [krDate, setKrDate] = useState(KR_DATE_DEFAULT);
   const [today, setToday] = useState("");
   const [progressLoading, setProgressLoading] = useState(true);
   const [progressError, setProgressError] = useState("");
-  // Сессия живёт в HttpOnly-куке, поэтому hasToken() (legacy localStorage)
-  // всегда false и уже вошедшему студенту показывалось «Войти».
-  const loggedIn = Boolean(user);
   const [prepTarget, setPrepTarget] = useState<AgendaItem | null>(null);
   const [planTarget, setPlanTarget] = useState<AgendaItem | null>(null);
 
-  const { agenda, academic, assignments, loading: agendaLoading } = useStudentAgenda();
+  const { agenda, academic, assignments, loading: agendaLoading } = useStudentAgenda({ enabled: ready });
+  const aside = useStudyAside({ enabled: ready, userId: session.userId });
+
+  // Сессия живёт в HttpOnly-куке, поэтому hasToken() (legacy localStorage)
+  // всегда false и уже вошедшему студенту показывалось «Войти».
+  const loggedIn = session.signedIn;
 
   useEffect(() => {
     setDone(readJson<Record<string, boolean>>(DONE_KEY, {}));
@@ -38,18 +48,23 @@ export function useStudyHub() {
   }, []);
 
   useEffect(() => {
-    if (authLoading) return;
+    if (!ready) {
+      setProgress(null);
+      setProgressError("");
+      setProgressLoading(false);
+      return;
+    }
     let cancelled = false;
     setProgressLoading(true);
     setProgressError("");
-    void getProgress().then((result) => {
+    void getProgress(undefined, session.groupId ?? undefined).then((result) => {
       if (cancelled) return;
       if (result.ok) setProgress(result.data as ProgressPayload);
       else setProgressError(describeApiError(result.error));
       setProgressLoading(false);
     });
     return () => { cancelled = true; };
-  }, [authLoading]);
+  }, [ready, session.groupId]);
 
   const studyProgress = useMemo(() => progressOf(HISTOLOGY_PROGRAM, done), [done]);
   const academicDebts = academic?.debts?.length ?? 0;
@@ -63,10 +78,11 @@ export function useStudyHub() {
   const loading = agendaLoading || progressLoading;
 
   return {
-    authLoading, loggedIn, loading,
+    session, ready, authLoading: session.status === "loading", loggedIn, loading,
     progress, progressLoading, progressError,
     krDate, daysLeft, today,
     agenda, agendaLoading, academic, assignments,
+    aside,
     prepTarget, setPrepTarget, planTarget, setPlanTarget,
     studyProgress, academicDebts, totalDebts,
     overall, homework, tests, homeworkPct, testsPct,

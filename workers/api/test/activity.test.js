@@ -81,7 +81,9 @@ test("frontend shows the feed on /study", async () => {
   const endpoints = await source("../../../src/lib/endpoints.ts");
   assert.match(endpoints, /activity: \(query\?: string\): string => withQuery\("\/activity", query\)/);
   const page = await source("../../../src/app/study/page.tsx");
-  assert.match(page, /<RecentActivity \/>/);
+  // Правая колонка теперь получает данные одной волной: компонент рендерится
+  // с props из `useStudyAside`, а не сам ходит в API.
+  assert.match(page, /<RecentActivity items=\{aside\.activity\.data/);
   const component = await source("../../../src/components/study/RecentActivity.tsx");
   assert.match(component, /export function relativeTime/);
   // Неизвестный вид события не ломает рендер.

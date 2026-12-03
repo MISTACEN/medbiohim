@@ -10,7 +10,6 @@ import {
   adminBuildTestVariants,
   adminContentArchive,
   adminDbList,
-  adminDbListAll,
   adminDbUpdate,
   hasToken,
   type AdminDbRow,
@@ -58,7 +57,9 @@ export function useAdminTests() {
       adminDbList("subjects", 500),
       adminDbList("modules", 500),
       adminDbList("topics", 1000),
-      adminDbListAll("questions", 500, "id"),
+      // B-183: конструктору теста нужен банк для выбора вопросов, но пул всё
+      // равно обрезается до 500 — читать весь банк (≈15 запросов) незачем.
+      adminDbList("questions", 500, 0, "id"),
     ]);
     if (a.ok) setTests(a.data.items || []);
     if (b.ok) setSubjects(b.data.items || []);

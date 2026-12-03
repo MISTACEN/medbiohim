@@ -106,7 +106,7 @@ export function PrepChecklist({ item, onClose }: { item: AgendaItem; onClose: ()
                         : "border-[var(--border)] hover:border-[var(--primary)]/40")
                     }
                   >
-                    <span className={"mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border " + (done.has(index) ? "border-transparent bg-[var(--status-ok-fg)] text-white" : "border-[var(--border)]")}>
+                    <span className={"mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border " + (done.has(index) ? "border-transparent bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)]" : "border-[var(--border)]")}>
                       {done.has(index) ? "✓" : ""}
                     </span>
                     <span>{line}</span>

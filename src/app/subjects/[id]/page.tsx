@@ -8,6 +8,8 @@ import { SubjectPortalPanels } from "@/components/subjects/SubjectPortalPanels";
 import { SubjectStudyPanels } from "@/components/subjects/SubjectStudyPanels";
 import { SubjectPracticePanels } from "@/components/subjects/SubjectPracticePanels";
 import { MaterialReader } from "@/components/subjects/MaterialReader";
+import { SubjectModeNav } from "@/components/subjects/SubjectModeNav";
+import { SUBJECT_PANEL_ID, subjectTabId } from "@/components/subjects/SubjectTabs";
 
 /**
  * Карточка предмета: страница собирает шапку и панели вкладок. Данные и
@@ -45,10 +47,27 @@ function SubjectPageInner({ params }: { params: Promise<{ id: string }> }) {
     <div className="space-y-6">
       <SubjectHeader page={page} />
 
-      <div role="tabpanel" className="min-h-[12rem]">
-        <SubjectPortalPanels page={page} />
-        <SubjectStudyPanels page={page} />
-        <SubjectPracticePanels page={page} />
+      {/*
+        B-229: одна панель на все вкладки — aria-controls вкладок всегда ведёт
+        на существующий узел, aria-labelledby называет её активной вкладкой.
+        B-157: режимы раздела («Тесты / База вопросов») — внутри панели, а не
+        второй строкой вкладок.
+        B-159: у секции есть id, совпадающий с ?tab=/hash, и scroll-mt — якорь
+        останавливается под закреплённой шапкой, а не под ней.
+      */}
+      <div
+        id={SUBJECT_PANEL_ID}
+        role="tabpanel"
+        aria-labelledby={subjectTabId(page.group)}
+        tabIndex={0}
+        className="min-h-[12rem] rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
+      >
+        <SubjectModeNav items={page.subnav} active={page.tab} onSelect={page.selectTab} />
+        <div id={page.tab} className="scroll-mt-24">
+          <SubjectPortalPanels page={page} />
+          <SubjectStudyPanels page={page} />
+          <SubjectPracticePanels page={page} />
+        </div>
       </div>
 
       <MaterialReader page={page} />

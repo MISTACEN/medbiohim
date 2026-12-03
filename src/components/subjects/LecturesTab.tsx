@@ -7,6 +7,7 @@
  */
 import { BookOpen } from "lucide-react";
 import { LectureView } from "@/components/lectures/LectureView";
+import { previewText } from "./tabs-config";
 
 type Props = {
   activeLecture: any;
@@ -35,8 +36,17 @@ export function LecturesTab({ activeLecture, lectureLoading, lectureError, subje
     <section className="card p-5">
       <h2 className="text-lg font-bold">Лекции</h2>
       <p className="mt-1 text-sm text-slate-500">Лекции этого предмета — читаются прямо здесь.</p>
-      {lectureLoading && <p className="mt-3 text-sm text-slate-500">Открываю лекцию…</p>}
-      {lectureError && <p className="mt-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-sm text-[var(--status-warn-fg)]">{lectureError}</p>}
+      {lectureLoading && (
+        <p role="status" aria-live="polite" className="mt-3 flex items-center gap-2 text-sm text-slate-500">
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-500" aria-hidden />
+          Открываю лекцию…
+        </p>
+      )}
+      {lectureError && (
+        <p role="alert" className="mt-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-sm text-[var(--status-warn-fg)]">
+          {lectureError}
+        </p>
+      )}
       {subjectLectures.length > 0 ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {orderedLectures.map((lec: any) => (
@@ -44,6 +54,9 @@ export function LecturesTab({ activeLecture, lectureLoading, lectureError, subje
               key={lec.id}
               type="button"
               onClick={() => onOpenLecture(String(lec.id))}
+              // Список длинный (десятки лекций): без названия в имени кнопки
+              // скринридер читает подряд «Открыть, Открыть, Открыть» (B-211).
+              aria-label={`Открыть лекцию «${lec.title}»`}
               className="flex gap-3 rounded-xl border bg-slate-50 p-4 text-left transition hover:border-indigo-300 hover:bg-white"
             >
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
@@ -58,7 +71,8 @@ export function LecturesTab({ activeLecture, lectureLoading, lectureError, subje
                     </span>
                   )}
                 </div>
-                {lec.summary && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{lec.summary}</p>}
+                {/* Превью, а не весь текст: `line-clamp` прячет вид, но не узлы. */}
+                {lec.summary && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{previewText(lec.summary, 180)}</p>}
               </div>
             </button>
           ))}

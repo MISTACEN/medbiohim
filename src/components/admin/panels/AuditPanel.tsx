@@ -11,7 +11,7 @@ import {
   AUDIT_SOURCE_LABEL,
   AUDIT_TABLE_LABEL,
   auditFormatTime,
-  auditRowId,
+  auditObjectRef,
 } from "@/components/admin/panels/model";
 
 export function AuditPanel() {
@@ -65,6 +65,14 @@ export function AuditPanel() {
       {error && <div role="alert" className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-4 py-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       {ok && <div className="rounded-xl bg-[var(--status-ok-bg)] px-4 py-3 text-sm text-[var(--status-ok-fg)]">{ok}</div>}
 
+      {/* Загрузка и пустота взаимоисключающие (B-182): иначе «читаем» и
+          «записей нет» висят на экране одновременно. */}
+      {loading && rows.length === 0 && (
+        <div role="status" aria-live="polite" className="card text-sm text-slate-500">
+          Читаем журнал…
+        </div>
+      )}
+
       {rows.length === 0 && !loading && (
         <div className="card text-sm text-slate-500">
           Записей нет. Журнал наполняется, когда контент правят через админку, архивируют или перемещают.
@@ -87,13 +95,14 @@ export function AuditPanel() {
               {rows.map((row) => {
                 const detail = details[row.id];
                 const supported = rollbackTables.includes(row.table_name);
+                const object = auditObjectRef(row);
                 return (
                   <Fragment key={row.id}>
                     <tr className="border-b last:border-0 align-top">
                       <td className="whitespace-nowrap px-3 py-2 text-slate-600">{auditFormatTime(row.created_at)}</td>
                       <td className="px-3 py-2">
                         <div className="font-semibold">{AUDIT_TABLE_LABEL[row.table_name] || row.table_name}</div>
-                        <div className="text-xs text-slate-500">{auditRowId(row) || "—"}</div>
+                        <div className="text-xs text-slate-500" title={object.title}>{object.label}</div>
                       </td>
                       <td className="px-3 py-2">№{row.version_no ?? "—"}</td>
                       <td className="px-3 py-2">
@@ -106,6 +115,8 @@ export function AuditPanel() {
                             type="button"
                             className="btn-secondary text-xs"
                             disabled={busy === "detail-" + row.id}
+                            aria-expanded={Boolean(detail)}
+                            aria-controls={`audit-detail-${row.id}`}
                             onClick={() => void openDetail(row)}
                           >
                             {detail ? "Скрыть" : "Что изменилось"}
@@ -122,24 +133,27 @@ export function AuditPanel() {
                         </div>
                       </td>
                     </tr>
-                    {detail && (
-                      <tr className="border-b bg-slate-50/60">
+                    {/* Строка разбора есть в DOM всегда: кнопка «Что изменилось»
+                        ссылается на неё через aria-controls (B-192), а видимость
+                        переключает hidden. */}
+                    <tr id={`audit-detail-${row.id}`} hidden={!detail} className="border-b bg-slate-50/60">
                         <td colSpan={5} className="px-3 py-3">
-                          {detail.row_missing ? (
-                            <p className="text-xs text-[var(--status-warn-fg)]">
-                              Исходная запись удалена — автоматическое восстановление удалённых строк отключено.
-                            </p>
-                          ) : (
-                            <div className="space-y-1">
-                              <AuditDiffTable detail={detail} />
-                              {detail.truncated && (
-                                <p className="text-[11px] text-slate-500">Длинные значения показаны сокращённо.</p>
-                              )}
-                            </div>
-                          )}
+                          {detail ? (
+                            detail.row_missing ? (
+                              <p className="text-xs text-[var(--status-warn-fg)]">
+                                Исходная запись удалена — автоматическое восстановление удалённых строк отключено.
+                              </p>
+                            ) : (
+                              <div className="space-y-1">
+                                <AuditDiffTable detail={detail} />
+                                {detail.truncated && (
+                                  <p className="text-[11px] text-slate-500">Длинные значения показаны сокращённо.</p>
+                                )}
+                              </div>
+                            )
+                          ) : null}
                         </td>
                       </tr>
-                    )}
                   </Fragment>
                 );
               })}

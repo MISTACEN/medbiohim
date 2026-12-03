@@ -31,25 +31,25 @@ export function UsersUserCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <b>{u.full_name || u.email}</b>
-          <div className="text-xs text-slate-500">{u.email}</div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="text-xs text-[var(--muted)]">{u.email}</div>
+          <div className="mt-1 text-xs text-[var(--muted)]">
             Роли: {(u.roles || []).map((role) => USERS_ROLE_LABEL[role] || role).join(", ") || "студент по умолчанию"}
           </div>
         </div>
-        <div className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
+        <div className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--text)]">
           {selectedGroup?.course_number ?? u.course_number ?? "—"} курс
         </div>
       </div>
 
       <div className="mt-3 grid items-end gap-2 md:grid-cols-[minmax(0,1fr)_150px_auto]">
-        <label className="text-xs font-semibold text-slate-500">Группа
-          <select value={draft.groupId} onChange={(e) => onDraft({ groupId: e.target.value })} className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm">
+        <label className="text-xs font-semibold text-[var(--muted)]">Группа
+          <select value={draft.groupId} onChange={(e) => onDraft({ groupId: e.target.value })} className="mt-1 w-full rounded-xl border bg-[var(--card)] px-3 py-2 text-sm text-[var(--text)]">
             <option value="">Не назначена</option>
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name || g.code}{g.course_number ? ` · ${g.course_number} курс` : ""}</option>)}
           </select>
         </label>
-        <label className="text-xs font-semibold text-slate-500">Семестр
-          <select value={draft.semester} onChange={(e) => onDraft({ semester: e.target.value })} className="mt-1 w-full rounded-xl border bg-white px-3 py-2 text-sm">
+        <label className="text-xs font-semibold text-[var(--muted)]">Семестр
+          <select value={draft.semester} onChange={(e) => onDraft({ semester: e.target.value })} className="mt-1 w-full rounded-xl border bg-[var(--card)] px-3 py-2 text-sm text-[var(--text)]">
             {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </label>
@@ -69,7 +69,7 @@ export function UsersUserCard({
               disabled={busy}
               aria-pressed={assigned}
               title={assigned ? "Нажмите, чтобы снять роль" : "Нажмите, чтобы назначить роль"}
-              className={`rounded-lg border px-2 py-1 text-xs disabled:opacity-50 ${assigned ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "bg-white hover:bg-slate-50"}`}
+              className={`rounded-lg border px-2 py-1 text-xs disabled:opacity-50 ${assigned ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--text)]" : "bg-[var(--card)] text-[var(--text)] hover:bg-[var(--primary-soft)]"}`}
               onClick={() => onToggleRole(u, role)}
             >
               {assigned ? `− ${USERS_ROLE_LABEL[role]}` : `+ ${USERS_ROLE_LABEL[role]}`}

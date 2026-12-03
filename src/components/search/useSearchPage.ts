@@ -1,6 +1,17 @@
 "use client";
 
-/** Глобальный поиск: запрос, подсказки с задержкой, фильтры и результаты. */
+/**
+ * Глобальный поиск: запрос, подсказки с задержкой, фильтры и результаты.
+ *
+ * Источник истины — URL (q, type, subject_slug), а не локальное состояние:
+ * - запрос из шапки меняет только URL → эффект ниже перезапускает выдачу (B-190);
+ * - поиск с полем на странице сначала пишет URL, потом идёт выдача (B-191);
+ * - предмет/тип всегда в ссылке, поэтому F5 и «назад/вперёд» её восстанавливают.
+ *
+ * api() бросает исключение на таймауте и обрыве сети, поэтому любой запрос
+ * обёрнут в try/catch: иначе loading оставался true навсегда и контейнера
+ * результатов в DOM не появлялось вовсе (B-142).
+ */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { globalSearch, suggestSearch, type SearchHit, type SearchSuggestion } from "@/lib/features-api";
@@ -25,7 +36,19 @@ export function buildSearchUrl(query: string, type?: string, subjectSlug?: strin
   if (type) params.set("type", type);
   if (subjectSlug) params.set("subject_slug", subjectSlug);
   const qs = params.toString();
-  return qs ? `/search?${qs}` : "/search";
+  return qs ? "/search?" + qs : "/search";
+}
+
+export type SearchParamsState = { query: string; type: string; subject: string };
+
+/** Одно чтение состояния страницы из URL: одна точка правды для входа и навигации. */
+export function readSearchParams(
+  params: { get(key: string): string | null } | null | undefined
+): SearchParamsState {
+  const query = (params?.get("q") || "").trim();
+  const type = TYPE_ALIASES[(params?.get("type") || "").trim().toLowerCase()] || "";
+  const subject = (params?.get("subject_slug") || "").trim();
+  return { query, type, subject };
 }
 
 export type SearchState = ReturnType<typeof useSearchPage>;
@@ -33,15 +56,17 @@ export type SearchState = ReturnType<typeof useSearchPage>;
 export function useSearchPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const [q, setQ] = useState("");
+  const { query: urlQuery, type: urlType, subject: urlSubject } = readSearchParams(searchParams);
+
+  const [q, setQState] = useState(urlQuery);
   const [loading, setLoading] = useState(false);
   const [items, setItems] = useState<SearchHit[]>([]);
   const [lectureHits, setLectureHits] = useState<LectureSearchItem[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
-  const [typeFilter, setTypeFilter] = useState("");
-  const [subjectSlug, setSubjectSlug] = useState("");
+  const [typeFilter, setTypeFilter] = useState(urlType);
+  const [subjectSlug, setSubjectSlug] = useState(urlSubject);
   const [subjects, setSubjects] = useState<Array<{ name: string; slug: string }>>([]);
 
   const [suggestions, setSuggestions] = useState<SearchSuggestion[]>([]);
@@ -52,56 +77,112 @@ export function useSearchPage() {
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const [intentHint, setIntentHint] = useState("");
   const [examples, setExamples] = useState<string[]>(DEFAULT_EXAMPLES);
-  const suggestSeq = useRef(0);
-  // B-190/B-191: какой запрос уже показан — чтобы новый ?q= из шапки
-  // перезапускал выдачу, а наша же запись в URL не вызывала второй круг.
-  const lastRunQuery = useRef("");
 
-  const run = useCallback(async (query: string, type?: string, subjectFilter?: string) => {
-    const qq = query.trim();
-    if (!qq) return;
+  const suggestSeq = useRef(0);
+  /** Запрос пришёл от пользователя, а не из URL: только тогда раскрываем подсказки. */
+  const typed = useRef(false);
+  /** Последний ответ API: старый (медленный) ответ не должен перебить новый (B-190). */
+  const requestSeq = useRef(0);
+  /** Повторный Enter по тому же URL не меняет searchParams — толкаем выдачу вручную. */
+  const [refreshToken, setRefreshToken] = useState(0);
+
+  const setQ = useCallback((value: string) => {
+    typed.current = true;
+    setQState(value);
+  }, []);
+
+  /** Любая навигация — только через URL: выдача и адресная строка не расходятся. */
+  const navigate = useCallback(
+    (nextQuery: string, nextType: string, nextSubject: string, mode: "push" | "replace") => {
+      const nextUrl = buildSearchUrl(nextQuery, nextType, nextSubject);
+      const currentUrl = buildSearchUrl(urlQuery, urlType, urlSubject);
+      if (nextUrl === currentUrl) {
+        if (nextQuery.trim()) setRefreshToken((token) => token + 1);
+        return;
+      }
+      router[mode](nextUrl, { scroll: false });
+    },
+    [router, urlQuery, urlType, urlSubject]
+  );
+
+  // Поле ввода и фильтры отражают URL: так приходят переход из шапки и
+  // «назад/вперёд» браузера, и два поля больше не живут в разных состояниях.
+  useEffect(() => {
+    typed.current = false;
+    setQState(urlQuery);
+    setTypeFilter(urlType);
+    setSubjectSlug(urlSubject);
+  }, [urlQuery, urlType, urlSubject]);
+
+  // Выдача пересчитывается ровно при изменении URL — единственный триггер поиска.
+  useEffect(() => {
+    if (!urlQuery) {
+      setSearched(false);
+      setItems([]);
+      setLectureHits([]);
+      setTotal(0);
+      setError(null);
+      setLoading(false);
+      return;
+    }
+
+    const seq = requestSeq.current + 1;
+    requestSeq.current = seq;
+    let alive = true;
     setLoading(true);
     setError(null);
     setSearched(true);
+    setIntentHint("");
     setSuggestOpen(false);
     setSuggestEmpty(false);
-    lastRunQuery.current = qq;
-    const nextUrl = buildSearchUrl(qq, type, subjectFilter);
-    if (typeof window !== "undefined" && window.location.pathname + window.location.search !== nextUrl) {
-      router.replace(nextUrl, { scroll: false });
-    }
-    const res = await globalSearch(qq, { limit: 30, type: type || undefined, subject_slug: subjectFilter || undefined });
-    setLoading(false);
-    // конспекты ищутся на клиенте по лёгкому индексу — независимо от API
-    void loadLectureIndex().then((index) => setLectureHits(searchLectures(index, qq)));
-    if (!res.ok) {
-      setError(describeApiError(res.error));
-      const fallback = withLibrary([], qq, type, subjectFilter);
-      setItems(fallback);
-      setTotal(fallback.length);
-      return;
-    }
-    const merged = withLibrary(res.data.items || [], qq, type, subjectFilter);
-    setItems(merged);
-    setTotal(Math.max(Number(res.data.total || 0), merged.length));
-    setIntentHint(String(res.data.intent?.hint || ""));
-    if (res.data.examples?.length) setExamples(res.data.examples);
-  }, [router]);
 
-  const initialQuery = (searchParams.get("q") || "").trim();
-  const initialType = TYPE_ALIASES[(searchParams.get("type") || "").trim().toLowerCase()] || "";
-  const initialSubject = (searchParams.get("subject_slug") || "").trim();
+    // Конспекты ищутся на клиенте по лёгкому индексу — независимо от API.
+    void loadLectureIndex().then((index) => {
+      if (!alive || seq !== requestSeq.current) return;
+      setLectureHits(searchLectures(index, urlQuery));
+    });
 
-  // B-190: раньше эффект срабатывал один раз (`if (searched) return`), и новый
-  // запрос из шапки менял URL, но выдача оставалась от первого. Теперь любое
-  // изменение ?q= запускает поиск, если этот запрос ещё не показан.
-  useEffect(() => {
-    if (!initialQuery || initialQuery === lastRunQuery.current) return;
-    setQ(initialQuery);
-    setTypeFilter(initialType);
-    setSubjectSlug(initialSubject);
-    void run(initialQuery, initialType, initialSubject);
-  }, [run, initialQuery, initialType, initialSubject]);
+    void (async () => {
+      let res: Awaited<ReturnType<typeof globalSearch>> | null = null;
+      let failure = "";
+      try {
+        res = await globalSearch(urlQuery, {
+          limit: 30,
+          type: urlType || undefined,
+          subject_slug: urlSubject || undefined,
+        });
+      } catch (caught) {
+        // Таймаут/обрыв сети/отмена: без этого loading висел бы вечно (B-142).
+        failure = describeApiError(caught as { code?: string; message?: string });
+      }
+      if (!alive || seq !== requestSeq.current) return;
+      setLoading(false);
+
+      if (!res) {
+        setError(failure || "Поиск временно недоступен");
+        const fallback = withLibrary([], urlQuery, urlType, urlSubject);
+        setItems(fallback);
+        setTotal(fallback.length);
+        return;
+      }
+      if (!res.ok) {
+        setError(describeApiError(res.error));
+        const fallback = withLibrary([], urlQuery, urlType, urlSubject);
+        setItems(fallback);
+        setTotal(fallback.length);
+        return;
+      }
+      const merged = withLibrary(res.data.items || [], urlQuery, urlType, urlSubject);
+      setItems(merged);
+      setTotal(Math.max(Number(res.data.total || 0), merged.length));
+      setIntentHint(String(res.data.intent?.hint || ""));
+      if (res.data.examples?.length) setExamples(res.data.examples);
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [urlQuery, urlType, urlSubject, refreshToken]);
 
   // Список предметов — из каталога, а не из зашитых шести названий.
   useEffect(() => {
@@ -137,20 +218,29 @@ export function useSearchPage() {
     suggestSeq.current = seq;
     setSuggestLoading(true);
     const timer = setTimeout(async () => {
-      const res = await suggestSearch(term, 8);
+      let res: Awaited<ReturnType<typeof suggestSearch>> | null = null;
+      try {
+        res = await suggestSearch(term, 8);
+      } catch {
+        // Подсказки — необязательный слой: сбой сети не должен оставлять спиннер
+        // и не должен перекрывать выдачу.
+        res = null;
+      }
       if (seq !== suggestSeq.current) return;
       setSuggestLoading(false);
       const local = librarySuggestions(term);
-      const remote = res.ok ? res.data.items || [] : [];
+      const remote = res?.ok ? res.data.items || [] : [];
       const seen = new Set(local.map((item) => normalizeLibraryText(item.title)));
       const merged = [...local, ...remote.filter((item) => !seen.has(normalizeLibraryText(item.title)))]
         .filter((item, index, list) => list.findIndex((other) => normalizeLibraryText(other.title) === normalizeLibraryText(item.title)) === index)
         .slice(0, 8);
       setSuggestions(merged);
-      setSuggestEmpty(res.ok && merged.length === 0);
-      setSuggestOpen(merged.length > 0 || (res.ok && merged.length === 0));
+      setSuggestEmpty(Boolean(res?.ok) && merged.length === 0);
+      // Раскрываем список только по вводу пользователя: при заходе по ссылке
+      // подсказки не должны накрывать уже найденную выдачу.
+      setSuggestOpen(typed.current && (merged.length > 0 || (Boolean(res?.ok) && merged.length === 0)));
       setActiveSuggestion(-1);
-      if (!res.ok) return;
+      if (!res?.ok) return;
       setSuggestHint(String(res.data.hint || ""));
       if (res.data.examples?.length) setExamples(res.data.examples);
     }, 220);
@@ -166,7 +256,12 @@ export function useSearchPage() {
       router.push(suggestions[activeSuggestion].href);
       return;
     }
-    void run(q, typeFilter, subjectSlug);
+    const nextQuery = q.trim();
+    if (!nextQuery) return;
+    // после отправки подсказки больше не нужны: они не должны накрывать выдачу
+    typed.current = false;
+    setSuggestOpen(false);
+    navigate(nextQuery, typeFilter, subjectSlug, "push");
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -189,9 +284,22 @@ export function useSearchPage() {
 
   function applyExample(example: string) {
     setQ(example);
+    typed.current = false;
     setTypeFilter("");
     setSubjectSlug("");
-    void run(example);
+    setSuggestOpen(false);
+    navigate(example, "", "", "push");
+  }
+
+  /** Фильтры — часть адреса: меняем URL, а не только внутреннее состояние. */
+  function changeType(value: string) {
+    setTypeFilter(value);
+    navigate(q, value, subjectSlug, "replace");
+  }
+
+  function changeSubject(value: string) {
+    setSubjectSlug(value);
+    navigate(q, typeFilter, value, "replace");
   }
 
   return {
@@ -205,9 +313,9 @@ export function useSearchPage() {
     error,
     searched,
     typeFilter,
-    setTypeFilter,
+    setTypeFilter: changeType,
     subjectSlug,
-    setSubjectSlug,
+    setSubjectSlug: changeSubject,
     subjects,
     suggestions,
     suggestOpen,
@@ -219,7 +327,7 @@ export function useSearchPage() {
     setActiveSuggestion,
     intentHint,
     examples,
-    run,
+    run: navigate,
     onSubmit,
     onKeyDown,
     applyExample,

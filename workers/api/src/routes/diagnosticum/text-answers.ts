@@ -48,13 +48,25 @@ export async function judgeTextAnswers(input: {
     // У multi-частей ответ остаётся набором вариантов.
     if (!part || !key || part.kind !== "single") continue;
 
-    const targets = key.correct
+    const targetLabels = key.correct
       .map((id) => part.options.find((option) => option.id === id)?.label || "")
       .filter(Boolean);
-    if (!targets.length) continue;
+    if (!targetLabels.length) continue;
+
+    // Проверка терпима к синонимам: к эталону добавляется словарь карточки
+    // (название препарата, алиасы, близкие структуры/подписи). Без него
+    // «Жировая ткань» считалась другим объектом, чем «Жировые включения» (B-128).
+    const accept = (key.accept ?? []).map(String).filter(Boolean);
+    const targets = Array.from(new Set([...targetLabels, ...accept]));
+    // Подписи неправильных вариантов: если студент назвал именно другой объект,
+    // разбор должен сказать это прямо, а не «формулировка не совпадает».
+    const rejected = part.options
+      .filter((option) => !key.correct.includes(option.id))
+      .map((option) => option.label)
+      .filter(Boolean);
 
     const answer = String(raw ?? "").slice(0, 300).trim();
-    let grade = compareAnswer(answer, targets);
+    let grade = compareAnswer(answer, targets, rejected);
     let source: TextOutcome["source"] = grade.source;
     let reason = grade.reason;
 
@@ -85,6 +97,8 @@ export async function judgeTextAnswers(input: {
           () =>
             aiCompareAnswer({
               answer,
+              // В промпт уходят и синонимы: модель видит, что «Жировая ткань» —
+              // допустимое название для «Жировые включения».
               targets,
               prompt: part.title,
               env: input.env,
@@ -111,7 +125,7 @@ export async function judgeTextAnswers(input: {
     verdicts[partId] = verdict === "correct";
     outcomes[partId] = {
       input: answer,
-      target: targets[0],
+      target: targetLabels[0],
       verdict,
       confidence: grade.confidence,
       source,

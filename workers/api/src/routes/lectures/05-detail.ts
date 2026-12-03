@@ -1,7 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { logActivity } from "../../lib/activity";
-import { loadPersonalLecture } from "./shared";
+import { LECTURE_ID, loadPersonalLecture } from "./shared";
 
 import type { LecturesRouter } from "./types";
 
@@ -10,6 +10,13 @@ lectures.get("/:id", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
   const id = c.req.param("id") || "";
+  // Идентификатор лекции — слаг (`hist-01-…`) или UUID личной лекции. Мусор в
+  // адресе — это 400, а не поход в базу: иначе гейт и «нет записи» сливались в
+  // один невнятный отказ (B-139).
+  if (!LECTURE_ID.test(id) && !/^[0-9a-f-]{36}$/i.test(id)) {
+    const { body, status } = fail("VALIDATION_ERROR", "Некорректный идентификатор лекции", 400, rid);
+    return c.json(body, status as 400);
+  }
   try {
     const { data, error } = await supabase
       .from("histology_lectures")
@@ -27,7 +34,23 @@ lectures.get("/:id", requireAuth, async (c) => {
       // и Мастерская ведут на /lectures/<id>).
       const personal = await loadPersonalLecture(supabase, id, c.get("user").id);
       if (!personal) {
-        const { body, status } = fail("NOT_FOUND", "Лекция не найдена", 404, rid);
+        // Отделяем «запись снята с публикации» от «такой лекции нет»: студент
+        // видит разную причину, а не общее «не удалось» (B-139).
+        const { data: row } = await supabase
+          .from("histology_lectures")
+          .select("id,is_published")
+          .eq("id", id)
+          .maybeSingle();
+        if (row && !row.is_published) {
+          const { body, status } = fail(
+            "NOT_PUBLISHED",
+            "Лекция снята с публикации — она снова станет доступной после публикации.",
+            404,
+            rid,
+          );
+          return c.json(body, status as 404);
+        }
+        const { body, status } = fail("NOT_FOUND", "Лекция не найдена: возможно, её перенесли или удалили.", 404, rid);
         return c.json(body, status as 404);
       }
       await logActivity(c.env, {

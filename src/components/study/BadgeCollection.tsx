@@ -4,39 +4,27 @@
  * «Значки» — коллекция достижений. Все пороги считает сервер из activity_events,
  * поэтому значок нельзя получить кликом в консоли и нельзя потерять при смене
  * браузера. Не полученные значки видны с прогрессом — это цель, а не упрёк.
+ * Коллекцию грузит useStudyAside одним заходом (B-238).
  */
-import { useEffect, useState } from "react";
-import { Award, Loader2 } from "lucide-react";
-import { getAchievements, type Badge } from "@/lib/api/misc";
+import { Award } from "lucide-react";
+import type { StudyBadges } from "./use-study-aside";
 
-export function BadgeCollection() {
-  const [badges, setBadges] = useState<Badge[]>([]);
-  const [earned, setEarned] = useState(0);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const response = await getAchievements();
-      if (cancelled) return;
-      if (response.ok) {
-        setBadges(Array.isArray(response.data?.badges) ? response.data.badges : []);
-        setEarned(Number(response.data?.earned || 0));
-      }
-      setLoading(false);
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
+export function BadgeCollection({ data, loading }: { data: StudyBadges | null; loading: boolean }) {
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm text-[var(--muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Значки…
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+        <div className="h-5 w-32 animate-pulse rounded bg-[var(--border)]/40" aria-hidden />
+        <div className="mt-3 grid grid-cols-3 gap-2" aria-hidden>
+          {[0, 1, 2, 3, 4, 5].map((index) => (
+            <div key={index} className="h-14 animate-pulse rounded-xl bg-[var(--border)]/30" />
+          ))}
+        </div>
       </div>
     );
   }
+
+  const badges = data?.badges ?? [];
+  const earned = Number(data?.earned || 0);
   if (!badges.length) return null;
 
   return (
