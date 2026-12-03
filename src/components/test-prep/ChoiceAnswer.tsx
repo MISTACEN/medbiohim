@@ -45,7 +45,7 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
           Это закрытый вопрос, но варианты ответа не заполнены в банке. Ответ можно дать текстом — он уйдёт на ручную проверку.
         </div>
       )}
-      {displayEntries.map(({ option: o, key, index }) => {
+      {displayEntries.map(({ option: o, key, index, displayLetter }) => {
         const label = optionLabel(o as QuestionOption);
         const selected = selectedOptionKeys.includes(key);
         const isCorrectOption = checked[q.id] && correctOptionKeys.has(key);
@@ -72,7 +72,7 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
                       : "wrong"
                     : "idle"
             }
-            badge={position ?? key}
+            badge={position ?? displayLetter ?? key}
             badgeVariant="square"
             leading={
               <input

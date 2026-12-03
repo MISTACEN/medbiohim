@@ -133,7 +133,7 @@ export function QuestionDetail({
 
         {isChoiceQuestion(selected) ? (
           <div className="space-y-2">
-            {displayOptionEntries(selected, selected.options as any[], optionKey).map(({ option, key, index }) => {
+            {displayOptionEntries(selected, selected.options as any[], optionKey).map(({ option, key, index, displayLetter }) => {
               const isSelected = draft === String(index);
               const isCorrect = correctOptionIndexes(selected).includes(index);
               return (
@@ -150,7 +150,7 @@ export function QuestionDetail({
                           : "idle"
                   }
                   onSelect={() => onDraft(String(index))}
-                  badge={key}
+                  badge={displayLetter ?? key}
                   trailing={
                     showAnswer && isCorrect ? (
                       <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-ok-fg)]" />

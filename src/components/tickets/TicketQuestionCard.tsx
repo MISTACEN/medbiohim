@@ -33,13 +33,13 @@ export function TicketQuestionCard({ question, index, mode, reveal, onToggleReve
             option?.key != null && String(option.key).trim()
               ? String(option.key)
               : String.fromCharCode(65 + optionIndex),
-          ).map(({ option, key, index }) => {
+          ).map(({ option, key, index, displayLetter }) => {
             const isCorrect = mode === "practice" && reveal[qq.id] && option?.correct === true;
             return (
               <AnswerOption
                 key={key + "-" + index}
                 variant="row"
-                badge={key}
+                badge={displayLetter ?? key}
                 badgeVariant="square"
                 state={isCorrect ? "correct" : "idle"}
               >

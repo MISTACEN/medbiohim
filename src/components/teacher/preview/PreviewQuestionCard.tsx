@@ -36,7 +36,7 @@ export function PreviewQuestionCard({ view }: { view: TeacherPreviewView }) {
       {q.is_closed ? (
         <div className="space-y-2">
           {/* Показ перемешан как у студента; ключи — из исходного порядка. */}
-          {displayOptionEntries(q, q.options, optionKey).map(({ option, key, index }) => {
+          {displayOptionEntries(q, q.options, optionKey).map(({ option, key, index, displayLetter }) => {
             const selected = selectedKeys.includes(key);
             const isCorrectOption = isRevealed && correctKeys.has(key);
             const position = q.requires_order && selected ? selectedKeys.indexOf(key) + 1 : null;
@@ -56,7 +56,7 @@ export function PreviewQuestionCard({ view }: { view: TeacherPreviewView }) {
                       ? "selected"
                       : "idle"
                 }
-                badge={position ?? key}
+                badge={position ?? displayLetter ?? key}
                 badgeVariant="square"
                 leading={
                   <input
