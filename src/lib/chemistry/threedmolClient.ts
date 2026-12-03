@@ -1,6 +1,9 @@
 /**
- * Client-only 3Dmol.js loader (CDN).
- * No npm dependency — keeps Vercel build lean.
+ * Client-only загрузчик 3Dmol.js.
+ *
+ * Библиотека лежит у нас в `public/vendor/3Dmol-min.js`: страница под CSP, а
+ * внешний CDN в РФ то медленный, то недоступен — из-за этого вкладка «3D»
+ * показывала «Не удалось загрузить 3Dmol.js». CDN остаётся запасным путём.
  */
 
 export type ThreeDmolViewer = {
@@ -30,6 +33,7 @@ declare global {
 }
 
 const CDN = "https://cdnjs.cloudflare.com/ajax/libs/3Dmol/2.4.2/3Dmol-min.js";
+const LOCAL = "/vendor/3Dmol-min.js";
 
 let loadPromise: Promise<ThreeDmolNS | null> | null = null;
 
@@ -38,26 +42,71 @@ export function load3Dmol(): Promise<ThreeDmolNS | null> {
   if (window.$3Dmol) return Promise.resolve(window.$3Dmol);
   if (loadPromise) return loadPromise;
 
-  loadPromise = new Promise((resolve) => {
-    const existing = document.querySelector(`script[data-3dmol="1"]`);
-    if (existing && window.$3Dmol) {
-      resolve(window.$3Dmol);
-      return;
+  loadPromise = (async () => {
+    // Своя копия первым делом: не зависим ни от CDN, ни от его доступности.
+    for (const src of [LOCAL, CDN]) {
+      try {
+        await injectScript(src, "3dmol");
+      } catch {
+        continue;
+      }
+      if (window.$3Dmol) return window.$3Dmol;
     }
-    const s = document.createElement("script");
-    s.src = CDN;
-    s.async = true;
-    s.dataset["3dmol"] = "1";
-    s.onload = () => resolve(window.$3Dmol || null);
-    s.onerror = () => resolve(null);
-    document.body.appendChild(s);
-  });
+    return null;
+  })();
 
   return loadPromise;
 }
 
+function injectScript(src: string, tag: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const selector = `script[data-${tag}="${src}"]`;
+    const existing = document.querySelector<HTMLScriptElement>(selector);
+    if (existing) {
+      if (existing.dataset.loaded === "1") resolve();
+      else {
+        existing.addEventListener("load", () => resolve(), { once: true });
+        existing.addEventListener("error", () => reject(new Error(src)), { once: true });
+      }
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.dataset[tag] = src;
+    script.addEventListener("load", () => {
+      script.dataset.loaded = "1";
+      resolve();
+    }, { once: true });
+    script.addEventListener("error", () => reject(new Error(src)), { once: true });
+    document.body.appendChild(script);
+  });
+}
+
+/** PubChem SDF URL → cid. Понимает и record/SDF, и cid/<n>. */
+export function cidFromSdfUrl(url: string): number | null {
+  const match = url.match(/compound\/cid\/(\d+)/i) || url.match(/\/cid\/(\d+)/i);
+  if (!match) return null;
+  const cid = Number(match[1]);
+  return Number.isInteger(cid) && cid > 0 ? cid : null;
+}
+
 /** Fetch SDF text (PubChem 3D conformer or any SDF URL). */
 export async function fetchSdf(url: string): Promise<string | null> {
+  // PubChem по CID — через свой API: страница под CSP, а внешний сервис не
+  // гарантирует CORS. Прямое обращение остаётся запасным путём для прочих SDF.
+  const cid = cidFromSdfUrl(url);
+  if (cid) {
+    try {
+      const res = await fetch(`/api/v1/chemistry/sdf?cid=${cid}`);
+      if (res.ok) {
+        const text = await res.text();
+        if (text && text.length > 20) return text;
+      }
+    } catch {
+      /* идём напрямую */
+    }
+  }
   try {
     const res = await fetch(url);
     if (!res.ok) return null;

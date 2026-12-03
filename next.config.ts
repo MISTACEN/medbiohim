@@ -66,7 +66,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://gnobvyjywtqbdfeejxmf.supabase.co wss://gnobvyjywtqbdfeejxmf.supabase.co https://*.supabase.co https://unpkg.com https://cdn.jsdelivr.net; media-src 'self' https: blob:; worker-src 'self' blob:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://rutube.ru https://vk.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://gnobvyjywtqbdfeejxmf.supabase.co wss://gnobvyjywtqbdfeejxmf.supabase.co https://*.supabase.co https://unpkg.com https://cdn.jsdelivr.net https://pubchem.ncbi.nlm.nih.gov https://cdnjs.cloudflare.com; media-src 'self' https: blob:; worker-src 'self' blob:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://rutube.ru https://vk.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
           },
           {
             key: "X-Frame-Options",

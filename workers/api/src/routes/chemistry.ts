@@ -176,5 +176,60 @@ chemistry.get("/structure", async (c) => {
   );
 });
 
+/**
+ * 3D-конформер (SDF) по CID — через наш домен.
+ *
+ * Браузер не может взять SDF прямо у PubChem: страница живёт под CSP, а внешний
+ * сервис не всегда отдаёт CORS-заголовки, поэтому вкладка «3D» оставалась с
+ * ошибкой загрузки. Прокси решает и CSP, и CORS, и кэш: файл конформера для CID
+ * не меняется.
+ */
+chemistry.get("/sdf", async (c) => {
+  const rid = requestId();
+  const ip = clientIp(c);
+  const rl = await rateLimit(c.env, `chem:sdf:${ip}`, 60, 60);
+  if (!rl.allowed) {
+    const { body, status } = fail("RATE_LIMITED", "Слишком много запросов, попробуйте позже", 429, rid);
+    return c.json(body, status as 429);
+  }
+
+  const cid = Number((c.req.query("cid") || "").trim());
+  if (!Number.isInteger(cid) || cid <= 0 || cid > 200_000_000) {
+    const { body, status } = fail("VALIDATION", "Нужен числовой cid", 400, rid);
+    return c.json(body, status as 400);
+  }
+
+  const waitUntil = (() => {
+    try { return (task: Promise<unknown>) => c.executionCtx.waitUntil(task); } catch { return undefined; }
+  })();
+
+  let sdf: string | null = null;
+  try {
+    sdf = await cached("chem:sdf", { cid }, async () => {
+      const url = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/record/SDF?record_type=3d`;
+      const res = await fetchWithTimeout(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: "chemical/x-mdl-sdfile" },
+      });
+      if (!res.ok) return null;
+      const text = await res.text();
+      return text && text.length > 20 ? text : null;
+    }, { store: getRedis(c.env), waitUntil });
+  } catch {
+    sdf = null;
+  }
+
+  if (!sdf) {
+    const { body, status } = fail("NOT_FOUND", "У этого вещества нет 3D-конформера", 404, rid);
+    return c.json(body, status as 404);
+  }
+
+  return c.text(sdf, 200, {
+    "content-type": "chemical/x-mdl-sdfile; charset=utf-8",
+    "cache-control": "public, max-age=86400",
+    "x-request-id": rid,
+  });
+});
+
 export default chemistry;
 

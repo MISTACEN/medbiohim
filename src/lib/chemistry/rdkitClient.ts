@@ -34,7 +34,16 @@ declare global {
 }
 
 const RDKIT_VERSION = "2026.3.6";
-const RDKIT_CDN = `https://unpkg.com/@rdkit/rdkit@${RDKIT_VERSION}/dist`;
+/**
+ * Два зеркала одного и того же дистрибутива: unpkg в РФ периодически не
+ * отвечает, а без RDKit пустеют 2D, VSEPR и подсветка сопряжения. Первое
+ * рабочее зеркало запоминаем, чтобы не пробовать сломанное на каждом вызове.
+ */
+const RDKIT_CDNS = [
+  `https://unpkg.com/@rdkit/rdkit@${RDKIT_VERSION}/dist`,
+  `https://cdn.jsdelivr.net/npm/@rdkit/rdkit@${RDKIT_VERSION}/dist`,
+];
+let rdkitBase: string | null = null;
 
 let rdkitPromise: Promise<RdkitModule | null> | null = null;
 
@@ -43,20 +52,23 @@ export function loadRdkit(): Promise<RdkitModule | null> {
   if (rdkitPromise) return rdkitPromise;
 
   rdkitPromise = (async () => {
-    try {
-      if (typeof window.initRDKitModule !== "function") {
-        await injectScript(`${RDKIT_CDN}/RDKit_minimal.js`);
+    const candidates = rdkitBase ? [rdkitBase, ...RDKIT_CDNS] : RDKIT_CDNS;
+    for (const base of candidates) {
+      try {
+        if (typeof window.initRDKitModule !== "function") {
+          await injectScript(`${base}/RDKit_minimal.js`);
+        }
+        const init = window.initRDKitModule;
+        if (typeof init !== "function") continue;
+        const RDKit = await init({ locateFile: (file) => `${base}/${file}` });
+        if (!RDKit?.get_mol) continue;
+        rdkitBase = base;
+        return RDKit;
+      } catch {
+        // зеркало не ответило — пробуем следующее
       }
-      const init = window.initRDKitModule;
-      if (typeof init !== "function") return null;
-      const RDKit = await init({
-        locateFile: (file) => `${RDKIT_CDN}/${file}`,
-      });
-      if (!RDKit?.get_mol) return null;
-      return RDKit;
-    } catch {
-      return null;
     }
+    return null;
   })();
 
   return rdkitPromise;

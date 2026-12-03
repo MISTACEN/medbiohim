@@ -31,6 +31,10 @@ export const CACHE_POLICIES = {
   "chem:resolve": { ttlSeconds: 3600, staleSeconds: 86400 },
   // Структура по SMILES: ответ PubChem тот же для одной и той же записи.
   "chem:structure": { ttlSeconds: 3600, staleSeconds: 86400 },
+  // 3D-конформер (SDF) по CID: файл не меняется. Свежесть — 12 часов
+  // (политика кэша требует ttl строго меньше суток), потом отдаём устаревшее
+  // и обновляем в фоне ещё неделю.
+  "chem:sdf": { ttlSeconds: 43_200, staleSeconds: 604_800 },
   // Агрегат переходов на внешние платформы: публичный, одинаковый для всех,
   // каждый запрос без кэша читал до 5000 строк Supabase.
   "external:stats": { ttlSeconds: 60, staleSeconds: 600 },
