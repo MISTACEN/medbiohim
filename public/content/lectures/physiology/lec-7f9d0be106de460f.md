@@ -614,4 +614,4 @@ $$E_М = (R \cdot T / n \cdot F)  \cdot  ln( (P_K[K]_вн + P_Na[Na]_н + P_Cl[C
 - **Практика занятия 01** — [предмет физиологии](/subjects/physiology?tab=lessons): работы, ситуационные задачи и разбор
 - **ДЗ и контрольные вопросы** — там же, во вкладке «Вопросы»
 - **Тесты по теме** — [вкладка «Тесты»](/subjects/physiology?tab=tests)
-- **Тренажёры** — [физиология](/trainers/physiology)
+- **Тренажёры** — [физиология](/subjects/physiology?tab=lessons)
