@@ -49,11 +49,23 @@ function link(value: Raw): ColloquiumTestLink | null {
   return { id, title: str(value.title), questions: Number(value.questions) || 0 };
 }
 
-/** Карта тестов относится к предмету целиком, поэтому применяется к любому разделу. */
-function testsFromMap(subject: string): { topicTests: ColloquiumTopicTests[]; mixQuestions: number } {
+/**
+ * Карта тестов живёт на предмет, но её темы принадлежат разделам. Записи без
+ * `section` — старые пять тем возбудимых систем; новые пишут `section` явно.
+ * Без фильтра ЦНС и дыхание делят один `topicId: "integration"` — в списке
+ * появлялись дубли ключей и чужие тесты.
+ */
+function testsFromMap(
+  subject: string,
+  sectionId: string,
+): { topicTests: ColloquiumTopicTests[]; mixQuestions: number } {
   const record = testMap as { subject?: string; topics?: Raw[]; megaMix?: { questions?: unknown } };
   if (str(record.subject) !== subject) return { topicTests: [], mixQuestions: 0 };
   const topicTests = (record.topics ?? [])
+    .filter((topic) => {
+      const section = str(topic.section);
+      return section ? section === sectionId : sectionId === "vozbudimye";
+    })
     .map((topic) => {
       const items = (Array.isArray(topic.tests) ? (topic.tests as Raw[]) : [])
         .map(link)
@@ -128,7 +140,7 @@ function toDefinition(section: SectionSource): ColloquiumDefinition {
   // Карта тестов относится к предмету, но её темы привязаны к конкретному
   // разделу. Раньше она целиком отдавалась каждому разделу, и ЦНС показывала
   // «4 теста банка по темам · 324 вопроса» от возбудимых систем.
-  const tests = testsFromMap(subject);
+  const tests = testsFromMap(subject, section.id);
   const topicIds = new Set(section.colloquium.topics.map((topic) => topic.id));
   const topicTests = tests.topicTests.filter((entry) => topicIds.has(entry.topicId));
   return {

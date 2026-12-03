@@ -70,20 +70,20 @@ describe("QuestionTrainer", () => {
   it("прячет эталон до первой попытки и просит подтверждение", () => {
     render(<QuestionTrainer question={question} attempts={0} onGraded={vi.fn()} />);
 
-    expect(screen.queryByText(question.answer)).toBeNull();
+    expect(screen.queryByText("Коротко")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Показать эталон" }));
 
     expect(screen.getByText("Сначала попробуйте ответить сами — открыть ответ?")).toBeInTheDocument();
-    expect(screen.queryByText(question.answer)).toBeNull();
+    expect(screen.queryByText("Коротко")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "Открыть ответ" }));
-    expect(screen.getByText(question.answer)).toBeInTheDocument();
+    expect(screen.getByText("Коротко")).toBeInTheDocument();
   });
 
   it("открывает эталон сразу, если попытка уже была", () => {
     render(<QuestionTrainer question={question} attempts={1} onGraded={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Показать эталон" }));
-    expect(screen.getByText(question.answer)).toBeInTheDocument();
+    expect(screen.getByText("Коротко")).toBeInTheDocument();
     expect(screen.queryByText("Сначала попробуйте ответить сами — открыть ответ?")).toBeNull();
   });
 

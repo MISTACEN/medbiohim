@@ -118,7 +118,9 @@ describe("Коллоквиум: вкладки и прогресс", () => {
     openTab(/^Справочник/);
 
     fireEvent.click(screen.getByRole("button", { name: /^Открыть ответ 1:/ }));
-    expect(screen.getByText(questions[0].answer)).toBeInTheDocument();
+    // Эталон структурирован и разбит на блоки — проверяем наличие разбора,
+    // а не точную строку целиком.
+    expect(screen.getByText("Коротко")).toBeInTheDocument();
   });
 
   it("прогресс вопросов и задач не смешивается при совпадении id", () => {
