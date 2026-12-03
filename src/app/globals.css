@@ -975,6 +975,35 @@ button {
   box-shadow: 0 0 0 3px rgba(8,127,232,.12);
 }
 
+/* B-124: та же полоса, что B-019, но на экранах тренажёров. Фиксированное
+   нижнее меню (MobileNav) занимает низ экрана, а главная кнопка стоит в
+   середине карточки и на коротком экране оказывается ровно под ним — тап
+   уводит из тренажёра. Высота считается по той же формуле, что в MobileNav:
+   6px (pt-1.5) + 56px (пункт min-h-14) + max(8px, safe-area). */
+:root {
+  --bottom-nav-height: calc(62px + max(8px, env(safe-area-inset-bottom)));
+}
+
+@media (max-width: 1023px) {
+  /* Место под липкий ряд действий в конце прокрутки. */
+  .page-above-nav {
+    padding-bottom: calc(var(--bottom-nav-height) + 68px);
+  }
+  /* Ряд главных кнопок липнет НИЖЕ контента, но ВЫШЕ меню. */
+  .cta-above-nav {
+    position: sticky;
+    bottom: calc(var(--bottom-nav-height) + 8px);
+    z-index: 40;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+    padding: 0.5rem 0.25rem 0.25rem;
+    margin-inline: -0.25rem;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
 /* F3: фокус с клавиатуры виден всегда, мышью — не мешает. */
 :focus-visible {
   outline: 2px solid var(--primary);

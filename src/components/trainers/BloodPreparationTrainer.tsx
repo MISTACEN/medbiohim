@@ -171,7 +171,8 @@ export default function BloodPreparationTrainer() {
   }
 
   return (
-    <section className="space-y-5">
+    // page-above-nav: запас под фиксированное меню AppShell (B-124).
+    <section className="space-y-5 page-above-nav">
       <div>
         <h2 className="text-xl font-extrabold">Препараты крови — что, где и как определить</h2>
         <p className="mt-1 max-w-3xl text-sm leading-6 text-[var(--muted)]">
@@ -269,7 +270,9 @@ export default function BloodPreparationTrainer() {
               className="mt-3 min-h-36 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
             />
 
-            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            {/* Пока ответ не проверен — ряд липнет над меню: «Проверить» под
+                нижней навигацией уводила из тренажёра на /homework. */}
+            <div className={"mt-3 flex flex-col gap-2 sm:flex-row" + (isChecked ? "" : " cta-above-nav")}>
               <button
                 type="button"
                 onClick={check}
