@@ -22,8 +22,11 @@ const config: Config = {
         success: "#10B981",
         danger: "#F43F5E",
         warning: "#F59E0B",
-        background: "#F8FAFC",
-        card: "#FFFFFF",
+        // B-163: подложка обязана идти от темы. Захардкоженный #F8FAFC
+        // оставлял фон светлым в тёмных темах, и текст var(--text) (#E5E7EB)
+        // читался как 1.18:1 — заголовки и подписи исчезали.
+        background: "var(--background)",
+        card: "var(--card)",
         surface: {
           dark: "#0F172A",
           card: "#1E293B",
