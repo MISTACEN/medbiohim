@@ -121,7 +121,12 @@ export default function BloodPreparationTrainer() {
   const card = CARDS[index];
   const answered = useMemo(() => Object.values(answers).filter((v) => v.trim()).length, [answers]);
   const isChecked = checked[card.id] ?? false;
-  const matched = matches(answers[card.id] || "", card.clues);
+  const answerText = answers[card.id] || "";
+  // Без ответа проверять нечего, а «Проверить» с пустым полем был обходным
+  // путём к разбору в один клик (B-127).
+  const hasAnswer = answerText.trim().length > 0;
+  const matched = matches(answerText, card.clues);
+  const missed = card.clues.filter((clue) => !matched.includes(clue));
 
   useEffect(() => {
     let alive = true;
@@ -276,27 +281,52 @@ export default function BloodPreparationTrainer() {
               <button
                 type="button"
                 onClick={check}
-                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white"
+                disabled={!hasAnswer}
+                className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-bold text-white disabled:opacity-40"
               >
                 <Check className="h-4 w-4" /> Проверить
               </button>
+              {/* Эталон до ответа — это подсказка вместо самопроверки:
+                  разбор открывается только после «Проверить». */}
               <button
                 type="button"
                 onClick={() => setShowGuide((value) => !value)}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-slate-700"
+                disabled={!isChecked}
+                title={isChecked ? undefined : "Сначала опишите признаки и нажмите «Проверить»"}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-slate-700 disabled:opacity-40"
               >
-                <Eye className="h-4 w-4" /> {showGuide ? "Скрыть разбор" : "Показать разбор"}
+                <Eye className="h-4 w-4" /> {isChecked ? (showGuide ? "Скрыть разбор" : "Показать разбор") : "Разбор после проверки"}
               </button>
             </div>
+            <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
+              {hasAnswer
+                ? isChecked
+                  ? "Разбор открыт: сверьте свои признаки с эталоном."
+                  : "Сначала «Проверить» — эталон откроется после вашего ответа."
+                : "Опишите, что видите: без ответа проверять нечего, и разбор остаётся закрытым."}
+            </p>
 
             {isChecked ? (
               <div className="mt-3 rounded-2xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] p-4 text-sm leading-6 text-[var(--status-ok-fg)]">
                 <b>Самопроверка:</b> сверяем смысловые ориентиры, а не дословную формулировку.
-                <div className="mt-1"><b>Ключевые признаки:</b> {matched.length} / {card.clues.length}</div>
+                <div className="mt-1" aria-live="polite">
+                  <b>Ключевые признаки:</b> <span>{matched.length} / {card.clues.length}</span>
+                </div>
+                {/* Счёт без состава критериев не объяснял, чего не хватило. */}
+                {missed.length ? (
+                  <div className="mt-2">
+                    <b>Не названо:</b>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-5">
+                      {missed.map((clue) => <li key={clue}>{clue}</li>)}
+                    </ul>
+                  </div>
+                ) : (
+                  <div className="mt-2 font-semibold">Все ключевые признаки названы.</div>
+                )}
               </div>
             ) : null}
 
-            {showGuide ? (
+            {showGuide && isChecked ? (
               <div className="mt-3 space-y-3 rounded-2xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-4 text-sm leading-6 text-[var(--status-warn-fg)]">
                 <div><b>Как определить:</b> {card.answer}</div>
                 <div><b>Функция:</b> {card.function}</div>

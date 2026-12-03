@@ -49,6 +49,9 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
   const [busyId, setBusyId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
+  /** Карточка, удаление которой ждёт подтверждения: клик по корзине раньше
+   *  удалял снимок сразу, без диалога и без возможности передумать (B-133). */
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const [study, setStudy] = useState<{ queue: string[]; index: number; open: boolean } | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
@@ -75,12 +78,25 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
       setError("Введите название препарата — хотя бы два символа.");
       return;
     }
+    // Раздел про свои снимки: без фото карточка раньше сохранялась с
+    // подменой «Без фото» и теряла смысл (B-132).
+    const file = fileRef.current?.files?.[0] ?? null;
+    const linkedPhoto = draft.image_url.trim();
+    // У редактируемой карточки снимок уже есть — перезаливать не обязательно.
+    const keptPhoto = editId ? items.find((row) => row.id === editId)?.image || "" : "";
+    if (!file && !linkedPhoto && !keptPhoto) {
+      setError("Нужен свой снимок с микроскопа: загрузите фото или укажите ссылку. Без фото карточка не сохраняется.");
+      return;
+    }
+    if (linkedPhoto && !/^https?:\/\/[^\s]+$/i.test(linkedPhoto)) {
+      setError("Ссылка на фото должна начинаться с https:// — иначе снимок не откроется.");
+      return;
+    }
     setError(null);
     setNotice(null);
     setSaving(true);
 
     let fileId: string | null = null;
-    const file = fileRef.current?.files?.[0] ?? null;
     if (file) {
       if (file.size > MAX_BYTES) {
         setSaving(false);
@@ -107,7 +123,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
       organ: draft.organ,
       stain: draft.stain,
       description: draft.description,
-      image_url: draft.image_url,
+      image_url: linkedPhoto,
       file_id: fileId,
     };
     const result = editId
@@ -143,6 +159,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
     });
     setEditId(item.id);
     setFormOpen(true);
+    setConfirmId(null);
     setError(null);
     setNotice(null);
     if (fileRef.current) fileRef.current.value = "";
@@ -185,6 +202,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
       setError(describeApiError(result.error));
       return;
     }
+    setConfirmId(null);
     setItems((current) => current.filter((row) => row.id !== item.id));
     setNotice(`«${item.name}» удалён.`);
   }
@@ -254,7 +272,10 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
           <textarea value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="Что видно: слои, структуры, признаки" rows={3} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm sm:col-span-2" />
           <div className="sm:col-span-2">
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--primary)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white" />
-            <p className="mt-1 text-[11px] text-[var(--muted)]">Фото до 12 МБ. Можно указать ссылку вместо загрузки.</p>
+            <p className="mt-1 text-[11px] text-[var(--muted)]">
+              Фото с микроскопа обязательно — без него карточка не сохраняется. До 12 МБ; вместо загрузки можно
+              указать прямую ссылку https://…
+            </p>
           </div>
           <button type="button" onClick={() => void add()} disabled={saving} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40 sm:col-span-2">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}{" "}
@@ -292,7 +313,10 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <li key={item.id} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-              {item.image ? <img src={item.image} alt={item.name} className="h-40 w-full object-cover" /> : <div className="flex h-40 items-center justify-center bg-slate-50 text-xs text-[var(--muted)]">Без фото</div>}
+              {item.image ? <img src={item.image} alt={item.name} className="h-40 w-full object-cover" /> : <div className="flex h-40 flex-col items-center justify-center gap-1 bg-slate-50 px-2 text-center text-xs text-[var(--muted)]">
+                    <span>Фото не загружено</span>
+                    <span className="text-[10px]">добавьте снимок через «Изменить»</span>
+                  </div>}
               <div className="space-y-1 p-3">
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-bold">{item.name}</p>
@@ -300,7 +324,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
                     <button type="button" onClick={() => startEdit(item)} aria-label={`Изменить ${item.name}`} className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-indigo-600">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => void remove(item)} disabled={busyId === item.id} aria-label={`Удалить ${item.name}`} className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-red-300 hover:text-red-600 disabled:opacity-40">
+                    <button type="button" onClick={() => setConfirmId(item.id)} disabled={busyId === item.id} aria-label={`Удалить ${item.name}`} className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-red-300 hover:text-red-600 disabled:opacity-40">
                       {busyId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                     </button>
                   </div>
@@ -334,6 +358,36 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
                 </div>
                 {item.moderation_note ? (
                   <p className="rounded-lg bg-[var(--status-critical-bg)] px-2 py-1.5 text-[11px] leading-4 text-[var(--status-critical-fg)]">{item.moderation_note}</p>
+                ) : null}
+                {/* Удаление — только вторым, осознанным нажатием: снимок с
+                    микроскопа не восстановить, а раньше хватало одного клика. */}
+                {confirmId === item.id ? (
+                  <div
+                    role="alertdialog"
+                    aria-label={`Удалить «${item.name}»?`}
+                    className="mt-2 space-y-2 rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-2"
+                  >
+                    <p className="text-[11px] font-semibold leading-4 text-[var(--status-critical-fg)]">
+                      Удалить «{item.name}»? Вернуть карточку будет нельзя.
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void remove(item)}
+                        disabled={busyId === item.id}
+                        className="min-h-9 flex-1 rounded-lg bg-[var(--status-critical-fg)] px-3 text-[11px] font-bold text-white disabled:opacity-40"
+                      >
+                        {busyId === item.id ? "Удаляем…" : "Удалить"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmId(null)}
+                        className="min-h-9 flex-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-[11px] font-semibold"
+                      >
+                        Отмена
+                      </button>
+                    </div>
+                  </div>
                 ) : null}
               </div>
             </li>

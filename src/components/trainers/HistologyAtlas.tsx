@@ -1,5 +1,6 @@
 "use client";
 
+import { AtlasEmptyState } from "@/components/trainers/AtlasEmptyState";
 import { useAtlasCatalog } from "@/components/trainers/use-atlas-catalog";
 import { useMyPublishedCards } from "@/components/trainers/use-my-published-cards";
 
@@ -225,8 +226,14 @@ export function HistologyAtlas({
                 {compact ? "Атлас под рукой" : "Атлас микропрепаратов"}
               </h2>
               <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-                Только препараты: {stats.preparations} микропрепаратов и {stats.electronograms} электронограмм.
-                Схемы, методички, тесты и учебники остаются в «Материалах».
+                {stats.total ? (
+                  <>
+                    Только препараты: {stats.preparations} микропрепаратов и {stats.electronograms} электронограмм.
+                    Схемы, методички, тесты и учебники остаются в «Материалах».
+                  </>
+                ) : (
+                  "Карточек в банке нет — вместо пустого списка ниже сказано, где взять материал."
+                )}
               </p>
             </div>
           </div>
@@ -252,190 +259,196 @@ export function HistologyAtlas({
           </div>
         </div>
 
-        <label className="relative block">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Найти препарат: «почка», «мазок крови», «неделя 5»…"
-            className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-400"
-          />
-        </label>
+        {/* На пустом каталоге фильтры и «Показано 0 из 0» — шум: ноль
+            выглядит как сбой, а не как «материала ещё нет» (B-130). */}
+        {stats.total ? (
+          <>
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Найти препарат: «почка», «мазок крови», «неделя 5»…"
+              className="min-h-11 w-full rounded-xl border border-[var(--border)] bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-indigo-400"
+            />
+          </label>
 
-        <div className="flex flex-wrap items-center gap-2" aria-label="Тип материала">
-          {KIND_TABS.map(([value, label]) => {
-            const count = value === "preparation"
-              ? stats.preparations
-              : value === "electronogram"
-                ? stats.electronograms
-                : stats.total;
-            const active = kind === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => {
-                  setKind(value);
-                  setLesson("");
-                }}
-                className={
-                  "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition sm:text-sm " +
-                  (active
-                    ? "border-indigo-600 bg-indigo-600 text-white"
-                    : "border-[var(--border)] bg-white text-slate-700 hover:border-indigo-300")
-                }
-              >
-                {label}
-                <span className={"rounded-full px-1.5 text-[10px] " + (active ? "bg-white/20" : "bg-slate-100 text-slate-600")}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+          <div className="flex flex-wrap items-center gap-2" aria-label="Тип материала">
+            {KIND_TABS.map(([value, label]) => {
+              const count = value === "preparation"
+                ? stats.preparations
+                : value === "electronogram"
+                  ? stats.electronograms
+                  : stats.total;
+              const active = kind === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => {
+                    setKind(value);
+                    setLesson("");
+                  }}
+                  className={
+                    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition sm:text-sm " +
+                    (active
+                      ? "border-indigo-600 bg-indigo-600 text-white"
+                      : "border-[var(--border)] bg-white text-slate-700 hover:border-indigo-300")
+                  }
+                >
+                  {label}
+                  <span className={"rounded-full px-1.5 text-[10px] " + (active ? "bg-white/20" : "bg-slate-100 text-slate-600")}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        {lessons.length > 1 ? (
-          <div className="mobile-scroll-x flex gap-2 overflow-x-auto pb-1" aria-label="Темы занятий">
-            <button
-              type="button"
-              onClick={() => setLesson("")}
-              className={
-                "shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold " +
-                (!lesson ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-slate-600")
-              }
-            >
-              Все темы
-            </button>
-            {lessons.map((group) => (
+          {lessons.length > 1 ? (
+            <div className="mobile-scroll-x flex gap-2 overflow-x-auto pb-1" aria-label="Темы занятий">
               <button
-                key={group.lesson}
                 type="button"
-                onClick={() => setLesson(lesson === group.lesson ? "" : group.lesson)}
+                onClick={() => setLesson("")}
                 className={
                   "shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold " +
-                  (lesson === group.lesson
-                    ? "border-indigo-500 bg-indigo-50 text-indigo-800"
-                    : "border-[var(--border)] bg-white text-slate-600 hover:border-indigo-300")
+                  (!lesson ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-slate-600")
                 }
               >
-                {topicLabel(group.lesson)} · {group.items.length}
+                Все темы
               </button>
-            ))}
-          </div>
-        ) : null}
-
-        {structureOptions.length || facets.organs.length ? (
-          <details className="rounded-xl border border-[var(--border)] bg-white p-3">
-            <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-slate-500">
-              Сортировка по структурам и сложности
-            </summary>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                Структура
-                <select
-                  value={filters.structure || ""}
-                  onChange={(event) =>
-                    setFilters((current) => ({ ...current, structure: event.target.value || undefined }))
+              {lessons.map((group) => (
+                <button
+                  key={group.lesson}
+                  type="button"
+                  onClick={() => setLesson(lesson === group.lesson ? "" : group.lesson)}
+                  className={
+                    "shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold " +
+                    (lesson === group.lesson
+                      ? "border-indigo-500 bg-indigo-50 text-indigo-800"
+                      : "border-[var(--border)] bg-white text-slate-600 hover:border-indigo-300")
                   }
-                  className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
                 >
-                  <option value="">Любая структура</option>
-                  {structureOptions.map((item) => (
-                    <option key={item.slug} value={item.slug}>{item.title}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                Орган
-                <select
-                  value={filters.organ || ""}
-                  onChange={(event) =>
-                    setFilters((current) => ({ ...current, organ: event.target.value || undefined }))
-                  }
-                  className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
-                >
-                  <option value="">Любой орган</option>
-                  {facets.organs.map((organ) => (
-                    <option key={organ} value={organ}>{organ}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                Ткань
-                <select
-                  value={filters.tissue || ""}
-                  onChange={(event) =>
-                    setFilters((current) => ({ ...current, tissue: event.target.value || undefined }))
-                  }
-                  className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
-                >
-                  <option value="">Любая ткань</option>
-                  {facets.tissues.map((tissue) => (
-                    <option key={tissue} value={tissue}>{tissue}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                Сложность
-                <select
-                  value={filters.difficulty ? String(filters.difficulty) : ""}
-                  onChange={(event) =>
-                    setFilters((current) => ({
-                      ...current,
-                      difficulty: Number(event.target.value) || undefined,
-                    }))
-                  }
-                  className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
-                >
-                  <option value="">Любая сложность</option>
-                  {facets.difficulties.map((level) => (
-                    <option key={level} value={level}>{difficultyLabel(level)}</option>
-                  ))}
-                </select>
-              </label>
+                  {topicLabel(group.lesson)} · {group.items.length}
+                </button>
+              ))}
             </div>
-          </details>
-        ) : null}
+          ) : null}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>
-              Показано <b className="text-slate-700">{visible.length}</b> из {stats.total}
-            </span>
-            {filtersActive ? (
+          {structureOptions.length || facets.organs.length ? (
+            <details className="rounded-xl border border-[var(--border)] bg-white p-3">
+              <summary className="cursor-pointer text-xs font-bold uppercase tracking-wide text-slate-500">
+                Сортировка по структурам и сложности
+              </summary>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Структура
+                  <select
+                    value={filters.structure || ""}
+                    onChange={(event) =>
+                      setFilters((current) => ({ ...current, structure: event.target.value || undefined }))
+                    }
+                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                  >
+                    <option value="">Любая структура</option>
+                    {structureOptions.map((item) => (
+                      <option key={item.slug} value={item.slug}>{item.title}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Орган
+                  <select
+                    value={filters.organ || ""}
+                    onChange={(event) =>
+                      setFilters((current) => ({ ...current, organ: event.target.value || undefined }))
+                    }
+                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                  >
+                    <option value="">Любой орган</option>
+                    {facets.organs.map((organ) => (
+                      <option key={organ} value={organ}>{organ}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Ткань
+                  <select
+                    value={filters.tissue || ""}
+                    onChange={(event) =>
+                      setFilters((current) => ({ ...current, tissue: event.target.value || undefined }))
+                    }
+                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                  >
+                    <option value="">Любая ткань</option>
+                    {facets.tissues.map((tissue) => (
+                      <option key={tissue} value={tissue}>{tissue}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                  Сложность
+                  <select
+                    value={filters.difficulty ? String(filters.difficulty) : ""}
+                    onChange={(event) =>
+                      setFilters((current) => ({
+                        ...current,
+                        difficulty: Number(event.target.value) || undefined,
+                      }))
+                    }
+                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                  >
+                    <option value="">Любая сложность</option>
+                    {facets.difficulties.map((level) => (
+                      <option key={level} value={level}>{difficultyLabel(level)}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </details>
+          ) : null}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>
+                Показано <b className="text-slate-700">{visible.length}</b> из {stats.total}
+              </span>
+              {filtersActive ? (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
+                >
+                  Сбросить
+                </button>
+              ) : null}
+              <label htmlFor="atlas-sort" className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                Сортировка
+              </label>
+              <select
+                id="atlas-sort"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as AtlasSort)}
+                className="min-h-9 rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+              >
+                <option value="plan">По плану занятий</option>
+                <option value="name-asc">По названию: А—Я</option>
+                <option value="name-desc">По названию: Я—А</option>
+              </select>
+            </div>
+            {onTrain && visibleIds.length ? (
               <button
                 type="button"
-                onClick={resetFilters}
-                className="rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
+                onClick={() => onTrain({ ids: visibleIds, lesson, kind })}
+                className="btn-primary inline-flex items-center gap-2 text-sm"
               >
-                Сбросить
+                <GraduationCap className="h-4 w-4" />
+                Тренировать {lesson ? "по теме" : "эти препараты"} ({visibleIds.length})
               </button>
             ) : null}
-            <label htmlFor="atlas-sort" className="ml-auto text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              Сортировка
-            </label>
-            <select
-              id="atlas-sort"
-              value={sort}
-              onChange={(event) => setSort(event.target.value as AtlasSort)}
-              className="min-h-9 rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold text-slate-700"
-            >
-              <option value="plan">По плану занятий</option>
-              <option value="name-asc">По названию: А—Я</option>
-              <option value="name-desc">По названию: Я—А</option>
-            </select>
           </div>
-          {onTrain && visibleIds.length ? (
-            <button
-              type="button"
-              onClick={() => onTrain({ ids: visibleIds, lesson, kind })}
-              className="btn-primary inline-flex items-center gap-2 text-sm"
-            >
-              <GraduationCap className="h-4 w-4" />
-              Тренировать {lesson ? "по теме" : "эти препараты"} ({visibleIds.length})
-            </button>
-          ) : null}
-        </div>
+          </>
+        ) : null}
 
         {error ? (
           <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-3 py-2 text-sm text-[var(--status-critical-fg)]">{error}</div>
@@ -443,9 +456,7 @@ export function HistologyAtlas({
       </div>
 
       {!all.length ? (
-        <div className="card p-8 text-center text-sm text-slate-500">
-          В банке пока нет карточек — атлас появится после импорта микропрепаратов.
-        </div>
+        <AtlasEmptyState compact={compact} />
       ) : groups.length === 0 ? (
         <div className="card p-8 text-center text-sm text-slate-500">
           <p className="font-semibold text-slate-700">По этому запросу препаратов нет</p>
