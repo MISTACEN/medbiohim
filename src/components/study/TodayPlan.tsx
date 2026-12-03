@@ -53,12 +53,30 @@ export function fallbackPlan(agenda: AgendaItem[]): string[] {
   });
 }
 
-function parsePlan(text: string): string[] {
+/** B-162: ИИ отвечает markdown — `**жирным**`, `#`, обратными кавычками. В
+ * карточке это читалось как звёздочки. Срезаем разметку блока, а `**…**`
+ * оставляем: его рисует renderInline. */
+export function parsePlan(text: string): string[] {
   return text
     .split("\n")
-    .map((line) => line.replace(/^\s*(?:\d+[.)]|[-•*])\s*/, "").trim())
+    .map((line) =>
+      line
+        .replace(/^\s*#{1,6}\s*/, "")
+        .replace(/^\s*(?:\d+[.)]|[-•*])\s*/, "")
+        .replace(/`/g, "")
+        .trim(),
+    )
     .filter((line) => line.length > 3 && !/^(план|итог|примечание)/i.test(line))
     .slice(0, 7);
+}
+
+/** Инлайн-markdown пункта: **жирный** → <strong>, остальное — текстом. */
+export function renderInlinePlan(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).filter(Boolean).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : <span key={index}>{part}</span>,
+  );
 }
 
 export function TodayPlan({ agenda }: { agenda: AgendaItem[] }) {
@@ -163,7 +181,7 @@ export function TodayPlan({ agenda }: { agenda: AgendaItem[] }) {
               <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[var(--primary-soft)] text-[11px] font-bold tabular-nums text-[var(--primary)]">
                 {index + 1}
               </span>
-              <span className="min-w-0">{item}</span>
+              <span className="min-w-0">{renderInlinePlan(item)}</span>
             </li>
           ))}
         </ol>
