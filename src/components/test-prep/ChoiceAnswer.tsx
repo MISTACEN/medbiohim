@@ -6,6 +6,7 @@ import { AnswerOption } from "@/components/questions/AnswerOption";
 import { optionLabel, type QuestionOption } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
+import { SafeCtaBar } from "@/components/test-prep/SafeCtaBar";
 
 export function ChoiceAnswer({ page, view }: { page: PreparationController; view: QuestionView }) {
   const { q, checked, experience, answer, toggleOption } = page;
@@ -93,7 +94,7 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
           </AnswerOption>
         );
       })}
-      <div className="flex flex-wrap items-center gap-2">
+      <SafeCtaBar active={!checked[q.id]}>
         <button
           type="button"
           disabled={!!checked[q.id] || isChecking || selectedOptionKeys.length === 0}
@@ -119,7 +120,7 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
             Сбросить порядок
           </button>
         )}
-      </div>
+      </SafeCtaBar>
     </>
   );
 }

@@ -6,6 +6,7 @@ import { ChemAnswerInput } from "@/components/test-prep/ChemAnswerInput";
 import { optionKey, optionLabel } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
+import { SafeCtaBar } from "@/components/test-prep/SafeCtaBar";
 
 export function ClozeAnswer({ page, view }: { page: PreparationController; view: QuestionView }) {
   const { q, answers, checked, experience, answer, setAnswers } = page;
@@ -35,13 +36,15 @@ export function ClozeAnswer({ page, view }: { page: PreparationController; view:
           );
         })}
       </div>
-      <button
-        disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}
-        onClick={() => void answer(answers[q.id] || "")}
-        className="btn-primary"
-      >
-        {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить ответ" : "Сохранить ответ"}
-      </button>
+      <SafeCtaBar active={!checked[q.id]}>
+        <button
+          disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}
+          onClick={() => void answer(answers[q.id] || "")}
+          className="btn-primary"
+        >
+          {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить ответ" : "Сохранить ответ"}
+        </button>
+      </SafeCtaBar>
     </>
   );
 }
@@ -89,13 +92,15 @@ export function MatchAnswer({ page, view }: { page: PreparationController; view:
           );
         })}
       </div>
-      <button
-        disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim() || answers[q.id] === "[]"}
-        onClick={() => void answer(answers[q.id] || "")}
-        className="btn-primary"
-      >
-        {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить соответствие" : "Сохранить ответ"}
-      </button>
+      <SafeCtaBar active={!checked[q.id]}>
+        <button
+          disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim() || answers[q.id] === "[]"}
+          onClick={() => void answer(answers[q.id] || "")}
+          className="btn-primary"
+        >
+          {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить соответствие" : "Сохранить ответ"}
+        </button>
+      </SafeCtaBar>
     </>
   );
 }
@@ -112,13 +117,15 @@ export function OpenAnswer({ page, view }: { page: PreparationController; view: 
         onChange={(next) => setAnswers((a) => ({ ...a, [q.id]: next }))}
         placeholder="Введите свой ответ…"
       />
-      <button
-        disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}
-        onClick={() => void answer(answers[q.id] || "")}
-        className="btn-primary"
-      >
-        {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить ответ" : "Сохранить ответ"}
-      </button>
+      <SafeCtaBar active={!checked[q.id]}>
+        <button
+          disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}
+          onClick={() => void answer(answers[q.id] || "")}
+          className="btn-primary"
+        >
+          {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить ответ" : "Сохранить ответ"}
+        </button>
+      </SafeCtaBar>
     </>
   );
 }

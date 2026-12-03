@@ -1,0 +1,118 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { AttemptRunner } from "@/components/test-prep/AttemptRunner";
+import type { AttemptRunnerController } from "@/components/test-prep/useAttemptRunner";
+
+/**
+ * B-019: на телефоне 390x844 кнопка «Проверить ответ» оказывалась в полосе
+ * фиксированного нижнего меню AppShell (729-799), `elementFromPoint(центр
+ * кнопки)` возвращал NAV, тап открывал /study — студент выходил из теста, не
+ * отправив ответ.
+ *
+ * jsdom не считает геометрию: у элементов нет layout, getBoundingClientRect
+ * возвращает нули, поэтому координаты проверить нельзя. Проверяем контракт
+ * вёрстки, который эту геометрию задаёт:
+ *   - страница попытки помечена `data-attempt-page` и берёт безопасный отступ
+ *     снизу из своего CSS-модуля;
+ *   - CTA лежит в ряду `data-cta-bar="sticky"`, который на телефоне встаёт на
+ *     `bottom: calc(высота меню + 8px)` — то есть ВЫШЕ меню, а не под ним;
+ *   - высота меню в CSS считается той же формулой, что в MobileNav, включая
+ *     env(safe-area-inset-bottom), иначе на iPhone с домашней полосой останется
+ *     те же 30-40px перекрытия.
+ * Живую геометрию (390x844, elementFromPoint) тест не подменяет — она
+ * проверяется на устройстве/в браузере.
+ */
+// Файлы читаем от корня репозитория: в vitest import.meta.url — http-URL,
+// fileURLToPath на нём падает.
+const COMPONENT_DIR = join(process.cwd(), "src", "components", "test-prep");
+const readSource = (name: string) => readFileSync(join(COMPONENT_DIR, name), "utf8");
+const css = readSource("attempt-safe-area.module.css");
+
+const question = {
+  id: "q1",
+  text: "Вопрос",
+  options: [{ key: "А", label: "Первый" }, { key: "Б", label: "Второй" }],
+  is_closed: true,
+};
+
+function page(overrides: Partial<Record<string, unknown>> = {}) {
+  return {
+    loading: false,
+    error: "",
+    finished: null,
+    questions: [question],
+    q: question,
+    idx: 0,
+    setIdx: vi.fn(),
+    answers: { q1: "А" },
+    setAnswers: vi.fn(),
+    checked: {},
+    entries: [
+      { option: { key: "А", label: "Первый" }, key: "А", index: 0, displayLetter: "А" },
+      { option: { key: "Б", label: "Второй" }, key: "Б", index: 1, displayLetter: "Б" },
+    ],
+    isClosed: true,
+    isMulti: false,
+    selectedKeys: ["А"],
+    gradingRow: undefined,
+    answeredCount: 0,
+    chosenText: "Первый",
+    correctText: "",
+    subjectSlug: "",
+    busy: false,
+    toggle: vi.fn(),
+    answer: vi.fn(),
+    finish: vi.fn(),
+    ...overrides,
+  } as unknown as AttemptRunnerController;
+}
+
+describe("B-019: CTA не под нижней навигацией", () => {
+  it("«Проверить ответ» лежит в липком ряду внутри защищённого контейнера", () => {
+    render(<AttemptRunner page={page()} />);
+
+    const cta = screen.getByRole("button", { name: /Проверить ответ/ });
+    const bar = cta.closest("[data-cta-bar]");
+    const container = cta.closest("[data-attempt-page]");
+
+    expect(bar).not.toBeNull();
+    expect(bar?.getAttribute("data-cta-bar")).toBe("sticky");
+    expect(container).not.toBeNull();
+    // Ряд действий — потомок страницы попытки, значит наследует её переменные.
+    expect(container?.contains(bar as Node)).toBe(true);
+  });
+
+  it("контейнер попытки задаёт безопасный отступ снизу от высоты меню", () => {
+    expect(css).toContain("--bottom-nav-height: calc(62px + max(8px, env(safe-area-inset-bottom)))");
+    expect(css).toContain("--bottom-nav-safe: calc(var(--bottom-nav-height) + 8px)");
+    // Специфичность выше tailwind-утилит p-4/p-6, иначе shorthand перетрёт отступ.
+    expect(css).toMatch(/section\.attemptPage,\s*div\.attemptPage\s*\{[^}]*padding-bottom/);
+    expect(css).toContain("scroll-margin-bottom: var(--bottom-nav-safe)");
+  });
+
+  it("ряд липнет ВЫШЕ меню и не перекрывает его", () => {
+    expect(css).toMatch(/\.ctaBarActive\s*\{[^}]*position: sticky/);
+    // bottom = высота меню + просвет: бар стоит над полосой навигации.
+    expect(css).toMatch(/\.ctaBarActive\s*\{[^}]*bottom: var\(--bottom-nav-safe, 8px\)/);
+    // Ниже меню (z-50) и выше контента карточки (z-20 у липкой шапки).
+    expect(css).toMatch(/\.ctaBarActive\s*\{[^}]*z-index: 40/);
+  });
+
+  it("защищены обе точки входа: попытка и подготовка", () => {
+    const prep = readSource("PreparationRunner.tsx");
+    const attempt = readSource("AttemptRunner.tsx");
+    for (const source of [prep, attempt]) {
+      expect(source).toContain("styles.attemptPage");
+      expect(source).toContain("data-attempt-page");
+    }
+    // Разные типы вопросов (выбор, пропуски, соответствия, текст) — все CTA через бар.
+    const choice = readSource("ChoiceAnswer.tsx");
+    const other = readSource("OtherAnswers.tsx");
+    expect(choice).toContain("<SafeCtaBar");
+    expect(other.match(/<SafeCtaBar/g)?.length).toBe(3);
+  });
+});

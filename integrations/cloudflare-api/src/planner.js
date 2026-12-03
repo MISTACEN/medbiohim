@@ -1393,7 +1393,10 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
         pub.topic_title = meta.topic_title;
         pub.topic_order_index = meta.topic_order_index;
       }
-      if (oral && !completed) {
+      // B-005: эталон устного тренажёра отдаём только в тренировке. `?oral=1` —
+      // клиентский параметр: в контроле/экзамене/решении он открывал эталон до
+      // сдачи (страница /oral всегда стартует сессию с experience=prepare).
+      if (oral && !completed && verdictRevealed(session)) {
         const normalized = normalizeQuestion(q);
         pub.answer_display = normalized.answer_display || null;
       }

@@ -1,0 +1,67 @@
+/**
+ * B-019: телефон 390x844. Нижнее меню AppShell (MobileNav) фиксировано у низа
+ * экрана, и его высота = 6px (pt-1.5) + 56px (пункт min-h-14) +
+ * max(8px, env(safe-area-inset-bottom)). Здесь та же формула: запас под меню
+ * корректен и без выреза, и на iPhone с домашней полосой.
+ *
+ * Факт из реестра: меню занимало 729-799, «Проверить ответ» - 771-811,
+ * document.elementFromPoint(центр кнопки) возвращал NAV, тап открывал /study.
+ * padding-bottom у <main> (88-96px) этого не лечил: CTA стоит в середине
+ * длинной карточки вопроса и при первой прокрутке оказывается ровно в
+ * перекрытой полосе. Поэтому здесь два независимых механизма:
+ *   1) страница попытки получает безопасный отступ снизу - под липкий бар и
+ *      под меню, чтобы конец прокрутки ничего не прятал;
+ *   2) ряд главных кнопок (.ctaBar) липнет к низу ВЫШЕ меню, поэтому CTA
+ *      видна и кликабельна при любом положении прокрутки.
+ */
+.attemptPage {
+  --bottom-nav-height: calc(62px + max(8px, env(safe-area-inset-bottom)));
+  /* 8px просвета: кнопка не прилипает к пунктам меню вплотную */
+  --bottom-nav-safe: calc(var(--bottom-nav-height) + 8px);
+  /* место под липкий бар действий в конце прокрутки */
+  --cta-bar-height: 60px;
+  /* Любая прокрутка «к элементу» не ставит его край под меню. */
+  scroll-margin-bottom: var(--bottom-nav-safe);
+}
+
+/* Элемент в селекторе поднимает специфичность выше tailwind-утилит p-4/p-6:
+   иначе их shorthand перетирает padding-bottom в зависимости от порядка CSS. */
+@media (max-width: 1023px) {
+  section.attemptPage,
+  div.attemptPage {
+    padding-bottom: calc(var(--bottom-nav-safe) + var(--cta-bar-height));
+  }
+}
+
+.ctaBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Липнет только актуальный ряд: пока ответ не проверен — «Проверить ответ»,
+   после проверки — «Назад / Следующий». Два липких ряда на одной высоте
+   накладывались бы друг на друга. */
+@media (max-width: 1023px) {
+  .ctaBarActive {
+    position: sticky;
+    /* Меню — fixed bottom-0 с z-50: бар стоит выше него и ниже по z-index. */
+    bottom: var(--bottom-nav-safe, 8px);
+    z-index: 40;
+    background: var(--card);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 -10px 24px rgba(15, 23, 42, 0.12);
+    margin-inline: -0.25rem;
+    padding: 0.5rem 0.25rem 0.25rem;
+    scroll-margin-bottom: var(--bottom-nav-safe);
+  }
+
+  /* Кнопки во всю ширину ряда: по CTA труднее промахнуться пальцем. */
+  .ctaBarActive > button {
+    flex: 1 1 auto;
+  }
+}

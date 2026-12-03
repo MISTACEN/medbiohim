@@ -1,5 +1,6 @@
 "use client";
 
+import clsx from "clsx";
 import Link from "next/link";
 import { ListChecks, Loader2 } from "lucide-react";
 
@@ -8,6 +9,8 @@ import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { AttemptFinished } from "./AttemptFinished";
 import { QuestionMedia } from "./QuestionMedia";
+import { SafeCtaBar } from "./SafeCtaBar";
+import styles from "./attempt-safe-area.module.css";
 import { optionLabel } from "./useAttemptRunner";
 import type { AttemptRunnerController } from "./useAttemptRunner";
 
@@ -31,9 +34,12 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
   if (!q) return null;
 
   return (
-    // pb-24: на телефоне внизу висит меню AppShell, без запаса кнопка
-    // «Проверить ответ» уходит под него (B-019).
-    <section className="mx-auto max-w-3xl space-y-4 p-4 pb-24 sm:p-6">
+    // attemptPage: безопасный отступ снизу под меню AppShell (B-019) —
+    // считается от той же формулы высоты меню, что и в MobileNav.
+    <section
+      className={clsx("mx-auto max-w-3xl space-y-4 p-4 sm:p-6", styles.attemptPage)}
+      data-attempt-page="safe"
+    >
       <header>
         <h1 className="page-title">Контролируемое тестирование</h1>
         <p className="page-subtitle">Вопрос {idx + 1} из {questions.length} · отвечено {answeredCount} · результат уйдёт преподавателю</p>
@@ -89,7 +95,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
             disabled={checked[q.id]}
           />
         )}
-        <div className="flex flex-wrap items-center gap-2">
+        <SafeCtaBar>
           {!checked[q.id] ? (
             <button type="button" disabled={busy || !(answers[q.id] || "").trim()} onClick={() => void answer()} className="btn-primary inline-flex items-center gap-1.5">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Проверить ответ
@@ -109,7 +115,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
             </>
           )}
           <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="rounded-xl border px-4 py-2 text-sm disabled:opacity-50">Назад</button>
-        </div>
+        </SafeCtaBar>
         {/* Пока не проверил ответ — можно спросить ИИ, что вообще спрашивают:
             он объясняет термины и варианты, но не выдаёт правильный. */}
         {!checked[q.id] && (

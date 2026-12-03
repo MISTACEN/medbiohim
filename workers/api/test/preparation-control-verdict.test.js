@@ -56,7 +56,13 @@ const QUESTIONS = [
 ];
 
 const env = { SUPABASE_URL: "https://example.supabase.co", SUPABASE_ANON_KEY: "anon-key" };
-const VERDICT_FIELDS = ["is_correct", "score", "correct_keys", "grading_feedback", "answer_display", "answer_snapshot"];
+// Вердикт — это не только is_correct: уверенность/статус проверки и флаги
+// верных вариантов тоже выдают правильность ответа.
+const VERDICT_FIELDS = [
+  "is_correct", "score", "confidence", "grading_status", "grading_source",
+  "grading_confidence", "grading_feedback", "correct_keys", "correct_indexes",
+  "answer_display", "answer_snapshot",
+];
 
 function response(data, status = 200) {
   return {
@@ -222,9 +228,10 @@ function save(fetcher, sessionId, payload) {
   );
 }
 
-function get(fetcher, sessionId) {
+function get(fetcher, sessionId, opts = {}) {
+  const suffix = opts.oral ? "?oral=1" : "";
   return getSupabasePreparation(
-    authed(`/api/v1/tests/preparation/${sessionId}`, "GET"),
+    authed(`/api/v1/tests/preparation/${sessionId}${suffix}`, "GET"),
     env,
     sessionId,
     fetcher,
@@ -350,4 +357,92 @@ test("B-005: control — после завершения отдаётся пол
   assert.equal(second.is_correct, false);
   assert.ok(String(first.grading_feedback || "").length > 0, "завершённая попытка: feedback отдаётся");
   assert.ok(got.data.questions.every((question) => question.correct_keys !== undefined && question.answer !== undefined));
+});
+
+/** Все ключи на всех уровнях ответа: вердикт не должен утечь ни в одном из них. */
+function collectKeys(value, out = []) {
+  if (!value || typeof value !== "object") return out;
+  if (Array.isArray(value)) {
+    for (const item of value) collectKeys(item, out);
+    return out;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    out.push(key);
+    collectKeys(child, out);
+  }
+  return out;
+}
+
+const VERDICT_KEYS = [
+  "is_correct", "score", "confidence", "grading_status", "grading_source",
+  "grading_confidence", "grading_feedback", "correct_keys", "correct_indexes",
+  "answer_display", "answer_snapshot", "correct",
+];
+
+test("B-005: exam — во всём теле PATCH нет ни вердикта, ни уверенности", async () => {
+  const { fetcher, state } = makeFetcher();
+  const sessionId = await start(fetcher, "exam");
+  const { correct } = keysFor(state, Q1);
+
+  // reveal:true от клиента ничего не меняет: режим решает сервер по сессии.
+  const saved = await save(fetcher, sessionId, { question_id: Q1, answer_text: correct, reveal: true });
+  assert.equal(saved.ok, true, JSON.stringify(saved));
+  const leaked = collectKeys(saved.data).filter((key) => VERDICT_KEYS.includes(key));
+  assert.deepEqual(leaked, [], "exam (PATCH): в ответе утёк вердикт: " + JSON.stringify(saved.data));
+  assert.equal(saved.data.grading.saved, true);
+  assert.equal(typeof saved.data.grading.feedback, "string");
+});
+
+test("B-005: control — ?oral=1 не отдаёт эталон до завершения", async () => {
+  const { fetcher } = makeFetcher();
+  const sessionId = await start(fetcher, "control");
+  const got = await get(fetcher, sessionId, { oral: true });
+  assert.equal(got.ok, true, JSON.stringify(got));
+  assert.ok(got.data.questions.length > 0, "в сессии должны быть вопросы");
+  for (const question of got.data.questions) {
+    assert.ok(!("answer_display" in question), "GET ?oral=1 (control): эталон утёк: " + JSON.stringify(question));
+    assert.ok(!("answer" in question), "GET ?oral=1 (control): текстовый эталон утёк");
+  }
+});
+
+test("B-005: prepare — ?oral=1 по-прежнему отдаёт эталон устному тренажёру", async () => {
+  const { fetcher } = makeFetcher();
+  const sessionId = await start(fetcher, "prepare");
+  const got = await get(fetcher, sessionId, { oral: true });
+  assert.equal(got.ok, true, JSON.stringify(got));
+  assert.ok(got.data.questions.some((question) => String(question.answer_display || "").length > 0),
+    "prepare ?oral=1: эталон нужен устному тренажёру");
+});
+
+test("B-005: control — finish отдаёт полный результат, ведомость и процент как раньше", async () => {
+  const { fetcher, state } = makeFetcher();
+  const sessionId = await start(fetcher, "control");
+  const q1 = keysFor(state, Q1);
+  const q2 = keysFor(state, Q2);
+  await save(fetcher, sessionId, { question_id: Q1, answer_text: q1.correct });
+  await save(fetcher, sessionId, { question_id: Q2, answer_text: q2.wrong });
+
+  const finished = await finishSupabasePreparation(
+    authed(`/api/v1/tests/preparation/${sessionId}/finish`, "POST", {}),
+    env,
+    sessionId,
+    fetcher,
+  );
+  assert.equal(finished.ok, true, JSON.stringify(finished));
+  const stats = finished.data.stats;
+  assert.equal(stats.total, 2);
+  assert.equal(stats.answered, 2);
+  assert.equal(stats.correct, 1);
+  assert.equal(stats.wrong, 1);
+  assert.equal(stats.percent, 50, "процент считается по прежней формуле");
+  assert.equal(stats.topics.length, 1);
+  assert.deepEqual(
+    { total: stats.topics[0].total, correct: stats.topics[0].correct, percent: stats.topics[0].percent },
+    { total: 2, correct: 1, percent: 50 },
+    "ведомость по темам не изменилась",
+  );
+  // После завершения сервер обязан вернуть сами вердикты — это разбор попытки.
+  assert.equal(finished.data.errors.length, 2);
+  assert.ok(finished.data.errors.every((row) => typeof row.is_correct === "boolean"));
+  assert.ok(finished.data.errors.every((row) => typeof row.score === "number"));
 });

@@ -11,6 +11,7 @@ import { AnswerVerdict } from "@/components/test-prep/AnswerVerdict";
 import { ChoiceAnswer } from "@/components/test-prep/ChoiceAnswer";
 import { ClozeAnswer, MatchAnswer, OpenAnswer } from "@/components/test-prep/OtherAnswers";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
+import { SafeCtaBar } from "@/components/test-prep/SafeCtaBar";
 import { MissingFigureNotice } from "@/components/test-prep/MissingFigureNotice";
 import { InlineStructures } from "@/components/chemistry/InlineStructures";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
@@ -104,7 +105,9 @@ export function QuestionCard({ page, view }: { page: PreparationController; view
 
       <AnswerVerdict page={page} view={view} />
 
-      <div className="flex flex-wrap justify-between gap-2">
+      {/* После проверки липким становится именно этот ряд: «Следующий» —
+          главное действие, и оно не должно оказаться под меню (B-019). */}
+      <SafeCtaBar active={!!page.checked[q.id]} className="justify-between gap-2">
         <button disabled={idx === 0} onClick={() => setIdx((i) => i - 1)} className="rounded-xl border px-4 py-2">
           Назад
         </button>
@@ -124,7 +127,7 @@ export function QuestionCard({ page, view }: { page: PreparationController; view
             </button>
           )}
         </div>
-      </div>
+      </SafeCtaBar>
     </div>
   );
 }

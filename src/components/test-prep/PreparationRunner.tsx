@@ -6,6 +6,8 @@
  * Заголовок, счёт, таймер и кнопки съехали в `RunHeader`, поэтому на телефоне
  * вопрос виден сразу, без прокрутки через четыре блока служебного текста.
  */
+import clsx from "clsx";
+
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { QuestionCard } from "@/components/test-prep/QuestionCard";
 import { QuestionNavigator } from "@/components/test-prep/QuestionNavigator";
@@ -13,6 +15,7 @@ import { TopicNavigator } from "@/components/test-prep/TopicNavigator";
 import { RunHeader } from "@/components/test-prep/RunHeader";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import { questionView } from "@/components/test-prep/view";
+import styles from "@/components/test-prep/attempt-safe-area.module.css";
 
 export function PreparationRunner({ page }: { page: PreparationController }) {
   const {
@@ -23,7 +26,12 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
   const view = questionView({ q, questions, idx, answers, grading, checked, checking, experience });
 
   return (
-    <div className="test-preparation-page mx-auto max-w-3xl space-y-3 sm:space-y-4">
+    // attemptPage: тот же безопасный отступ снизу, что и в контрольном
+    // тестировании (B-019): CTA не уходит под нижнее меню AppShell.
+    <div
+      className={clsx("test-preparation-page mx-auto max-w-3xl space-y-3 sm:space-y-4", styles.attemptPage)}
+      data-attempt-page="safe"
+    >
       <LoadingBar active={loading} />
 
       <RunHeader page={page} />
