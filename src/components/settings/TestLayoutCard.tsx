@@ -1,7 +1,5 @@
 "use client";
 
-import clsx from "clsx";
-
 import type { TrainerLayout } from "./useSettingsData";
 
 const LAYOUTS: [TrainerLayout, string, string][] = [
@@ -27,7 +25,8 @@ export function TestLayoutCard({ trainerLayout, onSelect }: TestLayoutCardProps)
         {LAYOUTS.map(([id, label, hint]) => {
           const active = trainerLayout === id;
           return (
-            <button key={id} type="button" onClick={() => onSelect(id)} className={clsx("rounded-2xl border p-3 text-left transition", active ? "border-indigo-400 bg-indigo-50 ring-2 ring-indigo-100" : "border-[var(--border)] hover:bg-slate-50")}>
+            <button key={id} type="button" onClick={() => onSelect(id)} className="layout-option rounded-2xl border p-3 text-left transition"
+              data-active={active ? "true" : "false"}>
               <div className="mb-3 rounded-xl border bg-white p-2">
                 {id === "sidebar" && (
                   <div className="grid grid-cols-[28%_1fr] gap-2">

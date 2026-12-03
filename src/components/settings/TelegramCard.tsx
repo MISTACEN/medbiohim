@@ -51,7 +51,7 @@ export function TelegramCard({
           </button>
         </div>
       ) : telegramWait ? (
-        <div className="space-y-2 rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-3 text-indigo-950">
+        <div className="space-y-2 rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)] px-4 py-3 text-[var(--text)]">
           <div className="font-semibold">Ждём подтверждение в Telegram</div>
           <p className="text-xs leading-5">
             Откройте <strong>@MEDBIOCHIM_bot</strong> кнопкой ниже и нажмите «Start». Ссылка одноразовая,
@@ -59,7 +59,7 @@ export function TelegramCard({
             После подтверждения статус обновится сам — перезагружать страницу не нужно.
           </p>
           <div className="flex flex-wrap gap-2">
-            <a href={telegramWait.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-semibold">
+            <a href={telegramWait.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-[var(--primary)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold">
               Открыть бота
             </a>
             <button

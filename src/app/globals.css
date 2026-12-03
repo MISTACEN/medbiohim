@@ -1004,6 +1004,21 @@ button {
   }
 }
 
+/* B-172: карточка выбранного формата красилась светлым bg-indigo-50, и в
+   тёмной теме название на ней давало 1.18:1. Фон и рамка идут от темы:
+   --primary-soft в каждой теме уже задан под «мягкую подсветку выбора». */
+.layout-option {
+  border-color: var(--border);
+}
+.layout-option:hover {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+.layout-option[data-active="true"] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
 /* F3: фокус с клавиатуры виден всегда, мышью — не мешает. */
 :focus-visible {
   outline: 2px solid var(--primary);
