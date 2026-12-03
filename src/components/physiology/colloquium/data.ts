@@ -6,6 +6,10 @@ import type { Question, Topic } from "./types";
  * Нормализация physiology-colloquium.json. Файл заполняется отдельным
  * пайплайном, поэтому здесь всё опционально: отсутствующие keyPoints/traps
  * превращаются в пустые массивы, а карточка всё равно работает по answer.
+ *
+ * Нормализатор экспортируется: разделы (ЦНС, кровь, дыхание, пищеварение,
+ * ССС, сенсорные) лежат отдельными JSON-файлами с той же схемой, и им нужен
+ * ровно тот же разбор, а не вторая копия правил.
  */
 
 type Raw = Record<string, unknown>;
@@ -18,13 +22,15 @@ const FALLBACK_TOPICS: Topic[] = [
   { id: "muscle", title: "5. Мышцы", description: "Сокращение, саркомер, тетанус, утомление и ЭМГ", range: "29–38" },
 ];
 
-const ROSTER = rawJson as Raw;
-
-/** Метаданные источника: по ним строится реестр коллоквиумов. */
-export const colloquiumMeta = {
-  subject: text(ROSTER.subject) || "physiology",
-  title: text(ROSTER.title) || "Коллоквиум",
-  description: text(ROSTER.description),
+/** Разобранный файл коллоквиума: один и тот же вид у всех разделов предмета. */
+export type NormalizedColloquium = {
+  subject: string;
+  title: string;
+  description: string;
+  topics: Topic[];
+  questions: Question[];
+  tasks: Question[];
+  quiz: LegacyQuizItem[];
 };
 
 function records(value: unknown): Raw[] {
@@ -69,16 +75,6 @@ function toTopic(value: Raw, index: number): Topic {
   };
 }
 
-export const topics: Topic[] = records(ROSTER.topics).length > 0
-  ? records(ROSTER.topics).map(toTopic)
-  : FALLBACK_TOPICS;
-
-const topicTitles = new Map(topics.map((topic) => [topic.id, topic.title]));
-
-export function topicTitle(id: string): string {
-  return topicTitles.get(id) ?? "Прочее";
-}
-
 function toQuestion(value: Raw, index: number, kind: Question["kind"]): Question {
   const id = Number(value.id);
   const title = text(value.title);
@@ -101,32 +97,84 @@ function toQuestion(value: Raw, index: number, kind: Question["kind"]): Question
 
 const byId = (a: Question, b: Question) => a.id - b.id;
 
-export const questions: Question[] = records(ROSTER.questions)
-  .map((item, index) => toQuestion(item, index, "question"))
-  .sort(byId);
+/**
+ * Разбирает файл раздела. `fallback` включает встроенные темы и прежние
+ * задачи/викторину — это нужно только каноническому файлу возбудимых систем;
+ * у новых разделов пустой блок значит «здесь задач нет», а не «подставить
+ * чужие».
+ */
+export function normalizeColloquium(
+  roster: Raw,
+  options: { fallback?: boolean } = {},
+): NormalizedColloquium {
+  const fallback = options.fallback ?? false;
+  const loadedTopics = records(roster.topics);
+  const topics = loadedTopics.length > 0 ? loadedTopics.map(toTopic) : fallback ? FALLBACK_TOPICS : [];
 
-const dataTasks = records(ROSTER.tasks).map((item, index) => toQuestion(item, index, "task"));
+  const questions = records(roster.questions)
+    .map((item, index) => toQuestion(item, index, "question"))
+    .sort(byId);
 
-/** Задачи из JSON; пока он пуст — задачи из прежнего компонента, без потери контента. */
-export const tasks: Question[] = (dataTasks.length > 0
-  ? dataTasks
-  : legacyTasks.map((task) => ({
-      ...task,
-      kind: "task" as const,
-      keyPoints: [] as string[],
-      traps: [] as string[],
-      source: null,
-      lectures: [] as string[],
-    }))
-).sort(byId);
+  const dataTasks = records(roster.tasks).map((item, index) => toQuestion(item, index, "task"));
+  const tasks = (
+    dataTasks.length > 0
+      ? dataTasks
+      : fallback
+        ? legacyTasks.map((task) => ({
+            ...task,
+            kind: "task" as const,
+            keyPoints: [] as string[],
+            traps: [] as string[],
+            source: null,
+            lectures: [] as string[],
+          }))
+        : []
+  ).sort(byId);
+
+  const loadedQuiz = Array.isArray(roster.quiz) ? (roster.quiz as Raw[]) : [];
+  const quiz: LegacyQuizItem[] = loadedQuiz.length > 0
+    ? loadedQuiz.map((item) => ({
+        q: text(item.q) || text(item.question),
+        options: textList(item.options),
+        correct: Number(item.correct),
+        why: text(item.why) || text(item.explanation),
+      }))
+    : fallback
+      ? legacyQuiz
+      : [];
+
+  return {
+    subject: text(roster.subject) || "physiology",
+    title: text(roster.title) || "Коллоквиум",
+    description: text(roster.description),
+    topics,
+    questions,
+    tasks,
+    quiz,
+  };
+}
+
+const roster = rawJson as Raw;
+const parsed = normalizeColloquium(roster, { fallback: true });
+
+/** Метаданные источника: по ним строится реестр коллоквиумов. */
+export const colloquiumMeta = {
+  subject: parsed.subject,
+  title: parsed.title,
+  description: parsed.description,
+};
+
+export const topics: Topic[] = parsed.topics;
+
+const topicTitles = new Map(topics.map((topic) => [topic.id, topic.title]));
+
+export function topicTitle(id: string): string {
+  return topicTitles.get(id) ?? "Прочее";
+}
+
+export const questions: Question[] = parsed.questions;
+export const tasks: Question[] = parsed.tasks;
 
 export type QuizItem = LegacyQuizItem;
 
-export const quiz: QuizItem[] = Array.isArray(ROSTER.quiz) && ROSTER.quiz.length > 0
-  ? (ROSTER.quiz as Raw[]).map((item) => ({
-      q: text(item.q) || text(item.question),
-      options: textList(item.options),
-      correct: Number(item.correct),
-      why: text(item.why) || text(item.explanation),
-    }))
-  : legacyQuiz;
+export const quiz: QuizItem[] = parsed.quiz;

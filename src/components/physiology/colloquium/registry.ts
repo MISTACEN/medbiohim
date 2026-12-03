@@ -1,4 +1,5 @@
 import { colloquiumMeta, questions, tasks, topics } from "./data";
+import { SECTION_DATA } from "./sections";
 import type { Question, Topic } from "./types";
 import testMap from "@/data/physiology-colloquium-test-map.json";
 
@@ -82,6 +83,43 @@ const SECTIONS: SectionSource[] = [
     id: "vozbudimye",
     title: "Возбудимые системы",
     colloquium: { subject: colloquiumMeta.subject, topics, questions, tasks },
+  },
+  // Разделы ниже собраны из методичек отдельными скриптами (см. `sections.ts`).
+  {
+    id: "cns",
+    title: "ЦНС",
+    description: "Рефлексы и торможение, движение, вегетативная нервная система, интеграция",
+    colloquium: SECTION_DATA.cns,
+  },
+  {
+    id: "krov",
+    title: "Кровь и эндокринная система",
+    description: "Кровь как среда, форменные элементы и иммунитет, группы крови и гемостаз, гормоны",
+    colloquium: SECTION_DATA.krov,
+  },
+  {
+    id: "dyhanie",
+    title: "Дыхание и выделение",
+    description: "Внешнее дыхание и транспорт газов, регуляция дыхания, почка",
+    colloquium: SECTION_DATA.dyhanie,
+  },
+  {
+    id: "pishchevarenie",
+    title: "Пищеварение, обмен и терморегуляция",
+    description: "Слюна, желудок, желчь и поджелудочная, моторика, обмен веществ, питание",
+    colloquium: SECTION_DATA.pishchevarenie,
+  },
+  {
+    id: "serdce",
+    title: "Сердечно-сосудистая система",
+    description: "Миокард, цикл и ЭКГ, объёмы, нервная и гуморальная регуляция, АД",
+    colloquium: SECTION_DATA.serdce,
+  },
+  {
+    id: "sensornye",
+    title: "Сенсорные системы и ВНД",
+    description: "Зрение, слух, вкус и обоняние, боль, условные рефлексы, психофизиология",
+    colloquium: SECTION_DATA.sensornye,
   },
 ];
 
