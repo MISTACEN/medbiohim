@@ -15,6 +15,7 @@ import { createServiceClient } from "../../lib/supabase";
 import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import type { Env } from "../../env";
 import { UUID_PATTERN, loadAttempt } from "./shared";
+import { attemptImageVariant } from "./image-variant";
 
 // `diagnosticum_attempts.card_id` — text, а не uuid: id карточек банка выглядят
 // как `feed-prep-bonus-ct-hyaline-cartilage-01`. UUID-шаблон отверг бы все карточки.
@@ -60,8 +61,15 @@ attemptImage.get("/attempt/:id/image", requireAuth, async (c) => {
   const target = new URL(
     `/api/v1/trainers/feed/${encodeURIComponent(cardId)}/image`,
     c.req.url,
-  ).toString();
-  const upstream = await fetch(target, { headers: { accept: "image/*" }, redirect: "follow" });
+  );
+  // До ответа — чистый скан без подписей, после — подписанный. Нет чистого —
+  // апстрим отдаст подписанный, поэтому отдельная проверка наличия не нужна.
+  const variant = attemptImageVariant(loaded.row.answered_at);
+  if (variant) target.searchParams.set("variant", variant);
+  const upstream = await fetch(target.toString(), {
+    headers: { accept: "image/*" },
+    redirect: "follow",
+  });
   if (!upstream.ok || !upstream.body) {
     const { body, status } = fail("NOT_FOUND", "Изображение недоступно", 404, rid);
     return c.json(body, status as 404);
@@ -70,8 +78,9 @@ attemptImage.get("/attempt/:id/image", requireAuth, async (c) => {
     status: 200,
     headers: {
       "content-type": upstream.headers.get("content-type") || "image/jpeg",
-      // Приватно: картинка принадлежит конкретной попытке, в общий кеш не идёт.
-      "cache-control": "private, max-age=300",
+      // Приватно и без кеша: ответ зависит от `answered_at`, поэтому
+      // закешированный «чистый» скан показывался бы и после ответа.
+      "cache-control": "private, no-store",
     },
   });
 });

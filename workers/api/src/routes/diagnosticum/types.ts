@@ -31,13 +31,22 @@ export type CardRow = {
     imageUrl?: string | null;
     /** Путь на статике сайта: так хранятся снимки бонус-наборов. */
     imageStatic?: string | null;
+    /** Снимок без подписей: есть у части электронограмм (`has_clean_image`). */
+    imageCleanUrl?: string | null;
+    has_clean_image?: boolean | null;
+    /** Легенда «метка — подпись»: из неё строится режим «Подписи (выбор)». */
+    captions?: unknown;
   } | null;
   mode_set?: string | null;
 };
 
 export type QuestionOption = { id: string; label: string };
 export type QuestionPart = {
-  id: "preparation" | "structures" | "statements";
+  /**
+   * id части: у осей препарата — `preparation`/`structures`/`statements`,
+   * у режима подписей — `label-<метка>` (`label-А`, `label-1`).
+   */
+  id: string;
   kind: "single" | "multi";
   title: string;
   options: QuestionOption[];

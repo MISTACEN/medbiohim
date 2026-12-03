@@ -15,6 +15,7 @@ export const MODE_LABELS: Record<DiagnosticumMode, string> = {
   schema: "Схема препарата",
   exam: "Экзамен",
   electronogram: "Электронограмма",
+  labels: "Подписи (выбор)",
 };
 
 export type SupabaseError = { code?: string; message?: string } | null;

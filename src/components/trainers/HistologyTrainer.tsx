@@ -28,6 +28,7 @@ const PRACTICE_MODES = [
   { id: "complex", label: "Разбор" },
   { id: "exam", label: "Экзамен" },
   { id: "electronogram", label: "Электронограммы" },
+  { id: "labels", label: "Подписи" },
   { id: "cards", label: "Своя серия" },
   { id: "atlas", label: "Атлас" },
 ] as const;
@@ -39,6 +40,7 @@ const PRACTICE_HINTS: Record<PracticeMode, string> = {
   complex: "Разбор: препарат, структуры и утверждения в одном задании, с методичкой.",
   exam: "Экзамен: без подсказок и эталонов; длина серии и таймер — до старта.",
   electronogram: "Электронограммы: отдельный банк структур, без подсказок.",
+  labels: "Подписи: сопоставьте метку (А, Б, 1…) с настоящей подписью из легенды; эталон — после ответа.",
   cards: "Своя серия: тип, режим ответа, количество и темы.",
   atlas: "Атлас: все препараты курса с карточками и методичками.",
 };
@@ -85,6 +87,7 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
       cards: "cards",
       exam: "exam",
       electronogram: "electronogram",
+      labels: "labels",
       diagnosticum: "complex",
       complex: "complex",
     };

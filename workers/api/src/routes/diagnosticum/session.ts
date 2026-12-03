@@ -263,8 +263,8 @@ session.post("/answer", requireAuth, async (c) => {
         score: result.score,
         hints_used: Number(attempt.hints_used || 0),
         parts: result.parts,
-        // У электронограммы нет методички — пустой ключ, чтобы клиент не звал панель.
-        guide_key: attempt.mode === "electronogram" ? "" : attempt.guide_key,
+        // Методички у ЭМ и подписей нет: пустой ключ, чтобы клиент не звал панель.
+        guide_key: attempt.mode === "electronogram" ? "" : attempt.guide_key.replace(/^labels:.*$/u, ""),
         section: attempt.section || "",
         // Как проверяли свободный ввод: точное совпадение, правило или ИИ.
         ...(Object.keys(text.outcomes).length ? { text: text.outcomes } : {}),

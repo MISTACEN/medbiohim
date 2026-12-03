@@ -15,7 +15,8 @@ export type DiagnosticumMode =
   | "complex"
   | "schema"
   | "exam"
-  | "electronogram";
+  | "electronogram"
+  | "labels";
 
 export type DiagnosticumSection = {
   section: string;

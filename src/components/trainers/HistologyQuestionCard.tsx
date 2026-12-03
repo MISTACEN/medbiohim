@@ -5,6 +5,8 @@ import { useState, type ReactNode } from "react";
 import { BookOpenCheck, Check, SkipForward, X } from "lucide-react";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { PreparationGuidePanel } from "@/components/trainers/PreparationGuidePanel";
+import { LabelsAnswerForm } from "@/components/trainers/labels/LabelsAnswerForm";
+import { LEGEND_MIN_SLOTS, parseLegend } from "@/components/trainers/labels/legend";
 
 type Option = { id: string; label: string; correct?: boolean };
 type CapSlot = { kind?: string; key?: string | null; label?: string };
@@ -64,6 +66,10 @@ export function HistologyQuestionCard({
     ? q.preparation.captions.map(String).filter(Boolean)
     : [];
   const captions: string[] = snapCaps.length ? snapCaps : reviewCaps;
+  // «Подписи (выбор)»: метки и настоящие подписи из легенды этой же карточки.
+  // Меньше двух слотов — режим недоступен, остаётся ручной ввод/варианты.
+  const legendSlots = labelMode === "labels" ? parseLegend(captions) : [];
+  const labelsReady = legendSlots.length >= LEGEND_MIN_SLOTS;
   // Подписи и название препарата — только после ответа: пользователь в тренажёре
   // отвечает сам (изучение с подписями — это «Атлас»). Старые сессии с
   // label_mode «with» больше не раскрывают подсказки до ответа.
@@ -143,14 +149,26 @@ export function HistologyQuestionCard({
         <h2 className="text-xl font-bold">{prompt}</h2>
         {isEm && !answeredNow ? (
           <p className="mt-1 text-sm text-slate-500">
-            {manual
-              ? hasSlots
-                ? "Впишите текст каждой подписи в своё поле (номера уже заданы). Без нумерации — порядок не важен."
-                : "Перечислите все подписи по памяти."
-              : "Выберите название электронограммы. Подписи — после ответа."}
+            {labelsReady
+              ? "Сопоставьте каждую метку с настоящей подписью. Эталон — после ответа."
+              : manual
+                ? hasSlots
+                  ? "Впишите текст каждой подписи в своё поле (номера уже заданы). Без нумерации — порядок не важен."
+                  : "Перечислите все подписи по памяти."
+                : "Выберите название электронограммы. Подписи — после ответа."}
           </p>
         ) : null}
-        {manual ? (
+        {labelsReady ? (
+          <LabelsAnswerForm
+            slots={legendSlots}
+            options={legendSlots.map((slot) => slot.text)}
+            answered={Boolean(answeredNow)}
+            answer={a.user_answer}
+            working={working}
+            selectClassName={formControlClass}
+            onAnswer={onAnswer}
+          />
+        ) : manual ? (
           hasSlots ? (
             <div className="mt-4 space-y-2">
               {slots.map((slot, idx) => {

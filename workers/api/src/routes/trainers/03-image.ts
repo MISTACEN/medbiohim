@@ -110,7 +110,8 @@ trainers.get("/feed/:id/image", async (c) => {
       const userImage = await userPreparationImageResponse(c, userFileId, rid);
       if (userImage) return userImage;
     }
-    if (wantsClean && prep?.imageCleanUrl) {
+    // has_clean_image=false — чистого скана нет: подписанный снимок не подменяем.
+    if (wantsClean && prep?.imageCleanUrl && prep?.has_clean_image !== false) {
       // Чистая версия лежит на Vercel-статике — redirect дешевле, чем
       // проксировать бинарник через воркер.
       const cleanUrl = String(prep.imageCleanUrl);

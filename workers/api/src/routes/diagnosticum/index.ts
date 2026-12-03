@@ -32,6 +32,8 @@ import {
   loadBank,
   publicQuestion,
 } from "./shared";
+import { buildLabelsQuestion, labelsAvailable } from "./labels";
+import { startLabelsAttempt } from "./labels-start";
 import attemptImage from "./attempt-image";
 import { FIRST_DIAGNOSTICUM, isSetSection, setGuides } from "./sets";
 import { loadActiveSets } from "./sets-store";
@@ -42,8 +44,17 @@ import { modeForParts } from "./sessions-model";
 
 const diagnosticum = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
-function modeSummary() {
-  return DIAGNOSTICUM_MODES.map((mode) => ({ mode, title: MODE_LABELS[mode] }));
+/**
+ * Режимы для переключателя. `available: false` — режим в этом банке не
+ * построить (нет карточек с легендой), и чип «Подписи (выбор)» не рисуется.
+ * Флаг ставится только для labels: остальные режимы зависят от методичек.
+ */
+function modeSummary(labelsReady?: boolean) {
+  return DIAGNOSTICUM_MODES.map((mode) => ({
+    mode,
+    title: MODE_LABELS[mode],
+    ...(mode === "labels" && labelsReady !== undefined ? { available: labelsReady } : {}),
+  }));
 }
 
 function isMode(value: unknown): value is DiagnosticumMode {
@@ -99,7 +110,9 @@ diagnosticum.get("/", requireAuth, async (c) => {
     ok(
       {
         sections,
-        modes: modeSummary(),
+        // Режим подписей честно помечается недоступным, если в банке нет ни
+        // одной карточки с легендой из двух и более подписей.
+        modes: modeSummary(labelsAvailable(loaded.bank.cards)),
         total_guides: loaded.bank.guides.length,
         total_cards: loaded.bank.cards.length,
         migrated: true,
@@ -229,6 +242,43 @@ diagnosticum.post("/start", requireAuth, async (c) => {
           hints_total: hintsTotalFor(mode),
           hints_used: 0,
           created_at: insert.data?.created_at,
+        },
+        rid,
+      ),
+    );
+  }
+
+  // «Подписи (выбор)» — отдельный банк без методичек, как электронограммы:
+  // задание строится по легенде конкретной карточки, раздел препаратов не нужен.
+  if (mode === "labels") {
+    const labels = buildLabelsQuestion(bank.cards);
+    if (!labels) {
+      const { body: errorBody, status } = fail(
+        "NOT_FOUND",
+        "Для режима подписей не хватает карточек с легендой",
+        404,
+        rid,
+      );
+      return c.json(errorBody, status as 404);
+    }
+    // Запись попытки — в `labels-start.ts`, чтобы маршрутный файл оставался в
+    // архитектурном бюджете; ключ ответа уходит в строку попытки, не в браузер.
+    const saved = await startLabelsAttempt(c.get("supabase"), c.get("user").id, labels);
+    if (!saved.ok) {
+      const { body: errorBody, status } = fail(saved.code, saved.message, 503, rid);
+      return c.json(errorBody, status as 503);
+    }
+    return c.json(
+      ok(
+        {
+          attempt_id: saved.attempt_id,
+          mode,
+          section: labels.section,
+          // Без `image_card_id`: по нему /trainers/feed/:id называет препарат.
+          question: publicQuestion(labels.question),
+          hints_total: hintsTotalFor(mode),
+          hints_used: 0,
+          created_at: saved.created_at,
         },
         rid,
       ),

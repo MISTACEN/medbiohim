@@ -35,7 +35,12 @@ export type DiagnosticumMode =
   | "complex"
   | "schema"
   | "exam"
-  | "electronogram";
+  | "electronogram"
+  /**
+   * «Подписи (выбор)»: каждая метка на снимке сопоставляется с настоящей
+   * подписью из легенды этой же карточки. Сборка — в `labels.ts`.
+   */
+  | "labels";
 
 /**
  * `complex` — единый разбор препарата: в одном задании препарат, его структуры
@@ -50,6 +55,7 @@ export const DIAGNOSTICUM_MODES: DiagnosticumMode[] = [
   "schema",
   "exam",
   "electronogram",
+  "labels",
 ];
 
 /** Сколько подсказок доступно и сколько стоит каждая (в баллах из 100). */
@@ -63,6 +69,8 @@ export const MAX_HINTS = 4;
  */
 export function hintsTotalFor(mode: string | null | undefined): number {
   const value = String(mode || "");
+  // У подписей нет методички, из которой строятся уровни подсказок.
+  if (value === "labels") return 0;
   return value === "exam" || value === "electronogram" ? 0 : MAX_HINTS;
 }
 export const HINT_PENALTY = 10;
