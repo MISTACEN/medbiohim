@@ -11,12 +11,18 @@ import { getLeague, type LeagueData } from "@/lib/features-api";
 import { getWeeklyLeague, type WeeklyLeague as GroupLeague } from "@/lib/api/misc";
 import { describeApiError } from "@/lib/errors";
 
+/**
+ * B-199: цвета лиги были рассчитаны на тёмный фон (text-yellow-300 на
+ * bg-yellow-400/10 = 1.32:1 в светлой теме). Теперь у уровня два оттенка:
+ * тёмный для светлых тем и светлый для тёмных — `dark:` идёт от класса
+ * `.dark`, который выставляет ThemeProvider.
+ */
 const TIER_STYLES: Record<string, string> = {
-  "Алмаз": "text-cyan-300 border-cyan-400/40 bg-cyan-400/10",
-  "Платина": "text-slate-200 border-slate-300/40 bg-slate-300/10",
-  "Золото": "text-yellow-300 border-yellow-400/40 bg-yellow-400/10",
-  "Серебро": "text-zinc-200 border-zinc-300/40 bg-zinc-300/10",
-  "Бронза": "text-orange-300 border-orange-400/40 bg-orange-400/10",
+  "Алмаз": "text-cyan-700 dark:text-cyan-300 border-cyan-600/40 bg-cyan-500/10",
+  "Платина": "text-slate-700 dark:text-slate-200 border-slate-500/40 bg-slate-400/15",
+  "Золото": "text-yellow-700 dark:text-yellow-300 border-yellow-600/40 bg-yellow-400/15",
+  "Серебро": "text-zinc-700 dark:text-zinc-200 border-zinc-500/40 bg-zinc-400/15",
+  "Бронза": "text-orange-700 dark:text-orange-300 border-orange-600/40 bg-orange-500/10",
 };
 
 const KIND_LABELS: Record<string, string> = {
@@ -30,7 +36,7 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 function tierStyle(name: string): string {
-  return TIER_STYLES[name] || "text-white/80 border-white/30 bg-white/10";
+  return TIER_STYLES[name] || "text-[var(--text)] border-[var(--border)] bg-[var(--primary-soft)]";
 }
 
 export function LeagueCard() {

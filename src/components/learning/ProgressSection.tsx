@@ -118,18 +118,18 @@ export function ProgressSection() {
             <RadialProgress value={overall} label="общий" />
           </div>
           <div className="card flex flex-col items-center justify-center py-6">
-            {avg !== null ? <RadialProgress value={avg} label="балл" color="#10B981" /> : <div className="text-3xl font-bold text-slate-400">—</div>}
-            <p className="mt-2 text-xs text-slate-500">{avg !== null ? "среднее по тестам" : "пока нет оценённых попыток"}</p>
+            {avg !== null ? <RadialProgress value={avg} label="балл" color="#10B981" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
+            <p className="mt-2 text-xs text-[var(--muted)]">{avg !== null ? "среднее по тестам" : "пока нет оценённых попыток"}</p>
           </div>
           <div className="card flex flex-col items-center justify-center py-6">
-            {tests.attempts > 0 ? <RadialProgress value={testPct} label="тесты" color="#6366F1" /> : <div className="text-3xl font-bold text-slate-400">—</div>}
-            <p className="mt-2 text-xs text-slate-500">
+            {tests.attempts > 0 ? <RadialProgress value={testPct} label="тесты" color="#6366F1" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
+            <p className="mt-2 text-xs text-[var(--muted)]">
               {tests.finished ?? 0}/{tests.attempts} завершено
             </p>
           </div>
           <div className="card flex flex-col items-center justify-center py-6">
-            {hw.total > 0 ? <RadialProgress value={hwPct} label="ДЗ" color="#F59E0B" /> : <div className="text-3xl font-bold text-slate-400">—</div>}
-            <p className="mt-2 text-xs text-slate-500">
+            {hw.total > 0 ? <RadialProgress value={hwPct} label="ДЗ" color="#F59E0B" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
+            <p className="mt-2 text-xs text-[var(--muted)]">
               {hw.total > 0 ? String(hw.done) + "/" + String(hw.total) + " сдано" : "пока нет заданий"}
             </p>
           </div>
@@ -150,7 +150,7 @@ export function ProgressSection() {
         <>
           {summary.focus.length > 0 && (
             <div className="card p-5">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--text)]">
                 <Target className="h-5 w-5 text-[var(--status-critical-fg)]" />
                 Что подтянуть
               </h2>
@@ -161,7 +161,7 @@ export function ProgressSection() {
                     <Link href={`/subjects/${item.slug || item.subject_id}`} className="font-medium text-indigo-700 hover:underline">
                       {item.name || "Предмет"}
                     </Link>
-                    <span className="text-xs text-slate-500">по {item.source}</span>
+                    <span className="text-xs text-[var(--muted)]">по {item.source}</span>
                   </li>
                 ))}
               </ul>
@@ -170,17 +170,17 @@ export function ProgressSection() {
 
           {summary.subjects.length > 0 && (
             <div className="card p-5">
-              <h2 className="text-lg font-bold text-slate-900">По предметам</h2>
+              <h2 className="text-lg font-bold text-[var(--text)]">По предметам</h2>
               <div className="mt-3 space-y-4">
                 {summary.subjects.map((s) => {
                   const accuracy = s.test_accuracy ?? s.trainer_accuracy;
                   return (
                     <div key={s.subject_id}>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <Link href={`/subjects/${s.slug || s.subject_id}`} className="font-medium text-slate-800 hover:text-indigo-700">
+                        <Link href={`/subjects/${s.slug || s.subject_id}`} className="font-medium text-[var(--text)] hover:text-indigo-700">
                           {s.name || "Предмет"}
                         </Link>
-                        <span className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                        <span className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
                           {s.test_accuracy != null && <span>тесты: {s.test_accuracy}% ({s.test_attempts})</span>}
                           {s.trainer_accuracy != null && <span>тренажёр: {s.trainer_accuracy}% ({s.trainer_answered})</span>}
                           {s.attendance && <span>посещаемость: {s.attendance.percent}% ({s.attendance.present}/{s.attendance.total}, самоотчёт)</span>}
@@ -188,7 +188,7 @@ export function ProgressSection() {
                         </span>
                       </div>
                       {accuracy != null && (
-                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-slate-100">
+                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--border)]">
                           <div
                             className={"h-full rounded-full " + (accuracy >= 80 ? "bg-[var(--status-ok-fg)]" : accuracy >= 50 ? "bg-[var(--status-warn-fg)]" : "bg-[var(--status-critical-fg)]")}
                             style={{ width: `${Math.max(3, accuracy)}%` }}
@@ -204,8 +204,8 @@ export function ProgressSection() {
 
           {summary.activity30.some((day) => day.count > 0) && (
             <div className="card p-5">
-              <h2 className="text-lg font-bold text-slate-900">Активность за 30 дней</h2>
-              <p className="mt-1 text-xs text-slate-500">Попытки тестов и ответы в тренажёре по дням.</p>
+              <h2 className="text-lg font-bold text-[var(--text)]">Активность за 30 дней</h2>
+              <p className="mt-1 text-xs text-[var(--muted)]">Попытки тестов и ответы в тренажёре по дням.</p>
               {/* F12: SVG-график с осью Y (макс) и подписями первой/последней даты. */}
               <div className="mt-3">
                 <svg
@@ -243,7 +243,7 @@ export function ProgressSection() {
                     );
                   })()}
                 </svg>
-                <div className="flex justify-between text-[10px] tabular-nums text-slate-400">
+                <div className="flex justify-between text-[11px] tabular-nums text-[var(--muted)]">
                   <span>{summary.activity30[0]?.date.slice(8)}</span>
                   <span>пик: {Math.max(...summary.activity30.map((d) => d.count))}</span>
                   <span>{summary.activity30[summary.activity30.length - 1]?.date.slice(8)}</span>
@@ -253,7 +253,7 @@ export function ProgressSection() {
           )}
 
           {summary.srs.total > 0 && (
-            <div className="card p-4 text-sm text-slate-600">
+            <div className="card p-4 text-sm text-[var(--text)]">
               Карточки SRS: всего {summary.srs.total}, к повтору{" "}
               <b className={summary.srs.due ? "text-[var(--status-warn-fg)]" : "text-[var(--status-ok-fg)]"}>{summary.srs.due}</b> —{" "}
               <Link href="/cards" className="font-semibold text-indigo-600">повторить в карточках</Link>.
@@ -266,7 +266,7 @@ export function ProgressSection() {
         <Award className="mt-0.5 h-5 w-5 text-indigo-600" />
         <div>
           <div className="font-semibold">Как считается</div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Общий показатель повторяет расчёт backend: выполнение домашних заданий и доля завершённых попыток тестирования. При отсутствии попыток или заданий соответствующая карточка показывает прочерк, а при ошибке API значения не подменяются нулями.
           </p>
         </div>
