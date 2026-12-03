@@ -30,8 +30,21 @@ const client = new pg.Client({ connectionString: cs + (cs.includes("?") ? "&" : 
 await client.connect();
 
 const all = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), ".tmp/phys-answers.json"), "utf8"));
-const picked = all.filter((x) => x.confidence === "high" && x.match_kind !== "fragment" && String(x.answer || "").trim());
-console.log("в патче:", all.length, "| к заливке (high, целые):", picked.length);
+// Правило владельца: эталон ставится только из методички/учебника. Поэтому
+// каждая запись обязана нести доказательство — файл и раздел, откуда взят
+// ответ. Запись без evidence не заливается, даже если confidence=high.
+const withoutEvidence = all.filter((x) => !String(x.topic_file || "").trim() || !String(x.section || "").trim());
+if (withoutEvidence.length) {
+  console.log("!! записей без evidence:", withoutEvidence.length, "— они не будут залиты");
+}
+const picked = all.filter((x) =>
+  x.confidence === "high"
+  && x.match_kind !== "fragment"
+  && String(x.answer || "").trim()
+  && String(x.topic_file || "").trim()
+  && String(x.section || "").trim()
+);
+console.log("в патче:", all.length, "| к заливке (high, целые, с источником):", picked.length);
 
 const ids = picked.map((x) => x.question_id);
 const existing = (await client.query(
