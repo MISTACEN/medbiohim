@@ -158,7 +158,8 @@ let datasetPromise: Promise<ColloquiumDataset> | null = null;
 export function loadDataset(): Promise<ColloquiumDataset> {
   if (!datasetPromise) {
     datasetPromise = (async () => {
-      // @ts-ignore — старый синтаксис атрибутов понимает только бандлер воркера
+      /* eslint-disable-next-line @typescript-eslint/ban-ts-comment -- старый синтаксис атрибутов понимает только бандлер воркера */
+      // @ts-ignore
       const mod = await import("../../../../../src/data/physiology-colloquium.json", { assert: { type: "json" } });
       return indexDataset((mod as { default?: unknown }).default ?? mod);
     })().catch((error) => {

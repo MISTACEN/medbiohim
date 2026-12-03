@@ -1,6 +1,6 @@
 /** Проверка рисунка: промпт, разбор ответа модели, деградация без vision. */
 import type { Env } from "../../env";
-import { MAX_IMAGE_BYTES, keyPointsOf, normalizeText, type ColloquiumItem, type ColloquiumVerdict } from "./shared.ts";
+import { MAX_IMAGE_BYTES, normalizeText, type ColloquiumItem, type ColloquiumVerdict } from "./shared.ts";
 import { asObject, verdictFor } from "./grading.ts";
 
 /* ------------------------------------------------------------------ */

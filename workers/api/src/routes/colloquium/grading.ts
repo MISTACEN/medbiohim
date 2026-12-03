@@ -2,7 +2,6 @@
 import {
   PARTIAL_RATIO,
   PASS_RATIO,
-  STOPWORDS,
   clampTranscript,
   keyPointsOf,
   normalizeText,
