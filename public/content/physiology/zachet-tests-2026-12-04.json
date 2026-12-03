@@ -1,0 +1,89 @@
+{
+ "source": "опубликованные mcq модулей физиологии",
+ "tests": [
+  {
+   "id": "6e2ec036-4af5-59a3-94be-4f2785896b93",
+   "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+   "module_id": "c2e075ce-001b-4e81-b97f-e8f9866346d2",
+   "topic_id": null,
+   "title": "Зачётное занятие · Физиология возбудимых систем",
+   "time_limit_sec": 1500,
+   "max_attempts": 1,
+   "is_published": true,
+   "order_index": 1000,
+   "source_key": "phys_zachet:vozbudimye"
+  },
+  {
+   "id": "8cd26ffd-a58f-5c9d-b544-8defce12b84b",
+   "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+   "module_id": "a322ccbe-9c7a-4165-8072-be552eebf500",
+   "topic_id": null,
+   "title": "Зачётное занятие · Физиология центральной нервной системы",
+   "time_limit_sec": 1500,
+   "max_attempts": 1,
+   "is_published": true,
+   "order_index": 1001,
+   "source_key": "phys_zachet:cns"
+  },
+  {
+   "id": "dd84d494-c530-5cc2-8287-f54f6e2b848d",
+   "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+   "module_id": "4cdcdd8c-180f-47fd-801b-33ec412e2b75",
+   "topic_id": null,
+   "title": "Зачётное занятие · Физиология крови и эндокринной системы",
+   "time_limit_sec": 1500,
+   "max_attempts": 1,
+   "is_published": true,
+   "order_index": 1002,
+   "source_key": "phys_zachet:krov"
+  },
+  {
+   "id": "be558fbb-71da-53d2-a1cb-5e23d6b79c69",
+   "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+   "module_id": "fb7abcd0-b116-47df-8d2f-444112b72d1f",
+   "topic_id": null,
+   "title": "Зачётное занятие · Физиология сердечно-сосудистой системы",
+   "time_limit_sec": 1500,
+   "max_attempts": 1,
+   "is_published": true,
+   "order_index": 1003,
+   "source_key": "phys_zachet:cardio"
+  },
+  {
+   "id": "4e150416-13c7-5936-905e-da08b56f0e30",
+   "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+   "module_id": "6ca2a835-63fb-486c-b6fa-d684ff635054",
+   "topic_id": null,
+   "title": "Зачётное занятие · Физиология дыхания и выделения",
+   "time_limit_sec": 1500,
+   "max_attempts": 1,
+   "is_published": true,
+   "order_index": 1004,
+   "source_key": "phys_zachet:resp"
+  },
+  {
+   "id": "377855d3-2013-5a24-b685-25ccba72b422",
+   "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+   "module_id": "d198cead-9e92-4e56-9a09-e1c667f05b7e",
+   "topic_id": null,
+   "title": "Зачётное занятие · Физиология пищеварения, обмена веществ и терморегуляции",
+   "time_limit_sec": 1500,
+   "max_attempts": 1,
+   "is_published": true,
+   "order_index": 1005,
+   "source_key": "phys_zachet:digest"
+  },
+  {
+   "id": "34895f74-6eac-5676-8d08-a500cbff77a0",
+   "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+   "module_id": "831a2e3e-4032-40af-9c6b-3f63ad33453a",
+   "topic_id": null,
+   "title": "Зачётное занятие · Физиология сенсорных систем и высшей нервной деятельности",
+   "time_limit_sec": 1500,
+   "max_attempts": 1,
+   "is_published": true,
+   "order_index": 1006,
+   "source_key": "phys_zachet:sense"
+  }
+ ]
+}
