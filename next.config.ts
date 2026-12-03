@@ -104,6 +104,11 @@ const nextConfig: NextConfig = {
       { source: "/constructors", destination: "/builder", permanent: false },
       // Учебный план — блок «План» страницы «Учёба».
       { source: "/curriculum", destination: "/study#plan", permanent: false },
+      // Аттестации — вкладка «Экзамен · Аттестации» страницы предмета и раздел
+      // помощи; глобального маршрута не было, ссылка из интерфейса вела в 404.
+      { source: "/certifications", destination: "/help?tab=attestations", permanent: false },
+      // «Что нового» — вкладка страницы помощи; прямой адрес раньше отдавал 404.
+      { source: "/whats-new", destination: "/help?tab=news", permanent: false },
     ];
   },
 };

@@ -150,7 +150,7 @@ export default function ExamQuestionsPanel({ subjectSlug }: { subjectSlug: strin
         <p className="text-xs" style={{ color: "var(--muted)" }}>
           В банке {total} вопрос(ов) к экзамену
         </p>
-        <ExamAnswersDownload subjectSlug={subjectSlug} />
+        <ExamAnswersDownload subjectSlug={subjectSlug} available={total > 0} />
       </div>
 
       {items.length === 0 ? (

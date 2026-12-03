@@ -15,9 +15,12 @@ import { describeApiError } from "@/lib/errors";
 export default function ExamAnswersDownload({
   subjectSlug,
   subjectTitle,
+  available = true,
 }: {
   subjectSlug: string;
   subjectTitle?: string | null;
+  /** Есть ли в банке вопросы: без них скачивать нечего (B-148). */
+  available?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -64,9 +67,10 @@ export default function ExamAnswersDownload({
     <div className="flex flex-col items-end gap-1">
       <button
         type="button"
-        className="btn-secondary inline-flex items-center gap-2 text-sm"
+        className="btn-secondary inline-flex items-center gap-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={busy || !available}
+        title={available ? undefined : "В банке нет вопросов к экзамену"}
         onClick={() => void download()}
-        disabled={busy}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
         {busy ? "Собираю документ…" : "Скачать ответы .docx"}

@@ -352,3 +352,12 @@ test("подсказки: экзамен и электронограмма не 
     assert.doesNotMatch(route, /hints_total: MAX_HINTS,/, file);
   }
 });
+
+test("B-123: изображение попытки проксируется с кредами запроса", async () => {
+  // Внутренний маршрут `trainers/feed/:id/image` закрыт гейтом: без Authorization
+  // он отвечает 401, и студент видел 404 вместо снимка.
+  const route = await read("workers/api/src/routes/diagnosticum/attempt-image.ts");
+  assert.ok(route.includes('c.req.header("authorization")'), "self-fetch должен брать Authorization из запроса");
+  assert.ok(route.includes("forwarded.authorization"), "Authorization должен уходить в апстрим");
+  assert.ok(route.includes('c.req.header("cookie")'), "cookie-сессия тоже должна пробрасываться");
+});

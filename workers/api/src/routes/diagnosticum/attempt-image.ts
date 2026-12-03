@@ -66,8 +66,18 @@ attemptImage.get("/attempt/:id/image", requireAuth, async (c) => {
   // апстрим отдаст подписанный, поэтому отдельная проверка наличия не нужна.
   const variant = attemptImageVariant(loaded.row.answered_at);
   if (variant) target.searchParams.set("variant", variant);
+  // Внутренний маршрут изображения закрыт тем же гейтом, что и остальной
+  // раздел `trainers/feed`. Раньше self-fetch шёл без авторизации: воркер
+  // отвечал 401, студент видел 404 «Изображение недоступно» (B-123).
+  // Пробрасываем ровно те креды, с которыми пришёл запрос.
+  const forwarded: Record<string, string> = { accept: "image/*" };
+  const authorization = c.req.header("authorization");
+  const cookie = c.req.header("cookie");
+  if (authorization) forwarded.authorization = authorization;
+  if (cookie) forwarded.cookie = cookie;
+
   const upstream = await fetch(target.toString(), {
-    headers: { accept: "image/*" },
+    headers: forwarded,
     redirect: "follow",
   });
   if (!upstream.ok || !upstream.body) {
