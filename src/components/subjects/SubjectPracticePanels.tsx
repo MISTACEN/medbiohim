@@ -1,9 +1,7 @@
 "use client";
 
-/** Вкладки «Тренажёры», «Препараты», «Лабораторные», «Аттестации», «Прогресс». */
+/** Вкладки «Тренажёры», «Препараты», «Лабораторные», «Прогресс». */
 import Link from "next/link";
-import { ClipboardList } from "lucide-react";
-import AttestationList from "@/components/attestations/AttestationList";
 import Labs from "@/components/Labs";
 import SubjectTrainersHub from "@/components/trainers/SubjectTrainersHub";
 import TabFallback from "@/components/subjects/TabFallback";
@@ -45,23 +43,8 @@ export function SubjectPracticePanels({ page }: { page: SubjectController }) {
         </section>
       )}
 
-      {tab === "attestations" && (
-        <section className="space-y-4">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">
-              <ClipboardList className="h-4 w-4" /> Аттестации
-            </div>
-            <h2 className="mt-1.5 font-serif text-xl font-semibold">Коллоквиумы, экзамены, зачёты и контрольные</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
-              Открывайте аттестацию по этапам: теория с конспектом ответа, проверяемые тесты и задачи с эталонным решением. Прогресс сохраняется автоматически.
-            </p>
-          </div>
-          <AttestationList subjectSlug={slug} subjectName={subject?.name} />
-        </section>
-      )}
-
-      {/* Список вопросов к экзамену уже отрисован в объединённой вкладке
-          «Экзамен / Билеты» — второй экземпляр дублировал его на странице. */}
+      {/* Аттестации (коллоквиум, экзамен, билеты) живут в едином разделе
+          attestations-hub: второй экземпляр списка дублировал бы его. */}
 
       {tab === "progress" && (
         <section className="card p-5">

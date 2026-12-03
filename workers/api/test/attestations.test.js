@@ -75,13 +75,21 @@ test("worker mounts attestation routes on /api/v1/attestations and /api/v1/admin
   assert.ok(indexSource.includes('v1.route("/admin", adminAttestations)'));
 });
 
-test("frontend exposes attestation API client and subject tab", () => {
+test("frontend exposes attestation API client and subject tab", async () => {
+  const hubPage = await readFile(new URL("../../../src/components/subjects/attestations-hub/AttestationsHub.tsx", import.meta.url), "utf8");
   assert.ok(apiClient.includes("export async function listAttestations"));
   assert.ok(apiClient.includes("export async function getAttestation"));
   assert.ok(apiClient.includes("export async function adminSaveAttestation"));
   assert.ok(apiClient.includes("export async function adminDeleteAttestation"));
   assert.ok(subjectPage.includes('"attestations"'));
-  assert.ok(subjectPage.includes("AttestationList"));
+  // Аттестации и коллоквиум — один раздел: страница предмета рендерит hub,
+  // а список работ живёт в панели хаба, а не прямо на странице.
+  const studyPanels = await readFile(new URL("../../../src/components/subjects/SubjectStudyPanels.tsx", import.meta.url), "utf8");
+  assert.ok(studyPanels.includes("AttestationsHub"), "панели предмета рендерят единый хаб аттестаций");
+  assert.ok(
+    hubPage.includes("AttestationKindPanel") || hubPage.includes("attestations-panels"),
+    "хаб должен подключать панели контрольных/зачёта",
+  );
   assert.ok(runnerPage.includes("AttestationRunner"));
   assert.ok(adminPage.includes("adminSaveAttestation"));
   assert.ok(adminPage.includes("draft.stages.map"));

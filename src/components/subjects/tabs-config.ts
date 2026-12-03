@@ -9,10 +9,10 @@ export type GroupId = "plan" | "lessons" | "tests" | "materials" | "practice" | 
 export const TAB_IDS: TabId[] = ["plan", "lessons", "tests", "practice", "lectures", "materials", "trainer", "trainers", "labs", "attestations", "exam", "progress", "colloquium", "portal", "chem", "latin", "english"];
 
 // Вкладки сгруппированы: верхний ряд — крупные разделы, внутри — точные режимы.
-// «Билеты» и «Вопросы к экзамену» объединены во вкладку exam («Экзамен / Билеты»):
-// билеты и есть вопросы к экзамену. Старые адреса ?tab=tickets продолжают
-// работать через алиас в normalizeTab — внешние ссылки из планов кафедр и
-// sitemap не должны попасть в 404.
+// «Экзамен / Билеты», «Аттестации» и «Коллоквиум» — один раздел «Аттестации»
+// с осью kind (`?tab=attestations&kind=exam`). Старые адреса ?tab=exam,
+// ?tab=colloquium и ?tab=tickets остаются рабочими через алиасы в normalizeTab:
+// внешние ссылки из планов кафедр и sitemap не должны попасть в 404.
 export const GROUP_OF: Record<TabId, GroupId> = {
   plan: "plan",
   lessons: "lessons",
@@ -39,7 +39,7 @@ export const GROUP_DEFAULT: Record<GroupId, TabId> = {
   tests: "tests",
   materials: "lectures",
   practice: "trainers",
-  attestations: "exam",
+  attestations: "attestations",
   portal: "portal",
   progress: "progress",
 };
@@ -76,7 +76,7 @@ export const NAV_LABELS: Record<GroupId, string> = {
   materials: "Материалы",
   practice: "Практика",
   portal: "Платформы",
-  attestations: "Экзамен · Аттестации",
+  attestations: "Аттестации",
   progress: "Прогресс",
 };
 
@@ -98,15 +98,17 @@ export const PRACTICE_SUBNAV = [
   { id: "labs" as TabId, label: "Лабораторные" },
 ];
 
-/** Подразделы «Экзамена»: постоянные два, «Коллоквиум» — если он есть. */
-export const ATTESTATION_SUBNAV = [
-  { id: "exam" as TabId, label: "Экзамен / Билеты" },
-  { id: "attestations" as TabId, label: "Аттестации" },
-];
+/**
+ * Подразделы «Аттестаций» — один: типы работ (коллоквиум, контрольные,
+ * зачёт, экзамен, билеты) переключаются внутри раздела и живут в `?kind=`.
+ * Строка режимов не рисуется (SubjectModeNav молчит на одном пункте).
+ */
+export const ATTESTATION_SUBNAV = [{ id: "attestations" as TabId, label: "Аттестации" }];
 
 export function normalizeTab(v: string) {
-  // Алиасы старых адресов: билеты теперь живут во вкладке «Экзамен / Билеты».
-  if (v === "tickets") return "exam" as TabId;
+  // Алиасы старых адресов: «Экзамен / Билеты», «Аттестации» и «Коллоквиум» —
+  // один раздел, а тип работы приходит из ?kind= (см. attestations-hub/config).
+  if (v === "tickets" || v === "exam" || v === "colloquium") return "attestations" as TabId;
   if (v === "cards") return "trainers" as TabId;
   // «Микропрепараты» и «Тренажёры» — один экран практики: старый адрес
   // ?tab=trainer (атлас, ссылки из лекций и плана) ведёт туда же.

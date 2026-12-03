@@ -26,6 +26,8 @@ vi.mock("@/lib/api", () => ({
   markMaterialOpened: vi.fn(async () => ({ ok: true })),
   setTopicProgress: vi.fn(async () => ({ ok: true })),
   listExamQuestions: vi.fn(async () => ({ ok: true, data: { items: [], topics: [], total: 0 } })),
+  listAttestations: vi.fn(async () => ({ ok: true, data: { items: [] } })),
+  listTicketBanks: vi.fn(async () => ({ ok: true, data: { items: [] } })),
 }));
 
 vi.mock("@/components/subjects/subject-loaders", () => ({
@@ -125,8 +127,32 @@ describe("страница предмета: один уровень вклад�
     await waitFor(() =>
       expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "subject-tab-attestations"),
     );
-    expect(screen.getByRole("tab", { name: "Экзамен · Аттестации" })).toHaveAttribute("aria-selected", "true");
-    expect(window.location.search).toBe("?tab=exam");
+    expect(screen.getByRole("tab", { name: "Аттестации" })).toHaveAttribute("aria-selected", "true");
+    // Один раздел «Аттестации» вместо «Экзамен · Аттестации».
+    expect(window.location.search).toContain("tab=attestations");
+    expect(window.location.search).not.toContain("tab=exam");
+  });
+
+  it("старый адрес ?tab=exam открывает «Аттестации» с типом «Экзамен»", async () => {
+    window.history.replaceState({}, "", "/subjects/physiology?tab=exam");
+    await mountPage();
+    await waitFor(() => expect(window.location.search).toContain("kind=exam"));
+    expect(window.location.search).toContain("tab=attestations");
+    expect(screen.getByRole("tab", { name: "Аттестации" })).toHaveAttribute("aria-selected", "true");
+    // kind=exam из старого адреса дошёл до оси типов работ.
+    expect(screen.getByRole("region", { name: "Аттестации" })).toBeInTheDocument();
+    const kinds = screen.getByRole("group", { name: "Что сдаёшь" });
+    expect(within(kinds).getByRole("button", { name: /Коллоквиумы/ })).toBeInTheDocument();
+  });
+
+  it("старый адрес ?tab=colloquium&section=cns открывает коллоквиум нужного раздела", async () => {
+    window.history.replaceState({}, "", "/subjects/physiology?tab=colloquium&section=cns");
+    await mountPage();
+    await waitFor(() => expect(window.location.search).toContain("kind=colloquium"));
+    expect(window.location.search).toContain("section=cns");
+    expect(screen.getByRole("tab", { name: "Аттестации" })).toHaveAttribute("aria-selected", "true");
+    // Раздел из старого адреса дошёл до коллоквиума, а не открылся первый.
+    await waitFor(() => expect(screen.getByRole("heading", { name: "ЦНС" })).toBeInTheDocument());
   });
 
   it("с последней вкладки стрелка вправо уходит на первую", async () => {

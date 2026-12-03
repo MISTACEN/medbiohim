@@ -56,7 +56,7 @@ import { useApiRequest } from "@/hooks/useApiRequest";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { describeApiError } from "@/lib/errors";
 import { sessionsFromApiPlanWeeks } from "@/lib/subject-plan-next";
-import { COLLOQUIUM_SUBJECTS } from "@/components/physiology/colloquium/registry";
+import { kindForTab, parseKind } from "@/components/subjects/attestations-hub/config";
 
 export type { Module, Subject } from "@/components/subjects/subject-loaders";
 
@@ -89,6 +89,9 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   const [resourceErrors, setResourceErrors] = useState<Record<string, string>>({});
   const [subjectId, setSubjectId] = useState("");
   const [tab, setTab] = useState<TabId>("plan");
+  // Тип работы в разделе «Аттестации» (?kind=). Хранится рядом с tab, чтобы
+  // панель получала его сразу и не ждала перерисовки от replaceState.
+  const [attestationKind, setAttestationKind] = useState<string>(() => searchParams.get("kind") || "");
   // Материалы: модальное чтение без перехода со страницы предмета.
   const [activeMaterial, setActiveMaterial] = useState<any | null>(null);
   // Лекция читается прямо в предмете: переход на /lectures/:id уводил со страницы.
@@ -104,19 +107,37 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   // старые ссылки вида ?tab=exam#exam и закладки на якорь продолжают работать.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const readTabFromUrl = (): TabId | "" => {
-      const fromQuery = new URLSearchParams(window.location.search).get("tab") || "";
-      const fromHash = window.location.hash.replace(/^#/, "");
-      const normalized = normalizeTab(fromQuery || fromHash);
-      return normalized && isTabId(normalized) ? normalized : "";
+    const readTabFromUrl = (): { tab: TabId; kind: string; alias: ReturnType<typeof kindForTab> } | null => {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get("tab") || window.location.hash.replace(/^#/, "");
+      const normalized = normalizeTab(raw);
+      if (!normalized || !isTabId(normalized)) return null;
+      // Старая вкладка (?tab=exam/#colloquium) задаёт тип работы; новый адрес
+      // несёт его в ?kind=.
+      const alias = kindForTab(raw);
+      return { tab: normalized, kind: alias || parseKind(params.get("kind")) || "", alias };
     };
     // fallbackToPlan — только для «назад/вперёд»: адрес без ?tab означает
     // раздел по умолчанию. Обычный hashchange может быть якорем внутри
     // раздела и не должен сбрасывать вкладку на «План».
     const applyFromUrl = (fallbackToPlan: boolean) => {
       const next = readTabFromUrl();
-      if (next) setTab(next);
-      else if (fallbackToPlan) setTab("plan");
+      if (!next) {
+        if (fallbackToPlan) setTab("plan");
+        return;
+      }
+      setTab(next.tab);
+      setAttestationKind(next.kind);
+      // Алиас старой вкладки переписываем в канонический адрес раздела:
+      // ?tab=exam → ?tab=attestations&kind=exam. replaceState, чтобы «назад»
+      // не возвращал тот же экран вторым шагом.
+      if (next.alias) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", "attestations");
+        url.searchParams.set("kind", next.alias);
+        url.hash = "";
+        window.history.replaceState({ tab: "attestations", kind: next.alias }, "", url.toString());
+      }
     };
     applyFromUrl(false);
     // «Назад/вперёд» приходит как popstate (после pushState из selectTab),
@@ -455,15 +476,15 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
               ...(english ? [{ id: "english" as TabId, label: "Топики" }] : []),
             ]
           : group === "attestations"
-            ? [
-                ...ATTESTATION_SUBNAV,
-                ...(COLLOQUIUM_SUBJECTS.includes(slug) ? [{ id: "colloquium" as TabId, label: "Коллоквиум" }] : []),
-              ]
+            // Типы работ переключаются внутри раздела (ось kind), второй
+            // строки подразделов у «Аттестаций» больше нет.
+            ? ATTESTATION_SUBNAV
             : [];
 
   return {
     // состояние
     tab,
+    attestationKind,
     setTab: selectTab,
     selectTab,
     openGroup,

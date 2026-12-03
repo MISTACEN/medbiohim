@@ -23,6 +23,22 @@ import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { FALLBACK_MODELS, VISION_PROVIDERS, type TutorNotesResult } from "./model";
 
 /**
+ * Разговорный стиль для звонка: ответ читают вслух, поэтому просим короткий
+ * текст без разметки — списки, таблицы и заголовки на слух бесполезны.
+ * Отдельного поля стиля в `/ai/conversations/:id/messages` нет, поэтому
+ * инструкция идёт суффиксом к тексту реплики.
+ */
+export const VOICE_STYLE_SUFFIX =
+  "\n\n[Режим звонка: ответ читают вслух. Ответь 2–4 короткими предложениями подряд, без списков, таблиц и заголовков. Если нужен подробный разбор — предложи открыть чат и продолжить текстом.]";
+
+/** Суффикс стиля нужен только модели — в истории переписки его не показываем. */
+export function stripVoiceStyle(content: string): string {
+  return content.endsWith(VOICE_STYLE_SUFFIX)
+    ? content.slice(0, -VOICE_STYLE_SUFFIX.length)
+    : content;
+}
+
+/**
  * Данные и действия страницы AI-тьютора: история чатов, загрузка беседы,
  * отправка сообщений, конспект из файла и выбор провайдера/модели.
  * Разметка живёт в компонентах списка чатов, селектора модели, сообщений и композера.
@@ -57,6 +73,9 @@ export function useTutorChat() {
   const [subjectSlug,setSubjectSlug]=useState("");
   // iOS: клавиатура накрывает ввод — приподнимаем контейнер на её инсент.
   const keyboardInset = useKeyboardInset();
+  // Звонок: кнопка в композере открывает экран, движок живёт в TutorWorkspace.
+  const [callOpen,setCallOpen]=useState(false);
+  const callTriggerRef=useRef<HTMLButtonElement>(null);
 
   const modelsFor = useCallback((p: AiProvider): string[] => {
     const fromApi = meta[p]?.models;
@@ -73,7 +92,9 @@ export function useTutorChat() {
     setProvider(r.data.conversation.provider);
     setModel(r.data.conversation.model||"");
     setSubjectSlug(r.data.conversation.subject_slug||"");
-    setMessages(r.data.messages.filter(m=>m.role!=="system"));
+    setMessages(r.data.messages
+      .filter(m=>m.role!=="system")
+      .map(m=>m.role==="user"?{...m,content:stripVoiceStyle(m.content)}:m));
     setMobileList(false);
   }, []);
 
@@ -256,6 +277,59 @@ export function useTutorChat() {
     setTimeout(()=>inputRef.current?.focus(),50);
   }
 
+  /** Контекст отправки для звонка лежит в ref: askVoice должен оставаться
+   *  стабильным, иначе движок звонка пересоздаёт слушание на каждой реплике. */
+  const voiceCtx=useRef({conversation,provider,model,subjectSlug,mode});
+  useEffect(()=>{voiceCtx.current={conversation,provider,model,subjectSlug,mode};});
+
+  const openCall=useCallback(()=>{setError(null);setCallOpen(true);},[]);
+
+  const closeCall=useCallback(()=>{
+    setCallOpen(false);
+    // Реплика, на которую сервер так и не ответил, не должна остаться в ленте.
+    setMessages(m=>m.filter(x=>!x.id.startsWith("local-voice-")));
+    // Экран закрывается поверх страницы — фокус возвращаем на кнопку «Позвонить».
+    callTriggerRef.current?.focus();
+  },[]);
+
+  /**
+   * Одна реплика звонка: тот же чат, провайдер и модель, что у текстовой
+   * отправки, плюс разговорный стиль. Возвращает текст для озвучки.
+   */
+  const askVoice=useCallback(async (text:string):Promise<string>=>{
+    const q=text.trim();
+    if(!q) return "";
+    const ctx=voiceCtx.current;
+    if(!ctx.conversation) return "Чат ещё загружается — повторите через секунду.";
+    const conversationId=ctx.conversation.id;
+    const localId="local-voice-"+Date.now();
+    setError(null);
+    // Реплику показываем сразу: студент должен видеть, что его услышали.
+    setMessages(m=>[...m,{id:localId,role:"user",content:q,created_at:new Date().toISOString()}]);
+    const r=await aiSendMessage(
+      conversationId,
+      q+VOICE_STYLE_SUFFIX,
+      ctx.provider,
+      ctx.subjectSlug||undefined,
+      ctx.mode,
+      ctx.provider!=="auto"&&ctx.provider!=="custom"&&ctx.model?ctx.model:undefined,
+    );
+    if(!r.ok){
+      setMessages(m=>m.filter(x=>x.id!==localId));
+      const reason=describeApiError(r.error);
+      setError(reason);
+      return "Не получилось ответить: "+reason;
+    }
+    setConversation(r.data.conversation);
+    setProvider(r.data.conversation.provider);
+    setModel(r.data.conversation.model||"");
+    setItems(x=>x.map(c=>c.id===conversationId?r.data.conversation:c));
+    // Сервер уже сохранил пару «вопрос—ответ» — показываем её, а локальную
+    // реплику убираем, чтобы в ленте не было дубля.
+    setMessages(m=>[...m.filter(x=>!x.id.startsWith("local-")),r.data.user_message,r.data.assistant_message]);
+    return r.data.assistant_message.content;
+  },[]);
+
   const anyPlatformAvailable = useMemo(
     () => ["gigachat","gemini","groq","mistral","openai","openrouter"].some((p) => meta[p as AiProvider]?.available),
     [meta],
@@ -271,8 +345,9 @@ export function useTutorChat() {
     mobileList, setMobileList, bottomRef, inputRef,
     mode, setMode, subjectSlug, setSubjectSlug,
     keyboardInset, modelsFor, anyPlatformAvailable,
-    loadConversation, newChat, removeChat, send,
+    loadConversation, newChat, removeChat, send, askVoice,
     pickAttachment, onKeyDown, chooseProvider, applyCnsStarter,
+    callOpen, openCall, closeCall, callTriggerRef,
   };
 }
 

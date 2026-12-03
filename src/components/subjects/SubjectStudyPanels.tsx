@@ -1,8 +1,8 @@
 "use client";
 
-/** Вкладки «План», «Экзамен / Билеты», «Тесты», «База вопросов», «Лекции», «Материалы». */
+/** Вкладки «План», «Аттестации», «Тесты», «База вопросов», «Лекции», «Материалы». */
+import { AttestationsHub } from "@/components/subjects/attestations-hub/AttestationsHub";
 import ChemPlan from "@/components/subjects/ChemPlan";
-import ExamQuestionsPanel from "@/components/subjects/ExamQuestionsPanel";
 import { LecturesTab } from "@/components/subjects/LecturesTab";
 import { MaterialsTab } from "@/components/subjects/MaterialsTab";
 import { PlanTab } from "@/components/subjects/PlanTab";
@@ -10,7 +10,6 @@ import { SubjectAssignments } from "@/components/subjects/SubjectAssignments";
 import SubjectModules from "@/components/subjects/SubjectModules";
 import SubjectSimulations from "@/components/labs/SubjectSimulations";
 import SubjectQuestionBank from "@/components/questions/SubjectQuestionBank";
-import TicketGenerator from "@/components/subjects/TicketGenerator";
 import TestsHub from "@/components/tests/TestsHub";
 import { DB_FIRST_PLAN_SLUGS, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
 import type { TabId } from "@/components/subjects/tabs-config";
@@ -19,6 +18,7 @@ import type { SubjectController } from "@/components/subjects/useSubjectPage";
 export function SubjectStudyPanels({ page }: { page: SubjectController }) {
   const {
     tab,
+    attestationKind,
     slug,
     subject,
     subjectId,
@@ -77,15 +77,16 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
         />
       )}
 
-      {/* Объединённая вкладка «Экзамен / Билеты»: всё содержимое билетного
-          банка (генератор, банки вопросов, ситуационные задачи, препараты,
-          архив) и список вопросов к экзамену — в одном месте. Старые адреса
-          ?tab=tickets и ?tab=exam ведут сюда. */}
-      {tab === "exam" && (
-        <div className="space-y-4">
-          <TicketGenerator slug={slug} subjectName={subject?.name} />
-          <ExamQuestionsPanel subjectSlug={slug} />
-        </div>
+      {/* Единый раздел «Аттестации»: типы работ (kind) и разделы курса
+          (section) — две оси, обе в URL. Старые адреса ?tab=exam, ?tab=tickets
+          и ?tab=colloquium приводятся к ?tab=attestations&kind=… выше. */}
+      {tab === "attestations" && (
+        <AttestationsHub
+          subjectSlug={slug}
+          subjectName={subject?.name}
+          initialKind={attestationKind}
+          initialSection={searchParams.get("section") || ""}
+        />
       )}
 
       {/* Унификация: физиология и гистология показывают единый DB-TestsHub
