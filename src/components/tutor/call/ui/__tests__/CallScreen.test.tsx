@@ -3,9 +3,19 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 
 import type { CallTurn, VoiceCall } from "@/components/tutor/call/engine/types";
+import { useVoiceCall } from "@/components/tutor/call/engine/useVoiceCall";
 
 import { CallScreen } from "../CallScreen";
 import { formatDuration, isLongTurn, statusView } from "../status";
+
+/**
+ * Страж контракта на этапе компиляции: `useVoiceCall` объявляет свои типы сам,
+ * а экран импортирует общий `engine/types.ts`. Если определения разойдутся,
+ * `npm run typecheck` упадёт здесь — а не в рантайме звонка на телефоне.
+ */
+type EngineResult = ReturnType<typeof useVoiceCall>;
+const engineToScreen: EngineResult extends VoiceCall ? true : never = true;
+const screenToEngine: VoiceCall extends EngineResult ? true : never = true;
 
 function makeCall(overrides: Partial<VoiceCall> = {}): VoiceCall {
   return {
@@ -135,6 +145,8 @@ describe("CallScreen: неподдерживаемый браузер", () => {
     renderScreen(makeCall({ supported: false, status: "unsupported" }), onClose);
 
     expect(screen.getByText(/Браузер не поддерживает голосовой звонок/)).toBeInTheDocument();
+    // У плашки есть имя: `aria-labelledby` ссылается на видимый заголовок.
+    expect(screen.getByRole("dialog")).toHaveAccessibleName("Голосовой звонок недоступен");
     expect(screen.queryByRole("button", { name: /микрофон/i })).toBeNull();
     expect(screen.queryByRole("status")).toBeNull();
 
@@ -259,6 +271,12 @@ describe("CallScreen: доступность", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
+describe("контракт движка и экрана", () => {
+  it("типы `useVoiceCall` и `engine/types` совпадают", () => {
+    expect(engineToScreen && screenToEngine).toBe(true);
   });
 });
 

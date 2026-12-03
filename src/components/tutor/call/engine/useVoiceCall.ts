@@ -1,7 +1,5 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-
 /**
  * Движок режима «звонок с ИИ»: непрерывное распознавание речи, автоотправка
  * реплики по паузе, чтение ответа и barge-in.
@@ -10,30 +8,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * возвращает готовый ответ, который движок озвучивает. Требования — docs/VOICE-CALL.md.
  */
 
-export type CallStatus =
-  | "idle"
-  | "connecting"
-  | "listening"
-  | "thinking"
-  | "speaking"
-  | "error"
-  | "unsupported";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-export type CallTurn = {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  at: number;
-};
+import { clean, getRecognitionCtor, pickRussianVoice, synthScope } from "./speech";
+import type { Recognition, RecognitionResultEvent } from "./speech";
+import type { CallStatus, CallTurn, VoiceCall, VoiceCallOptions } from "./types";
 
-export type UseVoiceCallOptions = {
-  /** Отправить реплику студента и вернуть текст ответа тьютора. */
-  onUtterance: (text: string) => Promise<string>;
-  /** Язык распознавания и синтеза, по умолчанию ru-RU. */
-  lang?: string;
-  /** Пауза тишины, после которой промежуточная речь считается репликой. */
-  silenceMs?: number;
-};
+export type { CallStatus, CallTurn } from "./types";
+
+/** Опции совпадают с общим контрактом `engine/types.ts`. */
+export type UseVoiceCallOptions = VoiceCallOptions;
 
 export const DEFAULT_SILENCE_MS = 800;
 
@@ -42,75 +26,12 @@ const RESTART_DELAY_MS = 250;
 /** Потолок подряд идущих перезапусков без единого распознанного слова. */
 const MAX_RESTARTS = 5;
 
-type RecognitionResult = { isFinal: boolean; 0?: { transcript?: string } };
-
-type RecognitionResultEvent = {
-  resultIndex: number;
-  results: ArrayLike<RecognitionResult>;
-};
-
-type Recognition = {
-  lang: string;
-  continuous: boolean;
-  interimResults: boolean;
-  onresult: ((event: RecognitionResultEvent) => void) | null;
-  onerror: ((event: { error?: string }) => void) | null;
-  onend: (() => void) | null;
-  start(): void;
-  stop(): void;
-  abort(): void;
-};
-
-type RecognitionCtor = new () => Recognition;
-
-function recognitionScope():
-  | { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor }
-  | null {
-  if (typeof window === "undefined") return null;
-  return window as unknown as {
-    SpeechRecognition?: RecognitionCtor;
-    webkitSpeechRecognition?: RecognitionCtor;
-  };
-}
-
-/** Конструктор SpeechRecognition или null, если браузер не умеет (Firefox/Safari). */
-export function getRecognitionCtor(): RecognitionCtor | null {
-  const scope = recognitionScope();
-  if (!scope) return null;
-  return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
-}
-
-function synthScope(): SpeechSynthesis | null {
-  if (typeof window === "undefined") return null;
-  return (window as Window & { speechSynthesis?: SpeechSynthesis }).speechSynthesis ?? null;
-}
-
-const normalizeLang = (value: unknown) => String(value ?? "").replace("_", "-").toLowerCase();
-
-/** Первый русский голос: точное совпадение ru-RU, затем ru, затем любой ru-*. */
-export function pickRussianVoice(
-  voices: SpeechSynthesisVoice[],
-  lang: string,
-): SpeechSynthesisVoice | null {
-  const target = normalizeLang(lang);
-  const base = target.split("-")[0];
-  const safe = voices.filter((voice) => voice && typeof voice.lang === "string");
-  return (
-    safe.find((voice) => normalizeLang(voice.lang) === target) ??
-    safe.find((voice) => normalizeLang(voice.lang) === base) ??
-    safe.find((voice) => normalizeLang(voice.lang).startsWith(`${base}-`)) ??
-    null
-  );
-}
-
-const clean = (value: string) => value.replace(/\s+/g, " ").trim();
-
 export function useVoiceCall({
   onUtterance,
   lang = "ru-RU",
   silenceMs = DEFAULT_SILENCE_MS,
-}: UseVoiceCallOptions) {
-  const [supported, setSupported] = useState(false);
+}: UseVoiceCallOptions): VoiceCall {
+  const [supported, setSupported] = useState(() => getRecognitionCtor() !== null);
   const [status, setStatus] = useState<CallStatus>("idle");
   const [turns, setTurns] = useState<CallTurn[]>([]);
   const [interim, setInterim] = useState("");
@@ -422,8 +343,12 @@ export function useVoiceCall({
       if (!activeRef.current) return;
       const code = String(event?.error ?? "");
       if (code === "aborted") return;
-      // Тишина — не ошибка: продолжаем слушать.
-      if (code === "no-speech") return;
+      // Тишина — не ошибка: продолжаем слушать и не считаем это сбоем,
+      // иначе долгая пауза в разговоре исчерпает лимит перезапусков.
+      if (code === "no-speech") {
+        restartsRef.current = 0;
+        return;
+      }
       if (code === "not-allowed" || code === "service-not-allowed") {
         failMic(
           "Доступ к микрофону запрещён. Разрешите его в настройках браузера и нажмите «Повторить».",

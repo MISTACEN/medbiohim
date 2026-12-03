@@ -8,14 +8,42 @@
  * Высота рассчитана на MobileNav: на телефоне и планшете внизу висит меню
  * (~4.5rem), без вычета поле ввода уезжало под него.
  */
+import { useEffect } from "react";
 import { Bot, ChevronLeft, Loader2 } from "lucide-react";
 
-import { useTutorChat } from "@/components/tutor/useTutorChat";
+import { useTutorChat, type TutorChatView } from "@/components/tutor/useTutorChat";
 import { TutorChatList } from "@/components/tutor/TutorChatList";
 import { TutorComposer } from "@/components/tutor/TutorComposer";
 import { TutorMessages } from "@/components/tutor/TutorMessages";
 import { TutorModelPicker } from "@/components/tutor/TutorModelPicker";
 import { PROVIDER_LABEL, PROVIDER_ORDER } from "@/components/tutor/model";
+import { useVoiceCall } from "@/components/tutor/call/engine/useVoiceCall";
+import { CallScreen } from "@/components/tutor/call/ui/CallScreen";
+
+/**
+ * Голосовой звонок поверх чата. Движок слушает микрофон и сам отправляет
+ * распознанные реплики в `askVoice` — поэтому сказанное голосом остаётся
+ * в той же переписке, что и напечатанное, а экран только показывает состояние.
+ */
+function TutorCall({ chat }: { chat: TutorChatView }) {
+  const call = useVoiceCall({ onUtterance: chat.askVoice, lang: "ru-RU" });
+
+  // Звонок живёт ровно столько, сколько открыт экран: остановку движка на
+  // размонтировании он делает сам.
+  useEffect(() => {
+    call.start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- запуск один раз при открытии экрана
+  }, []);
+
+  return (
+    <CallScreen
+      call={call}
+      title="Звонок с тьютором"
+      hint="Говорите — перебить можно в любой момент"
+      onClose={chat.closeCall}
+    />
+  );
+}
 
 export function TutorWorkspace() {
   const chat = useTutorChat();
@@ -137,6 +165,7 @@ export function TutorWorkspace() {
           </div>
         </section>
       </div>
+      {chat.callOpen && <TutorCall chat={chat} />}
     </div>
   );
 }

@@ -69,8 +69,13 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
   }, [call.turns.length, call.interim]);
 
   const finish = () => {
-    call.stop();
-    onClose();
+    // Экран обязан закрыться, даже если движок бросит при остановке:
+    // иначе студент останется в модальном окне без выхода.
+    try {
+      call.stop();
+    } finally {
+      onClose();
+    }
   };
 
   /** Оболочка диалога: одна и та же для звонка, ошибки и плашки unsupported. */
@@ -81,7 +86,7 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={hint ? hintId : undefined}
+        aria-describedby={!unsupported && hint ? hintId : undefined}
         tabIndex={-1}
         className="flex h-full w-full flex-col overflow-hidden bg-[var(--background)] focus:outline-none sm:h-auto sm:max-h-[min(92dvh,44rem)] sm:w-[min(34rem,100%)] sm:rounded-3xl sm:border sm:border-[var(--border)] sm:bg-[var(--card)] sm:shadow-2xl"
       >
@@ -118,10 +123,12 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
     return shell(
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
         <AlertTriangle className="h-10 w-10 text-[var(--status-warn-fg)]" aria-hidden="true" />
-        <h3 className="text-lg font-bold text-[var(--text)]">Браузер не поддерживает голосовой звонок</h3>
+        {/* Заголовок несёт `titleId`: без него `aria-labelledby` диалога
+            ссылался бы в пустоту и скринридер объявлял окно без имени. */}
+        <h2 id={titleId} className="text-lg font-bold text-[var(--text)]">Голосовой звонок недоступен</h2>
         <p className="text-sm text-[var(--muted)]">
-          Распознавание речи есть в Chrome и Edge на телефоне и компьютере. Откройте MEDBIOHIM там —
-          или продолжайте текстом: переписка сохранится в обычном чате.
+          Браузер не поддерживает голосовой звонок — откройте MEDBIOHIM в Chrome или Edge на
+          телефоне или компьютере. Либо продолжайте текстом: переписка сохранится в обычном чате.
         </p>
         <button
           type="button"
