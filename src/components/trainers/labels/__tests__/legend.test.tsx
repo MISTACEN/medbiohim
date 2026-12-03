@@ -8,6 +8,7 @@ import {
   slotAnswerLine,
   slotCorrect,
   slotTitle,
+  visibleCaptionLines,
 } from "@/components/trainers/labels/legend";
 
 /**
@@ -51,6 +52,19 @@ describe("легенда «Подписи (выбор)»", () => {
       ]),
     ).toEqual([{ key: "А", kind: "letter", text: "альвеола" }]);
     expect(parseLegend(undefined)).toEqual([]);
+  });
+
+  it("строки эталона фильтруют служебное и повторы", () => {
+    expect(
+      visibleCaptionLines([
+        "Окраска: гематоксилин",
+        "Дополнительный снимок",
+        "",
+        "Альвеола",
+        "Альвеола",
+      ]),
+    ).toEqual(["Альвеола"]);
+    expect(visibleCaptionLines(undefined)).toEqual([]);
   });
 
   it("строит подпись поля и строки эталона", () => {

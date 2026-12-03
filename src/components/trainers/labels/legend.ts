@@ -27,14 +27,29 @@ const cleanCaption = (value: string): string =>
     .replace(/[.;:,]+$/u, "")
     .trim();
 
-/** Слоты легенды в порядке строк; служебное, пустое и повторы ключей — мимо. */
-export function parseLegend(captions: unknown): LegendSlot[] {
+/**
+ * Строки подписей без служебного шума — для блока «Подписи (эталон)».
+ * Нужна и там, где легенда без маркеров (просто список структур): метки
+ * распарсить нельзя, но показать препарат после ответа всё равно надо.
+ */
+export function visibleCaptionLines(captions: unknown): string[] {
   if (!Array.isArray(captions)) return [];
   const seen = new Set<string>();
-  const slots: LegendSlot[] = [];
+  const lines: string[] = [];
   for (const raw of captions) {
     const line = String(raw ?? "").replace(/\s+/g, " ").trim();
-    if (!line || SERVICE_LINE.test(line)) continue;
+    if (!line || SERVICE_LINE.test(line) || seen.has(line)) continue;
+    seen.add(line);
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** Слоты легенды в порядке строк; служебное, пустое и повторы ключей — мимо. */
+export function parseLegend(captions: unknown): LegendSlot[] {
+  const seen = new Set<string>();
+  const slots: LegendSlot[] = [];
+  for (const line of visibleCaptionLines(captions)) {
     const numeric = NUMBER_LINE.exec(line);
     const match = numeric ?? LETTER_LINE.exec(line);
     if (!match) continue;

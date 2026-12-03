@@ -4,6 +4,7 @@
 import { ArrowLeft, CheckCircle2, ChevronRight, CircleHelp, RotateCcw, SkipForward } from "lucide-react";
 import { ImageLightbox } from "@/components/media/ImageLightbox";
 import type { TrainerFeedPageState } from "@/components/trainers/useTrainerFeedPage";
+import { legendLines, parseLegend, visibleCaptionLines } from "@/components/trainers/labels/legend";
 
 export function TrainerCardRunner({ page, imageUrl, imageLoading }: {
   page: TrainerFeedPageState;
@@ -14,6 +15,15 @@ export function TrainerCardRunner({ page, imageUrl, imageLoading }: {
     queue, index, card, selected, result, busy, answered, note,
     backToPicker, restartRun, choose, skip, next,
   } = page;
+
+  // Эталон подписей — только после ответа. Легенда «метка — текст» чистится от
+  // служебных строк («Окраска:», «Дополнительный снимок»); если маркеров нет,
+  // показываем очищенный список структур, как было до режима «Подписи».
+  const captionSlots = parseLegend(card?.preparation?.captions);
+  const captionLines = captionSlots.length
+    ? legendLines(captionSlots)
+    : visibleCaptionLines(card?.preparation?.captions);
+  const showCaptions = result !== null && captionLines.length > 0;
 
   return (
     <div className="fixed inset-0 z-40 bg-slate-950 text-white">
@@ -75,12 +85,12 @@ export function TrainerCardRunner({ page, imageUrl, imageLoading }: {
                   </>
                 )}
                 </div>}
-                {result !== null && Array.isArray(card!.preparation?.captions) && card!.preparation.captions.length > 0 && (
-                  <div className="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">
-                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Подписи к препарату</div>
-                    <ul className="mt-2 list-disc space-y-1 pl-5 leading-6">
-                      {card!.preparation.captions.map((caption: unknown, i: number) => (
-                        <li key={i}>{String(caption)}</li>
+                {showCaptions && (
+                  <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm text-[var(--text)]">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Подписи (эталон)</div>
+                    <ul className="mt-2 space-y-1 leading-6">
+                      {captionLines.map((line, i) => (
+                        <li key={i}>{line}</li>
                       ))}
                     </ul>
                   </div>

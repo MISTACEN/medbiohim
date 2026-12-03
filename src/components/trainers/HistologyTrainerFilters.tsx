@@ -8,10 +8,11 @@
  * поэтому сеттеры передаются напрямую.
  */
 
-import type { Dispatch, SetStateAction } from "react";
+import { useEffect, useMemo, type Dispatch, type SetStateAction } from "react";
 import type { TrainingContentType, TrainingLabelMode } from "@/lib/content-api";
 import { isElectronogramCard } from "@/lib/histologyOrder";
 import { topicLabel } from "@/components/trainers/HistologyTrainerParts";
+import { LEGEND_MIN_SLOTS, parseLegend } from "@/components/trainers/labels/legend";
 
 type HistologyTrainerFiltersProps = {
   contentType: TrainingContentType;
@@ -65,6 +66,35 @@ export function HistologyTrainerFilters({
   onStart,
   onExamSelected,
 }: HistologyTrainerFiltersProps) {
+  // «Подписи (выбор)» строится только из легенды карточки (минимум две метки).
+  // Пока конкретные карточки не выбраны, доступность неизвестна — вариант
+  // показываем, а сервер честно откажет, если строить задание не из чего.
+  const labelsAvailable = useMemo<boolean | null>(() => {
+    if (!selectedCardIds.length) return null;
+    const byId = new Map<string, any>();
+    for (const [, items] of atlasByTopic) {
+      for (const card of items) byId.set(String(card.id), card);
+    }
+    const cards = selectedCardIds.map((id) => byId.get(id));
+    // Часть выбранных карточек вне текущего фильтра типа — «не знаем».
+    if (cards.some((card) => !card)) return null;
+    return cards.some(
+      (card) => parseLegend(card?.preparation?.captions).length >= LEGEND_MIN_SLOTS,
+    );
+  }, [atlasByTopic, selectedCardIds]);
+
+  useEffect(() => {
+    // Скрытый вариант не должен остаться выбранным: иначе серия уйдёт в режим,
+    // которого у этих карточек нет.
+    if (labelsAvailable === false && labelMode === "labels") setLabelMode("without");
+  }, [labelsAvailable, labelMode, setLabelMode]);
+
+  const labelModes: [TrainingLabelMode, string][] = [
+    ["without", "Варианты"],
+    ["manual", "Ввод вручную"],
+  ];
+  if (labelsAvailable !== false) labelModes.push(["labels", "Подписи (выбор)"]);
+
   return (
     <>
       <div>
@@ -80,8 +110,8 @@ export function HistologyTrainerFilters({
       <div>
         <h3 className="text-sm font-bold text-slate-900">Режим ответа</h3>
         <div className="mt-3 flex flex-wrap gap-2">
-          {([["without", "Варианты"], ["manual", "Ввод вручную"]] as [TrainingLabelMode, string][]).map((x) => (
-            <label key={x[0]} className={"rounded-xl border px-4 py-2 text-sm " + (labelMode === x[0] ? "border-indigo-400 bg-indigo-50" : "")}>
+          {labelModes.map((x) => (
+            <label key={x[0]} className={"inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm " + (labelMode === x[0] ? "border-indigo-400 bg-indigo-50" : "")}>
               <input type="radio" className="mr-2" checked={labelMode === x[0]} onChange={() => setLabelMode(x[0])} />{x[1]}
             </label>
           ))}

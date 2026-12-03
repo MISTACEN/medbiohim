@@ -147,7 +147,9 @@ export async function listTrainerCatalog(
 }
 
 export type TrainingLayout = "sidebar" | "list" | "top";
-export type TrainingLabelMode = "with" | "without" | "manual";
+// «labels» — подписи (выбор): сервер принимает режим только после миграции,
+// поэтому старая БД честно отвечает ошибкой валидации.
+export type TrainingLabelMode = "with" | "without" | "manual" | "labels";
 export type TrainingContentType = "all" | "preparation" | "electronogram";
 
 export type TrainingQuestion = {
