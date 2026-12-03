@@ -88,6 +88,7 @@ import adminWorkshopConvert from "./routes/admin-workshop-convert";
 import adminAiUsage from "./routes/admin-ai-usage";
 import mentor from "./routes/mentor";
 import diagnosticum from "./routes/diagnosticum";
+import colloquium from "./routes/colloquium";
 import practice from "./routes/practice";
 import staff from "./routes/staff";
 import teacher from "./routes/teacher/index";
@@ -307,6 +308,7 @@ v1.route("/questions", gatedModule("subjects", questionComments));
 v1.route("/", block8);
 v1.route("/mentor", mentor); // Bridge API для PdfMentor (SSO, документы, контекст)
 v1.route("/diagnosticum", diagnosticum);
+v1.route("/colloquium", colloquium);
 v1.route("/practice", practice); // проверка свободного ответа в практикуме (вторая ступень — ИИ) // Диагностикум гистологии (18 препаратов)
 
 v1.get("/subjects-catalog", (c) =>

@@ -1,0 +1,175 @@
+/** Общие типы и разбор данных коллоквиума: эталон, нормализация, keyPoints. */
+export const MAX_TRANSCRIPT = 6000;
+/** dataURL картинки: 1.5 МБ в байтах после декодирования base64. */
+export const MAX_IMAGE_BYTES = 1_500_000;
+export const RATE_LIMIT_REQUESTS = 30;
+export const RATE_LIMIT_WINDOW_SECONDS = 600;
+/** Порог зачёта: pass при >=70% покрытых тезисов, partial при >=35%. */
+export const PASS_RATIO = 0.7;
+export const PARTIAL_RATIO = 0.35;
+
+export type ColloquiumVerdict = "pass" | "partial" | "fail";
+export type ColloquiumKind = "question" | "task";
+export type CoverageItem = { point: string; hit: boolean; evidence?: string };
+
+export type ColloquiumItem = {
+  id: number;
+  topic: string;
+  title: string;
+  answer: string;
+  simple: string;
+  keyPoints: string[];
+  traps: string[];
+  /** true — тезисы заданы в данных, false — выведены из answer. */
+  curated: boolean;
+};
+
+export type GradePayload = {
+  verdict: ColloquiumVerdict;
+  coverage: CoverageItem[];
+  missed: string[];
+  hint: string;
+  weakTopic?: string;
+  provider: "ai" | "rules";
+};
+
+/* ------------------------------------------------------------------ */
+/* Нормализация текста и сопоставление тезисов                        */
+/* ------------------------------------------------------------------ */
+
+export const STOPWORDS = new Set([
+  "для", "или", "при", "как", "что", "это", "его", "она", "они", "оно", "так",
+  "там", "тут", "уже", "еще", "все", "весь", "вся", "был", "была", "были",
+  "быть", "есть", "нет", "без", "над", "под", "про", "через", "между", "после",
+  "перед", "тоже", "также", "только", "очень", "более", "менее", "который",
+  "которая", "которые", "чем", "тем", "этот", "эта", "эти", "того",
+  "чтобы", "может", "можно", "надо", "нужно", "идет", "идут", "затем",
+  "тогда", "когда", "где", "куда", "откуда", "почему", "потому", "является",
+  "своей", "своих", "своего", "этом", "этой", "этих", "них", "него", "нему",
+  "время", "случае", "случай", "числе", "части", "стороны", "сторону",
+]);
+
+/** Нижний регистр, ё → е, пунктуация → пробел. */
+export function normalizeText(value: unknown): string {
+  return String(value ?? "")
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^0-9a-zа-я]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Грубая основа без словаря: первые 4 буквы (мембрана/мембранный, калий/калия).
+ * Лемматизация не нужна — цель правил «увидел тезис или нет», а не разбор морфологии.
+ */
+export function wordKey(word: string): string {
+  return word.length >= 4 ? word.slice(0, 4) : word;
+}
+
+export function significantWords(value: unknown): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const word of normalizeText(value).split(" ")) {
+    if (word.length < 3 || STOPWORDS.has(word)) continue;
+    if (seen.has(word)) continue;
+    seen.add(word);
+    out.push(word);
+  }
+  return out;
+}
+
+/** Ограничение размера: длинный транскрипт режем, а не роняем запрос. */
+export function clampTranscript(value: unknown): string {
+  return String(value ?? "").trim().slice(0, MAX_TRANSCRIPT);
+}
+
+/** Запасной путь: одно предложение эталона = один тезис. */
+export function deriveKeyPoints(answer: unknown, max = 6): string[] {
+  return String(answer ?? "")
+    .split(/(?<=[.!?;])\s+|\n+/)
+    .map((sentence) => sentence.replace(/^[\s—–-]+/, "").trim())
+    .filter((sentence) => sentence.length >= 12)
+    .slice(0, max);
+}
+
+/** Тезисы эталона: заданные keyPoints, иначе предложения answer. */
+export function keyPointsOf(item: ColloquiumItem, max = 6): string[] {
+  const curated = item.keyPoints.map((point) => String(point || "").trim()).filter((point) => point.length >= 3);
+  if (curated.length) return curated.slice(0, max);
+  return deriveKeyPoints(item.answer || item.simple, max);
+}
+
+/* ------------------------------------------------------------------ */
+/* Данные                                                             */
+/* ------------------------------------------------------------------ */
+
+type RawItem = Record<string, unknown>;
+
+function toItem(raw: unknown, fallbackId: number): ColloquiumItem {
+  const record = (raw && typeof raw === "object" ? raw : {}) as RawItem;
+  const keyPoints = Array.isArray(record.keyPoints) ? record.keyPoints.map((point) => String(point ?? "")) : [];
+  const traps = Array.isArray(record.traps) ? record.traps.map((trap) => String(trap ?? "")) : [];
+  const id = Number(record.id);
+  return {
+    id: Number.isFinite(id) ? id : fallbackId,
+    topic: String(record.topic || "").trim(),
+    title: String(record.title || record.question || "").trim(),
+    answer: String(record.answer || "").trim(),
+    simple: String(record.simple || "").trim(),
+    keyPoints,
+    traps,
+    curated: keyPoints.some((point) => point.trim().length >= 3),
+  };
+}
+
+export function indexDataset(raw: unknown): { questions: Map<number, ColloquiumItem>; tasks: Map<number, ColloquiumItem> } {
+  const source = Array.isArray(raw) ? { questions: raw, tasks: [] } : ((raw || {}) as RawItem);
+  const build = (list: unknown): Map<number, ColloquiumItem> => {
+    const map = new Map<number, ColloquiumItem>();
+    if (!Array.isArray(list)) return map;
+    list.forEach((entry, index) => {
+      const item = toItem(entry, index + 1);
+      if (Number.isFinite(item.id)) map.set(item.id, item);
+    });
+    return map;
+  };
+  return { questions: build(source.questions), tasks: build(source.tasks) };
+}
+
+export type ColloquiumDataset = {
+  questions: Map<number, ColloquiumItem>;
+  tasks: Map<number, ColloquiumItem>;
+};
+
+export function findItem(data: ColloquiumDataset, id: number, kind: ColloquiumKind): ColloquiumItem | null {
+  return (kind === "task" ? data.tasks : data.questions).get(id) ?? null;
+}
+
+/**
+ * Данные вопросов грузятся один раз на инстанс воркера. Импорт ленивый и с
+ * синтаксисом `assert`: бандлер воркера (esbuild 0.17 внутри wrangler 3) не
+ * понимает новый `with { type: "json" }`, а JSON без атрибута не вшивается.
+ * Модуль routes импортируется в node:test, поэтому тяжёлый файл здесь не
+ * загружается на этапе линковки — тесты подставляют data через deps.
+ */
+let datasetPromise: Promise<ColloquiumDataset> | null = null;
+
+export function loadDataset(): Promise<ColloquiumDataset> {
+  if (!datasetPromise) {
+    datasetPromise = (async () => {
+      // @ts-ignore — старый синтаксис атрибутов понимает только бандлер воркера
+      const mod = await import("../../../../../src/data/physiology-colloquium.json", { assert: { type: "json" } });
+      return indexDataset((mod as { default?: unknown }).default ?? mod);
+    })().catch((error) => {
+      // Не кэшируем отказ: следующий запрос попробует прочитать данные снова.
+      datasetPromise = null;
+      throw error;
+    });
+  }
+  return datasetPromise;
+}
+
+export function readBody(raw: unknown): Record<string, unknown> {
+  return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+}
