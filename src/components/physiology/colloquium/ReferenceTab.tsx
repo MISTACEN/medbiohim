@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
+import AnswerBody from "./AnswerBody";
 import type { Question, Topic } from "./types";
 import TopicFilter from "./TopicFilter";
 
@@ -78,7 +79,7 @@ export default function ReferenceTab({
             <div className="space-y-3 border-t border-[var(--border)] bg-[var(--surface)] p-4">
               <div>
                 <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--primary)]">Ответ</h3>
-                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-[var(--text)]">{question.answer}</p>
+                <AnswerBody text={question.answer} />
               </div>
               {question.simple && (
                 <div className="rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/70 p-3">

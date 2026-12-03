@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen } from "lucide-react";
+import AnswerBody from "./AnswerBody";
 import type { Question } from "./types";
 
 export type ReferenceMode = "answer" | "cheatsheet";
@@ -15,7 +16,7 @@ export default function ReferencePanel({ question, mode }: { question: Question;
           {mode === "cheatsheet" ? "Эталон и шпаргалка" : "Эталон"}
         </h4>
       </div>
-      <p className="mt-2 whitespace-pre-line text-sm leading-6 text-[var(--text)]">{question.answer}</p>
+      <AnswerBody text={question.answer} />
 
       {mode === "cheatsheet" && (
         <div className="mt-3 space-y-3">
