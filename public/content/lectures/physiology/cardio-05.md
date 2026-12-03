@@ -132,4 +132,4 @@ status: published
 
 - **Повторить перед коллоквиумом** — [занятие 01](/lectures/lec-physio-cardio-01) (миокард и автоматизм), [занятие 02](/lectures/lec-physio-cardio-02) (регуляция сердца), [занятие 03](/lectures/lec-physio-cardio-03) (сосуды и гемодинамика), [занятие 04](/lectures/lec-physio-cardio-04) (ЭКГ, ФКГ, поликардиография)
 - **Практика раздела** — [предмет физиологии](/subjects/physiology?tab=lessons) → вкладка «Задачи»: пульс, АД, ЭКГ, реограммы
-- **Тесты по разделу** — [тренажёры физиологии](/trainers/physiology)
+- **Тесты по разделу** — [вкладка «Тесты»](/subjects/physiology?tab=tests)
