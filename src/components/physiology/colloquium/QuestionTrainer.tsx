@@ -28,7 +28,7 @@ export default function QuestionTrainer({ question, attempts, onGraded, onNext }
   // Черновик читаем после монтирования: SSR не знает localStorage, иначе — рассинхрон гидрации.
   useEffect(() => {
     setDraft(readDraft(question.kind, question.id));
-  }, [question.id]);
+  }, [question.kind, question.id]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<GradeResult | null>(null);
   const [error, setError] = useState("");
