@@ -34,8 +34,15 @@ import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import { platformsForSubject } from "@/data/external-platforms";
 import { LIBRARY_FILES } from "@/lib/library";
 import {
+  ATTESTATION_SUBNAV,
+  GROUP_DEFAULT,
   GROUP_OF,
+  MATERIAL_SUBNAV,
+  NAV_LABELS,
+  PRACTICE_SUBNAV,
+  TEST_SUBNAV,
   isTabId,
+  navIdsFor,
   normalizeTab,
   type GroupId,
   type TabId,
@@ -86,20 +93,36 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   const [lectureLoading, setLectureLoading] = useState(false);
   const [lectureError, setLectureError] = useState("");
 
+  // B-107: раздел живёт в URL. Источник — ?tab= (приоритет), затем #hash:
+  // старые ссылки вида ?tab=exam#exam и закладки на якорь продолжают работать.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const fromHash = window.location.hash.replace(/^#/, "");
-    const initial = tabFromQuery || fromHash;
-    const normalized = initial ? normalizeTab(initial) : "";
-    if (normalized && isTabId(normalized)) setTab(normalized);
-
-    const onHash = () => {
-      const h = window.location.hash.replace(/^#/, "");
-      const normalized = h ? normalizeTab(h) : "";
-      if (normalized && isTabId(normalized)) setTab(normalized);
+    const readTabFromUrl = (): TabId | "" => {
+      const fromQuery = new URLSearchParams(window.location.search).get("tab") || "";
+      const fromHash = window.location.hash.replace(/^#/, "");
+      const normalized = normalizeTab(fromQuery || fromHash);
+      return normalized && isTabId(normalized) ? normalized : "";
     };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
+    // fallbackToPlan — только для «назад/вперёд»: адрес без ?tab означает
+    // раздел по умолчанию. Обычный hashchange может быть якорем внутри
+    // раздела и не должен сбрасывать вкладку на «План».
+    const applyFromUrl = (fallbackToPlan: boolean) => {
+      const next = readTabFromUrl();
+      if (next) setTab(next);
+      else if (fallbackToPlan) setTab("plan");
+    };
+    applyFromUrl(false);
+    // «Назад/вперёд» приходит как popstate (после pushState из selectTab),
+    // старые ссылки с якорем — как hashchange. Оба обработчика только
+    // переключают вкладку: данные уже загружены, повторных запросов нет.
+    const onPopState = () => applyFromUrl(true);
+    const onHashChange = () => applyFromUrl(false);
+    window.addEventListener("popstate", onPopState);
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("hashchange", onHashChange);
+    };
   }, [tabFromQuery]);
 
   // D9: ручной useEffect с cancelled-флагом заменён на useApiRequest.
@@ -156,10 +179,24 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     setTab(next);
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", next);
-      url.hash = next;
-      window.history.replaceState(null, "", url.toString());
+      // B-107: на раздел можно дать ссылку, а «назад» возвращает предыдущий
+      // раздел. Поэтому pushState, а не replaceState; повторный клик по уже
+      // открытому разделу историю не засоряет.
+      if (url.searchParams.get("tab") !== next || url.hash !== `#${next}`) {
+        url.searchParams.set("tab", next);
+        url.hash = next;
+        window.history.pushState({ tab: next }, "", url.toString());
+      }
     }
+  }
+
+  /**
+   * Клик по верхнему разделу: всегда открывается первый подраздел группы.
+   * Исключений по предметам нет — «Материалы» у всех начинаются с «Лекций»,
+   * «Практика» с «Тренажёров», «Экзамен» с билетов.
+   */
+  function openGroup(id: GroupId) {
+    selectTab(GROUP_DEFAULT[id]);
   }
 
   const topicProgressById = new Map<string, any>(
@@ -308,39 +345,44 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     });
   }
 
-  const nav: { id: GroupId; label: string; Icon: ComponentType<{ className?: string }> }[] = [
-    { id: "plan", label: "План", Icon: GraduationCap },
-    ...(slug === "physiology" ? [{ id: "lessons" as GroupId, label: "Занятия", Icon: ListChecks }] : []),
-    { id: "tests", label: "Тесты", Icon: FileQuestion },
-    { id: "materials", label: "Материалы", Icon: FolderOpen },
-    { id: "practice", label: "Практика", Icon: FlaskConical },
-    ...(portal || externalPlatforms.length
-      ? [{ id: "portal" as GroupId, label: portal?.tabLabel || "Платформы", Icon: Globe }]
-      : []),
-    // Билеты и вопросы к экзамену объединены: это один и тот же банк.
-    { id: "attestations", label: "Экзамен · Аттестации", Icon: ClipboardList },
-    { id: "progress", label: "Прогресс", Icon: TrendingUp },
-  ];
+  const NAV_ICONS: Record<GroupId, ComponentType<{ className?: string }>> = {
+    plan: GraduationCap,
+    lessons: ListChecks,
+    tests: FileQuestion,
+    materials: FolderOpen,
+    practice: FlaskConical,
+    portal: Globe,
+    attestations: ClipboardList,
+    progress: TrendingUp,
+  };
+  // Раздел может отсутствовать у предмета (нет данных), но порядок один для
+  // всех — см. NAV_ORDER в tabs-config.
+  const navEnabled: Record<GroupId, boolean> = {
+    plan: true,
+    lessons: slug === "physiology",
+    tests: true,
+    materials: true,
+    practice: true,
+    portal: Boolean(portal || externalPlatforms.length),
+    attestations: true,
+    progress: true,
+  };
+  const nav = navIdsFor({ lessons: navEnabled.lessons, portal: navEnabled.portal }).map((id) => ({
+    id,
+    label: id === "portal" ? portal?.tabLabel || NAV_LABELS.portal : NAV_LABELS[id],
+    Icon: NAV_ICONS[id],
+  }));
   const group = GROUP_OF[tab];
   const subnav: { id: TabId; label: string }[] =
     group === "tests"
-      ? [
-          { id: "tests", label: "Тесты" },
-          { id: "practice", label: "База вопросов" },
-        ]
+      ? TEST_SUBNAV
       : group === "materials"
-        ? [
-            // У физиологии лекции живут внутри занятий, отдельная вкладка не нужна.
-            ...(slug === "physiology" ? [] : [{ id: "lectures" as TabId, label: "Лекции" }]),
-            { id: "materials", label: "Материалы" },
-          ]
+        // B-169: раньше у физиологии «Лекции» прятались, у остальных были —
+        // один и тот же раздел должен стоять на одном месте у всех.
+        ? MATERIAL_SUBNAV
         : group === "practice"
           ? [
-              // Препараты и остальные тренажёры — один режим: внутри него
-              // переключаются атлас, тренажёр, формат и разбор. Отдельного
-              // «Микропрепараты» больше нет — старый ?tab=trainer ведёт сюда.
-              { id: "trainers", label: histology ? "Тренажёры и препараты" : "Тренажёры" },
-              { id: "labs", label: "Лабораторные" },
+              ...PRACTICE_SUBNAV,
               // Химия — один вход на все её разделы: ядро, элементы, реакции,
               // растворы, практика, лаборатория, растворимость.
               ...(chemistry ? [{ id: "chem" as TabId, label: "Химия" }] : []),
@@ -349,8 +391,7 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
             ]
           : group === "attestations"
             ? [
-                { id: "exam", label: "Экзамен / Билеты" },
-                { id: "attestations", label: "Аттестации" },
+                ...ATTESTATION_SUBNAV,
                 ...(slug === "physiology" ? [{ id: "colloquium" as TabId, label: "Коллоквиум" }] : []),
               ]
             : [];
@@ -360,6 +401,7 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     tab,
     setTab: selectTab,
     selectTab,
+    openGroup,
     group,
     nav,
     subnav,

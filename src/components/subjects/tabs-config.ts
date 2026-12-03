@@ -43,6 +43,66 @@ export const GROUP_DEFAULT: Record<GroupId, TabId> = {
   progress: "progress",
 };
 
+/**
+ * Единый порядок разделов страницы предмета.
+ *
+ * Раньше один и тот же предмет мог показывать «Занятия» только у физиологии,
+ * а «Лекции» — у всех, кроме физиологии: студент, переходя между предметами,
+ * каждый раз искал разделы заново. Порядок объявлен здесь один раз; конкретный
+ * предмет может лишь ВЫКЛЮЧИТЬ раздел (нет данных) — но не переставить.
+ */
+export const NAV_ORDER: GroupId[] = ["plan", "lessons", "tests", "materials", "practice", "portal", "attestations", "progress"];
+
+/**
+ * Разделы конкретного предмета: порядок всегда от NAV_ORDER, флаги только
+ * включают/выключают раздел. Так «Тесты» не могут оказаться после «Практики»
+ * ни у одного предмета.
+ */
+export type LayoutFlags = { lessons?: boolean; portal?: boolean };
+
+export function navIdsFor(flags: LayoutFlags = {}): GroupId[] {
+  return NAV_ORDER.filter((id) => {
+    if (id === "lessons") return Boolean(flags.lessons);
+    if (id === "portal") return Boolean(flags.portal);
+    return true;
+  });
+}
+
+export const NAV_LABELS: Record<GroupId, string> = {
+  plan: "План",
+  lessons: "Занятия",
+  tests: "Тесты",
+  materials: "Материалы",
+  practice: "Практика",
+  portal: "Платформы",
+  attestations: "Экзамен · Аттестации",
+  progress: "Прогресс",
+};
+
+/** Подразделы «Тестов»: один набор и один порядок у всех предметов. */
+export const TEST_SUBNAV = [
+  { id: "tests" as TabId, label: "Тесты" },
+  { id: "practice" as TabId, label: "База вопросов" },
+];
+
+/** Подразделы «Материалов»: лекции и файлы — у каждого предмета, без исключений. */
+export const MATERIAL_SUBNAV = [
+  { id: "lectures" as TabId, label: "Лекции" },
+  { id: "materials" as TabId, label: "Материалы" },
+];
+
+/** Подразделы «Практики»: постоянные два, затем специфичные для предмета. */
+export const PRACTICE_SUBNAV = [
+  { id: "trainers" as TabId, label: "Тренажёры" },
+  { id: "labs" as TabId, label: "Лабораторные" },
+];
+
+/** Подразделы «Экзамена»: постоянные два, «Коллоквиум» — если он есть. */
+export const ATTESTATION_SUBNAV = [
+  { id: "exam" as TabId, label: "Экзамен / Билеты" },
+  { id: "attestations" as TabId, label: "Аттестации" },
+];
+
 export function normalizeTab(v: string) {
   // Алиасы старых адресов: билеты теперь живут во вкладке «Экзамен / Билеты».
   if (v === "tickets") return "exam" as TabId;
