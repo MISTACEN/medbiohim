@@ -87,18 +87,23 @@ diagnosticum.get("/", requireAuth, async (c) => {
   // но по списку концепции, и его неполнота видна сразу («18 из 19»).
   // Состав набора читается из базы (`diagnosticum_sets`), а `sets.ts` остаётся
   // фолбэком: нет таблицы, пусто или ошибка чтения — работает набор из кода.
+  // Все активные наборы показываются разделами: первая и вторая диагностика,
+  // «всё вместе». Раньше брался только первый по id, и вторая половина была
+  // недоступна, даже когда методички на неё есть.
   const activeSets = await loadActiveSets(c.get("supabase"));
-  const firstSet = activeSets[0];
-  const first = setGuides(firstSet, loaded.bank.guides);
+  const setSections = activeSets.map((set) => {
+    const picked = setGuides(set, loaded.bank.guides);
+    return {
+      section: set.title,
+      total: picked.guides.length,
+      systems: [] as string[],
+      ...(picked.missing.length ? { missing: picked.missing.length } : {}),
+    };
+  });
   const sections = [
-    {
-      section: firstSet.title,
-      total: first.guides.length,
-      systems: [],
-      ...(first.missing.length ? { missing: first.missing.length } : {}),
-    },
+    ...setSections,
     ...Array.from(bySection.values())
-      .filter((entry) => !isSetSection(firstSet, entry.section))
+      .filter((entry) => !activeSets.some((set) => isSetSection(set, entry.section)))
       .map((entry) => ({
         section: entry.section,
         total: entry.total,

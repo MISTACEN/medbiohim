@@ -1,0 +1,1024 @@
+{
+ "structures": [
+  {
+   "slug": "nerve-bundle",
+   "title": "Нервный стволик",
+   "kind": "structure",
+   "sort_order": 410
+  },
+  {
+   "slug": "perineurium",
+   "title": "Периневрий",
+   "kind": "layer",
+   "sort_order": 420
+  },
+  {
+   "slug": "endoneurium",
+   "title": "Эндоневрий",
+   "kind": "layer",
+   "sort_order": 430
+  },
+  {
+   "slug": "epineurium",
+   "title": "Эпиневрий",
+   "kind": "layer",
+   "sort_order": 440
+  },
+  {
+   "slug": "axial-cylinder",
+   "title": "Осевой цилиндр",
+   "kind": "structure",
+   "sort_order": 450
+  },
+  {
+   "slug": "gray-matter",
+   "title": "Серое вещество",
+   "kind": "structure",
+   "sort_order": 460
+  },
+  {
+   "slug": "white-matter",
+   "title": "Белое вещество",
+   "kind": "structure",
+   "sort_order": 470
+  },
+  {
+   "slug": "central-canal",
+   "title": "Центральный канал",
+   "kind": "structure",
+   "sort_order": 480
+  },
+  {
+   "slug": "anterior-horn",
+   "title": "Передний рог",
+   "kind": "structure",
+   "sort_order": 490
+  },
+  {
+   "slug": "posterior-horn",
+   "title": "Задний рог",
+   "kind": "structure",
+   "sort_order": 500
+  },
+  {
+   "slug": "intermediate-zone",
+   "title": "Промежуточная зона",
+   "kind": "structure",
+   "sort_order": 510
+  },
+  {
+   "slug": "thoracic-nucleus",
+   "title": "Грудное ядро (Кларка)",
+   "kind": "structure",
+   "sort_order": 520
+  },
+  {
+   "slug": "own-nucleus",
+   "title": "Собственное ядро заднего рога",
+   "kind": "structure",
+   "sort_order": 530
+  },
+  {
+   "slug": "pseudounipolar-neuron",
+   "title": "Псевдоуниполярный нейрон",
+   "kind": "cell",
+   "sort_order": 540
+  },
+  {
+   "slug": "ganglion-capsule",
+   "title": "Капсула ганглия",
+   "kind": "layer",
+   "sort_order": 550
+  },
+  {
+   "slug": "mantle-gliocytes",
+   "title": "Мантийные глиоциты",
+   "kind": "cell",
+   "sort_order": 560
+  },
+  {
+   "slug": "nerve-fibers",
+   "title": "Нервные волокна",
+   "kind": "structure",
+   "sort_order": 570
+  },
+  {
+   "slug": "anterior-root",
+   "title": "Передний корешок",
+   "kind": "structure",
+   "sort_order": 580
+  },
+  {
+   "slug": "posterior-root",
+   "title": "Задний корешок",
+   "kind": "structure",
+   "sort_order": 590
+  },
+  {
+   "slug": "molecular-layer",
+   "title": "Молекулярный слой",
+   "kind": "layer",
+   "sort_order": 600
+  },
+  {
+   "slug": "purkinje-layer",
+   "title": "Ганглионарный слой",
+   "kind": "layer",
+   "sort_order": 610
+  },
+  {
+   "slug": "granular-layer",
+   "title": "Зернистый слой",
+   "kind": "layer",
+   "sort_order": 620
+  },
+  {
+   "slug": "purkinje-cells",
+   "title": "Клетки Пуркинье",
+   "kind": "cell",
+   "sort_order": 630
+  },
+  {
+   "slug": "cerebellar-glomeruli",
+   "title": "Клубочки мозжечка",
+   "kind": "structure",
+   "sort_order": 640
+  },
+  {
+   "slug": "outer-granular-layer",
+   "title": "Наружный зернистый слой",
+   "kind": "layer",
+   "sort_order": 650
+  },
+  {
+   "slug": "outer-pyramidal-layer",
+   "title": "Наружный пирамидный слой",
+   "kind": "layer",
+   "sort_order": 660
+  },
+  {
+   "slug": "inner-granular-layer",
+   "title": "Внутренний зернистый слой",
+   "kind": "layer",
+   "sort_order": 670
+  },
+  {
+   "slug": "inner-pyramidal-layer",
+   "title": "Внутренний пирамидный слой",
+   "kind": "layer",
+   "sort_order": 680
+  },
+  {
+   "slug": "polymorphic-layer",
+   "title": "Полиморфный слой",
+   "kind": "layer",
+   "sort_order": 690
+  },
+  {
+   "slug": "pyramidal-neurons",
+   "title": "Пирамидные нейроны",
+   "kind": "cell",
+   "sort_order": 700
+  },
+  {
+   "slug": "pigment-epithelium",
+   "title": "Пигментный эпителий",
+   "kind": "layer",
+   "sort_order": 710
+  },
+  {
+   "slug": "photoreceptor-layer",
+   "title": "Слой палочек и колбочек",
+   "kind": "layer",
+   "sort_order": 720
+  },
+  {
+   "slug": "outer-nuclear-layer",
+   "title": "Наружный ядерный слой",
+   "kind": "layer",
+   "sort_order": 730
+  },
+  {
+   "slug": "outer-plexiform-layer",
+   "title": "Наружный сетчатый слой",
+   "kind": "layer",
+   "sort_order": 740
+  },
+  {
+   "slug": "inner-nuclear-layer",
+   "title": "Внутренний ядерный слой",
+   "kind": "layer",
+   "sort_order": 750
+  },
+  {
+   "slug": "inner-plexiform-layer",
+   "title": "Внутренний сетчатый слой",
+   "kind": "layer",
+   "sort_order": 760
+  },
+  {
+   "slug": "ganglion-cell-layer",
+   "title": "Ганглиозный слой",
+   "kind": "layer",
+   "sort_order": 770
+  },
+  {
+   "slug": "nerve-fiber-layer",
+   "title": "Слой нервных волокон",
+   "kind": "layer",
+   "sort_order": 780
+  },
+  {
+   "slug": "internal-limiting-membrane",
+   "title": "Внутренняя пограничная мембрана",
+   "kind": "layer",
+   "sort_order": 790
+  },
+  {
+   "slug": "endocardium",
+   "title": "Эндокард",
+   "kind": "layer",
+   "sort_order": 800
+  },
+  {
+   "slug": "myocardium",
+   "title": "Миокард",
+   "kind": "layer",
+   "sort_order": 810
+  },
+  {
+   "slug": "epicardium",
+   "title": "Эпикард",
+   "kind": "layer",
+   "sort_order": 820
+  },
+  {
+   "slug": "cardiomyocytes",
+   "title": "Кардиомиоциты",
+   "kind": "cell",
+   "sort_order": 830
+  },
+  {
+   "slug": "intercalated-discs",
+   "title": "Вставочные диски",
+   "kind": "structure",
+   "sort_order": 840
+  },
+  {
+   "slug": "mesothelium",
+   "title": "Мезотелий",
+   "kind": "layer",
+   "sort_order": 850
+  },
+  {
+   "slug": "purkinje-fibers",
+   "title": "Волокна Пуркинье",
+   "kind": "structure",
+   "sort_order": 860
+  },
+  {
+   "slug": "tunica-intima",
+   "title": "Внутренняя оболочка",
+   "kind": "layer",
+   "sort_order": 870
+  },
+  {
+   "slug": "tunica-media",
+   "title": "Средняя оболочка",
+   "kind": "layer",
+   "sort_order": 880
+  },
+  {
+   "slug": "tunica-adventitia",
+   "title": "Наружная оболочка",
+   "kind": "layer",
+   "sort_order": 890
+  },
+  {
+   "slug": "elastic-membranes",
+   "title": "Окончатые эластические мембраны",
+   "kind": "structure",
+   "sort_order": 900
+  },
+  {
+   "slug": "endothelium",
+   "title": "Эндотелий",
+   "kind": "layer",
+   "sort_order": 910
+  },
+  {
+   "slug": "internal-elastic-membrane",
+   "title": "Внутренняя эластическая мембрана",
+   "kind": "structure",
+   "sort_order": 920
+  },
+  {
+   "slug": "external-elastic-membrane",
+   "title": "Наружная эластическая мембрана",
+   "kind": "structure",
+   "sort_order": 930
+  },
+  {
+   "slug": "capillary",
+   "title": "Капилляр",
+   "kind": "structure",
+   "sort_order": 940
+  },
+  {
+   "slug": "venule",
+   "title": "Венула",
+   "kind": "structure",
+   "sort_order": 950
+  },
+  {
+   "slug": "arteriole",
+   "title": "Артериола",
+   "kind": "structure",
+   "sort_order": 960
+  },
+  {
+   "slug": "endotheliocytes",
+   "title": "Эндотелиоциты",
+   "kind": "cell",
+   "sort_order": 970
+  },
+  {
+   "slug": "pericytes",
+   "title": "Перициты",
+   "kind": "cell",
+   "sort_order": 980
+  },
+  {
+   "slug": "myeloid-cells",
+   "title": "Клетки миелоидного ряда",
+   "kind": "cell",
+   "sort_order": 990
+  },
+  {
+   "slug": "erythroid-cells",
+   "title": "Клетки эритроидного ряда",
+   "kind": "cell",
+   "sort_order": 1000
+  },
+  {
+   "slug": "megakaryocytes",
+   "title": "Мегакариоциты",
+   "kind": "cell",
+   "sort_order": 1010
+  },
+  {
+   "slug": "blast-cells",
+   "title": "Бластные клетки",
+   "kind": "cell",
+   "sort_order": 1020
+  },
+  {
+   "slug": "lymphocytes",
+   "title": "Лимфоциты",
+   "kind": "cell",
+   "sort_order": 1030
+  },
+  {
+   "slug": "thymus-lobule",
+   "title": "Долька тимуса",
+   "kind": "structure",
+   "sort_order": 1040
+  },
+  {
+   "slug": "thymus-cortex",
+   "title": "Корковое вещество тимуса",
+   "kind": "layer",
+   "sort_order": 1050
+  },
+  {
+   "slug": "thymus-medulla",
+   "title": "Мозговое вещество тимуса",
+   "kind": "layer",
+   "sort_order": 1060
+  },
+  {
+   "slug": "hassall-corpuscles",
+   "title": "Тельца Гассаля",
+   "kind": "structure",
+   "sort_order": 1070
+  },
+  {
+   "slug": "epithelial-stroma",
+   "title": "Эпителиальная строма",
+   "kind": "structure",
+   "sort_order": 1080
+  },
+  {
+   "slug": "t-lymphocytes",
+   "title": "Т-лимфоциты",
+   "kind": "cell",
+   "sort_order": 1090
+  },
+  {
+   "slug": "capsule",
+   "title": "Капсула",
+   "kind": "layer",
+   "sort_order": 1100
+  },
+  {
+   "slug": "trabeculae",
+   "title": "Трабекулы",
+   "kind": "structure",
+   "sort_order": 1110
+  },
+  {
+   "slug": "red-pulp",
+   "title": "Красная пульпа",
+   "kind": "structure",
+   "sort_order": 1120
+  },
+  {
+   "slug": "white-pulp",
+   "title": "Белая пульпа",
+   "kind": "structure",
+   "sort_order": 1130
+  },
+  {
+   "slug": "splenic-follicle",
+   "title": "Лимфатический фолликул селезёнки",
+   "kind": "structure",
+   "sort_order": 1140
+  },
+  {
+   "slug": "central-artery",
+   "title": "Центральная артерия",
+   "kind": "structure",
+   "sort_order": 1150
+  },
+  {
+   "slug": "periarterial-zone",
+   "title": "Периартериальная зона",
+   "kind": "structure",
+   "sort_order": 1160
+  },
+  {
+   "slug": "lymphoid-follicle",
+   "title": "Лимфатический фолликул",
+   "kind": "structure",
+   "sort_order": 1170
+  },
+  {
+   "slug": "germinal-center",
+   "title": "Светлый центр фолликула",
+   "kind": "structure",
+   "sort_order": 1180
+  },
+  {
+   "slug": "paracortical-zone",
+   "title": "Паракортикальная зона",
+   "kind": "layer",
+   "sort_order": 1190
+  },
+  {
+   "slug": "medullary-cords",
+   "title": "Мозговые тяжи",
+   "kind": "structure",
+   "sort_order": 1200
+  },
+  {
+   "slug": "sinuses",
+   "title": "Синусы",
+   "kind": "structure",
+   "sort_order": 1210
+  },
+  {
+   "slug": "adenohypophysis",
+   "title": "Аденогипофиз",
+   "kind": "structure",
+   "sort_order": 1220
+  },
+  {
+   "slug": "neurohypophysis",
+   "title": "Нейрогипофиз",
+   "kind": "structure",
+   "sort_order": 1230
+  },
+  {
+   "slug": "acidophils",
+   "title": "Ацидофильные эндокриноциты",
+   "kind": "cell",
+   "sort_order": 1240
+  },
+  {
+   "slug": "basophils",
+   "title": "Базофильные эндокриноциты",
+   "kind": "cell",
+   "sort_order": 1250
+  },
+  {
+   "slug": "chromophobes",
+   "title": "Хромофобные эндокриноциты",
+   "kind": "cell",
+   "sort_order": 1260
+  },
+  {
+   "slug": "pituicytes",
+   "title": "Питуициты",
+   "kind": "cell",
+   "sort_order": 1270
+  },
+  {
+   "slug": "sinusoidal-capillaries",
+   "title": "Синусоидные капилляры",
+   "kind": "structure",
+   "sort_order": 1280
+  },
+  {
+   "slug": "thyroid-follicle",
+   "title": "Тиреоидный фолликул",
+   "kind": "structure",
+   "sort_order": 1290
+  },
+  {
+   "slug": "thyrocytes",
+   "title": "Тироциты",
+   "kind": "cell",
+   "sort_order": 1300
+  },
+  {
+   "slug": "colloid",
+   "title": "Коллоид",
+   "kind": "inclusion",
+   "sort_order": 1310
+  },
+  {
+   "slug": "resorption-vacuoles",
+   "title": "Зоны резорбции",
+   "kind": "structure",
+   "sort_order": 1320
+  },
+  {
+   "slug": "adrenal-cortex",
+   "title": "Корковое вещество надпочечника",
+   "kind": "layer",
+   "sort_order": 1330
+  },
+  {
+   "slug": "adrenal-medulla",
+   "title": "Мозговое вещество надпочечника",
+   "kind": "layer",
+   "sort_order": 1340
+  },
+  {
+   "slug": "zona-glomerulosa",
+   "title": "Клубочковая зона",
+   "kind": "layer",
+   "sort_order": 1350
+  },
+  {
+   "slug": "zona-fasciculata",
+   "title": "Пучковая зона",
+   "kind": "layer",
+   "sort_order": 1360
+  },
+  {
+   "slug": "zona-reticularis",
+   "title": "Сетчатая зона",
+   "kind": "layer",
+   "sort_order": 1370
+  },
+  {
+   "slug": "chromaffin-cells",
+   "title": "Хромаффинные клетки",
+   "kind": "cell",
+   "sort_order": 1380
+  },
+  {
+   "slug": "mucosa",
+   "title": "Слизистая оболочка",
+   "kind": "layer",
+   "sort_order": 1390
+  },
+  {
+   "slug": "submucosa",
+   "title": "Подслизистая основа",
+   "kind": "layer",
+   "sort_order": 1400
+  },
+  {
+   "slug": "muscularis",
+   "title": "Мышечная оболочка",
+   "kind": "layer",
+   "sort_order": 1410
+  },
+  {
+   "slug": "adventitia",
+   "title": "Адвентициальная оболочка",
+   "kind": "layer",
+   "sort_order": 1420
+  },
+  {
+   "slug": "muscularis-mucosae",
+   "title": "Мышечная пластинка слизистой",
+   "kind": "layer",
+   "sort_order": 1430
+  },
+  {
+   "slug": "esophageal-glands",
+   "title": "Собственные железы пищевода",
+   "kind": "structure",
+   "sort_order": 1440
+  },
+  {
+   "slug": "gastric-pits",
+   "title": "Желудочные ямочки",
+   "kind": "structure",
+   "sort_order": 1450
+  },
+  {
+   "slug": "gastric-glands",
+   "title": "Собственные железы желудка",
+   "kind": "structure",
+   "sort_order": 1460
+  },
+  {
+   "slug": "chief-cells",
+   "title": "Главные экзокриноциты",
+   "kind": "cell",
+   "sort_order": 1470
+  },
+  {
+   "slug": "parietal-cells",
+   "title": "Париетальные экзокриноциты",
+   "kind": "cell",
+   "sort_order": 1480
+  },
+  {
+   "slug": "mucous-cells",
+   "title": "Слизистые клетки",
+   "kind": "cell",
+   "sort_order": 1490
+  },
+  {
+   "slug": "serosa",
+   "title": "Серозная оболочка",
+   "kind": "layer",
+   "sort_order": 1500
+  },
+  {
+   "slug": "villi",
+   "title": "Ворсинки",
+   "kind": "structure",
+   "sort_order": 1510
+  },
+  {
+   "slug": "crypts",
+   "title": "Крипты",
+   "kind": "structure",
+   "sort_order": 1520
+  },
+  {
+   "slug": "columnar-epithelium",
+   "title": "Однослойный цилиндрический эпителий",
+   "kind": "layer",
+   "sort_order": 1530
+  },
+  {
+   "slug": "lymphoid-follicles",
+   "title": "Лимфоидные фолликулы",
+   "kind": "structure",
+   "sort_order": 1540
+  },
+  {
+   "slug": "hepatic-lobule",
+   "title": "Печёночная долька",
+   "kind": "structure",
+   "sort_order": 1550
+  },
+  {
+   "slug": "central-vein",
+   "title": "Центральная вена",
+   "kind": "structure",
+   "sort_order": 1560
+  },
+  {
+   "slug": "portal-triad",
+   "title": "Междольковая триада",
+   "kind": "structure",
+   "sort_order": 1570
+  },
+  {
+   "slug": "hepatic-plates",
+   "title": "Печёночные пластинки",
+   "kind": "structure",
+   "sort_order": 1580
+  },
+  {
+   "slug": "hepatocytes",
+   "title": "Гепатоциты",
+   "kind": "cell",
+   "sort_order": 1590
+  },
+  {
+   "slug": "kupffer-cells",
+   "title": "Клетки Купфера",
+   "kind": "cell",
+   "sort_order": 1600
+  },
+  {
+   "slug": "acinus",
+   "title": "Панкреатический ацинус",
+   "kind": "structure",
+   "sort_order": 1610
+  },
+  {
+   "slug": "acinocytes",
+   "title": "Ациноциты",
+   "kind": "cell",
+   "sort_order": 1620
+  },
+  {
+   "slug": "intercalated-duct",
+   "title": "Вставочный проток",
+   "kind": "structure",
+   "sort_order": 1630
+  },
+  {
+   "slug": "centroacinar-cells",
+   "title": "Центроацинозные клетки",
+   "kind": "cell",
+   "sort_order": 1640
+  },
+  {
+   "slug": "islet",
+   "title": "Островок Лангерганса",
+   "kind": "structure",
+   "sort_order": 1650
+  },
+  {
+   "slug": "ciliated-epithelium",
+   "title": "Многорядный реснитчатый эпителий",
+   "kind": "layer",
+   "sort_order": 1660
+  },
+  {
+   "slug": "lamina-propria",
+   "title": "Собственная пластинка",
+   "kind": "layer",
+   "sort_order": 1670
+  },
+  {
+   "slug": "tracheal-glands",
+   "title": "Белково-слизистые железы",
+   "kind": "structure",
+   "sort_order": 1680
+  },
+  {
+   "slug": "hyaline-cartilage",
+   "title": "Гиалиновый хрящ",
+   "kind": "structure",
+   "sort_order": 1690
+  },
+  {
+   "slug": "bronchi",
+   "title": "Бронхи",
+   "kind": "structure",
+   "sort_order": 1700
+  },
+  {
+   "slug": "bronchioles",
+   "title": "Бронхиолы",
+   "kind": "structure",
+   "sort_order": 1710
+  },
+  {
+   "slug": "alveoli",
+   "title": "Альвеолы",
+   "kind": "structure",
+   "sort_order": 1720
+  },
+  {
+   "slug": "alveolar-epithelium",
+   "title": "Эпителий альвеол",
+   "kind": "layer",
+   "sort_order": 1730
+  },
+  {
+   "slug": "epidermis",
+   "title": "Эпидермис",
+   "kind": "layer",
+   "sort_order": 1740
+  },
+  {
+   "slug": "dermis",
+   "title": "Дерма",
+   "kind": "layer",
+   "sort_order": 1750
+  },
+  {
+   "slug": "hypodermis",
+   "title": "Гиподерма",
+   "kind": "layer",
+   "sort_order": 1760
+  },
+  {
+   "slug": "stratum-basale",
+   "title": "Базальный слой",
+   "kind": "layer",
+   "sort_order": 1770
+  },
+  {
+   "slug": "stratum-spinosum",
+   "title": "Шиповатый слой",
+   "kind": "layer",
+   "sort_order": 1780
+  },
+  {
+   "slug": "stratum-granulosum",
+   "title": "Зернистый слой эпидермиса",
+   "kind": "layer",
+   "sort_order": 1790
+  },
+  {
+   "slug": "stratum-lucidum",
+   "title": "Блестящий слой",
+   "kind": "layer",
+   "sort_order": 1800
+  },
+  {
+   "slug": "stratum-corneum",
+   "title": "Роговой слой",
+   "kind": "layer",
+   "sort_order": 1810
+  },
+  {
+   "slug": "sweat-glands",
+   "title": "Потовые железы",
+   "kind": "structure",
+   "sort_order": 1820
+  },
+  {
+   "slug": "renal-cortex",
+   "title": "Корковое вещество почки",
+   "kind": "layer",
+   "sort_order": 1830
+  },
+  {
+   "slug": "renal-medulla",
+   "title": "Мозговое вещество почки",
+   "kind": "layer",
+   "sort_order": 1840
+  },
+  {
+   "slug": "renal-corpuscle",
+   "title": "Почечное тельце",
+   "kind": "structure",
+   "sort_order": 1850
+  },
+  {
+   "slug": "proximal-tubule",
+   "title": "Проксимальный каналец",
+   "kind": "structure",
+   "sort_order": 1860
+  },
+  {
+   "slug": "distal-tubule",
+   "title": "Дистальный каналец",
+   "kind": "structure",
+   "sort_order": 1870
+  },
+  {
+   "slug": "collecting-duct",
+   "title": "Собирательная трубочка",
+   "kind": "structure",
+   "sort_order": 1880
+  },
+  {
+   "slug": "podocytes",
+   "title": "Подоциты",
+   "kind": "cell",
+   "sort_order": 1890
+  },
+  {
+   "slug": "transitional-epithelium",
+   "title": "Переходный эпителий",
+   "kind": "layer",
+   "sort_order": 1900
+  },
+  {
+   "slug": "tunica-albuginea",
+   "title": "Белочная оболочка",
+   "kind": "layer",
+   "sort_order": 1910
+  },
+  {
+   "slug": "seminiferous-tubule",
+   "title": "Извитой семенной каналец",
+   "kind": "structure",
+   "sort_order": 1920
+  },
+  {
+   "slug": "spermatogonia",
+   "title": "Сперматогонии",
+   "kind": "cell",
+   "sort_order": 1930
+  },
+  {
+   "slug": "spermatocytes",
+   "title": "Сперматоциты",
+   "kind": "cell",
+   "sort_order": 1940
+  },
+  {
+   "slug": "spermatids",
+   "title": "Сперматиды",
+   "kind": "cell",
+   "sort_order": 1950
+  },
+  {
+   "slug": "sertoli-cells",
+   "title": "Клетки Сертоли",
+   "kind": "cell",
+   "sort_order": 1960
+  },
+  {
+   "slug": "leydig-cells",
+   "title": "Клетки Лейдига",
+   "kind": "cell",
+   "sort_order": 1970
+  },
+  {
+   "slug": "myoid-cells",
+   "title": "Миоидные клетки",
+   "kind": "cell",
+   "sort_order": 1980
+  },
+  {
+   "slug": "ovarian-cortex",
+   "title": "Корковое вещество яичника",
+   "kind": "layer",
+   "sort_order": 1990
+  },
+  {
+   "slug": "primordial-follicle",
+   "title": "Примордиальный фолликул",
+   "kind": "structure",
+   "sort_order": 2000
+  },
+  {
+   "slug": "primary-follicle",
+   "title": "Первичный фолликул",
+   "kind": "structure",
+   "sort_order": 2010
+  },
+  {
+   "slug": "secondary-follicle",
+   "title": "Вторичный фолликул",
+   "kind": "structure",
+   "sort_order": 2020
+  },
+  {
+   "slug": "tertiary-follicle",
+   "title": "Третичный фолликул",
+   "kind": "structure",
+   "sort_order": 2030
+  },
+  {
+   "slug": "corona-radiata",
+   "title": "Лучистый венец",
+   "kind": "structure",
+   "sort_order": 2040
+  },
+  {
+   "slug": "theca-folliculi",
+   "title": "Тека фолликула",
+   "kind": "layer",
+   "sort_order": 2050
+  },
+  {
+   "slug": "endometrium",
+   "title": "Эндометрий",
+   "kind": "layer",
+   "sort_order": 2060
+  },
+  {
+   "slug": "myometrium",
+   "title": "Миометрий",
+   "kind": "layer",
+   "sort_order": 2070
+  },
+  {
+   "slug": "perimetrium",
+   "title": "Периметрий",
+   "kind": "layer",
+   "sort_order": 2080
+  },
+  {
+   "slug": "uterine-glands",
+   "title": "Маточные железы",
+   "kind": "structure",
+   "sort_order": 2090
+  },
+  {
+   "slug": "spiral-arteries",
+   "title": "Извитые артерии",
+   "kind": "structure",
+   "sort_order": 2100
+  }
+ ]
+}

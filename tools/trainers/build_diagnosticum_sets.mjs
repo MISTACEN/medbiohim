@@ -5,9 +5,9 @@
 //   • «Цитология, Эмбриология, Общая гистология» — 19 препаратов (первая половина);
 //   • «Частная гистология» — 33 препарата (вторая половина).
 // ВАЖНО: `diagnosticum_sets.items[].key` — это ключ МЕТОДИЧКИ
-// (`preparation_guides`), а не имя карточки. Сейчас методички есть только на
-// первую половину (19), поэтому наборы `second`/`all` собираются лишь после
-// загрузки методичек частной гистологии; скрипт лишь показывает, чего не хватает.
+// (`preparation_guides`), а не имя карточки. Методички есть на все 52 позиции
+// (19 общей + 33 частной гистологии), поэтому наборы `second`/`all` собираются
+// полностью; чего не нашлось, попадает в отчёт и в набор не попадает.
 //
 // Названия перенесены дословно; сопоставление с карточками — по
 // `preparationKey`, без догадок: что не нашлось, попадает в отчёт и в набор
@@ -48,11 +48,14 @@ const PART_TWO = [
 
 /** Алиасы только там, где кафедральное название и имя карточки — один препарат. */
 const ALIASES = {
-  "кора мозжечка (гематоксилин-эозин)": ["кора мозжечка"],
-  "мазок красного костного мозга новорожденного и взрослого": ["красный костный мозг"],
-  "лимфатический узел": ["кроветворение.лимфоузел"],
-  "осевые органы": ["эмбриология.осевые органы"],
-  "миелиновые нервные волокна": ["поперечный срез миелинового нервного волокна"],
+  "кровь мазок": ["мазок крови"],
+  "сперматозоиды": ["сперматозоид"],
+  "поперечно-полосатая скелетная мышечная ткань": ["поперечнополосатая мускулатура"],
+  "многослойный плоский неороговевающий эпителий (роговица)": ["неороговевающий эпителий роговицы"],
+  "многослойный переходный эпителий (см. моч. пузырь)": ["переходный эпителий мочевого пузыря"],
+  "мерцательный эпителий (см. трахея)": ["мерцательный эпителий трахеи"],
+  "цилиндрический эпителий (см. тонкая кишка)": ["цилиндрический эпителий тонкой кишки"],
+  "миелиновые нервные волокна": ["миелиновое нервное волокно"],
 };
 
 const norm = (value) =>
@@ -71,15 +74,13 @@ function loadEnv() {
   const cs = raw.replace(/([?&])sslmode=[^&]*/g, "$1").replace(/[?&]$/, "");
   const client = new pg.Client({ connectionString: cs + (cs.includes("?") ? "&" : "?") + "sslmode=no-verify" });
   await client.connect();
-  const { rows: cards } = await client.query(
-    "select id, preparation, plan_module_id from trainer_feed_cards where is_published and not is_archived",
-  );
+  // Набор диагностикума ссылается на КЛЮЧ МЕТОДИЧКИ (preparation_guides.key),
+  // а не на имя карточки: карточек может быть несколько, методичка одна.
+  const { rows: guides } = await client.query("select key, name from preparation_guides order by name");
   const byName = new Map();
-  for (const card of cards) {
-    const name = String(card.preparation?.name ?? "");
-    if (!name) continue;
-    const key = norm(name);
-    if (!byName.has(key)) byName.set(key, name);
+  for (const guide of guides) {
+    const key = norm(guide.name);
+    if (!byName.has(key)) byName.set(key, guide.key);
   }
 
   // «Цилиндрический эпителий (см. тонкая кишка)» и карточка «Цилиндрический
@@ -140,10 +141,10 @@ function loadEnv() {
     for (const miss of set.missing) console.log("   нет карточки:", miss);
     if (APPLY) {
       await client.query(
-        `insert into diagnosticum_sets (id, title, items, is_active, source)
-         values ($1,$2,$3::jsonb,true,$4)
-         on conflict (id) do update set title=excluded.title, items=excluded.items, source=excluded.source, is_active=true`,
-        [set.id, set.title, JSON.stringify(set.items), SOURCE],
+        `insert into diagnosticum_sets (id, title, items, is_active)
+         values ($1,$2,$3::jsonb,true)
+         on conflict (id) do update set title=excluded.title, items=excluded.items, is_active=true`,
+        [set.id, set.title, JSON.stringify(set.items)],
       );
     }
   }

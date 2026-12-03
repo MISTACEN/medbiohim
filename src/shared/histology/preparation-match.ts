@@ -33,9 +33,12 @@ export function preparationKey(value: unknown): string {
  * значения сверены с `trainer_feed_cards` на 2026-11-22.
  */
 export const PREPARATION_ALIASES: Record<string, string[]> = {
-  "ct-blood-smear": ["Кровь мазок"],
+  "ct-blood-smear": ["Кровь мазок", "Мазок крови"],
   "ct-elastic-cartilage": ["Хрящ.тк. Эласт. хрящ"],
-  "muscle-striated": ["Мышечная тк.Скел. мыш. тк"],
+  "muscle-striated": [
+    "Мышечная тк.Скел. мыш. тк",
+    "Поперечно-полосатая скелетная мышечная ткань",
+  ],
   "epithelium-ciliated-trachea": [
     "Эпителий. Многорядный эпителий",
     "Поверхность многорядного реснитчатого эпителия",
@@ -44,7 +47,17 @@ export const PREPARATION_ALIASES: Record<string, string[]> = {
   "epithelium-columnar-intestine": ["Тонкая кишка"],
   "epithelium-nonkeratinized-cornea": ["Эпителий.Многосл. неорог.эпит"],
   "epithelium-transitional-bladder": ["Мочевой пузырь"],
-  "nerve-myelin": ["Поперечный срез миелинового нервного волокна", "Нервная тк.Миел. нервн. вол"],
+  "nerve-myelin": [
+    "Поперечный срез миелинового нервного волокна",
+    "Нервная тк.Миел. нервн. вол",
+    "Миелиновое нервное волокно",
+  ],
+  // Частная гистология: названия карточек после сверки с кафедральным списком.
+  "hemo-red-bone-marrow-smear": ["Красный костный мозг"],
+  "immune-lymph-node": ["Кроветворение.Лимфоузел, корковое вещество", "Кроветворение.Лимфоузел"],
+  "nervous-cerebellar-cortex": ["Кора мозжечка"],
+  "nervous-cerebral-cortex": ["Кора больших полушарий"],
+  "embryology-axial-organs": ["Эмбриология.Осевые органы", "Осевые органы"],
 };
 
 /** Нормализованные варианты названия гида: `key`, `name` и алиасы, без повторов. */

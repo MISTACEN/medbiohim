@@ -16,12 +16,14 @@ import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import type { Env } from "../../env";
 import { UUID_PATTERN, isMissingTable, loadBank, publicQuestion } from "./shared";
 import { hintsTotalFor } from "./model";
+import { loadActiveSets } from "./sets-store";
 import {
   DEFAULT_SESSION_LENGTH,
   MAX_SESSION_LENGTH,
   RECENT_WINDOW_MINUTES,
   buildCardSeries,
   buildSeries,
+  buildSeriesForSection,
   isMode,
   loadOwnedSession,
   modeForParts,
@@ -127,9 +129,18 @@ sessions.post("/sessions", requireAuth, async (c) => {
         user.id,
         new Date(Date.now() - RECENT_WINDOW_MINUTES * 60_000).toISOString(),
       );
+  // Набор из базы («Первая/Вторая диагностика», «Все препараты») задаёт состав
+  // и порядок; раньше сборщик знал только константу первой диагностики.
   const built = requestedCards.length
     ? buildCardSeries(loaded.bank, requestedCards, mode)
-    : { items: buildSeries(loaded.bank, mode, section, requestedLength, recent), missing: [] as string[] };
+    : buildSeriesForSection(
+        loaded.bank,
+        mode,
+        section,
+        requestedLength,
+        recent,
+        await loadActiveSets(service),
+      );
   // Часть выбранных карточек может быть недоступна: электронограмма, снимок без
   // методички, карточка снята с публикации. Серия собирается из остальных, а
   // пропуски отдаются клиенту (`missing`), чтобы он сказал об этом честно.

@@ -7,7 +7,6 @@
 import { createServiceClient } from "../../lib/supabase";
 import {
   MIN_MATCH_LENGTH,
-  preparationContains,
   preparationKey,
   preparationNames,
 } from "../../../../../src/shared/histology/preparation-match";
@@ -25,7 +24,7 @@ import {
   type Question,
 } from "./model";
 import type { Bank } from "./shared";
-import { FIRST_DIAGNOSTICUM, isSetSection, setGuides } from "./sets";
+import { FIRST_DIAGNOSTICUM, isSetSection, setGuides, type DiagnosticumSet } from "./sets";
 
 /** Потолок серии: 30 вопросов — предел и для экзамена, и для «своей серии». */
 export const MAX_SESSION_LENGTH = 30;
@@ -121,16 +120,92 @@ export function buildSeries(
   return items;
 }
 
-/** Гид для конкретной карточки: сначала точное имя, затем вхождение названия. */
+/**
+ * Серия по разделу: если раздел — название набора из базы, состав берётся из
+ * него (первая, вторая диагностика, «всё вместе»); иначе — прежний отбор по
+ * разделу внутри банка. Недостающие методички возвращаются в `missing`.
+ */
+export function buildSeriesForSection(
+  bank: Bank,
+  mode: DiagnosticumMode,
+  section: string,
+  length: number,
+  recent: Set<string>,
+  sets: DiagnosticumSet[],
+): { items: SeriesItem[]; missing: string[] } {
+  const matched = section ? sets.find((set) => isSetSection(set, section)) : undefined;
+  if (!matched) return { items: buildSeries(bank, mode, section, length, recent), missing: [] };
+  const items = buildSetSeries(bank, mode, matched.items.map((item) => item.key), length, recent);
+  const known = new Set(items.map((item) => item.guideKey));
+  const missing = matched.items.map((item) => item.key).filter((key) => !known.has(key));
+  return { items, missing };
+}
+
+/**
+ * Серия по составу набора из базы: ключи методичек идут в порядке списка
+ * кафедры, а не в случайном порядке банка. Позиции без методички пропускаются
+ * молча — их посчитает `setGuides` при показе набора.
+ */
+export function buildSetSeries(
+  bank: Bank,
+  mode: DiagnosticumMode,
+  keys: string[],
+  length: number,
+  recent: Set<string> = new Set(),
+): SeriesItem[] {
+  const byKey = new Map<string, GuideRow>();
+  for (const guide of bank.guides) byKey.set(preparationKey(guide.key), guide);
+  const pool: GuideRow[] = [];
+  for (const key of keys) {
+    const guide = byKey.get(preparationKey(key));
+    if (guide) pool.push(guide);
+  }
+  if (recent.size) {
+    // Недавно показанное — в конец, чтобы серия не повторяла предыдущую.
+    const fresh = pool.filter((guide) => !recent.has(guide.key));
+    const seen = pool.filter((guide) => recent.has(guide.key));
+    pool.length = 0;
+    pool.push(...fresh, ...seen);
+  }
+  const items: SeriesItem[] = [];
+  const used = new Set<string>();
+  for (const guide of pool) {
+    if (items.length >= length) break;
+    if (used.has(guide.key)) continue;
+    const built = buildQuestion({
+      guide,
+      guides: bank.guides,
+      cards: bank.cards,
+      mode,
+      structureTitles: bank.structureTitles,
+    });
+    if (!built) continue;
+    used.add(guide.key);
+    items.push({ section: "", guideKey: guide.key, question: built.question, answers: built.answers });
+  }
+  return items;
+}
+
+/**
+ * Гид для конкретной карточки: точное имя, затем совпадение без скобок.
+ *
+ * Раньше здесь было «вхождение названия», и карточке «Тонкая кишка» доставалась
+ * методичка «Цилиндрический эпителий тонкой кишки», а «Трахее» — мерцательного
+ * эпителия: задание получалось про эпителий, а не про орган. Вхождение убрано —
+ * лучше честный `missing`, чем чужая методичка.
+ */
 function guideForCard(guides: GuideRow[], card: CardRow): GuideRow | undefined {
   const name = preparationKey(card.preparation?.name);
   if (!name) return undefined;
   const exact = guides.find((guide) => preparationNames(guide).includes(name));
   if (exact) return exact;
+  const core = preparationKey(String(card.preparation?.name ?? "").replace(/\([^)]*\)/g, " "));
+  if (!core) return undefined;
   return guides.find((guide) =>
-    preparationNames(guide).some(
-      (candidate) => candidate.length >= MIN_MATCH_LENGTH && preparationContains(candidate, name),
-    ),
+    preparationNames(guide).some((candidate) => {
+      const bare = preparationKey(candidate.replace(/\([^)]*\)/g, " "));
+      return bare.length >= MIN_MATCH_LENGTH && bare === core;
+    }),
   );
 }
 

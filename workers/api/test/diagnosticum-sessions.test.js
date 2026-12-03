@@ -320,7 +320,12 @@ test("дедуп между сериями: недавние препараты 
   const route = await source("../src/routes/diagnosticum/sessions.ts");
   assert.match(route, /const recent = requestedCards\.length/);
   assert.match(route, /await recentGuideKeys\(\r?\n?\s*service,/);
-  assert.match(route, /buildSeries\(loaded\.bank, mode, section, requestedLength, recent\)/);
+  // Состав берётся из набора базы через `buildSeriesForSection`, который
+  // передаёт `recent` дальше — порядок «свежие → недавние» сохраняется.
+  assert.match(route, /buildSeriesForSection\(/);
+  assert.match(route, /await loadActiveSets\(service\)/);
+  assert.match(model, /export function buildSeriesForSection\(/);
+  assert.match(model, /buildSeries\(bank, mode, section, length, recent\)/);
 });
 
 test("экзамен: эталон не остаётся в feedback попытки, разбор собирается на итоге (P-132)", async () => {

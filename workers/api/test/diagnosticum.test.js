@@ -299,15 +299,21 @@ test("набор первой диагностики: 19 позиций и че�
   assert.ok(worker.includes("missing.push"), "позиция без методички попадает в missing");
 
   const route = await read(ROUTE);
-  assert.ok(route.includes("setGuides(FIRST_DIAGNOSTICUM"), "старт фильтрует пул по набору");
+  assert.ok(route.includes("setGuides(set,"), "обзор считает позиции набора по методичкам");
   assert.ok(
-    route.includes("setRequested ? FIRST_DIAGNOSTICUM.title"),
-    "попытка набора сохраняет имя набора для статистики",
+    route.includes("isSetSection(set, entry.section)"),
+    "набор не дублируется как обычный раздел",
+  );
+  // Вторая половина и «всё вместе» — тоже наборы: старт берёт их состав из
+  // базы, а не только константу первой диагностики.
+  const sessions = await read("workers/api/src/routes/diagnosticum/sessions.ts");
+  assert.ok(
+    sessions.includes("buildSeriesForSection("),
+    "старт умеет собирать серию по набору из базы",
   );
   assert.ok(
-    route.includes("isSetSection(firstSet, entry.section)") ||
-      route.includes("isSetSection(FIRST_DIAGNOSTICUM, entry.section)"),
-    "набор не дублируется как обычный раздел",
+    sessions.includes("loadActiveSets(service)"),
+    "наборы читаются из базы, а не из константы",
   );
 });
 
