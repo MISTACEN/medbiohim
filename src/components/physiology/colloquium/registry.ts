@@ -3,9 +3,11 @@ import type { Question, Topic } from "./types";
 import testMap from "@/data/physiology-colloquium-test-map.json";
 
 /**
- * Реестр коллоквиумов. Сейчас предмет один, но страница берёт данные отсюда,
- * а не из модульных констант: следующий коллоквиум (другой предмет или другой
- * семестр) добавляется одной записью — компоненты не меняются.
+ * Реестр коллоквиумов: у предмета может быть несколько разделов (возбудимые
+ * системы, ЦНС, кровь и эндокринная, дыхание, пищеварение, ССС, сенсорные).
+ * Страница берёт список отсюда и показывает выбор раздела, если их больше
+ * одного; новый раздел добавляется одной записью в `SECTIONS`, компоненты не
+ * меняются.
  */
 
 export type ColloquiumTestLink = { id: string; title: string; questions: number };
@@ -21,6 +23,8 @@ export type ColloquiumTopicTests = {
 };
 
 export type ColloquiumDefinition = {
+  /** Уникальный id раздела внутри предмета: `vozbudimye`, `cns`, `krov`… */
+  id: string;
   subject: string;
   title: string;
   description: string;
@@ -32,31 +36,27 @@ export type ColloquiumDefinition = {
   mixQuestions: number;
 };
 
-type RawMapTest = { id?: unknown; title?: unknown; questions?: unknown };
-type RawMapTopic = {
-  topicId?: unknown;
-  title?: unknown;
-  colloquiumQuestions?: unknown;
-  coverageNote?: unknown;
-  tests?: RawMapTest[];
-};
+type Raw = Record<string, unknown>;
 
 function str(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function link(value: RawMapTest): ColloquiumTestLink | null {
+function link(value: Raw): ColloquiumTestLink | null {
   const id = str(value.id);
   if (!id) return null;
   return { id, title: str(value.title), questions: Number(value.questions) || 0 };
 }
 
+/** Карта тестов относится к предмету целиком, поэтому применяется к любому разделу. */
 function testsFromMap(subject: string): { topicTests: ColloquiumTopicTests[]; mixQuestions: number } {
-  const record = testMap as { subject?: string; topics?: RawMapTopic[]; megaMix?: { questions?: unknown } };
+  const record = testMap as { subject?: string; topics?: Raw[]; megaMix?: { questions?: unknown } };
   if (str(record.subject) !== subject) return { topicTests: [], mixQuestions: 0 };
   const topicTests = (record.topics ?? [])
     .map((topic) => {
-      const items = (topic.tests ?? []).map(link).filter((item): item is ColloquiumTestLink => item !== null);
+      const items = (Array.isArray(topic.tests) ? (topic.tests as Raw[]) : [])
+        .map(link)
+        .filter((item): item is ColloquiumTestLink => item !== null);
       return {
         topicId: str(topic.topicId),
         title: str(topic.title),
@@ -69,28 +69,48 @@ function testsFromMap(subject: string): { topicTests: ColloquiumTopicTests[]; mi
   return { topicTests, mixQuestions: Number(record.megaMix?.questions) || 0 };
 }
 
-function physiology(): ColloquiumDefinition {
+/** Описание одного раздела: данные + подпись. */
+type SectionSource = {
+  id: string;
+  title: string;
+  description?: string;
+  colloquium: { subject: string; topics: Topic[]; questions: Question[]; tasks: Question[] };
+};
+
+const SECTIONS: SectionSource[] = [
+  {
+    id: "vozbudimye",
+    title: "Возбудимые системы",
+    colloquium: { subject: colloquiumMeta.subject, topics, questions, tasks },
+  },
+];
+
+function toDefinition(section: SectionSource): ColloquiumDefinition {
+  const subject = section.colloquium.subject || colloquiumMeta.subject;
   return {
-    subject: colloquiumMeta.subject,
-    title: colloquiumMeta.title,
-    description: colloquiumMeta.description,
-    topics,
-    questions,
-    tasks,
-    ...testsFromMap(colloquiumMeta.subject),
+    id: section.id,
+    subject,
+    title: section.title,
+    description: section.description || "",
+    topics: section.colloquium.topics,
+    questions: section.colloquium.questions,
+    tasks: section.colloquium.tasks,
+    ...testsFromMap(subject),
   };
 }
 
-const REGISTRY: Record<string, () => ColloquiumDefinition> = {
-  physiology,
-};
+export const COLLOQUIUM_SUBJECTS = ["physiology"];
 
-export const COLLOQUIUM_SUBJECTS = Object.keys(REGISTRY);
-
-/** Данные коллоквиума по слагу предмета; неизвестный слаг — null. */
-export function getColloquium(subject = "physiology"): ColloquiumDefinition | null {
-  const build = REGISTRY[subject];
-  if (!build) return null;
-  const definition = build();
-  return definition.questions.length > 0 ? definition : null;
+/** Все разделы коллоквиума предмета; неизвестный слаг — пустой список. */
+export function getColloquiums(subject = "physiology"): ColloquiumDefinition[] {
+  if (!COLLOQUIUM_SUBJECTS.includes(subject)) return [];
+  return SECTIONS.map(toDefinition).filter((definition) => definition.questions.length > 0);
 }
+
+/** Один раздел по id (или первый, если id не задан/не найден). */
+export function getColloquium(subject = "physiology", sectionId?: string): ColloquiumDefinition | null {
+  const all = getColloquiums(subject);
+  if (!all.length) return null;
+  return all.find((item) => item.id === sectionId) ?? all[0];
+}
+

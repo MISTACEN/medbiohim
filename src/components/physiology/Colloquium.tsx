@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { getColloquium } from "./colloquium/registry";
+import { getColloquiums } from "./colloquium/registry";
 import { useProgress } from "./colloquium/useProgress";
 import ColloquiumHeader from "./colloquium/ColloquiumHeader";
 import ColloquiumTestPlan from "./colloquium/ColloquiumTestPlan";
@@ -24,7 +24,9 @@ export default function Colloquium({ embedded = false, subject = "physiology" }:
   embedded?: boolean;
   subject?: string;
 }) {
-  const definition = useMemo(() => getColloquium(subject), [subject]);
+  const sections = useMemo(() => getColloquiums(subject), [subject]);
+  const [sectionId, setSectionId] = useState<string>(sections[0]?.id ?? "");
+  const definition = sections.find((item) => item.id === sectionId) ?? sections[0] ?? null;
   const [view, setView] = useState<ColloquiumView>("practice");
   const [topic, setTopic] = useState("all");
   const { map, record } = useProgress();
@@ -37,11 +39,38 @@ export default function Colloquium({ embedded = false, subject = "physiology" }:
     );
   }
 
+  function selectSection(id: string) {
+    setSectionId(id);
+    setTopic("all");
+    setView("practice");
+  }
+
   const subjectLabel = definition.subject === "physiology" ? "Физиология" : definition.subject;
   const testsCount = new Set(definition.topicTests.flatMap((block) => block.items.map((item) => item.id))).size;
 
   return (
     <div className={embedded ? "space-y-6" : "mx-auto max-w-6xl space-y-6"}>
+      {sections.length > 1 && (
+        <nav className="flex flex-wrap gap-2" aria-label="Разделы курса">
+          {sections.map((section) => (
+            <button
+              key={section.id}
+              type="button"
+              onClick={() => selectSection(section.id)}
+              aria-current={section.id === definition.id ? "true" : undefined}
+              className={
+                "min-h-11 rounded-xl border px-4 text-sm font-bold transition " +
+                (section.id === definition.id
+                  ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--text)]"
+                  : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)] hover:text-[var(--text)]")
+              }
+            >
+              {section.title}
+            </button>
+          ))}
+        </nav>
+      )}
+
       <ColloquiumHeader
         subjectLabel={subjectLabel}
         title={definition.title}
