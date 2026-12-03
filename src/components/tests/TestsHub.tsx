@@ -463,7 +463,7 @@ export function TestsHub({
           <details className="mt-2 border-t border-[var(--border)] pt-2">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-slate-600">
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Разделы:{moduleFilter === "all" ? "все" : modules.find((m) => m.key === moduleFilter)?.title}
+              Разделы: {moduleFilter === "all" ? "все" : modules.find((m) => m.key === moduleFilter)?.title}{" "}
               <span className="font-normal text-[var(--muted)]">({modules.length})</span>
             </summary>
             <div className="mt-2 flex flex-wrap gap-1.5">

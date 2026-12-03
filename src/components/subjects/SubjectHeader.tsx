@@ -6,11 +6,11 @@
  */
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { GROUP_DEFAULT, semester } from "@/components/subjects/tabs-config";
+import { semester } from "@/components/subjects/tabs-config";
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
 
 export function SubjectHeader({ page }: { page: SubjectController }) {
-  const { subject, course, sem, gradebook, nav, subnav, group, tab, selectTab } = page;
+  const { subject, course, sem, gradebook, nav, subnav, group, tab, selectTab, openGroup } = page;
 
   return (
     <>
@@ -59,7 +59,7 @@ export function SubjectHeader({ page }: { page: SubjectController }) {
               type="button"
               role="tab"
               aria-selected={active}
-              onClick={() => selectTab(GROUP_DEFAULT[id])}
+              onClick={() => openGroup(id)}
               className={
                 "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
                 (active

@@ -7,10 +7,14 @@ import AttestationList from "@/components/attestations/AttestationList";
 import Labs from "@/components/Labs";
 import SubjectTrainersHub from "@/components/trainers/SubjectTrainersHub";
 import TabFallback from "@/components/subjects/TabFallback";
+import { overallPercent } from "@/components/physiology/progress-overall";
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
 
 export function SubjectPracticePanels({ page }: { page: SubjectController }) {
-  const { tab, slug, subject, subjectId, histology, selectTab, tests, materials, progress } = page;
+  const { tab, slug, subject, subjectId, histology, selectTab, tests, materials, progress, planSummary } = page;
+  // B-110: Worker /progress не отдаёт overall_pct — «Общий» считается из того,
+  // что реально приходит (строка предмета, иначе доля освоенных тем плана).
+  const overall = overallPercent(progress, subject?.id || subjectId, planSummary);
 
   return (
     <>
@@ -65,7 +69,7 @@ export function SubjectPracticePanels({ page }: { page: SubjectController }) {
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl bg-slate-50 p-4">
               <div className="text-xs text-slate-500">Общий</div>
-              <b className="text-2xl">{progress?.overall_pct != null ? Math.round(progress.overall_pct) + "%" : "—"}</b>
+              <b className="text-2xl">{overall != null ? `${overall}%` : "—"}</b>
             </div>
             <div className="rounded-xl bg-slate-50 p-4">
               <div className="text-xs text-slate-500">Тесты</div>
