@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Home } from "lucide-react";
+import { subjectDisplayName } from "@/lib/subjectSlug";
 
 /** Человекочитаемые подписи сегментов пути (C9). */
 const SEGMENT_LABELS: Record<string, string> = {
@@ -35,8 +36,14 @@ const SEGMENT_LABELS: Record<string, string> = {
   register: "Регистрация",
 };
 
-function segmentLabel(segment: string): string | null {
+function segmentLabel(segment: string, parent?: string): string | null {
   if (SEGMENT_LABELS[segment]) return SEGMENT_LABELS[segment];
+  // B-154: сегмент-слаг предмета показывался как `histology`. Для /subjects/<slug>
+  // берём человеческое название из того же словаря, что и каталог.
+  if (parent === "subjects") {
+    const name = subjectDisplayName(segment);
+    if (name && name !== segment) return name;
+  }
   if (/^\[.+\]$/.test(segment)) return null; // динамический сегмент — подпись даст родитель
   // UUID-like segment (b62756f9-9b32-48e3-9254-9e05615c6885) — не рендерим в крошках,
   // иначе создаётся ссылка на /tests/attempt, которая даёт 404.
@@ -57,11 +64,11 @@ export function Breadcrumbs() {
   type Crumb = { href: string | null; label: string; isLast: boolean };
   const crumbs: Crumb[] = segments
     .map((segment, index): Crumb | null => {
-      const label = segmentLabel(segment);
+      const label = segmentLabel(segment, segments[index - 1]);
       if (label === null) return null;
       // Сегмент, за которым идёт динамический id, — не страница: ссылка на
       // `/tests/attempt` давала 404 (B-003). Оставляем подпись без href.
-      const childIsDynamic = index + 1 < segments.length && segmentLabel(segments[index + 1]) === null;
+      const childIsDynamic = index + 1 < segments.length && segmentLabel(segments[index + 1], segment) === null;
       const href = childIsDynamic ? null : "/" + segments.slice(0, index + 1).join("/");
       return { href, label, isLast: index === segments.length - 1 };
     })
