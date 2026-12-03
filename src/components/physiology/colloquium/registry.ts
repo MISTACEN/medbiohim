@@ -125,6 +125,12 @@ const SECTIONS: SectionSource[] = [
 
 function toDefinition(section: SectionSource): ColloquiumDefinition {
   const subject = section.colloquium.subject || colloquiumMeta.subject;
+  // Карта тестов относится к предмету, но её темы привязаны к конкретному
+  // разделу. Раньше она целиком отдавалась каждому разделу, и ЦНС показывала
+  // «4 теста банка по темам · 324 вопроса» от возбудимых систем.
+  const tests = testsFromMap(subject);
+  const topicIds = new Set(section.colloquium.topics.map((topic) => topic.id));
+  const topicTests = tests.topicTests.filter((entry) => topicIds.has(entry.topicId));
   return {
     id: section.id,
     subject,
@@ -133,7 +139,21 @@ function toDefinition(section: SectionSource): ColloquiumDefinition {
     topics: section.colloquium.topics,
     questions: section.colloquium.questions,
     tasks: section.colloquium.tasks,
-    ...testsFromMap(subject),
+    topicTests,
+    // Микс считаем по тестам самого раздела: глобальные 324 вопроса относятся
+    // к возбудимым системам и в ЦНС/CCC вводили в заблуждение.
+    mixQuestions: (() => {
+      const seen = new Set<string>();
+      let total = 0;
+      for (const entry of topicTests) {
+        for (const item of entry.items) {
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
+          total += item.questions;
+        }
+      }
+      return total;
+    })(),
   };
 }
 

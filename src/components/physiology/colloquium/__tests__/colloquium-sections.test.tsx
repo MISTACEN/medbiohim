@@ -39,6 +39,16 @@ describe("разделы коллоквиума физиологии", () => {
     }
   });
 
+
+  it("карта тестов не подмешивается из другого раздела", () => {
+    for (const section of sections) {
+      const topicIds = new Set(section.topics.map((topic) => topic.id));
+      const foreign = section.topicTests.filter((entry) => !topicIds.has(entry.topicId));
+      expect(foreign.map((entry) => `${section.id}:${entry.topicId}`)).toEqual([]);
+      if (!section.topicTests.length) expect(section.mixQuestions, section.id).toBe(0);
+    }
+  });
+
   it("getColloquium открывает раздел по id и падает на первый при неизвестном", () => {
     expect(getColloquium("physiology", "serdce")?.title).toContain("Сердечно");
     expect(getColloquium("physiology", "nope")?.id).toBe("vozbudimye");
