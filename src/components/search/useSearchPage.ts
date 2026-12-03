@@ -17,6 +17,17 @@ import {
   type LectureSearchItem,
 } from "@/components/search/model";
 
+/** URL выдачи: ссылку можно переслать и обновить страницу (B-190/B-191). */
+export function buildSearchUrl(query: string, type?: string, subjectSlug?: string): string {
+  const params = new URLSearchParams();
+  const qq = query.trim();
+  if (qq) params.set("q", qq);
+  if (type) params.set("type", type);
+  if (subjectSlug) params.set("subject_slug", subjectSlug);
+  const qs = params.toString();
+  return qs ? `/search?${qs}` : "/search";
+}
+
 export type SearchState = ReturnType<typeof useSearchPage>;
 
 export function useSearchPage() {
@@ -42,6 +53,9 @@ export function useSearchPage() {
   const [intentHint, setIntentHint] = useState("");
   const [examples, setExamples] = useState<string[]>(DEFAULT_EXAMPLES);
   const suggestSeq = useRef(0);
+  // B-190/B-191: какой запрос уже показан — чтобы новый ?q= из шапки
+  // перезапускал выдачу, а наша же запись в URL не вызывала второй круг.
+  const lastRunQuery = useRef("");
 
   const run = useCallback(async (query: string, type?: string, subjectFilter?: string) => {
     const qq = query.trim();
@@ -51,6 +65,11 @@ export function useSearchPage() {
     setSearched(true);
     setSuggestOpen(false);
     setSuggestEmpty(false);
+    lastRunQuery.current = qq;
+    const nextUrl = buildSearchUrl(qq, type, subjectFilter);
+    if (typeof window !== "undefined" && window.location.pathname + window.location.search !== nextUrl) {
+      router.replace(nextUrl, { scroll: false });
+    }
     const res = await globalSearch(qq, { limit: 30, type: type || undefined, subject_slug: subjectFilter || undefined });
     setLoading(false);
     // конспекты ищутся на клиенте по лёгкому индексу — независимо от API
@@ -67,19 +86,22 @@ export function useSearchPage() {
     setTotal(Math.max(Number(res.data.total || 0), merged.length));
     setIntentHint(String(res.data.intent?.hint || ""));
     if (res.data.examples?.length) setExamples(res.data.examples);
-  }, []);
+  }, [router]);
 
   const initialQuery = (searchParams.get("q") || "").trim();
   const initialType = TYPE_ALIASES[(searchParams.get("type") || "").trim().toLowerCase()] || "";
   const initialSubject = (searchParams.get("subject_slug") || "").trim();
 
+  // B-190: раньше эффект срабатывал один раз (`if (searched) return`), и новый
+  // запрос из шапки менял URL, но выдача оставалась от первого. Теперь любое
+  // изменение ?q= запускает поиск, если этот запрос ещё не показан.
   useEffect(() => {
-    if (!initialQuery || searched) return;
+    if (!initialQuery || initialQuery === lastRunQuery.current) return;
     setQ(initialQuery);
     setTypeFilter(initialType);
     setSubjectSlug(initialSubject);
     void run(initialQuery, initialType, initialSubject);
-  }, [searched, run, initialQuery, initialType, initialSubject]);
+  }, [run, initialQuery, initialType, initialSubject]);
 
   // Список предметов — из каталога, а не из зашитых шести названий.
   useEffect(() => {
