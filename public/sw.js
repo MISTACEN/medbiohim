@@ -1,5 +1,11 @@
 const CACHE_NAME = "medbiohim-static-v1";
-const STATIC_EXTENSIONS = /\.(?:css|js|woff2?|ttf|otf|svg|png|jpe?g|webp|ico)$/i;
+// Картинки и шрифты не меняются по тому же адресу — их можно отдавать из кэша
+// и обновлять в фоне.
+const IMMUTABLE_EXTENSIONS = /\.(?:woff2?|ttf|otf|svg|png|jpe?g|webp|ico)$/i;
+// Код (js/css) меняется при каждом релизе под тем же адресом. Кэш-первый
+// отдавал бы прошлую сборку до следующего захода, поэтому для кода — сеть
+// первая, кэш только как офлайн-фолбэк.
+const CODE_EXTENSIONS = /\.(?:css|js)$/i;
 
 self.addEventListener("install", (event) => {
   // Offline-fallback для HTML-навигации: без сети пользователь видит
@@ -41,10 +47,27 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (!STATIC_EXTENSIONS.test(url.pathname) || url.pathname.startsWith("/_next/data/")) return;
+  if (url.pathname.startsWith("/_next/data/")) return;
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
+
+    if (CODE_EXTENSIONS.test(url.pathname)) {
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.type === "basic") {
+          event.waitUntil(cache.put(request, response.clone()));
+        }
+        return response;
+      } catch {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        throw new Error("Нет сети и нет копии файла");
+      }
+    }
+
+    if (!IMMUTABLE_EXTENSIONS.test(url.pathname)) return;
+
     const cached = await cache.match(request);
     if (cached) {
       event.waitUntil(fetch(request).then((response) => {
@@ -55,5 +78,5 @@ self.addEventListener("fetch", (event) => {
     const response = await fetch(request);
     if (response.ok && response.type === "basic") event.waitUntil(cache.put(request, response.clone()));
     return response;
-  })());
+  })()));
 });

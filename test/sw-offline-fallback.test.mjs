@@ -53,3 +53,16 @@ test("offline page exists, is self-contained and offers retry", async () => {
   assert.match(source, /medbiohim\.layero\.app/);
   assert.match(source, /location\.pathname/);
 });
+
+test("код обновляется из сети первым, картинки — из кэша", async () => {
+  const source = await readFile(path.join(root, "public", "sw.js"), "utf8");
+  // JS/CSS: сеть первая — иначе после релиза студент видит прошлую сборку.
+  const codeBlock = source.slice(source.indexOf("CODE_EXTENSIONS.test(url.pathname)"));
+  assert.ok(codeBlock.indexOf("await fetch(request)") < codeBlock.indexOf("cache.match(request)"),
+    "для js/css сеть должна идти раньше кэша");
+  // Картинки/шрифты: кэш первый, обновление в фоне.
+  const immutableBlock = source.slice(source.indexOf("IMMUTABLE_EXTENSIONS.test(url.pathname)"));
+  assert.ok(immutableBlock.indexOf("cache.match(request)") < immutableBlock.indexOf("await fetch(request)"),
+    "картинки можно отдавать из кэша");
+  assert.doesNotMatch(source, /STATIC_EXTENSIONS/, "старый общий список расширений не должен остаться");
+});
