@@ -63,10 +63,11 @@ export function HomeHero({ page }: { page: HomeDashboardState }) {
 
         <div className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white/80 px-3 py-2 text-xs text-slate-600 shadow-sm dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300" role="status" aria-live="polite">
           <span className={`h-2 w-2 rounded-full ${apiDotClass(apiTransport)}`} />
-          <span className="font-semibold text-slate-700 dark:text-slate-200">API:</span>
+          <span className="font-semibold text-slate-700 dark:text-slate-200">Связь:</span>
           <span>{apiLabel(apiTransport)}</span>
           {apiTransport?.fallback && <span className="rounded-md bg-[var(--status-warn-bg)] px-2 py-0.5 font-medium text-[var(--status-warn-fg)]">резервный маршрут</span>}
-          {apiTransport?.path && <span className="text-slate-400 dark:text-slate-500">· последний запрос {apiTransport.path}</span>}
+          {/* Технический путь последнего запроса студенту не нужен: он не помогает
+              и раскрывает внутренний маршрут (B-160). */}
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
