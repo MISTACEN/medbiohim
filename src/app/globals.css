@@ -146,7 +146,7 @@ html[data-theme="aurora-glass"] {
   --background: #eafaff;
   --card: rgba(255, 255, 255, 0.74);
   --text: #102b4a;
-  --muted: #6d8298;
+  --muted: #607286;
   --sidebar: rgba(248, 253, 255, 0.76);
   --sidebar-text: #294966;
   --sidebar-active: #168cff;
@@ -190,7 +190,7 @@ html[data-theme="medical-glass"] {
   --background: #eff7ff;
   --card: rgba(255, 255, 255, 0.83);
   --text: #10294a;
-  --muted: #71859b;
+  --muted: #617285;
   --sidebar: rgba(250, 253, 255, 0.88);
   --sidebar-text: #294463;
   --sidebar-active: #2b74e8;
@@ -234,7 +234,7 @@ html[data-theme="crystal-glass"] {
   --background: #f3fbff;
   --card: rgba(255, 255, 255, 0.9);
   --text: #112b49;
-  --muted: #71849a;
+  --muted: #637488;
   --sidebar: rgba(255, 255, 255, 0.9);
   --sidebar-text: #2b4863;
   --sidebar-active: #198fe7;
@@ -447,7 +447,7 @@ html[data-theme="aero-glass"] {
   --background: #eaf7ff;
   --card: rgba(255,255,255,.78);
   --text: #102b4a;
-  --muted: #6f8499;
+  --muted: #5f7284;
   --sidebar: rgba(247,253,255,.84);
   --sidebar-text: #294966;
   --sidebar-active: #087fe8;
