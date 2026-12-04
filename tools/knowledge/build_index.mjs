@@ -7,8 +7,11 @@
  *   node tools/knowledge/build_index.mjs --stats     # только отчёт по текущим источникам, без записи
  *
  * Источники — только существующий текст:
- *   public/content/lectures/<subject>/**.md   (frontmatter + markdown лекции)
- *   docs/physiology-explanations/*.md         (эталоны коллоквиума по вопросам)
+ *   public/content/lectures/<subject>/**.md          (frontmatter + markdown лекции)
+ *   docs/physiology-explanations/*.md                (эталоны коллоквиума по вопросам)
+ *   docs/physiology-explanations/*.docx              (тот же эталон; дубли .md не повторяем)
+ *   public/content/portals/ (рекурсивно, *.json)     (вопросы с ответами, билеты, шпаргалки, конспекты)
+ *   public/content/knowledge-src/materials/*.json    (страницы материалов, если корпус собран)
  * Ничего не дописываем: чанк — это кусок файла, а не пересказ.
  *
  * Идемпотентность: в манифесте лежат sha256 входов, порядок обхода и сериализация
@@ -35,16 +38,31 @@ import {
 import {
   chunkText,
   MAX_CHUNK,
+  normalizeText,
   prepareBody,
   splitFrontmatter,
   splitLongBlock,
 } from "./lib/text.mjs";
+import { buildDocxCorpus, listDocxFiles } from "./lib/docx-corpus.mjs";
+import { MATERIALS_DIR, buildMaterials } from "./lib/materials.mjs";
+import { PORTALS_DIR, buildPortals, portalSectionTitle } from "./lib/portals.mjs";
 import { SHARD_LIMIT_BYTES, dedupeChunks, packShard, serializeShard } from "./lib/pack.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT_DIR = path.join(REPO, "public", "content", "knowledge");
 const MANIFEST_FILE = "manifest.json";
-const SUBJECT_ORDER = ["physiology", "histology", "chemistry"];
+const SUBJECT_ORDER = [
+  "physiology",
+  "histology",
+  "chemistry",
+  "inorganic_chemistry",
+  "biology",
+  "physics",
+  "math",
+  "latin",
+  "english",
+  "history",
+];
 const COLLOQUIUM_KIND = "colloquium";
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
@@ -70,12 +88,14 @@ function listFiles(relDir, filter) {
   return out.map((rel) => `${relDir}/${rel}`);
 }
 
-/** Раздел, к которому относится шард: у physiology — тематический, у прочих — «Лекции». */
+/** Раздел, к которому относится шард: у physiology — тематический, у прочих — по виду корпуса. */
 function sectionDefinition(subject, sectionId) {
   if (subject === "physiology") {
-    return SECTION_BY_ID.get(sectionId) ?? { id: sectionId, title: sectionId, appSection: "" };
+    return SECTION_BY_ID.get(sectionId) ?? { id: sectionId, title: portalSectionTitle(sectionId), appSection: "" };
   }
-  return { id: sectionId, title: "Лекции", appSection: "" };
+  if (sectionId === "lectures") return { id: sectionId, title: "Лекции", appSection: "" };
+  if (sectionId === "materials") return { id: sectionId, title: "Материалы", appSection: "" };
+  return { id: sectionId, title: portalSectionTitle(sectionId), appSection: "" };
 }
 
 function buildLectures(manifestInputs, counters) {
@@ -216,7 +236,11 @@ function buildColloquium(manifestInputs, counters) {
   return { buckets, sources };
 }
 
-function collectNotIndexed(manifestInputs) {
+/**
+ * Что осталось вне индекса. Считаем по факту, а не по ожиданию: сюда попадает
+ * только то, у чего действительно нет текстового слоя или парсера.
+ */
+function collectNotIndexed(manifestInputs, extra = {}) {
   const groups = [];
   const addGroup = (group, pattern, files, reason) => {
     if (!files.length) return;
@@ -229,21 +253,22 @@ function collectNotIndexed(manifestInputs) {
     });
   };
 
-  const explanationFiles = listFiles(EXPLANATIONS_DIR);
+  // Картинки порталов: подписи лежат в JSON, у самих файлов текста нет.
+  const figures = listFiles(`${PORTALS_DIR}/figures`);
+  addGroup(`${PORTALS_DIR}/figures`, "*", figures, "изображения: текстового слоя нет (подписи — в JSON портала)");
+
+  // Оглавления банков: там только id, названия и число вопросов.
   addGroup(
-    EXPLANATIONS_DIR,
-    "*.docx",
-    explanationFiles.filter((file) => file.endsWith(".docx")),
-    "бинарный DOCX: текст не извлечён; markdown-версия того же материала лежит рядом"
+    PORTALS_DIR,
+    "mc-index.json, ticket-banks/index.json",
+    ["mc-index.json", "ticket-banks/index.json"]
+      .map((name) => `${PORTALS_DIR}/${name}`)
+      .filter((file) => existsSync(path.join(REPO, file))),
+    "оглавление банков (id и названия) — ссылки, а не текст"
   );
 
-  const portalFiles = listFiles("public/content/portals", (name) => !name.endsWith(".md"));
-  addGroup(
-    "public/content/portals",
-    "*.json",
-    portalFiles.filter((file) => file.endsWith(".json")),
-    "архивные конспекты в JSON: не markdown-источник, в индекс не идут"
-  );
+  // JSON портала, из которого не вышло ни одного чанка.
+  addGroup(PORTALS_DIR, "*.json", extra.portalSkipped ?? [], "в JSON нет распознанного текста");
 
   const strayLectures = listFiles(LECTURES_DIR, (name) => !name.endsWith(".md"));
   addGroup(LECTURES_DIR, "*", strayLectures, "не markdown: текстового слоя нет");
@@ -272,9 +297,40 @@ export function buildIndex() {
 
   const lectures = buildLectures(manifestInputs, counters);
   const colloquium = buildColloquium(manifestInputs, counters);
-  const sources = [...lectures.sources, ...colloquium.sources];
 
-  const subjects = [...new Set([...lectures.subjects, "physiology"])].sort(
+  // DOCX сверяем с исходным `.md` того же раздела, а не с нарезкой индекса:
+  // сравнение с чанками даёт ложные «уникальные» абзацы там, где `.md` просто
+  // иначе расставил номера (`**1.**` снят при разборе вопросов). Исходный
+  // текст — честная мера: 99,9 % абзацев DOCX в нём уже есть.
+  const referenceBySection = new Map();
+  for (const file of listFiles(EXPLANATIONS_DIR, (name) => name.endsWith(".md"))) {
+    const sectionId = explanationSection(path.basename(file));
+    if (sectionId) referenceBySection.set(sectionId, normalizeText(readText(file)));
+  }
+  const docx = buildDocxCorpus({ repo: REPO, referenceBySection });
+  for (const file of listDocxFiles(REPO)) {
+    const raw = readFileSync(path.join(REPO, file));
+    manifestInputs[file] = { sha256: sha256(raw), bytes: raw.length };
+  }
+
+  const portals = buildPortals({ repo: REPO });
+  for (const source of portals.sources) {
+    if (manifestInputs[source.file]) continue;
+    const raw = readFileSync(path.join(REPO, source.file));
+    manifestInputs[source.file] = { sha256: sha256(raw), bytes: raw.length };
+  }
+
+  const materials = buildMaterials({ repo: REPO });
+  for (const source of materials.sources) {
+    if (manifestInputs[source.file]) continue;
+    const raw = readFileSync(path.join(REPO, source.file));
+    manifestInputs[source.file] = { sha256: sha256(raw), bytes: raw.length };
+  }
+
+  const bucketMaps = [lectures.buckets, colloquium.buckets, docx.buckets, portals.buckets, materials.buckets];
+  const sources = [...lectures.sources, ...colloquium.sources, ...docx.sources, ...portals.sources, ...materials.sources];
+
+  const subjects = [...new Set(["physiology", ...sources.map((source) => source.subject)])].sort(
     (a, b) => (SUBJECT_ORDER.indexOf(a) + 1 || 99) - (SUBJECT_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b)
   );
 
@@ -284,7 +340,7 @@ export function buildIndex() {
   let duplicateChunks = 0;
 
   for (const subject of subjects) {
-    const keys = [...new Set([...lectures.buckets.keys(), ...colloquium.buckets.keys()])]
+    const keys = [...new Set(bucketMaps.flatMap((buckets) => [...buckets.keys()]))]
       .filter((key) => key.startsWith(`${subject}\u0000`))
       .sort((a, b) => {
         const orderFor = (key) => {
@@ -301,7 +357,7 @@ export function buildIndex() {
 
     for (const key of keys) {
       const [, sectionId] = key.split("\u0000");
-      const chunks = [...(lectures.buckets.get(key) ?? []), ...(colloquium.buckets.get(key) ?? [])];
+      const chunks = bucketMaps.flatMap((buckets) => buckets.get(key) ?? []);
       if (!chunks.length) continue;
 
       const deduped = dedupeChunks(chunks);
@@ -343,9 +399,19 @@ export function buildIndex() {
     }
   }
 
-  const notIndexed = collectNotIndexed(manifestInputs);
+  const notIndexed = collectNotIndexed(manifestInputs, { portalSkipped: portals.skipped });
   const totalChunks = Object.values(manifestSubjects).reduce((sum, subject) => sum + subject.chunks, 0);
   const totalBytes = [...files.values()].reduce((sum, text) => sum + Buffer.byteLength(text, "utf8"), 0);
+
+  const isPortal = (source) => source.kind === "portal" || String(source.kind).startsWith("portal-");
+  const sumOf = (predicate, field) => sources.filter(predicate).reduce((sum, source) => sum + (source[field] ?? 0), 0);
+  const corpora = [
+    { corpus: "lectures", files: sources.filter((s) => s.kind === "lecture").length, chunks: sumOf((s) => s.kind === "lecture", "chunks"), chars: sumOf((s) => s.kind === "lecture", "chars") },
+    { corpus: "colloquium", files: sources.filter((s) => s.kind === COLLOQUIUM_KIND).length, chunks: sumOf((s) => s.kind === COLLOQUIUM_KIND, "chunks"), chars: sumOf((s) => s.kind === COLLOQUIUM_KIND, "chars") },
+    { corpus: "docx", files: docx.counters.files, chunks: docx.counters.chunks, chars: docx.counters.uniqueChars ?? 0 },
+    { corpus: "portal", files: portals.counters.files, chunks: sumOf(isPortal, "chunks"), chars: sumOf(isPortal, "chars") },
+    { corpus: "material", files: materials.counters.files, chunks: materials.counters.chunks, chars: materials.counters.chars },
+  ];
 
   const manifest = {
     version: 1,
@@ -362,7 +428,24 @@ export function buildIndex() {
       quizzesSkipped: counters.quizzesDropped,
       longQuestionsSplit: counters.splitQuestions,
       duplicateQuestionIds: counters.duplicateQuestionIds,
+      docxFiles: docx.counters.files,
+      docxChunks: docx.counters.chunks,
+      docxBlocksSkipped: docx.counters.blocksSkipped,
+      docxBlocksFiltered: docx.counters.blocksFiltered,
+      docxDuplicateFiles: docx.counters.duplicateFiles.length,
+      docxCoversSkipped: docx.counters.coverOnly.length,
+      portalFiles: portals.counters.files,
+      portalQuestions: portals.counters.questions,
+      portalTickets: portals.counters.tickets,
+      portalCheatChunks: portals.counters.cheatChunks,
+      portalLectureChunks: portals.counters.lectureChunks,
+      portalTableRows: portals.counters.tableRows,
+      portalRecipes: portals.counters.recipes,
+      materialPages: materials.counters.pages,
+      materialChunks: materials.counters.chunks,
+      materialDirReady: materials.counters.dirExists,
     },
+    corpora,
     notIndexed,
     inputs: Object.fromEntries(Object.entries(manifestInputs).sort(([a], [b]) => a.localeCompare(b))),
     subjects: manifestSubjects,
@@ -370,7 +453,19 @@ export function buildIndex() {
 
   files.set(MANIFEST_FILE, serializeManifest(manifest));
 
-  return { files, manifest, sources, shardReport, counters };
+  return {
+    files,
+    manifest,
+    sources,
+    shardReport,
+    counters: {
+      ...counters,
+      docx: docx.counters,
+      portals: portals.counters,
+      materials: materials.counters,
+      portalSkipped: portals.skipped,
+    },
+  };
 }
 
 function writeOutputs(files) {
@@ -429,6 +524,13 @@ function printReport({ manifest, sources, shardReport, counters }) {
       `${colloquiumSources.length} эталонов коллоквиума (${mb(colloquiumBytes)} МБ)`
   );
   console.log("");
+  console.log("Корпуса (файлов / чанков / знаков):");
+  for (const row of manifest.corpora) {
+    console.log(
+      `  ${row.corpus.padEnd(11)} ${String(row.files).padStart(4)} / ${String(row.chunks).padStart(5)} / ${String(row.chars).padStart(8)}`
+    );
+  }
+  console.log("");
 
   let currentSubject = "";
   let currentSection = "";
@@ -465,12 +567,38 @@ function printReport({ manifest, sources, shardReport, counters }) {
   }
   for (const file of counters.emptySources) console.log(`  ${file}: после чистки не осталось текста`);
   for (const file of counters.unmappedSources) console.log(`  ${file}: раздел коллоквиума не определён`);
+  for (const file of counters.portals?.emptyFiles ?? []) console.log(`  ${file}: JSON без распознанного текста`);
+  for (const entry of counters.docx?.duplicateFiles ?? []) {
+    console.log(`  ${entry.file}: DOCX дословно повторяет .md (${entry.chars} знаков, ${entry.blocks} блоков) — не дублируем`);
+  }
+  for (const entry of counters.docx?.coverOnly ?? []) {
+    console.log(`  ${entry.file}: уникального текста ${entry.chars} знаков — только титул/оглавление, не индексируем`);
+  }
+  for (const entry of counters.docx?.unmapped ?? []) console.log(`  ${entry}: раздел DOCX не определён`);
+  for (const entry of counters.docx?.errors ?? []) console.log(`  ${entry}`);
+  if (!counters.materials?.dirExists) {
+    console.log(`  ${counters.materials?.dir ?? MATERIALS_DIR}: корпус материалов ещё не собран (ожидается от knowledge-src)`);
+  }
 
   console.log("");
   console.log(
     `Служебные блоки: изображений ${counters.imagesDropped} (осталась подпись), тестов-ссылок ${counters.quizzesDropped} (пропущены), ` +
       `длинных вопросов разрезано ${counters.splitQuestions}, номеров-дублей в методичке ${counters.duplicateQuestionIds}, ` +
       `дублей текста убрано ${manifest.stats.duplicatesRemoved}`
+  );
+  console.log(
+    `DOCX: ${manifest.stats.docxFiles} файлов, ${manifest.stats.docxChunks} чанков; ` +
+      `блоков-дублей .md пропущено ${manifest.stats.docxBlocksSkipped}, служебных строк ${manifest.stats.docxBlocksFiltered}, ` +
+      `файлов-дубликатов ${manifest.stats.docxDuplicateFiles}`
+  );
+  console.log(
+    `Портал: ${manifest.stats.portalFiles} файлов — вопросов ${manifest.stats.portalQuestions}, билетов ${manifest.stats.portalTickets}, ` +
+      `шпаргалка ${manifest.stats.portalCheatChunks} чанков, конспектов ${manifest.stats.portalLectureChunks}, ` +
+      `таблиц ${manifest.stats.portalTableRows}, рецептов ${manifest.stats.portalRecipes}`
+  );
+  console.log(
+    `Материалы: ${manifest.stats.materialPages} страниц, ${manifest.stats.materialChunks} чанков` +
+      (manifest.stats.materialDirReady ? "" : " (корпус не собран)")
   );
 }
 

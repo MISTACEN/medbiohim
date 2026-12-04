@@ -40,6 +40,14 @@ let manifestInFlight: Promise<KnowledgeManifest | null> | null = null;
 const shardEntries = new Map<string, CacheEntry<KnowledgeShard>>();
 const shardInFlight = new Map<string, Promise<KnowledgeShard | null>>();
 
+/**
+ * Кэш раздела целиком: раздел — это все его части (`cns`, `cns-2`, `cns-3`).
+ * Ключ — `предмет/базовый id`, поэтому поиск со страницы части 2 попадает в
+ * тот же кэш, что и со страницы части 1.
+ */
+const sectionEntries = new Map<string, CacheEntry<KnowledgeShard[]>>();
+const sectionInFlight = new Map<string, Promise<KnowledgeShard[]>>();
+
 /** Ключи уже показанных предупреждений: битый индекс не должен спамить консоль. */
 const warned = new Set<string>();
 
@@ -239,6 +247,98 @@ export async function loadShard(
   return task;
 }
 
+/** Раздел в реестре коллоквиума → раздел в индексе, когда имена расходятся. */
+export const SECTION_ALIASES: Record<string, string> = { krov: "krov-endokrin" };
+
+/** `cns-2` → `cns`: числовой суффикс — номер части, а не часть имени. */
+export function sectionBaseId(id: string): string {
+  return id.replace(/-\d+$/, "");
+}
+
+/**
+ * Шард относится к разделу, если это он сам или его продолжение:
+ * `cns` ↔ `cns`, `cns-2`, `cns-3`. Нечисловой суффикс — другое имя
+ * (`cns` ≠ `cns-motor`), такие шарды не подмешиваем.
+ */
+export function belongsToSection(shardId: string, sectionId: string): boolean {
+  return sectionBaseId(shardId) === sectionBaseId(sectionId);
+}
+
+/**
+ * Все части раздела: `cns` → шарды `cns`, `cns-2`, `cns-3` из манифеста.
+ *
+ * Части грузятся параллельно и делят in-flight запросы с `loadShard`, поэтому
+ * страница с уже загруженной первой частью не скачивает её повторно. Кэш — на
+ * раздел, а не на отдельный шард: `cns` и `cns-2` дают один и тот же набор.
+ *
+ * Никогда не бросает. Если раздела нет в манифесте — `[]`; если часть битая
+ * или не скачалась — возвращаем уцелевшие части (частичная деградация).
+ */
+export async function loadSectionShards(
+  subject: string,
+  sectionId: string,
+  options: LoadOptions = {}
+): Promise<KnowledgeShard[]> {
+  const base = sectionBaseId(sectionId);
+  if (!base) return [];
+
+  const key = `${subject}/${base}`;
+  const cached = sectionEntries.get(key);
+  if (cached && isFresh(cached)) return cached.value ?? [];
+
+  const pending = sectionInFlight.get(key);
+  if (pending) return pending;
+
+  const task = (async (): Promise<KnowledgeShard[]> => {
+    try {
+      const manifest = await loadManifest(options);
+      const seen = new Set<string>();
+      let refs = (manifest?.subjects?.[subject]?.shards ?? []).filter((ref) => {
+        if (!belongsToSection(ref.id, sectionId) || seen.has(ref.id)) return false;
+        seen.add(ref.id);
+        return true;
+      });
+
+      // Реестр разделов и индекс называют раздел по-разному: в коллоквиуме
+      // это `krov`, а шард — `krov-endokrin`. Алиасы держим явным списком, а
+      // не префиксом: `cns` не должен подтягивать `cns-motor` — это другая
+      // тема, и её выдача в разделе ЦНС была бы мусором.
+      if (!refs.length) {
+        const alias = SECTION_ALIASES[base];
+        if (alias) {
+          for (const ref of manifest?.subjects?.[subject]?.shards ?? []) {
+            if (sectionBaseId(ref.id) === alias && !seen.has(ref.id)) {
+              seen.add(ref.id);
+              refs.push(ref);
+            }
+          }
+        }
+      }
+
+      if (!refs.length) {
+        // Раздела нет: помним недолго — индекс мог доехать после деплоя.
+        sectionEntries.set(key, { value: null, at: Date.now() });
+        return [];
+      }
+
+      const loaded = await Promise.all(
+        refs.map((ref) => loadShard(subject, ref.id, options))
+      );
+      const shards = loaded.filter((shard): shard is KnowledgeShard => shard !== null);
+
+      // Уцелела хотя бы одна часть — кэшируем её. Ни одной — отрицательный
+      // кэш, чтобы после починки индекса раздел стал доступен без перезагрузки.
+      sectionEntries.set(key, { value: shards.length ? shards : null, at: Date.now() });
+      return shards;
+    } finally {
+      sectionInFlight.delete(key);
+    }
+  })();
+
+  sectionInFlight.set(key, task);
+  return task;
+}
+
 /** Все шарды предмета — для поиска без открытого раздела. */
 export async function loadSubjectShards(
   subject: string,
@@ -277,5 +377,7 @@ export function resetKnowledgeCache(): void {
   manifestInFlight = null;
   shardEntries.clear();
   shardInFlight.clear();
+  sectionEntries.clear();
+  sectionInFlight.clear();
   warned.clear();
 }

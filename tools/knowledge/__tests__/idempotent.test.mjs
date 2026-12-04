@@ -27,7 +27,17 @@ test("манифест хранит sha256 входов, а не отметку 
   const manifest = JSON.parse(buildIndex().files.get("manifest.json"));
   assert.equal(manifest.inputs && typeof manifest.inputs, "object");
   const entries = Object.entries(manifest.inputs);
-  assert.equal(entries.length, 70, "63 лекции + 7 эталонов");
+  // 63 лекции + 7 эталонов .md + DOCX + JSON порталов (с ticket-banks) + материалы.
+  assert.ok(entries.length >= 150, `ожидалось не меньше 150 входов, получено ${entries.length}`);
+  for (const required of [
+    "public/content/lectures/physiology/lec-75da7a3c6a354eed.md",
+    "docs/physiology-explanations/cns-2026-11-28.md",
+    "docs/physiology-explanations/cns-2026-11-28-v2.docx",
+    "public/content/portals/mc-physiology-physio-blood.json",
+    "public/content/portals/ticket-banks/physiology.json",
+  ]) {
+    assert.ok(manifest.inputs[required], `в манифесте нет входа: ${required}`);
+  }
   for (const [file, info] of entries) {
     assert.match(info.sha256, /^[0-9a-f]{64}$/, `${file}: не sha256`);
     assert.ok(info.bytes > 0, `${file}: пустой файл`);

@@ -16,14 +16,14 @@ test("id чанков уникальны во всём индексе", () => {
     for (const chunk of JSON.parse(text).chunks) {
       assert.match(
         chunk.id,
-        /^(lec:[a-z]+\/[^\s#]+#\d+|coll:[a-z-]+:z\d+-[a-z0-9]+-\d+(-\d+)?(#\d+)?)$/,
+        /^(lec:[a-z]+\/[^\s#]+#\d+|coll:[a-z-]+:z\d+-[a-z0-9]+-\d+(-\d+)?(#\d+)?|docx:[^\s#]+#\d+(-2)?|mat:[a-z_]+:[^\s#]+(#\d+)?|qa:[a-z_]+\/[^\s:]+:[^\s#]+(#\d+)?|tkt:[a-z_]+\/[^\s:]+:[^\s#]+(#\d+)?|arc:[a-z_]+\/[^\s:]+:[^\s#]+#\d+|tab:[a-z_]+\/[^\s:]+:[^\s#]+(#\d+)?|rx:[a-z_]+\/[^\s:]+:[^\s#]+|cheat:[a-z_]+\/[^\s#]+#\d+)$/,
         chunk.id
       );
       assert.ok(!seen.has(chunk.id), `дубль id: ${chunk.id}`);
       seen.add(chunk.id);
     }
   }
-  assert.ok(seen.size > 4000, `ожидалось больше 4000 чанков, получено ${seen.size}`);
+  assert.ok(seen.size > 9000, `ожидалось больше 9000 чанков, получено ${seen.size}`);
 });
 
 test("id лекции выводится из файла и номера, а не из порядка прогона", () => {

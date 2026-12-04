@@ -12,6 +12,7 @@
 export {
   loadManifest,
   loadShard,
+  loadSectionShards,
   loadSubjectShards,
   loadAllShards,
   resetKnowledgeCache,

@@ -1,8 +1,9 @@
 # Индекс знаний по материалам сайта
 
-Собирает `public/content/knowledge/**` — чанки лекций и эталонов коллоквиума,
-разложенные по шардам разделов предмета. Спека: `docs/KNOWLEDGE-INDEX.md`.
-Читает индекс `src/lib/knowledge/*` (типы — `src/lib/knowledge/types.ts`).
+Собирает `public/content/knowledge/**` — чанки лекций, эталонов коллоквиума,
+портальных банков и материалов, разложенные по шардам разделов предмета.
+Спека: `docs/KNOWLEDGE-INDEX.md`. Читает индекс `src/lib/knowledge/*`
+(типы — `src/lib/knowledge/types.ts`).
 
 ## Команды
 
@@ -22,8 +23,47 @@ npm run test:knowledge                         # тесты инструмент
 |---|---|---|
 | Лекции | `public/content/lectures/<subject>/**.md` (63 файла) | абзацы/заголовки, чанк 600–1200 знаков |
 | Эталоны коллоквиума | `docs/physiology-explanations/*.md` (7 файлов) | по вопросу; длинный вопрос — на части |
+| Те же эталоны в DOCX | `docs/physiology-explanations/*.docx` (8 файлов) | абзацы; дубли `.md` не повторяются |
+| Порталы | `public/content/portals/**/*.json` (80 файлов с `ticket-banks/`) | вопрос/билет/рецепт — чанк; HTML — текст, потом 600–1200 |
+| Материалы | `public/content/knowledge-src/materials/*.json` (если собран) | страница материала, чанк 600–1200 |
 
 Ничего не дописывается и не пересказывается: текст чанка — кусок файла.
+
+### DOCX
+
+DOCX — это ZIP, поэтому читается без зависимостей: `lib/zip.mjs` достаёт
+`word/document.xml`, `lib/docx.mjs` превращает его в текст (`</w:p>` → перевод
+строки, `<w:tab/>` → табуляция, `<w:instrText>`/`<w:delText>` выбрасываются).
+Рядом с каждым DOCX лежит `.md` с тем же материалом, поэтому:
+
+* абзацы, дословно совпадающие с `.md` (сравнение по нормализованному тексту:
+  нижний регистр, ё=е, без markdown-разметки и пробелов), **не дублируются**;
+* уникальные абзацы идут отдельным источником с id `docx:<файл>#<n>`
+  (`cns-2026-11-28-v2` = раздел `cns`: `-v2` — версия выгрузки);
+* если уникального текста меньше 600 знаков (титул, оглавление Word) — файл
+  не индексируется и попадает в отчёт.
+
+Так `vozbudimye-sistemy-2026-11-28.docx` (старая выгрузка) отдаёт разборы,
+которых в `.md` нет, а `*-v2.docx` не добавляют ничего, кроме титульного листа.
+
+### Порталы
+
+Не markdown, но текст есть. Индексируются:
+
+* `questions[]` и `tests[].questions[]` — вопрос + варианты + `answer`/`correct`
+  + `explanation` (это эталон для тьютора: рядом с вопросом лежит ответ);
+* `tickets[]` и `ticket-banks/*.json` — билеты (вопрос; ответ, если он есть);
+* `cheatHtml` — шпаргалка: сначала `lib/html.mjs` снимает теги, потом режется
+  текст;
+* `items[].html` — архивные конспекты (`lectures-*.json`), `items[].question/answer`
+  — вопросы ХОБА, `criteria`/`modules` — оценочные материалы;
+* `tests[].rows[]` по `columns` — таблицы (паразитология), `recipes[]` — рецепты.
+
+Предмет берётся из данных (`subjectId`), а где его нет — из таблицы
+«файл → предмет» (`chem-sdf.json` → `inorganic_chemistry`, `ticket-banks/math.json`
+→ `math` и т. д.). Раздел: у физиологии тема банка совпадает с разделом
+страницы (`Кровь` → `krov-endokrin`), у остальных порталов — `portal`,
+у архивных конспектов — `lectures`.
 
 ## id и ссылки
 
@@ -34,24 +74,40 @@ npm run test:knowledge                         # тесты инструмент
   `sit` ситуационные, `pract` практические работы, `essay` эссе, `test` тесты.
   Номер в методичке не уникален (своя нумерация у занятия и вида), поэтому
   занятие и вид входят в id; повтор номера внутри блока даёт суффикс `-2`.
+* `docx:<файл>#<n>` — уникальный абзац DOCX: `docx:vozbudimye-sistemy-2026-11-28#3`.
+* `qa:<subject>/<файл>:<id>` — вопрос портала с ответом;
+  `tkt:` билет, `tab:` строка таблицы, `arc:` архивный конспект,
+  `cheat:` шпаргалка, `rx:` рецепт. Продолжение длинного вопроса — `#2`.
+* `mat:<subject>:<id>` — страница материала (`knowledge-src`).
 
 Ссылки проверены по коду, а не взяты из спеки:
 
 * лекция — `/lectures/<id>` (`src/app/lectures/[id]/page.tsx`,
-  `src/lib/endpoints.ts`), `<id>` = `id` из frontmatter лекции (те же id лежат
-  в `src/data/physiology-colloquium-*.json` → `lectureIds`);
+  `src/lib/endpoints.ts`), `<id>` = `id` из frontmatter лекции;
 * коллоквиум — `/subjects/physiology?tab=attestations&kind=colloquium&section=<id>`
   (`AttestationsHub.tsx`: «обе оси живут в URL»), `<id>`: `cns`, `krov`,
-  `dyhanie`, `serdce`, `pishchevarenie`, `sensornye`, `vozbudimye`.
+  `dyhanie`, `serdce`, `pishchevarenie`, `sensornye`, `vozbudimye`;
+* MC-банк портала — `/subjects/<slug>?tab=portal&mc=<bankId>` (LegacyMCTests
+  читает `mc`); sdf/ХОБА/паразитология/архивные лекции — `?tab=portal`.
+  У физиологии вкладка «Портал» не рисует LegacyMCTests (`mcSubjectIds` нет),
+  поэтому там ссылка на страницу портала без `&mc=` — банк из данных не
+  открывается, и делать вид, что открывается, нельзя;
+* конспекты латыни и английского — `/subjects/latin?tab=latin`,
+  `/subjects/english?tab=english` (LatinArea/EnglishArea);
+* билеты кафедры — `/subjects/<slug>?tab=attestations&kind=exam`
+  (ExamKindPanel → TicketGenerator);
+* рецепты — `/subjects/latin?tab=latin` (LatinArea);
+* материалы — `/materials?subject_slug=<slug>`
+  (`src/components/materials/useMaterialsPage.ts`).
 
 Якоря на абзац (`#3`) в приложении нет — в `url` его не выдумываем.
 
 ## Разделы и шарды
 
-Раздел берётся из данных: у лекции — префикс `topic` из frontmatter
-(«Физиология ЦНС · занятие 01» → `cns`), у эталона — файл. Разделы physiology:
-`vozbudimye`, `cns`, `krov-endokrin`, `dyhanie`, `serdce`, `pishchevarenie`,
-`sensornye` (плюс `lectures` — сюда попадает лекция без опознанного раздела).
+Раздел берётся из данных: у лекции — префикс `topic` из frontmatter, у эталона —
+файл, у портала — тема банка (физиология) или `portal`, у материалов —
+`materials`. Разделы physiology: `vozbudimye`, `cns`, `krov-endokrin`, `dyhanie`,
+`serdce`, `pishchevarenie`, `sensornye`, плюс `portal` (вопросы и билеты).
 
 Шард — `{ "version": 1, "chunks": [...] }`, не тяжелее 600 КБ. Если раздел
 больше лимита, он делится на части `<id>`, `<id>-2`, … поровну (двоичный поиск
@@ -74,6 +130,15 @@ npm run test:knowledge                         # тесты инструмент
 
 ## Что не индексируется
 
-Пишется в `manifest.notIndexed` и в отчёт: DOCX рядом с эталонами (бинарные
-дубликаты `.md`), JSON-архивы `public/content/portals/` (не markdown), любые
-не-markdown файлы в лекциях. PDF без текстового слоя в источниках нет.
+Пишется в `manifest.notIndexed` и в отчёт: картинки порталов
+(`public/content/portals/figures/`), оглавления банков (`mc-index.json`,
+`ticket-banks/index.json` — только id и названия), любые не-markdown файлы в
+лекциях, DOCX, дословно повторяющие `.md` (титул и оглавление — не знание).
+PDF без текстового слоя в источниках нет.
+
+## Счётчики манифеста
+
+`stats.docx*` — DOCX (файлы, чанки, сколько абзацев-дублей `.md` пропущено),
+`stats.portal*` — портал (файлы, вопросы, билеты, шпаргалка, конспекты,
+таблицы, рецепты), `stats.material*` — материалы, `corpora` — по корпусу
+целиком (файлов / чанков / знаков) для отчёта.

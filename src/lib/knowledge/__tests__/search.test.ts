@@ -2,11 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   loadManifest,
+  loadSectionShards,
   loadShard,
+  loadSubjectShards,
   resetKnowledgeCache,
   searchKnowledge,
   tokenize,
 } from "../index";
+import type { KnowledgeChunk, KnowledgeManifest } from "../types";
 import { buildKnowledgeIndex, MANIFEST_ROUTE, routesOf, serveJson, shardRoute } from "./fixtures";
 
 // Индекс собирается из настоящих лекций physiology: cardio-01, resp-01, digest-01.
@@ -254,5 +257,202 @@ describe("tokenize(): русская нормализация", () => {
       expect.arrayContaining(["дифосфоглицерат"])
     );
     expect(tokenize("что такое")).toEqual([]);
+  });
+});
+
+/**
+ * Большой раздел нарезан на части (`cardio`, `cardio-2`). Делим настоящие
+ * лекционные чанки пополам — так тест проверяет именно склейку частей,
+ * а не выдуманный текст.
+ */
+const cardioChunks = fixture.shards.cardio.chunks;
+const HALF = Math.ceil(cardioChunks.length / 2);
+const cardioParts: { first: KnowledgeChunk[]; second: KnowledgeChunk[] } = {
+  first: cardioChunks.slice(0, HALF),
+  second: cardioChunks.slice(HALF),
+};
+
+function partedManifest(parts: { first: KnowledgeChunk[]; second: KnowledgeChunk[] }): KnowledgeManifest {
+  return {
+    version: 1,
+    subjects: {
+      physiology: {
+        chunks: parts.first.length + parts.second.length,
+        shards: [
+          {
+            id: "cardio",
+            title: "Кровообращение",
+            file: "physiology/cardio.json",
+            chunks: parts.first.length,
+          },
+          {
+            id: "cardio-2",
+            title: "Кровообращение (часть 2)",
+            file: "physiology/cardio-2.json",
+            chunks: parts.second.length,
+          },
+        ],
+      },
+    },
+  };
+}
+
+/** Вторая часть — объект, строка (битый JSON) или отсутствие маршрута. */
+function partedRoutes(second: unknown = { chunks: cardioParts.second }) {
+  return {
+    [MANIFEST_ROUTE]: partedManifest(cardioParts),
+    [shardRoute("cardio")]: { chunks: cardioParts.first },
+    [shardRoute("cardio-2")]: second,
+  };
+}
+
+/** Запрос из начала чанка: гарантированно попадает в нужный фрагмент. */
+function queryFrom(chunk: KnowledgeChunk): string {
+  return chunk.text.split(/\s+/).slice(0, 12).join(" ");
+}
+
+describe("раздел из нескольких шардов", () => {
+  it("находит чанк из второй части при поиске в разделе", async () => {
+    fetchMock.mockImplementation(serveJson(partedRoutes()));
+    const target = cardioParts.second[0];
+
+    const results = await searchKnowledge({
+      subject: "physiology",
+      sectionId: "cardio",
+      query: queryFrom(target),
+      minScoreRatio: 0,
+      limit: 10,
+    });
+
+    expect(cardioParts.second.length).toBeGreaterThan(0);
+    expect(results.map((item) => item.id)).toContain(target.id);
+  });
+
+  it("ищет по предмету, не теряя части", async () => {
+    fetchMock.mockImplementation(serveJson(partedRoutes()));
+    const target = cardioParts.second[0];
+
+    const shards = await loadSubjectShards("physiology");
+    expect(shards).toHaveLength(2);
+
+    const results = await searchKnowledge({
+      subject: "physiology",
+      query: queryFrom(target),
+      minScoreRatio: 0,
+      limit: 10,
+    });
+    expect(results.map((item) => item.id)).toContain(target.id);
+  });
+
+  it("loadSectionShards склеивает все части и кэширует раздел целиком", async () => {
+    fetchMock.mockImplementation(serveJson(partedRoutes()));
+
+    const first = await loadSectionShards("physiology", "cardio");
+    expect(first.map((shard) => shard.chunks.length)).toEqual([
+      cardioParts.first.length,
+      cardioParts.second.length,
+    ]);
+
+    // Со страницы части 2 — тот же кэш, без новых запросов.
+    const viaPart = await loadSectionShards("physiology", "cardio-2");
+    expect(viaPart).toBe(first);
+    expect(calledUrls().filter((url) => url === shardRoute("cardio"))).toHaveLength(1);
+    expect(calledUrls().filter((url) => url === shardRoute("cardio-2"))).toHaveLength(1);
+    expect(calledUrls().filter((url) => url === MANIFEST_ROUTE)).toHaveLength(1);
+
+    // `loadShard` остаётся однокардовым: только для совместимости.
+    const single = await loadShard("physiology", "cardio");
+    expect(single?.chunks.length).toBe(cardioParts.first.length);
+  });
+
+  it("параллельные вызовы делят запросы частей и манифеста", async () => {
+    fetchMock.mockImplementation(serveJson(partedRoutes()));
+
+    await Promise.all([
+      loadSectionShards("physiology", "cardio"),
+      loadSectionShards("physiology", "cardio-2"),
+      searchKnowledge({ subject: "physiology", sectionId: "cardio", query: "потенциал действия" }),
+    ]);
+
+    expect(calledUrls().filter((url) => url === MANIFEST_ROUTE)).toHaveLength(1);
+    expect(calledUrls().filter((url) => url === shardRoute("cardio"))).toHaveLength(1);
+    expect(calledUrls().filter((url) => url === shardRoute("cardio-2"))).toHaveLength(1);
+  });
+
+  it("битая вторая часть — первая продолжает искать, без исключения", async () => {
+    const warn = jsonWarnSpy();
+    fetchMock.mockImplementation(serveJson(partedRoutes("{ это не json")));
+    const target = cardioParts.first[0];
+
+    const results = await searchKnowledge({
+      subject: "physiology",
+      sectionId: "cardio",
+      query: queryFrom(target),
+      minScoreRatio: 0,
+      limit: 10,
+    });
+
+    expect(results.length).toBeGreaterThan(0);
+    const firstIds = new Set(cardioParts.first.map((chunk) => chunk.id));
+    expect(results.every((item) => firstIds.has(item.id))).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("второй части нет в манифесте — раздел из одной части работает", async () => {
+    const manifest = partedManifest(cardioParts);
+    manifest.subjects.physiology.shards = manifest.subjects.physiology.shards.slice(0, 1);
+    fetchMock.mockImplementation(
+      serveJson({ [MANIFEST_ROUTE]: manifest, [shardRoute("cardio")]: { chunks: cardioParts.first } })
+    );
+    const target = cardioParts.first[0];
+
+    const results = await searchKnowledge({
+      subject: "physiology",
+      sectionId: "cardio",
+      query: queryFrom(target),
+      minScoreRatio: 0,
+      limit: 10,
+    });
+
+    expect(results.map((item) => item.id)).toContain(target.id);
+    expect(calledUrls().filter((url) => url === shardRoute("cardio-2"))).toHaveLength(0);
+  });
+
+  it("нет манифеста — поиск в разделе даёт пусто и не бросает", async () => {
+    const warn = jsonWarnSpy();
+    fetchMock.mockImplementation(serveJson({}));
+
+    expect(
+      await searchKnowledge({
+        subject: "physiology",
+        sectionId: "cardio",
+        query: "потенциал действия",
+      })
+    ).toEqual([]);
+    expect(await loadSectionShards("physiology", "cardio")).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("пустая вторая часть не ломает корпус и IDF", async () => {
+    fetchMock.mockImplementation(serveJson(partedRoutes({ chunks: [] })));
+    const target = cardioParts.first[0];
+
+    const shards = await loadSectionShards("physiology", "cardio");
+    expect(shards).toHaveLength(2);
+    expect(shards[1].chunks).toEqual([]);
+
+    const results = await searchKnowledge({
+      subject: "physiology",
+      sectionId: "cardio",
+      query: queryFrom(target),
+      minScoreRatio: 0,
+      limit: 10,
+    });
+
+    expect(results.length).toBeGreaterThan(0);
+    for (const item of results) {
+      expect(Number.isFinite(item.score)).toBe(true);
+      expect(item.score).toBeGreaterThan(0);
+    }
   });
 });

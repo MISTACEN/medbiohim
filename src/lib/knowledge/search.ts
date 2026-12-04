@@ -12,7 +12,7 @@
  */
 
 import { scoreDocuments, type Bm25Document } from "./bm25";
-import { loadAllShards, loadShard, loadSubjectShards } from "./client";
+import { loadAllShards, loadSectionShards, loadSubjectShards } from "./client";
 import { uniqueTokens } from "./tokenize";
 import type {
   KnowledgeChunk,
@@ -74,9 +74,12 @@ function normalizeOptions(
 }
 
 /**
- * Ищет фрагменты по предмету. Если передан `sectionId` — только в этом шарде,
- * иначе по всем шардам предмета; без предмета — по всему индексу. Каждый шард
- * грузится лениво и кэшируется.
+ * Ищет фрагменты по предмету. Если передан `sectionId` — во всех частях этого
+ * раздела (`cns` + `cns-2` + …), иначе по всем шардам предмета; без предмета —
+ * по всему индексу. Каждый шард грузится лениво и кэшируется.
+ *
+ * BM25/IDF считаются по объединённому корпусу выбранного набора: большие
+ * разделы, нарезанные на части, ранжируются так же, как один большой шард.
  *
  * Никогда не бросает: нет индекса, нет шарда, битый JSON → пустой массив.
  */
@@ -109,8 +112,7 @@ export async function searchKnowledge(
   const activeSection = sectionId ?? section;
   let shards: KnowledgeShard[];
   if (activeSection) {
-    const shard = subject ? await loadShard(subject, activeSection) : null;
-    shards = shard ? [shard] : [];
+    shards = subject ? await loadSectionShards(subject, activeSection) : [];
   } else if (subject) {
     shards = await loadSubjectShards(subject);
   } else {

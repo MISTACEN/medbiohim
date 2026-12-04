@@ -93,7 +93,11 @@ test("разделы physiology покрыты: каждый шард привя
     if (!rel.startsWith("physiology/") || rel === "manifest.json") continue;
     for (const chunk of JSON.parse(text).chunks) covered.add(chunk.section);
   }
-  assert.deepEqual([...covered].sort(), [...sections].sort());
+  // Семь разделов страницы предмета обязаны присутствовать. Дополнительно
+  // может появиться `portal` (вопросы, билеты, шпаргалки) — это отдельный
+  // раздел, он не подменяет тематические.
+  for (const section of sections) assert.ok(covered.has(section), `физиология: нет раздела ${section}`);
+  for (const section of covered) assert.ok(section === "portal" || sections.has(section), `лишний раздел физиологии: ${section}`);
 });
 
 test("текст чанка дословно есть в своём источнике", () => {
