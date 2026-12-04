@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 9763,
     "shards": 40,
-    "bytes": 13968809,
+    "bytes": 14070082,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 628,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 80,
       "chunks": 4452,
-      "chars": 2720726
+      "chars": 2784914
     },
     {
       "corpus": "material",
@@ -724,16 +724,16 @@
       "bytes": 586387
     },
     "public/content/portals/ticket-banks/math.json": {
-      "sha256": "1bbe1f474fab3189e88d1d177e4958ef760f6e8ce24c3162193cf7bb002d702f",
-      "bytes": 44356
+      "sha256": "216e865cfab21a5087050bdad807a69463500e785792b7d24b4e3fe86bb5f205",
+      "bytes": 97767
     },
     "public/content/portals/ticket-banks/organic_chemistry.json": {
       "sha256": "0d99d3c1494ef2c1c88dd20e48b35b99c88d20f2ba9fdeb49bb3c5ed81e2174a",
       "bytes": 110171
     },
     "public/content/portals/ticket-banks/physics.json": {
-      "sha256": "156da849739069438416aae27e97e8803c47c99dd5a4f64da6ee6b92fb6c1f27",
-      "bytes": 52888
+      "sha256": "66c15ad4684b7257e3306567fa01c89e2fadbb4b92336bc7f21957343c440907",
+      "bytes": 111901
     },
     "public/content/portals/ticket-banks/physiology.json": {
       "sha256": "bda80677480166e59f15bd16c40f91b352e826025d0edd24d470219627b554e5",
@@ -990,7 +990,7 @@
     },
     "physics": {
       "chunks": 215,
-      "bytes": 264723,
+      "bytes": 323013,
       "shards": [
         {
           "id": "lectures",
@@ -1003,14 +1003,14 @@
           "id": "portal",
           "title": "Портал",
           "file": "physics/portal.json",
-          "bytes": 45984,
+          "bytes": 104274,
           "chunks": 119
         }
       ]
     },
     "math": {
       "chunks": 122,
-      "bytes": 155439,
+      "bytes": 198422,
       "shards": [
         {
           "id": "lectures",
@@ -1023,7 +1023,7 @@
           "id": "portal",
           "title": "Портал",
           "file": "math/portal.json",
-          "bytes": 31371,
+          "bytes": 74354,
           "chunks": 58
         }
       ]
