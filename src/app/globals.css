@@ -5,7 +5,10 @@
 /* B-164: текст на сплошной заливке и на мягкой подсветке выбора.
    В тёмных темах белый на --primary даёт 3.4–4.0:1, а --primary на
    --primary-soft — 2.56:1, поэтому активная вкладка красится --primary-dark,
-   а акцентные чипы берут --on-primary-soft. */
+   а акцентные чипы берут --on-primary-soft.
+   B-240: сплошные кнопки и заливка под белым текстом берут отдельные
+   токены --primary-solid/--accent-solid/--danger-solid (AA на всём градиенте),
+   а --primary/--accent остаются для текста и мягких подсветок. */
 :root,
 html[data-theme="classic-light"] {
   --primary: #2563eb;
@@ -13,9 +16,19 @@ html[data-theme="classic-light"] {
   --primary-soft: #eff6ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
+     --primary/--accent остаются для текста и мягких подсветок — на них
+     белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
+  --primary-solid: #2563eb;
+  --accent-solid: #1d4ed8;
+  --primary-solid-hover: #1d4ed8;
+  --accent-solid-hover: #1e3a8a;
   --accent: #3b82f6;
   --success: #10b981;
   --danger: #ef4444;
+  /* Сплошная опасная кнопка: белый текст на критическом тоне (AA во всех темах). */
+  --danger-solid: #be123c;
+  --danger-solid-hover: #9f1239;
   --warning: #f59e0b;
   --background: #f9fafb;
   --card: #ffffff;
@@ -62,6 +75,13 @@ html.dark[data-theme="classic-dark"] {
   --primary-soft: #1e3a5f;
   --on-primary: #ffffff;
   --on-primary-soft: #93c5fd;
+  /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
+     --primary/--accent остаются для текста и мягких подсветок — на них
+     белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
+  --primary-solid: #2563eb;
+  --accent-solid: #1d4ed8;
+  --primary-solid-hover: #1d4ed8;
+  --accent-solid-hover: #1e3a8a;
   --accent: #60a5fa;
   --success: #34d399;
   --danger: #f87171;
@@ -110,6 +130,13 @@ html.dark[data-theme="midnight"] {
   --primary-soft: #312e81;
   --on-primary: #ffffff;
   --on-primary-soft: #c7d2fe;
+  /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
+     --primary/--accent остаются для текста и мягких подсветок — на них
+     белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
+  --primary-solid: #4f46e5;
+  --accent-solid: #7c3aed;
+  --primary-solid-hover: #4338ca;
+  --accent-solid-hover: #6d28d9;
   --accent: #8b5cf6;
   --success: #10b981;
   --danger: #f43f5e;
@@ -157,6 +184,13 @@ html[data-theme="aurora-glass"] {
   --primary-soft: #e4f7ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
+     --primary/--accent остаются для текста и мягких подсветок — на них
+     белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
+  --primary-solid: #0b73de;
+  --accent-solid: #0f766e;
+  --primary-solid-hover: #0960bd;
+  --accent-solid-hover: #115e59;
   --accent: #20cdb0;
   --success: #18b783;
   --danger: #f05270;
@@ -205,6 +239,13 @@ html[data-theme="medical-glass"] {
   --primary-soft: #e8f2ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
+     --primary/--accent остаются для текста и мягких подсветок — на них
+     белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
+  --primary-solid: #205dcc;
+  --accent-solid: #5b21b6;
+  --primary-solid-hover: #1a4fae;
+  --accent-solid-hover: #4c1d95;
   --accent: #7767ed;
   --success: #19ad83;
   --danger: #ed5271;
@@ -253,6 +294,13 @@ html[data-theme="crystal-glass"] {
   --primary-soft: #e9f8ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
+     --primary/--accent остаются для текста и мягких подсветок — на них
+     белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
+  --primary-solid: #0e75c8;
+  --accent-solid: #1d4ed8;
+  --primary-solid-hover: #0b5fa5;
+  --accent-solid-hover: #1e3a8a;
   --accent: #5e8df7;
   --success: #19b690;
   --danger: #f05a79;
@@ -324,12 +372,15 @@ body {
 @layer components {
   .card { @apply rounded-2xl border p-5 shadow-sm transition-all duration-300; background: var(--card); border-color: var(--border); color: var(--text); box-shadow: var(--glass-shadow); }
   .card:hover { @apply -translate-y-0.5 shadow-md; }
-  .btn-primary { @apply rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98]; background: linear-gradient(135deg, var(--primary), var(--accent)); }
+  /* Белый текст кнопки держит AA только на более тёмном шаге бренда, поэтому
+     градиент идёт от --primary-solid/--accent-solid; hover меняет сам градиент,
+     а не opacity (она смешивает и текст, и подложку, роняя контраст). */
+  .btn-primary { @apply rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]; color: var(--on-primary); background: linear-gradient(135deg, var(--primary-solid), var(--accent-solid)); }
   .btn-secondary { @apply rounded-xl border px-4 py-2.5 text-sm font-semibold transition; border-color: var(--border); color: var(--on-primary-soft); background: var(--card); }
-  .btn-pill { @apply rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-sm; background: linear-gradient(135deg, var(--primary), var(--accent)); }
+  .btn-pill { @apply rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition; color: var(--on-primary); background: linear-gradient(135deg, var(--primary-solid), var(--accent-solid)); }
   /* Этап D: опасное действие. Геометрия и поведение — как у .btn-primary,
      меняется только тон (критический статус темы). */
-  .btn-danger { @apply rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98]; background: var(--status-critical-fg); }
+  .btn-danger { @apply rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]; color: var(--on-primary); background: var(--danger-solid); }
   .hero-banner { @apply relative overflow-hidden rounded-2xl p-6 shadow-sm sm:p-8; background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); box-shadow: var(--glass-shadow); backdrop-filter: blur(16px); }
   .page-title { @apply text-2xl font-bold tracking-tight sm:text-3xl; color: var(--text); }
   .page-subtitle { @apply mt-1 text-sm; color: var(--muted); }
@@ -344,6 +395,13 @@ body {
   .app-sidebar { background: var(--sidebar); color: var(--sidebar-text); }
   .app-sidebar-active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; }
 }
+
+/* B-240: компоненты красят сплошные кнопки литералом text-white прямо на
+   bg-[var(--primary)] / bg-[var(--accent)] (67 мест). Сами компоненты не
+   трогаем: утилита получает «сплошной» шаг бренда, на котором белый текст
+   проходит AA во всех темах. --primary/--accent не меняются. */
+.bg-\[var\(--primary\)\] { background-color: var(--primary-solid); }
+.bg-\[var\(--accent\)\] { background-color: var(--accent-solid); }
 
 html[data-theme="aurora-glass"] .card,
 html[data-theme="medical-glass"] .card,
@@ -476,6 +534,13 @@ html[data-theme="aero-glass"] {
   --primary-soft: #e9f8ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
+     --primary/--accent остаются для текста и мягких подсветок — на них
+     белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
+  --primary-solid: #0068c7;
+  --accent-solid: #0f766e;
+  --primary-solid-hover: #00559f;
+  --accent-solid-hover: #115e59;
   --accent: #18c8a8;
   --success: #11b884;
   --danger: #ef5875;
@@ -783,7 +848,16 @@ a:active,
 }
 
 .btn-primary:hover {
+  background: linear-gradient(135deg, var(--primary-solid-hover), var(--accent-solid-hover));
   box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.btn-pill:hover {
+  background: linear-gradient(135deg, var(--primary-solid-hover), var(--accent-solid-hover));
+}
+
+.btn-danger:hover {
+  background: var(--danger-solid-hover);
 }
 
 .btn-primary:active {

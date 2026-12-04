@@ -432,3 +432,131 @@ test("--muted светлых тем не откатывается к бледн�
     }
   }
 });
+
+/* ── B-240: сплошные кнопки и брендовая заливка под белым текстом ─────── */
+
+/** Тело правила по точному селектору в начале строки (первое совпадение). */
+function ruleBody(src, selector) {
+  let from = 0;
+  for (;;) {
+    const at = src.indexOf(selector, from);
+    if (at === -1) return null;
+    const lineStart = src.lastIndexOf("\n", at) + 1;
+    const before = src.slice(lineStart, at);
+    const after = src.slice(at + selector.length);
+    if (/^\s*$/.test(before) && /^\s*\{/.test(after)) {
+      const open = at + selector.length + after.indexOf("{");
+      let depth = 1;
+      let i = open + 1;
+      while (i < src.length && depth > 0) {
+        if (src[i] === "{") depth += 1;
+        else if (src[i] === "}") depth -= 1;
+        i += 1;
+      }
+      return src.slice(open + 1, i - 1);
+    }
+    from = at + selector.length;
+  }
+}
+
+/** Пара var()-токенов из linear-gradient(...). */
+function gradientVars(body) {
+  const m = /linear-gradient\(\s*[^,]+,\s*var\(\s*(--[a-z0-9-]+)\s*\)\s*,\s*var\(\s*(--[a-z0-9-]+)\s*\)\s*\)/i.exec(body ?? "");
+  return m ? [m[1], m[2]] : null;
+}
+
+/** Токен из объявления background: var(--x). */
+function backgroundVar(body) {
+  const m = /background:\s*var\(\s*(--[a-z0-9-]+)\s*\)/i.exec(body ?? "");
+  return m ? m[1] : null;
+}
+
+/** Худший контраст текста на градиенте: браузер интерполирует цвет по всей длине. */
+function gradientMin(fg, from, to, steps = 20) {
+  let min = Infinity;
+  for (let k = 0; k <= steps; k += 1) {
+    const u = k / steps;
+    const mix = {
+      r: from.r + (to.r - from.r) * u,
+      g: from.g + (to.g - from.g) * u,
+      b: from.b + (to.b - from.b) * u,
+      a: 1,
+    };
+    min = Math.min(min, contrast(fg, mix));
+  }
+  return min;
+}
+
+const BUTTON_TOKENS = ["--primary-solid", "--accent-solid", "--primary-solid-hover", "--accent-solid-hover"];
+
+test("кнопки: белый текст на градиенте проходит AA во всех темах и состояниях (B-240)", async () => {
+  const src = await css();
+
+  const base = ruleBody(src, ".btn-primary");
+  assert.ok(base, "нет правила .btn-primary");
+  assert.match(base, /color:\s*var\(--on-primary\)/, ".btn-primary должен брать цвет текста от --on-primary");
+  assert.doesNotMatch(base, /opacity/, "hover:opacity-90 смешивает текст с подложкой и роняет контраст — его быть не должно");
+  const baseVars = gradientVars(base);
+  assert.ok(baseVars, ".btn-primary должен рисоваться градиентом из токенов");
+
+  const hoverBody = ruleBody(src, ".btn-primary:hover");
+  const hoverVars = gradientVars(hoverBody);
+  assert.ok(hoverVars, ".btn-primary:hover должен темнить градиент, а не гасить opacity");
+
+  const dangerBody = ruleBody(src, ".btn-danger");
+  assert.ok(dangerBody, "нет правила .btn-danger");
+  assert.match(dangerBody, /color:\s*var\(--on-primary\)/, ".btn-danger должен брать цвет текста от --on-primary");
+  assert.doesNotMatch(dangerBody, /opacity/, ".btn-danger не должен гасить себя opacity на hover");
+  const dangerBg = backgroundVar(dangerBody);
+  const dangerHoverBg = backgroundVar(ruleBody(src, ".btn-danger:hover"));
+  assert.ok(dangerBg && dangerHoverBg, ".btn-danger и :hover должны брать заливку от токена, а не от --status-critical-fg");
+
+  const failures = [];
+  for (const { name, tokens } of tokenSets(src)) {
+    for (const key of [...BUTTON_TOKENS, dangerBg, dangerHoverBg]) {
+      if (!tokens.has(key)) failures.push(`${name}: не задан ${key}`);
+    }
+    const fg = resolve(tokens, "--on-primary");
+    if (!fg) { failures.push(`${name}: --on-primary не цвет`); continue; }
+
+    for (const [label, [fromKey, toKey]] of [["base", baseVars], ["hover", hoverVars]]) {
+      const from = resolve(tokens, fromKey);
+      const to = resolve(tokens, toKey);
+      if (!from || !to) { failures.push(`${name}: ${label} — ${fromKey}/${toKey} не цвета`); continue; }
+      const ratio = gradientMin(fg, from, to);
+      if (ratio < AA) failures.push(`${name}: ${label} ${fromKey}→${toKey} = ${ratio.toFixed(2)}`);
+    }
+
+    for (const key of [dangerBg, dangerHoverBg]) {
+      const bg = resolve(tokens, key);
+      if (!bg) { failures.push(`${name}: ${key} не цвет`); continue; }
+      const ratio = contrast(fg, bg);
+      if (ratio < AA) failures.push(`${name}: .btn-danger ${key} = ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `белый текст на сплошной заливке не проходит AA:\n${failures.join("\n")}`);
+});
+
+test("компоненты с text-white на брендовой заливке получают тёмный шаг токена (B-240)", async () => {
+  const src = await css();
+  assert.ok(
+    src.includes(".bg-\\[var\\(--primary\\)\\] { background-color: var(--primary-solid); }"),
+    "нет ремапа bg-[var(--primary)] → --primary-solid: 67 мест в компонентах красят белым по яркому --primary",
+  );
+  assert.ok(
+    src.includes(".bg-\\[var\\(--accent\\)\\] { background-color: var(--accent-solid); }"),
+    "нет ремапа bg-[var(--accent)] → --accent-solid",
+  );
+
+  const failures = [];
+  for (const { name, tokens } of tokenSets(src)) {
+    const fg = resolve(tokens, "--on-primary");
+    for (const key of ["--primary-solid", "--accent-solid"]) {
+      const bg = resolve(tokens, key);
+      if (!fg || !bg) { failures.push(`${name}: ${key} не пара цветов`); continue; }
+      const ratio = contrast(fg, bg);
+      if (ratio < AA) failures.push(`${name}: white на ${key} = ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `сплошная заливка не проходит AA:\n${failures.join("\n")}`);
+});
