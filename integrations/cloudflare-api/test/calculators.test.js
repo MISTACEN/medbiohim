@@ -11,12 +11,14 @@ test("calculator catalog matches the PHP list projection and creates grouped cat
   const items = listCalculators();
   // 2026-11-21: каталог давал 17 калькуляторов (bdbcb1b7 добавил gcs и curb65),
   // а тест оставался на 15 — CI code-check был красным ещё до пакета PdfMentor.
-  assert.equal(items.length, 17);
+  // 2026-12-05: добавлены четыре калькулятора вероятности и статистики.
+  assert.equal(items.length, 21);
   assert.deepEqual(items.map((item) => item.id), [
     "bmi", "bsa", "ckd_epi_2021", "cockcroft_gault",
     "anion_gap", "corrected_calcium", "serum_osmolality", "infusion_rate",
     "abg", "michaelis_menten", "arrhenius", "atp_glucose", "atp_fatty_acid",
     "concentration_units", "pressure_units", "gcs", "curb65",
+    "probability_bayes", "combinatorics", "normal_z", "mean_ci",
   ]);
   assert.equal(items.find((item) => item.id === "anion_gap").fields.find((field) => field.key === "albumin").optional, true);
   assert.deepEqual(getCalculator("missing"), null);
