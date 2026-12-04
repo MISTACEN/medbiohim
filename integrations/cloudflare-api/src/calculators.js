@@ -286,6 +286,58 @@ const CALCULATORS = [
       { key: "age", label: "Возраст, лет", type: "number", min: 18, max: 120, step: 1 },
     ],
   },
+  {
+    id: "probability_bayes",
+    name: "Формула Байеса",
+    category: "теория вероятностей",
+    description: "Апостериорная вероятность P(A|B) по априорной P(A), чувствительности P(B|A) и ложноположительной P(B|не A).",
+    fields: [
+      { key: "p_a", label: "Априорная P(A), 0–1", type: "number", min: 0, max: 1, step: 0.001 },
+      { key: "p_b_given_a", label: "P(B|A), 0–1", type: "number", min: 0, max: 1, step: 0.001 },
+      { key: "p_b_given_not_a", label: "P(B|не A), 0–1", type: "number", min: 0, max: 1, step: 0.001 },
+    ],
+  },
+  {
+    id: "combinatorics",
+    name: "Комбинаторика: C(n,k), A(n,k), n!",
+    category: "теория вероятностей",
+    description: "Число сочетаний, размещений и перестановок — базовые величины для классического определения вероятности.",
+    fields: [
+      { key: "n", label: "n — всего элементов", type: "number", min: 0, max: 170, step: 1 },
+      { key: "k", label: "k — выбираем", type: "number", min: 0, max: 170, step: 1 },
+      { key: "mode", label: "Что считать", type: "select", options: [
+        { value: "combinations", label: "Сочетания C(n,k) — порядок не важен" },
+        { value: "arrangements", label: "Размещения A(n,k) — порядок важен" },
+        { value: "permutations", label: "Перестановки n!" },
+      ] },
+    ],
+  },
+  {
+    id: "normal_z",
+    name: "Нормальное распределение: z и вероятность",
+    category: "статистика",
+    description: "Стандартизация z = (x − μ)/σ и вероятность P(X ≤ x) по таблице нормального распределения.",
+    fields: [
+      { key: "x", label: "x — значение", type: "number", min: -1e6, max: 1e6, step: 0.01 },
+      { key: "mean", label: "μ — среднее", type: "number", min: -1e6, max: 1e6, step: 0.01 },
+      { key: "sd", label: "σ — стандартное отклонение", type: "number", min: 1e-6, max: 1e6, step: 0.01 },
+    ],
+  },
+  {
+    id: "mean_ci",
+    name: "Доверительный интервал для среднего",
+    category: "статистика",
+    description: "Интервал μ ± z·σ/√n для известной σ (95 % или 99 %).",
+    fields: [
+      { key: "mean", label: "Выборочное среднее", type: "number", min: -1e6, max: 1e6, step: 0.01 },
+      { key: "sd", label: "σ — стандартное отклонение", type: "number", min: 1e-6, max: 1e6, step: 0.01 },
+      { key: "n", label: "n — объём выборки", type: "number", min: 1, max: 1000000, step: 1 },
+      { key: "confidence", label: "Уровень доверия", type: "select", options: [
+        { value: "0.95", label: "95 % (z = 1.96)" },
+        { value: "0.99", label: "99 % (z = 2.576)" },
+      ] },
+    ],
+  },
 ];
 
 /** Молярные массы и коэффициенты пересчёта: 1 ммоль/л = X mg/dL. */
@@ -1078,6 +1130,97 @@ export function computeCalculator(id, input) {
         step("Сумма", `CURB-65 = ${score}`, `${score} из 5`),
       ];
       notes = ["Шкала не заменяет клиническую оценку и сатурацию; порог мочевины — 7 ммоль/л (≈19.6 мг/дл)."];
+      break;
+    }
+    case "probability_bayes": {
+      const pA = value("p_a");
+      const pBGivenA = value("p_b_given_a");
+      const pBGivenNotA = value("p_b_given_not_a");
+      for (const [key, val, label] of [["p_a", pA, "P(A)"], ["p_b_given_a", pBGivenA, "P(B|A)"], ["p_b_given_not_a", pBGivenNotA, "P(B|не A)"]]) {
+        if (val < 0 || val > 1) throw new CalculatorValidationError(`${label} должна быть в диапазоне 0–1`);
+      }
+      const joint = pA * pBGivenA;
+      const total = joint + (1 - pA) * pBGivenNotA;
+      if (total <= 0) throw new CalculatorValidationError("P(B) = 0: событие B невозможно, апостериорная вероятность не определена");
+      const posterior = joint / total;
+      result = { "P(A|B)": roundTo(posterior, 4) };
+      interpretation = `После наблюдения B вероятность A равна ${roundTo(posterior * 100, 2)} %.`;
+      steps = [
+        step("Совместная вероятность", `P(A∩B) = P(A)·P(B|A) = ${fmt(pA, 3)}·${fmt(pBGivenA, 3)}`, `${roundTo(joint, 5)}`),
+        step("Полная вероятность B", `P(B) = P(A)·P(B|A) + P(не A)·P(B|не A)`, `${roundTo(total, 5)}`),
+        step("Формула Байеса", `P(A|B) = P(A∩B) / P(B)`, `${roundTo(posterior, 4)}`),
+      ];
+      notes = ["Формула Байеса пересчитывает априорную вероятность в свете новых данных; P(B) должна быть больше нуля."];
+      break;
+    }
+    case "combinatorics": {
+      const n = Math.round(value("n"));
+      const k = Math.round(value("k"));
+      const mode = String(input.mode ?? "combinations");
+      if (n < 0) throw new CalculatorValidationError("n не может быть отрицательным");
+      const factorial = (m) => { let acc = 1; for (let i = 2; i <= m; i += 1) acc *= i; return acc; };
+      if (mode === "permutations") {
+        const total = factorial(n);
+        result = { "n!": total };
+        interpretation = `Перестановок из ${n} элементов: ${total}.`;
+        steps = [step("Перестановки", `n! = ${n}!`, `${total}`)];
+      } else {
+        if (k < 0 || k > n) throw new CalculatorValidationError("k должно быть от 0 до n");
+        const arrangements = factorial(n) / factorial(n - k);
+        const combinations = arrangements / factorial(k);
+        result = { "C(n,k)": combinations, "A(n,k)": arrangements };
+        interpretation = mode === "arrangements"
+          ? `Размещений из ${n} по ${k}: ${arrangements} (порядок важен).`
+          : `Сочетаний из ${n} по ${k}: ${combinations} (порядок не важен).`;
+        steps = [
+          step("Размещения", `A(n,k) = n!/(n−k)! = ${n}!/(${n}−${k})!`, `${arrangements}`),
+          step("Сочетания", `C(n,k) = A(n,k)/k! = ${arrangements}/${k}!`, `${combinations}`),
+        ];
+      }
+      notes = ["Для классического определения вероятности: P = m/n, где m — число благоприятных исходов из n равновозможных."];
+      break;
+    }
+    case "normal_z": {
+      const x = value("x");
+      const mean = value("mean");
+      const sd = value("sd");
+      if (sd <= 0) throw new CalculatorValidationError("σ должно быть больше нуля");
+      const z = (x - mean) / sd;
+      // Abramowitz–Stegun 7.1.26: максимум ошибки 1.5e-7
+      const t2 = 1 / (1 + 0.2316419 * Math.abs(z));
+      const poly = t2 * (0.319381530 + t2 * (-0.356563782 + t2 * (1.781477937 + t2 * (-1.821255978 + t2 * 1.330274429))));
+      const pdf = Math.exp(-0.5 * z * z) / Math.sqrt(2 * Math.PI);
+      const cdf = z >= 0 ? 1 - pdf * poly : pdf * poly;
+      result = { "z": roundTo(z, 3), "P(X ≤ x)": roundTo(cdf, 4), "P(X > x)": roundTo(1 - cdf, 4) };
+      interpretation = `Значение ${fmt(x, 2)} отстоит от среднего на ${roundTo(z, 2)} σ; левее него — ${roundTo(cdf * 100, 2)} % распределения.`;
+      steps = [
+        step("Стандартизация", `z = (x − μ)/σ = (${fmt(x, 2)} − ${fmt(mean, 2)})/${fmt(sd, 2)}`, `${roundTo(z, 3)}`),
+        step("Функция распределения", `Φ(z) по таблице нормального распределения`, `${roundTo(cdf, 4)}`),
+      ];
+      approximate = true;
+      notes = ["Φ(z) считается по приближению Абрамовица–Стигана (ошибка ≤ 1.5·10⁻⁷); в таблицах значения совпадут до 3–4 знаков.", "Для z > 3.5 и z < −3.5 вероятность близка к 1 и 0 соответственно."];
+      break;
+    }
+    case "mean_ci": {
+      const mean = value("mean");
+      const sd = value("sd");
+      const nRaw = value("n");
+      const n = Math.round(nRaw);
+      const confidence = String(input.confidence ?? "0.95");
+      if (n < 1) throw new CalculatorValidationError("Объём выборки должен быть не меньше 1");
+      if (sd <= 0) throw new CalculatorValidationError("σ должно быть больше нуля");
+      const zCrit = confidence === "0.99" ? 2.576 : 1.96;
+      const se = sd / Math.sqrt(n);
+      const half = zCrit * se;
+      result = { "Нижняя граница": roundTo(mean - half, 3), "Верхняя граница": roundTo(mean + half, 3), "Полуширина": roundTo(half, 3) };
+      interpretation = `${confidence === "0.99" ? "99" : "95"} % доверительный интервал: ${roundTo(mean - half, 2)} – ${roundTo(mean + half, 2)}.`;
+      steps = [
+        step("Стандартная ошибка", `SE = σ/√n = ${fmt(sd, 3)}/√${n}`, `${roundTo(se, 4)}`),
+        step("Полуширина", `Δ = z·SE = ${zCrit}·${roundTo(se, 4)}`, `${roundTo(half, 4)}`),
+        step("Интервал", `μ ∈ x̄ ± Δ`, `${roundTo(mean - half, 2)} … ${roundTo(mean + half, 2)}`),
+      ];
+      approximate = true;
+      notes = ["Используется z-критерий (σ известна или n велико). Для малых выборок с неизвестной σ нужен t-критерий Стьюдента."];
       break;
     }
     default:

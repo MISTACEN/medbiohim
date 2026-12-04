@@ -243,3 +243,49 @@ test("worker route maps CalculatorValidationError to an honest 422 response", as
   assert.match(route, /fail\("VALIDATION", \(error as Error\)\.message, 422, rid\)/);
   assert.doesNotMatch(route, /ok\(\{\s*items:\s*\[\]\s*\}\)/);
 });
+
+test("probability and statistics calculators are registered", () => {
+  const ids = listCalculators().map((item) => item.id);
+  for (const id of ["probability_bayes", "combinatorics", "normal_z", "mean_ci"]) {
+    assert.ok(ids.includes(id), `missing calculator ${id}`);
+  }
+  assert.equal(new Set(ids).size, ids.length, "calculator ids must stay unique");
+});
+
+test("Bayes: rare disease, positive test stays low", () => {
+  const out = computeCalculator("probability_bayes", { p_a: 0.01, p_b_given_a: 0.95, p_b_given_not_a: 0.05 });
+  close(out.result["P(A|B)"], 0.161, 0.001, "P(A|B)");
+  assert.match(out.interpretation, /16\.1/);
+  assert.equal(out.steps.length, 3);
+});
+
+test("Combinatorics: C(5,2)=10, A(5,2)=20, 5!=120", () => {
+  const comb = computeCalculator("combinatorics", { n: 5, k: 2, mode: "combinations" });
+  assert.equal(comb.result["C(n,k)"], 10);
+  assert.equal(comb.result["A(n,k)"], 20);
+  const arr = computeCalculator("combinatorics", { n: 5, k: 2, mode: "arrangements" });
+  assert.match(arr.interpretation, /Размещений из 5 по 2: 20/);
+  const perm = computeCalculator("combinatorics", { n: 5, k: 0, mode: "permutations" });
+  assert.equal(perm.result["n!"], 120);
+  assert.throws(() => computeCalculator("combinatorics", { n: 3, k: 5 }), CalculatorValidationError);
+});
+
+test("Normal: z and CDF match the table at the centre and at 2σ", () => {
+  const centre = computeCalculator("normal_z", { x: 100, mean: 100, sd: 15 });
+  assert.equal(centre.result["z"], 0);
+  close(centre.result["P(X ≤ x)"], 0.5, 0.0005, "P at mean");
+  const twoSigma = computeCalculator("normal_z", { x: 130, mean: 100, sd: 15 });
+  assert.equal(twoSigma.result["z"], 2);
+  close(twoSigma.result["P(X ≤ x)"], 0.9772, 0.0005, "P at 2σ");
+  assert.equal(twoSigma.approximate, true);
+  assert.throws(() => computeCalculator("normal_z", { x: 1, mean: 0, sd: 0 }), CalculatorValidationError);
+});
+
+test("Mean CI: 10 ± 1.96 with σ=4, n=16", () => {
+  const out = computeCalculator("mean_ci", { mean: 10, sd: 4, n: 16 });
+  close(out.result["Нижняя граница"], 8.04, 0.01, "lower");
+  close(out.result["Верхняя граница"], 11.96, 0.01, "upper");
+  close(out.result["Полуширина"], 1.96, 0.01, "half");
+  const wide = computeCalculator("mean_ci", { mean: 10, sd: 4, n: 16, confidence: "0.99" });
+  close(wide.result["Полуширина"], 2.576, 0.01, "half 99%");
+});
