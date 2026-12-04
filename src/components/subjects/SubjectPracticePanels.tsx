@@ -2,10 +2,15 @@
 
 /** Вкладки «Тренажёры», «Препараты», «Лабораторные», «Прогресс». */
 import Link from "next/link";
-import Labs from "@/components/Labs";
-import SubjectTrainersHub from "@/components/trainers/SubjectTrainersHub";
 import TabFallback from "@/components/subjects/TabFallback";
 import { overallPercent } from "@/components/physiology/progress-overall";
+import dynamic from "next/dynamic";
+
+// Тренажёры и лабораторные — самые тяжёлые вкладки карточки предмета; грузим
+// их только при выборе вкладки.
+const tabLoading = () => <div className="card h-40 animate-pulse" aria-label="Загрузка вкладки" />;
+const SubjectTrainersHub = dynamic(() => import("@/components/trainers/SubjectTrainersHub").then((m) => m.SubjectTrainersHub), { ssr: false, loading: tabLoading });
+const Labs = dynamic(() => import("@/components/Labs"), { ssr: false, loading: tabLoading });
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
 
 export function SubjectPracticePanels({ page }: { page: SubjectController }) {

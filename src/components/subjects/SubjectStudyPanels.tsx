@@ -1,18 +1,29 @@
 "use client";
 
 /** Вкладки «План», «Аттестации», «Тесты», «База вопросов», «Лекции», «Материалы». */
-import { AttestationsHub } from "@/components/subjects/attestations-hub/AttestationsHub";
 import ChemPlan from "@/components/subjects/ChemPlan";
-import { LecturesTab } from "@/components/subjects/LecturesTab";
-import { MaterialsTab } from "@/components/subjects/MaterialsTab";
 import { PlanTab } from "@/components/subjects/PlanTab";
 import { SubjectAssignments } from "@/components/subjects/SubjectAssignments";
 import SubjectModules from "@/components/subjects/SubjectModules";
 import SubjectSimulations from "@/components/labs/SubjectSimulations";
-import SubjectQuestionBank from "@/components/questions/SubjectQuestionBank";
-import TestsHub from "@/components/tests/TestsHub";
 import { DB_FIRST_PLAN_SLUGS, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
 import type { TabId } from "@/components/subjects/tabs-config";
+import dynamic from "next/dynamic";
+
+// Тяжёлые вкладки грузятся по требованию: карточка предмета открывается с
+// шапкой и лёгкими панелями, а тесты/база/лекции/материалы/аттестации
+// подтягиваются только когда вкладка реально выбрана.
+const tabLoading = () => (
+  <div className="space-y-3 py-6" aria-label="Загрузка вкладки">
+    <div className="h-9 w-48 animate-pulse rounded-xl bg-slate-200" />
+    <div className="card h-40 animate-pulse" />
+  </div>
+);
+const TestsHub = dynamic(() => import("@/components/tests/TestsHub").then((m) => m.TestsHub), { ssr: false, loading: tabLoading });
+const SubjectQuestionBank = dynamic(() => import("@/components/questions/SubjectQuestionBank"), { ssr: false, loading: tabLoading });
+const LecturesTab = dynamic(() => import("@/components/subjects/LecturesTab").then((m) => m.LecturesTab), { ssr: false, loading: tabLoading });
+const MaterialsTab = dynamic(() => import("@/components/subjects/MaterialsTab").then((m) => m.MaterialsTab), { ssr: false, loading: tabLoading });
+const AttestationsHub = dynamic(() => import("@/components/subjects/attestations-hub/AttestationsHub").then((m) => m.AttestationsHub), { ssr: false, loading: tabLoading });
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
 
 export function SubjectStudyPanels({ page }: { page: SubjectController }) {

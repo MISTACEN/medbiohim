@@ -1,18 +1,23 @@
 "use client";
 
 /** Вкладки «Платформы», «Рецепты», «Структуры», «Коллоквиум», «Занятия». */
-import ArchiveLectures from "@/components/portals/ArchiveLectures";
-import ChemSdf from "@/components/portals/ChemSdf";
-import HobaPortal from "@/components/portals/HobaPortal";
 import { LatinArea } from "@/components/subjects/LatinArea";
 import { EnglishArea } from "@/components/subjects/EnglishArea";
-import LegacyMCTests from "@/components/portals/LegacyMCTests";
-import MatchingTrainer from "@/components/portals/MatchingTrainer";
-import Colloquium from "@/components/physiology/Colloquium";
 import { COLLOQUIUM_SUBJECTS } from "@/components/physiology/colloquium/registry";
-import PhysiologyPractice from "@/components/physiology/PhysiologyPractice";
 import ExternalPlatformLinks from "@/components/university/ExternalPlatformLinks";
-import { ChemistryArea } from "@/components/subjects/ChemistryArea";
+import dynamic from "next/dynamic";
+
+// Платформы, химия, коллоквиум и тренажёры — отдельные тяжёлые экраны;
+// грузятся только при открытии своей вкладки.
+const tabLoading = () => <div className="card h-40 animate-pulse" aria-label="Загрузка вкладки" />;
+const Colloquium = dynamic(() => import("@/components/physiology/Colloquium"), { ssr: false, loading: tabLoading });
+const ChemistryArea = dynamic(() => import("@/components/subjects/ChemistryArea").then((m) => m.ChemistryArea), { ssr: false, loading: tabLoading });
+const HobaPortal = dynamic(() => import("@/components/portals/HobaPortal"), { ssr: false, loading: tabLoading });
+const ChemSdf = dynamic(() => import("@/components/portals/ChemSdf"), { ssr: false, loading: tabLoading });
+const MatchingTrainer = dynamic(() => import("@/components/portals/MatchingTrainer"), { ssr: false, loading: tabLoading });
+const ArchiveLectures = dynamic(() => import("@/components/portals/ArchiveLectures"), { ssr: false, loading: tabLoading });
+const LegacyMCTests = dynamic(() => import("@/components/portals/LegacyMCTests"), { ssr: false, loading: tabLoading });
+const PhysiologyPractice = dynamic(() => import("@/components/physiology/PhysiologyPractice"), { ssr: false, loading: tabLoading });
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
 
 export function SubjectPortalPanels({ page }: { page: SubjectController }) {
