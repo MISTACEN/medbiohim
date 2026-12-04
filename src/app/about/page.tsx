@@ -111,6 +111,17 @@ export default function AboutPage() {
         </dl>
       </section>
 
+      <section className="card p-5">
+        <h2 className="font-semibold text-slate-900">Как устроен сайт</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Где хранятся данные, как проверяются права и почему ИИ отвечает с
+          фолбэком — коротко и без технического жаргона.
+        </p>
+        <Link href="/tech" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          Посмотреть устройство сайта →
+        </Link>
+      </section>
+
       <section aria-labelledby="beta" className="card border-[var(--border)] bg-[var(--status-warn-bg)] p-5">
         <h2 id="beta" className="font-semibold text-[var(--status-warn-fg)]">
           Что значит «бета»

@@ -56,6 +56,7 @@ const bottomItems: Array<{
   { href: "/bookmarks", label: "Закладки", icon: Bookmark },
   { href: "/help", label: "Помощь", icon: HelpCircle },
   { href: "/about", label: "О проекте", icon: Info },
+  { href: "/tech", label: "Как устроен сайт", icon: Layers },
   { href: "/admin", label: "Админ", icon: LayoutDashboard, adminOnly: true },
 ];
 
