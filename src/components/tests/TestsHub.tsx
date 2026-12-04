@@ -111,7 +111,7 @@ export function TestsHub({
   const scoped = Boolean(subjectId || subjectSlug || subjectName);
   const resolvedSlug = resolveSubjectSlug(subjectSlug, subjectName) || subjectSlug;
 
-  const { data: testsLoad, loading: testsLoading, error: testsError } = useApiRequest<TestsLoad>(
+  const { data: testsLoad, loading: testsLoading, error: testsError, reload: reloadTests } = useApiRequest<TestsLoad>(
     async (signal) => {
       try {
         if (authLoading) return { ready: false } as TestsLoad;
@@ -139,6 +139,8 @@ export function TestsHub({
 
   useEffect(() => {
     if (testsError) {
+      // Отказ виден в консоли с понятным префиксом: по нему разбирают 401/403.
+      console.error("[tests:hub]", testsError);
       setTests([]);
       return;
     }
@@ -150,7 +152,9 @@ export function TestsHub({
     setCurriculum(testsLoad.curriculum);
   }, [testsLoad, testsError]);
 
-  const loading = testsLoading || !testsLoad?.ready;
+  // Ошибка — это не «ещё грузится»: `testsLoad` остаётся null, и без этой
+  // поправки экран навсегда показывал «Загружаю меню тестов…» (B-137).
+  const loading = testsLoading || (!testsLoad?.ready && !testsError);
   const error = testsError ?? "";
 
   const topicMeta = useMemo(() => buildTopicMeta(curriculum), [curriculum]);
@@ -257,17 +261,27 @@ export function TestsHub({
   );
 
   const [manualSections, setManualSections] = useState<Record<string, ManualSection[]>>({});
+  // B-138: молчаливый catch оставлял блок «Методички» без подразделов и без
+  // объяснения. Теперь неудачные файлы считаются, а отказ показывается с
+  // действием «Повторить» — по-русски и без технического кода ответа.
+  const [manualSectionsError, setManualSectionsError] = useState("");
+  const [manualAttempt, setManualAttempt] = useState(0);
   const manualSlugsKey = Array.from(new Set(fullManuals.map((test) => (test.source || "").replace(/^phys_full:/, ""))))
     .filter((slug) => slug && slug !== "physiology")
     .sort()
     .join(",");
   useEffect(() => {
     const slugs = manualSlugsKey ? manualSlugsKey.split(",") : [];
-    if (!slugs.length) return;
+    if (!slugs.length) {
+      setManualSectionsError("");
+      return;
+    }
     const controller = new AbortController();
+    setManualSectionsError("");
     (async () => {
       const { fetchContentJson } = await import("@/lib/content-json");
       const out: Record<string, ManualSection[]> = {};
+      let failed = 0;
       await Promise.all(
         slugs.map(async (slug) => {
           try {
@@ -277,16 +291,23 @@ export function TestsHub({
             );
             out[slug] = parseManualSections(json);
           } catch {
-            /* нет файла методички — просто без подразделов */
+            // Нет файла методички — без подразделов, но с честным счётчиком.
+            failed += 1;
           }
         }),
       );
-      if (!controller.signal.aborted) setManualSections(out);
+      if (controller.signal.aborted) return;
+      setManualSections(out);
+      setManualSectionsError(
+        failed
+          ? `Подразделы методичек загрузились не полностью (${failed} из ${slugs.length}). Проверьте соединение и нажмите «Повторить».`
+          : "",
+      );
     })();
     return () => {
       controller.abort();
     };
-  }, [manualSlugsKey]);
+  }, [manualSlugsKey, manualAttempt]);
 
   const groups = useMemo(
     () => groupTopics(levelFiltered, moduleFilter, topicMeta),
@@ -320,7 +341,33 @@ export function TestsHub({
     if (subjects.length > 0) setSubjectFilter("all");
   }
 
-  if (authLoading || loading) {
+  if (authLoading) {
+    return (
+      <div className="card flex items-center gap-3 p-8 text-sm text-[var(--muted)]">
+        <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> Загружаю меню тестов…
+      </div>
+    );
+  }
+
+  // Отказ (401/403/404/5xx) — понятный экран с действием, а не вечная загрузка.
+  if (error) {
+    return (
+      <div className="card p-8 text-center" role="alert">
+        <p className="text-base font-bold text-[var(--text)]">Не удалось загрузить меню тестов</p>
+        <p className="mx-auto mt-2 max-w-md text-sm text-[var(--muted)]">{error}</p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onClick={reloadTests} className="btn-primary inline-flex min-h-11 items-center">
+            Повторить
+          </button>
+          <Link href="/tests?view=questions" className="btn-secondary inline-flex min-h-11 items-center">
+            База вопросов
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (loading) {
     return (
       <div className="card flex items-center gap-3 p-8 text-sm text-[var(--muted)]">
         <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> Загружаю меню тестов…
@@ -498,6 +545,22 @@ export function TestsHub({
           </details>
         )}
       </div>
+
+      {manualSectionsError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]"
+        >
+          <span>{manualSectionsError}</span>
+          <button
+            type="button"
+            onClick={() => setManualAttempt((value) => value + 1)}
+            className="rounded-lg border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)]"
+          >
+            Повторить
+          </button>
+        </div>
+      )}
 
       {filtered.length === 0 ? (
         <div className="card p-8 text-center">

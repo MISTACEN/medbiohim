@@ -9,6 +9,7 @@ import { BankHeader } from "@/components/tests-hub/bank/BankHeader";
 import { BankModes } from "@/components/tests-hub/bank/BankModes";
 import { BankQuestions } from "@/components/tests-hub/bank/BankQuestions";
 import { useTestBank } from "@/components/tests-hub/bank/useTestBank";
+import { RouteFailure, describeRouteFailure } from "@/components/tests/RouteFailure";
 
 function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
   const bank = useTestBank(params);
@@ -31,7 +32,12 @@ function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
   }
 
   if (error || !test) {
-    return <div className="card p-8 text-sm text-[var(--status-critical-fg)]">{error || "Банк не найден"}</div>;
+    // B-108: 401/403/404 больше не сваливаются в одну строку без действия.
+    const info = describeRouteFailure(
+      error ? { code: bank.errorCode, message: error } : { code: "NOT_FOUND" },
+      { backHref: "/tests", backLabel: "К тестам" },
+    );
+    return <RouteFailure info={info} onRetry={bank.reload} scope="tests/bank" />;
   }
 
   return (

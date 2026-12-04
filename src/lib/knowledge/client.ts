@@ -293,7 +293,7 @@ export async function loadSectionShards(
     try {
       const manifest = await loadManifest(options);
       const seen = new Set<string>();
-      let refs = (manifest?.subjects?.[subject]?.shards ?? []).filter((ref) => {
+      const refs = (manifest?.subjects?.[subject]?.shards ?? []).filter((ref) => {
         if (!belongsToSection(ref.id, sectionId) || seen.has(ref.id)) return false;
         seen.add(ref.id);
         return true;

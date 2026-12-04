@@ -26,7 +26,7 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
     debouncedQuery,
     subjectId, subjectSlug,
     kind, setKind,
-    subjects, subjectsLoading, subjectsError,
+    subjects, subjectsLoading, subjectsError, reloadSubjects,
     subjectCounts, allQuestionsTotal, subjectTotal,
     items, total, loading, reloadList, queryError,
     page, setPage,
@@ -138,7 +138,16 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
         <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-4 py-3 text-sm text-[var(--status-critical-fg)]">{actionError}</div>
       )}
       {subjectsError && (
-        <div className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]">{subjectsError}</div>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]">
+          <span>{subjectsError}</span>
+          <button
+            type="button"
+            onClick={reloadSubjects}
+            className="rounded-lg border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)]"
+          >
+            Повторить
+          </button>
+        </div>
       )}
 
       <PracticeFilters

@@ -61,7 +61,7 @@ export function usePracticeData() {
     setFiltersReady(true);
   }, [initialId, initialSlug]);
 
-  const { data: subjectsLoad, loading: subjectsLoading } = useApiRequest<{ subjects: SubjectOption[]; error: string | null }>(async () => {
+  const { data: subjectsLoad, loading: subjectsLoading, reload: reloadSubjects } = useApiRequest<{ subjects: SubjectOption[]; error: string | null }>(async () => {
     if (!hasToken()) return { subjects: [], error: null };
     try {
       const result: any = await listQuestionSubjects();
@@ -280,7 +280,7 @@ export function usePracticeData() {
     debouncedQuery,
     subjectId, subjectSlug,
     kind, setKind,
-    subjects, subjectsLoading, subjectsError,
+    subjects, subjectsLoading, subjectsError, reloadSubjects,
     subjectCounts, allQuestionsTotal, subjectTotal,
     subjectsById,
     items, total, loading, reloadList, queryError,

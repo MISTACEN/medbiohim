@@ -6,7 +6,7 @@
  * сервером, балл пересчитывается при завершении. Результат уходит в ведомость.
  * Разметка — в `AttemptRunner` и `AttemptFinished` этой папки.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { displayOptionEntries } from "@/components/questions/optionOrder";
@@ -39,6 +39,10 @@ export function useAttemptRunner(testId: string) {
   const [cardsBusy, setCardsBusy] = useState(false);
   const [cardsNote, setCardsNote] = useState("");
   const [error, setError] = useState("");
+  // Код ответа нужен экрану отказа: 401/403/404 получают разные действия (B-108).
+  const [errorCode, setErrorCode] = useState("");
+  // Повтор запуска: экран отказа перезапускает эффект, а не только текст.
+  const [reloadKey, setReloadKey] = useState(0);
   // Слаг предмета из детали теста — для RAG-разбора ошибки тьютором.
   const [subjectSlug, setSubjectSlug] = useState("");
 
@@ -61,6 +65,7 @@ export function useAttemptRunner(testId: string) {
             window.location.href = `/tests/preparation/${testId}?mode=solve&count=all`;
             return;
           }
+          setErrorCode(String(start.error?.code || ""));
           setError(describeApiError(start.error));
           setLoading(false);
           return;
@@ -69,7 +74,7 @@ export function useAttemptRunner(testId: string) {
         if (!attempt?.id) { setError("Попытка не создана"); setLoading(false); return; }
         // 2) Вопросы теста через обычный GET (используется раннером подготовки)
         const t = await api<any>(endpoints.tests.detail(testId));
-        if (!t.ok) { setError(describeApiError(t.error)); setLoading(false); return; }
+        if (!t.ok) { setErrorCode(String(t.error?.code || "")); setError(describeApiError(t.error)); setLoading(false); return; }
         if (!controller.signal.aborted) {
           setAttemptId(attempt.id);
           setQuestions((t.data?.questions || []).filter((q: any) => q.is_published !== false));
@@ -80,7 +85,14 @@ export function useAttemptRunner(testId: string) {
       } catch (e: unknown) { if (!controller.signal.aborted) { setError(describeApiError(e as any)); setLoading(false); } }
     })();
     return () => controller.abort();
-  }, [testId, user?.groupId]);
+  }, [testId, user?.groupId, reloadKey]);
+
+  const reload = useCallback(() => {
+    setError("");
+    setErrorCode("");
+    setLoading(true);
+    setReloadKey((key) => key + 1);
+  }, []);
 
   const q = questions[idx];
   const options = useMemo(() => (Array.isArray(q?.options) ? q.options : []), [q]);
@@ -189,7 +201,7 @@ export function useAttemptRunner(testId: string) {
     .join("; ");
 
   return {
-    loading, error, finished,
+    loading, error, errorCode, reload, finished,
     questions, q, idx, setIdx,
     answers, setAnswers, checked, grading,
     options, entries, isClosed, isMulti,
