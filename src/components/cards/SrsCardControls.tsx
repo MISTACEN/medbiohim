@@ -13,7 +13,7 @@ export type Rating = 1 | 2 | 3 | 4;
 const RATING_BTNS: Array<{ r: Rating; label: string; hint: string; className: string }> = [
   { r: 1, label: "Снова", hint: "~1 мин", className: "bg-[var(--status-critical-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
   { r: 2, label: "Трудно", hint: "короче", className: "bg-[var(--status-warn-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
-  { r: 3, label: "Хорошо", hint: "FSRS", className: "bg-[var(--status-ok-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
+  { r: 3, label: "Хорошо", hint: "SM-2", className: "bg-[var(--status-ok-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
   { r: 4, label: "Легко", hint: "длиннее", className: "bg-[var(--status-info-fg)] hover:opacity-90 text-[var(--status-solid-ink)]" },
 ];
 
@@ -177,7 +177,7 @@ export function SrsDeleteConfirm({
   );
 }
 
-/** Оценка карточки: 4 кнопки рейтинга по FSRS. */
+/** Оценка карточки: 4 кнопки рейтинга по SM-2. */
 export function SrsRatingBar({
   disabled,
   onRate,

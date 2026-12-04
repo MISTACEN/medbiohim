@@ -363,7 +363,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
             Повторение (SRS)
           </h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Интервальное повторение (FSRS-4.5, удержание 90%). {scope === "personal" ? "Личные карточки" : "Карточки из общего банка"} — отдельно от билетов.
+            Интервальное повторение (SM-2 — интервалы растут по оценке). {scope === "personal" ? "Личные карточки" : "Карточки из общего банка"} — отдельно от билетов.
             {subjectSlug ? ` · ${subjectSlug}` : ""}
           </p>
         </div>
