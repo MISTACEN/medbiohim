@@ -4,6 +4,7 @@
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { answerCorrect, answerDisplay, etalonDisplay } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
+import { QuestionNavigator } from "@/components/test-prep/QuestionNavigator";
 
 export function PreparationResults({ page }: { page: PreparationController }) {
   const { meta, stats, ai, questions, answers, checked, grading, returnHref, router } = page;
@@ -38,6 +39,8 @@ export function PreparationResults({ page }: { page: PreparationController }) {
           <p>{String(ai.summary || "")}</p>
         </div>
       )}
+      <QuestionNavigator page={page} view={{ hideNumbers: false }} readOnly />
+
       <div className="space-y-3">
         <h2 className="text-lg font-bold">Разбор вопросов</h2>
         {questions.map((qq, i) => {
@@ -48,6 +51,7 @@ export function PreparationResults({ page }: { page: PreparationController }) {
           return (
             <div
               key={qq.id}
+              id={`q-${i}`}
               className={
                 "rounded-xl border p-4 text-sm " +
                 (ok ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/50" : missed ? "border-slate-200 bg-white" : "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]/40")
