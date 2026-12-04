@@ -67,14 +67,14 @@
       "group": "public/content/portals/figures",
       "pattern": "*",
       "count": 107,
-      "bytes": 2100757,
+      "bytes": 2100664,
       "reason": "изображения: текстового слоя нет (подписи — в JSON портала)"
     },
     {
       "group": "public/content/portals",
       "pattern": "mc-index.json, ticket-banks/index.json",
       "count": 2,
-      "bytes": 17666,
+      "bytes": 17361,
       "reason": "оглавление банков (id и названия) — ссылки, а не текст"
     }
   ],

@@ -252,7 +252,15 @@ function collectNotIndexed(manifestInputs, extra = {}) {
       group,
       pattern,
       count: files.length,
-      bytes: files.reduce((sum, file) => sum + statSync(path.join(REPO, file)).size, 0),
+      // Для текстовых файлов считаем байты нормализованного текста, а не размер
+      // на диске: Windows-копия с CRLF иначе даёт другие числа, чем CI.
+      bytes: files.reduce((sum, file) => {
+        const abs = path.join(REPO, file);
+        if (/\.(json|md|txt|csv|tsv)$/i.test(file)) {
+          return sum + Buffer.byteLength(readFileSync(abs, "utf8").replace(/\r\n/g, "\n"), "utf8");
+        }
+        return sum + statSync(abs).size;
+      }, 0),
       reason,
     });
   };

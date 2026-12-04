@@ -272,13 +272,15 @@ export function buildPortals({ repo }) {
 
   for (const rel of files) {
     const abs = path.join(indexDir, rel);
-    const raw = readFileSync(abs);
+    const raw = readFileSync(abs, "utf8").replace(/\r\n/g, "\n");
     counters.files += 1;
-    counters.bytes += raw.length;
+    // Байты считаем по нормализованному тексту: иначе индекс, собранный на
+    // Windows (CRLF), не совпадает с пересборкой в CI (LF).
+    counters.bytes += Buffer.byteLength(raw, "utf8");
 
     let data;
     try {
-      data = JSON.parse(raw.toString("utf8"));
+      data = JSON.parse(raw);
     } catch {
       counters.emptyFiles.push(rel);
       continue;
