@@ -256,7 +256,7 @@ export function PacksPanel() {
                   className="flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-[var(--status-critical-fg)]/40 bg-[var(--status-critical-bg)] text-xl font-bold text-[var(--status-critical-fg)] transition active:scale-95"
                   aria-label="Не знаю"
                 >
-                  <X className="h-6 w-6" /> Не знаю
+                  <X aria-hidden="true" className="h-6 w-6" /> Не знаю
                 </button>
                 <button
                   type="button"
@@ -265,7 +265,7 @@ export function PacksPanel() {
                   className="flex min-h-14 items-center justify-center gap-2 rounded-full border-2 border-[var(--status-ok-fg)]/40 bg-[var(--status-ok-bg)] text-xl font-bold text-[var(--status-ok-fg)] transition active:scale-95"
                   aria-label="Знаю"
                 >
-                  <Check className="h-6 w-6" /> Знаю
+                  <Check aria-hidden="true" className="h-6 w-6" /> Знаю
                 </button>
               </div>
             )}
@@ -275,7 +275,7 @@ export function PacksPanel() {
           </>
         ) : (
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-10 text-center">
-            <Check className="mx-auto h-10 w-10 text-[var(--status-ok-fg)]" />
+            <Check aria-hidden="true" className="mx-auto h-10 w-10 text-[var(--status-ok-fg)]" />
             <p className="mt-3 font-semibold">Пак пройден: {answered} ответов</p>
             <button type="button" onClick={() => setSessionPack(null)} className="btn-primary mt-4">К списку паков</button>
           </div>
@@ -292,7 +292,7 @@ export function PacksPanel() {
           Свои паки: создайте вручную или попросите ИИ собрать определения дословно из лекций предмета.
         </p>
         <button type="button" onClick={() => setCreating((c) => !c)} className="btn-primary inline-flex items-center gap-2">
-          <Plus className="h-4 w-4" /> Новый пак
+          <Plus aria-hidden="true" className="h-4 w-4" /> Новый пак
         </button>
       </div>
 
@@ -308,7 +308,7 @@ export function PacksPanel() {
 
           <div className="rounded-xl border border-dashed border-[var(--primary)]/40 bg-[var(--primary-soft)]/30 p-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[var(--primary)]" />
+              <Sparkles aria-hidden="true" className="h-4 w-4 text-[var(--primary)]" />
               <input
                 value={aiTopic}
                 onChange={(e) => setAiTopic(e.target.value)}
@@ -316,7 +316,7 @@ export function PacksPanel() {
                 className="min-w-0 flex-1 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"
               />
               <button type="button" onClick={() => void generateAi()} disabled={aiBusy} className="btn-primary inline-flex items-center gap-2 text-sm">
-                {aiBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Собрать из лекций
+                {aiBusy ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Sparkles aria-hidden="true" className="h-4 w-4" />} Собрать из лекций
               </button>
             </div>
             <p className="mt-2 text-xs text-[var(--muted)]">
@@ -345,7 +345,7 @@ export function PacksPanel() {
                     className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:text-[var(--primary)]"
                     title="Добавить фото к ответу"
                   >
-                    {photoBusy === index ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
+                    {photoBusy === index ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <ImagePlus aria-hidden="true" className="h-4 w-4" />}
                     <input
                       type="file"
                       accept="image/*"
@@ -363,9 +363,9 @@ export function PacksPanel() {
                     onClick={() => setDraftItems((current) => current.filter((_, i) => i !== index))}
                     disabled={draftItems.length === 1}
                     className="h-10 w-10 rounded-lg p-2 text-slate-400 hover:text-red-600 disabled:opacity-30"
-                    aria-label="Удалить карточку"
+                    aria-label={"Удалить карточку " + (index + 1) + (item.front.trim() ? ": " + item.front.trim().slice(0, 48) : "")}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>
                 {/!\[[^\]]*\]\([^)]+\)/.test(item.back) ? (
@@ -386,7 +386,7 @@ export function PacksPanel() {
 
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => void savePack(false)} disabled={saveBusy || !draftValid} className="btn-primary inline-flex items-center gap-2 disabled:opacity-40">
-              {saveBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Layers className="h-4 w-4" />} Сохранить пак
+              {saveBusy ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Layers aria-hidden="true" className="h-4 w-4" />} Сохранить пак
             </button>
             <button type="button" onClick={() => void savePack(true)} disabled={saveBusy || !draftValid} className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold">
               Сохранить и выложить в мастерскую
@@ -396,10 +396,10 @@ export function PacksPanel() {
       ) : null}
 
       {loading ? (
-        <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Загружаем паки…</p>
+        <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> Загружаем паки…</p>
       ) : packs.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-10 text-center">
-          <Layers className="mx-auto h-10 w-10 text-slate-300" />
+          <Layers aria-hidden="true" className="mx-auto h-10 w-10 text-slate-300" />
           <p className="mt-3 font-semibold">Паков пока нет</p>
           <p className="mt-1 text-sm text-[var(--muted)]">Создайте первый: вручную или из лекций через ИИ.</p>
         </div>
@@ -426,8 +426,8 @@ export function PacksPanel() {
                   >
                     {pack.is_published ? "Снять" : "Выложить"}
                   </button>
-                  <button type="button" onClick={() => void removePack(pack)} className="rounded-lg p-2 text-slate-400 hover:text-red-600" aria-label="Удалить пак">
-                    <Trash2 className="h-4 w-4" />
+                  <button type="button" onClick={() => void removePack(pack)} className="rounded-lg p-2 text-slate-400 hover:text-red-600" aria-label={"Удалить пак: " + pack.title}>
+                    <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -474,7 +474,7 @@ export function SharedPacksPanel() {
     return () => { cancelled = true; };
   }, []);
 
-  if (loading) return <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Загружаем мастерскую…</p>;
+  if (loading) return <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> Загружаем мастерскую…</p>;
 
   return (
     <div className="space-y-3">
@@ -482,7 +482,7 @@ export function SharedPacksPanel() {
       {imported ? <div className="rounded-xl bg-[var(--status-ok-bg)] px-4 py-3 text-sm text-[var(--status-ok-fg)]">Пак «{imported}» скопирован к вам — смотрите во вкладке «Мои паки».</div> : null}
       {packs.length === 0 ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-10 text-center">
-          <Download className="mx-auto h-10 w-10 text-slate-300" />
+          <Download aria-hidden="true" className="mx-auto h-10 w-10 text-slate-300" />
           <p className="mt-3 font-semibold">Опубликованных паков пока нет</p>
           <p className="mt-1 text-sm text-[var(--muted)]">Выложите свой пак — он появится здесь у всей группы.</p>
         </div>
@@ -498,7 +498,7 @@ export function SharedPacksPanel() {
               </span>
               {pack.description ? <p className="mt-1.5 line-clamp-2 text-sm text-[var(--muted)]">{pack.description}</p> : null}
               <button type="button" onClick={() => void importPack(pack)} disabled={importingId === pack.id} className="btn-primary mt-3 inline-flex w-full items-center justify-center gap-2">
-                {importingId === pack.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Скачать к себе
+                {importingId === pack.id ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Download aria-hidden="true" className="h-4 w-4" />} Скачать к себе
               </button>
             </div>
           ))}

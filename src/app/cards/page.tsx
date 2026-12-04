@@ -56,7 +56,7 @@ function CardsPageInner() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Brain className="h-7 w-7 text-[var(--primary)]" /> Карточки
+          <Brain aria-hidden="true" className="h-7 w-7 text-[var(--primary)]" /> Карточки
         </h1>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Интервальное повторение и паки-колоды: создайте свои, соберите ИИ по лекциям или возьмите из мастерской.
@@ -78,7 +78,7 @@ function CardsPageInner() {
                 : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]",
             )}
           >
-            <item.icon className="h-4 w-4" /> {item.label}
+            <item.icon aria-hidden="true" className="h-4 w-4" /> {item.label}
           </button>
         ))}
       </div>

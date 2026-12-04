@@ -52,7 +52,7 @@ export function ContinueCard() {
       aria-label="Продолжить попытку"
       className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 px-4 py-3"
     >
-      <Timer className="h-5 w-5 shrink-0 text-indigo-700" />
+      <Timer aria-hidden="true" className="h-5 w-5 shrink-0 text-indigo-700" />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
           Продолжить
@@ -69,7 +69,7 @@ export function ContinueCard() {
         href={`/tests/attempt/${encodeURIComponent(attempt.test_id)}`}
         className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
       >
-        <Play className="h-4 w-4" /> Продолжить
+        <Play aria-hidden="true" className="h-4 w-4" /> Продолжить
       </Link>
     </section>
   );

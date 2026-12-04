@@ -91,7 +91,7 @@ export default function OralExamPage() {
   if (loading || authLoading) {
     return (
       <main className="mx-auto max-w-3xl p-4 sm:p-6">
-        <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Готовим вопросы…</p>
+        <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> Готовим вопросы…</p>
       </main>
     );
   }
@@ -99,7 +99,7 @@ export default function OralExamPage() {
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
       <Link href={returnHref} className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
-        <ArrowLeft className="h-4 w-4" /> К выбору режима
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> К выбору режима
       </Link>
       <header>
         <h1 className="text-xl font-extrabold">Устный экзамен</h1>

@@ -43,13 +43,13 @@ export function BankRow({
           </span>
           {test.timeLimitSec != null && (
             <span className="inline-flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" />
+              <Clock aria-hidden="true" className="h-3.5 w-3.5" />
               {Math.round(test.timeLimitSec / 60)} мин
             </span>
           )}
           {test.maxAttempts != null && (
             <span className="inline-flex items-center gap-1">
-              <Repeat className="h-3.5 w-3.5" />
+              <Repeat aria-hidden="true" className="h-3.5 w-3.5" />
               {/* «до 3» читалось как «до третьего»: после «до» нужен родительный
                   падеж множественного числа, он один для всех чисел. */}
               до {test.maxAttempts} попыток
@@ -72,7 +72,7 @@ export function BankRow({
           className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
         >
           Открыть
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight aria-hidden="true" className="h-4 w-4" />
         </Link>
         <Link
           href={
@@ -81,7 +81,7 @@ export function BankRow({
           className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-700 sm:inline-flex"
           title="Посмотреть вопросы банка без запуска"
         >
-          <BookOpenCheck className="h-4 w-4" />
+          <BookOpenCheck aria-hidden="true" className="h-4 w-4" />
           Вопросы
         </Link>
       </div>

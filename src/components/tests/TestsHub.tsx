@@ -323,7 +323,7 @@ export function TestsHub({
   if (authLoading || loading) {
     return (
       <div className="card flex items-center gap-3 p-8 text-sm text-[var(--muted)]">
-        <Loader2 className="h-5 w-5 animate-spin" /> Загружаю меню тестов…
+        <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> Загружаю меню тестов…
       </div>
     );
   }
@@ -379,7 +379,7 @@ export function TestsHub({
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-sm sm:p-4">
         <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -462,7 +462,7 @@ export function TestsHub({
         {showModuleFilter && (
           <details className="mt-2 border-t border-[var(--border)] pt-2">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-slate-600">
-              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
               Разделы: {moduleFilter === "all" ? "все" : modules.find((m) => m.key === moduleFilter)?.title}{" "}
               <span className="font-normal text-[var(--muted)]">({modules.length})</span>
             </summary>

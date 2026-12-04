@@ -39,7 +39,7 @@ export function SrsCardMenu({
         aria-controls="srs-card-menu"
         className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-[var(--text)]"
       >
-        <MoreVertical className="h-4 w-4" />
+        <MoreVertical aria-hidden="true" className="h-4 w-4" />
       </button>
       {open ? (
         <div
@@ -53,14 +53,14 @@ export function SrsCardMenu({
             onClick={onEdit}
             className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-[var(--primary-soft)]"
           >
-            <Pencil className="h-3.5 w-3.5" /> Редактировать
+            <Pencil aria-hidden="true" className="h-3.5 w-3.5" /> Редактировать
           </button>
           <button
             type="button"
             onClick={onDelete}
             className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]"
           >
-            <Trash2 className="h-3.5 w-3.5" /> Удалить
+            <Trash2 aria-hidden="true" className="h-3.5 w-3.5" /> Удалить
           </button>
         </div>
       ) : null}

@@ -37,7 +37,7 @@ function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="mx-auto max-w-5xl space-y-6">
       <Link href="/tests" className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:underline">
-        <ArrowLeft className="h-4 w-4" /> К тестам
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" /> К тестам
       </Link>
 
       <BankHeader test={test} questionCount={questions.length} context={context} />

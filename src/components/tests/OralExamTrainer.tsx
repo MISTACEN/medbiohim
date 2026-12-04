@@ -115,7 +115,7 @@ export function OralExamTrainer({ questions, subjectTitle }: { questions: OralQu
                 className={"inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white " + (listening ? "bg-[var(--status-critical-fg)]" : "bg-[var(--primary)]")}
                 aria-pressed={listening}
               >
-                {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                {listening ? <MicOff aria-hidden="true" className="h-4 w-4" /> : <Mic aria-hidden="true" className="h-4 w-4" />}
                 {listening ? "Закончить ответ" : "Говорить"}
               </button>
             ) : null}
@@ -125,12 +125,12 @@ export function OralExamTrainer({ questions, subjectTitle }: { questions: OralQu
               disabled={evaluating || !transcript.trim()}
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
             >
-              {evaluating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {evaluating ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Send aria-hidden="true" className="h-4 w-4" />}
               {evaluating ? "Экзаменатор слушает…" : "Сдать ответ на оценку"}
             </button>
             {transcript ? (
               <button type="button" onClick={() => { setTranscript(""); setInterim(""); }} className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm font-semibold">
-                <RotateCcw className="h-3.5 w-3.5" /> Заново
+                <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" /> Заново
               </button>
             ) : null}
             {listening ? <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"><span className="h-2 w-2 animate-pulse rounded-full bg-[var(--status-critical-fg)]" /> идёт запись</span> : null}
@@ -176,14 +176,14 @@ export function OralExamTrainer({ questions, subjectTitle }: { questions: OralQu
               disabled={idx >= questions.length - 1}
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
             >
-              Следующий вопрос <ArrowRight className="h-4 w-4" />
+              Следующий вопрос <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => { setResult(null); setSpeechError(null); }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm font-semibold"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Ответить ещё раз
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" /> Ответить ещё раз
             </button>
           </div>
           {error ? <p className="text-sm text-[var(--status-critical-fg)]">{error}</p> : null}

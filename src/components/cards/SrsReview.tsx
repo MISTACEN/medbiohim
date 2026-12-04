@@ -340,7 +340,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
   if (loading) {
     return (
       <div className="flex items-center gap-2 p-8 text-[var(--muted)]">
-        <Loader2 className="h-5 w-5 animate-spin" /> Загрузка колоды…
+        <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" /> Загрузка колоды…
       </div>
     );
   }
@@ -352,14 +352,14 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
           href={`/subjects/${encodeURIComponent(fromUrl)}`}
           className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
         >
-          <ChevronLeft className="h-4 w-4" />К предмету
+          <ChevronLeft aria-hidden="true" className="h-4 w-4" />К предмету
         </Link>
       )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <Brain className="h-7 w-7 text-[var(--primary)]" />
+            <Brain aria-hidden="true" className="h-7 w-7 text-[var(--primary)]" />
             Повторение (SRS)
           </h1>
           <p className="mt-1 text-sm text-[var(--muted)]">
@@ -377,7 +377,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
             </span>
             {streak > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-3 py-1 font-medium text-orange-800">
-                <Flame className="h-3.5 w-3.5" /> стрик: {streak} {streak === 1 ? "день" : streak < 5 ? "дня" : "дней"}
+                <Flame aria-hidden="true" className="h-3.5 w-3.5" /> стрик: {streak} {streak === 1 ? "день" : streak < 5 ? "дня" : "дней"}
               </span>
             )}
             {doneToday > 0 && (
@@ -477,7 +477,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
 
       {queued > 0 && (
         <div role="status" className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)]">
-          <CloudOff className="h-4 w-4" /> Ждут сети: {queued} {queued === 1 ? "ответ" : "ответов"} — отправятся сами, когда связь вернётся.
+          <CloudOff aria-hidden="true" className="h-4 w-4" /> Ждут сети: {queued} {queued === 1 ? "ответ" : "ответов"} — отправятся сами, когда связь вернётся.
         </div>
       )}
 
@@ -487,7 +487,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
 
       {!card ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-10 text-center shadow-sm">
-          <Check className="mx-auto h-10 w-10 text-[var(--success)]" />
+          <Check aria-hidden="true" className="mx-auto h-10 w-10 text-[var(--success)]" />
           <p className="mt-3 font-semibold">На сейчас карточек нет</p>
           {scope === "personal" ? (
             <button ref={emptyActionRef} type="button" onClick={() => document.getElementById("srs-personal-front")?.focus()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Создать личную карточку</button>
@@ -545,7 +545,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
                   onClick={() => setFlipped(true)}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] py-3 text-sm font-semibold"
                 >
-                  <RotateCcw className="h-4 w-4" /> Показать ответ
+                  <RotateCcw aria-hidden="true" className="h-4 w-4" /> Показать ответ
                 </button>
               ) : (
                 <SrsRatingBar disabled={busy} onRate={(next) => void rate(next)} />

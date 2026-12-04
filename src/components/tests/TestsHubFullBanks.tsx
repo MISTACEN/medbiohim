@@ -67,10 +67,10 @@ export function TestsHubFullBanks({
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <Link href={preparationHref(fullMega)} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700">
-                <Play className="h-3.5 w-3.5" /> Открыть
+                <Play aria-hidden="true" className="h-3.5 w-3.5" /> Открыть
               </Link>
               <Link href={`/tests/bank/${encodeURIComponent(fullMega.id)}`} className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-1.5 text-xs font-bold text-[var(--status-ok-fg)] sm:inline-flex">
-                <BookOpenCheck className="h-3.5 w-3.5" /> Вопросы
+                <BookOpenCheck aria-hidden="true" className="h-3.5 w-3.5" /> Вопросы
               </Link>
             </div>
           </article>
@@ -108,13 +108,13 @@ export function TestsHubFullBanks({
                       href={preparationHref(test)}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-indigo-700"
                     >
-                      <Play className="h-3.5 w-3.5" /> Открыть
+                      <Play aria-hidden="true" className="h-3.5 w-3.5" /> Открыть
                     </Link>
                     <Link
                       href={`/tests/bank/${encodeURIComponent(test.id)}`}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-1.5 text-xs font-bold text-[var(--status-ok-fg)]"
                     >
-                      <BookOpenCheck className="h-3.5 w-3.5" /> Вопросы
+                      <BookOpenCheck aria-hidden="true" className="h-3.5 w-3.5" /> Вопросы
                     </Link>
                   </div>
                   {sections.length > 0 && (

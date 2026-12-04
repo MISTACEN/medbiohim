@@ -56,7 +56,7 @@ export function OfflineIndicator() {
   return (
     <div className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-sm shadow-lg">
       <span className="flex items-center gap-2 text-slate-700">
-        <CloudOff className="h-4 w-4 text-slate-400" />
+        <CloudOff aria-hidden="true" className="h-4 w-4 text-slate-400" />
         {pending > 0
           ? `Ждут сети: ${pending} ${pending === 1 ? "ответ" : "ответов"}`
           : "Нет сети — ответы сохранятся на устройстве"}
@@ -68,7 +68,7 @@ export function OfflineIndicator() {
           disabled={busy || !online}
           className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          <RefreshCw className={"h-3.5 w-3.5 " + (busy ? "animate-spin" : "")} />
+          <RefreshCw aria-hidden="true" className={"h-3.5 w-3.5 " + (busy ? "animate-spin" : "")} />
           Отправить
         </button>
       ) : null}

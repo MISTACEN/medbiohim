@@ -30,7 +30,7 @@ export function RecommendedTests() {
   if (loading) {
     return (
       <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 text-sm text-[var(--muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Подбираем практику…
+        <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> Подбираем практику…
       </div>
     );
   }
@@ -40,7 +40,7 @@ export function RecommendedTests() {
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold">
-          <Sparkles className="h-4 w-4 text-[var(--primary)]" /> Практика: для вас
+          <Sparkles aria-hidden="true" className="h-4 w-4 text-[var(--primary)]" /> Практика: для вас
         </h2>
         <span className="text-xs text-[var(--muted)]">по вашим слабым темам</span>
       </div>

@@ -95,7 +95,7 @@ export function AssignedTests() {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-[var(--status-warn-fg)]">
-          <CalendarClock className="h-5 w-5" /> Назначено преподавателем
+          <CalendarClock aria-hidden="true" className="h-5 w-5" /> Назначено преподавателем
           <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-[var(--status-warn-fg)]">
             {items.length}
           </span>
@@ -126,7 +126,7 @@ export function AssignedTests() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold text-slate-900">{item.title || "Тест"}</span>
                   <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${status.className}`}>
-                    {item.passed ? <CheckCircle2 className="h-3 w-3" /> : item.inProgress ? <Clock3 className="h-3 w-3" /> : <CircleDashed className="h-3 w-3" />}
+                    {item.passed ? <CheckCircle2 aria-hidden="true" className="h-3 w-3" /> : item.inProgress ? <Clock3 aria-hidden="true" className="h-3 w-3" /> : <CircleDashed aria-hidden="true" className="h-3 w-3" />}
                     {status.text}
                   </span>
                 </div>
@@ -160,7 +160,7 @@ export function AssignedTests() {
                   href={`/tests/attempt/${item.test_id}`}
                   className={item.exhausted ? "inline-flex min-h-11 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-slate-500" : "btn-primary inline-flex min-h-11 items-center gap-1 text-sm"}
                 >
-                  <PlayCircle className="h-4 w-4" />
+                  <PlayCircle aria-hidden="true" className="h-4 w-4" />
                   {item.inProgress ? "Продолжить" : item.exhausted ? "Просмотреть" : "Пройти назначение"}
                 </Link>
               </div>

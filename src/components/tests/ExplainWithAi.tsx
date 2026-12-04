@@ -274,7 +274,7 @@ export function ExplainWithAi({
             disabled={busy}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-50"
           >
-            {busy && !answered ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            {busy && !answered ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />}
             {clarify ? "Не понял вопрос — спросить ИИ" : review ? "Разобрать · ИИ" : "Объяснить · ИИ"}
           </button>
         ) : null}
@@ -288,7 +288,7 @@ export function ExplainWithAi({
             disabled={fullBusy}
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
           >
-            {fullBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BookOpen className="h-3.5 w-3.5" />}
+            {fullBusy ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />}
             Полный разбор
           </button>
         ) : null}
@@ -340,7 +340,7 @@ export function ExplainWithAi({
 
           {busy ? (
             <p className="mt-2 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-              <Loader2 className="h-3 w-3 animate-spin" /> ИИ отвечает…
+              <Loader2 aria-hidden="true" className="h-3 w-3 animate-spin" /> ИИ отвечает…
             </p>
           ) : null}
 
@@ -361,7 +361,7 @@ export function ExplainWithAi({
               aria-label="Спросить"
               className="rounded-full border border-[var(--primary)]/40 p-1.5 text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-40"
             >
-              <Send className="h-3.5 w-3.5" />
+              <Send aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
           </form>
         </div>
@@ -380,7 +380,7 @@ export function ExplainWithAi({
               aria-expanded={fullOpen}
               className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] transition hover:text-[var(--foreground)]"
             >
-              {fullOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              {fullOpen ? <ChevronUp aria-hidden="true" className="h-3 w-3" /> : <ChevronDown aria-hidden="true" className="h-3 w-3" />}
               {fullOpen ? "Свернуть" : "Развернуть"}
             </button>
           </div>
@@ -390,7 +390,7 @@ export function ExplainWithAi({
               {fullError ? <p className="text-xs text-[var(--status-critical-fg)]">{fullError}</p> : null}
               {fullBusy && !full ? (
                 <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                  <Loader2 className="h-3 w-3 animate-spin" /> ИИ собирает разбор по разделам…
+                  <Loader2 aria-hidden="true" className="h-3 w-3 animate-spin" /> ИИ собирает разбор по разделам…
                 </p>
               ) : null}
               {full ? <BreakdownBody content={full} /> : null}
