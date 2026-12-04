@@ -112,6 +112,17 @@ export default function AboutPage() {
       </section>
 
       <section className="card p-5">
+        <h2 className="font-semibold text-slate-900">Как проверяем вопросы</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Откуда берётся эталон, почему часть вопросов без него и что произойдёт
+          с жалобой на ошибку.
+        </p>
+        <Link href="/quality" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          Правила качества →
+        </Link>
+      </section>
+
+      <section className="card p-5">
         <h2 className="font-semibold text-slate-900">Откуда материал</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           По каким методичкам и учебникам собраны тесты, разборы и лекции —
