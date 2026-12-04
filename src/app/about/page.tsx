@@ -112,6 +112,17 @@ export default function AboutPage() {
       </section>
 
       <section className="card p-5">
+        <h2 className="font-semibold text-slate-900">Что готово и что в работе</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Честный снимок беты: готовые разделы, незакрытые эталоны и известные
+          ограничения.
+        </p>
+        <Link href="/status" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          Статус проекта →
+        </Link>
+      </section>
+
+      <section className="card p-5">
         <h2 className="font-semibold text-slate-900">Доступность и удобство</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Что проверяем на телефоне, с клавиатуры и со скринридером — и что уже
