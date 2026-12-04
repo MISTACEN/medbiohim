@@ -132,15 +132,16 @@ export function DiagnosticumSetsAdmin() {
               className="min-w-64 flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs"
               aria-label={`Ключ методички ${index + 1}`}
             />
-            <button type="button" onClick={() => move(index, -1)} className="rounded-lg border px-2 py-0.5 text-xs">
-              ↑
+            <button type="button" onClick={() => move(index, -1)} aria-label={`Переместить позицию ${index + 1} выше`} className="rounded-lg border px-2 py-0.5 text-xs">
+              <span aria-hidden="true">↑</span>
             </button>
-            <button type="button" onClick={() => move(index, 1)} className="rounded-lg border px-2 py-0.5 text-xs">
-              ↓
+            <button type="button" onClick={() => move(index, 1)} aria-label={`Переместить позицию ${index + 1} ниже`} className="rounded-lg border px-2 py-0.5 text-xs">
+              <span aria-hidden="true">↓</span>
             </button>
             <button
               type="button"
               onClick={() => setItems((current) => current.filter((_, i) => i !== index))}
+              aria-label={`Удалить позицию ${index + 1}${item.key ? ` — ${item.key}` : ""}`}
               className="rounded-lg border px-2 py-0.5 text-xs text-[var(--status-critical-fg)]"
             >
               удалить

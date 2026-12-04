@@ -67,9 +67,9 @@ export function ScheduleHubPanel() {
           </select>
         </label>
         <div className="flex items-center gap-1">
-          <button type="button" className="rounded-lg border p-2" onClick={() => setWeekStart((w) => addDays(w, -7))}><ChevronLeft className="h-4 w-4" /></button>
+          <button type="button" className="rounded-lg border p-2" aria-label="Предыдущая неделя" onClick={() => setWeekStart((w) => addDays(w, -7))}><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
           <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => setWeekStart(ymdFromKhToday())}>Сегодня</button>
-          <button type="button" className="rounded-lg border p-2" onClick={() => setWeekStart((w) => addDays(w, 7))}><ChevronRight className="h-4 w-4" /></button>
+          <button type="button" className="rounded-lg border p-2" aria-label="Следующая неделя" onClick={() => setWeekStart((w) => addDays(w, 7))}><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
         </div>
       </div>
 

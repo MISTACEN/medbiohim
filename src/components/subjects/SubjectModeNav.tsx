@@ -41,9 +41,9 @@ export function SubjectModeNav({
             aria-pressed={selected}
             onClick={() => onSelect(item.id)}
             className={
-              "inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition " +
+              "inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] " +
               (selected
-                ? "bg-indigo-600 text-white shadow-sm"
+                ? "bg-[var(--primary-dark)] text-[var(--on-primary)] shadow-sm"
                 : "text-[var(--muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--text)]")
             }
           >

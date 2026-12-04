@@ -21,13 +21,13 @@ export function SubjectCard({ item, examWindows, openTutor }: {
   return (
     <div className={`group flex flex-col rounded-2xl border p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${exRing || "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/35"}`}>
       <Link href={href} className="flex flex-1 gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]"><Icon className="h-5 w-5" /></div>
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--on-primary-soft)]"><Icon className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold leading-snug text-[var(--text)]">{s.name}</div>
           {s.blurb && <p className="mt-1 line-clamp-2 text-xs text-[var(--muted)]">{s.blurb}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
             {ex && <span className={`rounded-full px-2 py-0.5 ${ex.tone === "exam" ? "bg-[var(--status-critical-fg)] text-[var(--status-solid-ink)]" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"}`}>{ex.tone === "exam" ? "⚡" : "📅"} {ex.label}</span>}
-            {controlLabel(s.control_type) && <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[var(--primary)]">{controlLabel(s.control_type)}</span>}
+            {controlLabel(s.control_type) && <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[var(--on-primary-soft)]">{controlLabel(s.control_type)}</span>}
             {s.total_hours != null && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.total_hours} ч{s.credits != null ? ` / ${s.credits} з.е.` : ""}</span>}
             {s.hours_note && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.hours_note}</span>}
             {/* B-015: у «Физики» и «Математики» плана с часами нет — молчаливая
@@ -41,7 +41,7 @@ export function SubjectCard({ item, examWindows, openTutor }: {
       </Link>
       <div className="mt-3 flex gap-2 border-t border-[var(--border)] pt-3">
         <Link href={href} className="flex-1 rounded-xl border border-[var(--border)] px-3 py-1.5 text-center text-xs font-semibold hover:bg-[var(--primary-soft)]">Открыть</Link>
-        <Link href="/tutor" onClick={() => openTutor(s.name)} className="flex-1 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-center text-xs font-semibold text-white">Спросить тьютора</Link>
+        <Link href="/tutor" onClick={() => openTutor(s.name)} className="flex-1 rounded-xl bg-[var(--primary-dark)] px-3 py-1.5 text-center text-xs font-semibold text-[var(--on-primary)]">Спросить тьютора</Link>
       </div>
     </div>
   );

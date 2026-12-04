@@ -45,7 +45,7 @@ export function GroupMembersList({ id, list, membersBusy, activeGroups, onMove, 
                 <option key={other.id} value={String(other.id)}>{other.name || other.code}</option>
               ))}
             </select>
-            <button type="button" className="inline-flex items-center gap-1 rounded-lg border bg-white px-2 py-1 text-xs text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" onClick={() => void onRemove(m)}><UserMinus className="h-3.5 w-3.5" />Убрать</button>
+            <button type="button" className="inline-flex items-center gap-1 rounded-lg border bg-white px-2 py-1 text-xs text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" aria-label={`Убрать ${m.name || m.email || "студента"} из группы`} onClick={() => void onRemove(m)}><UserMinus className="h-3.5 w-3.5" aria-hidden="true" />Убрать</button>
           </div>
         </div>
       ))}

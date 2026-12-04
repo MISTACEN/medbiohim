@@ -19,11 +19,11 @@ const TOPIC_STATUS_LABEL: Record<string, string> = {
   retake_needed: "отработка",
 };
 const TOPIC_STATUS_CLASS: Record<string, string> = {
-  pending: "bg-slate-100 text-slate-600",
+  pending: "bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]",
   in_progress: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
   passed: "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]",
   failed: "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]",
-  retake_needed: "bg-orange-100 text-orange-800",
+  retake_needed: "bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)]",
 };
 
 type Props = {
@@ -48,7 +48,7 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
   return (
     <section className="card p-5">
             <h2 className="text-lg font-bold">Учебный план</h2>
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               {plan ? (plan.control || "Контроль не указан") + " · " + (plan.weeks || []).length + " занятий" : resourceErrors.plan || "План ещё не загружен."}
             </p>
             <PyramidPanel topicItems={topicItems} isAdmin={isAdmin} />
@@ -65,7 +65,7 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
             ) : modules.length ? (
               <div className="mt-4 space-y-2">
                 {planSummary && planSummary.total > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 px-4 py-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--background)] px-4 py-2 text-sm">
                     <b>Мой прогресс:</b>
                     <span className="rounded-full bg-[var(--status-ok-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--status-ok-fg)]">
                       сдано {planSummary.passed} из {planSummary.total}
@@ -74,12 +74,12 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
                       <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 text-xs text-[var(--status-warn-fg)]">в процессе {planSummary.in_progress}</span>
                     )}
                     {planSummary.failed_or_retake > 0 && (
-                      <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs text-orange-800">отработка {planSummary.failed_or_retake}</span>
+                      <span className="rounded-full bg-[var(--status-pending-bg)] px-2 py-0.5 text-xs text-[var(--status-pending-fg)]">отработка {planSummary.failed_or_retake}</span>
                     )}
                     {Number(planSummary.unopened_materials || 0) > 0 && (
                       <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 text-xs text-[var(--status-warn-fg)]">не открыто материалов: {planSummary.unopened_materials}</span>
                     )}
-                    <span className="text-xs text-slate-500">отметка видна только вам</span>
+                    <span className="text-xs text-[var(--muted)]">отметка видна только вам</span>
                   </div>
                 )}
                 {resourceErrors.topicProgress && (
@@ -107,12 +107,12 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
                               </button>
                               <span className="flex-1">{tp.title}</span>
                               {(item?.tests_count || 0) > 0 && (
-                                <button type="button" onClick={() => onSelectTab("tests")} className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 hover:bg-indigo-100">
+                                <button type="button" onClick={() => onSelectTab("tests")} className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-xs text-[var(--on-primary-soft)] hover:opacity-80">
                                   📝 тестов: {item.tests_count}
                                 </button>
                               )}
                               {(item?.exam_questions_count || 0) > 0 && (
-                                <button type="button" onClick={() => onSelectTab("exam")} className="rounded-full bg-violet-50 px-2 py-0.5 text-xs text-violet-700 hover:bg-violet-100">
+                                <button type="button" onClick={() => onSelectTab("exam")} className="rounded-full bg-[var(--status-pending-bg)] px-2 py-0.5 text-xs text-[var(--status-pending-fg)] hover:opacity-80">
                                   ❓ вопросов: {item.exam_questions_count}
                                 </button>
                               )}
@@ -122,7 +122,7 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
                                   type="button"
                                   onClick={() => void openTopicMaterial(String(tp.id), material)}
                                   title={material.opened ? "Материал уже открыт" : "Ещё не открыт — откроется и отметится"}
-                                  className={"max-w-[220px] truncate rounded-full px-2 py-0.5 text-xs " + (material.opened ? "bg-slate-100 text-slate-500" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] hover:opacity-80")}
+                                  className={"max-w-[220px] truncate rounded-full px-2 py-0.5 text-xs " + (material.opened ? "bg-[var(--status-neutral-bg)] text-[var(--status-neutral-fg)]" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] hover:opacity-80")}
                                 >
                                   {material.opened ? "✓ " : "• "}{material.title}
                                 </button>
@@ -133,13 +133,13 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
                                 </span>
                               )}
                               {nextDate?.date && (
-                                <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs text-sky-700" title="Занятие по расписанию, привязанное к теме">
+                                <span className="rounded-full bg-[var(--status-info-bg)] px-2 py-0.5 text-xs text-[var(--status-info-fg)]" title="Занятие по расписанию, привязанное к теме">
                                   📅 {nextDate.date.slice(5)}{nextDate.type ? " · " + nextDate.type : ""}
                                 </span>
                               )}
                             </div>
                             {item?.grade ? (
-                              <div className="mt-1 text-xs text-slate-500">Оценка: {item.grade}</div>
+                              <div className="mt-1 text-xs text-[var(--muted)]">Оценка: {item.grade}</div>
                             ) : null}
                           </div>
                         );
@@ -157,7 +157,7 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
 /** Уровни пирамиды знаний: 1 — База, 2 — Понимание, 3 — Применение. */
 const PYRAMID = [
   { level: 1, label: "База", color: "var(--status-ok-fg)", bg: "var(--status-ok-bg)" },
-  { level: 2, label: "Понимание", color: "var(--primary)", bg: "var(--primary-soft, #eef2ff)" },
+  { level: 2, label: "Понимание", color: "var(--on-primary-soft)", bg: "var(--primary-soft)" },
   { level: 3, label: "Применение", color: "var(--status-warn-fg)", bg: "var(--status-warn-bg)" },
 ] as const;
 
@@ -210,7 +210,7 @@ function PyramidPanel({ topicItems, isAdmin }: { topicItems: any[]; isAdmin: boo
                 {[1, 2, 3].map((l) => (
                   <button key={l} type="button" disabled={busy === t.topic_id}
                     onClick={() => void setLevel(t.topic_id, l)}
-                    className="rounded-lg border px-2 py-0.5 text-[11px] font-bold hover:bg-indigo-50">
+                    className="rounded-lg border px-2 py-0.5 text-[11px] font-bold hover:bg-[var(--primary-soft)]">
                     {l === 1 ? "База" : l === 2 ? "Поним." : "Примен."}
                   </button>
                 ))}

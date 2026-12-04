@@ -78,7 +78,7 @@ const INITIAL: State = {
   error: "",
 };
 
-const ACTIVE_CHIP = "border-[var(--accent)] bg-[var(--accent)] font-semibold text-white";
+const ACTIVE_CHIP = "border-[var(--primary)] bg-[var(--primary-dark)] font-semibold text-[var(--on-primary)]";
 const IDLE_CHIP = "border-[var(--border)] text-[var(--text)] hover:border-[var(--accent)]";
 
 export function StructuresArea() {
@@ -239,7 +239,7 @@ export function StructuresArea() {
                   type="button"
                   onClick={() => void run()}
                   disabled={state.loading}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary-dark)] px-4 py-2 text-sm font-bold text-[var(--on-primary)] disabled:opacity-50"
                 >
                   {state.loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                   Показать

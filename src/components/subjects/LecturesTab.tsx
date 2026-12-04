@@ -35,10 +35,10 @@ export function LecturesTab({ activeLecture, lectureLoading, lectureError, subje
   return (
     <section className="card p-5">
       <h2 className="text-lg font-bold">Лекции</h2>
-      <p className="mt-1 text-sm text-slate-500">Лекции этого предмета — читаются прямо здесь.</p>
+      <p className="mt-1 text-sm text-[var(--muted)]">Лекции этого предмета — читаются прямо здесь.</p>
       {lectureLoading && (
-        <p role="status" aria-live="polite" className="mt-3 flex items-center gap-2 text-sm text-slate-500">
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-500" aria-hidden />
+        <p role="status" aria-live="polite" className="mt-3 flex items-center gap-2 text-sm text-[var(--muted)]">
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--primary)]" aria-hidden />
           Открываю лекцию…
         </p>
       )}
@@ -57,22 +57,22 @@ export function LecturesTab({ activeLecture, lectureLoading, lectureError, subje
               // Список длинный (десятки лекций): без названия в имени кнопки
               // скринридер читает подряд «Открыть, Открыть, Открыть» (B-211).
               aria-label={`Открыть лекцию «${lec.title}»`}
-              className="flex gap-3 rounded-xl border bg-slate-50 p-4 text-left transition hover:border-indigo-300 hover:bg-white"
+              className="flex gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 text-left transition hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]"
             >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--on-primary-soft)]">
                 <BookOpen className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold leading-snug">{lec.title}</span>
                   {planLectureWeeks.has(String(lec.id)) && (
-                    <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--on-primary-soft)]">
                       неделя {planLectureWeeks.get(String(lec.id))}
                     </span>
                   )}
                 </div>
                 {/* Превью, а не весь текст: `line-clamp` прячет вид, но не узлы. */}
-                {lec.summary && <p className="mt-1 line-clamp-2 text-xs text-slate-500">{previewText(lec.summary, 180)}</p>}
+                {lec.summary && <p className="mt-1 line-clamp-2 text-xs text-[var(--muted)]">{previewText(lec.summary, 180)}</p>}
               </div>
             </button>
           ))}

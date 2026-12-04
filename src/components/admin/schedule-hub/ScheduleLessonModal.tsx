@@ -96,8 +96,9 @@ export function ScheduleLessonModal({
             type="button"
             className="text-[var(--status-critical-fg)]"
             onClick={onDelete}
+            aria-label="Удалить занятие из расписания"
           >
-            <Trash2 className="inline h-4 w-4" /> Удалить
+            <Trash2 className="inline h-4 w-4" aria-hidden="true" /> Удалить
           </button>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={onClose}>Отмена</Button>

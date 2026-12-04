@@ -83,8 +83,8 @@ export function ChemistryArea() {
             className={clsx(
               "inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition",
               section === id
-                ? "border-indigo-600 bg-indigo-600 text-white"
-                : "border-[var(--border)] bg-white text-slate-700 hover:border-indigo-300",
+                ? "border-[var(--primary)] bg-[var(--primary-dark)] text-[var(--on-primary)]"
+                : "border-[var(--border)] bg-[var(--card)] text-[var(--text)] hover:border-[var(--primary)]",
             )}
           >
             <Icon className="h-4 w-4" /> {label}
@@ -96,7 +96,7 @@ export function ChemistryArea() {
       {section === "effects" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Электронные эффекты</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             ±I и ±M по заместителям, ориентация в аренах и следствия для кислотности, основности и реакций —
             с поиском и переходом в тест по теме 1.2.
           </p>
@@ -108,7 +108,7 @@ export function ChemistryArea() {
       {section === "elements" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Периодическая таблица</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             118 элементов: поиск по символу, названию или номеру, фильтр по категориям и карточка элемента.
           </p>
           <div className="mt-4">
@@ -119,7 +119,7 @@ export function ChemistryArea() {
       {section === "reactions" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Уравнивание реакций</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Метод Гаусса над точными дробями: минимальные целые коэффициенты, проверка сохранения атомов и заряда.
           </p>
           <div className="mt-4">
@@ -130,7 +130,7 @@ export function ChemistryArea() {
       {section === "solutions" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Растворы и pH</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Разведение C₁V₁ = C₂V₂, pH сильных и слабых электролитов, буферные системы.
           </p>
           <div className="mt-4">
@@ -141,7 +141,7 @@ export function ChemistryArea() {
       {section === "practice" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Генератор вариантов</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Задачи по seed: пошаговые решения, проверка ответа, CSV и печать — вариант можно продиктовать группе.
           </p>
           <div className="mt-4">
@@ -152,7 +152,7 @@ export function ChemistryArea() {
       {section === "lab" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Виртуальная лаборатория</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Опыты органики из методички и расчётные симуляции: титрование, элемент Нернста, Бугер–Ламберт–Бер,
             кондуктометрия.
           </p>
@@ -164,7 +164,7 @@ export function ChemistryArea() {
       {section === "solubility" && (
         <section className="card p-4 sm:p-5">
           <h2 className="text-lg font-bold">Таблица растворимости</h2>
-          <p className="mt-1 text-sm text-slate-500">Катионы × анионы: где осадок, где газ, где раствор остаётся прозрачным.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">Катионы × анионы: где осадок, где газ, где раствор остаётся прозрачным.</p>
           <div className="mt-4">
             <SolubilityTableView />
           </div>

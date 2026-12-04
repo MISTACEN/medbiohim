@@ -65,11 +65,11 @@ export function AcademicGroupPanel({ page }: { page: AcademicAdminController }) 
                       </span>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Состав группы" onClick={() => void toggleMembers(id)}>
-                        {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                      <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Состав группы" aria-expanded={open} aria-label={`Состав группы «${g.name}»`} onClick={() => void toggleMembers(id)}>
+                        {open ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
                       </button>
-                      <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" onClick={() => startGroupEdit(g)}><Pencil className="h-4 w-4" /></button>
-                      <button type="button" className="rounded-lg border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" onClick={() => void deleteGroupAction(g)}><Trash2 className="h-4 w-4" /></button>
+                      <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" aria-label={`Редактировать группу «${g.name}»`} onClick={() => startGroupEdit(g)}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
+                      <button type="button" className="rounded-lg border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" aria-label={`Удалить группу «${g.name}»`} onClick={() => void deleteGroupAction(g)}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                     </div>
                   </div>
                 )}

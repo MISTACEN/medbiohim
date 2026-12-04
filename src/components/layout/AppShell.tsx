@@ -66,7 +66,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="lg:pl-64">
         <FallbackBanner />
         <TopBar onMenuClick={() => setMobileOpen(true)} />
-        <main id="main" className="min-h-[calc(100dvh-4rem)] px-3 pb-24 pt-3 sm:p-6 lg:p-8">
+        {/* pb — ровно высота меню + 24px: последняя кнопка страницы остаётся над
+            навигацией даже в конце прокрутки. Высота берётся из той же
+            переменной, что и в MobileNav (B-124/B-227). */}
+        <main
+          id="main"
+          data-app-main="nav-safe"
+          className="min-h-[calc(100dvh-4rem)] px-3 pb-[calc(var(--bottom-nav-safe)+24px)] pt-3 sm:px-6 sm:pb-[calc(var(--bottom-nav-safe)+24px)] sm:pt-6 lg:p-8"
+        >
           <Breadcrumbs />
           {children}
         </main>

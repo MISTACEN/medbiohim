@@ -35,7 +35,7 @@ export function MaterialViewerModal({ material, onClose }: { material: ApiMateri
           <h2 id={TITLE_ID} className="mt-1 text-xl font-extrabold text-slate-900">{active.title}</h2>
           {active.source?.name && <div className="mt-1 text-xs text-slate-500">Исходный файл: {active.source.name}</div>}
         </div>
-        <button type="button" className="rounded-xl p-2 hover:bg-slate-100" onClick={onClose} aria-label="Закрыть"><X className="h-5 w-5" /></button>
+        <button type="button" className="rounded-xl p-2 hover:bg-slate-100" onClick={onClose} aria-label="Закрыть просмотр документа"><X className="h-5 w-5" aria-hidden="true" /></button>
       </header>
       <div className="min-h-0 flex-1 overflow-auto p-5">
         <MaterialBody material={active} />

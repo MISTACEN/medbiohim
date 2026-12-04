@@ -29,6 +29,10 @@ function errorMessage(error?: { code?: string; message?: string } | null) {
 export default function Labs({ sessionId, subject }: LabsProps) {
   const { confirm, dialog } = useConfirm();
   const [templates, setTemplates] = useState<LabTemplate[]>([]);
+  // `available` отделяет «каталог ещё не опубликован» от «каталог пуст»:
+  // студенту важно понимать, чего именно не хватает, а не видеть вечное
+  // «доступных работ пока нет».
+  const [available, setAvailable] = useState<boolean | null>(null);
   const [active, setActive] = useState<LoadedSession | null>(null);
   const [currentAnswer, setCurrentAnswer] = useState("");
   const [loading, setLoading] = useState(true);
@@ -44,6 +48,7 @@ export default function Labs({ sessionId, subject }: LabsProps) {
     setLoading(false);
     if (result.ok) {
       setTemplates(result.data.items || []);
+      setAvailable(result.data.available !== false);
       setNote(result.data.available === false ? result.data.note || null : null);
     } else setError(errorMessage(result.error));
   }, [subject]);
@@ -192,12 +197,21 @@ export default function Labs({ sessionId, subject }: LabsProps) {
 
       <main className="labs-content">
         <div className="lab-cards">
-          {note ? (
+          {available === false ? (
+            <div className="rounded-2xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-4 text-sm leading-6 text-[var(--status-warn-fg)]">
+              <p className="font-semibold">Раздел лабораторных ещё не наполнен</p>
+              <p className="mt-1">
+                {note || "Каталог шаблонов лабораторных работ не опубликован."} Пока здесь нет ни одной работы, поэтому
+                раздел не обещает заданий: пошаговые работы появятся после публикации каталога кафедрой.
+              </p>
+            </div>
+          ) : note ? (
             <div className="rounded-2xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-4 text-sm text-[var(--status-warn-fg)]">{note}</div>
           ) : null}
-          {templates.length === 0 ? (
-            <p>Доступных лабораторных работ пока нет.</p>
-          ) : (
+          {available !== false && templates.length === 0 ? (
+            <p>Опубликованных лабораторных работ пока нет — каталог готовится.</p>
+          ) : null}
+          {available !== false && templates.length > 0 ? (
             templates.map((template) => (
               <LabCard
                 key={template.id}
@@ -206,7 +220,7 @@ export default function Labs({ sessionId, subject }: LabsProps) {
                 onStart={() => void handleStartLab(template.id)}
               />
             ))
-          )}
+          ) : null}
         </div>
       </main>
     </div>

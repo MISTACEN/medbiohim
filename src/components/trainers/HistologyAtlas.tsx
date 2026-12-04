@@ -495,7 +495,7 @@ export function HistologyAtlas({
                       className="group overflow-hidden rounded-xl border border-[var(--border)] bg-white text-left shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:border-indigo-300 enabled:hover:shadow-md disabled:opacity-60"
                     >
                       <div className="relative aspect-square bg-slate-100">
-                        {id ? <AtlasThumb id={id} /> : null}
+                        {id ? <AtlasThumb id={id} alt={name} /> : null}
                         <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-black/65 px-2 py-1 text-[10px] font-bold text-white backdrop-blur">
                           <Maximize2 className="h-3 w-3" /> Открыть
                         </span>

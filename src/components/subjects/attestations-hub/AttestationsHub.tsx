@@ -13,9 +13,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getColloquiums } from "@/components/physiology/colloquium/registry";
 import {
-  ATTESTATION_KINDS,
   KIND_LABELS,
   attestationsQuery,
+  availableKinds,
   kindCounter,
   parseKind,
   pickKind,
@@ -86,15 +86,7 @@ export function AttestationsHub({
 
   // Плашка kind видна, если у неё есть содержимое. Пока счётчики грузятся —
   // не прячем: иначе экран «прыгает» после ответа API. Ноль — прячем всегда.
-  const available = useMemo(
-    () =>
-      ATTESTATION_KINDS.filter((candidate) => {
-        if (candidate === "colloquium") return sections.length > 0;
-        if (!counts) return true;
-        return counts[candidate] > 0;
-      }),
-    [sections.length, counts],
-  );
+  const available = useMemo(() => availableKinds(sections.length, counts), [sections.length, counts]);
 
   const kind = pickKind(requestedKind, available);
   const section = pickSection(requestedSection, sections);

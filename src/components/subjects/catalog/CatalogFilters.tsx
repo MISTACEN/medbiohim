@@ -22,14 +22,14 @@ export function CatalogFilters({ page }: { page: CatalogPageState }) {
       <div className="card flex flex-wrap items-end gap-3 p-4">
         <label className="min-w-[160px] flex-1">
           <span className="mb-1 block text-xs font-medium text-[var(--muted)]">Курс</span>
-          <select value={course} onChange={(e) => setCourse(e.target.value ? Number(e.target.value) : "")} className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm">
+          <select value={course} onChange={(e) => setCourse(e.target.value ? Number(e.target.value) : "")} className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text)]">
             <option value="">Все</option>
             {[1, 2, 3, 4, 5, 6].map((c) => <option key={c} value={c}>{c} курс</option>)}
           </select>
         </label>
         <label className="min-w-[160px] flex-1">
           <span className="mb-1 block text-xs font-medium text-[var(--muted)]">Семестр</span>
-          <select value={semester} onChange={(e) => setSemester(e.target.value ? Number(e.target.value) : "")} className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm">
+          <select value={semester} onChange={(e) => setSemester(e.target.value ? Number(e.target.value) : "")} className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text)]">
             <option value="">Все</option>
             {sems.map((s) => <option key={s} value={s}>{s} семестр</option>)}
           </select>

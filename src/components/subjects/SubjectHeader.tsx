@@ -20,14 +20,17 @@ export function SubjectHeader({ page }: { page: SubjectController }) {
 
   return (
     <>
-      <Link href="/subjects" className="inline-flex min-h-11 items-center gap-1 text-sm text-primary hover:underline">
+      <Link href="/subjects" className="inline-flex min-h-11 items-center gap-1 text-sm text-[var(--on-primary-soft)] hover:underline">
         <ChevronLeft className="h-4 w-4" />К предметам
       </Link>
 
-      <header className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-6 shadow-sm">
-        <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">Предмет · Курс · Семестр</p>
+      <header
+        className="rounded-2xl border border-[var(--border)] p-6 shadow-sm"
+        style={{ backgroundImage: "linear-gradient(135deg, var(--hero-from), var(--hero-to))" }}
+      >
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--on-primary-soft)]">Предмет · Курс · Семестр</p>
         <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{subject?.name}</h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-[var(--muted)]">
           {course} курс · {semester(sem)} · {sem}
           {subject?.control_type
             ? " · " +
@@ -36,14 +39,14 @@ export function SubjectHeader({ page }: { page: SubjectController }) {
         </p>
       </header>
 
-      <section className="card border-indigo-100 bg-indigo-50/40 p-4">
+      <section className="card p-4">
         <div className="flex flex-wrap gap-2 text-sm">
           <b>Учебная нагрузка:</b>
           {subject?.total_hours != null && <span>{subject.total_hours} ч</span>}
           {subject?.credits != null && <span>· {subject.credits} з.е.</span>}
         </div>
         {gradebook.length > 0 && (
-          <div className="mt-2 text-sm text-slate-600">
+          <div className="mt-2 text-sm text-[var(--muted)]">
             <b>Для зачётки:</b>{" "}
             {gradebook.map((g: any, i: number) => (
               <span key={i}>

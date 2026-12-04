@@ -16,6 +16,7 @@ import {
 import { useAuth } from "@/components/auth/AuthProvider";
 import { resolveSubjectSlug, subjectDisplayName } from "@/lib/subjectSlug";
 import { useApiRequest } from "@/hooks/useApiRequest";
+import { friendlyApiError } from "@/lib/errors";
 
 import { KINDS, PAGE_SIZE, UUID, subjectRank, type SubjectOption } from "./model";
 
@@ -65,7 +66,7 @@ export function usePracticeData() {
     try {
       const result: any = await listQuestionSubjects();
       if (!result.ok) {
-        return { subjects: [], error: result.error?.message || "Не удалось загрузить предметы." };
+        return { subjects: [], error: friendlyApiError(result.error) || "Не удалось загрузить предметы." };
       }
       const map = new Map<string, SubjectOption>();
       for (const raw of result.data?.items || []) {
@@ -152,7 +153,7 @@ export function usePracticeData() {
         include_answer: 1,
       });
       if (!result.ok) {
-        return { items: [], total: 0, error: result.error?.message || "Не удалось загрузить вопросы." };
+        return { items: [], total: 0, error: friendlyApiError(result.error) || "Не удалось загрузить вопросы." };
       }
       return { items: result.data?.items || [], total: Number(result.data?.total || 0), error: null };
     } catch {
@@ -224,7 +225,7 @@ export function usePracticeData() {
       const [questionResult, notesResult]: any[] = await Promise.all([getQuestion(id), listNotes()]);
       if (sequence !== openSequence.current) return;
       if (!questionResult.ok) {
-        setActionError(questionResult.error?.message || "Не удалось открыть вопрос.");
+        setActionError(friendlyApiError(questionResult.error) || "Не удалось открыть вопрос.");
         setSelectedLoading(false);
         return;
       }
@@ -248,7 +249,7 @@ export function usePracticeData() {
     if (!selected) return;
     const result: any = await toggleFavorite("question", selected.id);
     if (!result.ok) {
-      setActionError(result.error?.message || "Не удалось изменить избранное.");
+      setActionError(friendlyApiError(result.error) || "Не удалось изменить избранное.");
       return;
     }
     setFavoriteIds((previous) => {
@@ -267,7 +268,7 @@ export function usePracticeData() {
     const result: any = await upsertNote("question", selected.id, savedNote);
     setNoteSaving(false);
     if (!result.ok) {
-      setActionError(result.error?.message || "Не удалось сохранить заметку.");
+      setActionError(friendlyApiError(result.error) || "Не удалось сохранить заметку.");
       return;
     }
     setSavedMessage("Заметка сохранена");

@@ -135,13 +135,17 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
             <span className="grid h-7 w-7 place-items-center rounded-lg bg-indigo-50 font-mono text-xs font-bold text-indigo-600">
               {String(stageIndex + 1).padStart(2, "0")}
             </span>
+            <label htmlFor={`stage-title-${stageIndex}`} className="sr-only">Название этапа {stageIndex + 1}</label>
             <input
+              id={`stage-title-${stageIndex}`}
               value={stage.title}
               onChange={(e) => updateStage(stageIndex, { title: e.target.value })}
               className={`${inputClass} max-w-sm font-semibold`}
               placeholder="Название этапа"
             />
+            <label htmlFor={`stage-description-${stageIndex}`} className="sr-only">Описание этапа {stageIndex + 1}</label>
             <input
+              id={`stage-description-${stageIndex}`}
               value={stage.description || ""}
               onChange={(e) => updateStage(stageIndex, { description: e.target.value })}
               className={`${inputClass} max-w-md`}
@@ -154,7 +158,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
               <button type="button" onClick={() => moveStage(stageIndex, 1)} disabled={stageIndex === draft.stages.length - 1} className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--border)] text-slate-500 disabled:opacity-30" aria-label="Ниже">
                 <ArrowDown className="h-4 w-4" />
               </button>
-              <button type="button" onClick={() => void removeStage(stageIndex)} className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]" aria-label="Удалить этап">
+              <button type="button" onClick={() => void removeStage(stageIndex)} className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]" aria-label={`Удалить этап ${stageIndex + 1}${stage.title ? ` — ${stage.title}` : ""}`}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>

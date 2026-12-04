@@ -88,10 +88,10 @@ export default function ExamQuestionsPanel({ subjectSlug }: { subjectSlug: strin
   if (loading) {
     return (
       <div className="card space-y-3 p-5" aria-label="Загрузка вопросов">
-        <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
-        <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
-        <div className="h-3 w-5/6 animate-pulse rounded bg-slate-100" />
-        <div className="h-3 w-2/3 animate-pulse rounded bg-slate-100" />
+        <div className="h-4 w-40 animate-pulse rounded bg-[var(--border)]" />
+        <div className="h-3 w-full animate-pulse rounded bg-[var(--background)]" />
+        <div className="h-3 w-5/6 animate-pulse rounded bg-[var(--background)]" />
+        <div className="h-3 w-2/3 animate-pulse rounded bg-[var(--background)]" />
       </div>
     );
   }
@@ -103,22 +103,22 @@ export default function ExamQuestionsPanel({ subjectSlug }: { subjectSlug: strin
   return (
     <section className="space-y-4">
       <div className="rounded-2xl border bg-[var(--card)] p-5" style={{ borderColor: "var(--border)" }}>
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--on-primary-soft)]">
           <ListChecks className="h-4 w-4" /> Вопросы к экзамену
         </div>
         <h2 className="mt-1.5 font-serif text-xl font-semibold">Что спросят на экзамене</h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">
           Перечень вопросов кафедры: {total > 0 ? `${total} вопросов` : "пока пусто"}. Отмечайте, что уже разобрано, и повторяйте по темам.
         </p>
 
         <form onSubmit={submitSearch} className="mt-4 flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Найти вопрос по тексту"
-              className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm"
+              className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] py-2 pl-9 pr-3 text-sm text-[var(--text)]"
               aria-label="Поиск по вопросам к экзамену"
             />
           </div>
@@ -129,7 +129,7 @@ export default function ExamQuestionsPanel({ subjectSlug }: { subjectSlug: strin
                 setTopic(event.target.value);
                 setAppliedQuery(query.trim());
               }}
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+              className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm text-[var(--text)]"
               aria-label="Тема"
             >
               <option value="">Все темы</option>
@@ -166,16 +166,16 @@ export default function ExamQuestionsPanel({ subjectSlug }: { subjectSlug: strin
             return (
               <li key={item.id} className="rounded-2xl border bg-[var(--card)] p-4" style={{ borderColor: "var(--border)" }}>
                 <div className="flex items-start gap-3">
-                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-xs font-bold text-indigo-600">
+                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--primary-soft)] text-xs font-bold text-[var(--on-primary-soft)]">
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm leading-6" style={{ color: "var(--text)" }}>
                       {item.text}
                     </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-                      {item.topic && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold">{item.topic}</span>}
-                      {item.type && <span className="rounded-full bg-slate-50 px-2 py-0.5">{item.type}</span>}
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
+                      {item.topic && <span className="rounded-full bg-[var(--status-neutral-bg)] px-2 py-0.5 font-semibold text-[var(--status-neutral-fg)]">{item.topic}</span>}
+                      {item.type && <span className="rounded-full bg-[var(--background)] px-2 py-0.5 text-[var(--muted)]">{item.type}</span>}
                       {item.has_answer ? (
                         /* B-230: у 30+ кнопок было одно доступное имя на всех —
                            скринридер не различал, к какому вопросу ответ.
@@ -197,7 +197,7 @@ export default function ExamQuestionsPanel({ subjectSlug }: { subjectSlug: strin
                       )}
                     </div>
                     {open && item.answer && (
-                      <div className="mt-2 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+                      <div className="mt-2 rounded-xl bg-[var(--background)] p-3 text-sm leading-6 text-[var(--text)]">
                         <ChemRichText text={item.answer} className="space-y-1" />
                       </div>
                     )}

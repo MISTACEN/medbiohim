@@ -18,7 +18,7 @@ export function LatinArea() {
     <section className="space-y-3">
       <div>
         <h2 className="text-lg font-bold">Латинский язык</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Формы рецептов по Чернявскому: разделы, поиск и карточки Rp./Da./Signa, плюс конспекты по
           терминам, афоризмам и фармакологии.
         </p>
@@ -37,7 +37,9 @@ export function LatinArea() {
             aria-pressed={tab === id}
             className={[
               "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
-              tab === id ? "bg-[var(--primary)] text-white" : "hover:bg-[var(--primary-soft)]",
+              tab === id
+                ? "bg-[var(--primary-dark)] text-[var(--on-primary)]"
+                : "text-[var(--muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--text)]",
             ].join(" ")}
           >
             {label}

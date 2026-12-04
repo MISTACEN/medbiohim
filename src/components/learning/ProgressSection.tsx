@@ -118,17 +118,17 @@ export function ProgressSection() {
             <RadialProgress value={overall} label="общий" />
           </div>
           <div className="card flex flex-col items-center justify-center py-6">
-            {avg !== null ? <RadialProgress value={avg} label="балл" color="#10B981" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
+            {avg !== null ? <RadialProgress value={avg} label="балл" color="var(--status-ok-fg)" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
             <p className="mt-2 text-xs text-[var(--muted)]">{avg !== null ? "среднее по тестам" : "пока нет оценённых попыток"}</p>
           </div>
           <div className="card flex flex-col items-center justify-center py-6">
-            {tests.attempts > 0 ? <RadialProgress value={testPct} label="тесты" color="#6366F1" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
+            {tests.attempts > 0 ? <RadialProgress value={testPct} label="тесты" color="var(--primary)" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
             <p className="mt-2 text-xs text-[var(--muted)]">
               {tests.finished ?? 0}/{tests.attempts} завершено
             </p>
           </div>
           <div className="card flex flex-col items-center justify-center py-6">
-            {hw.total > 0 ? <RadialProgress value={hwPct} label="ДЗ" color="#F59E0B" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
+            {hw.total > 0 ? <RadialProgress value={hwPct} label="ДЗ" color="var(--status-warn-fg)" /> : <div className="text-3xl font-bold text-[var(--muted)]">—</div>}
             <p className="mt-2 text-xs text-[var(--muted)]">
               {hw.total > 0 ? String(hw.done) + "/" + String(hw.total) + " сдано" : "пока нет заданий"}
             </p>
@@ -158,7 +158,7 @@ export function ProgressSection() {
                 {summary.focus.map((item) => (
                   <li key={item.subject_id} className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="rounded-full bg-[var(--status-critical-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--status-critical-fg)] tabular-nums">{item.accuracy}%</span>
-                    <Link href={`/subjects/${item.slug || item.subject_id}`} className="font-medium text-indigo-700 hover:underline">
+                    <Link href={`/subjects/${item.slug || item.subject_id}`} className="font-medium text-[var(--on-primary-soft)] hover:underline">
                       {item.name || "Предмет"}
                     </Link>
                     <span className="text-xs text-[var(--muted)]">по {item.source}</span>
@@ -177,7 +177,7 @@ export function ProgressSection() {
                   return (
                     <div key={s.subject_id}>
                       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                        <Link href={`/subjects/${s.slug || s.subject_id}`} className="font-medium text-[var(--text)] hover:text-indigo-700">
+                        <Link href={`/subjects/${s.slug || s.subject_id}`} className="font-medium text-[var(--text)] hover:text-[var(--on-primary-soft)]">
                           {s.name || "Предмет"}
                         </Link>
                         <span className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
@@ -256,14 +256,14 @@ export function ProgressSection() {
             <div className="card p-4 text-sm text-[var(--text)]">
               Карточки SRS: всего {summary.srs.total}, к повтору{" "}
               <b className={summary.srs.due ? "text-[var(--status-warn-fg)]" : "text-[var(--status-ok-fg)]"}>{summary.srs.due}</b> —{" "}
-              <Link href="/cards" className="font-semibold text-indigo-600">повторить в карточках</Link>.
+              <Link href="/cards" className="font-semibold text-[var(--on-primary-soft)]">повторить в карточках</Link>.
             </div>
           )}
         </>
       )}
 
       <div className="card flex items-start gap-3">
-        <Award className="mt-0.5 h-5 w-5 text-indigo-600" />
+        <Award className="mt-0.5 h-5 w-5 text-[var(--on-primary-soft)]" />
         <div>
           <div className="font-semibold">Как считается</div>
           <p className="mt-1 text-sm text-[var(--muted)]">

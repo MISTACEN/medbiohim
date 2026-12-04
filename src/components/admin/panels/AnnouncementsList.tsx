@@ -75,7 +75,7 @@ export function AnnouncementsList({
                   <button type="button" className="text-slate-600" disabled={busy === "pin-" + a.id} onClick={() => onTogglePinned(a)}>
                     {a.pinned ? "Открепить" : "Закрепить"}
                   </button>
-                  <button type="button" className="text-[var(--status-critical-fg)]" onClick={() => onDelete(a)}>
+                  <button type="button" className="text-[var(--status-critical-fg)]" aria-label={`Удалить объявление «${a.title}»`} onClick={() => onDelete(a)}>
                     Удалить
                   </button>
                 </div>

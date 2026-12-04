@@ -2,11 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* B-164: текст на сплошной заливке и на мягкой подсветке выбора.
+   В тёмных темах белый на --primary даёт 3.4–4.0:1, а --primary на
+   --primary-soft — 2.56:1, поэтому активная вкладка красится --primary-dark,
+   а акцентные чипы берут --on-primary-soft. */
 :root,
 html[data-theme="classic-light"] {
   --primary: #2563eb;
   --primary-dark: #1d4ed8;
   --primary-soft: #eff6ff;
+  --on-primary: #ffffff;
+  --on-primary-soft: #1d4ed8;
   --accent: #3b82f6;
   --success: #10b981;
   --danger: #ef4444;
@@ -46,6 +52,7 @@ html[data-theme="classic-light"] {
   --hero-to: #f8fafc;
   --body-art: none;
   --glass-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
+  color-scheme: light;
 }
 
 html[data-theme="classic-dark"],
@@ -53,6 +60,8 @@ html.dark[data-theme="classic-dark"] {
   --primary: #3b82f6;
   --primary-dark: #2563eb;
   --primary-soft: #1e3a5f;
+  --on-primary: #ffffff;
+  --on-primary-soft: #93c5fd;
   --accent: #60a5fa;
   --success: #34d399;
   --danger: #f87171;
@@ -91,6 +100,7 @@ html.dark[data-theme="classic-dark"] {
   --hero-to: #111827;
   --body-art: none;
   --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
 }
 
 html[data-theme="midnight"],
@@ -98,6 +108,8 @@ html.dark[data-theme="midnight"] {
   --primary: #6366f1;
   --primary-dark: #4f46e5;
   --primary-soft: #312e81;
+  --on-primary: #ffffff;
+  --on-primary-soft: #c7d2fe;
   --accent: #8b5cf6;
   --success: #10b981;
   --danger: #f43f5e;
@@ -136,12 +148,15 @@ html.dark[data-theme="midnight"] {
   --hero-to: #0f0a1a;
   --body-art: none;
   --glass-shadow: 0 14px 42px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
 }
 
 html[data-theme="aurora-glass"] {
   --primary: #168cff;
   --primary-dark: #0b73de;
   --primary-soft: #e4f7ff;
+  --on-primary: #ffffff;
+  --on-primary-soft: #1d4ed8;
   --accent: #20cdb0;
   --success: #18b783;
   --danger: #f05270;
@@ -181,12 +196,15 @@ html[data-theme="aurora-glass"] {
   --hero-to: rgba(235, 255, 247, 0.84);
   --body-art: radial-gradient(circle at 8% 12%, rgba(69, 209, 255, 0.28), transparent 31%), radial-gradient(circle at 88% 18%, rgba(42, 224, 188, 0.2), transparent 27%), radial-gradient(circle at 58% 88%, rgba(98, 167, 255, 0.16), transparent 30%);
   --glass-shadow: 0 18px 55px rgba(31, 141, 191, 0.12);
+  color-scheme: light;
 }
 
 html[data-theme="medical-glass"] {
   --primary: #2b74e8;
   --primary-dark: #205dcc;
   --primary-soft: #e8f2ff;
+  --on-primary: #ffffff;
+  --on-primary-soft: #1d4ed8;
   --accent: #7767ed;
   --success: #19ad83;
   --danger: #ed5271;
@@ -226,12 +244,15 @@ html[data-theme="medical-glass"] {
   --hero-to: rgba(240, 233, 255, 0.88);
   --body-art: radial-gradient(circle at 6% 8%, rgba(55, 151, 255, 0.18), transparent 28%), radial-gradient(circle at 92% 12%, rgba(126, 108, 239, 0.16), transparent 25%), linear-gradient(180deg, rgba(255,255,255,0.35), transparent 42%);
   --glass-shadow: 0 18px 50px rgba(67, 115, 175, 0.12);
+  color-scheme: light;
 }
 
 html[data-theme="crystal-glass"] {
   --primary: #198fe7;
   --primary-dark: #0e75c8;
   --primary-soft: #e9f8ff;
+  --on-primary: #ffffff;
+  --on-primary-soft: #1d4ed8;
   --accent: #5e8df7;
   --success: #19b690;
   --danger: #f05a79;
@@ -271,6 +292,7 @@ html[data-theme="crystal-glass"] {
   --hero-to: rgba(243, 245, 255, 0.94);
   --body-art: radial-gradient(circle at 10% 18%, rgba(74, 204, 247, 0.15), transparent 24%), radial-gradient(circle at 88% 17%, rgba(83, 126, 243, 0.12), transparent 24%), radial-gradient(circle at 50% 100%, rgba(94, 231, 196, 0.08), transparent 34%);
   --glass-shadow: 0 16px 44px rgba(48, 119, 179, 0.09);
+  color-scheme: light;
 }
 
 /* F9: плотность интерфейса — компактный режим уменьшает отступы таблиц. */
@@ -303,7 +325,7 @@ body {
   .card { @apply rounded-2xl border p-5 shadow-sm transition-all duration-300; background: var(--card); border-color: var(--border); color: var(--text); box-shadow: var(--glass-shadow); }
   .card:hover { @apply -translate-y-0.5 shadow-md; }
   .btn-primary { @apply rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98]; background: linear-gradient(135deg, var(--primary), var(--accent)); }
-  .btn-secondary { @apply rounded-xl border px-4 py-2.5 text-sm font-semibold transition; border-color: var(--border); color: var(--primary); background: var(--card); }
+  .btn-secondary { @apply rounded-xl border px-4 py-2.5 text-sm font-semibold transition; border-color: var(--border); color: var(--on-primary-soft); background: var(--card); }
   .btn-pill { @apply rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-sm; background: linear-gradient(135deg, var(--primary), var(--accent)); }
   /* Этап D: опасное действие. Геометрия и поведение — как у .btn-primary,
      меняется только тон (критический статус темы). */
@@ -452,6 +474,8 @@ html[data-theme="aero-glass"] {
   --primary: #087fe8;
   --primary-dark: #0068c7;
   --primary-soft: #e9f8ff;
+  --on-primary: #ffffff;
+  --on-primary-soft: #1d4ed8;
   --accent: #18c8a8;
   --success: #11b884;
   --danger: #ef5875;
@@ -470,6 +494,7 @@ html[data-theme="aero-glass"] {
   --hero-to: rgba(49,205,166,.95);
   --body-art: radial-gradient(circle at 7% 9%,rgba(122,221,255,.48),transparent 30%),radial-gradient(circle at 92% 17%,rgba(71,231,184,.24),transparent 27%);
   --glass-shadow: 0 18px 50px rgba(23,126,184,.13);
+  color-scheme: light;
 }
 html[data-theme="aero-glass"] .card,
 html[data-theme="aero-glass"] .hero-banner {
@@ -882,6 +907,15 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 button, select {
   -webkit-appearance: none;
 }
+
+/* B-164: раскрытый список <select> рисует ОС, а не Tailwind: без явных цветов
+   опции остаются системно-белыми, и «Все разделы» в тёмной теме светится
+   белой полосой. color-scheme задан в блоке каждой темы. */
+select option,
+select optgroup {
+  background-color: var(--card);
+  color: var(--text);
+}
 button {
   cursor: pointer;
 }
@@ -1010,18 +1044,35 @@ button {
    уводит из тренажёра. Высота считается по той же формуле, что в MobileNav:
    6px (pt-1.5) + 56px (пункт min-h-14) + max(8px, safe-area). */
 :root {
+  /* Единственная формула высоты меню: 6px (pt-1.5) + 56px (min-h-14) +
+     max(8px, env(safe-area-inset-bottom)). Те же числа — в src/lib/bottomNav.ts. */
   --bottom-nav-height: calc(62px + max(8px, env(safe-area-inset-bottom)));
+  /* Высота меню + 8px просвета: позиция липких кнопок и запас контента. */
+  --bottom-nav-safe: calc(var(--bottom-nav-height) + 8px);
 }
 
 @media (max-width: 1023px) {
+  /* Якорные переходы и scrollIntoView не ставят элемент под меню. */
+  html {
+    scroll-padding-bottom: var(--bottom-nav-safe);
+  }
+  #main,
+  a[href],
+  button,
+  input,
+  select,
+  textarea,
+  [role="button"] {
+    scroll-margin-bottom: var(--bottom-nav-safe);
+  }
   /* Место под липкий ряд действий в конце прокрутки. */
   .page-above-nav {
-    padding-bottom: calc(var(--bottom-nav-height) + 68px);
+    padding-bottom: calc(var(--bottom-nav-safe) + 24px);
   }
   /* Ряд главных кнопок липнет НИЖЕ контента, но ВЫШЕ меню. */
   .cta-above-nav {
     position: sticky;
-    bottom: calc(var(--bottom-nav-height) + 8px);
+    bottom: var(--bottom-nav-safe);
     z-index: 40;
     background: var(--card);
     border-top: 1px solid var(--border);

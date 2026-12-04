@@ -152,15 +152,20 @@ export default function TicketGenerator({ slug, subjectName }: { slug: string; s
               <option value="practice">Практика (с эталоном)</option>
               <option value="exam">Экзамен</option>
             </select>
-            <button
-              type="button"
-              className="btn-primary inline-flex items-center justify-center gap-2 text-sm md:col-span-4"
-              onClick={() => void genTicket()}
-              disabled={busy || !bankId}
-            >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-              Сгенерировать билет
-            </button>
+            {/* B-227: на телефоне кнопка в покое попадала в полосу нижнего меню
+                (top 812 при окне 844). Ряд липнет НАД меню, поэтому генерация
+                доступна при любом положении прокрутки. */}
+            <div className="cta-above-nav md:col-span-4" data-cta-bar="sticky">
+              <button
+                type="button"
+                className="btn-primary inline-flex w-full items-center justify-center gap-2 text-sm"
+                onClick={() => void genTicket()}
+                disabled={busy || !bankId}
+              >
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                Сгенерировать билет
+              </button>
+            </div>
           </div>
           {banksError && !banks.length && (
             <p className="mt-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]">

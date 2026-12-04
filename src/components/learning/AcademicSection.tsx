@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar, CheckCircle2, Clock3, RefreshCw, Sparkles, TriangleAlert } from "lucide-react";
+import { Calendar, CheckCircle2, Clock3, RefreshCw, RotateCw, Sparkles, TriangleAlert } from "lucide-react";
 import { getAcademicState, generateAcademicAiPlan, syncAcademicState, type AcademicState } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import GlobalNextSession from "@/components/subjects/GlobalNextSession";
@@ -85,9 +85,9 @@ export function AcademicSection() {
           </div>
           <div className="flex gap-2">
             <Link href="/study#prep" className="inline-flex items-center gap-2 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--text)]"><Sparkles className="h-4 w-4"/> План подготовки</Link>
-            <button onClick={syncNow} disabled={syncing} className="inline-flex items-center gap-2 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--text)] disabled:opacity-50"><RefreshCw className="h-4 w-4"/> {syncing ? "Синхронизируем…" : "Синхронизировать"}</button>
-            <button onClick={load} className="inline-flex items-center gap-2 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--text)]">
-              <RefreshCw className="h-4 w-4"/> Обновить
+            <button onClick={syncNow} disabled={syncing} aria-label="Синхронизировать с расписанием" title="Подтянуть занятия из расписания" className="inline-flex items-center gap-2 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--text)] disabled:opacity-50"><RefreshCw className="h-4 w-4" aria-hidden="true"/> {syncing ? "Синхронизируем…" : "Синхронизировать"}</button>
+            <button onClick={load} aria-label="Обновить данные" title="Перечитать академическое состояние" className="inline-flex items-center gap-2 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold text-[var(--text)]">
+              <RotateCw className="h-4 w-4" aria-hidden="true"/> Обновить
             </button>
             <button onClick={makePlan} disabled={generating} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
               <Sparkles className="h-4 w-4"/> {generating ? "Анализ…" : "Сформировать план"}

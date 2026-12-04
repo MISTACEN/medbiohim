@@ -90,7 +90,9 @@ export function LoginMethodsPanel({ form }: { form: LoginFormView }) {
             </div>
 
             <form onSubmit={form.onMagic} className="flex gap-2">
+              <label htmlFor="login-magic-email" className="sr-only">Email для ссылки</label>
               <input
+                id="login-magic-email"
                 type="email"
                 required
                 value={form.magicEmail}

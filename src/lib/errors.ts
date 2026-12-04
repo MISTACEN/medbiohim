@@ -4,6 +4,12 @@
  * Технические строки (`HTTP 500`, `not found`, `undefined`) не должны попадать
  * в интерфейс студента: их заменяет описание из этого словаря, а действие
  * («Повторить») даёт компонент `ErrorState`.
+ *
+ * Каноническое имя функции — `friendlyApiError`: именно она вызывается на
+ * границе транспорта (`src/lib/api/client.ts`), поэтому сырые англоязычные
+ * строки платформы (Vercel Security Checkpoint отдаёт 403 «challenge») не
+ * доходят до компонентов. `describeApiError` остаётся алиасом для старых
+ * импортов.
  */
 const CODE_TEXT: Record<string, string> = {
   NETWORK: "Нет связи с сервером. Проверьте интернет и попробуйте снова.",
@@ -13,7 +19,7 @@ const CODE_TEXT: Record<string, string> = {
   INVALID_REFRESH: "Сессия истекла. Войдите заново — открытая страница сохранится.",
   NO_REFRESH_TOKEN: "Сессия требует повторного входа.",
   REFRESH_FAILED: "Не удалось продлить сессию. Войдите заново.",
-  FORBIDDEN: "Недостаточно прав для этого действия.",
+  FORBIDDEN: "Нет доступа: у вашей учётной записи нет прав на этот раздел. Вернитесь назад или войдите под другой учётной записью.",
   NOT_FOUND: "Запись не найдена: возможно, её удалили или перенесли.",
   VALIDATION: "Проверьте заполненные поля.",
   VALIDATION_ERROR: "Проверьте заполненные поля.",
@@ -34,7 +40,7 @@ const CODE_TEXT: Record<string, string> = {
 const STATUS_TEXT: Record<number, string> = {
   400: "Запрос отклонён сервером. Проверьте введённые данные.",
   401: "Нужно войти заново.",
-  403: "Недостаточно прав для этого действия.",
+  403: "Нет доступа: у вашей учётной записи нет прав на этот раздел. Вернитесь назад или войдите под другой учётной записью.",
   404: "Раздел или запись не найдены.",
   408: "Сервер отвечает слишком долго. Попробуйте ещё раз.",
   429: "Слишком много запросов. Подождите минуту и повторите.",
@@ -60,16 +66,34 @@ export function isTechnicalMessage(text: string): boolean {
   return /[A-Za-z]/.test(value);
 }
 
-export function describeApiError(
-  error?: { code?: string; message?: string } | null,
+/**
+ * Код/сообщение ошибки API → русский текст для интерфейса.
+ *
+ * Правило одно и то же для всех экранов: русское `message` сервера
+ * показывается как есть, всё машинное (английский текст, «HTTP 500», код без
+ * букв, пустая строка) заменяется словарём по коду, затем по HTTP-статусу.
+ * Так ни одна английская строка платформы не попадает в UI.
+ */
+export function friendlyApiError(
+  error?: { code?: string; message?: string } | string | null,
   status?: number
 ): string {
-  const message = String(error?.message || "").trim();
+  // Транспорт иногда отдаёт ошибку строкой (`{"error":"challenge"}`).
+  const raw = typeof error === "string" ? { message: error } : error;
+  const message = String(raw?.message || "").trim();
   if (message && !isTechnicalMessage(message)) return message;
-  const code = String(error?.code || "").trim().toUpperCase();
+  const code = String(raw?.code || "").trim().toUpperCase();
   if (code && CODE_TEXT[code]) return CODE_TEXT[code];
   if (status && STATUS_TEXT[status]) return STATUS_TEXT[status];
   return DEFAULT_ERROR_TEXT;
+}
+
+/** Историческое имя: оставлено, чтобы не переписывать существующие импорты. */
+export function describeApiError(
+  error?: { code?: string; message?: string } | string | null,
+  status?: number
+): string {
+  return friendlyApiError(error, status);
 }
 
 export function describeStatus(status: number): string {

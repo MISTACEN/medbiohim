@@ -60,8 +60,8 @@ export function AcademicSubjectPanel({ page }: { page: AcademicAdminController }
                 {s.semester && <span className="ml-2 text-slate-400">· {s.semester} семестр</span>}
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" onClick={() => startSubjectEdit(s)}><Pencil className="h-4 w-4" /></button>
-                <button type="button" className="rounded-lg border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" onClick={() => void deleteSubjectAction(s)}><Trash2 className="h-4 w-4" /></button>
+                <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" aria-label={`Редактировать предмет «${s.name}»`} onClick={() => startSubjectEdit(s)}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
+                <button type="button" className="rounded-lg border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" aria-label={`Удалить предмет «${s.name}»`} onClick={() => void deleteSubjectAction(s)}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
               </div>
             </div>
           )))}

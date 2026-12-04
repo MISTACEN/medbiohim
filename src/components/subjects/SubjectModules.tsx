@@ -61,7 +61,7 @@ export default function SubjectModules({
             <Compass className="h-5 w-5 text-[var(--primary)]" />
             Инструменты для этого предмета
           </h2>
-          <p className="mt-1 max-w-2xl text-sm text-slate-500">
+          <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
             Подобраны по содержанию {subjectAreaName(areaKey).toLowerCase()}: один и тот же модуль
             открывается с предметным контекстом из любой связанной дисциплины.
           </p>
@@ -137,7 +137,7 @@ function ModuleCard({
       {relationTopics.length ? (
         <span className="mt-2 flex flex-wrap gap-1">
           {relationTopics.slice(0, 3).map((topic) => (
-            <span key={topic} className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--primary)]">
+            <span key={topic} className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--on-primary-soft)]">
               {topic}
             </span>
           ))}

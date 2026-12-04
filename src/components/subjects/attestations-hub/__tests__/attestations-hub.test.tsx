@@ -2,12 +2,14 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   attestationsQuery,
+  availableKinds,
   kindCounter,
   kindForTab,
   parseKind,
   pickKind,
   pickSection,
 } from "../config";
+import { COLLOQUIUM_SUBJECTS, getColloquiums } from "@/components/physiology/colloquium/registry";
 import { AttestationsHub } from "../AttestationsHub";
 
 /**
@@ -52,6 +54,11 @@ function Harness() {
       initialSection={params.get("section") || ""}
     />
   );
+}
+
+/** Предмет без коллоквиума в данных: гистология. */
+function HistologyHarness() {
+  return <AttestationsHub subjectSlug="histology" subjectName="Гистология" />;
 }
 
 async function mount() {
@@ -161,5 +168,29 @@ describe("чистая логика раздела", () => {
   it("адрес раздела собирается из двух осей", () => {
     expect(attestationsQuery("exam", "cns")).toBe("tab=attestations&kind=exam&section=cns");
     expect(attestationsQuery("colloquium", null)).toBe("tab=attestations&kind=colloquium");
+  });
+});
+
+
+describe("коллоквиум берётся из данных предмета, а не из хардкода", () => {
+  it("реестр ключуется слагом: у физиологии разделы, у гистологии и химии — пусто", () => {
+    expect(COLLOQUIUM_SUBJECTS).toContain("physiology");
+    expect(getColloquiums("physiology").length).toBeGreaterThan(0);
+    expect(getColloquiums("histology")).toEqual([]);
+    expect(getColloquiums("chemistry")).toEqual([]);
+    expect(getColloquiums("unknown-subject")).toEqual([]);
+  });
+
+  it("тип «Коллоквиум» показывается только при наличии разделов", () => {
+    expect(availableKinds(0, { control: 1 })).not.toContain("colloquium");
+    expect(availableKinds(3, { control: 1 })).toContain("colloquium");
+  });
+
+  it("у гистологии плашки коллоквиума нет, а рабочие типы остаются", async () => {
+    window.history.replaceState({}, "", "/subjects/histology?tab=attestations");
+    render(<HistologyHarness />);
+    await screen.findByRole("button", { name: /Контрольные/ });
+    expect(screen.queryByRole("button", { name: /Коллоквиумы/ })).toBeNull();
+    expect(screen.queryByTestId("colloquium")).toBeNull();
   });
 });

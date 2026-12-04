@@ -310,3 +310,125 @@ test("белый текст не ставится на сплошную стат
   }
   assert.deepEqual(offenders, [], `text-white на статусной заливке даёт 1.7:1 в тёмной теме:\n${offenders.join("\n")}`);
 });
+
+
+/* ── B-164: вкладки, селекты и чипы в тёмной теме ─────────────────────── */
+
+test("активная вкладка и акцентный чип читаются во всех темах (B-164)", async () => {
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    for (const key of ["--on-primary", "--on-primary-soft"]) {
+      if (!tokens.has(key)) failures.push(`${name}: не задан ${key}`);
+    }
+    const expectations = [
+      ["--on-primary", "--primary-dark", "активная вкладка"],
+      ["--on-primary-soft", "--primary-soft", "акцентный чип"],
+      ["--text", "--primary-soft", "выбранный чип"],
+    ];
+    for (const [fg, bg, what] of expectations) {
+      const ratio = pair(tokens, fg, bg);
+      if (ratio === null) {
+        failures.push(`${name}: ${what} — ${fg} на ${bg} не пара цветов`);
+        continue;
+      }
+      if (ratio < AA) failures.push(`${name}: ${what} (${fg} на ${bg}) = ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `вкладки и чипы в теме не читаются:\n${failures.join("\n")}`);
+});
+
+test("нативные селекты и их раскрытые списки идут от темы (B-164)", async () => {
+  const src = await css();
+  const rule = /select option\s*,\s*select optgroup\s*\{([^}]*)\}/.exec(src);
+  assert.ok(rule, "нет правила option/optgroup — список «Все разделы» останется системно-белым");
+  assert.match(rule[1], /background-color:\s*var\(--card\)/, "фон списка должен идти от --card");
+  assert.match(rule[1], /color:\s*var\(--text\)/, "текст списка должен идти от --text");
+
+  const schemes = new Map();
+  for (const { name, body } of themeBlocks(src)) {
+    const m = /color-scheme:\s*(light|dark)\s*;/.exec(body);
+    if (m) schemes.set(name, m[1]);
+  }
+  const sets = tokenSets(src);
+  const missing = sets.filter((t) => !schemes.has(t.name)).map((t) => t.name);
+  assert.deepEqual(missing, [], `темы без color-scheme — нативные контролы останутся системными:\n${missing.join(", ")}`);
+  for (const [name, scheme] of schemes) {
+    const tokens = sets.find((t) => t.name === name)?.tokens;
+    if (!tokens) continue;
+    const bg = surface(tokens, "--background");
+    const expected = bg && luminance(bg) < 0.2 ? "dark" : "light";
+    assert.equal(scheme, expected, `${name}: color-scheme=${scheme}, а фон темы ${expected}`);
+  }
+});
+
+const THEMED_CONTROLS = [
+  "src/components/subjects/SubjectTabs.tsx",
+  "src/components/subjects/SubjectModeNav.tsx",
+  "src/components/subjects/ChemistryArea.tsx",
+  "src/components/subjects/LatinArea.tsx",
+  "src/components/subjects/StructuresArea.tsx",
+  "src/components/subjects/catalog/CatalogFilters.tsx",
+  "src/components/subjects/catalog/CatalogCards.tsx",
+  "src/components/subjects/LecturesTab.tsx",
+  "src/components/subjects/PlanTab.tsx",
+  "src/components/subjects/PlanTimeline.tsx",
+  "src/components/subjects/ExamQuestionsPanel.tsx",
+  "src/components/subjects/lesson/TopicHeader.tsx",
+  "src/components/subjects/SubjectModules.tsx",
+  "src/components/subjects/SubjectHeader.tsx",
+];
+
+/** Литералы, которые не умеют темнеть: палитра и «бумага» вместо токенов. */
+const CHIP_LITERALS =
+  /(?:^|[\s"'`])(?:hover:|dark:|focus:)?(?:bg|text|border|from|via|to|ring)-(?:indigo|slate|violet|sky|orange|amber|emerald|rose|yellow|red|cyan|zinc|gray)-\d{2,3}(?![\w-])|(?:^|[\s"'`])(?:hover:|dark:|focus:)?(?:bg|text|border)-white(?![\w-])/;
+
+test("вкладки, селекты и чипы берут цвет от темы, а не от светлого литерала (B-164)", async () => {
+  const offenders = [];
+  for (const rel of THEMED_CONTROLS) {
+    const src = await readFile(path.join(ROOT, rel), "utf8");
+    for (const [i, line] of src.split("\n").entries()) {
+      if (CHIP_LITERALS.test(line)) offenders.push(`${rel}:${i + 1}: ${line.trim().slice(0, 110)}`);
+    }
+  }
+  assert.deepEqual(offenders, [], `светлый литерал в вкладках/чипах не темнеет:\n${offenders.join("\n")}`);
+});
+
+/* ── остаточный контраст подписей (B-156, B-200) ──────────────────────── */
+
+test("подписи графиков красятся --muted, а не 10 px slate-400 (B-200)", async () => {
+  const CHART_SURFACES = [
+    "src/components/learning/ProgressSection.tsx",
+    "src/components/study/StreakHeatmap.tsx",
+    "src/components/study/BadgeCollection.tsx",
+  ];
+  for (const rel of CHART_SURFACES) {
+    const src = await readFile(path.join(ROOT, rel), "utf8");
+    assert.doesNotMatch(src, /#94A3B8|#94a3b8|text-slate-[4-7]00/, `${rel}: вернулся литерал из B-200 (2.56:1)`);
+  }
+  const radial = await readFile(path.join(ROOT, "src/components/ui/RadialProgress.tsx"), "utf8");
+  assert.match(radial, /text-\[10px\] text-\[var\(--muted\)\]/, "подпись RadialProgress должна идти от --muted");
+
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    for (const bg of ["--card", "--background"]) {
+      const ratio = pair(tokens, "--muted", bg);
+      if (ratio !== null && ratio < AA) failures.push(`${name}: --muted на ${bg} = ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `подписи не проходят AA:\n${failures.join("\n")}`);
+});
+
+test("--muted светлых тем не откатывается к бледным литералам (B-156)", async () => {
+  const src = (await css()).toLowerCase();
+  for (const pale of ["#71859b", "#6d8298", "#71849a", "#6f8499"]) {
+    assert.ok(!src.includes(pale), `${pale} — это 3.51–3.70:1, ниже AA`);
+  }
+  const glass = new Set(["aurora-glass", "medical-glass", "crystal-glass", "aero-glass"]);
+  for (const { name, tokens } of tokenSets(await css())) {
+    if (!glass.has(name)) continue;
+    for (const bg of ["--background", "--card"]) {
+      const ratio = pair(tokens, "--muted", bg);
+      assert.ok(ratio !== null && ratio >= AA, `${name}: --muted на ${bg} = ${ratio === null ? "?" : ratio.toFixed(2)}`);
+    }
+  }
+});

@@ -58,7 +58,7 @@ export function StageItemEditor({
           <button type="button" onClick={() => moveItem(stageIndex, itemIndex, 1)} disabled={itemIndex === itemCount - 1} className="grid h-7 w-7 place-items-center rounded-md border border-[var(--border)] text-slate-500 disabled:opacity-30" aria-label="Ниже">
             <ArrowDown className="h-3.5 w-3.5" />
           </button>
-          <button type="button" onClick={() => removeItem(stageIndex, itemIndex)} className="grid h-7 w-7 place-items-center rounded-md border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]" aria-label="Удалить материал">
+          <button type="button" onClick={() => removeItem(stageIndex, itemIndex)} className="grid h-7 w-7 place-items-center rounded-md border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]" aria-label={`Удалить материал ${itemIndex + 1} этапа ${stageIndex + 1}`}>
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>

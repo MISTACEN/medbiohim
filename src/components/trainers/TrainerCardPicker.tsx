@@ -49,7 +49,7 @@ export function TrainerCardPicker({ page }: { page: TrainerFeedPageState }) {
                     const em = isElectronogramCard(c);
                     return (
                       <button key={c.id} type="button" onClick={() => toggleCard(c.id)} className={"relative overflow-hidden rounded-xl border text-left transition " + (on ? "border-indigo-400 ring-2 ring-indigo-400/60" : "border-white/10 hover:border-white/30")}>
-                        <div className="aspect-square bg-slate-800"><AtlasThumb id={String(c.id)} /></div>
+                        <div className="aspect-square bg-slate-800"><AtlasThumb id={String(c.id)} alt={c.preparation?.name || "Препарат"} /></div>
                         <div className="bg-slate-900 p-2 text-xs font-medium text-white/90 line-clamp-2">{c.preparation?.name || "Препарат"}</div>
                         <span className={"absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-semibold backdrop-blur " + (em ? "bg-violet-500/70 text-white" : "bg-black/55 text-white/85")}>{em ? "ЭМ" : "Препарат"}</span>
                         {on && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-indigo-500 text-white shadow"><Check className="h-4 w-4" /></span>}

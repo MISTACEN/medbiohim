@@ -93,7 +93,7 @@ export function SubjectTabs({
         data-edge-left={edges.left ? "true" : "false"}
         data-edge-right={edges.right ? "true" : "false"}
         data-overflows={overflows ? "true" : "false"}
-        className="mobile-scroll-x flex flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-wrap"
+        className="mobile-scroll-x -mx-1.5 flex flex-nowrap gap-2 overflow-x-auto p-1.5 md:flex-wrap"
       >
         {nav.map(({ id, label: itemLabel, Icon }, index) => {
           const selected = active === id;
@@ -109,9 +109,12 @@ export function SubjectTabs({
               onClick={() => onSelect(id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={
-                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
+                "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] " +
+                /* B-164: активная вкладка идёт от темы. Литерал indigo-600
+                   не перекрашивался в тёмных темах, а белый на --primary там
+                   же даёт 3.4–4.0:1 — берём --primary-dark и --on-primary. */
                 (selected
-                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                  ? "border-[var(--primary)] bg-[var(--primary-dark)] text-[var(--on-primary)] shadow-sm"
                   : "border-[var(--border)] bg-[var(--card)] text-[var(--text)] hover:bg-[var(--primary-soft)]")
               }
             >

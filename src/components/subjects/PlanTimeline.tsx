@@ -50,11 +50,11 @@ type TabChip = {
 };
 
 const TONES = {
-  indigo: "bg-indigo-50 text-indigo-700 hover:bg-indigo-100",
+  indigo: "bg-[var(--primary-soft)] text-[var(--on-primary-soft)] hover:opacity-80",
   emerald: "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)] hover:opacity-80",
-  violet: "bg-violet-50 text-violet-700 hover:bg-violet-100",
+  violet: "bg-[var(--status-pending-bg)] text-[var(--status-pending-fg)] hover:opacity-80",
   amber: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] hover:opacity-80",
-  sky: "bg-sky-50 text-sky-700 hover:bg-sky-100",
+  sky: "bg-[var(--status-info-bg)] text-[var(--status-info-fg)] hover:opacity-80",
 };
 
 /** Кнопка-связка: внутри предмета переключает вкладку, снаружи ведёт ссылкой. */
@@ -85,11 +85,11 @@ function HomeworkBlock({ session, links }: { session: PlanSession; links: PlanTi
   if (!homework) return null;
   const hasBody = Boolean(homework.items?.length || homework.text);
   return (
-    <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3" style={{ borderColor: "var(--border)" }}>
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--primary-soft)] p-3" style={{ borderColor: "var(--border)" }}>
       <details>
-        <summary className="cursor-pointer select-none text-xs font-bold uppercase tracking-wide text-indigo-700">
+        <summary className="cursor-pointer select-none text-xs font-bold uppercase tracking-wide text-[var(--on-primary-soft)]">
           Домашнее задание{homework.summary ? `: ${homework.summary}` : ""}
-          {hasBody && <span className="ml-1 font-normal normal-case tracking-normal text-indigo-500">— развернуть</span>}
+          {hasBody && <span className="ml-1 font-normal normal-case tracking-normal text-[var(--on-primary-soft)]">— развернуть</span>}
         </summary>
         {homework.items?.length ? (
           <ol className="mt-1.5 list-decimal space-y-1 pl-4 text-sm leading-relaxed" style={{ color: "var(--text)" }}>
@@ -136,11 +136,11 @@ function PreparationsBlock({ session, links }: { session: PlanSession; links: Pl
   const electro = session.electronograms || [];
   if (!preparations.length && !electro.length && !session.hasElectronograms) return null;
   return (
-    <div className="rounded-xl bg-slate-50 p-3" style={{ background: "var(--muted-soft, rgba(100,116,139,0.08))" }}>
+    <div className="rounded-xl bg-[var(--background)] p-3">
       <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide" style={{ color: "var(--muted)" }}>
         <Microscope className="h-3.5 w-3.5" /> Гистопрепараты
         {electro.length > 0 || session.hasElectronograms ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-violet-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-pending-bg)] px-2 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-[var(--status-pending-fg)]">
             <Atom className="h-3 w-3" /> электронограммы{electro.length ? `: ${electro.join(", ")}` : ""}
           </span>
         ) : null}
@@ -167,7 +167,7 @@ function SessionBody({ session, links }: { session: PlanSession; links: PlanTime
     <div className="space-y-2">
       {session.lecture && (
         <div className="text-sm leading-relaxed" style={{ color: "var(--text)" }}>
-          <span className="font-bold text-indigo-600">
+          <span className="font-bold text-[var(--on-primary-soft)]">
             <Presentation className="mr-1 inline h-4 w-4 align-[-2px]" />
             {session.lecture.num ? `Лекция ${session.lecture.num}. ` : "Лекция. "}
           </span>
@@ -181,7 +181,7 @@ function SessionBody({ session, links }: { session: PlanSession; links: PlanTime
             <button
               type="button"
               onClick={() => links.onOpenLecture!(session.lecture!.lectureId!)}
-              className="mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              className="mt-1 inline-flex min-h-8 items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--on-primary-soft)] transition hover:opacity-80"
             >
               <BookOpen className="h-3.5 w-3.5" /> Открыть лекцию
             </button>
@@ -290,15 +290,15 @@ export function NextSessionCard({
   const badge = daysUntilLabel(days);
   return (
     <section
-      className="overflow-hidden rounded-2xl border-2 border-indigo-300 bg-gradient-to-br from-indigo-50 via-white to-violet-50 shadow-md"
-      style={{ borderColor: "var(--primary, #4f46e5)" }}
+      className="overflow-hidden rounded-2xl border-2 border-[var(--primary)] shadow-md"
+      style={{ backgroundImage: "linear-gradient(135deg, var(--hero-from), var(--hero-to))" }}
       aria-label="Ближайшее занятие"
     >
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 px-5 py-3" style={{ borderColor: "var(--border)" }}>
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-indigo-600">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-5 py-3">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--on-primary-soft)]">
           <CalendarDays className="h-4 w-4" /> Ближайшее занятие{subjectName ? ` · ${subjectName}` : ""}
         </div>
-        <span className={"rounded-full px-3 py-1 text-xs font-bold " + (days <= 1 ? "bg-indigo-600 text-white" : "bg-indigo-100 text-indigo-700")}>
+        <span className={"rounded-full px-3 py-1 text-xs font-bold " + (days <= 1 ? "bg-[var(--primary-dark)] text-[var(--on-primary)]" : "bg-[var(--primary-soft)] text-[var(--on-primary-soft)]")}>
           {badge || (days < 0 ? "просрочено" : formatPlanDateShort(date))}
         </span>
       </header>
@@ -324,7 +324,7 @@ export function UpcomingSessionCard({ session, links }: { session: PlanSession; 
   return (
     <article className="rounded-xl border bg-[var(--card)] p-4" style={{ borderColor: "var(--border)" }}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-indigo-600">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--on-primary-soft)]">
           {sessionKindShort(session)}
         </span>
         <span className="inline-flex items-center gap-1 text-xs font-bold" style={{ color: "var(--muted)" }}>
@@ -364,7 +364,7 @@ function PastSessionRow({
       <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold" style={{ color: "var(--muted)" }}>
         <CalendarDays className="h-3 w-3" /> {session.date ? formatPlanDateShort(session.date) : "—"}
       </span>
-      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide" style={{ color: "var(--muted)" }}>
+      <span className="rounded-full bg-[var(--status-neutral-bg)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--status-neutral-fg)]">
         {sessionKindShort(session)}
       </span>
       <span className="min-w-0 flex-1 truncate" title={topic}>{topic}</span>
@@ -384,7 +384,7 @@ function PastSessionRow({
                 }
               : undefined
           }
-          className="shrink-0 text-xs font-semibold text-indigo-600 hover:underline"
+          className="shrink-0 text-xs font-semibold text-[var(--on-primary-soft)] hover:underline"
         >
           лекция →
         </Link>
@@ -416,7 +416,7 @@ export function PastSessionsList({
         <span className="flex items-center gap-2 text-sm font-bold" style={{ color: "var(--text)" }}>
           <ChevronDown className={"h-4 w-4 transition-transform " + (open ? "rotate-180" : "")} />
           {label}
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold" style={{ color: "var(--muted)" }}>
+          <span className="rounded-full bg-[var(--status-neutral-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--status-neutral-fg)]">
             {sessions.length}
           </span>
         </span>

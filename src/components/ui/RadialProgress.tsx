@@ -27,8 +27,8 @@ export function RadialProgress({
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={`rp-${id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#6366F1" />
-            <stop offset="100%" stopColor="#8B5CF6" />
+            <stop offset="0%" stopColor="var(--primary)" />
+            <stop offset="100%" stopColor="var(--accent)" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="currentColor" className="text-slate-100 dark:text-slate-700" strokeWidth={stroke} />
@@ -36,7 +36,7 @@ export function RadialProgress({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-lg font-bold text-slate-900 dark:text-slate-100">{Math.round(pct)}%</span>
-        {label && <span className="text-[10px] text-slate-500">{label}</span>}
+        {label && <span className="text-[10px] text-[var(--muted)]">{label}</span>}
       </div>
     </div>
   );

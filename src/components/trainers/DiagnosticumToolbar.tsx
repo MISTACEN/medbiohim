@@ -68,7 +68,11 @@ export function DiagnosticumToolbar({
       {mode === "complex" && onTogglePart ? (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-slate-500">Задание:</span>
-          <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-800">
+          <span
+            role="note"
+            aria-label="Тип задания: препарат"
+            className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-800"
+          >
             препарат
           </span>
           {(

@@ -25,7 +25,7 @@ export function TestLayoutCard({ trainerLayout, onSelect }: TestLayoutCardProps)
         {LAYOUTS.map(([id, label, hint]) => {
           const active = trainerLayout === id;
           return (
-            <button key={id} type="button" onClick={() => onSelect(id)} className="layout-option rounded-2xl border p-3 text-left transition"
+            <button key={id} type="button" onClick={() => onSelect(id)} aria-pressed={active} className="layout-option rounded-2xl border p-3 text-left transition"
               data-active={active ? "true" : "false"}>
               <div className="mb-3 rounded-xl border bg-white p-2">
                 {id === "sidebar" && (

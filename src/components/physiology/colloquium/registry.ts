@@ -4,11 +4,15 @@ import type { Question, Topic } from "./types";
 import testMap from "@/data/physiology-colloquium-test-map.json";
 
 /**
- * Реестр коллоквиумов: у предмета может быть несколько разделов (возбудимые
- * системы, ЦНС, кровь и эндокринная, дыхание, пищеварение, ССС, сенсорные).
- * Страница берёт список отсюда и показывает выбор раздела, если их больше
- * одного; новый раздел добавляется одной записью в `SECTIONS`, компоненты не
- * меняются.
+ * Реестр коллоквиумов по предметам: у предмета может быть несколько разделов
+ * (возбудимые системы, ЦНС, кровь и эндокринная, дыхание, пищеварение, ССС,
+ * сенсорные). Страница берёт список отсюда и показывает выбор раздела, если их
+ * больше одного.
+ *
+ * Реестр ключуется слагом предмета: у гистологии и химии коллоквиума в данных
+ * нет, поэтому для них возвращается пустой список, и оболочка «Аттестаций»
+ * честно прячет плашку. Новый предмет с коллоквиумом добавляется записью в
+ * `SECTIONS_BY_SUBJECT`, компоненты не меняются.
  */
 
 export type ColloquiumTestLink = { id: string; title: string; questions: number };
@@ -90,53 +94,60 @@ type SectionSource = {
   colloquium: { subject: string; topics: Topic[]; questions: Question[]; tasks: Question[] };
 };
 
-const SECTIONS: SectionSource[] = [
-  {
-    id: "vozbudimye",
-    title: "Возбудимые системы",
-    colloquium: { subject: colloquiumMeta.subject, topics, questions, tasks },
-  },
-  // Разделы ниже собраны из методичек отдельными скриптами (см. `sections.ts`).
-  {
-    id: "cns",
-    title: "ЦНС",
-    description: "Рефлексы и торможение, движение, вегетативная нервная система, интеграция",
-    colloquium: SECTION_DATA.cns,
-  },
-  {
-    id: "krov",
-    title: "Кровь и эндокринная система",
-    description: "Кровь как среда, форменные элементы и иммунитет, группы крови и гемостаз, гормоны",
-    colloquium: SECTION_DATA.krov,
-  },
-  {
-    id: "dyhanie",
-    title: "Дыхание и выделение",
-    description: "Внешнее дыхание и транспорт газов, регуляция дыхания, почка",
-    colloquium: SECTION_DATA.dyhanie,
-  },
-  {
-    id: "pishchevarenie",
-    title: "Пищеварение, обмен и терморегуляция",
-    description: "Слюна, желудок, желчь и поджелудочная, моторика, обмен веществ, питание",
-    colloquium: SECTION_DATA.pishchevarenie,
-  },
-  {
-    id: "serdce",
-    title: "Сердечно-сосудистая система",
-    description: "Миокард, цикл и ЭКГ, объёмы, нервная и гуморальная регуляция, АД",
-    colloquium: SECTION_DATA.serdce,
-  },
-  {
-    id: "sensornye",
-    title: "Сенсорные системы и ВНД",
-    description: "Зрение, слух, вкус и обоняние, боль, условные рефлексы, психофизиология",
-    colloquium: SECTION_DATA.sensornye,
-  },
-];
+/**
+ * Разделы коллоквиума по слагу предмета. Ключ — `subject` записи; данных
+ * другого предмета здесь быть не может, поэтому реестр и есть единственный
+ * источник «у кого коллоквиум есть».
+ */
+const SECTIONS_BY_SUBJECT: Record<string, SectionSource[]> = {
+  physiology: [
+    {
+      id: "vozbudimye",
+      title: "Возбудимые системы",
+      colloquium: { subject: colloquiumMeta.subject, topics, questions, tasks },
+    },
+    // Разделы ниже собраны из методичек отдельными скриптами (см. `sections.ts`).
+    {
+      id: "cns",
+      title: "ЦНС",
+      description: "Рефлексы и торможение, движение, вегетативная нервная система, интеграция",
+      colloquium: SECTION_DATA.cns,
+    },
+    {
+      id: "krov",
+      title: "Кровь и эндокринная система",
+      description: "Кровь как среда, форменные элементы и иммунитет, группы крови и гемостаз, гормоны",
+      colloquium: SECTION_DATA.krov,
+    },
+    {
+      id: "dyhanie",
+      title: "Дыхание и выделение",
+      description: "Внешнее дыхание и транспорт газов, регуляция дыхания, почка",
+      colloquium: SECTION_DATA.dyhanie,
+    },
+    {
+      id: "pishchevarenie",
+      title: "Пищеварение, обмен и терморегуляция",
+      description: "Слюна, желудок, желчь и поджелудочная, моторика, обмен веществ, питание",
+      colloquium: SECTION_DATA.pishchevarenie,
+    },
+    {
+      id: "serdce",
+      title: "Сердечно-сосудистая система",
+      description: "Миокард, цикл и ЭКГ, объёмы, нервная и гуморальная регуляция, АД",
+      colloquium: SECTION_DATA.serdce,
+    },
+    {
+      id: "sensornye",
+      title: "Сенсорные системы и ВНД",
+      description: "Зрение, слух, вкус и обоняние, боль, условные рефлексы, психофизиология",
+      colloquium: SECTION_DATA.sensornye,
+    },
+  ],
+};
 
-function toDefinition(section: SectionSource): ColloquiumDefinition {
-  const subject = section.colloquium.subject || colloquiumMeta.subject;
+function toDefinition(section: SectionSource, subjectSlug: string): ColloquiumDefinition {
+  const subject = section.colloquium.subject || subjectSlug;
   // Карта тестов относится к предмету, но её темы привязаны к конкретному
   // разделу. Раньше она целиком отдавалась каждому разделу, и ЦНС показывала
   // «4 теста банка по темам · 324 вопроса» от возбудимых систем.
@@ -169,12 +180,21 @@ function toDefinition(section: SectionSource): ColloquiumDefinition {
   };
 }
 
-export const COLLOQUIUM_SUBJECTS = ["physiology"];
+/** Предметы, у которых в данных есть хотя бы один раздел коллоквиума. */
+export const COLLOQUIUM_SUBJECTS: readonly string[] = Object.keys(SECTIONS_BY_SUBJECT);
+
+/** Есть ли у предмета коллоквиум; оболочке этого достаточно, чтобы спрятать плашку. */
+export function hasColloquium(subject: string): boolean {
+  return getColloquiums(subject).length > 0;
+}
 
 /** Все разделы коллоквиума предмета; неизвестный слаг — пустой список. */
 export function getColloquiums(subject = "physiology"): ColloquiumDefinition[] {
-  if (!COLLOQUIUM_SUBJECTS.includes(subject)) return [];
-  return SECTIONS.map(toDefinition).filter((definition) => definition.questions.length > 0);
+  const sections = SECTIONS_BY_SUBJECT[subject];
+  if (!sections?.length) return [];
+  return sections
+    .map((section) => toDefinition(section, subject))
+    .filter((definition) => definition.questions.length > 0);
 }
 
 /** Один раздел по id (или первый, если id не задан/не найден). */

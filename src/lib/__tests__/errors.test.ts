@@ -4,6 +4,7 @@ import {
   DEFAULT_ERROR_TEXT,
   describeApiError,
   describeStatus,
+  friendlyApiError,
   isTechnicalMessage,
 } from "@/lib/errors";
 
@@ -118,5 +119,29 @@ describe("isTechnicalMessage", () => {
     expect(describeApiError({ code: "VALIDATION_ERROR", message: "500" })).toBe(
       "Проверьте заполненные поля."
     );
+  });
+});
+
+describe("B-129: friendlyApiError — один перевод для всех экранов", () => {
+  it("403 даёт «Нет доступа» и что делать, без латиницы", () => {
+    const text = friendlyApiError({ code: "FORBIDDEN", message: "challenge" }, 403);
+    expect(text).toContain("Нет доступа");
+    expect(text).toMatch(/войдите|Вернитесь/);
+    expect(text).not.toMatch(/[A-Za-z]/);
+  });
+
+  it("сырая строка платформы (Vercel checkpoint) не проходит", () => {
+    expect(friendlyApiError("challenge", 403)).toBe(describeStatus(403));
+    expect(friendlyApiError("challenge")).toBe(DEFAULT_ERROR_TEXT);
+  });
+
+  it("без кода, но с 403 — текст берётся из статуса", () => {
+    expect(friendlyApiError({}, 403)).toContain("Нет доступа");
+    expect(friendlyApiError({ message: "Forbidden" }, 403)).toContain("Нет доступа");
+  });
+
+  it("describeApiError остаётся алиасом", () => {
+    expect(describeApiError({ code: "FORBIDDEN" }, 403)).toBe(friendlyApiError({ code: "FORBIDDEN" }, 403));
+    expect(describeApiError("challenge", 403)).toBe(friendlyApiError("challenge", 403));
   });
 });

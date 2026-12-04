@@ -49,6 +49,24 @@ export const TAB_KIND_ALIASES: Record<string, AttestationKind> = {
   tickets: "tickets",
 };
 
+/**
+ * Какие типы работ показывать. Коллоквиум живёт не в API-счётчиках, а в
+ * реестре разделов предмета (`colloquium/registry.ts`): нет разделов — нет
+ * плашки, и это решается данными, а не списком предметов в коде. Остальные
+ * типы появляются по счётчику: пока он не пришёл (`null`) — не прячем, чтобы
+ * экран не прыгал; ноль — прячем, мёртвая кнопка студенту ничего не даёт.
+ */
+export function availableKinds(
+  colloquiumSections: number,
+  counts: Partial<Record<AttestationKind, number>> | null | undefined,
+): AttestationKind[] {
+  return ATTESTATION_KINDS.filter((kind) => {
+    if (kind === "colloquium") return colloquiumSections > 0;
+    if (!counts) return true;
+    return (counts[kind] ?? 0) > 0;
+  });
+}
+
 export function isAttestationKind(value: unknown): value is AttestationKind {
   return typeof value === "string" && (ATTESTATION_KINDS as readonly string[]).includes(value);
 }
