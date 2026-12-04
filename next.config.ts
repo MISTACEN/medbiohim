@@ -10,6 +10,15 @@ const BUILD_FINGERPRINT = process.env.VERCEL_GIT_COMMIT_SHA || process.env.MEDBI
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Не отдаём X-Powered-By и включаем сжатие ответов на уровне Next.
+  poweredByHeader: false,
+  compress: true,
+  // Современные форматы для <Image>: avif/webp экономят 30–50 % трафика на
+  // скриншотах препаратов; кэш оптимизированных вариантов — 31 день.
+  images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
   // Keep build worker fan-out bounded on free/low-memory CI runners.
   experimental: { cpus: 1 },
   env: {

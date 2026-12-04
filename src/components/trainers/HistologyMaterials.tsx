@@ -13,7 +13,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import JSZip from "jszip";
+import type JSZip from "jszip";
 import {
   fetchHistologySourceFile,
   fetchMaterialFile,
@@ -171,7 +171,8 @@ function DocumentView({ blob, title }: { blob: Blob; title: string }) {
           return;
         }
 
-        const zip = await JSZip.loadAsync(blob);
+        const { default: JSZipLib } = await import("jszip");
+    const zip = await JSZipLib.loadAsync(blob);
         const xml = await zip.file("word/document.xml")?.async("string");
         if (!xml) throw new Error("Документ не содержит читаемого DOCX-текста.");
 

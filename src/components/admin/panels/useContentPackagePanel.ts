@@ -2,7 +2,7 @@
 
 /** Импорт контент-пакета гистологии: состояние и действия импорта. */
 import { useMemo, useState } from "react";
-import JSZip from "jszip";
+import type JSZip from "jszip";
 import { adminImportContentPackage, hasToken, uploadFile } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { contentEntryCandidates, type ContentBundle } from "@/components/admin/panels/model";
@@ -91,7 +91,8 @@ export function useContentPackagePanel() {
 
     try {
       setStatus("Читаю ZIP…");
-      const zip = await JSZip.loadAsync(await zipFile.arrayBuffer());
+      const { default: JSZipLib } = await import("jszip");
+      const zip = await JSZipLib.loadAsync(await zipFile.arrayBuffer());
       const needed = new Set<string>();
 
       for (const source of bundle.sources) {
