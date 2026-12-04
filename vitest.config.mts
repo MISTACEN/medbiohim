@@ -25,7 +25,7 @@ export default defineConfig({
             "src/lib/documents/__tests__/**/*.test.ts",
             "src/lib/chemistry/__tests__/**/*.test.ts",
           ],
-          exclude: ["src/lib/__tests__/api.test.ts", "src/lib/__tests__/session.test.ts"],
+          exclude: ["src/lib/__tests__/api.test.ts", "src/lib/__tests__/api-retest.test.ts", "src/lib/__tests__/session.test.ts"],
         },
       },
       {
@@ -35,6 +35,7 @@ export default defineConfig({
           environment: "jsdom",
           include: [
             "src/lib/__tests__/api.test.ts",
+            "src/lib/__tests__/api-retest.test.ts",
             "src/lib/__tests__/session.test.ts",
             "src/lib/knowledge/__tests__/**/*.test.ts",
             "src/hooks/__tests__/**/*.test.tsx",
