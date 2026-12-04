@@ -19,6 +19,7 @@ const ROUTES: Array<{ path: string; priority: number; changeFrequency: "daily" |
   { path: "/help", priority: 0.4, changeFrequency: "monthly" },
   { path: "/about", priority: 0.5, changeFrequency: "monthly" },
   { path: "/tech", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/sources", priority: 0.5, changeFrequency: "monthly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

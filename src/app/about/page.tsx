@@ -112,6 +112,17 @@ export default function AboutPage() {
       </section>
 
       <section className="card p-5">
+        <h2 className="font-semibold text-slate-900">Откуда материал</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          По каким методичкам и учебникам собраны тесты, разборы и лекции —
+          с названиями и годами.
+        </p>
+        <Link href="/sources" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          Посмотреть источники →
+        </Link>
+      </section>
+
+      <section className="card p-5">
         <h2 className="font-semibold text-slate-900">Как устроен сайт</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Где хранятся данные, как проверяются права и почему ИИ отвечает с
