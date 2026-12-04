@@ -196,6 +196,11 @@ function chemistryDoc(index, subjectSlug = "chemistry_organic_physical") {
 }
 
 async function get(state, path) {
+  // Каталог кэшируется на уровне модуля (в воркере — на уровень изолята):
+  // новая фейковая БД должна начинаться с пустого кэша, иначе предыдущий
+  // тест отдаёт свои строки следующему.
+  const { resetTestsCatalogCache } = await import("../src/routes/tests/catalog-snapshot.ts");
+  resetTestsCatalogCache();
   const app = await composeApp(state);
   const response = await app.request(`/api/v1/tests${path}`, {}, {});
   const body = await response.json();
@@ -374,4 +379,22 @@ test("B-040: chemistry-random без документов отвечает EMPTY
   assert.equal(data.item, null);
   assert.equal(data.reason, "EMPTY");
   assert.deepEqual(data.documents, { loaded: 0, total: 0, truncated: false });
+});
+
+test("B-203: повторный каталог в пределах TTL не перечитывает tests", async () => {
+  const rows = [testRow(1), testRow(2)];
+  const state = makeDb({ tests: { rows } });
+  const { resetTestsCatalogCache } = await import("../src/routes/tests/catalog-snapshot.ts");
+  resetTestsCatalogCache();
+  const app = await composeApp(state);
+  const reads = () => state.queries.filter((name) => name === "tests").length;
+
+  const first = await (await app.request("/api/v1/tests", {}, {})).json();
+  const afterFirst = reads();
+  const second = await (await app.request("/api/v1/tests", {}, {})).json();
+
+  assert.equal(first.data.items.length, 2);
+  assert.deepEqual(second.data.items.map((item) => item.id), first.data.items.map((item) => item.id));
+  assert.ok(afterFirst > 0, "первый запрос читает таблицу tests");
+  assert.equal(reads(), afterFirst, "второй запрос той же страницы берёт каталог из кэша");
 });

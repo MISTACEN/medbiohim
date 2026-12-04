@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import "./schedule-now.css";
+// B-178/B-179: стили индикатора «сейчас» нужны только расписанию и уже лежат
+// инлайном в src/app/schedule/page.tsx. Глобальный импорт грузил мёртвые правила
+// на каждой странице и подмешивался в общий CSS-чанк (лишний preload).
+
 import { AppShell } from "@/components/layout/AppShell";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";

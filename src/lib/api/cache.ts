@@ -3,7 +3,7 @@
  * Поведение не менялось при выносе из src/lib/api.ts: память + sessionStorage,
  * TTL 60 c, per-user ключи и отдача устаревшего значения при временных сбоях.
  */
-import { api } from "./client";
+import { api, clearRequestCoalesceCache } from "./client";
 import type { ApiResult, ApiSuccess } from "./types";
 import { currentUserScope } from "@/lib/auth/session";
 import { cacheableGetPrefixes } from "../endpoints";
@@ -68,6 +68,9 @@ export async function apiCached<T>(path: string, options: RequestInit = {}): Pro
 }
 
 export function invalidateApiCache(prefix = "") {
+  // Окно склейки GET живёт рядом с кэшем: после сброса (любого) старый промис
+  // не должен отдаваться как «свежий» ответ.
+  clearRequestCoalesceCache();
   for (const key of apiCache.keys()) {
     if (!prefix || key.startsWith(prefix)) apiCache.delete(key);
   }

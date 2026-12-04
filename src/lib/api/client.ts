@@ -3,9 +3,9 @@
  * Поведение не менялось при выносе из src/lib/api.ts: те же таймауты, журнал
  * `mbh:api-log`, отмена/таймаут, 401 → один refresh и классификация ошибок.
  */
-import { describeApiError } from "@/lib/errors";
+import { describeApiError, friendlyApiError } from "@/lib/errors";
 import { isTemporaryFailure, withRetry } from "@/lib/retry";
-import { getAccessToken, refreshAccessToken } from "@/lib/auth/session";
+import { currentUserScope, getAccessToken, refreshAccessToken } from "@/lib/auth/session";
 import { API_URL } from "../endpoints";
 import type { ApiResult } from "./types";
 
@@ -24,6 +24,53 @@ export type ApiRequestInit = RequestInit & {
 
 /** Отказы, после которых повтор записи безопасен: сервер ничего не применил. */
 const TRANSIENT_WRITE = new Set(["FORBIDDEN", "RATE_LIMITED", "TOO_MANY_REQUESTS", "SERVICE_UNAVAILABLE"]);
+
+/** Код ошибки по HTTP-статусу, когда сервер не прислал свой. */
+function codeForStatus(status: number): string {
+  if (status === 401) return "UNAUTHORIZED";
+  if (status === 403) return "FORBIDDEN";
+  if (status === 404) return "NOT_FOUND";
+  if (status === 429) return "RATE_LIMITED";
+  if (status >= 500) return "UPSTREAM";
+  return "";
+}
+
+/**
+ * B-129: единственная точка, где ответ сервера превращается в `ApiResult`.
+ *
+ * Здесь же гасится английский текст платформы. Vercel Security Checkpoint
+ * отвечает 403 вообще без конверта — `{"error":"challenge"}` или просто
+ * `challenge`, — и раньше такая строка доезжала до баннера ошибки как есть.
+ * Теперь любое машинное сообщение заменяется текстом `friendlyApiError`.
+ */
+function normalizeApiResult<T>(parsed: unknown, status: number): ApiResult<T> {
+  if (!parsed || typeof parsed !== "object") return parsed as ApiResult<T>;
+  const body = parsed as Record<string, unknown>;
+  // Нормальный успешный конверт и «сырые» данные без конверта не трогаем.
+  if (body.ok === true) return parsed as ApiResult<T>;
+  if (body.ok !== false && !("error" in body)) return parsed as ApiResult<T>;
+
+  const raw = body.error;
+  const fromObject = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : null;
+  const code = String(
+    (fromObject?.code as string) || (body.code as string) || codeForStatus(status) || ""
+  ).trim().toUpperCase();
+  const rawMessage =
+    typeof raw === "string"
+      ? raw
+      : String((fromObject?.message as string) || (body.message as string) || "");
+
+  const error: { code: string; message: string; details?: unknown } = {
+    code,
+    message: friendlyApiError({ code, message: rawMessage }, status),
+  };
+  if (fromObject && "details" in fromObject) error.details = fromObject.details;
+  return {
+    ok: false,
+    error,
+    requestId: String((body.requestId as string) || ""),
+  };
+}
 
 function notifyApiLoading(type: "start" | "end") {
   if (typeof window === "undefined") return;
@@ -155,9 +202,11 @@ async function requestOnce<T>(path: string, options: ApiRequestInit): Promise<Ap
       if (access) ({ res, text } = await request(path, options, access));
     }
     try {
-      return JSON.parse(text) as ApiResult<T>;
+      return normalizeApiResult<T>(JSON.parse(text), res.status);
     } catch {
-      return { ok: false, error: { code: "BAD_RESPONSE", message: describeApiError({ code: "BAD_RESPONSE" }, res.status) }, requestId: res.headers.get("x-request-id") || "client" };
+      // 403 без JSON — это отказ доступа (checkpoint/WAF), а не «битый ответ».
+      const code = res.status === 403 ? "FORBIDDEN" : "BAD_RESPONSE";
+      return { ok: false, error: { code, message: friendlyApiError({ code }, res.status) }, requestId: res.headers.get("x-request-id") || "client" };
     }
   } catch (cause) {
     // Код отмены/таймаута проставляет request(); всё остальное — сетевой сбой.
@@ -168,7 +217,64 @@ async function requestOnce<T>(path: string, options: ApiRequestInit): Promise<Ap
   }
 }
 
+/**
+ * Склейка одинаковых GET-запросов.
+ *
+ * B-179/B-203: разные части одной страницы просят один и тот же URL почти
+ * одновременно (ядро страницы предмета и её панель — `/subjects-catalog`,
+ * «Учёба» — `/academic/state`, `/progress`, `/my/assignments`). Два одинаковых
+ * GET в полёте не должны превращаться в два сетевых запроса: второй ждёт тот же
+ * ответ. После ответа ключ живёт ещё `GET_COALESCE_TTL_MS` — блоки монтируются
+ * в соседних коммитах React и без этого окна успевают сходить повторно.
+ *
+ * Любая запись (POST/PATCH/PUT/DELETE) сбрасывает окно целиком: после правки
+ * данные должны читаться заново, а не из только что снятого ответа.
+ */
+const GET_COALESCE_TTL_MS = 1_000;
+type CoalescedGet = { promise: Promise<ApiResult<any>>; at: number };
+const coalescedGets = new Map<string, CoalescedGet>();
+
+/** Сброс окна склейки (invalidateApiCache и тесты). */
+export function clearRequestCoalesceCache(): void {
+  coalescedGets.clear();
+}
+
+function isCoalescable(path: string, options: ApiRequestInit): boolean {
+  const method = (options.method || "GET").toUpperCase();
+  if (method !== "GET" && method !== "HEAD") return false;
+  // Тело и явный запрет кэша означают «нужен свежий ответ» — не склеиваем.
+  if (options.body != null) return false;
+  if (options.cache === "no-store" || options.cache === "reload") return false;
+  return Boolean(path);
+}
+
 export async function api<T>(path: string, options: ApiRequestInit = {}): Promise<ApiResult<T>> {
+  if (!isCoalescable(path, options)) {
+    const result = await apiOnce<T>(path, options);
+    // Запись могла изменить то, что читали соседние блоки: окно склейки снимаем.
+    if ((options.method || "GET").toUpperCase() !== "GET") clearRequestCoalesceCache();
+    return result;
+  }
+  // Пользователь входит в ключ: смена аккаунта не должна отдавать чужой ответ.
+  const key = `${currentUserScope() ?? "anon"} ${(options.method || "GET").toUpperCase()} ${path}`;
+  const now = Date.now();
+  const hit = coalescedGets.get(key);
+  const joined = hit && now - hit.at < GET_COALESCE_TTL_MS ? hit : null;
+  const promise: Promise<ApiResult<T>> = joined
+    ? (joined.promise as Promise<ApiResult<T>>)
+    : apiOnce<T>(path, options);
+  if (!joined) coalescedGets.set(key, { promise: promise as Promise<ApiResult<any>>, at: now });
+  const result = await promise;
+  // Первый вызывающий мог уйти со страницы (unmount) и отменить общий запрос:
+  // остальные участники склейки не должны получить ABORTED вместо своего ответа.
+  if (!result.ok && result.error.code === "ABORTED" && !options.signal?.aborted) {
+    coalescedGets.delete(key);
+    return apiOnce<T>(path, options);
+  }
+  return result;
+}
+
+async function apiOnce<T>(path: string, options: ApiRequestInit = {}): Promise<ApiResult<T>> {
   notifyApiLoading("start");
   try {
     const method = (options.method || "GET").toUpperCase();

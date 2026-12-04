@@ -1,6 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
+import { createTtlCache } from "../../lib/ttl-cache";
 import { isTrainableCard, mapTrainerCard } from "./shared";
 import type { TrainerRow } from "./shared";
 
@@ -9,6 +10,47 @@ import type { TrainersRouter } from "./types";
 /** Размер страницы чтения из БД: лента маленькая (сотни строк), читаем целиком. */
 const FEED_PAGE = 200;
 const FEED_MAX_ROWS = 2000;
+
+/**
+ * B-176: лента — самое тяжёлое чтение тренажёра (вся таблица карточек вместе с
+ * `question`, `preparation`, `hotspots` и изображениями, до 2000 строк), и
+ * практика гистологии запрашивает её дважды подряд — `feed?limit=500` для
+ * тренажёра и `feed?...&catalog=1&limit=500` для атласа. Ключ кэша — предмет
+ * + специальность + тема; `catalog` в ключ не входит, потому что фильтр
+ * «только решаемые» применяется уже после чтения и не влияет на строки.
+ * TTL 60 с: карточки меняются публикацией/архивацией, в кэш попадают только
+ * `is_published` и неархивные строки.
+ */
+const feedCache = createTtlCache<TrainerRow[]>({ ttlMs: 60_000, limit: 16 });
+
+async function loadFeedCached(
+  c: any,
+  options: {
+    subject?: string;
+    specialty?: string;
+    topic?: string;
+    supabase: any;
+    loadAll: (client: any) => Promise<{ rows: TrainerRow[]; error: any }>;
+  },
+): Promise<{ rows: TrainerRow[]; error: any }> {
+  const { subject, specialty, topic, supabase, loadAll } = options;
+  const key = [subject || "", specialty || "", topic || ""].join("|");
+  try {
+    const rows = await feedCache.get(key, async () => {
+      let loaded = await loadAll(supabase);
+      if (loaded.error) {
+        console.warn("[trainers:feed] user-scoped query failed; trying published-only service query", loaded.error.message);
+        const service = createServiceClient(c.env);
+        if (service) loaded = await loadAll(service);
+      }
+      if (loaded.error) throw loaded.error;
+      return loaded.rows;
+    });
+    return { rows, error: null };
+  } catch (error) {
+    return { rows: [], error };
+  }
+}
 
 export function registerFeedRoutes(trainers: TrainersRouter) {
 trainers.get("/feed", requireAuth, async (c) => {
@@ -42,14 +84,9 @@ trainers.get("/feed", requireAuth, async (c) => {
       return { rows, error: null };
     };
 
-    let loaded = await loadAll(supabase);
+    const loaded = await loadFeedCached(c, { subject, specialty, topic, loadAll, supabase });
     if (loaded.error) {
-      console.warn("[trainers:feed] user-scoped query failed; trying published-only service query", loaded.error.message);
-      const service = createServiceClient(c.env);
-      if (service) loaded = await loadAll(service);
-    }
-    if (loaded.error) {
-      console.error("[trainers:feed]", loaded.error.message);
+      console.error("[trainers:feed]", loaded.error?.message || String(loaded.error));
       const { body, status } = fail("DB_UNAVAILABLE", "Лента тренажёра недоступна", 503, rid);
       return c.json(body, status as 503);
     }

@@ -22,7 +22,7 @@ vi.mock("@/lib/auth/session", () => ({
   clearSessionTokens: session.clearTokens,
 }));
 
-import { api, apiCached, invalidateApiCache, listSubjects } from "@/lib/api";
+import { api, apiCached, clearRequestCoalesceCache, invalidateApiCache, listSubjects } from "@/lib/api";
 
 type FakeResponse = {
   ok: boolean;
@@ -359,6 +359,10 @@ describe("apiCached(): кэш", () => {
     fetchMock.mockResolvedValue(success({}));
 
     await apiCached("/dashboard");
+    // Окно склейки одинаковых GET (1 c) живёт в транспорте: это не кэш ответа,
+    // а защита от двух запросов одной страницы. Для проверки кэша apiCached
+    // моделируем следующий заход — окно снимаем.
+    clearRequestCoalesceCache();
     await apiCached("/dashboard");
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -369,6 +373,7 @@ describe("apiCached(): кэш", () => {
     fetchMock.mockResolvedValue(success({}));
 
     await apiCached("/subjects");
+    clearRequestCoalesceCache();
     await apiCached("/subjects");
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -448,5 +453,137 @@ describe("listSubjects(): фильтрация границы API", () => {  it(
         { id: "s2", name: "Химия" },
       ]);
     }
+  });
+});
+
+describe("api(): склейка одинаковых GET (B-179/B-203)", () => {
+  it("два одновременных одинаковых GET дают один сетевой запрос", async () => {
+    let release: (value: unknown) => void = () => {};
+    fetchMock.mockImplementation(
+      () => new Promise((resolve) => { release = resolve; })
+    );
+
+    const first = api<{ items: number[] }>("/subjects-catalog");
+    const second = api<{ items: number[] }>("/subjects-catalog");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    release(success({ items: [1] }, "req-shared"));
+    const [a, b] = await Promise.all([first, second]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(a).toEqual(b);
+    expect(b).toMatchObject({ ok: true, requestId: "req-shared" });
+  });
+
+  it("разные query-ключи не склеиваются", async () => {
+    fetchMock.mockResolvedValue(success({ items: [] }));
+
+    await Promise.all([api("/subjects?course=2"), api("/subjects?course=3")]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("запись снимает окно склейки: после POST тот же GET идёт в сеть", async () => {
+    fetchMock.mockResolvedValue(success({ items: [] }));
+
+    await api("/my/assignments");
+    await api("/my/assignments", { method: "POST", body: "{}" });
+    await api("/my/assignments");
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("отмена одного участника не отнимает ответ у второго", async () => {
+    const controller = new AbortController();
+    fetchMock.mockImplementation(
+      (_url: string, init: RequestInit) =>
+        new Promise((resolve, reject) => {
+          const signal = init.signal as AbortSignal;
+          signal.addEventListener(
+            "abort",
+            () => reject(new DOMException("Aborted", "AbortError")),
+            { once: true }
+          );
+          // Второй запрос (после отмены первого) отвечает успехом.
+          if (fetchMock.mock.calls.length > 1) resolve(success({ items: [] }));
+        })
+    );
+
+    const aborted = api("/progress", { signal: controller.signal });
+    const survivor = api("/progress");
+    controller.abort();
+
+    const [abortedResult, survivorResult] = await Promise.all([aborted, survivor]);
+
+    if (abortedResult.ok) throw new Error("unreachable");
+    expect(abortedResult.error.code).toBe("ABORTED");
+    expect(survivorResult.ok).toBe(true);
+  });
+});
+
+describe("B-129: 403 без английских строк платформы", () => {
+  // Vercel Security Checkpoint отдаёт 403 вообще без конверта API:
+  // {"error":"challenge"} (JSON) или просто текст `challenge` (HTML/plain).
+  // Раньше такая строка доезжала до баннера ошибки как есть.
+  const assertFriendly = (message: string) => {
+    expect(message).toMatch(/Нет доступа/);
+    expect(message).not.toMatch(/[A-Za-z]/);
+  };
+
+  it('JSON-обёртка платформы {"error":"challenge"} переводится на русский', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ error: "challenge" }, 403));
+
+    const result = await api("/practice/questions");
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("FORBIDDEN");
+      assertFriendly(result.error.message);
+    }
+  });
+
+  it("текстовый 403 `challenge` не проходит в UI", async () => {
+    fetchMock.mockResolvedValue(
+      fakeResponse("challenge", 403, { "content-type": "text/plain" })
+    );
+
+    const result = await api("/practice/questions");
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("FORBIDDEN");
+      assertFriendly(result.error.message);
+    }
+  });
+
+  it("машинное message в обычном конверте заменяется словарём", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        { ok: false, error: { code: "FORBIDDEN", message: "challenge" }, requestId: "req-403" },
+        403
+      )
+    );
+
+    const result = await api("/tickets/banks");
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.requestId).toBe("req-403");
+      assertFriendly(result.error.message);
+    }
+  });
+
+  it("осмысленное русское message сервера остаётся как есть", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        { ok: false, error: { code: "FORBIDDEN", message: "Раздел закрыт для вашей группы." }, requestId: "r" },
+        403
+      )
+    );
+
+    const result = await api("/tickets/banks");
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).toBe("Раздел закрыт для вашей группы.");
   });
 });

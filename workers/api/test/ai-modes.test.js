@@ -163,5 +163,11 @@ test("frontend renders sources and the explain-after-error button", async () => 
   assert.match(tutor, /\[\s*\["precise",\s*"Точный"\],\s*\["fast",\s*"Быстрый"\],?\s*\]/);
   // Выбор модели: модель уходит в сообщение только для конкретного провайдера.
   const chat = await source("../../../src/components/tutor/useTutorChat.ts");
-  assert.match(chat, /aiSendMessage\(conversation\.id,q,provider,subjectSlug\|\|undefined,mode,/);
+  // С появлением материалов сайта реплика стала `q + wrapMaterialsPrompt(...)`,
+  // но порядок аргументов контракта не изменился.
+  assert.match(chat, /lookupSiteMaterials\(q,/);
+  assert.match(
+    chat,
+    /aiSendMessage\(conversation\.id,\s*q\s*\+\s*wrapMaterialsPrompt\(materials\.prompt\),provider,subjectSlug\|\|undefined,mode,/,
+  );
 });
