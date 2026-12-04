@@ -9,6 +9,7 @@
  * с количеством вопросов. Ничего не пишет.
  */
 import { useEffect, useMemo, useState } from "react";
+import { buildVersionedUrl } from "@/lib/build-version";
 
 type Item = { number: number | null; text: string; images: string[] };
 type Section = { kind: string; title: string; items: Item[] };
@@ -33,7 +34,7 @@ export function DigestViewer({ topic }: { topic: string }) {
 
   useEffect(() => {
     let alive = true;
-    void fetch(`/content/physiology/digests/${encodeURIComponent(topic)}.json`, { cache: "force-cache" })
+    void fetch(buildVersionedUrl(`/content/physiology/digests/${encodeURIComponent(topic)}.json`), { cache: "force-cache" })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((data: Digest) => {
         if (alive) {

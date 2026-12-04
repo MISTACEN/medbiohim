@@ -66,3 +66,50 @@ test("код обновляется из сети первым, картинки
     "картинки можно отдавать из кэша");
   assert.doesNotMatch(source, /STATIC_EXTENSIONS/, "старый общий список расширений не должен остаться");
 });
+
+/**
+ * B-184: ключ кэша статики должен зависеть от релиза. Регистрация передаёт
+ * отпечаток сборки в адресе воркера (`/sw.js?v=<build>`), воркер строит из
+ * него имя кэша; без параметра остаётся прежний `medbiohim-static-v1`.
+ */
+async function loadWorker(scriptUrl) {
+  const source = await readFile(path.join(root, "public", "sw.js"), "utf8");
+  const cache = { add: async () => {}, match: async () => undefined, put: async () => {} };
+  const self = {
+    location: new URL(scriptUrl),
+    addEventListener: () => {},
+    skipWaiting: () => {},
+    clients: { claim: async () => {} },
+  };
+  const caches = { open: async () => cache, keys: async () => [], delete: async () => true };
+  const body = source + "\nreturn CACHE_NAME;";
+  return new Function("self", "caches", "fetch", "Response", "URL", body)(
+    self, caches, async () => new Response(""), Response, URL,
+  );
+}
+
+test("B-184: смена версии релиза меняет ключ кэша статики", async () => {
+  const first = await loadWorker("https://medbiohim.test/sw.js?v=sha-aaa");
+  const second = await loadWorker("https://medbiohim.test/sw.js?v=sha-bbb");
+  assert.equal(first, "medbiohim-static-sha-aaa");
+  assert.equal(second, "medbiohim-static-sha-bbb");
+  assert.notEqual(first, second, "новый релиз обязан открывать новый ключ, иначе студент видит старый кэш");
+});
+
+test("B-184: без версии в адресе остаётся прежний ключ v1", async () => {
+  assert.equal(await loadWorker("https://medbiohim.test/sw.js"), "medbiohim-static-v1");
+  assert.equal(await loadWorker("https://medbiohim.test/sw.js?v=%20%20"), "medbiohim-static-v1");
+});
+
+test("B-184: регистрация передаёт отпечаток сборки, next.config его отдаёт", async () => {
+  const register = await readFile(path.join(root, "src", "components", "pwa", "PwaRegister.tsx"), "utf8");
+  assert.ok(register.includes("/sw.js?v=${encodeURIComponent(BUILD_VERSION)}"), "адрес воркера версионирован");
+  assert.ok(register.includes('from "@/lib/build-version"'), "версия из общего отпечатка сборки");
+  const config = await readFile(path.join(root, "next.config.ts"), "utf8");
+  assert.ok(config.includes("NEXT_PUBLIC_BUILD_ID: BUILD_FINGERPRINT"), "отпечаток сборки проброшен в клиент");
+});
+
+test("B-184: activate удаляет прежние версии кэша по общему префиксу", async () => {
+  const source = await readFile(path.join(root, "public", "sw.js"), "utf8");
+  assert.ok(source.includes("key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME"), "старые ключи убираются");
+});

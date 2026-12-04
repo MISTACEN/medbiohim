@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   experimental: { cpus: 1 },
   env: {
     NEXT_PUBLIC_API_URL: "/api/v1",
+    // B-184: тот же отпечаток, что уходит в X-Medbiohim-Build. Клиентские
+    // кэши (service worker, статический JSON) включают его в ключ, поэтому
+    // после релиза старые записи недостижимы, а не ждут истечения TTL.
+    NEXT_PUBLIC_BUILD_ID: BUILD_FINGERPRINT,
   },
   // pptxgenjs (экспорт слайдов в PPTX, динамический импорт) тянет node:builtin —
   // в браузере они нужны только для удалённых картинок, которых мы не вставляем:

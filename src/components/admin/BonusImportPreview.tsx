@@ -10,6 +10,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { adminListTrainerCards } from "@/lib/api/admin";
+import { buildVersionedUrl } from "@/lib/build-version";
 
 type BonusImage = { role: string; file: string };
 type BonusItem = { exam: string; slug: string; name: string; stain?: string; images?: BonusImage[] };
@@ -32,7 +33,7 @@ export function BonusImportPreview() {
   useEffect(() => {
     let alive = true;
     void Promise.all([
-      fetch("/content/bonus-manifest.json", { cache: "force-cache" }).then((response) =>
+      fetch(buildVersionedUrl("/content/bonus-manifest.json"), { cache: "force-cache" }).then((response) =>
         response.ok ? response.json() : Promise.reject(new Error(String(response.status))),
       ),
       adminListTrainerCards("limit=500").catch(() => null),

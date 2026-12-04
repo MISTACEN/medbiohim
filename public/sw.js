@@ -1,4 +1,17 @@
-const CACHE_NAME = "medbiohim-static-v1";
+// Префикс кэша статики. Версия добавляется из URL регистрации
+// (`/sw.js?v=<отпечаток сборки>`): релиз открывает новый ключ, а прежние
+// кэши удаляются в activate. Без версии в URL — прежний ключ v1.
+const CACHE_PREFIX = "medbiohim-static-";
+function releaseVersion() {
+  try {
+    const raw = new URL(self.location.href).searchParams.get("v") || "";
+    const safe = raw.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 64);
+    return safe || "v1";
+  } catch {
+    return "v1";
+  }
+}
+const CACHE_NAME = CACHE_PREFIX + releaseVersion();
 // Картинки и шрифты не меняются по тому же адресу — их можно отдавать из кэша
 // и обновлять в фоне.
 const IMMUTABLE_EXTENSIONS = /\.(?:woff2?|ttf|otf|svg|png|jpe?g|webp|ico)$/i;
@@ -17,7 +30,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((key) => key.startsWith("medbiohim-static-") && key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });
@@ -78,5 +91,5 @@ self.addEventListener("fetch", (event) => {
     const response = await fetch(request);
     if (response.ok && response.type === "basic") event.waitUntil(cache.put(request, response.clone()));
     return response;
-  })()));
+  })());
 });
