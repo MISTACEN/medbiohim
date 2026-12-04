@@ -15,6 +15,7 @@ import { hasToken } from "@/lib/api";
 import { adminAiUsage } from "@/lib/api/admin";
 import { describeApiError } from "@/lib/errors";
 import {
+  FEATURE_LABELS,
   MODEL_LABELS,
   PROVIDER_LABELS,
   SplitTable,
@@ -33,24 +34,6 @@ type UsageStats = {
   by_model: SplitRow[];
 };
 type Limits = Record<string, number | null>;
-
-/** Все ключи `AI_FEATURES` воркера: иначе в таблицах видны английские имена. */
-const FEATURE_LABELS: Record<string, string> = {
-  tutor_chat: "Ответы тьютора",
-  oral_exam: "Устный экзамен",
-  notes_file: "Конспект из файла",
-  notes_audio: "Конспект из аудио",
-  voice_turn: "Голосовые реплики звонка",
-  lecture_cloze: "Конспект с пропусками",
-  lecture_podcast: "Подкаст лекции",
-  lecture_cheatsheet: "Шпаргалка лекции",
-  lecture_slides: "Слайды лекции",
-  card_pack: "Паки карточек",
-  lecture_generate: "Черновики лекций",
-  telegram_sort: "Сортировка Telegram",
-  diagnostics: "Диагностика провайдеров",
-  diagnosticum_text: "Проверка свободного ответа",
-};
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -126,6 +109,15 @@ export default function AdminAiUsagePage() {
           </button>
         </div>
       </header>
+
+      <nav aria-label="Разделы ИИ" className="flex flex-wrap items-center gap-2">
+        <Link href="/admin/ai" className="btn-secondary inline-flex min-h-[44px] items-center px-4 text-sm font-semibold">
+          ИИ-провайдеры
+        </Link>
+        <span aria-current="page" className="badge-primary inline-flex min-h-[44px] items-center px-4 text-sm font-semibold">
+          ИИ-расход
+        </span>
+      </nav>
 
       {error ? (
         <div role="alert" className="card p-4 text-sm text-[var(--status-critical-fg)]">

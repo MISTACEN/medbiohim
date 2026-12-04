@@ -2,12 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   AiChatApiError,
+  GEMINI_DEFAULT_MODEL,
+  PROVIDER_MODELS,
   createAiConversation,
   deleteAiConversation,
   getAiConversation,
   getAiProviderStatus,
   generateAiCompletion,
   listAiConversations,
+  resetOpenRouterBillingBlock,
+  resolveProviderModel,
   sendAiMessage,
 } from "../src/ai-chat.js";
 
@@ -59,13 +63,18 @@ test("provider status mirrors configured flags without exposing secret values", 
   assert.equal(openai.providers.openai.model, "gpt-4.1-mini");
   assert.equal(JSON.stringify(openai).includes("secret-openai-value"), false);
   assert.equal(status.providers.gemini.configured, true);
-  assert.equal(status.providers.gemini.available, false);
-  assert.match(status.providers.gemini.reason, /региона backend/);
+  // Регион больше не выключает провайдера: прокси объявлен, но вызовы идут
+  // напрямую в Google (P-189), и ключ из RU работает — это проверено живым
+  // generateContent. Недоступность ловится живой пробой, а не флагом региона.
+  assert.equal(status.providers.gemini.available, true);
+  assert.match(status.providers.gemini.reason, /регион backend RU/i);
+  assert.equal(getAiProviderStatus({ AI_BACKEND_REGION: "ru" }).providers.gemini.available, false,
+    "без ключа провайдер недоступен");
   assert.equal(status.providers.openrouter.configured, false, "OpenRouter needs a model as well as a key");
   assert.equal(JSON.stringify(status).includes("secret-groq-value"), false);
 });
 
-test("Gemini is reported available only when the backend region or proxy permits it", () => {
+test("Gemini доступен при ключе в любом регионе; причина объясняет прямой вызов", () => {
   const outsideRu = getAiProviderStatus({ AI_BACKEND_REGION: "us", GEMINI_API_KEY: "secret" });
   assert.equal(outsideRu.providers.gemini.available, true);
   const proxy = getAiProviderStatus({
@@ -473,3 +482,97 @@ test("stateless grounded completion refuses malformed prompts and does not expos
   assert.equal(calls, 0);
 });
 
+/**
+ * Живые имена моделей. Каталог статический, поэтому проверяем ровно то, что
+ * проверено живыми запросами: мёртвые имена не должны возвращаться в выбор
+ * тьютора, а дефолт Gemini обязан быть рабочей моделью.
+ */
+test("каталог моделей не содержит снятых имён, а дефолт Gemini — живой", () => {
+  const dead = [
+    "gemini-2.0-flash",
+    "gemini-2.5-flash",
+    "anthropic/claude-3.5-haiku",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+  ];
+  const all = Object.values(PROVIDER_MODELS).flat();
+  for (const model of dead) {
+    assert.equal(all.includes(model), false, `в каталоге осталась снятая модель: ${model}`);
+  }
+  assert.equal(GEMINI_DEFAULT_MODEL, "gemini-3.5-flash-lite");
+  assert.deepEqual(PROVIDER_MODELS.gemini, ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"]);
+  // Порядок — от дешёвой к дорогой; vision-модель OpenRouter идёт первой.
+  assert.equal(PROVIDER_MODELS.openrouter[0], "google/gemini-3.8-flash");
+  assert.ok(PROVIDER_MODELS.openrouter.includes("openai/gpt-4o"));
+  // Дефолт статуса совпадает с дефолтом каталога, даже если env пуст.
+  assert.equal(getAiProviderStatus({ GEMINI_API_KEY: "k" }).providers.gemini.model, GEMINI_DEFAULT_MODEL);
+});
+
+/**
+ * Неизвестная модель — не ошибка: вызывающий оставляет env-дефолт провайдера.
+ * Иначе модель, снятая провайдером, роняла ответ из-за устаревшего кэша UI.
+ */
+test("resolveProviderModel отдаёт env-дефолт вместо ошибки на неизвестной модели", () => {
+  assert.equal(resolveProviderModel({}, "gemini", "gemini-2.0-flash"), null);
+  assert.equal(resolveProviderModel({}, "gemini", "нет-такой-модели"), null);
+  assert.equal(resolveProviderModel({}, "неизвестный", "gpt-4o"), null);
+  assert.equal(resolveProviderModel({}, "gemini", ""), null);
+  // Живая модель из каталога и модель из env провайдера проходят.
+  assert.equal(resolveProviderModel({}, "gemini", "gemini-3.5-flash-lite"), "gemini-3.5-flash-lite");
+  assert.equal(resolveProviderModel({ GEMINI_MODEL: "gemini-3.6-flash" }, "gemini", "gemini-3.6-flash"), "gemini-3.6-flash");
+  // Живой список (allowed) тоже валиден: он подменяет статический каталог.
+  assert.equal(resolveProviderModel({}, "openrouter", "some/new-model", ["some/new-model"]), "some/new-model");
+});
+
+/** Ответ на живую модель: устаревший id из UI не уходит в провайдер вообще. */
+test("устаревшая модель из запроса подменяется живым дефолтом провайдера", async () => {
+  const calls = [];
+  const result = await generateAiCompletion(
+    {
+      AI_BACKEND_REGION: "us",
+      AI_CHAT_PRIMARY_PROVIDER: "gemini",
+      GEMINI_API_KEY: "test-only-gemini-key",
+    },
+    [{ role: "user", content: "Что такое митоз?" }],
+    "gemini",
+    async (url) => {
+      calls.push(new URL(String(url)).pathname);
+      return response({
+        candidates: [{ content: { parts: [{ text: "Митоз — деление клетки." }] } }],
+        model: GEMINI_DEFAULT_MODEL,
+      });
+    },
+    { model: "gemini-2.0-flash" },
+  );
+  assert.deepEqual(calls, [`/v1beta/models/${GEMINI_DEFAULT_MODEL}:generateContent`]);
+  assert.equal(result.model, GEMINI_DEFAULT_MODEL);
+});
+
+/**
+ * OpenRouter без средств отвечает 402 — это не сбой модели. Провайдер честно
+ * помечается недоступным с русской причиной, и в цепочку больше не ставится.
+ */
+test("OpenRouter 402 помечает провайдера недоступным, а не ретраит другие модели", async () => {
+  resetOpenRouterBillingBlock();
+  const env402 = { OPENROUTER_API_KEY: "test-only-openrouter-key", OPENROUTER_MODEL: "openai/gpt-4o-mini" };
+  let calls = 0;
+  await assert.rejects(
+    generateAiCompletion(
+      env402,
+      [{ role: "user", content: "вопрос" }],
+      "openrouter",
+      async () => { calls += 1; return response({ error: { message: "Insufficient credits" } }, 402); },
+    ),
+    (error) => error instanceof AiChatApiError
+      && error.code === "AI_BILLING"
+      && /402/.test(error.message)
+      && /нет средств/.test(error.message),
+  );
+  assert.equal(calls, 1, "402 не должен повторяться другими моделями");
+  const status = getAiProviderStatus(env402);
+  assert.equal(status.providers.openrouter.available, false);
+  assert.match(status.providers.openrouter.reason, /402/);
+  // Провайдер не ставится в цепочку: следующая попытка уже не идёт в OpenRouter.
+  assert.equal(getAiProviderStatus(env402).providers.openrouter.configured, true);
+  resetOpenRouterBillingBlock();
+});

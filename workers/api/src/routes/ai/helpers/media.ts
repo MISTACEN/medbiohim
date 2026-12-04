@@ -3,6 +3,7 @@ import { ok } from "../../../lib/response";
 import { decodeBase64Url } from "./text";
 import type { ImageExtract } from "./text";
 import { fetchWithTimeout } from "../../../lib/fetch-with-timeout";
+import { GEMINI_DEFAULT_MODEL, geminiGenerate, geminiModels } from "../../../lib/gemini.ts";
 
 /**
  * Расшифровка аудио в текст (roadmap 2.5.2 «конспект из записи»): Groq Whisper.
@@ -50,67 +51,170 @@ export async function transcribeAudio(
 }
 
 /**
- * Текст с фото: сначала мультимодальный Gemini (читает фото сам), при его
- * отсутствии — настроенный OCR-шлюз (тот же, что в Мастерской). Если не настроено
- * ничего — возвращаем подсказку, а не пустой ответ.
+ * Текст с фото: Gemini Vision (читает картинку сам), затем — необязательный
+ * OpenRouter (нужны и ключ, и кредиты), затем настроенный OCR-шлюз (тот же, что
+ * в Мастерской). Если не настроено ничего — подсказка, а не пустой ответ.
+ *
+ * Живой замер (декабрь 2026): Gemini принимает картинки, но `gemini-2.0-flash`
+ * и `gemini-2.5-flash` отдают 404 «no longer available to new users», а
+ * `OPENROUTER_VISION_MODEL=google/gemini-2.5-flash` в каталоге OpenRouter
+ * отсутствует. Из-за этого фолбэк молча висел до таймаута и студент видел
+ * «не получилось» без причины. Теперь модель проверяется по живым фолбэкам, а
+ * отказ называется по-русски с указанием, какой env поправить.
  */
+export const GEMINI_VISION_DEFAULT_MODEL = GEMINI_DEFAULT_MODEL;
 
 /**
- * Текст с фото: сначала мультимодальный Gemini (читает фото сам), при его
- * отсутствии — настроенный OCR-шлюз (тот же, что в Мастерской). Если не настроено
- * ничего — возвращаем подсказку, а не пустой ответ.
+ * Бюджет распознавания фото: несколько коротких попыток вместо одной длинной.
+ * Мёртвая модель отвечает 404 сразу — 20 с на модель хватает, а зависание
+ * обрывается, чтобы не держать запрос весь лимит прокси.
  */
+const VISION_DEADLINE_MS = 45_000;
+const VISION_ATTEMPT_TIMEOUT_MS = 20_000;
+
+/** Порядок моделей: `GEMINI_VISION_MODEL`, иначе `GEMINI_MODEL`, затем фолбэки. */
+export function geminiVisionModels(env: Env): string[] {
+  return geminiModels(env.GEMINI_VISION_MODEL || env.GEMINI_MODEL);
+}
+
+type VisionAttempt = { text: string; note: string | null };
+
+function geminiVisionPrompt(): string {
+  return "Это фото страницы конспекта/слайда/учебника по медицине. Перепиши весь видимый текст дословно в markdown: заголовки, списки, таблицы. Формулы — латиницей. Ничего не добавляй от себя, неразборчивые места помечай [неразборчиво].";
+}
+
+/** Gemini читает фото сам; снятая модель не блокирует распознавание. */
+async function geminiVision(env: Env, base64: string, mime: string, deadline: number): Promise<VisionAttempt> {
+  const call = await geminiGenerate({
+    key: env.GEMINI_API_KEY,
+    models: geminiVisionModels(env),
+    parts: [{ inline_data: { mime_type: mime, data: base64 } }, { text: geminiVisionPrompt() }],
+    maxTokens: 8000,
+    temperature: 0.1,
+    timeoutMs: VISION_ATTEMPT_TIMEOUT_MS,
+    deadlineMs: deadline,
+  });
+  if (call.text) return { text: call.text, note: null };
+  return { text: "", note: call.error || "Gemini не ответил" };
+}
+
+/**
+ * Необязательный путь OpenRouter. Без `OPENROUTER_VISION_MODEL` он просто
+ * выключен — это не ошибка настройки. 402 («нет средств») и 404 («модели нет
+ * в каталоге») называются разными причинами, чтобы было видно, что править.
+ */
+async function openRouterVision(
+  env: Env,
+  base64: string,
+  mime: string,
+  deadline: number,
+): Promise<VisionAttempt> {
+  const key = String(env.OPENROUTER_API_KEY || "").trim();
+  const model = String(env.OPENROUTER_VISION_MODEL || "").trim();
+  if (!key || !model) return { text: "", note: null };
+  const left = deadline - Date.now();
+  if (left < 1_000) return { text: "", note: "OpenRouter пропущен: не осталось времени" };
+  const base = String(env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1").trim().replace(/\/$/, "");
+  try {
+    const response = await fetchWithTimeout(base + "/chat/completions", {
+      method: "POST",
+      headers: { authorization: "Bearer " + key, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        model,
+        temperature: 0.1,
+        max_tokens: 8000,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "text", text: geminiVisionPrompt() },
+            { type: "image_url", image_url: { url: "data:" + mime + ";base64," + base64 } },
+          ],
+        }],
+      }),
+      signal: AbortSignal.timeout(Math.min(VISION_ATTEMPT_TIMEOUT_MS, left)),
+    });
+    const payload: any = await response.json().catch(() => null);
+    if (response.ok) {
+      const text = String(payload?.choices?.[0]?.message?.content || "").trim();
+      if (text) return { text, note: null };
+      return { text: "", note: "OpenRouter вернул пустой ответ" };
+    }
+    console.error("[ai:notes-openrouter]", model, response.status);
+    if (response.status === 402) {
+      return { text: "", note: "OpenRouter: на аккаунте нет средств (HTTP 402) — фолбэк отключён до пополнения" };
+    }
+    if (response.status === 404) {
+      return { text: "", note: "модели OpenRouter «" + model + "» нет в каталоге (HTTP 404) — проверьте OPENROUTER_VISION_MODEL" };
+    }
+    return { text: "", note: "OpenRouter недоступен (HTTP " + response.status + ")" };
+  } catch (error) {
+    console.error("[ai:notes-openrouter]", model, error instanceof Error ? error.message : String(error));
+    return { text: "", note: "OpenRouter не ответил за 20 с" };
+  }
+}
+
 export async function extractImageText(env: Env, base64: string, mime: string): Promise<ImageExtract> {
   const region = String(env.AI_BACKEND_REGION || "ru").trim().toLowerCase();
   const proxyReady = Boolean(env.GEMINI_VERCEL_PROXY_URL && env.GEMINI_VERCEL_PROXY_SECRET);
-  const model = String(env.GEMINI_MODEL || "gemini-2.0-flash").trim();
-  const prompt = "Это фото страницы конспекта/слайда/учебника по медицине. Перепиши весь видимый текст дословно в markdown: заголовки, списки, таблицы. Формулы — латиницей. Ничего не добавляй от себя, неразборчивые места помечай [неразборчиво].";
-  if (env.GEMINI_API_KEY && (region !== "ru" || proxyReady)) {
-    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-    const response = await fetchWithTimeout(endpoint, {
-      method: "POST",
-      headers: { "x-goog-api-key": String(env.GEMINI_API_KEY).trim(), "content-type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ inline_data: { mime_type: mime, data: base64 } }, { text: prompt }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 8000 },
-      }),
-      signal: AbortSignal.timeout(60000),
-    });
-    if (response.ok) {
-      const payload: any = await response.json().catch(() => null);
-      const text = (payload?.candidates?.[0]?.content?.parts || []).map((part: any) => String(part?.text || "")).join("").trim();
-      if (text) return { text, code: "", message: "" };
-    } else {
-      console.error("[ai:notes-gemini]", response.status);
-    }
+  const geminiKey = String(env.GEMINI_API_KEY || "").trim();
+  const notes: string[] = [];
+  const deadline = Date.now() + VISION_DEADLINE_MS;
+
+  if (geminiKey && (region !== "ru" || proxyReady)) {
+    const gemini = await geminiVision(env, base64, mime, deadline);
+    if (gemini.text) return { text: gemini.text, code: "", message: "" };
+    if (gemini.note) notes.push(gemini.note);
+  } else if (geminiKey) {
+    notes.push("Gemini заблокирован из региона RU — задайте GEMINI_VERCEL_PROXY_URL и GEMINI_VERCEL_PROXY_SECRET");
   }
+
+  const openrouter = await openRouterVision(env, base64, mime, deadline);
+  if (openrouter.text) return { text: openrouter.text, code: "", message: "" };
+  if (openrouter.note) notes.push(openrouter.note);
+
   const ocrEndpoint = String(env.OCR_API_URL || "").trim();
   if (ocrEndpoint) {
-    const response = await fetchWithTimeout(ocrEndpoint, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        ...(env.OCR_API_KEY ? { authorization: "Bearer " + String(env.OCR_API_KEY).trim() } : {}),
-      },
-      body: JSON.stringify({
-        model: env.OCR_MODEL || "xiaomi-ocr-0",
-        temperature: 0,
-        messages: [{ role: "user", content: [
-          { type: "text", text: prompt },
-          { type: "image_url", image_url: { url: "data:" + mime + ";base64," + base64 } },
-        ] }],
-      }),
-      signal: AbortSignal.timeout(60000),
-    });
-    const payload: any = await response.json().catch(() => null);
-    const text = String(payload?.choices?.[0]?.message?.content || "").trim();
-    if (text) return { text, code: "", message: "" };
-    console.error("[ai:notes-ocr]", response.status);
+    const left = deadline - Date.now();
+    try {
+      const response = await fetchWithTimeout(ocrEndpoint, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(env.OCR_API_KEY ? { authorization: "Bearer " + String(env.OCR_API_KEY).trim() } : {}),
+        },
+        body: JSON.stringify({
+          model: env.OCR_MODEL || "xiaomi-ocr-0",
+          temperature: 0,
+          messages: [{ role: "user", content: [
+            { type: "text", text: geminiVisionPrompt() },
+            { type: "image_url", image_url: { url: "data:" + mime + ";base64," + base64 } },
+          ] }],
+        }),
+        signal: AbortSignal.timeout(Math.max(5_000, left)),
+      });
+      const payload: any = await response.json().catch(() => null);
+      const text = String(payload?.choices?.[0]?.message?.content || "").trim();
+      if (text) return { text, code: "", message: "" };
+      console.error("[ai:notes-ocr]", response.status);
+      notes.push("OCR-шлюз ответил HTTP " + response.status + " без текста");
+    } catch (error) {
+      console.error("[ai:notes-ocr]", error instanceof Error ? error.message : String(error));
+      notes.push("OCR-шлюз не ответил");
+    }
+  }
+
+  if (!notes.length) {
+    return {
+      text: "",
+      code: "VISION_NOT_CONFIGURED",
+      message: "Распознавание фото не настроено на сервере. Загрузите PDF с текстовым слоем или текстовый файл.",
+    };
   }
   return {
     text: "",
-    code: "VISION_NOT_CONFIGURED",
-    message: "Распознавание фото не настроено на сервере. Загрузите PDF с текстовым слоем или текстовый файл.",
+    code: "VISION_FAILED",
+    message: "Не удалось распознать фото: " + notes.join("; ")
+      + ". Проверьте GEMINI_VISION_MODEL (живая модель — " + GEMINI_VISION_DEFAULT_MODEL + ") и повторите.",
   };
 }
 

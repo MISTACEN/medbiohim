@@ -18,8 +18,8 @@ export const PROVIDER_ORDER: AiProvider[] = ["auto", "gigachat", "gemini", "groq
 /** Резервный список моделей, пока /ai/providers не отдал свой. */
 export const FALLBACK_MODELS: Partial<Record<AiProvider, string[]>> = {
   gigachat: ["GigaChat-2-Max", "GigaChat-2-Pro", "GigaChat-2", "GigaChat"],
-  groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
-  gemini: ["gemini-3.6-flash", "gemini-2.0-flash"],
+  groq: ["openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+  gemini: ["gemini-3.5-flash-lite", "gemini-3.6-flash"],
   mistral: ["mistral-small-latest", "mistral-medium-latest"],
   openai: ["gpt-4.1-mini", "gpt-4o-mini"],
 };

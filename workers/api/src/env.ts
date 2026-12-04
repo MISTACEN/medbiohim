@@ -76,8 +76,14 @@ export type Env = {
   OPENROUTER_API_KEY?: string;
   OPENROUTER_BASE_URL?: string;
   OPENROUTER_MODEL?: string;
+  /** Модель OpenRouter для фото: нужны и ключ, и кредиты (иначе HTTP 402). */
+  OPENROUTER_VISION_MODEL?: string;
+  /** "1" — считать OpenRouter недоступным (баланс 402), не дожидаясь живого отказа. */
+  OPENROUTER_BILLING_BLOCKED?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  /** Модель Gemini для распознавания фото. Дефолт — gemini-3.5-flash-lite. */
+  GEMINI_VISION_MODEL?: string;
   /** `off` отключает ИИ-проверку свободного ответа, оставляя правила. */
   AI_TEXT_GRADING?: string;
   GIGACHAT_CREDENTIALS?: string;

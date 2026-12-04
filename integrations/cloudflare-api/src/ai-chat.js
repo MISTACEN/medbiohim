@@ -16,6 +16,39 @@ const SUPPORTED_PROVIDERS = ["auto", "openai", "groq", "gigachat", "gemini", "mi
 const EXTERNAL_CALL_TIMEOUT_MS = 12_000;
 const EXTERNAL_TOTAL_BUDGET_MS = 16_000;
 
+/**
+ * Дефолтная модель Gemini. Живой замер (декабрь 2026): `gemini-2.0-flash` и
+ * `gemini-2.5-flash` отвечают 404 «no longer available to new users» — прежний
+ * дефолт просто не работал. `gemini-3.5-flash-lite` Google рекомендует как
+ * замену 2.5-flash, принимает картинки и дешевле 3.6-flash.
+ */
+export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+/**
+ * OpenRouter отвечает 402 Payment Required, когда на аккаунте нет средств. Это
+ * не сбой модели и не повод ретраить другую: ни одна модель не заработает, пока
+ * не пополнен баланс. Помечаем провайдера недоступным на час, чтобы тьютор не
+ * жёг бюджет на заведомо платный отказ, а в выборе не висела «живая» опция.
+ */
+const OPENROUTER_BILLING_BLOCK_MS = 60 * 60_000;
+let openrouterBillingBlockedUntil = 0;
+export const OPENROUTER_BILLING_REASON = "OpenRouter: на аккаунте нет средств (HTTP 402) — пополните баланс или выберите другого провайдера";
+
+function markOpenRouterBillingFailure() {
+  openrouterBillingBlockedUntil = Date.now() + OPENROUTER_BILLING_BLOCK_MS;
+}
+
+/** 402 видели в этом изоляте ИЛИ оператор выключил провайдера через env. */
+function openRouterBillingBlocked(env = {}) {
+  if (openrouterBillingBlockedUntil > Date.now()) return true;
+  return /^(1|true|on|yes)$/i.test(String(env.OPENROUTER_BILLING_BLOCKED || "").trim());
+}
+
+/** Для тестов и диагностики: сбросить «402 на час» после пополнения баланса. */
+export function resetOpenRouterBillingBlock() {
+  openrouterBillingBlockedUntil = 0;
+}
+
 export class AiChatApiError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -49,7 +82,11 @@ function validateSubjectSlug(value) {
 export function getAiProviderStatus(env = {}) {
   const region = String(env.AI_BACKEND_REGION || "ru").trim().toLowerCase();
   const proxyReady = Boolean(env.GEMINI_VERCEL_PROXY_URL && env.GEMINI_VERCEL_PROXY_SECRET);
-  const geminiBlocked = region === "ru" && !proxyReady;
+  // Прокси объявлен, но вызовы идут в Google напрямую (P-189); ключ из RU
+  // работает — проверено живым generateContent. Поэтому регион больше НЕ
+  // прячет провайдера: если Google откажет, провайдер пометится degraded
+  // живой пробой, а не выключится заранее по флагу региона.
+  const geminiDirectFromRu = region === "ru" && !proxyReady;
   const providers = {
     openai: {
       configured: Boolean(env.OPENAI_API_KEY),
@@ -71,10 +108,10 @@ export function getAiProviderStatus(env = {}) {
     },
     gemini: {
       configured: Boolean(env.GEMINI_API_KEY),
-      model: env.GEMINI_MODEL || "gemini-3.6-flash",
-      available: Boolean(env.GEMINI_API_KEY) && !geminiBlocked,
-      reason: geminiBlocked
-        ? "Gemini недоступен из региона backend (RU) без настроенного регионального прокси."
+      model: env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL,
+      available: Boolean(env.GEMINI_API_KEY),
+      reason: env.GEMINI_API_KEY && geminiDirectFromRu
+        ? "Регион backend RU, прокси не настроен — вызов идёт напрямую в Google; при отказе провайдер помечается недоступным пробой."
         : null,
     },
     mistral: {
@@ -86,8 +123,9 @@ export function getAiProviderStatus(env = {}) {
     openrouter: {
       configured: Boolean(env.OPENROUTER_API_KEY && env.OPENROUTER_MODEL),
       model: env.OPENROUTER_MODEL || "",
-      available: Boolean(env.OPENROUTER_API_KEY && env.OPENROUTER_MODEL),
-      reason: null,
+      // Ключ есть, но баланс нулевой (402): провайдер честно недоступен.
+      available: Boolean(env.OPENROUTER_API_KEY && env.OPENROUTER_MODEL) && !openRouterBillingBlocked(env),
+      reason: openRouterBillingBlocked(env) ? OPENROUTER_BILLING_REASON : null,
     },
   };
   // Выбор модели в тьюторе: каждый провайдер публикует свой список моделей.
@@ -102,24 +140,39 @@ export function getAiProviderStatus(env = {}) {
 }
 
 /**
- * Известные модели по провайдерам для выбора в тьюторе. Список — подсказка,
- * не жёсткое ограничение: настроенная в env модель провайдера тоже валидна
- * (см. resolveProviderModel), чтобы секреты вроде GROQ_MODEL не ломали выбор.
+ * Известные модели по провайдерам для выбора в тьюторе.
+ *
+ * Список СТАТИЧЕСКИЙ и быстро протухает: провайдеры снимают модели без
+ * предупреждения (Gemini отключил 2.0-flash и 2.5-flash для новых ключей,
+ * Groq — llama-3.3/3.1, Claude 3.5 Haiku ушёл из каталога OpenRouter). Поэтому:
+ *   - живой список (listProviderModels → GET /ai/providers) ПОДМЕНЯЕТ этот,
+ *     когда провайдер ответил;
+ *   - модель из env провайдера тоже валидна (см. resolveProviderModel);
+ *   - отсюда убраны только имена, которые уже не отвечают (проверено живыми
+ *     запросами), чтобы в тьюторе не было мёртвых опций.
+ * Порядок внутри провайдера — от дешёвой к дорогой.
  */
 export const PROVIDER_MODELS = {
-  openai: ["gpt-4.1-mini", "gpt-4.1", "gpt-4o-mini"],
-  groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
-  gigachat: ["GigaChat-2-Max", "GigaChat-2-Pro", "GigaChat-2", "GigaChat"],
-  gemini: ["gemini-3.6-flash", "gemini-2.0-flash", "gemini-2.5-flash"],
+  openai: ["gpt-4.1-mini", "gpt-4o-mini", "gpt-4.1"],
+  // llama-3.3-70b-versatile и llama-3.1-8b-instant Groq уже не обслуживает.
+  groq: ["openai/gpt-oss-20b", "openai/gpt-oss-120b"],
+  gigachat: ["GigaChat-2", "GigaChat-2-Pro", "GigaChat-2-Max", "GigaChat"],
+  // gemini-2.0-flash / gemini-2.5-flash — 404 «no longer available to new users».
+  // gemini-flash-latest сейчас отдаёт 503 под нагрузкой, но как фолбэк жив.
+  gemini: ["gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-flash-latest"],
   mistral: ["mistral-small-latest", "mistral-medium-latest", "mistral-large-latest"],
-  openrouter: ["openrouter/auto", "openai/gpt-4o-mini", "anthropic/claude-3.5-haiku"],
+  // anthropic/claude-3.5-haiku в каталоге OpenRouter (436 моделей) отсутствует.
+  openrouter: ["google/gemini-3.8-flash", "openai/gpt-4o-mini", "openai/gpt-4o", "openrouter/auto"],
 };
 
 /**
  * Валидирует выбранную студентом модель: принимает её, если она есть в списке
  * провайдера, в живом списке (allowed) или совпадает с настроенной на воркере
- * моделью этого провайдера. Иначе возвращает null — вызывающий оставит
- * env-дефолт.
+ * моделью этого провайдера.
+ *
+ * Неизвестная/устаревшая модель — НЕ ошибка: возвращаем null, и вызывающий
+ * (generateAiCompletion) оставляет env-дефолт провайдера. Иначе снятая
+ * провайдером модель из старого кэша браузера роняла весь ответ 4xx/5xx.
  */
 export function resolveProviderModel(env = {}, providerId, requested, allowed) {
   const provider = String(providerId || "").trim().toLowerCase();
@@ -290,6 +343,7 @@ function getAiCompletionCandidates(env, preferredProvider, userOverride) {
   const preferred = String(preferredProvider || "auto").trim().toLowerCase();
   const region = String(env.AI_BACKEND_REGION || "ru").trim().toLowerCase();
   const geminiProxyReady = Boolean(env.GEMINI_VERCEL_PROXY_URL && env.GEMINI_VERCEL_PROXY_SECRET);
+  // Прокси не обязателен: прямой вызов из RU работает, отказ ловится ниже.
   const candidates = [];
   const add = (id, key, base, model) => {
     const secret = String(key || "").trim();
@@ -298,7 +352,9 @@ function getAiCompletionCandidates(env, preferredProvider, userOverride) {
   add("openai", env.OPENAI_API_KEY, "https://api.openai.com/v1", env.OPENAI_MODEL || "gpt-4.1-mini");
   add("groq", env.GROQ_API_KEY, "https://api.groq.com/openai/v1", env.GROQ_MODEL || "openai/gpt-oss-20b");
   add("mistral", env.MISTRAL_API_KEY, "https://api.mistral.ai/v1", env.MISTRAL_MODEL || "mistral-small-latest");
-  if (env.OPENROUTER_API_KEY) {
+  // OpenRouter с нулевым балансом (402) не ставим в цепочку вовсе: каждая
+  // попытка — гарантированный отказ, который только съедает общий бюджет.
+  if (env.OPENROUTER_API_KEY && !openRouterBillingBlocked(env)) {
     add("openrouter", env.OPENROUTER_API_KEY, "https://openrouter.ai/api/v1", env.OPENROUTER_MODEL || "openrouter/auto");
   }
   const gigaCredentials = String(env.GIGACHAT_CREDENTIALS || env.GIGACHAT_AUTH_KEY || "").trim();
@@ -322,12 +378,12 @@ function getAiCompletionCandidates(env, preferredProvider, userOverride) {
       scope: env.GIGACHAT_SCOPE || "GIGACHAT_API_PERS",
     });
   }
-  if (env.GEMINI_API_KEY && (region !== "ru" || geminiProxyReady)) {
+  if (env.GEMINI_API_KEY) {
     candidates.push({
       id: "gemini",
       key: String(env.GEMINI_API_KEY).trim(),
       base: "https://generativelanguage.googleapis.com/v1beta",
-      model: env.GEMINI_MODEL || "gemini-2.0-flash",
+      model: env.GEMINI_MODEL || GEMINI_DEFAULT_MODEL,
     });
   }
   if (userOverride && userOverride.key && userOverride.base && userOverride.model) {
@@ -695,6 +751,12 @@ async function callAiCompletion(cfg, messages, fetcher, temperature = 0.25, repo
   if (!response.ok) {
     report({ id: cfg.id, outcome: "http", status: response.status, ms: Date.now() - started });
     if (response.status === 429) throw new AiChatApiError(429, "AI_RATE_LIMIT", "ИИ-провайдер ограничил частоту запросов");
+    // 402 у OpenRouter = «нет средств», а не сбой модели: помечаем провайдера
+    // недоступным и называем причину по-русски вместо общего «недоступен».
+    if (response.status === 402 && cfg.id === "openrouter") {
+      markOpenRouterBillingFailure();
+      throw new AiChatApiError(402, "AI_BILLING", OPENROUTER_BILLING_REASON);
+    }
     // Do not expose provider response bodies, keys, or upstream diagnostics.
     throw new AiChatApiError(502, "AI_UPSTREAM_UNAVAILABLE", "ИИ-провайдер временно недоступен");
   }

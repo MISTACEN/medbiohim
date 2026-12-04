@@ -10,7 +10,7 @@
  * Ответ модели разбирается терпимо: маленькие модели добавляют «Ответ:» и точки,
  * поэтому ищем слово ДА/НЕТ/НЕЗНАЮ в любом месте, а JSON поддерживаем отдельно.
  */
-import { fetchWithTimeout } from "../../lib/fetch-with-timeout.ts";
+import { geminiGenerate, geminiModels } from "../../lib/gemini.ts";
 
 export type AiEnv = {
   AI?: unknown;
@@ -191,48 +191,30 @@ async function viaGemini(input: {
   prompt: string;
   env: AiEnv;
 }): Promise<AiResult> {
-  const key = String(input.env.GEMINI_API_KEY || "").trim();
-  if (!key) return { grade: null, debug: { provider: "none", ok: false, error: "no key" } };
-  const model = String(input.env.GEMINI_MODEL || "gemini-2.0-flash").trim();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  try {
-    const response = await fetchWithTimeout(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM }] },
-        contents: [{ role: "user", parts: [{ text: userPrompt(input) }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: 32 },
-      }),
-      timeoutMs: 8000,
-    });
-    if (!response.ok) {
-      return { grade: null, debug: { provider: "gemini", ok: false, error: `http ${response.status}` } };
-    }
-    const payload = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text = payload.candidates?.[0]?.content?.parts?.map((part) => String(part.text || "")).join("") || "";
-    const grade = parseVerdict(text);
-    return {
-      grade,
-      debug: {
-        provider: "gemini",
-        ok: Boolean(grade),
-        raw: text.slice(0, 160),
-        ...(grade ? {} : { error: "unparsed" }),
-      },
-    };
-  } catch (error) {
-    return {
-      grade: null,
-      debug: {
-        provider: "gemini",
-        ok: false,
-        error: error instanceof Error ? error.message.slice(0, 120) : "fetch failed",
-      },
-    };
+  // Снятая провайдером модель (`gemini-2.0-flash`/`2.5-flash` → 404 «no longer
+  // available to new users») не должна превращаться в молчаливое «ИИ не
+  // ответил»: geminiGenerate перебирает живые модели и называет причину.
+  const call = await geminiGenerate({
+    key: input.env.GEMINI_API_KEY,
+    models: geminiModels(input.env.GEMINI_MODEL),
+    system: SYSTEM,
+    parts: [{ text: userPrompt(input) }],
+    maxTokens: 32,
+    timeoutMs: 8000,
+  });
+  if (!call.text) {
+    return { grade: null, debug: { provider: "gemini", ok: false, error: call.error.slice(0, 200) } };
   }
+  const grade = parseVerdict(call.text);
+  return {
+    grade,
+    debug: {
+      provider: "gemini",
+      ok: Boolean(grade),
+      raw: call.text.slice(0, 160),
+      ...(grade ? {} : { error: "unparsed" }),
+    },
+  };
 }
 
 /** `grade: null` — ИИ недоступен или не разобрали ответ; правила остаются в силе. */
@@ -355,39 +337,16 @@ export async function aiRunText(input: {
     return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
   }
 
-  const model = String(input.env.GEMINI_MODEL || "gemini-2.0-flash").trim();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  try {
-    const response = await fetchWithTimeout(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: input.system }] },
-        contents: [{ role: "user", parts: [{ text: input.user }] }],
-        generationConfig: { temperature: 0, maxOutputTokens: maxTokens },
-      }),
-      timeoutMs,
-    });
-    if (!response.ok) {
-      return { text: null, debug: { provider: "gemini", ok: false, error: `http ${response.status}` } };
-    }
-    const payload = (await response.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text =
-      payload.candidates?.[0]?.content?.parts?.map((part) => String(part.text || "")).join("") || "";
-    if (!text.trim()) {
-      return { text: null, debug: { provider: "gemini", ok: false, error: "empty" } };
-    }
-    return { text, debug: { provider: "gemini", ok: true, raw: text.slice(0, 200) } };
-  } catch (error) {
-    return {
-      text: null,
-      debug: {
-        provider: "gemini",
-        ok: false,
-        error: error instanceof Error ? error.message.slice(0, 120) : "fetch failed",
-      },
-    };
+  const call = await geminiGenerate({
+    key,
+    models: geminiModels(input.env.GEMINI_MODEL),
+    system: input.system,
+    parts: [{ text: input.user }],
+    maxTokens,
+    timeoutMs,
+  });
+  if (!call.text) {
+    return { text: null, debug: { provider: "gemini", ok: false, error: call.error.slice(0, 200) } };
   }
+  return { text: call.text, debug: { provider: "gemini", ok: true, raw: call.text.slice(0, 200) } };
 }
