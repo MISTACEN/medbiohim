@@ -14,6 +14,8 @@ Cloudflare не может достучаться до Сбера (сеть, с�
 
 **Подключение (воркер):**
 
+- **Порядок:** при заданном URL воркер сначала идёт в прокси и только при его
+  недоступности — напрямую в Сбер (прямой путь из Cloudflare падает на TLS НУЦ).
 - env `GIGACHAT_FALLBACK_BASE_URL` — базовый URL прокси, например
   `https://medbiohim-gigachat.layero.app/gigachat`. Задаётся в wrangler
   (`wrangler secret put GIGACHAT_FALLBACK_BASE_URL` или `wrangler.jsonc` vars).

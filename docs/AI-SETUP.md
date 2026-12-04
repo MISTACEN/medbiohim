@@ -166,6 +166,12 @@ OpenRouter → OCR-шлюз**. Gemini читает картинку сам (пр
    wrangler secret put GIGACHAT_SCOPE --name medbiohim-api             # GIGACHAT_API_PERS
    ```
 
+   **Порядок транспортов:** если `GIGACHAT_FALLBACK_BASE_URL` задан, воркер идёт
+   сначала в прокси (`{BASE}/oauth`, `{BASE}/chat/completions`, заголовки
+   `x-relay-secret` и `x-medbiohim-internal`), и только при недоступности прокси —
+   напрямую в Сбер. Сам прокси на Layero ходит в Сбер с CA НУЦ Минцифры; воркер
+   из Cloudflare напрямую к Сберу не проходит (цепочка недоверенная).
+
    `GIGACHAT_FALLBACK_BASE_URL` без `GIGACHAT_RELAY_SECRET` прокси не пустит,
    поэтому задаются парой. Базой годится и корень приложения
    (`https://<app>.layero.app`), и путь с суффиксом
