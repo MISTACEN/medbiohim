@@ -44,6 +44,7 @@ node tools/ai/check_providers.mjs --json     # машинный вывод
 node tools/ai/check_providers.mjs --strict   # exit 1, если фича без провайдера
 node tools/ai/check_providers.mjs --no-live  # без сетевых проб (офлайн/CI)
 node tools/ai/check_providers.mjs --env-only # только process.env
+node tools/ai/check_providers.mjs --provider=gigachat  # живой OAuth одного провайдера
 ```
 
 Живая проверка идёт по модели, а не по ключу целиком:
@@ -56,6 +57,10 @@ node tools/ai/check_providers.mjs --env-only # только process.env
   `402 Payment Required` = на аккаунте нет средств, провайдер нерабочий.
 - **Groq** — `GET /openai/v1/models`: сверка `GROQ_MODEL` с живым каталогом
   (Groq удаляет старые модели, статический список протухает).
+- **GigaChat** — живой OAuth на `ngw.devices.sberbank.ru:9443/api/v2/oauth`
+  (`Basic` = `GIGACHAT_CREDENTIALS`), при TLS/сетевой ошибке — повтор через
+  прокси Layero (`/oauth`). Печатается только вердикт и срок токена; сам токен
+  и секреты не выводятся никогда. Подробно — раздел «GigaChat через Layero».
 
 ### Фото → текст (vision/OCR)
 
@@ -131,3 +136,63 @@ OpenRouter → OCR-шлюз**. Gemini читает картинку сам (пр
    exit 1, если хоть одна фича (тьютор, фото→текст, аудио→текст, OCR-шлюз)
    осталась без провайдера. Для продакшена то же видно в админском
    `GET /api/v1/ai/diagnostics`.
+
+## GigaChat через Layero
+
+Порядок включения — от кабинета Сбера до проверки одной командой. Прокси нужен
+только если Cloudflare не видит Сбер напрямую (TLS/сеть); прямой канал остаётся
+основным.
+
+1. **Credentials в личном кабинете Сбера.** В кабинете GigaChat for Business
+   создайте приложение и скопируйте готовое значение `Client Secret` (это уже
+   base64 от `client_id:client_secret`). Ни client_id, ни secret по отдельности
+   воркеру не нужны.
+
+2. **Прокси на Layero.** Route handler `/gigachat/oauth` и
+   `/gigachat/chat/completions` по контракту
+   [DEPLOY-LAYERO.md](DEPLOY-LAYERO.md) (раздел C1). Прокси не хранит ключи:
+   Basic-заголовок приходит от воркера. Деплой и проверка — по чек-листу там же.
+
+3. **Секреты воркера** (`medbiohim-api`). Значения вводятся в prompt wrangler и
+   в репозиторий не попадают:
+
+   ```bash
+   wrangler secret put GIGACHAT_CREDENTIALS --name medbiohim-api      # base64 client_id:client_secret
+   wrangler secret put GIGACHAT_FALLBACK_BASE_URL --name medbiohim-api # https://medbiohim-gigachat.layero.app/gigachat
+   wrangler secret put GIGACHAT_RELAY_SECRET --name medbiohim-api      # общий секрет прокси
+   wrangler secret put GIGACHAT_SCOPE --name medbiohim-api             # GIGACHAT_API_PERS
+   ```
+
+   `GIGACHAT_FALLBACK_BASE_URL` без `GIGACHAT_RELAY_SECRET` прокси не пустит,
+   поэтому задаются парой. Базой годится и корень приложения
+   (`https://<app>.layero.app`), и путь с суффиксом
+   (`https://<app>.layero.app/gigachat`) — алиасы есть у обоих. Живость прокси
+   проверяется без ключей: `curl -s https://<app>.layero.app/health` → `{"ok":true}`.
+   Прокси ходит в Сбер с CA НУЦ Минцифры (`NODE_EXTRA_CA_CERTS`), иначе TLS
+   сорвётся уже на Layero. `GIGACHAT_SCOPE` по умолчанию и так
+   `GIGACHAT_API_PERS` — задавать явно стоит, если приложение выдано под другой
+   scope (например, `GIGACHAT_API_B2B`).
+
+4. **Проверка одной командой:**
+
+   ```bash
+   node tools/ai/check_providers.mjs --provider=gigachat
+   ```
+
+   Скрипт делает настоящий OAuth-запрос и печатает вердикт. Три типичных
+   состояния:
+
+   | Что видно | Что значит |
+   | --- | --- |
+   | `не настроен: ни один из GIGACHAT_CREDENTIALS … не задан` | ключа нет: шаг 3 не выполнен (или запускаете без env) |
+   | `Сбер недоступен напрямую — TLS: SELF_SIGNED_CERT_IN_CHAIN; нужен прокси Layero` | ключ есть, но сеть/сертификаты Cloudflare не пускают к Сберу: нужны шаги 2–3 (`GIGACHAT_FALLBACK_BASE_URL` + `GIGACHAT_RELAY_SECRET`) |
+   | `токен получен, срок 29 мин` или `токен получен через прокси Layero, срок 29 мин` | всё работает: OAuth отвечает, воркер получит токен тем же путём |
+
+   Отдельным строками разбираются отказы: `401` — неверные
+   `GIGACHAT_CREDENTIALS` (перевыпустить в кабинете), `402` — пакет токенов не
+   оплачен/закончился, `429` — превышен лимит (повторить позже; воркер такой
+   ответ не ретраит), `403` — проверьте `GIGACHAT_SCOPE`.
+
+После проверки статус виден и на сайте: админка → «ИИ-провайдеры» →
+`GigaChat (Сбер)`, кнопка «Проверить сейчас» дергает
+`GET /api/v1/ai/diagnostics` и показывает ту же причину отказа.

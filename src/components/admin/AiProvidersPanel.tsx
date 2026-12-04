@@ -76,7 +76,7 @@ const PROVIDER_INFO: Record<string, { label: string; env: string; missing: strin
   gigachat: {
     label: "GigaChat (Сбер)",
     env: "GIGACHAT_CREDENTIALS",
-    missing: "Ключ не задан (GIGACHAT_CREDENTIALS или GIGACHAT_ACCESS_TOKEN)",
+    missing: "Ключ не задан (GIGACHAT_CREDENTIALS: base64 client_id:client_secret)",
   },
   gemini: {
     label: "Google Gemini",
@@ -504,6 +504,22 @@ export function AiProvidersPanel() {
                   <code className="rounded bg-[var(--background)] px-1 py-0.5 font-mono">GEMINI_VERCEL_PROXY_URL</code>{" "}
                   (маршрут <code className="rounded bg-[var(--background)] px-1 py-0.5 font-mono">/api/ai/gemini</code>)
                   и его секрет. Без прокси ключ есть, а вызовов нет.
+                </span>
+              </li>
+              <li className="flex gap-2">
+                <span className="text-[var(--primary)]">•</span>
+                <span>
+                  <b className="text-[var(--text)]">GigaChat (Сбер)</b> включается секретом{" "}
+                  <code className="rounded bg-[var(--background)] px-1 py-0.5 font-mono">GIGACHAT_CREDENTIALS</code>{" "}
+                  — это base64 от <code className="rounded bg-[var(--background)] px-1 py-0.5 font-mono">client_id:client_secret</code>{" "}
+                  из личного кабинета Сбера. Если Cloudflare не видит Сбер (TLS/сеть), нужен прокси на Layero:{" "}
+                  <code className="rounded bg-[var(--background)] px-1 py-0.5 font-mono">GIGACHAT_FALLBACK_BASE_URL</code> и{" "}
+                  <code className="rounded bg-[var(--background)] px-1 py-0.5 font-mono">GIGACHAT_RELAY_SECRET</code>.
+                  Проверка одной командой:{" "}
+                  <code className="rounded bg-[var(--background)] px-1 py-0.5 font-mono">
+                    node tools/ai/check_providers.mjs --provider=gigachat
+                  </code>
+                  .
                 </span>
               </li>
               <li className="flex gap-2">

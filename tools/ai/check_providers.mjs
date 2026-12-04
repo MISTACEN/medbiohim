@@ -17,6 +17,10 @@
  *              503 → «перегружена, попробуйте позже», 200 → «работает».
  *   OpenRouter GET /api/v1/models + пробный chat/completions: 402 Payment
  *              Required = на аккаунте нет средств, провайдер нерабочий.
+ *   GigaChat   OAuth ngw.devices.sberbank.ru (Basic = base64(client_id:client_secret)).
+ *              При TLS/сетевой ошибке — повтор через прокси Layero
+ *              (GIGACHAT_FALLBACK_BASE_URL + GIGACHAT_RELAY_SECRET, /oauth).
+ *              Токен не печатается: только вердикт и срок жизни.
  *   Groq       GET /openai/v1/models — сверка GROQ_MODEL с каталогом.
  *   OpenAI, Mistral — сверка *_MODEL с каталогом (если ключ задан).
  *
@@ -25,6 +29,7 @@
  *   node tools/ai/check_providers.mjs --json     # машинный вывод
  *   node tools/ai/check_providers.mjs --strict   # exit 1, если фича без провайдера
  *   node tools/ai/check_providers.mjs --no-live  # без сетевых проб
+ *   node tools/ai/check_providers.mjs --provider=gigachat  # только GigaChat
  *
  * Env читается как у воркера: .env.local, затем workers/api/.dev.vars
  * (перекрывает), затем process.env (перекрывает). Значения не логируются.
@@ -54,6 +59,12 @@ if (ARGV.includes("--help") || ARGV.includes("-h")) {
       "  node tools/ai/check_providers.mjs --strict   exit 1, если хоть одна ИИ-фича без провайдера",
       "  node tools/ai/check_providers.mjs --no-live  без сетевых проб (офлайн/CI)",
       "  node tools/ai/check_providers.mjs --env-only только process.env (проверка CI без файлов)",
+      "  node tools/ai/check_providers.mjs --provider=<id>  только один провайдер",
+      "      id: openai | groq | gigachat | gemini | mistral | openrouter",
+      "",
+      "GigaChat проверяется живым OAuth: нужен GIGACHAT_CREDENTIALS (base64 client_id:client_secret).",
+      "Если Сбер не виден напрямую (TLS/сеть), проба пойдёт через прокси Layero:",
+      "GIGACHAT_FALLBACK_BASE_URL + GIGACHAT_RELAY_SECRET. Токен и секреты не печатаются.",
       "",
     ].join("\n"),
   );
@@ -69,6 +80,9 @@ const INTEREST = [
   "GIGACHAT_CREDENTIALS",
   "GIGACHAT_ACCESS_TOKEN",
   "GIGACHAT_MODEL",
+  "GIGACHAT_SCOPE",
+  "GIGACHAT_FALLBACK_BASE_URL",
+  "GIGACHAT_RELAY_SECRET",
   "LLM_PRIMARY_API_KEY",
   "GEMINI_API_KEY",
   "GEMINI_MODEL",
@@ -86,6 +100,28 @@ const INTEREST = [
 ];
 
 const PROVIDER_ORDER = ["openai", "groq", "gigachat", "gemini", "mistral", "openrouter"];
+
+/** `--provider=gigachat` (или `--provider gigachat`) — сузить отчёт до одного. */
+function parseProviderFilter(argv) {
+  let value = "";
+  const inline = argv.find((arg) => arg.startsWith("--provider="));
+  if (inline) value = inline.slice("--provider=".length);
+  else {
+    const index = argv.indexOf("--provider");
+    if (index >= 0) value = String(argv[index + 1] ?? "");
+  }
+  value = value.trim().toLowerCase();
+  if (!value) return null;
+  return PROVIDER_ORDER.includes(value) ? value : { invalid: value };
+}
+
+const PROVIDER_FILTER = parseProviderFilter(ARGV);
+if (PROVIDER_FILTER && PROVIDER_FILTER.invalid) {
+  process.stderr.write(
+    `неизвестный провайдер: ${PROVIDER_FILTER.invalid}; доступны: ${PROVIDER_ORDER.join(", ")}\n`,
+  );
+  process.exit(2);
+}
 
 /** Какие переменные включают провайдера и какие модели он читает. */
 const PROVIDER_ENV = {
@@ -528,21 +564,206 @@ async function catalogCheck(env, id, baseUrl, extra = {}) {
   return result;
 }
 
-async function liveChecks(env) {
+/* ------------------------------------------------------- GigaChat (Сбер) --- */
+
+const GIGACHAT_OAUTH_URL = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth";
+
+/** GIGACHAT_CREDENTIALS из кабинета Сбера — base64(client_id:client_secret). */
+function gigachatCredentialsShape(raw) {
+  const text = String(raw ?? "").trim();
+  if (!text) return { ok: false, reason: "значение пустое" };
+  if (!/^[A-Za-z0-9+/=_-]{16,}$/.test(text)) {
+    return { ok: false, reason: "не base64: посторонние символы или слишком короткое значение" };
+  }
+  let decoded = "";
+  try {
+    decoded = Buffer.from(text, "base64").toString("utf8");
+  } catch {
+    decoded = "";
+  }
+  if (!decoded.includes(":")) return { ok: false, reason: "в base64 нет client_id:client_secret" };
+  return { ok: true };
+}
+
+/** «сеть недоступна (CERT_X)» → «CERT_X»: код читается, обёртка мешает. */
+function networkCode(text) {
+  const match = String(text ?? "").match(/\(([^()]*)\)\s*$/);
+  return (match ? match[1] : String(text ?? "")).trim();
+}
+
+function isTlsFailure(text) {
+  return /CERT|SSL|TLS|EPROTO|self[- ]?signed|unable to verify|handshake|certificate/i.test(String(text ?? ""));
+}
+
+function tokenLifetimeMinutes(expiresAt) {
+  const ms = Number(expiresAt);
+  if (!Number.isFinite(ms) || ms <= 0) return null;
+  return Math.max(1, Math.round((ms - Date.now()) / 60_000));
+}
+
+/**
+ * Один OAuth-заход. `via` — «direct» (Сбер) или «proxy» (Layero).
+ * Возвращает только вердикт и человеческий текст: access_token наружу не идёт.
+ */
+async function gigachatOAuthAttempt(env, { via, url }) {
+  const credentials = String(env.GIGACHAT_CREDENTIALS ?? "").trim();
+  const scope = String(env.GIGACHAT_SCOPE ?? "").trim() || "GIGACHAT_API_PERS";
+  const relay = String(env.GIGACHAT_RELAY_SECRET ?? "").trim();
+  const headers = {
+    authorization: "Basic " + credentials,
+    "content-type": "application/x-www-form-urlencoded",
+    accept: "application/json",
+    RqUID: crypto.randomUUID(),
+  };
+  if (via === "proxy" && relay) {
+    // Контракт прокси — x-relay-secret; сам воркер шлёт x-medbiohim-internal,
+    // поэтому дублируем оба: проба не должна расходиться с боевым вызовом.
+    headers["x-relay-secret"] = relay;
+    headers["x-medbiohim-internal"] = relay;
+  }
+
+  const r = await timedFetch(url, {
+    method: "POST",
+    headers,
+    body: new URLSearchParams({ scope }),
+    redirect: "manual",
+  });
+
+  if (r.error) {
+    if (via === "proxy") {
+      return {
+        via,
+        verdict: "proxy_unreachable",
+        text: `прокси Layero не ответил — ${networkCode(r.error)}; проверьте GIGACHAT_FALLBACK_BASE_URL`,
+      };
+    }
+    const tls = isTlsFailure(r.error);
+    const code = networkCode(r.error);
+    return {
+      via,
+      verdict: "unreachable",
+      tls,
+      text: tls
+        ? `Сбер недоступен напрямую — TLS: ${code}; нужен прокси Layero`
+        : `Сбер недоступен напрямую — ${code}; нужен прокси Layero`,
+    };
+  }
+
+  if (r.res.status === 200) {
+    const payload = await r.res.json().catch(() => null);
+    if (typeof payload?.access_token !== "string" || !payload.access_token) {
+      return { via, verdict: "bad_response", text: "HTTP 200 без access_token в ответе OAuth" };
+    }
+    const minutes = tokenLifetimeMinutes(payload?.expires_at);
+    const where = via === "proxy" ? " через прокси Layero" : "";
+    return {
+      via,
+      verdict: "works",
+      expiresMinutes: minutes,
+      text: minutes
+        ? `токен получен${where}, срок ${minutes} мин`
+        : `токен получен${where}, срок неизвестен (в ответе нет expires_at)`,
+    };
+  }
+
+  const detail = await errorMessage(r.res);
+  const status = r.res.status;
+  const suffix = detail ? `: ${detail}` : "";
+  if (status === 401) {
+    return via === "proxy"
+      ? {
+          via,
+          verdict: "relay_rejected",
+          text: `прокси Layero ответил 401 — проверьте GIGACHAT_RELAY_SECRET и GIGACHAT_CREDENTIALS${suffix}`,
+        }
+      : { via, verdict: "credentials_rejected", text: `неверные GIGACHAT_CREDENTIALS (401)${suffix}` };
+  }
+  if (status === 403) {
+    return {
+      via,
+      verdict: "forbidden",
+      text: `доступ запрещён (403) — проверьте GIGACHAT_SCOPE и права приложения в кабинете Сбера${suffix}`,
+    };
+  }
+  if (status === 402) {
+    return {
+      via,
+      verdict: "payment_required",
+      text: `402 Payment Required — пакет GigaChat не оплачен или закончился${suffix}`,
+    };
+  }
+  if (status === 429) {
+    return { via, verdict: "rate_limited", text: `429 — превышен лимит запросов GigaChat, повторите позже${suffix}` };
+  }
+  return { via, verdict: "http_error", text: `HTTP ${status}${suffix}` };
+}
+
+async function gigachatCheck(env) {
+  const credentials = String(env.GIGACHAT_CREDENTIALS ?? "").trim();
+  const preIssued = String(env.GIGACHAT_ACCESS_TOKEN ?? "").trim();
+  const result = {
+    provider: "gigachat",
+    model: configuredModel(env, "gigachat"),
+    scope: String(env.GIGACHAT_SCOPE ?? "").trim() || "GIGACHAT_API_PERS",
+    fallbackConfigured: Boolean(String(env.GIGACHAT_FALLBACK_BASE_URL ?? "").trim()),
+    via: null,
+    direct: null,
+    probe: null,
+  };
+
+  if (!credentials) {
+    result.probe = preIssued
+      ? { verdict: "skipped", text: "GIGACHAT_ACCESS_TOKEN задан — OAuth не нужен (готовый токен живёт ~30 мин)" }
+      : { verdict: "not_configured", text: "GIGACHAT_CREDENTIALS не задан" };
+    return result;
+  }
+
+  const shape = gigachatCredentialsShape(credentials);
+  if (!shape.ok) {
+    result.probe = {
+      verdict: "bad_format",
+      text: `GIGACHAT_CREDENTIALS не похож на base64(client_id:client_secret): ${shape.reason}`,
+    };
+    return result;
+  }
+
+  let attempt = await gigachatOAuthAttempt(env, { via: "direct", url: GIGACHAT_OAUTH_URL });
+  result.via = attempt.via;
+  result.probe = attempt;
+
+  // Прямой канал отпал по сети/TLS — повторяем через прокси Layero, как воркер.
+  // 401/402/429 не ретраятся: это ответ Сбера, а не недоступность.
+  if (attempt.verdict === "unreachable") {
+    const base = String(env.GIGACHAT_FALLBACK_BASE_URL ?? "").trim();
+    if (!base) {
+      result.probe = { ...attempt, hint: "нужны GIGACHAT_FALLBACK_BASE_URL и GIGACHAT_RELAY_SECRET" };
+      return result;
+    }
+    result.direct = attempt;
+    attempt = await gigachatOAuthAttempt(env, { via: "proxy", url: base.replace(/\/+$/, "") + "/oauth" });
+    result.via = "proxy";
+    result.probe = attempt;
+  }
+  return result;
+}
+
+async function liveChecks(env, only = null) {
   const checks = {};
-  if (isKeyPresent(env, "gemini")) checks.gemini = await geminiCheck(env);
-  if (isKeyPresent(env, "openrouter")) checks.openrouter = await openRouterCheck(env);
-  if (isKeyPresent(env, "groq")) {
+  const want = (id) => !only || only === id;
+  if (want("gigachat") && isKeyPresent(env, "gigachat")) checks.gigachat = await gigachatCheck(env);
+  if (want("gemini") && isKeyPresent(env, "gemini")) checks.gemini = await geminiCheck(env);
+  if (want("openrouter") && isKeyPresent(env, "openrouter")) checks.openrouter = await openRouterCheck(env);
+  if (want("groq") && isKeyPresent(env, "groq")) {
     checks.groq = await catalogCheck(env, "groq", "https://api.groq.com/openai/v1", {
       filter: /whisper|guard|tts|embed|distil|prompt-|playit/i,
     });
   }
-  if (isKeyPresent(env, "openai")) {
+  if (want("openai") && isKeyPresent(env, "openai")) {
     checks.openai = await catalogCheck(env, "openai", "https://api.openai.com/v1", {
       filter: /audio|realtime|image|transcribe/i,
     });
   }
-  if (isKeyPresent(env, "mistral")) {
+  if (want("mistral") && isKeyPresent(env, "mistral")) {
     checks.mistral = await catalogCheck(env, "mistral", "https://api.mistral.ai/v1");
   }
   return checks;
@@ -588,7 +809,10 @@ function providerRow(id, status, env, checks) {
     available: Boolean(meta.available),
     availableLabel: available,
     working: verdict,
-    reason: providerReason(id, status, env),
+    // У GigaChat отказ OAuth — это и есть причина: печатаем её как есть.
+    reason:
+      providerReason(id, status, env) ||
+      (verdict === false && live?.probe?.text ? live.probe.text : ""),
     live: live || null,
   };
 }
@@ -604,6 +828,7 @@ function collectGaps(providers, env, checks) {
 
   for (const id of PROVIDER_ORDER) {
     const row = providers[id];
+    if (!row) continue;
     if (!row.key) {
       const keys = authKeys(id);
       gaps.push({
@@ -624,6 +849,73 @@ function collectGaps(providers, env, checks) {
         message: "OPENROUTER_MODEL не задан — ключ есть, но /ai/providers провайдера не предложит",
         commands: [wrangler("OPENROUTER_MODEL")],
       });
+    }
+    if (id === "gigachat") {
+      const verdict = checks?.gigachat?.probe?.verdict;
+      const hasFallback = Boolean(String(env.GIGACHAT_FALLBACK_BASE_URL ?? "").trim());
+      const relayCommands = [wrangler("GIGACHAT_FALLBACK_BASE_URL"), wrangler("GIGACHAT_RELAY_SECRET")];
+      if (verdict === "unreachable") {
+        gaps.push({
+          provider: id,
+          code: "REGION_BLOCKED",
+          message: hasFallback
+            ? "GigaChat: Сбер недоступен напрямую, и прокси Layero не ответил — проверьте GIGACHAT_FALLBACK_BASE_URL и GIGACHAT_RELAY_SECRET"
+            : "GigaChat: Сбер недоступен напрямую (TLS/сеть) — нужен прокси Layero: GIGACHAT_FALLBACK_BASE_URL + GIGACHAT_RELAY_SECRET (docs/DEPLOY-LAYERO.md)",
+          commands: relayCommands,
+          envForWorker: { GIGACHAT_SCOPE: "GIGACHAT_API_PERS" },
+        });
+      } else if (verdict === "proxy_unreachable") {
+        gaps.push({
+          provider: id,
+          code: "PROXY_DOWN",
+          message: "GigaChat: прокси Layero не отвечает — проверьте адрес деплоя и GIGACHAT_FALLBACK_BASE_URL",
+          commands: relayCommands,
+        });
+      } else if (verdict === "credentials_rejected") {
+        gaps.push({
+          provider: id,
+          code: "BAD_CREDENTIALS",
+          message:
+            "GigaChat: 401 — GIGACHAT_CREDENTIALS не принят Сбером; перевыпустите base64(client_id:client_secret) в личном кабинете",
+          commands: [wrangler("GIGACHAT_CREDENTIALS")],
+        });
+      } else if (verdict === "relay_rejected") {
+        gaps.push({
+          provider: id,
+          code: "RELAY_REJECTED",
+          message:
+            "GigaChat: прокси Layero ответил 401 — проверьте GIGACHAT_RELAY_SECRET (и GIGACHAT_CREDENTIALS, если прокси пересылает Basic-заголовок)",
+          commands: [wrangler("GIGACHAT_RELAY_SECRET")],
+        });
+      } else if (verdict === "bad_format") {
+        gaps.push({
+          provider: id,
+          code: "BAD_CREDENTIALS",
+          message: "GigaChat: GIGACHAT_CREDENTIALS не base64(client_id:client_secret) — вставьте значение из кабинета Сбера целиком",
+          commands: [wrangler("GIGACHAT_CREDENTIALS")],
+        });
+      } else if (verdict === "forbidden") {
+        gaps.push({
+          provider: id,
+          code: "SCOPE_FORBIDDEN",
+          message: "GigaChat: 403 — проверьте GIGACHAT_SCOPE (обычно GIGACHAT_API_PERS) и права приложения",
+          commands: [wrangler("GIGACHAT_SCOPE")],
+        });
+      } else if (verdict === "payment_required") {
+        gaps.push({
+          provider: id,
+          code: "NO_CREDITS",
+          message: "GigaChat: 402 — пакет токенов не оплачен или закончился, ключ при этом верный",
+          commands: [],
+        });
+      } else if (verdict === "rate_limited") {
+        gaps.push({
+          provider: id,
+          code: "RATE_LIMITED",
+          message: "GigaChat: 429 — превышен лимит запросов, повторите проверку позже",
+          commands: [],
+        });
+      }
     }
     if (id === "gemini" && region === "ru" && !proxyReady) {
       gaps.push({
@@ -678,7 +970,7 @@ function collectGaps(providers, env, checks) {
     }
   }
 
-  if (!String(env.OCR_API_URL ?? "").trim()) {
+  if (!PROVIDER_FILTER && !String(env.OCR_API_URL ?? "").trim()) {
     gaps.push({
       provider: "ocr",
       code: "KEY_MISSING",
@@ -742,6 +1034,16 @@ function computeFeatures(providers, env) {
 
 function formatLive(checks) {
   const lines = [];
+  const giga = checks.gigachat;
+  if (giga) {
+    const parts = [];
+    if (giga.direct?.text) parts.push(`прямой канал: ${giga.direct.text}`);
+    if (giga.probe?.text) {
+      const alreadyProxy = /^прокси/i.test(giga.probe.text);
+      parts.push(giga.via === "proxy" && !alreadyProxy ? `прокси: ${giga.probe.text}` : giga.probe.text);
+    }
+    lines.push(`gigachat    ${parts.join(" · ")}`);
+  }
   const gemini = checks.gemini;
   if (gemini) {
     const parts = [];
@@ -800,9 +1102,12 @@ function renderText(report) {
       return s.exists ? `${s.file}: ${s.aiKeys} ИИ-переменных` : `${s.file}: нет`;
     })
     .join(" · ");
-  const keyNames = PROVIDER_ORDER.filter((id) => report.providers[id].key).map((id) => TITLES[id]);
+  const keyNames = PROVIDER_ORDER.filter((id) => report.providers[id]?.key).map((id) => TITLES[id]);
   out.push(`Регион backend: ${report.region}   AI_CHAT_PRIMARY_PROVIDER: ${report.default}   Источники: ${sources}`);
   out.push(keyNames.length ? `Ключи найдены: ${keyNames.join(", ")}` : "Ключи ИИ не найдены: ни один провайдер не включён");
+  if (report.providerFilter) {
+    out.push(`Фильтр: только ${TITLES[report.providerFilter]} (--provider=${report.providerFilter})`);
+  }
   out.push("");
   out.push([pad("провайдер", 11), pad("ключ", 6), pad("модель", 30), pad("доступен", 12), "причина"].join(" "));
   out.push(
@@ -810,6 +1115,7 @@ function renderText(report) {
   );
   for (const id of PROVIDER_ORDER) {
     const row = report.providers[id];
+    if (!row) continue;
     out.push(
       [
         pad(row.title, 11),
@@ -826,15 +1132,23 @@ function renderText(report) {
   for (const line of report.liveText) out.push("  " + line);
   out.push("");
   out.push("ИИ-фичи");
-  for (const feature of Object.values(report.features)) {
-    out.push(
-      `  ${feature.ready ? "OK  " : "НЕТ "} ${pad(feature.title, 42)} ${feature.ready ? feature.providers.join(", ") : feature.reason}`,
-    );
+  if (report.providerFilter) {
+    out.push("  не рассчитываются при --provider: запустите без флага для матрицы всех фич");
+  } else {
+    for (const feature of Object.values(report.features)) {
+      out.push(
+        `  ${feature.ready ? "OK  " : "НЕТ "} ${pad(feature.title, 42)} ${feature.ready ? feature.providers.join(", ") : feature.reason}`,
+      );
+    }
   }
   out.push("");
   out.push("Что включить (значения не печатаются)");
   if (!report.gaps.length) {
-    out.push("  всё настроено — недостающих ключей нет");
+    out.push(
+      report.providerFilter
+        ? `  для ${TITLES[report.providerFilter]} недостающих настроек нет`
+        : "  всё настроено — недостающих ключей нет",
+    );
   } else {
     for (const gap of report.gaps) {
       out.push(`  · ${gap.message}`);
@@ -850,11 +1164,20 @@ function renderText(report) {
     for (const warning of report.warnings) out.push(`  ! ${warning}`);
     out.push("");
   }
-  out.push(
-    report.featuresReady
-      ? "Итог: каждая ИИ-фича покрыта хотя бы одним провайдером."
-      : `Итог: фич без провайдера — ${report.missing.length} (--strict даст exit 1).`,
-  );
+  if (report.providerFilter) {
+    const row = report.providers[report.providerFilter];
+    out.push(
+      report.ok
+        ? `Итог: ${row.title} — доступен.`
+        : `Итог: ${row.title} — не работает (причина выше, --strict даст exit 1).`,
+    );
+  } else {
+    out.push(
+      report.featuresReady
+        ? "Итог: каждая ИИ-фича покрыта хотя бы одним провайдером."
+        : `Итог: фич без провайдера — ${report.missing.length} (--strict даст exit 1).`,
+    );
+  }
   return out.join("\n");
 }
 
@@ -874,10 +1197,11 @@ async function main() {
   }
 
   const status = getAiProviderStatus(env);
+  const selected = PROVIDER_FILTER ? [PROVIDER_FILTER] : PROVIDER_ORDER;
   let checks = {};
   if (!NO_LIVE) {
     try {
-      checks = await liveChecks(env);
+      checks = await liveChecks(env, PROVIDER_FILTER);
     } catch (error) {
       checks = {};
       process.stderr.write(`живые пробы не выполнены: ${error?.message || error}\n`);
@@ -885,10 +1209,11 @@ async function main() {
   }
 
   const providers = {};
-  for (const id of PROVIDER_ORDER) providers[id] = providerRow(id, status, env, checks);
+  for (const id of selected) providers[id] = providerRow(id, status, env, checks);
 
   const gaps = collectGaps(providers, env, checks);
-  const { features, missing } = computeFeatures(providers, env);
+  // Фичи считаются только по полной матрице: при --provider это была бы ложь.
+  const { features, missing } = PROVIDER_FILTER ? { features: {}, missing: [] } : computeFeatures(providers, env);
   const warnings = [];
   if (checks.openrouter?.probe?.verdict === "no_credits") {
     warnings.push("OpenRouter: 402 Payment Required — на аккаунте нет средств. Ключ есть, но провайдер не отвечает.");
@@ -901,36 +1226,45 @@ async function main() {
   if (checks.gemini?.probe?.verdict === "network_error" && !proxyConfigured(env)) {
     warnings.push("Gemini: прямой вызов не прошёл из этой сети — из RU нужен Vercel-прокси (GEMINI_VERCEL_PROXY_URL/SECRET).");
   }
+  if (checks.gigachat?.probe?.verdict === "works" && checks.gigachat?.via === "proxy") {
+    warnings.push(
+      "GigaChat: прямой канал до Сбера не работает, токен получен через прокси Layero — воркер пойдёт тем же резервным путём.",
+    );
+  }
 
   const report = {
     region: String(status.region || "ru"),
     default: status.default,
     sources: sources.filter((source) => source.file !== "process.env" || source.aiKeys > 0),
+    providerFilter: PROVIDER_FILTER || null,
     providers,
     modelSources: Object.fromEntries(
-      PROVIDER_ORDER.filter((id) => providers[id].modelConfigured).map((id) => [
+      PROVIDER_ORDER.filter((id) => providers[id]?.modelConfigured).map((id) => [
         PROVIDER_ENV[id].modelVar,
         keySource[PROVIDER_ENV[id].modelVar] || null,
       ]),
     ),
     features,
     missing,
-    featuresReady: missing.length === 0,
+    featuresReady: PROVIDER_FILTER ? null : missing.length === 0,
     gaps,
     warnings,
+    ok: PROVIDER_FILTER
+      ? Boolean(providers[PROVIDER_FILTER]?.available && providers[PROVIDER_FILTER]?.working !== false)
+      : missing.length === 0,
     strict: STRICT,
   };
 
   const liveText = NO_LIVE ? ["живые пробы отключены (--no-live)"] : formatLive(checks);
 
   if (WANT_JSON) {
-    const payload = { ok: missing.length === 0, generatedBy: "tools/ai/check_providers.mjs", ...report };
+    const payload = { generatedBy: "tools/ai/check_providers.mjs", ...report };
     process.stdout.write(redact(JSON.stringify(payload, null, 2)) + "\n");
   } else {
     process.stdout.write(redact(renderText({ ...report, liveText })) + "\n");
   }
 
-  if (STRICT && missing.length > 0) process.exitCode = 1;
+  if (STRICT && !report.ok) process.exitCode = 1;
 }
 
 main().catch((error) => {

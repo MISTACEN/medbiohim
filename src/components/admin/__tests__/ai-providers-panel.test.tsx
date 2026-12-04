@@ -162,6 +162,43 @@ describe("ИИ-провайдеры: матрица доступности", () 
     expect(screen.getAllByText(/OPENROUTER_MODEL/).length).toBeGreaterThan(0);
     expect(screen.getByText(/Workers AI/)).toBeInTheDocument();
   });
+
+  it("подсказка GigaChat: base64-креды, прокси Layero и команда проверки", async () => {
+    mockApi.mockResolvedValue({ ok: true, data: PROVIDERS });
+
+    render(<AdminAiProvidersPage />);
+
+    const hint = await screen.findByText(/GIGACHAT_FALLBACK_BASE_URL/);
+    const section = hint.closest("section") as HTMLElement;
+    const text = section.textContent || "";
+
+    expect(text).toContain("GigaChat");
+    expect(text).toContain("GIGACHAT_CREDENTIALS");
+    expect(text).toContain("base64");
+    expect(text).toContain("client_id:client_secret");
+    expect(text).toContain("GIGACHAT_RELAY_SECRET");
+    expect(text).toContain("--provider=gigachat");
+    // Подсказка не должна печатать значения ключей и Basic-заголовок.
+    expect(text).not.toMatch(/Basic\s+[A-Za-z0-9+/=]{8,}/);
+    expect(text).not.toMatch(/[A-Za-z0-9+/]{40,}={0,2}/);
+  });
+
+  it("выключенный GigaChat объясняет формат GIGACHAT_CREDENTIALS", async () => {
+    mockApi.mockResolvedValue({
+      ok: true,
+      data: {
+        region: "ru",
+        default: "auto",
+        providers: { gigachat: { configured: false, available: false, model: "GigaChat-2-Max" } },
+      },
+    });
+
+    render(<AdminAiProvidersPage />);
+
+    const row = within(await screen.findByTestId("provider-gigachat"));
+    expect(row.getByText(/base64 client_id:client_secret/)).toBeInTheDocument();
+    expect(row.getByText("Выключен")).toBeInTheDocument();
+  });
 });
 
 describe("причины отказа по-русски", () => {
