@@ -14,6 +14,7 @@ export { Button, ButtonLink, buttonClasses, type ButtonLinkProps, type ButtonPro
 export { useConfirm, type ConfirmOptions } from "./ConfirmDialog";
 export { DataTable, type DataTableColumn } from "./DataTable";
 export { EmptyState } from "./EmptyState";
+export { InlineQuiz, type InlineQuizQuestion } from "./InlineQuiz";
 export { ErrorState } from "./ErrorState";
 export { Field, FieldInput, FieldTextarea } from "./Field";
 export { Modal, type ModalLevel, type ModalRole, type ModalSize } from "./Modal";

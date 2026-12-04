@@ -1,6 +1,8 @@
 import { ok, fail, requestId } from "../../../lib/response";
 import { requireAuth } from "../../../middleware/auth";
-import { UUID, isoToday, prepReadinessForEvents, buildPlanDays, isMissingTable, loadEvent, loadProgress, planPayload } from "../planning";
+import { UUID, isoToday, prepReadinessForEvents, buildPlanDays, isMissingTable, loadEvent, loadProgress, planPayload, averageMastery } from "../planning";
+import { attachMasteryToTopics } from "../../../lib/mastery-source";
+import { createServiceClient } from "../../../lib/supabase";
 
 import type { PlanRouter } from "./types";
 
@@ -35,8 +37,15 @@ studyPrep.get("/plan", requireAuth, async (c) => {
     // предмета и для занятия: готовность в сводке остаётся только по аттестациям.
     const readiness = await prepReadinessForEvents(db, [event], progress, { includeAllKinds: true });
     const prep = readiness.get(eventId);
-    const topics = prep?.topics ?? [];
-    const mastery = prep?.mastery_pct ?? 0;
+    // Вход в план из фактов по вопросам: «почему тема в плане» и действие.
+    const topics = await attachMasteryToTopics(
+      // test_attempts закрыт для authenticated: читаем историю серверным клиентом.
+      createServiceClient(c.env) ?? db,
+      user.id,
+      event.subject_id ? String(event.subject_id) : null,
+      prep?.topics ?? [],
+    );
+    const mastery = topics.length ? averageMastery(topics) : prep?.mastery_pct ?? 0;
     const days = buildPlanDays({
       topics,
       today: isoToday(),
@@ -92,8 +101,15 @@ studyPrep.post("/plan", requireAuth, async (c) => {
     // предмета и для занятия: готовность в сводке остаётся только по аттестациям.
     const readiness = await prepReadinessForEvents(db, [event], progress, { includeAllKinds: true });
     const prep = readiness.get(eventId);
-    const topics = prep?.topics ?? [];
-    const mastery = prep?.mastery_pct ?? 0;
+    // Вход в план из фактов по вопросам: «почему тема в плане» и действие.
+    const topics = await attachMasteryToTopics(
+      // test_attempts закрыт для authenticated: читаем историю серверным клиентом.
+      createServiceClient(c.env) ?? db,
+      user.id,
+      event.subject_id ? String(event.subject_id) : null,
+      prep?.topics ?? [],
+    );
+    const mastery = topics.length ? averageMastery(topics) : prep?.mastery_pct ?? 0;
     const days = buildPlanDays({
       topics,
       today: isoToday(),

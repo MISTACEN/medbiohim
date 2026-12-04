@@ -43,6 +43,20 @@ export async function getProgress(subjectId?: string, groupId?: string, options:
 }
 /** FA3: сводка прогресса v2 — точность по предметам, активность 30 дней, SRS, «что подтянуть». */
 export async function getProgressSummary(options: RequestInit = {}) { return api<any>(endpoints.misc.progressSummary(), options); }
+/**
+ * Мастерство после последнего полного теста: незакрытые вопросы с числом
+ * ошибок, темы с готовностью и готовые строки плана (`plan`) с причиной.
+ * Без явного предмета сервер берёт предмет последнего полного прогона.
+ */
+export async function getProgressMastery(
+  query: { subject?: string; limit?: number } = {},
+  options: RequestInit = {},
+) {
+  const params = new URLSearchParams();
+  if (query.subject) params.set("subject", query.subject);
+  if (query.limit) params.set("limit", String(query.limit));
+  return api<any>(endpoints.misc.progressMastery(params.toString() || undefined), options);
+}
 /** Событие учебной ленты (Фаза 5). */
 export type ActivityEvent = {
   id: string;
@@ -140,6 +154,9 @@ export async function claimDailyChest() {
 export type StudyStreak = {
   current_streak: number;
   longest_streak: number;
+  /** Был ли уже учебный день сегодня (попытка теста или карточка SRS). */
+  today_active?: boolean;
+  last_active?: string | null;
   active_days: number;
   weeks: number;
   days: Array<{ date: string; count: number }>;
@@ -147,6 +164,46 @@ export type StudyStreak = {
 };
 export async function getStudyStreak(options: RequestInit = {}) {
   return api<StudyStreak>(endpoints.misc.studyPrepStreak(), options);
+}
+
+/** Дневная сводка: серия, цель по вопросам за сегодня и XP за ответы. */
+export type StudyDailySummary = {
+  date: string;
+  timezone: string;
+  streak: {
+    current: number;
+    longest: number;
+    /** Был ли уже учебный день сегодня (попытка теста или карточка SRS). */
+    today_active: boolean;
+    last_active: string | null;
+  };
+  goal: {
+    target: number;
+    options: number[];
+    answered: number;
+    correct: number;
+    counted: number;
+    remaining: number;
+    percent: number;
+    met: boolean;
+  };
+  xp: {
+    today: number;
+    week: number;
+    correct_today: number;
+    wrong_today: number;
+  };
+};
+export async function getStudySummary(options: RequestInit = {}) {
+  return api<StudyDailySummary>(endpoints.misc.studyPrepSummary(), options);
+}
+
+/** Смена цели дня: сервер принимает только 10/20/40 вопросов. */
+export async function setDailyGoal(goal: number) {
+  return api<{ goal: number; options: number[] }>(endpoints.misc.studyPrepGoal(), {
+    method: "PATCH",
+    body: JSON.stringify({ goal }),
+  });
 }
 
 /** Лига недели: место среди своей группы по очкам активности (без имён). */

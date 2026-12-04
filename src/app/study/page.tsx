@@ -5,7 +5,7 @@
  *
  * Раскладка (по референсам Stitch, тема Clinical Precision): сверху компактная
  * сводка с цифрами и полосками прогресса, дальше две колонки — слева то, что
- * делаем сегодня (ИИ-план дня, лента «Ближайшее», план подготовки), справа
+ * делаем сегодня (план отработки ошибок, лента «Ближайшее», подготовка), справа
  * вспомогательное (слабые места, карточки, недавнее). Ниже — тяжёлые разделы
  * академического состояния, прогресса и отработок; к ним ведут якоря в шапке,
  * чтобы страница не читалась одной сплошной простынёй.
@@ -17,7 +17,7 @@
  *
  * Смысловые блоки страницы:
  *  1. сводка — прогресс, ДЗ, тесты, долги, дни до КР;
- *  2. план на сегодня — ИИ-план (context_scope=study) с фолбэком по срокам;
+ *  2. план на сегодня — трек отработки слабых вопросов последнего полного теста;
  *  3. лента «Ближайшее» — аттестации, ДЗ, отработки одним таймлайном;
  *  4. слабые места, карточки SRS и вспомогательные виджеты справа;
  *  5. ИИ-ассистент с учебным контекстом;
@@ -35,6 +35,7 @@ import { StudySection } from "@/components/learning/StudySection";
 import { AgendaTimeline } from "@/components/study/AgendaTimeline";
 import { BadgeCollection } from "@/components/study/BadgeCollection";
 import { DailyCard } from "@/components/study/DailyCard";
+import { DailyGoalCard } from "@/components/study/DailyGoalCard";
 import { DailyQuests } from "@/components/study/DailyQuests";
 import ExamAgent from "@/components/study/ExamAgent";
 import { HashScroll } from "@/components/study/HashScroll";
@@ -86,8 +87,13 @@ export default function StudyPage() {
 
       <div className="grid gap-5 lg:grid-cols-3 lg:items-start">
         <div className="space-y-5 lg:col-span-2">
+          {hub.ready ? (
+            <section id="day-goal" className="scroll-mt-24" aria-label="Серия, цель дня и XP">
+              <DailyGoalCard data={aside.summary.data} loading={aside.summary.loading} />
+            </section>
+          ) : null}
           <section id="today" className="scroll-mt-24">
-            <TodayPlan agenda={hub.agenda} />
+            <TodayPlan />
           </section>
           <section id="timeline" className="scroll-mt-24">
             <AgendaTimeline agenda={hub.agenda} loading={hub.agendaLoading} onPrep={hub.setPrepTarget} onPlan={hub.setPlanTarget} />

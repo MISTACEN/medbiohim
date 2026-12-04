@@ -1,13 +1,41 @@
 "use client";
 
-/** Итоги попытки: счёт, AI-разбор и разбор каждого вопроса. */
+/**
+ * Итоги попытки: счёт, AI-разбор и разбор каждого вопроса.
+ *
+ * Из полного прохода отсюда начинается «Отработка ошибок»: тест один раз выявил
+ * слабые вопросы, дальше студент крутит только их. Кнопка показывает их число,
+ * поэтому видно, что отрабатывать, ещё до входа в режим.
+ */
+import { useState } from "react";
+
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { recordDrillProgress } from "@/lib/api";
 import { answerCorrect, answerDisplay, etalonDisplay } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import { QuestionNavigator } from "@/components/test-prep/QuestionNavigator";
+import { ErrorDrill } from "@/components/test-prep/ErrorDrill";
+import { weakQuestionIds } from "@/components/test-prep/error-drill";
 
 export function PreparationResults({ page }: { page: PreparationController }) {
-  const { meta, stats, ai, questions, answers, checked, grading, returnHref, router } = page;
+  const { id, meta, stats, ai, questions, answers, checked, grading, returnHref, router, fullPass } = page;
+  const [drillActive, setDrillActive] = useState(false);
+  const weakIds = weakQuestionIds(questions, answers, grading);
+
+  if (drillActive) {
+    const weak = questions.filter((question) => weakIds.includes(question.id));
+    return (
+      <ErrorDrill
+        questions={weak}
+        onExit={() => setDrillActive(false)}
+        // Итог уходит в существующий прогресс темы; сбой сохранения не мешает
+        // отработке — экран уже показал результат.
+        onProgress={(progress) => {
+          void recordDrillProgress(id, progress).catch(() => undefined);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -21,6 +49,15 @@ export function PreparationResults({ page }: { page: PreparationController }) {
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
+        {weakIds.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setDrillActive(true)}
+            className={fullPass ? "btn-primary" : "rounded-xl border px-4 py-2 font-semibold"}
+          >
+            Отработать ошибки ({weakIds.length})
+          </button>
+        ) : null}
         {returnHref ? (
           <button onClick={() => router.push(returnHref)} className="btn-primary">
             Вернуться в предмет
@@ -33,6 +70,12 @@ export function PreparationResults({ page }: { page: PreparationController }) {
           К списку тестов
         </button>
       </div>
+      {weakIds.length > 0 && !fullPass ? (
+        <p className="text-xs text-slate-500">
+          Отработка рассчитана на полный проход: короткий срез даёт меньше слабых вопросов,
+          и серия из трёх верных подряд по ним набирается быстрее.
+        </p>
+      ) : null}
       {ai && (
         <div className="card space-y-2 p-5 text-sm">
           <b>AI-разбор</b>

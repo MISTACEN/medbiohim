@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { CHAIN, COMPONENTS, CONTRIBUTION } from "@/components/tech/content";
+import { CHAIN, COMPONENTS, CONTRIBUTION, TECH_QUIZ } from "@/components/tech/content";
+import { InlineQuiz } from "@/components/ui";
 
 /**
  * `/tech` — «Как устроен сайт» (блок 02 «Архитектура»).
@@ -76,6 +77,12 @@ export default function TechPage() {
           ))}
         </dl>
       </section>
+
+      <InlineQuiz
+        title="Где живёт база и кто проверяет права"
+        intro="Три вопроса по тексту этой страницы: что где хранится и почему скрытая кнопка не считается защитой."
+        questions={TECH_QUIZ}
+      />
 
       <section aria-labelledby="help" className="card p-5">
         <h2 id="help" className="font-semibold text-slate-900">

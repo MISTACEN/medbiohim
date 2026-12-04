@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { BETA_NOTES, PRINCIPLES, START_STEPS, WHATS_INSIDE } from "@/components/about/content";
+import { ABOUT_QUIZ, BETA_NOTES, PRINCIPLES, START_STEPS, WHATS_INSIDE } from "@/components/about/content";
+import { InlineQuiz } from "@/components/ui";
 
 /**
  * `/about` — «О проекте».
@@ -110,6 +111,12 @@ export default function AboutPage() {
           ))}
         </dl>
       </section>
+
+      <InlineQuiz
+        title="Что есть на сайте"
+        intro="Три вопроса по тексту этой страницы: что это за проект, на чём он держится и какие материалы можно открыть без входа."
+        questions={ABOUT_QUIZ}
+      />
 
       <section className="card p-5">
         <h2 className="font-semibold text-slate-900">Карта сайта</h2>

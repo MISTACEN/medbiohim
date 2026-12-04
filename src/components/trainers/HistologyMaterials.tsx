@@ -171,8 +171,7 @@ function DocumentView({ blob, title }: { blob: Blob; title: string }) {
           return;
         }
 
-        const { default: JSZipLib } = await import("jszip");
-    const zip = await JSZipLib.loadAsync(blob);
+        const { default: JSZipLib } = await import("jszip"); const zip = await JSZipLib.loadAsync(blob);
         const xml = await zip.file("word/document.xml")?.async("string");
         if (!xml) throw new Error("Документ не содержит читаемого DOCX-текста.");
 

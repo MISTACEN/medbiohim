@@ -66,6 +66,7 @@ export const endpoints = {
     curriculumMap: (query?: string): string => withQuery("/tests/curriculum-map", query),
     start: (id: string, query?: string): string => withQuery(`/tests/${enc(id)}/start`, query),
     bankProgress: (id: string, query?: string): string => withQuery(`/tests/${enc(id)}/bank-progress`, query),
+    drill: (id: string): string => `/tests/${enc(id)}/drill`,
     preparationStart: (id: string): string => `/tests/${enc(id)}/preparation/start`,
     attemptStart: (id: string): string => `/tests/${enc(id)}/attempts`,
     attemptsAnswers: (attemptId: string): string => `/tests/attempts/${enc(attemptId)}/answers`,
@@ -407,6 +408,8 @@ export const endpoints = {
     announcements: (): string => "/announcements",
     progress: (query?: string): string => withQuery("/progress", query),
     progressSummary: (): string => "/progress/summary",
+    /** Мастерство после последнего полного теста: очередь отработки и план. */
+    progressMastery: (query?: string): string => withQuery("/progress/mastery", query),
     /** Фаза 5: лента учебных событий студента. */
     activity: (query?: string): string => withQuery("/activity", query),
     academicState: (): string => "/academic/state",
@@ -421,6 +424,8 @@ export const endpoints = {
     studyPrepAgent: (): string => "/study-prep/agent",
     studyPrepLeague: (): string => "/study-prep/league",
     studyPrepStreak: (): string => "/study-prep/streak",
+    studyPrepSummary: (): string => "/study-prep/summary",
+    studyPrepGoal: (): string => "/study-prep/goal",
     studyPrepQuests: (): string => "/study-prep/quests",
     studyPrepChest: (): string => "/study-prep/quests/chest",
     studyPrepAchievements: (): string => "/study-prep/achievements",

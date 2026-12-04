@@ -3,6 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { smartPasteParse } from "../../lib/smart-paste";
 
 import { UUID, relation, notifyGroupNewHomework } from "./shared";
+import { buildPersonalStatuses, withPersonalStatus } from "./personal-status";
 
 import type { HomeworkRouter } from "./types";
 
@@ -49,7 +50,27 @@ homework.get("/", requireAuth, async (c) => {
     for (const result of results) for (const row of result.data || []) unique.set(String(row.id), row);
     const items = [...unique.values()].sort((a: any, b: any) =>
       String(a.due_at || a.due_date || "9999-12-31").localeCompare(String(b.due_at || b.due_date || "9999-12-31")));
-    return c.json(ok({ items, user_id: user.id }, rid));
+    // Задание общее, статус выполнения — личный. `homeworks.status` описывает
+    // само задание, а не студента: пока он уходил в `my_status`, вся группа
+    // видела один статус. Читаем только строки текущего user_id.
+    const [progressResult, submissionsResult] = await Promise.all([
+      // У homework_progress нет колонки status — её нельзя запрашивать.
+      db.from("homework_progress").select("homework_id,completed,submitted_at")
+        .eq("user_id", user.id).limit(2000),
+      db.from("homework_submissions").select("id,homework_id,status,grade,teacher_comment,submitted_at")
+        .eq("user_id", user.id).limit(2000),
+    ]);
+    if (progressResult.error) throw progressResult.error;
+    if (submissionsResult.error) throw submissionsResult.error;
+    const personal = buildPersonalStatuses({
+      userId: user.id,
+      progressRows: progressResult.data || [],
+      submissionRows: submissionsResult.data || [],
+    });
+    return c.json(ok({
+      items: items.map((row: any) => withPersonalStatus(row, personal)),
+      user_id: user.id,
+    }, rid));
   } catch (error) {
     console.error("[homeworks:list]", error);
     const { body, status } = fail("DB_UNAVAILABLE", "Задания недоступны", 503, rid);

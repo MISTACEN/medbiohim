@@ -123,21 +123,28 @@ homework.post("/:id/progress", requireAuth, async (c) => {
   const user = c.get("user");
   const supabase = c.get("supabase");
   const id = (c.req.param("id") ?? "");
-  let payload: { progress?: number; status?: string; completed?: boolean } = {};
+  let payload: { progress?: number; status?: string; completed?: boolean; done?: boolean } = {};
   try { payload = await c.req.json(); } catch {
     const { body, status } = fail("VALIDATION_ERROR", "Некорректный JSON", 400, rid);
     return c.json(body, status as 400);
   }
-  const progress = payload.progress ?? (payload.completed ? 100 : 0);
+  // Клиент (setHomeworkDone) шлёт { done }, старый контракт — { completed }.
+  // Раньше `done` молча игнорировался: «выполнено» сохранялось как progress=0
+  // и completed=false, то есть личная отметка студента не записывалась вообще.
+  const completedFlag = typeof payload.completed === "boolean" ? payload.completed : payload.done;
+  const progress = payload.progress ?? (completedFlag === true ? 100 : 0);
   if (!Number.isFinite(progress) || progress < 0 || progress > 100) {
     const { body, status } = fail("VALIDATION_ERROR", "progress должен быть числом от 0 до 100", 422, rid);
     return c.json(body, status as 422);
   }
   try {
+    // У homework_progress нет колонки status (см. planner.ts): запись с ней
+    // падала на уровне PostgREST, и отметка «выполнено» не сохранялась ни у
+    // кого. Пишем только реальные колонки.
     const { data, error } = await supabase.from("homework_progress").upsert({
-      homework_id: id, user_id: user.id, progress, completed: payload.completed ?? progress >= 100,
-      status: payload.status ?? (progress >= 100 ? "completed" : "in_progress"), updated_at: new Date().toISOString(),
-    }, { onConflict: "homework_id,user_id" }).select("*").maybeSingle();
+      homework_id: id, user_id: user.id, progress, completed: completedFlag ?? progress >= 100,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "homework_id,user_id" }).select("homework_id,completed,submitted_at").maybeSingle();
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Не удалось сохранить прогресс", 503, rid);
       return c.json(body, status as 503);

@@ -3,8 +3,11 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
+import progressMastery from "./progress-mastery";
 
 const progress = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
+// Мастерство по вопросам после последнего полного теста: /progress/mastery.
+progress.route("/", progressMastery);
 progress.get("/", requireAuth, async (c) => {
   const rid = requestId();
   const user = c.get("user");

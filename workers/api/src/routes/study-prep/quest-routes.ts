@@ -8,7 +8,8 @@ import { logActivity } from "../../lib/activity";
 import { AGENT_PLAN_KIND } from "../../lib/exam-agent";
 
 const studyPrep = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
-import { UUID, isoToday, addDays } from "./planning";
+import { UUID } from "./planning";
+import { dayKey, dayStartIso, shiftDay, computeStreak } from "../../lib/study-daily";
 import { QUEST_CHEST_BONUS, buildDailyQuests, LEAGUE_WEIGHTS } from "./daily-quests";
 
 studyPrep.get("/quests", requireAuth, async (c) => {
@@ -61,48 +62,47 @@ studyPrep.get("/streak", requireAuth, async (c) => {
   const db = c.get("supabase");
   const user = c.get("user");
   const WEEKS = 16;
-  const today = isoToday();
-  const since = new Date(Date.now() - (WEEKS * 7 + 7) * 86400000).toISOString();
+  const today = dayKey(new Date());
+  const since = dayStartIso(shiftDay(today, -(WEEKS * 7)));
   try {
-    const { data, error } = await db
-      .from("activity_events")
-      .select("created_at")
-      .eq("user_id", user.id)
-      .gte("created_at", since)
-      .limit(5000);
-    if (error) throw error;
+    // День учебный, если была попытка теста или повторение карточки SRS.
+    // Лекция и «тьютор» сами по себе серию не держат — это чтение, не отработка.
+    const [attemptsResult, eventsResult] = await Promise.all([
+      db.from("test_attempts").select("started_at").eq("user_id", user.id).gte("started_at", since).limit(4000),
+      db.from("activity_events").select("kind,created_at").eq("user_id", user.id).eq("kind", "srs_review").gte("created_at", since).limit(5000),
+    ]);
+    if (attemptsResult.error) throw attemptsResult.error;
+    if (eventsResult.error) throw eventsResult.error;
+
     const perDay = new Map<string, number>();
-    for (const row of data || []) {
-      const day = String((row as any).created_at || "").slice(0, 10);
+    const bump = (value: string | null | undefined) => {
+      const day = dayKey(value);
       if (day) perDay.set(day, (perDay.get(day) || 0) + 1);
-    }
+    };
+    for (const row of attemptsResult.data || []) bump((row as any).started_at);
+    for (const row of eventsResult.data || []) bump((row as any).created_at);
 
-    // Серия: считаем от сегодня; если сегодня ещё ничего не сделано — от вчера
-    // (день не должен обрывать серию до вечера).
-    const has = (day: string) => (perDay.get(day) || 0) > 0;
-    let cursor = has(today) ? today : addDays(today, -1);
-    let current = 0;
-    while (has(cursor) && current < 400) {
-      current += 1;
-      cursor = addDays(cursor, -1);
-    }
-
+    const streak = computeStreak(perDay.keys(), today);
     const days: Array<{ date: string; count: number }> = [];
     for (let offset = WEEKS * 7 - 1; offset >= 0; offset -= 1) {
-      const day = addDays(today, -offset);
+      const day = shiftDay(today, -offset);
       days.push({ date: day, count: perDay.get(day) || 0 });
-    }
-    let longest = 0;
-    let run = 0;
-    for (const day of days) {
-      if (day.count > 0) {
-        run += 1;
-        longest = Math.max(longest, run);
-      } else run = 0;
     }
 
     return c.json(
-      ok({ current_streak: current, longest_streak: Math.max(longest, current), active_days: days.filter((d) => d.count > 0).length, weeks: WEEKS, days, today }, rid),
+      ok(
+        {
+          current_streak: streak.current,
+          longest_streak: streak.longest,
+          today_active: streak.today_active,
+          last_active: streak.last_active,
+          active_days: days.filter((d) => d.count > 0).length,
+          weeks: WEEKS,
+          days,
+          today,
+        },
+        rid,
+      ),
     );
   } catch (error) {
     console.error("[study-prep:streak]", error);

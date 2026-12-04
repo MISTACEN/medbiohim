@@ -290,6 +290,14 @@ export async function savePreparation(sessionId: string, payload: Record<string,
   return result;
 }
 export async function finishPreparation(sessionId: string): Promise<any> { return api(endpoints.tests.preparationFinish(sessionId), { method: "POST", body: "{}" }) as any; }
+/**
+ * «Отработка ошибок»: отметка прогресса после закрытия слабых вопросов полного
+ * прохода. Пишется в существующий прогресс темы (user_topic_progress), новых
+ * таблиц нет; ошибка сохранения не должна ломать экран отработки.
+ */
+export async function recordDrillProgress(testId: string, progress: { closed: number; total: number }) {
+  return api<any>(endpoints.tests.drill(testId), { method: "POST", body: JSON.stringify(progress) });
+}
 export async function preparationAiReview(sessionId: string): Promise<any> { return api(endpoints.tests.preparationAiReview(sessionId), { method: "POST", body: "{}" }) as any; }
 export async function retryPreparationGrading(sessionId: string, questionId?: string): Promise<any> { return api(endpoints.tests.preparationRetryGrading(sessionId), { method: "POST", body: JSON.stringify(questionId ? { question_id: questionId } : {}) }) as any; }
 export async function getBankProgress(testId: string, groupId?: string): Promise<any> {

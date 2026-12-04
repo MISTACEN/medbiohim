@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 
-import { FLOW, PRINCIPLES, REPORT } from "@/components/quality/content";
+import { FLOW, PRINCIPLES, QUALITY_QUIZ, REPORT } from "@/components/quality/content";
+import { InlineQuiz } from "@/components/ui";
 
 /**
  * `/quality` — «Как проверяем вопросы» (блок 05 «Качество»).
@@ -74,6 +75,12 @@ export default function QualityPage() {
           ))}
         </dl>
       </section>
+
+      <InlineQuiz
+        title="Эталон и «нет эталона»"
+        intro="Три вопроса по тексту этой страницы: откуда берётся эталон, что значит пустое поле и куда уходит жалоба."
+        questions={QUALITY_QUIZ}
+      />
 
       <section aria-labelledby="report" className="card p-5">
         <h2 id="report" className="font-semibold text-slate-900">

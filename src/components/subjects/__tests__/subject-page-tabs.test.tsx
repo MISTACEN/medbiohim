@@ -140,8 +140,9 @@ describe("страница предмета: один уровень вклад�
     expect(window.location.search).toContain("tab=attestations");
     expect(screen.getByRole("tab", { name: "Аттестации" })).toHaveAttribute("aria-selected", "true");
     // kind=exam из старого адреса дошёл до оси типов работ.
-    expect(screen.getByRole("region", { name: "Аттестации" })).toBeInTheDocument();
-    const kinds = screen.getByRole("group", { name: "Что сдаёшь" });
+    // Вкладка грузится динамически (next/dynamic): ждём её появления.
+    expect(await screen.findByRole("region", { name: "Аттестации" })).toBeInTheDocument();
+    const kinds = await screen.findByRole("group", { name: "Что сдаёшь" });
     expect(within(kinds).getByRole("button", { name: /Коллоквиумы/ })).toBeInTheDocument();
   });
 

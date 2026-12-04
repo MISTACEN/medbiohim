@@ -55,7 +55,8 @@ export function buildPlanDays(input: {
         kind: "plan",
         title: `Разобрать по плану: ${topic.title}`,
         href: planHref,
-        why: masteryWhy(topic.mastery_pct),
+        // Причина из фактов последнего полного теста важнее общей оценки процента.
+        why: topic.why || masteryWhy(topic.mastery_pct),
         done: false,
       });
       items.push({

@@ -1,143 +1,130 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AgendaItem } from "@/lib/study/agenda";
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
-const aiChatMock = vi.hoisted(() => vi.fn());
-
-vi.mock("@/lib/features-api", () => ({ aiChat: aiChatMock }));
-
-import { TodayPlan, normalizeInlineMarkdown, parsePlan, renderInlinePlan } from "@/components/study/TodayPlan";
-
-/**
- * B-162: ИИ-план на /study выводился markdown-разметкой — в карточке было
- * видно «**Отработка цитологии к КР (просрочено)**». Пункт должен оставаться
- * обычным текстом с одним выделением, без решёток и обратных кавычек.
- */
-describe("parsePlan", () => {
-  it("срезает нумерацию, заголовки и обратные кавычки, жирный оставляет", () => {
-    const plan = parsePlan("1. **Отработка цитологии к КР** — пройти тест\n## План\n- `srs`: собрать карточки");
-    expect(plan).toEqual(["**Отработка цитологии к КР** — пройти тест", "`srs`: собрать карточки".replace(/`/g, "")]);
-  });
-
-  it("выбрасывает служебные вступления", () => {
-    expect(parsePlan("План на сегодня:\nИтог: всё готово\n1. Прочитать тему")).toEqual(["Прочитать тему"]);
-  });
-});
-
-describe("renderInlinePlan", () => {
-  it("жирный фрагмент становится strong, звёздочек в тексте нет", () => {
-    render(<p>{renderInlinePlan("**Отработка** цитологии к КР")}</p>);
-    expect(screen.getByText("Отработка").tagName).toBe("STRONG");
-    expect(document.body.textContent).not.toContain("**");
-  });
-});
-describe("parsePlan: остатки markdown (B-162)", () => {
-  it("жирный в начале строки не теряет звёздочку", () => {
-    // Раньше маркер списка `*` съедал первую звёздочку и в карточке было
-    // «*Отработка цитологии**».
-    expect(parsePlan("**Отработка цитологии к КР** — пройти тест")).toEqual([
-      "**Отработка цитологии к КР** — пройти тест",
-    ]);
-  });
-
-  it("срезает курсив, подчёркивания, ссылки и цитаты", () => {
-    expect(parsePlan("> *важно*: __прочитать__ [тему](https://example.org)")).toEqual([
-      "важно: **прочитать** тему",
-    ]);
-  });
-
-  it("тройные маркеры сводит к одному жирному", () => {
-    expect(parsePlan("***оба*** пункта")).toEqual(["**оба** пункта"]);
-  });
-
-  it("не оставляет одиночных звёздочек и подчёркиваний", () => {
-    const [line] = parsePlan("Строка с *одиночным* и __двойным__ маркером и `кодом`");
-    // Парные **…** остаются намеренно (их рисует renderInlinePlan), одиночных быть не должно.
-    expect(line.replace(/\*\*/g, "")).not.toMatch(/[*_`]/);
-    expect(normalizeInlineMarkdown("a_b_c")).toBe("abc");
-  });
-});
-
-describe("renderInlinePlan: в DOM нет markdown", () => {
-  it("звёздочки и подчёркивания не видны как текст", () => {
-    const { container } = render(<p>{renderInlinePlan(normalizeInlineMarkdown("**Жирный** и *курсив*, __ещё__"))}</p>);
-    expect(container.textContent).not.toMatch(/[*_`]/);
-    expect(container.querySelector("strong")?.textContent).toBe("Жирный");
-  });
-});
+import { TodayPlan } from "@/components/study/TodayPlan";
+import {
+  buildStudyPlanRows,
+  reasonForQuestion,
+  type StudyMastery,
+} from "@/lib/study/mastery-plan";
 
 /**
- * Ленивая генерация: открытие /study не должно отправлять POST /ai/chat.
- * План берётся из кэша за сегодня; иначе показывается детерминированный
- * фолбэк по срокам, а ИИ вызывается только кнопкой и сохраняется на день.
+ * «План отработки» на /study — не список «что учить», а трек исправления:
+ * строка = слабое место из последнего полного теста, с причиной и действием.
+ * Данные приходят из GET /progress/mastery, поэтому в тестах отдаём их пропом:
+ * компонент не ходит в сеть.
  */
-const agenda: AgendaItem[] = [
-  {
-    id: "hw-1",
-    kind: "homework",
-    label: "ДЗ",
-    title: "Сдать протокол",
-    subject: "Гистология",
-    date: "2026-12-04",
-    time: null,
-    urgent: true,
-  },
-];
+function mastery(patch: Partial<StudyMastery> = {}): StudyMastery {
+  return {
+    source_kind: "full_test",
+    since: "2026-12-04T10:00:00.000Z",
+    subject: { id: "s-1", slug: "histology", name: "Гистология" },
+    source_test: { id: "test-1", title: "Полный тест", percent: 72, questions: 40 },
+    topics: [],
+    queue: [],
+    ...patch,
+  };
+}
 
-beforeEach(() => {
-  localStorage.clear();
-  aiChatMock.mockReset();
-});
-
-describe("TodayPlan: ленивая генерация", () => {
-  it("на монтировании не зовёт /ai/chat и показывает план по срокам", async () => {
-    render(<TodayPlan agenda={agenda} />);
-
-    expect(screen.getByRole("button", { name: /Собрать план на день/ })).toBeInTheDocument();
-    expect(screen.getByText(/Сдать протокол/)).toBeInTheDocument();
-
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(aiChatMock).not.toHaveBeenCalled();
-  });
-
-  it("генерация только по кнопке, результат кэшируется и не повторяется", async () => {
-    aiChatMock.mockResolvedValue({
-      ok: true,
-      data: { message: { role: "assistant", content: "1. Прочитать тему\n2. Пройти тест" } },
+describe("TodayPlan: строки трека отработки", () => {
+  it("сортирует по числу ошибок, а не по порядку тем", () => {
+    const data = mastery({
+      queue: [
+        { question_id: "q-1", prompt: "Эпителий", wrong: 1, streak: 0, days_since: 2 },
+        { question_id: "q-2", prompt: "Тромбоциты", wrong: 5, streak: 0, days_since: 9 },
+        { question_id: "q-3", prompt: "Синапс", wrong: 2, streak: 0, days_since: 12 },
+      ],
     });
+    render(<TodayPlan mastery={data} />);
 
-    const first = render(<TodayPlan agenda={agenda} />);
-    fireEvent.click(screen.getByRole("button", { name: /Собрать план на день/ }));
-
-    await waitFor(() => expect(screen.getByText("Прочитать тему")).toBeInTheDocument());
-    expect(aiChatMock).toHaveBeenCalledTimes(1);
-    expect(Object.keys(localStorage).some((key) => key.startsWith("study.ai.day.v1:"))).toBe(true);
-
-    first.unmount();
-    render(<TodayPlan agenda={agenda} />);
-    expect(screen.getByText("Прочитать тему")).toBeInTheDocument();
-    await new Promise((resolve) => setTimeout(resolve, 30));
-    expect(aiChatMock).toHaveBeenCalledTimes(1);
+    const text = document.body.textContent || "";
+    // Первой идёт тема с пятью ошибками, последней — с одной.
+    expect(text.indexOf("Тромбоциты")).toBeGreaterThanOrEqual(0);
+    expect(text.indexOf("Тромбоциты")).toBeLessThan(text.indexOf("Синапс"));
+    expect(text.indexOf("Синапс")).toBeLessThan(text.indexOf("Эпителий"));
   });
 
-  it("фолбэк появляется, когда лента догрузилась после монтирования", async () => {
-    const { rerender } = render(<TodayPlan agenda={[]} />);
-    expect(screen.queryByText(/Сдать протокол/)).not.toBeInTheDocument();
-
-    rerender(<TodayPlan agenda={agenda} />);
-
-    expect(screen.getByText(/Сдать протокол/)).toBeInTheDocument();
-    expect(aiChatMock).not.toHaveBeenCalled();
+  it("объясняет причину: «ошибся 5 раз → отработка»", () => {
+    render(<TodayPlan mastery={mastery({ queue: [{ question_id: "q-1", prompt: "Тромбоциты", wrong: 5, streak: 0 }] })} />);
+    expect(screen.getByText("ошибся 5 раз → отработка")).toBeInTheDocument();
   });
 
-  it("ошибка ИИ оставляет фолбэк и не пишет кэш", async () => {
-    aiChatMock.mockResolvedValue({ ok: false, error: { code: "UPSTREAM", message: "ИИ недоступен" } });
+  it("показывает незавершённую серию верных", () => {
+    render(<TodayPlan mastery={mastery({ queue: [{ question_id: "q-1", prompt: "Синапс", wrong: 2, streak: 1 }] })} />);
+    expect(screen.getByText("ошибся 2 раза, серия 1 из 2 → отработка")).toBeInTheDocument();
+  });
 
-    render(<TodayPlan agenda={agenda} />);
-    fireEvent.click(screen.getByRole("button", { name: /Собрать план на день/ }));
+  it("не выдумывает ошибку, если вопрос ещё не отвечен", () => {
+    expect(reasonForQuestion({ wrong: 0, streak: 0 })).toBe("не отвечен после полного теста → отработка");
+  });
+});
 
-    await waitFor(() => expect(screen.getByText("ИИ недоступен")).toBeInTheDocument());
-    expect(screen.getByText(/Сдать протокол/)).toBeInTheDocument();
-    expect(Object.keys(localStorage).some((key) => key.startsWith("study.ai.day.v1:"))).toBe(false);
+describe("TodayPlan: действие по типу места", () => {
+  it("вопрос с темой ведёт на тест по теме", () => {
+    render(<TodayPlan mastery={mastery({ queue: [{ question_id: "q-1", prompt: "Тромбоциты", wrong: 3, streak: 0, topic_id: "topic-9" }] })} />);
+    const link = screen.getByRole("link", { name: /Отработать: Тромбоциты/ });
+    expect(link).toHaveAttribute("href", "/subjects/histology?tab=tests&topic=topic-9&start=1");
+  });
+
+  it("вопрос без темы ведёт на тесты предмета", () => {
+    render(<TodayPlan mastery={mastery({ queue: [{ question_id: "q-1", prompt: "Тромбоциты", wrong: 3, streak: 0 }] })} />);
+    const link = screen.getByRole("link", { name: /Прогнать тест: Тромбоциты/ });
+    expect(link).toHaveAttribute("href", "/subjects/histology?tab=tests");
+  });
+
+  it("без предмета ведёт в общий список тестов", () => {
+    render(<TodayPlan mastery={mastery({ subject: null, queue: [{ question_id: "q-1", prompt: "Тромбоциты", wrong: 3, streak: 0, topic_id: "topic-9" }] })} />);
+    const link = screen.getByRole("link", { name: /К тестам: Тромбоциты/ });
+    expect(link).toHaveAttribute("href", "/tests");
+  });
+});
+
+describe("TodayPlan: fallback без полного теста", () => {
+  it("одна честная строка «Пройди полный тест по предмету»", () => {
+    render(<TodayPlan mastery={{ source_kind: "none", queue: [], topics: [] }} />);
+    expect(screen.getByText("Пройди полный тест по предмету")).toBeInTheDocument();
+    expect(screen.getByText("он покажет, что чинить")).toBeInTheDocument();
+    expect(screen.getByText("полного теста ещё не было")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /К тестам: Пройди полный тест/ })).toHaveAttribute("href", "/tests");
+    // Слабых мест нет — выдуманных строк тоже.
+    expect(screen.queryAllByRole("listitem")).toHaveLength(1);
+  });
+
+  it("неполная попытка не выдаётся за полный тест", () => {
+    const rows = buildStudyPlanRows({ source_kind: "latest_attempt", queue: [], topics: [] });
+    expect(rows.fallback).toBe(true);
+    expect(rows.open[0].reason).toContain("не полной");
+  });
+});
+
+describe("TodayPlan: закрытые места", () => {
+  it("полный тест без слабых мест — «закрыто», а не «пройди тест заново»", () => {
+    render(
+      <TodayPlan
+        mastery={mastery({
+          source_kind: "full_test",
+          source_test: { id: "test-1", title: "Полный тест", percent: 90, questions: 40 },
+          queue: [],
+          topics: [],
+        })}
+      />,
+    );
+    expect(screen.getByText("тест пройден на 90% → закрыто ✓")).toBeInTheDocument();
+    expect(screen.queryByText("Пройди полный тест по предмету")).not.toBeInTheDocument();
+  });
+
+  it("место с серией верных уходит в «Закрыто ✓», а не в план", () => {
+    render(
+      <TodayPlan
+        mastery={mastery({
+          source_kind: "full_test",
+          queue: [],
+          topics: [{ topic_id: "topic-3", title: "Нервная ткань", closed: 2, questions_in_source: 5 }],
+        })}
+      />,
+    );
+    expect(screen.getByText(/Закрыто ✓ · 1/)).toBeInTheDocument();
+    expect(screen.getByText("закрыто 2 из 5 вопросов ✓")).toBeInTheDocument();
+    expect(screen.queryByText("Пройди полный тест по предмету")).not.toBeInTheDocument();
   });
 });

@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { buildPersonalStatuses, withPersonalStatus } from "./homework/personal-status";
 
 const dashboard = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const rel = (v: any) => (Array.isArray(v) ? v[0] : v);
@@ -79,9 +80,25 @@ dashboard.get("/", requireAuth, async (c) => {
     q = groupIds.length ? q.or(`group_id.is.null,group_id.in.(${groupIds.join(",")})`) : q.is("group_id", null);
     const { data: rows, error } = await q;
     if (error) throw error;
+    // Задание общее, статус выполнения — личный. Раньше `my_status` брался из
+    // `homeworks.status` (статус самой строки группы), поэтому на главной у всех
+    // студентов была одна и та же отметка «выполнено/не выполнено».
+    const [progressResult, submissionsResult] = await Promise.all([
+      db.from("homework_progress").select("homework_id,completed,submitted_at")
+        .eq("user_id", user.id).limit(2000),
+      db.from("homework_submissions").select("id,homework_id,status,grade,teacher_comment,submitted_at")
+        .eq("user_id", user.id).limit(2000),
+    ]);
+    if (progressResult.error) throw progressResult.error;
+    if (submissionsResult.error) throw submissionsResult.error;
+    const personal = buildPersonalStatuses({
+      userId: user.id,
+      progressRows: progressResult.data || [],
+      submissionRows: submissionsResult.data || [],
+    });
     homeworks = (rows || []).map((h: any) => {
       const s = rel(h.subjects);
-      return { id: h.id, title: h.title, description: h.description, due_at: h.due_at, due_date: h.due_date, subject_id: h.subject_id, subject_name: s?.name, my_status: h.status || "assigned", status: h.status || "assigned" };
+      return withPersonalStatus({ id: h.id, title: h.title, description: h.description, due_at: h.due_at, due_date: h.due_date, subject_id: h.subject_id, subject_name: s?.name, status: h.status ?? null }, personal);
     });
   } catch { degraded.push("homeworks"); }
 
@@ -112,8 +129,8 @@ dashboard.get("/", requireAuth, async (c) => {
     tests,
     stats: {
       upcoming_lessons: schedule.filter((i) => !i.is_cancelled && String(i.date) >= from).length,
-      pending_homeworks: homeworks.length,
-      completed_homeworks: 0,
+      pending_homeworks: homeworks.filter((h: any) => ["done", "submitted", "graded"].includes(String(h.my_status)) === false).length,
+      completed_homeworks: homeworks.filter((h: any) => ["done", "submitted", "graded"].includes(String(h.my_status))).length,
       available_tests: tests.length,
     },
     degraded: degraded.length > 0,

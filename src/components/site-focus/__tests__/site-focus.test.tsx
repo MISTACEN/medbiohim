@@ -210,7 +210,7 @@ describe("Страницы выставляют фокус", () => {
     expect(screen.getByRole("link", { name: /Отвечать голосом: коллоквиум, вопрос 5 из \d+/ })).toBeInTheDocument();
   });
 
-  it("раннер теста: кнопка рядом с «Проверить» и называет вопрос банка", () => {
+  it("раннер банка физиологии не отдаёт голосовой ответ: эталон скрыт", () => {
     const group = {
       title: "Смешанный банк",
       questions: [
@@ -221,9 +221,9 @@ describe("Страницы выставляют фокус", () => {
 
     render(<TestRunner group={group} onExit={() => {}} />);
 
-    const check = screen.getByRole("button", { name: /Проверить/ });
-    const voice = screen.getByRole("link", { name: "Отвечать голосом: тест, вопрос 1 из 2" });
-    expect(check.compareDocumentPosition(voice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(voice).toHaveTextContent("Отвечать голосом · вопрос 1");
+    // B-…: кнопка переехала в AttemptRunner, где эталон скрыт до проверки.
+    // Здесь её быть не должно — иначе в sessionStorage утекают ответы всего банка.
+    expect(screen.getByRole("button", { name: /Проверить/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Отвечать голосом/ })).not.toBeInTheDocument();
   });
 });

@@ -51,6 +51,16 @@ export function isOverdue(h: Homework): boolean {
   return Boolean(deadline) && new Date(deadline).getTime() < Date.now();
 }
 
+/**
+ * Выполнено ли задание лично этим студентом.
+ *
+ * `homeworks.status` — статус общей строки группы («open» / «archived»), а не
+ * отметка студента: читать его как «я сдал» нельзя, иначе вся группа видит
+ * один статус. Смотрим только личный `my_status` (planner/`/homeworks`/
+ * `/dashboard` собирают его из homework_progress и homework_submissions).
+ */
+const DONE_STATUSES = new Set(["done", "completed", "submitted", "graded"]);
+
 export function isDone(h: Homework): boolean {
-  return String(h.my_status || h.status || "").toLowerCase() === "done";
+  return DONE_STATUSES.has(String(h.my_status || "").toLowerCase());
 }

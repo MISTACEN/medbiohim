@@ -1,6 +1,17 @@
 
 
-export type PrepTopic = { topic_id: string | null; title: string; mastery_pct: number };
+export type PrepTopic = {
+  topic_id: string | null;
+  title: string;
+  mastery_pct: number;
+  /** «Почему тема в плане» из фактов последнего полного теста (если есть). */
+  why?: string;
+  /** Действие по теме: тренажёр / отработка по вопросам / повторение. */
+  action?: "trainer" | "drill" | "review" | string;
+  error_share?: number | null;
+  last_attempt_at?: string | null;
+  weak_open?: number;
+};
 
 export type PrepItem = { kind: string; title: string; href: string; why: string; done: boolean };
 

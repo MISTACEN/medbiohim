@@ -41,6 +41,7 @@ const asideApi = {
   getPresenceCount: vi.fn(),
   getRecentActivity: vi.fn(),
   getStudyStreak: vi.fn(),
+  getStudySummary: vi.fn(),
   getWeeklyLeague: vi.fn(),
   presenceHeartbeat: vi.fn(),
 };
@@ -50,6 +51,7 @@ vi.mock("@/lib/api/misc", () => ({
   getPresenceCount: (...a: unknown[]) => asideApi.getPresenceCount(...a),
   getRecentActivity: (...a: unknown[]) => asideApi.getRecentActivity(...a),
   getStudyStreak: (...a: unknown[]) => asideApi.getStudyStreak(...a),
+  getStudySummary: (...a: unknown[]) => asideApi.getStudySummary(...a),
   getWeeklyLeague: (...a: unknown[]) => asideApi.getWeeklyLeague(...a),
   presenceHeartbeat: (...a: unknown[]) => asideApi.presenceHeartbeat(...a),
 }));
@@ -89,6 +91,13 @@ beforeEach(() => {
   asideApi.presenceHeartbeat.mockResolvedValue(ok({}));
   asideApi.getPresenceCount.mockResolvedValue(ok({ count: 3, available: true }));
   asideApi.getStudyStreak.mockResolvedValue(ok({ current_streak: 2, longest_streak: 5, active_days: 9, weeks: 16, days: [], today: "2026-12-04" }));
+  asideApi.getStudySummary.mockResolvedValue(ok({
+    date: "2026-12-04",
+    timezone: "UTC",
+    streak: { current: 2, longest: 5, today_active: true, last_active: "2026-12-04" },
+    goal: { target: 20, options: [10, 20, 40], answered: 8, correct: 6, counted: 8, remaining: 12, percent: 40, met: false },
+    xp: { today: 72, week: 140, correct_today: 6, wrong_today: 2 },
+  }));
   asideApi.getDailyQuests.mockResolvedValue(ok({ quests: [], done: 1, chest: null }));
   asideApi.getAchievements.mockResolvedValue(ok({ badges: [], earned: 0 }));
   asideApi.getWeeklyLeague.mockResolvedValue(ok({ available: false }));

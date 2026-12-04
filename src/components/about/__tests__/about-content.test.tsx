@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { BETA_NOTES, PRINCIPLES, START_STEPS, WHATS_INSIDE } from "../content";
+import { ABOUT_QUIZ, BETA_NOTES, PRINCIPLES, START_STEPS, WHATS_INSIDE } from "../content";
 
 /**
  * Страница «О проекте» — единственное место, где сайт рассказывает о себе.
@@ -32,5 +34,51 @@ describe("about: содержание страницы", () => {
   it("в текстах нет внутренних путей репозитория и заглушек", () => {
     const text = JSON.stringify([WHATS_INSIDE, PRINCIPLES, START_STEPS, BETA_NOTES]);
     expect(text).not.toMatch(/docs\/|src\/|TODO|lorem/i);
+  });
+});
+
+/** Нормализация текста для сверки цитат: пробелы и регистр не важны. */
+function flatten(text: string): string {
+  return text.replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * Мини-тест страницы: вопросы обязаны опираться на её текст, а не на общие
+ * знания. `source` каждого вопроса — дословная цитата, и она должна найтись
+ * в `content.ts` или в `page.tsx`. Плюс проверка, что страница действительно
+ * рендерит InlineQuiz, а не просто держит массив данных.
+ */
+describe("about: мини-тест на странице", () => {
+  const pageSource = readFileSync(path.join(process.cwd(), "src/app/about/page.tsx"), "utf8");
+  const contentSource = readFileSync(
+    path.join(process.cwd(), "src/components/about/content.ts"),
+    "utf8",
+  );
+
+  it("на странице есть вопросы, у каждого один верный вариант", () => {
+    expect(ABOUT_QUIZ.length).toBeGreaterThanOrEqual(2);
+    expect(ABOUT_QUIZ.length).toBeLessThanOrEqual(3);
+
+    for (const question of ABOUT_QUIZ) {
+      expect(question.id.trim().length).toBeGreaterThan(0);
+      expect(question.prompt.trim().length).toBeGreaterThan(10);
+      expect(question.explanation.trim().length).toBeGreaterThan(20);
+      expect(question.options.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(question.options).size).toBe(question.options.length);
+      expect(question.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(question.correctIndex).toBeLessThan(question.options.length);
+    }
+  });
+
+  it("каждый вопрос опирается на цитату из текста этой страницы", () => {
+    const haystack = flatten(pageSource + "\n" + contentSource);
+    for (const question of ABOUT_QUIZ) {
+      expect(haystack).toContain(flatten(question.source));
+    }
+  });
+
+  it("страница рендерит InlineQuiz и передаёт ему вопросы", () => {
+    expect(pageSource).toContain("InlineQuiz");
+    expect(pageSource).toContain("questions={ABOUT_QUIZ}");
   });
 });

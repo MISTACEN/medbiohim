@@ -27,6 +27,7 @@ const { hubStub, nullComponent } = vi.hoisted(() => {
   assignments: [],
   aside: {
     presence: { data: null, loading: false, error: null },
+    summary: { data: null, loading: false, error: null },
     streak: { data: null, loading: false, error: null },
     quests: { data: null, loading: false, error: null },
     badges: { data: null, loading: false, error: null },
@@ -64,6 +65,7 @@ vi.mock("@/components/study/SrsDueCard", () => ({ SrsDueCard: nullComponent }));
 vi.mock("@/components/study/LeagueCard", () => ({ LeagueCard: nullComponent }));
 vi.mock("@/components/study/RecentActivity", () => ({ RecentActivity: nullComponent }));
 vi.mock("@/components/study/StreakHeatmap", () => ({ StreakHeatmap: nullComponent }));
+vi.mock("@/components/study/DailyGoalCard", () => ({ DailyGoalCard: nullComponent }));
 vi.mock("@/components/study/DailyCard", () => ({ DailyCard: nullComponent }));
 vi.mock("@/components/study/DailyQuests", () => ({ DailyQuests: nullComponent }));
 vi.mock("@/components/study/BadgeCollection", () => ({ BadgeCollection: nullComponent }));

@@ -20,12 +20,14 @@ import {
   getPresenceCount,
   getRecentActivity,
   getStudyStreak,
+  getStudySummary,
   getWeeklyLeague,
   presenceHeartbeat,
   type ActivityEvent,
   type Badge,
   type DailyChest,
   type DailyQuest,
+  type StudyDailySummary,
   type StudyStreak,
   type WeeklyLeague,
 } from "@/lib/api/misc";
@@ -46,6 +48,7 @@ export type StudyLeague = { league: LeagueData | null; group: WeeklyLeague | nul
 
 export type StudyAside = {
   presence: AsideSlice<StudyPresence>;
+  summary: AsideSlice<StudyDailySummary>;
   streak: AsideSlice<StudyStreak>;
   quests: AsideSlice<StudyQuests>;
   badges: AsideSlice<StudyBadges>;
@@ -91,6 +94,7 @@ function emptySlice<T>(loading: boolean): AsideSlice<T> {
 function emptyAside(loading: boolean): StudyAside {
   return {
     presence: emptySlice(loading),
+    summary: emptySlice(loading),
     streak: emptySlice(loading),
     quests: emptySlice(loading),
     badges: emptySlice(loading),
@@ -148,6 +152,10 @@ export function useStudyAside(options: { enabled: boolean; userId: string | null
       return getPresenceCount();
     }).then((result) => { if (alive.current) setAside((c) => ({ ...c, presence: presenceOf(result) })); })
       .catch(() => { if (alive.current) setAside((c) => ({ ...c, presence: { data: null, loading: false, error: "NETWORK" } })); });
+
+    void shared(`${scope}summary`, () => getStudySummary())
+      .then((result) => apply<StudyDailySummary>("summary", result, (data) => data))
+      .catch(() => { if (alive.current) setAside((c) => ({ ...c, summary: { data: null, loading: false, error: "NETWORK" } })); });
 
     void shared(`${scope}streak`, () => getStudyStreak())
       .then((result) => apply<StudyStreak>("streak", result, (data) => data))

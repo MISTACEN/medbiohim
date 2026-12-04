@@ -6,12 +6,19 @@ import { registerCatalogRoutes } from "./tests/01-catalog";
 import { registerHistoryRoutes } from "./tests/02-history";
 import { registerBankRoutes } from "./tests/03-banks";
 import { registerAttemptRoutes } from "./tests/04-attempts";
+import { registerDrillRoutes } from "./tests/05-drill";
+
+import { registerRetestRoutes } from "./tests/06-retest";
 
 const tests: TestsRouter = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
+// Статический /retest обязан быть зарегистрирован до /:id из 03-banks,
+// иначе Hono примет «retest» за id теста и GET вернёт 404.
+registerRetestRoutes(tests);
 registerCatalogRoutes(tests);
 registerHistoryRoutes(tests);
 registerBankRoutes(tests);
 registerAttemptRoutes(tests);
+registerDrillRoutes(tests);
 
 export default tests;
