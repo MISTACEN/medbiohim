@@ -8,12 +8,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { nowParts as sharedNowParts, lessonStartMinutes } from "@/lib/now-parts";
 import {
-  clearTokens,
   generateAcademicAiPlan,
   getAcademicState,
   getDashboard,
   getScheduleMeta,
-  hasToken,
   listSubjects,
   listSubjectsCatalog,
   type AcademicState,
@@ -59,6 +57,9 @@ export type HomeDashboardState = ReturnType<typeof useHomeDashboard>;
 export function useHomeDashboard() {
   const { user, loading: authLoading, refresh } = useAuth();
   const router = useRouter();
+  // Один refresh на пользователя за жизнь хука: после мёртвой сессии не
+  // запускаем повторный цикл «401 → refresh → снова запросы».
+  const authRetriedFor = useRef<string | null>(null);
   // Директива владельца: учитель после входа попадает сразу на рабочее место —
   // студенческую главную он не видит вообще.
   useEffect(() => {
@@ -69,7 +70,11 @@ export function useHomeDashboard() {
   // запросы отменяются через AbortSignal при unmount и смене зависимостей.
   const { data: bundle, loading, error: loadError } = useApiRequest<DashboardBundle>(
     async (signal) => {
-      if (!hasToken()) return EMPTY_BUNDLE;
+      // Сессия живёт в HttpOnly-куке: hasToken() после перезагрузки всегда
+      // false, и главная оставалась пустой до второго захода. Достоверный
+      // признак сессии — user из /auth/me (AuthProvider); сами запросы идут
+      // с куками. Настоящему гостю защищённые запросы не нужны вовсе.
+      if (authLoading || !user) return EMPTY_BUNDLE;
       try {
         const [dashRes, academicRes, subjectsRes, catalogRes, metaRes] = await Promise.all([
           getDashboard({ signal }),
@@ -96,12 +101,17 @@ export function useHomeDashboard() {
         } else {
           const code = dashRes.error.code || "";
           const msg = describeApiError(dashRes.error) || "Ошибка загрузки";
-          if (/token|auth|unauthorized|bearer/i.test(code + msg) || msg.includes("Bearer")) {
-            clearTokens();
-            await refresh();
-          } else {
-            dashError = msg;
+          if (code === "UNAUTHORIZED" || /token|auth|unauthorized|bearer/i.test(code + msg) || msg.includes("Bearer")) {
+            // Клиент уже сделал один refresh внутри api(). Если это не помогло,
+            // один раз просим AuthProvider перепроверить сессию и уходим в
+            // «гостя»; метка по id не даёт повторному циклу 401 размножаться.
+            if (user.id && authRetriedFor.current !== user.id) {
+              authRetriedFor.current = user.id;
+              await refresh();
+            }
+            return { ...EMPTY_BUNDLE, dashError: "Сессия истекла. Войдите заново." };
           }
+          dashError = msg;
         }
 
         let academic: AcademicState | null = null;
@@ -166,7 +176,8 @@ export function useHomeDashboard() {
         throw new Error("Не удалось загрузить данные");
       }
     },
-    [refresh, user?.course, user?.semester]
+    [refresh, user?.id, user?.course, user?.semester],
+    { enabled: !authLoading }
   );
 
   const [generatedAcademic, setGeneratedAcademic] = useState<AcademicState | null>(null);
@@ -190,7 +201,9 @@ export function useHomeDashboard() {
   }, [user?.id]);
 
   useEffect(() => {
-    if (!user?.id || !hasToken()) return;
+    // Куки уходят сами; отдельная проверка in-memory токена здесь только
+    // мешала синхронизации раскладки у cookie-сессии.
+    if (!user?.id) return;
     let cancelled = false;
     void loadRemoteHome().then((remote) => {
       if (cancelled || !remote) return;
@@ -216,7 +229,7 @@ export function useHomeDashboard() {
       setHomeSync("saving");
       if (homeSaveTimer.current) clearTimeout(homeSaveTimer.current);
       homeSaveTimer.current = setTimeout(() => {
-        if (!hasToken()) {
+        if (!user?.id) {
           setHomeSync("local");
           return;
         }
@@ -384,6 +397,5 @@ export function useHomeDashboard() {
     homePrefs,
     homeSync,
     applyHome,
-    hasToken: hasToken(),
   };
 }

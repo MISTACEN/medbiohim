@@ -21,7 +21,7 @@ export default function DashboardPage() {
     );
   }
 
-  if (!page.hasToken || !page.user) {
+  if (!page.user) {
     return <HomeSignedOut />;
   }
 

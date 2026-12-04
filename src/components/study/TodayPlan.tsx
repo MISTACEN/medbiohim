@@ -6,7 +6,7 @@
  * в историю. Фолбэк — детерминированный список из ближайших дел ленты, если ИИ
  * недоступен. Результат кэшируется на день в localStorage, обновление — вручную.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RefreshCw, Sparkles, Loader2 } from "lucide-react";
 import { aiChat } from "@/lib/features-api";
 import { describeApiError } from "@/lib/errors";
@@ -118,66 +118,67 @@ export function renderInlinePlan(text: string) {
 }
 
 export function TodayPlan({ agenda }: { agenda: AgendaItem[] }) {
-  const [items, setItems] = useState<string[]>([]);
-  const [source, setSource] = useState<"ai" | "fallback" | null>(null);
+  // Ленивая генерация: на монтировании читаем только кэш за сегодня и
+  // детерминированный фолбэк по срокам. POST /ai/chat уходит исключительно
+  // по кнопке — открытие /study не платит за генерацию плана.
+  const [aiItems, setAiItems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // busy обновляется асинхронно; ref ловит второй клик до ре-рендера.
+  const inFlight = useRef(false);
   const today = useMemo(isoToday, []);
 
   useEffect(() => {
     const cached = readCache(today);
-    if (cached?.length) {
-      setItems(cached);
-      setSource("ai");
-      return;
-    }
-    const fallback = fallbackPlan(agenda);
-    if (fallback.length) {
-      setItems(fallback);
-      setSource("fallback");
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (cached?.length) setAiItems(cached);
+  }, [today]);
+
+  // Фолбэк не хранится в state: лента приходит позже монтирования, и план
+  // «по срокам» должен появиться сразу, как только она загрузилась.
+  const fallback = useMemo(() => fallbackPlan(agenda), [agenda]);
+  const items = aiItems.length ? aiItems : fallback;
+  const source: "ai" | "fallback" | null = aiItems.length ? "ai" : fallback.length ? "fallback" : null;
 
   const generate = useCallback(async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError(null);
-    const open = agenda.filter((item) => item.done !== true).slice(0, 12);
-    const agendaText = open.length
-      ? open.map((item) => `- [${item.label}] ${item.title}${item.date ? `, дата ${item.date}` : ""}${item.meta ? ` (${item.meta})` : ""}`).join("\n")
-      : "(открытых дел нет)";
-    const response = await aiChat(
-      [
-        {
-          role: "user",
-          content:
-            "Составь план подготовки на сегодня: нумерованный список из 3–6 коротких пунктов «что готовить». "
-            + "Для каждого ближайшего занятия укажи тему лекции/практики из плана предмета (см. учебный контекст) "
-            + "и что конкретно сделать: прочитать тему, пройти тест темы, собрать карточки, закрыть ДЗ с описанием. "
-            + "Пункты вида «посетить занятие», «присутствовать на паре» запрещены — посещение само собой, "
-            + "в плане только подготовка. Опирайся только на приведённые дела и учебный контекст — не придумывай событий и тем. "
-            + "Порядок: сначала близкие аттестации (коллоквиум, контрольная, зачёт) и просроченное, потом остальное. "
-            + "Без вступлений и заключений — только список.\n\nОткрытые дела:\n" + agendaText,
-        },
-      ],
-      "auto",
-      { contextScope: "study" },
-    );
-    setBusy(false);
-    if (!response.ok) {
-      setError(describeApiError(response.error));
-      const fallback = fallbackPlan(agenda);
-      if (fallback.length) {
-        setItems(fallback);
-        setSource("fallback");
+    try {
+      const open = agenda.filter((item) => item.done !== true).slice(0, 12);
+      const agendaText = open.length
+        ? open.map((item) => `- [${item.label}] ${item.title}${item.date ? `, дата ${item.date}` : ""}${item.meta ? ` (${item.meta})` : ""}`).join("\n")
+        : "(открытых дел нет)";
+      const response = await aiChat(
+        [
+          {
+            role: "user",
+            content:
+              "Составь план подготовки на сегодня: нумерованный список из 3–6 коротких пунктов «что готовить». "
+              + "Для каждого ближайшего занятия укажи тему лекции/практики из плана предмета (см. учебный контекст) "
+              + "и что конкретно сделать: прочитать тему, пройти тест темы, собрать карточки, закрыть ДЗ с описанием. "
+              + "Пункты вида «посетить занятие», «присутствовать на паре» запрещены — посещение само собой, "
+              + "в плане только подготовка. Опирайся только на приведённые дела и учебный контекст — не придумывай событий и тем. "
+              + "Порядок: сначала близкие аттестации (коллоквиум, контрольная, зачёт) и просроченное, потом остальное. "
+              + "Без вступлений и заключений — только список.\n\nОткрытые дела:\n" + agendaText,
+          },
+        ],
+        "auto",
+        { contextScope: "study" },
+      );
+      if (!response.ok) {
+        setError(describeApiError(response.error));
+        return;
       }
-      return;
+      const parsed = parsePlan(response.data.message.content);
+      // Пустой ответ не должен подменять фолбэк и попадать в кэш как «ИИ-план».
+      if (!parsed.length) return;
+      setAiItems(parsed);
+      writeCache(today, parsed);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
     }
-    const parsed = parsePlan(response.data.message.content);
-    const plan = parsed.length ? parsed : fallbackPlan(agenda);
-    setItems(plan);
-    setSource(parsed.length ? "ai" : "fallback");
-    if (plan.length) writeCache(today, plan);
   }, [agenda, today]);
 
   return (
@@ -200,14 +201,14 @@ export function TodayPlan({ agenda }: { agenda: AgendaItem[] }) {
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 font-semibold text-[var(--primary)] transition hover:border-[var(--primary)]/50 disabled:opacity-50"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-            {items.length ? "Обновить" : "Составить план"}
+            {source === "ai" ? "Обновить" : "Собрать план на день"}
           </button>
         </div>
       </div>
       {error ? <p className="mt-2 text-sm text-[var(--status-critical-fg)]">{error}</p> : null}
       {items.length === 0 ? (
         <p className="mt-3 text-sm text-[var(--muted)]">
-          Откройте ленту ниже: план появится из ближайших дел, либо составьте его ИИ-кнопкой.
+          Открытых дел в ленте нет. Нажмите «Собрать план на день» — ИИ предложит подготовку по вашему учебному контексту.
         </p>
       ) : (
         <ol className="mt-3 grid gap-2 sm:grid-cols-2">
