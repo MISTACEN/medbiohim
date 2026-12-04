@@ -7,6 +7,7 @@ import { ListChecks, Loader2 } from "lucide-react";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
+import { VoiceAnswerButton } from "@/components/site-focus/VoiceAnswerButton";
 import { AttemptFinished } from "./AttemptFinished";
 import { QuestionMedia } from "./QuestionMedia";
 import { SafeCtaBar } from "./SafeCtaBar";
@@ -116,6 +117,21 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
           )}
           <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="rounded-xl border px-4 py-2 text-sm disabled:opacity-50">Назад</button>
         </SafeCtaBar>
+        {/* Голосом — с этого же вопроса банка. В попытке эталон скрыт до сдачи,
+            поэтому в звонок уходят только тексты вопросов: поле answer не
+            заполняем — иначе эталон можно услышать до завершения. */}
+        {subjectSlug ? (
+          <VoiceAnswerButton
+            focus={{
+              subjectSlug,
+              kind: "test",
+              questionId: q.id,
+              questionIndex: idx,
+              total: questions.length,
+            }}
+            questions={questions.map((item) => ({ id: item.id, text: item.text }))}
+          />
+        ) : null}
         {/* Пока не проверил ответ — можно спросить ИИ, что вообще спрашивают:
             он объясняет термины и варианты, но не выдаёт правильный. */}
         {!checked[q.id] && (
