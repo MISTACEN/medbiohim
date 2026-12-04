@@ -5,6 +5,7 @@ import { BrainCircuit, Loader2, Sparkles } from "lucide-react";
 
 import { AnswerSources } from "@/components/ai/AnswerSources";
 import { TutorMarkdown } from "@/components/ai/TutorMarkdown";
+import { TutorSources } from "./TutorSources";
 
 import { CNS_STARTERS, MODULE_LINKS, stripInlineSourceList } from "./model";
 import type { TutorChatView } from "./useTutorChat";
@@ -58,6 +59,7 @@ export function TutorMessages({ chat }: { chat: TutorChatView }) {
           <div className={"min-w-0 max-w-[92%] break-words rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[82%] "+(m.role==="user"?"bg-[var(--primary)] text-white whitespace-pre-wrap":"border border-[var(--border)] bg-[var(--background)]")}>
             {m.role==="assistant"?<TutorMarkdown content={m.metadata?.sources?stripInlineSourceList(m.content):m.content}/>:m.content}
             {m.role==="assistant"?<AnswerSources sources={m.metadata?.sources}/>:null}
+            {m.role==="assistant"?<TutorSources sources={chat.sourcesFor(m.id)}/>:null}
             {m.model&&<div className="mt-2 text-[10px] opacity-60">{m.provider} · {m.model}</div>}
           </div>
         </div>

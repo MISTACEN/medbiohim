@@ -1,0 +1,461 @@
+{
+  "version": 1,
+  "generator": "tools/knowledge/build_index.mjs",
+  "sourcesCount": 70,
+  "stats": {
+    "chunks": 5141,
+    "shards": 18,
+    "bytes": 7689765,
+    "lectures": 63,
+    "colloquiumFiles": 7,
+    "duplicatesRemoved": 20,
+    "imagesReplacedByCaption": 285,
+    "quizzesSkipped": 353,
+    "longQuestionsSplit": 14,
+    "duplicateQuestionIds": 131
+  },
+  "notIndexed": [
+    {
+      "group": "docs/physiology-explanations",
+      "pattern": "*.docx",
+      "count": 8,
+      "bytes": 5709398,
+      "reason": "бинарный DOCX: текст не извлечён; markdown-версия того же материала лежит рядом"
+    },
+    {
+      "group": "public/content/portals",
+      "pattern": "*.json",
+      "count": 83,
+      "bytes": 6184809,
+      "reason": "архивные конспекты в JSON: не markdown-источник, в индекс не идут"
+    }
+  ],
+  "inputs": {
+    "docs/physiology-explanations/cns-2026-11-28.md": {
+      "sha256": "1a5154046ffb56fe4154223e9c4867e9e91ad54e2c28d03544e5bf03d1bc2092",
+      "bytes": 508892
+    },
+    "docs/physiology-explanations/dyhanie-vydelenie-2026-11-28.md": {
+      "sha256": "622c19713246c6bd9198de035645c29e2dc930b0d451a1c5f9dd2b0d9ecb53ed",
+      "bytes": 496558
+    },
+    "docs/physiology-explanations/krov-endokrin-2026-11-28.md": {
+      "sha256": "394c44ed9540e3aca0465c649c8b2a0c2cf5ee2a04ee4f84187542e34d6ceed6",
+      "bytes": 695610
+    },
+    "docs/physiology-explanations/pishchevarenie-obmen-2026-11-28.md": {
+      "sha256": "85c1330c8615d5dc3135092b3ed124514ca89fc8e4d83d9d432ca50fff94696e",
+      "bytes": 639738
+    },
+    "docs/physiology-explanations/sensornye-vnd-2026-11-28.md": {
+      "sha256": "2d6f599c1bc9caa2d7bb054aba4c40286d75e213e234066e9c8eead6e5e30848",
+      "bytes": 432155
+    },
+    "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md": {
+      "sha256": "97105716baba847d7faf6fa35231f0e35c71f446333d2651dd6ec1b150e1d9a9",
+      "bytes": 568213
+    },
+    "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md": {
+      "sha256": "92f60ad092dec39ab995cc465e31bf4929b2bda255aa3b5ff3550baec9f1820a",
+      "bytes": 532585
+    },
+    "public/content/lectures/chemistry/lec-chem-areny.md": {
+      "sha256": "275a81fc8b2c1804de8455d65d152ac62194e4571a90d91d174a4bfc2e6fe89d",
+      "bytes": 22551
+    },
+    "public/content/lectures/chemistry/lec-chem-fenoly-efiry.md": {
+      "sha256": "f2b8076677b08dc04862f1e34929d76b7aef8afc559d5c04690e4d1892ece186",
+      "bytes": 22620
+    },
+    "public/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md": {
+      "sha256": "1d5c52e5f9f8e8855b18aafcd4eb68d35bbbddf93bba8caa163a8a3de2b46209",
+      "bytes": 22665
+    },
+    "public/content/lectures/chemistry/lec-chem-karbonovye-kisloty.md": {
+      "sha256": "31543deccb42a71c3f95a706ebdccfbb18a01c1c1a731c9ad1a1d101440d12e9",
+      "bytes": 23882
+    },
+    "public/content/lectures/chemistry/lec-chem-oksosoedineniya.md": {
+      "sha256": "cb19ccc0233e2ccb0013457edc3a98dc5c02ec278c321f6803500941fc2747ce",
+      "bytes": 21142
+    },
+    "public/content/lectures/chemistry/lec-chem-spirty.md": {
+      "sha256": "1470c5282e58104ccd2d9e17c7c1f0a574ac0eb819ed692b71bd598489149a39",
+      "bytes": 25504
+    },
+    "public/content/lectures/histology/hist-00-gistotekhnika.md": {
+      "sha256": "413ab70c635cd0f0e2e36f2b17e62556852247d77ede778524a0ff6818dfc8a2",
+      "bytes": 40471
+    },
+    "public/content/lectures/histology/hist-01-citologiya-organelly.md": {
+      "sha256": "85e38d193c41a1fa4aa3a97aa351d5d700e9c2dbca716e24f55a088736ea96a1",
+      "bytes": 75198
+    },
+    "public/content/lectures/histology/hist-02-citologiya-yadro-cikl.md": {
+      "sha256": "f53f8e552c0b55836b7ee4c7449ad5ebdfa1a6b4e7589866b7c81974857ac638",
+      "bytes": 52564
+    },
+    "public/content/lectures/histology/hist-03-embriologiya.md": {
+      "sha256": "a6e83baf96c3a225353e62827fde900c5131b554185af8d0aac5cc67634e45f2",
+      "bytes": 64638
+    },
+    "public/content/lectures/histology/hist-04-epitelialnye-tkani.md": {
+      "sha256": "3a3537f1b2b76d392877a75674862ee9cf82642fd0ff7e9a585d21ad364e7079",
+      "bytes": 51440
+    },
+    "public/content/lectures/histology/hist-05-krov.md": {
+      "sha256": "19985bc6925fb351289da97e918ce38786ea5575ca2870edbe4940c506df7389",
+      "bytes": 78743
+    },
+    "public/content/lectures/histology/hist-06-sobstvenno-st.md": {
+      "sha256": "53265532929cac937125d64fe679070ceb19a548e9c4da5c1b1354275b3fc233",
+      "bytes": 48706
+    },
+    "public/content/lectures/histology/hist-07-hryaschevye-kostnye.md": {
+      "sha256": "a1e10e1e2496f04626bb568120037c2969be38dad2dfefd756d98ece7e29a512",
+      "bytes": 46241
+    },
+    "public/content/lectures/histology/hist-08-myishechnye-tkani.md": {
+      "sha256": "221919f7c6c37cb678a11edb96a95f810d3ba77ae2527c73f1edce88f8232e55",
+      "bytes": 49712
+    },
+    "public/content/lectures/histology/hist-09-nervnaya-tkan.md": {
+      "sha256": "83134f018648ac36c3b83ddde4f0509aac4928e2a56e1fd56be73d263baa54a0",
+      "bytes": 38257
+    },
+    "public/content/lectures/histology/hist-10-nervnaya-sistema.md": {
+      "sha256": "0f8d4bef05a5c90e8055ea5e1029c171701ed024ef26d4e73a0a54fec8bdef71",
+      "bytes": 31837
+    },
+    "public/content/lectures/histology/hist-11-kora-mozzhechok-vns.md": {
+      "sha256": "532453b2a1c1d7ef980afc346652475cb51a4f141265aaa4d0c6a3fefed69a61",
+      "bytes": 49814
+    },
+    "public/content/lectures/histology/hist-12-zrenie-obonyanie.md": {
+      "sha256": "a0cc506586aca701f0eeb083ef9770c24005497b1932a3c518e763e0525a50ab",
+      "bytes": 34016
+    },
+    "public/content/lectures/histology/hist-13-sluh-vkus.md": {
+      "sha256": "38ea7cbbf16949cdc268c1add0b9103ee32cdec1f59a48111bba7e39a5e2b2e0",
+      "bytes": 35707
+    },
+    "public/content/lectures/histology/hist-14-serdechno-sosudistaya.md": {
+      "sha256": "5714e2c8d022a593d61c2181c81a2781263d08d3ef012b495018dbbddbf74bef",
+      "bytes": 34669
+    },
+    "public/content/lectures/histology/hist-15-endokrinnaya.md": {
+      "sha256": "12aef1703e9e4686181f1820ec3969ebabdfab3c370f3c071aa340dd2b5b3c1e",
+      "bytes": 32488
+    },
+    "public/content/lectures/histology/hist-16-krovetvorenie.md": {
+      "sha256": "a4e0f634d5833da4ea1a38d03b81994778f01f4758de6492d3364ae2c27afeea",
+      "bytes": 25764
+    },
+    "public/content/lectures/histology/hist-17-limfoidnye-organy.md": {
+      "sha256": "710b9e4bb7ef1a51f02688974ab839ae8a5f41cecd53ed0fde2a99510da278c8",
+      "bytes": 26156
+    },
+    "public/content/lectures/histology/hist-18-pishchevaritelnyy-kanal.md": {
+      "sha256": "5d722cb45d6f2a64fa3c5635f46a0351e4d635423cea9859880025f29b27dcef",
+      "bytes": 29674
+    },
+    "public/content/lectures/histology/hist-20-sredniy-otdel-zhkt.md": {
+      "sha256": "f71dd6c5258d6ca51dff06f422642e59bb2c7b7d4525e8440bca592e35bed86f",
+      "bytes": 16076
+    },
+    "public/content/lectures/histology/hist-21-bolshie-zhelezy-zhkt.md": {
+      "sha256": "d92e93401bab47328b7d7a63fac5de3c1bfc8caf29599efd4756bdd8b368da37",
+      "bytes": 15219
+    },
+    "public/content/lectures/histology/hist-22-dyhatelnaya-sistema.md": {
+      "sha256": "2ab16f34b404df7935ee3fcd6238f007c130ecc08a29a4a462860f8e8bfa8059",
+      "bytes": 11111
+    },
+    "public/content/lectures/histology/hist-23-kozha.md": {
+      "sha256": "622299f98432ccfa78df49b62be08a821a8a92992018d70b8b27fb1e37c6add0",
+      "bytes": 9519
+    },
+    "public/content/lectures/histology/hist-24-vydelitelnaya-sistema.md": {
+      "sha256": "a3141c623e5c3a53e3e95a6cf86e4fee019ebb6aad63e31be84eddfabbb8fc8a",
+      "bytes": 13808
+    },
+    "public/content/lectures/histology/hist-25-muzhskaya-polovaya-sistema.md": {
+      "sha256": "5551d80b1cc6b342676195f4e4620040e7527da22460786af9554dfec8341975",
+      "bytes": 9386
+    },
+    "public/content/lectures/histology/hist-26-zhenskaya-polovaya-sistema.md": {
+      "sha256": "df9617b53c312248568bae14216b4ae84da8ea82e0a28e71ba17be9f6d6450a8",
+      "bytes": 15376
+    },
+    "public/content/lectures/histology/hist-27-embriogenez-cheloveka.md": {
+      "sha256": "c3037e69bffe214cd3f62e567586926b531595288500710790b5f8bb5d1ac52e",
+      "bytes": 10437
+    },
+    "public/content/lectures/physiology/cardio-01.md": {
+      "sha256": "069c86edc2ae0395518eae1a03f23bd42e66ddb85288ac822b54a17997381515",
+      "bytes": 28475
+    },
+    "public/content/lectures/physiology/cardio-02.md": {
+      "sha256": "be4b1e1d9a5bbed401d2f5b16861a568350ed7d4707ff9553ed010fb1da6f309",
+      "bytes": 35303
+    },
+    "public/content/lectures/physiology/cardio-03.md": {
+      "sha256": "1187cee856722258feba4582a1e870d2def6a74c452e1a947d93f0ecdab57799",
+      "bytes": 29887
+    },
+    "public/content/lectures/physiology/cardio-04.md": {
+      "sha256": "0693650cfe3384b0d7b3ff094a949da5501f987035392cf4a03609d734a059f8",
+      "bytes": 52111
+    },
+    "public/content/lectures/physiology/cardio-05.md": {
+      "sha256": "154a758e1abfa12e82bae53c0811c56584377da3828faf9dcba7a64174a3822a",
+      "bytes": 17566
+    },
+    "public/content/lectures/physiology/digest-01.md": {
+      "sha256": "8b6e2d019db95f7fbc6da58e4a212f1c56c659345a19550a12abd061d403acb5",
+      "bytes": 25749
+    },
+    "public/content/lectures/physiology/digest-02.md": {
+      "sha256": "f1e25fcffb8280428c3132fdee1b70430847bdf259727065e72343768ce3614f",
+      "bytes": 25631
+    },
+    "public/content/lectures/physiology/digest-03.md": {
+      "sha256": "89d0da17c4169651f7e9e97ca49c37818a1702d9d1140d409ea83605a4800b1a",
+      "bytes": 20240
+    },
+    "public/content/lectures/physiology/digest-04.md": {
+      "sha256": "22a8cb846aefef83aaa54911184a3cedea3073b594e5603099b8ef23e2577eaf",
+      "bytes": 19749
+    },
+    "public/content/lectures/physiology/digest-05.md": {
+      "sha256": "421f73c8d0520b20a17b63967c310fa18cbdda8b4b91b6e23a1ce6f2c1c18bf4",
+      "bytes": 17929
+    },
+    "public/content/lectures/physiology/krov-01.md": {
+      "sha256": "f6fc61ffd4a75bb3c8988433afc8b9eb81bab1bf4aacb601949bd5f1e8cd1196",
+      "bytes": 43985
+    },
+    "public/content/lectures/physiology/krov-04.md": {
+      "sha256": "e6e296fe87fd4af637d18067f4c0b60cea852cbac60171cbb6adea8637267320",
+      "bytes": 14849
+    },
+    "public/content/lectures/physiology/lec-44db6ebee0344e24.md": {
+      "sha256": "4f6a930eff6a9c2aff5d14d39bdda9a5a41f258e4e79d54eac298aae1ad45a91",
+      "bytes": 97037
+    },
+    "public/content/lectures/physiology/lec-6940f5d6a7884a58.md": {
+      "sha256": "eb33ab2c55822e64e62fbb68319aaea8bb704b58999e9f65099b8c6e00e68975",
+      "bytes": 104836
+    },
+    "public/content/lectures/physiology/lec-6fb509db7efb4fbd.md": {
+      "sha256": "435a46a694c10a950fdfcdb08312d57bd91949bcd9a7e781b2fdc92152960958",
+      "bytes": 99611
+    },
+    "public/content/lectures/physiology/lec-75da7a3c6a354eed.md": {
+      "sha256": "c88c5c63feebba4988c69ba7fc17a94e0cf9892d13ddd5157b21e75f5e557b42",
+      "bytes": 98083
+    },
+    "public/content/lectures/physiology/lec-7689425cf2c14023.md": {
+      "sha256": "e437bc61de15ade2c2e48ea950201cb865972c8540dfa3e8e534124d90e57c38",
+      "bytes": 64817
+    },
+    "public/content/lectures/physiology/lec-7a1a41c1be12466b.md": {
+      "sha256": "6a67b4bc326c4705441e6aa7b17d68c0fa7687d8826b8580a70fdabe199f8dc7",
+      "bytes": 86173
+    },
+    "public/content/lectures/physiology/lec-7f9d0be106de460f.md": {
+      "sha256": "3e20e65936f1c4f37d4df7f89eb814005e72237a7ff463eb77c8662b4bd7728b",
+      "bytes": 98692
+    },
+    "public/content/lectures/physiology/lec-8c7c3b4980a04971.md": {
+      "sha256": "22a22387623fecf74abbc9a2fd7338818d152f2861bdf9b3143c5538c2b70cbc",
+      "bytes": 57502
+    },
+    "public/content/lectures/physiology/lec-c549c1fe308d4bbb.md": {
+      "sha256": "2d3037ac33bd976828345cc2e18ba9478978b314957bfb9309c3ccca77c498a9",
+      "bytes": 177443
+    },
+    "public/content/lectures/physiology/lec-f032784e3caf4e67.md": {
+      "sha256": "8d13a8f899bdb6ccce5db91c6f029065d7481944c257c790215415e3d84cdd1a",
+      "bytes": 115250
+    },
+    "public/content/lectures/physiology/lec-fc517dbd545b422c.md": {
+      "sha256": "5851d09b801f62cf082842edc4fb86d78ecdfab7e9aa66c68f0807cc7f194c8f",
+      "bytes": 127419
+    },
+    "public/content/lectures/physiology/resp-01.md": {
+      "sha256": "b719010a1fd7b173ef3deef3fa35ec34ae8aa3564eac4050c143736b250640e3",
+      "bytes": 22047
+    },
+    "public/content/lectures/physiology/resp-02.md": {
+      "sha256": "37ad4888ebcbe94ae86675140ea5e098851a1ff7194e10f083954500bf793a85",
+      "bytes": 17771
+    },
+    "public/content/lectures/physiology/resp-03.md": {
+      "sha256": "5821b346b1887d3fc09b398dad256e588c83092607d08ca6de5ad77ed058d3ac",
+      "bytes": 21847
+    },
+    "public/content/lectures/physiology/sense-01.md": {
+      "sha256": "4eb8b6b8a735b51ad18ca9b92a4a716808c170cd76185d24faf6cbbd708fdafd",
+      "bytes": 28774
+    },
+    "public/content/lectures/physiology/sense-02.md": {
+      "sha256": "31739f6144d994e485445ba1e71e5babf00dfccb542f56ccd9fc07ac609292c5",
+      "bytes": 20383
+    },
+    "public/content/lectures/physiology/sense-03.md": {
+      "sha256": "0600057f2b06a658adf930dc7276bdf15eeb5e405cf7dcf72e66569a2ba81334",
+      "bytes": 19825
+    },
+    "public/content/lectures/physiology/sense-04.md": {
+      "sha256": "d3569502b2b38f00c26e3502b94c68f1760e3f724d74258eeec472d165297d14",
+      "bytes": 21214
+    }
+  },
+  "subjects": {
+    "physiology": {
+      "chunks": 4546,
+      "bytes": 6514086,
+      "shards": [
+        {
+          "id": "vozbudimye",
+          "title": "Возбудимые системы",
+          "file": "physiology/vozbudimye.json",
+          "bytes": 561351,
+          "chunks": 260
+        },
+        {
+          "id": "vozbudimye-2",
+          "title": "Возбудимые системы (часть 2)",
+          "file": "physiology/vozbudimye-2.json",
+          "bytes": 561267,
+          "chunks": 429
+        },
+        {
+          "id": "cns",
+          "title": "ЦНС",
+          "file": "physiology/cns.json",
+          "bytes": 460399,
+          "chunks": 244
+        },
+        {
+          "id": "cns-2",
+          "title": "ЦНС (часть 2)",
+          "file": "physiology/cns-2.json",
+          "bytes": 459866,
+          "chunks": 378
+        },
+        {
+          "id": "krov-endokrin",
+          "title": "Кровь и эндокринная система",
+          "file": "physiology/krov-endokrin.json",
+          "bytes": 456882,
+          "chunks": 227
+        },
+        {
+          "id": "krov-endokrin-2",
+          "title": "Кровь и эндокринная система (часть 2)",
+          "file": "physiology/krov-endokrin-2.json",
+          "bytes": 458513,
+          "chunks": 288
+        },
+        {
+          "id": "krov-endokrin-3",
+          "title": "Кровь и эндокринная система (часть 3)",
+          "file": "physiology/krov-endokrin-3.json",
+          "bytes": 457808,
+          "chunks": 383
+        },
+        {
+          "id": "dyhanie",
+          "title": "Дыхание и выделение",
+          "file": "physiology/dyhanie.json",
+          "bytes": 350103,
+          "chunks": 257
+        },
+        {
+          "id": "dyhanie-2",
+          "title": "Дыхание и выделение (часть 2)",
+          "file": "physiology/dyhanie-2.json",
+          "bytes": 350023,
+          "chunks": 317
+        },
+        {
+          "id": "serdce",
+          "title": "Сердце и сосуды",
+          "file": "physiology/serdce.json",
+          "bytes": 420023,
+          "chunks": 254
+        },
+        {
+          "id": "serdce-2",
+          "title": "Сердце и сосуды (часть 2)",
+          "file": "physiology/serdce-2.json",
+          "bytes": 418932,
+          "chunks": 318
+        },
+        {
+          "id": "pishchevarenie",
+          "title": "Пищеварение и обмен веществ",
+          "file": "physiology/pishchevarenie.json",
+          "bytes": 473620,
+          "chunks": 306
+        },
+        {
+          "id": "pishchevarenie-2",
+          "title": "Пищеварение и обмен веществ (часть 2)",
+          "file": "physiology/pishchevarenie-2.json",
+          "bytes": 472896,
+          "chunks": 430
+        },
+        {
+          "id": "sensornye",
+          "title": "Сенсорные системы и ВНД",
+          "file": "physiology/sensornye.json",
+          "bytes": 306896,
+          "chunks": 199
+        },
+        {
+          "id": "sensornye-2",
+          "title": "Сенсорные системы и ВНД (часть 2)",
+          "file": "physiology/sensornye-2.json",
+          "bytes": 305507,
+          "chunks": 256
+        }
+      ]
+    },
+    "histology": {
+      "chunks": 513,
+      "bytes": 1018694,
+      "shards": [
+        {
+          "id": "lectures",
+          "title": "Лекции",
+          "file": "histology/lectures.json",
+          "bytes": 509731,
+          "chunks": 260
+        },
+        {
+          "id": "lectures-2",
+          "title": "Лекции (часть 2)",
+          "file": "histology/lectures-2.json",
+          "bytes": 508963,
+          "chunks": 253
+        }
+      ]
+    },
+    "chemistry": {
+      "chunks": 82,
+      "bytes": 156985,
+      "shards": [
+        {
+          "id": "lectures",
+          "title": "Лекции",
+          "file": "chemistry/lectures.json",
+          "bytes": 156985,
+          "chunks": 82
+        }
+      ]
+    }
+  }
+}

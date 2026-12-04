@@ -36,6 +36,7 @@ export default defineConfig({
           include: [
             "src/lib/__tests__/api.test.ts",
             "src/lib/__tests__/session.test.ts",
+            "src/lib/knowledge/__tests__/**/*.test.ts",
             "src/hooks/__tests__/**/*.test.tsx",
             "src/components/**/__tests__/**/*.test.tsx",
             "src/modules/**/__tests__/**/*.test.tsx",

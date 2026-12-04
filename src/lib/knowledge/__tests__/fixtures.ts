@@ -1,0 +1,185 @@
+/**
+ * Стенд для тестов поиска: настоящие лекции с сайта превращаются в маленький
+ * индекс по той же схеме, что описана в docs/KNOWLEDGE-INDEX.md.
+ *
+ * Нарезаем грубо (заголовки `##`/`###`, фрагменты до ~900 знаков), но на
+ * реальном тексте — иначе тест BM25 проверял бы выдуманные слова.
+ */
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import type { KnowledgeChunk, KnowledgeManifest, KnowledgeShard } from "../types";
+
+export const MANIFEST_ROUTE = "/content/knowledge/manifest.json";
+
+const LECTURES = [
+  { file: "cardio-01.md", shard: "cardio", section: "Кровообращение" },
+  { file: "resp-01.md", shard: "resp", section: "Дыхание" },
+  { file: "digest-01.md", shard: "digest", section: "Пищеварение" },
+] as const;
+
+const MAX_PIECE = 900;
+const MIN_PIECE = 120;
+
+/** vitest запускается из корня репозитория — от него и берём public/. */
+function lecturePath(file: string): string {
+  return path.join(process.cwd(), "public", "content", "lectures", "physiology", file);
+}
+
+function stripFrontmatter(markdown: string): { frontmatter: string; body: string } {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(markdown);
+  if (!match) return { frontmatter: "", body: markdown };
+  return { frontmatter: match[1], body: markdown.slice(match[0].length) };
+}
+
+type Section = { title: string; text: string };
+
+/** Заголовки — границы разделов; код-блоки и таблицы выбрасываем. */
+function splitSections(markdown: string): Section[] {
+  const sections: Section[] = [];
+  let title = "Введение";
+  let buffer: string[] = [];
+  let inFence = false;
+
+  const flush = () => {
+    const text = buffer.join(" ").replace(/\s+/g, " ").trim();
+    if (text) sections.push({ title, text });
+    buffer = [];
+  };
+
+  for (const line of markdown.split(/\r?\n/)) {
+    if (line.trimStart().startsWith("```")) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+
+    const heading = /^(#{2,3})\s+(.+)$/.exec(line);
+    if (heading) {
+      flush();
+      title = heading[2].trim();
+      continue;
+    }
+
+    if (line.trimStart().startsWith("|")) continue;
+    if (!line.trim()) continue;
+    buffer.push(line.trim());
+  }
+
+  flush();
+  return sections;
+}
+
+/** Длинный раздел режем по предложениям, чтобы чанк оставался читаемым. */
+function splitLongText(text: string): string[] {
+  const sentences = text.match(/[^.!?]+[.!?]+\s*/g) ?? [text];
+  const pieces: string[] = [];
+  let current = "";
+
+  for (const sentence of sentences) {
+    const candidate = current ? `${current} ${sentence.trim()}` : sentence.trim();
+    if (candidate.length > MAX_PIECE && current) {
+      pieces.push(current.trim());
+      current = sentence.trim();
+    } else {
+      current = candidate;
+    }
+  }
+  if (current.trim()) pieces.push(current.trim());
+  return pieces;
+}
+
+export type KnowledgeFixture = {
+  manifest: KnowledgeManifest;
+  shards: Record<string, KnowledgeShard>;
+  chunks: KnowledgeChunk[];
+};
+
+export function buildKnowledgeIndex(): KnowledgeFixture {
+  const shards: Record<string, KnowledgeShard> = {};
+  const all: KnowledgeChunk[] = [];
+  const manifest: KnowledgeManifest = {
+    version: 1,
+    subjects: { physiology: { chunks: 0, shards: [] } },
+  };
+
+  for (const lecture of LECTURES) {
+    const { body } = stripFrontmatter(readFileSync(lecturePath(lecture.file), "utf8"));
+
+    const chunks: KnowledgeChunk[] = [];
+    let number = 0;
+    for (const section of splitSections(body)) {
+      for (const piece of splitLongText(section.text)) {
+        if (piece.length < MIN_PIECE) continue;
+        number += 1;
+        chunks.push({
+          id: `lec:${lecture.shard}#${number}`,
+          subject: "physiology",
+          section: lecture.shard,
+          source: {
+            kind: "lecture",
+            title: `${lecture.section} · ${section.title}`,
+            file: `lectures/physiology/${lecture.file}`,
+            anchor: `#${number}`,
+            url: `/subjects/physiology?tab=lectures&lecture=${lecture.shard}#${number}`,
+          },
+          text: piece,
+        });
+      }
+    }
+
+    shards[lecture.shard] = { chunks };
+    all.push(...chunks);
+    manifest.subjects.physiology.shards.push({
+      id: lecture.shard,
+      title: lecture.section,
+      file: `physiology/${lecture.shard}.json`,
+      chunks: chunks.length,
+    });
+    manifest.subjects.physiology.chunks = (manifest.subjects.physiology.chunks ?? 0) + chunks.length;
+    if (!chunks.length) throw new Error(`fixture: пустой шард для ${lecture.file}`);
+  }
+
+  return { manifest, shards, chunks: all };
+}
+
+export function shardRoute(id: string): string {
+  return `/content/knowledge/physiology/${id}.json`;
+}
+
+/** Маршруты для мока fetch: манифест + все шарды стенда. */
+export function routesOf(fixture: KnowledgeFixture): Record<string, unknown> {
+  const routes: Record<string, unknown> = { [MANIFEST_ROUTE]: fixture.manifest };
+  for (const [id, shard] of Object.entries(fixture.shards)) routes[shardRoute(id)] = shard;
+  return routes;
+}
+
+export type FakeResponse = {
+  ok: boolean;
+  status: number;
+  json(): Promise<unknown>;
+  text(): Promise<string>;
+};
+
+/**
+ * Мок fetch по маршрутам. Строка в маршруте — «сырое» тело (для битого JSON),
+ * объект — нормальный JSON, отсутствие маршрута — 404.
+ */
+export function serveJson(
+  routes: Record<string, unknown>
+): (url: string, init?: RequestInit) => Promise<FakeResponse> {
+  return async (url: string) => {
+    const body = routes[String(url)];
+    if (body === undefined) {
+      return { ok: false, status: 404, json: async () => null, text: async () => "" };
+    }
+    const raw = typeof body === "string" ? body : JSON.stringify(body);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => JSON.parse(raw) as unknown,
+      text: async () => raw,
+    };
+  };
+}

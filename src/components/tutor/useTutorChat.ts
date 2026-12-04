@@ -21,6 +21,17 @@ import { describeApiError } from "@/lib/errors";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 
 import { FALLBACK_MODELS, VISION_PROVIDERS, type TutorNotesResult } from "./model";
+import {
+  CHAT_MATERIALS_LIMIT,
+  VOICE_MATERIALS_LIMIT,
+  lookupSiteMaterials,
+  resolveSubject,
+  sectionFromLocation,
+  spokenSourcesSuffix,
+  stripMaterialsPrompt,
+  wrapMaterialsPrompt,
+  type TutorSourceChip,
+} from "./knowledge";
 
 /**
  * Разговорный стиль для звонка: ответ читают вслух, поэтому просим короткий
@@ -36,6 +47,12 @@ export function stripVoiceStyle(content: string): string {
   return content.endsWith(VOICE_STYLE_SUFFIX)
     ? content.slice(0, -VOICE_STYLE_SUFFIX.length)
     : content;
+}
+
+/** Служебные суффиксы (стиль звонка, блок материалов) в ленте не показываем. */
+function cleanUserMessage<T extends { role: string; content: string }>(message: T): T {
+  if (message.role !== "user") return message;
+  return { ...message, content: stripMaterialsPrompt(stripVoiceStyle(message.content)) };
 }
 
 /**
@@ -65,6 +82,8 @@ export function useTutorChat() {
   const [notesBusy,setNotesBusy]=useState(false);
   const [notesResult,setNotesResult]=useState<TutorNotesResult|null>(null);
   const [mobileList,setMobileList]=useState(true);
+  // Чипы «Источники» под ответами: живут на клиенте, в истории сервера их нет.
+  const [sourcesByMessage,setSourcesByMessage]=useState<Record<string,TutorSourceChip[]>>({});
   const bottomRef=useRef<HTMLDivElement>(null);
   const pickerRef=useRef<HTMLDivElement>(null);
   const inputRef=useRef<HTMLTextAreaElement>(null);
@@ -92,9 +111,10 @@ export function useTutorChat() {
     setProvider(r.data.conversation.provider);
     setModel(r.data.conversation.model||"");
     setSubjectSlug(r.data.conversation.subject_slug||"");
+    setSourcesByMessage({});
     setMessages(r.data.messages
       .filter(m=>m.role!=="system")
-      .map(m=>m.role==="user"?{...m,content:stripVoiceStyle(m.content)}:m));
+      .map(cleanUserMessage));
     setMobileList(false);
   }, []);
 
@@ -215,7 +235,10 @@ export function useTutorChat() {
     if(!q||loading||!conversation)return;
     setInput("");setError(null);setLoading(true);
     setMessages(m=>[...m,{id:"local-"+Date.now(),role:"user",content:q,created_at:new Date().toISOString()}]);
-    const r=await aiSendMessage(conversation.id,q,provider,subjectSlug||undefined,mode,provider!=="auto"&&provider!=="custom"&&model?model:undefined,images.length?images:undefined);
+    // Материалы сайта ищем до запроса: вопрос уходит в модель вместе с блоком
+    // «Материалы сайта». Нет индекса/ошибка — уходит как раньше.
+    const materials=await lookupSiteMaterials(q,{subject:resolveSubject(subjectSlug),section:sectionFromLocation(),limit:CHAT_MATERIALS_LIMIT});
+    const r=await aiSendMessage(conversation.id,q+wrapMaterialsPrompt(materials.prompt),provider,subjectSlug||undefined,mode,provider!=="auto"&&provider!=="custom"&&model?model:undefined,images.length?images:undefined);
     setImages([]);
     setLoading(false);
     if(!r.ok){setError(describeApiError(r.error));return;}
@@ -225,7 +248,8 @@ export function useTutorChat() {
     setProvider(r.data.conversation.provider);
     setModel(r.data.conversation.model||"");
     setItems(x=>x.map(c=>c.id===conversation.id?r.data.conversation:c));
-    setMessages(m=>[...m.filter(x=>!x.id.startsWith("local-")),r.data.user_message,r.data.assistant_message]);
+    setMessages(m=>[...m.filter(x=>!x.id.startsWith("local-")),cleanUserMessage(r.data.user_message),r.data.assistant_message]);
+    if(materials.citations.length) setSourcesByMessage(s=>({...s,[r.data.assistant_message.id]:materials.citations}));
   }
 
   function fileToBase64(file: File): Promise<string> {
@@ -306,9 +330,12 @@ export function useTutorChat() {
     setError(null);
     // Реплику показываем сразу: студент должен видеть, что его услышали.
     setMessages(m=>[...m,{id:localId,role:"user",content:q,created_at:new Date().toISOString()}]);
+    // В звонке тот же поиск, но в контекст идёт только 3 фрагмента: ответ
+    // читают вслух, длинный список источников на слух бесполезен.
+    const materials=await lookupSiteMaterials(q,{subject:resolveSubject(ctx.subjectSlug),section:sectionFromLocation(),limit:VOICE_MATERIALS_LIMIT});
     const r=await aiSendMessage(
       conversationId,
-      q+VOICE_STYLE_SUFFIX,
+      q+wrapMaterialsPrompt(materials.prompt)+VOICE_STYLE_SUFFIX,
       ctx.provider,
       ctx.subjectSlug||undefined,
       ctx.mode,
@@ -326,9 +353,14 @@ export function useTutorChat() {
     setItems(x=>x.map(c=>c.id===conversationId?r.data.conversation:c));
     // Сервер уже сохранил пару «вопрос—ответ» — показываем её, а локальную
     // реплику убираем, чтобы в ленте не было дубля.
-    setMessages(m=>[...m.filter(x=>!x.id.startsWith("local-")),r.data.user_message,r.data.assistant_message]);
-    return r.data.assistant_message.content;
+    setMessages(m=>[...m.filter(x=>!x.id.startsWith("local-")),cleanUserMessage(r.data.user_message),r.data.assistant_message]);
+    if(materials.citations.length) setSourcesByMessage(s=>({...s,[r.data.assistant_message.id]:materials.citations}));
+    // Источник проговариваем названием: «по лекции ЦНС» — ссылку на слух не передать.
+    return r.data.assistant_message.content+spokenSourcesSuffix(materials.results);
   },[]);
+
+  /** Чипы источников конкретного ответа (пусто — панель не рисуется). */
+  const sourcesFor = useCallback((messageId:string):TutorSourceChip[] => sourcesByMessage[messageId]||[], [sourcesByMessage]);
 
   const anyPlatformAvailable = useMemo(
     () => ["gigachat","gemini","groq","mistral","openai","openrouter"].some((p) => meta[p as AiProvider]?.available),
@@ -346,6 +378,7 @@ export function useTutorChat() {
     mode, setMode, subjectSlug, setSubjectSlug,
     keyboardInset, modelsFor, anyPlatformAvailable,
     loadConversation, newChat, removeChat, send, askVoice,
+    sourcesByMessage, sourcesFor,
     pickAttachment, onKeyDown, chooseProvider, applyCnsStarter,
     callOpen, openCall, closeCall, callTriggerRef,
   };
