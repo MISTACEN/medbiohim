@@ -328,11 +328,10 @@ export async function aiRunText(input: {
     }
   }
 
-  const region = String(input.env.AI_BACKEND_REGION || "ru").trim().toLowerCase();
+  // Регион больше не блокирует Gemini: прямой вызов с ключом работает и из RU
+  // (проверено живым generateContent), прокси нужен только когда Google
+  // действительно недоступен — это ловит сама ошибка вызова, а не флаг.
   const key = String(input.env.GEMINI_API_KEY || "").trim();
-  if (region === "ru" && !input.env.GEMINI_VERCEL_PROXY_URL) {
-    return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
-  }
   if (!key) {
     return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
   }
