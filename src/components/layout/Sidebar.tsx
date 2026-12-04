@@ -8,7 +8,7 @@ import Link from "next/link";
 import { SiteFeedbackButton } from "./SiteFeedbackButton";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Home, Calendar, ClipboardList, BookOpen, Users, Settings, LayoutDashboard, HelpCircle, Shield, Search, Landmark, Wrench, Layers, Sparkles, Bookmark, MoreHorizontal, ChevronDown } from "lucide-react";
+import { Home, Calendar, ClipboardList, BookOpen, Users, Settings, LayoutDashboard, HelpCircle, Shield, Search, Landmark, Wrench, Layers, Sparkles, Bookmark, MoreHorizontal, ChevronDown, Info } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { canEnterAdminConsole, canUseTeacherWorkspace } from "@/shared/permissions";
@@ -55,6 +55,7 @@ const bottomItems: Array<{
   { href: "/changelog", label: "Что нового", icon: Sparkles },
   { href: "/bookmarks", label: "Закладки", icon: Bookmark },
   { href: "/help", label: "Помощь", icon: HelpCircle },
+  { href: "/about", label: "О проекте", icon: Info },
   { href: "/admin", label: "Админ", icon: LayoutDashboard, adminOnly: true },
 ];
 
