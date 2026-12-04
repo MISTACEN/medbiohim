@@ -129,6 +129,23 @@ async function findRetestAttempt(db: any, sourceId: string, userId: string): Pro
   }
 }
 
+/** Статусы, в которых попытка уже сдана и разбор разрешён. */
+const FINISHED_ATTEMPT_STATUSES = new Set(["submitted", "graded", "completed", "finished"]);
+
+/**
+ * Разбор незавершённой попытки запрещён: снимок содержит эталон всех вопросов,
+ * и `GET /tests/retest?attempt=<in_progress>` отдавал флаги `correct` до ответа
+ * (ANSWER-FLAGS-LEAK-2026-12-05). Отдельный класс, чтобы маршрут ответил 409, а
+ * не «попытка не найдена».
+ */
+export class AttemptNotFinishedError extends Error {
+  readonly code = "ATTEMPT_NOT_FINISHED";
+  constructor() {
+    super("Попытка ещё не завершена");
+    this.name = "AttemptNotFinishedError";
+  }
+}
+
 export async function buildRetestPayload(db: any, userId: string, attemptId: string): Promise<AnyRow | null> {
   const attempt = await findAttempt(db, attemptId, userId);
   if (!attempt) return null;
@@ -137,6 +154,10 @@ export async function buildRetestPayload(db: any, userId: string, attemptId: str
     ? await findAttempt(db, String(attempt.parent_attempt_id), userId)
     : attempt;
   if (!source) return null;
+  // Разбор — только по сданной попытке.
+  if (!FINISHED_ATTEMPT_STATUSES.has(String(source.status || "").trim().toLowerCase())) {
+    throw new AttemptNotFinishedError();
+  }
 
   const retestRow = attempt.parent_attempt_id
     ? attempt
@@ -199,6 +220,10 @@ export function registerRetestRoutes(tests: TestsRouter) {
       }
       return c.json(ok(payload, rid));
     } catch (error) {
+      if (error instanceof AttemptNotFinishedError) {
+        const { body, status } = fail("ATTEMPT_NOT_FINISHED", "Сначала завершите попытку — разбор откроется после сдачи", 409, rid);
+        return c.json(body, status as 409);
+      }
       console.error("[tests:retest]", error);
       const { body, status } = fail("RETEST_UNAVAILABLE", "Не удалось собрать проверочный прогон", 503, rid);
       return c.json(body, status as 503);
@@ -240,6 +265,10 @@ export function registerRetestRoutes(tests: TestsRouter) {
       }
       return c.json(ok({ ...payload, attempt: created }, rid), 201);
     } catch (error) {
+      if (error instanceof AttemptNotFinishedError) {
+        const { body, status } = fail("ATTEMPT_NOT_FINISHED", "Сначала завершите попытку — разбор откроется после сдачи", 409, rid);
+        return c.json(body, status as 409);
+      }
       console.error("[tests:retest:start]", error);
       const { body, status } = fail("RETEST_START_UNAVAILABLE", "Не удалось начать проверочный прогон", 503, rid);
       return c.json(body, status as 503);

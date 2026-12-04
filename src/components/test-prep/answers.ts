@@ -1,5 +1,31 @@
-/** Вариант ответа: строка или объект с ключом/подписью/эталоном. */
+/**
+ * Вариант ответа: строка или объект с ключом/подписью.
+ *
+ * `correct` остаётся необязательным: его присылает только разбор (банк, экран
+ * результата). В контрольной попытке флага нет — определять мультивыбор по нему
+ * нельзя (ANSWER-FLAGS-LEAK-2026-12-05).
+ */
 export type QuestionOption = string | { key?: unknown; label?: unknown; correct?: boolean };
+
+/** Типы вопросов, где ответ — набор вариантов, а не один. */
+const MULTI_CHOICE_TYPES = new Set(["multi", "multiple", "multi_choice", "multi-choice", "multi_select", "multi-select"]);
+
+/**
+ * Мультивыбор по метаданным вопроса: явный `multi`, `allow_multiple` или тип.
+ * Флаги `correct` не используются — сервер больше не отдаёт их до проверки.
+ */
+export function questionAllowsMultiple(q: any): boolean {
+  if (q?.multi === true) return true;
+  if (q?.allow_multiple === true) return true;
+  return MULTI_CHOICE_TYPES.has(String(q?.type ?? "").trim().toLowerCase());
+}
+
+/** Мультивыбор с учётом серверного вердикта: несколько верных ключей — тоже он. */
+export function isMultiChoiceQuestion(q: any, grading?: any): boolean {
+  if (questionAllowsMultiple(q)) return true;
+  const keys = grading?.correct_keys;
+  return Array.isArray(keys) && keys.length > 1;
+}
 
 export const optionLabel = (option: QuestionOption) =>
   typeof option === "string" ? option : String(option?.label ?? "");

@@ -267,8 +267,14 @@ test("test details preserve the PHP envelope and keep answer keys out of normal 
   assert.ok(testsSource.includes('const bankView = c.req.query("view") === "bank"'));
   assert.ok(testsSource.includes('return c.json(ok({ test, questions, source: "db", view: bankView ? "bank" : "test" }, rid))'));
   assert.ok(testsSource.includes("normalizeQuestion({"));
-  assert.ok(testsSource.includes("options: publicOptions(normalized, bankView)"));
-  assert.ok(testsSource.includes("if (bankView) {"));
+  // ANSWER-FLAGS-LEAK-2026-12-05: эталон отдаётся только когда разбор разрешён
+  // (bank-вид без незавершённой попытки и без открытого назначения), а не по
+  // одному лишь query-параметру `view=bank`.
+  assert.ok(testsSource.includes("options: publicOptions(normalized, revealAnswers)"));
+  assert.ok(testsSource.includes("const revealAnswers = await mayRevealTestAnswers(db, user.id, id, bankView)"));
+  assert.ok(testsSource.includes("if (revealAnswers) {"));
+  assert.ok(!testsSource.includes("options: publicOptions(normalized, bankView)"), "флаг correct не должен зависеть от одного query-параметра");
+  assert.ok(testsSource.includes("multi: isMultiAnswerQuestion(normalized.type, normalized.allow_multiple)"));
   assert.ok(testsSource.includes("item.answer_display = normalized.answer_display"));
   assert.ok(testsSource.includes("item.answer_resolution = normalized.resolution"));
   assert.ok(testsSource.includes("async function accessibleSubjectIds"));

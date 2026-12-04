@@ -2,6 +2,7 @@ import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { callerRoles, canAdminister, requireTeachingCapability } from "../../lib/permissions";
 import { UUID, invalid, accessibleSubjectIds, recentAttemptTestIds } from "./shared";
+import { isMultiAnswerQuestion, mayRevealTestAnswers } from "./answer-reveal";
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 
 import type { TestsRouter } from "./types";
@@ -165,6 +166,9 @@ tests.get("/:id", requireAuth, async (c) => {
         return c.json(body, status as 403);
       }
     }
+    // Эталон в банке — только вне контрольного контекста: без незавершённой
+    // попытки и без открытого назначения (ANSWER-FLAGS-LEAK-2026-12-05).
+    const revealAnswers = await mayRevealTestAnswers(db, user.id, id, bankView);
     const { data: links, error: linkError } = await db.from("test_questions")
       .select("order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))")
       .eq("test_id", id)
@@ -196,9 +200,12 @@ tests.get("/:id", requireAuth, async (c) => {
         body: normalized.text,
         is_closed: normalized.is_closed,
         closed: normalized.is_closed,
-        options: publicOptions(normalized, bankView),
+        options: publicOptions(normalized, revealAnswers),
         option_count: normalized.options.length,
         allow_multiple: normalized.allow_multiple,
+        // Признак множественного выбора вместо флага correct: раннер рисует
+        // чекбоксы, не зная, какие именно варианты правильные.
+        multi: isMultiAnswerQuestion(normalized.type, normalized.allow_multiple),
         requires_order: normalized.order_indexes.length > 0,
         has_answer: Boolean(String(normalized.answer || "").trim()),
         difficulty: q.difficulty ?? null,
@@ -207,8 +214,9 @@ tests.get("/:id", requireAuth, async (c) => {
         // схлопываем: в архиве один файл был приложен дважды с разными подписями.
         media: uniqueMedia(q.media as MediaLike[] | null),
       };
-      // Answers/correct option markers are available only in the dedicated study bank view.
-      if (bankView) {
+      // Answers/correct option markers are available only in the dedicated study bank view
+      // and only while the test is not a control work for this student.
+      if (revealAnswers) {
         item.answer = normalized.answer || null;
         item.answer_display = normalized.answer_display || "";
         item.answer_resolution = normalized.resolution;

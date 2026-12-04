@@ -11,6 +11,10 @@
  * - завершённых попыток не меньше `max_attempts` — 409 `ASSIGNMENT_EXHAUSTED`.
  *
  * Незавершённая попытка в лимит не считается: RPC продолжает её, а не создаёт новую.
+ *
+ * `hasActiveAssignment` — тот же разбор назначений, но без вердикта: нужен
+ * выдаче карточки теста, чтобы не показывать эталон по контрольной работе,
+ * которая ещё открыта студенту (ANSWER-FLAGS-LEAK-2026-12-05).
  */
 
 export type AssignmentGateResult =
@@ -19,11 +23,8 @@ export type AssignmentGateResult =
 
 type AssignmentRow = { id: string; due_at: string | null; max_attempts: number | null };
 
-export async function assignmentGate(
-  db: any,
-  userId: string,
-  testId: string,
-): Promise<AssignmentGateResult> {
+/** Назначения на этот тест для групп и персональных выдач студента. */
+async function assignedRows(db: any, userId: string, testId: string): Promise<AssignmentRow[]> {
   const { data: memberships, error: memberError } = await db
     .from("group_memberships")
     .select("group_id")
@@ -53,13 +54,22 @@ export async function assignmentGate(
       db.from("test_assignments").select(select).eq("test_id", testId).in("id", personalIds).limit(50),
     );
   }
-  if (!queries.length) return { ok: true };
+  if (!queries.length) return [];
 
   const rows: AssignmentRow[] = [];
   for (const result of await Promise.all(queries)) {
     if (result.error) throw result.error;
     for (const row of (result.data || []) as AssignmentRow[]) rows.push(row);
   }
+  return rows;
+}
+
+export async function assignmentGate(
+  db: any,
+  userId: string,
+  testId: string,
+): Promise<AssignmentGateResult> {
+  const rows = await assignedRows(db, userId, testId);
   if (!rows.length) return { ok: true };
 
   // Одно просроченное назначение не закрывает доступ по другому: дедлайн
@@ -87,4 +97,16 @@ export async function assignmentGate(
   }
 
   return { ok: true };
+}
+
+/**
+ * Открытое назначение на тест: хотя бы одна выдача без истёкшего дедлайна.
+ * Отвечает на вопрос «это ещё контрольная для студента?», а не «можно ли
+ * начать попытку» — лимит попыток здесь не считается.
+ */
+export async function hasActiveAssignment(db: any, userId: string, testId: string): Promise<boolean> {
+  const rows = await assignedRows(db, userId, testId);
+  if (!rows.length) return false;
+  const now = Date.now();
+  return rows.some((row) => !row.due_at || (Number.isFinite(Date.parse(row.due_at)) && Date.parse(row.due_at) > now));
 }

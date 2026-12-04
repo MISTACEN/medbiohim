@@ -10,13 +10,18 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useAuth } from "@/components/auth/AuthProvider";
 import { displayOptionEntries } from "@/components/questions/optionOrder";
+import { isMultiChoiceQuestion } from "@/components/test-prep/answers";
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { createCardsFromAttempt } from "@/lib/api/tests";
 
 type QOption = string | { key?: unknown; label?: unknown };
-export type AttemptQuestion = { id: string; text: string; options: QOption[]; type?: string; is_closed?: boolean; allow_multiple?: boolean; requires_order?: boolean };
+/**
+ * Вопрос попытки. Сервер намеренно не отдаёт `correct` до сдачи: мультивыбор
+ * приходит отдельным признаком `multi` (или `type`, или `allow_multiple`).
+ */
+export type AttemptQuestion = { id: string; text: string; options: QOption[]; type?: string; is_closed?: boolean; multi?: boolean; allow_multiple?: boolean; requires_order?: boolean };
 
 export const optionLabel = (o: QOption) => (typeof o === "string" ? o : String(o?.label ?? ""));
 
@@ -98,14 +103,10 @@ export function useAttemptRunner(testId: string) {
   const options = useMemo(() => (Array.isArray(q?.options) ? q.options : []), [q]);
   const entries = useMemo(() => displayOptionEntries(q, options as any[], optionKey), [q, options]);
   const isClosed = q?.is_closed !== false && options.length > 0;
-  // Мультивыбор определяем и до проверки: у вопроса может быть несколько
-  // верных пунктов в options, а вердикт сервера приходит только после ответа.
-  const localCorrectCount = options.filter(
-    (option: unknown) => option && typeof option === "object" && (option as { correct?: unknown }).correct === true,
-  ).length;
-  const isMulti = q?.allow_multiple === true
-    || localCorrectCount > 1
-    || ((grading[q?.id]?.correct_keys as string[] | undefined)?.length ?? 0) > 1;
+  // Мультивыбор определяем по метаданным вопроса (`multi`, `type`,
+  // `allow_multiple`) и по вердикту сервера, если он уже пришёл. Флаги
+  // `option.correct` до сдачи не приходят — на них рассчитывать нельзя.
+  const isMulti = isMultiChoiceQuestion(q, q ? grading[q.id] : undefined);
 
   function toggle(key: string) {
     if (!q || checked[q.id] || busy) return;
@@ -201,7 +202,7 @@ export function useAttemptRunner(testId: string) {
     .join("; ");
 
   return {
-    loading, error, errorCode, reload, finished,
+    loading, error, errorCode, reload, finished, attemptId,
     questions, q, idx, setIdx,
     answers, setAnswers, checked, grading,
     options, entries, isClosed, isMulti,

@@ -3,6 +3,7 @@ import { displayOptionEntries } from "@/components/questions/optionOrder";
 import {
   correctKeys,
   etalonDisplay,
+  isMultiChoiceQuestion,
   optionKey,
   selectedKeys,
   type QuestionOption,
@@ -96,7 +97,7 @@ export function questionView(args: {
     : !q.is_closed || options.length === 0) && !isCloze && !isMatch;
   const correctKeysList = correctKeys(q, serverGrading);
   const correctOptionKeys = new Set(correctKeysList);
-  const isMulti = !isOpen && (q.allow_multiple === true || q.requires_order === true || correctOptionKeys.size > 1);
+  const isMulti = !isOpen && (isMultiChoiceQuestion(q, serverGrading) || q.requires_order === true);
   const selectedOptionKeys = selectedKeys(q, answers[q.id]);
   // Эталоны и цвета показываем только там, где это обещано режимом:
   // «Подготовка» — сразу, «Решение»/«Экзамен» — только после завершения.
