@@ -1189,8 +1189,8 @@ async function main() {
 
   let getAiProviderStatus;
   try {
-    const module = await import(pathToFileURL(AI_CHAT_PATH).href);
-    getAiProviderStatus = module.getAiProviderStatus;
+    const aiChatModule = await import(pathToFileURL(AI_CHAT_PATH).href);
+    getAiProviderStatus = aiChatModule.getAiProviderStatus;
   } catch (error) {
     process.stderr.write(`не удалось импортировать ${AI_CHAT_PATH}: ${error?.message || error}\n`);
     process.exit(2);

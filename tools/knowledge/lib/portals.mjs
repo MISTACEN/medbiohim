@@ -463,12 +463,12 @@ export function buildPortals({ repo }) {
       }
     }
     if (Array.isArray(data.modules)) {
-      for (const module of data.modules) {
-        if (!module || typeof module.html !== "string") continue;
-        const text = htmlToText(module.html);
+      for (const mod of data.modules) {
+        if (!mod || typeof mod.html !== "string") continue;
+        const text = htmlToText(mod.html);
         if (!text) continue;
-        const moduleId = slugId(module.module ?? counters.questions + 1);
-        const moduleTitle = clean(module.title ?? `Модуль ${moduleId}`);
+        const moduleId = slugId(mod.module ?? counters.questions + 1);
+        const moduleTitle = clean(mod.title ?? `Модуль ${moduleId}`);
         addText(subject, section, `qa:${subject}/${stem}:m${moduleId}`, `# ${moduleTitle}\n\n${text}`, {
           ...source,
           title: `${title} · ${moduleTitle}`,
