@@ -41,6 +41,9 @@ export default function StatusPage() {
           <Link href="/changelog" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             Что нового
           </Link>
+          <Link href="/history" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            История проекта
+          </Link>
           <Link href="/quality" className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             Как проверяем вопросы
           </Link>
