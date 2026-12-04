@@ -29,6 +29,9 @@ export default function SourcesPage() {
           Здесь видно, по каким именно — чтобы можно было проверить формулировку
           в первоисточнике и понять, почему у части вопросов пока нет эталона.
         </p>
+        <Link href="/archive" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          Что лежит в архиве материалов →
+        </Link>
       </header>
 
       <section aria-labelledby="subjects">

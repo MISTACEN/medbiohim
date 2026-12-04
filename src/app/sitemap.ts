@@ -10,6 +10,7 @@ const ROUTES: Array<{ path: string; priority: number; changeFrequency: "daily" |
   { path: "/attestations", priority: 0.8, changeFrequency: "weekly" },
   { path: "/tickets", priority: 0.8, changeFrequency: "weekly" },
   { path: "/materials", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/archive", priority: 0.5, changeFrequency: "monthly" },
   { path: "/library", priority: 0.7, changeFrequency: "weekly" },
   { path: "/tools", priority: 0.6, changeFrequency: "monthly" },
   { path: "/ai", priority: 0.6, changeFrequency: "monthly" },
