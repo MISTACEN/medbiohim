@@ -20,6 +20,8 @@ import { gradeAnswer, hintFor } from "./grading";
 import { judgeTextAnswers, type TextOutcome } from "./text-answers";
 import type { AiDebug } from "./ai-grade";
 import { guardSession, saveAnswer } from "./session-guard";
+import { replayAnswer } from "./replay";
+import { answerPayload } from "./answer-payload";
 import { UUID_PATTERN, isMissingTable,
   loadAttempt,
   loadStructureTitles,
@@ -193,6 +195,11 @@ session.post("/answer", requireAuth, async (c) => {
 
   const attempt = loaded.row;
   if (attempt.answered_at) {
+    // B-145: повторная доставка того же ответа — не конфликт. Ключ повтора —
+    // сам `attempt_id`: двойной клик и авто-отправка по таймеру приходят сюда
+    // же и должны получить сохранённый результат, а не 409.
+    const replay = replayAnswer(attempt);
+    if (replay) return c.json(ok(replay, rid));
     const { body: errorBody, status } = fail("CONFLICT", "Задание уже отвечено", 409, rid);
     return c.json(errorBody, status as 409);
   }
@@ -238,43 +245,21 @@ session.post("/answer", requireAuth, async (c) => {
     feedback,
     answered_at: new Date().toISOString(),
   });
-  if (!saved.ok) return c.json(fail(saved.code, saved.message, saved.status, rid).body, saved.status);
-
-  // Экзамен: до завершения серии не показываем ни разбор, ни название препарата —
-  // только балл. Иначе эталон утекает в браузер после первого ответа.
-  if (attempt.mode === "exam") {
-    return c.json(
-      ok(
-        {
-          correct: result.correct,
-          score: result.score,
-          hints_used: 0,
-          exam: true,
-        },
-        rid,
-      ),
-    );
+  if (!saved.ok) {
+    // Гонка: пока шла проверка (в том числе вызов ИИ), тот же ответ уже
+    // записал параллельный запрос. Условный UPDATE вернул 0 строк — читаем
+    // сохранённый итог и отдаём его, а не 409.
+    if (saved.code === "CONFLICT") {
+      const again = await loadAttempt(service, attempt.id, c.get("user").id);
+      if ("row" in again) {
+        const replay = replayAnswer(again.row);
+        if (replay) return c.json(ok(replay, rid));
+      }
+    }
+    return c.json(fail(saved.code, saved.message, saved.status, rid).body, saved.status);
   }
 
-  return c.json(
-    ok(
-      {
-        correct: result.correct,
-        score: result.score,
-        hints_used: Number(attempt.hints_used || 0),
-        parts: result.parts,
-        // Методички у ЭМ и подписей нет: пустой ключ, чтобы клиент не звал панель.
-        guide_key: attempt.mode === "electronogram" ? "" : attempt.guide_key.replace(/^labels:.*$/u, ""),
-        section: attempt.section || "",
-        // Как проверяли свободный ввод: точное совпадение, правило или ИИ.
-        ...(Object.keys(text.outcomes).length ? { text: text.outcomes } : {}),
-        // Диагностика ИИ-вызова: провайдер, удалось ли разобрать ответ, сырой
-        // ответ модели. Нужна, чтобы «правила вместо ИИ» не были догадкой.
-        ...(Object.keys(text.debug).length ? { ai: text.debug } : {}),
-      },
-      rid,
-    ),
-  );
+  return c.json(ok(answerPayload(attempt, result, text), rid));
 });
 
 /**

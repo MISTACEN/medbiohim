@@ -192,6 +192,7 @@ test("режим labels включён в маршруты, обзор и зап
 
   // У подписей нет методички: клиент не получает `labels:<cardId>` и не зовёт
   // панель методички, которая ответила бы 404.
-  const session = await source("../src/routes/diagnosticum/session.ts");
-  assert.match(session, /attempt\.guide_key\.replace\(\/\^labels:\.\*\$\/u, ""\)/);
+  // Форма ответа вынесена в answer-payload.ts (бюджет файла маршрута).
+  const payload = await source("../src/routes/diagnosticum/answer-payload.ts");
+  assert.match(payload, /attempt\.guide_key\.replace\(\/\^labels:\.\*\$\/u, ""\)/);
 });

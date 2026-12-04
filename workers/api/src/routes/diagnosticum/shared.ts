@@ -124,6 +124,10 @@ export type AttemptRow = {
   hints_used: number | null;
   answered_at: string | null;
   created_at: string;
+  /** Сохранённый итог: нужен, чтобы повторная доставка ответа вернула его же. */
+  correct?: boolean | null;
+  score?: number | null;
+  feedback?: unknown;
   /** Серия, если попытка запущена в серии (одиночные попытки — null). */
   session_id?: string | null;
 };
@@ -176,7 +180,7 @@ export async function loadAttempt(
 ): Promise<{ row: AttemptRow } | { error: "NOT_FOUND" | "DB_UNAVAILABLE" }> {
   const { data, error } = await client
     .from("diagnosticum_attempts")
-    .select("id,mode,section,guide_key,card_id,question,answers,hints,hints_used,answered_at,created_at,session_id")
+    .select("id,mode,section,guide_key,card_id,question,answers,hints,hints_used,answered_at,created_at,session_id,correct,score,feedback")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();

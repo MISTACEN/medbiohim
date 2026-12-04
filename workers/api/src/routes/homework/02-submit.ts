@@ -2,6 +2,7 @@ import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 
 import { UUID } from "./shared";
+import { planSubmission } from "./submit-plan";
 
 import type { HomeworkRouter } from "./types";
 
@@ -51,14 +52,6 @@ homework.post("/:id/submit", requireAuth, async (c) => {
         return c.json(body, status as 403);
       }
     }
-    const { data: existing, error: existingError } = await db.from("homework_submissions")
-      .select("id,status").eq("homework_id", id).eq("user_id", user.id).order("created_at", { ascending: false }).limit(10);
-    if (existingError) throw existingError;
-    const locked = (existing || []).some((row: any) => ["submitted", "pending", "awaiting_review", "on_review"].includes(String(row.status || "").toLowerCase()));
-    if (locked) {
-      const { body, status } = fail("SUBMISSION_LOCKED", "Работа уже сдана и ожидает проверки", 409, rid);
-      return c.json(body, status as 409);
-    }
     if (fileId) {
       const { data: file, error: fileError } = await db.from("files").select("id,uploaded_by").eq("id", fileId).maybeSingle();
       if (fileError) throw fileError;
@@ -67,13 +60,57 @@ homework.post("/:id/submit", requireAuth, async (c) => {
         return c.json(body, status as 403);
       }
     }
-    const { data, error } = await db.from("homework_submissions").insert({
+    const { data: existing, error: existingError } = await db.from("homework_submissions")
+      .select("id,status").eq("homework_id", id).eq("user_id", user.id).order("created_at", { ascending: false }).limit(10);
+    if (existingError) throw existingError;
+    // B-161: пока работа ждёт проверки, «Сдать заново» обновляет ту же сдачу.
+    // Иначе вторая повторная сдача получала 409, хотя первая уже прошла.
+    const plan = planSubmission((existing || []) as Array<{ id?: unknown; status?: unknown }>);
+    if (plan.action === "update") {
+      const { data: updated, error: updateError } = await db.from("homework_submissions")
+        .update({
+          text_answer: textAnswer == null ? null : String(textAnswer),
+          file_id: fileId,
+          status: "submitted",
+          submitted_at: new Date().toISOString(),
+          grade: null,
+          teacher_comment: null,
+        })
+        .eq("id", plan.id)
+        .eq("user_id", user.id)
+        .select("*")
+        .maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) throw new Error("submission not returned");
+      return c.json(ok({ submission: updated, resubmitted: true }, rid), 200);
+    }
+    const inserted = await db.from("homework_submissions").insert({
       homework_id: id, user_id: user.id, text_answer: textAnswer == null ? null : String(textAnswer),
       file_id: fileId, status: "submitted", submitted_at: new Date().toISOString(),
     }).select("*").maybeSingle();
-    if (error) throw error;
-    if (!data) throw new Error("submission not returned");
-    return c.json(ok({ submission: data }, rid), 201);
+    if (inserted.error) {
+      // Старая схема держит UNIQUE(homework_id, user_id): вместо 503
+      // перезаписываем существующую сдачу той же новой версией.
+      if (String((inserted.error as { code?: string }).code || "") !== "23505") throw inserted.error;
+      const { data: fallback, error: fallbackError } = await db.from("homework_submissions")
+        .update({
+          text_answer: textAnswer == null ? null : String(textAnswer),
+          file_id: fileId,
+          status: "submitted",
+          submitted_at: new Date().toISOString(),
+          grade: null,
+          teacher_comment: null,
+        })
+        .eq("homework_id", id)
+        .eq("user_id", user.id)
+        .select("*")
+        .maybeSingle();
+      if (fallbackError) throw fallbackError;
+      if (!fallback) throw new Error("submission not returned");
+      return c.json(ok({ submission: fallback, resubmitted: true }, rid), 200);
+    }
+    if (!inserted.data) throw new Error("submission not returned");
+    return c.json(ok({ submission: inserted.data }, rid), 201);
   } catch (error) {
     console.error("[homework:submit]", error);
     const { body, status } = fail("SUBMISSION_FAILED", "Не удалось отправить работу", 503, rid);

@@ -15,6 +15,9 @@ const read = (relative) => readFile(path.join(ROOT, relative), "utf8");
 
 const ROUTE = "workers/api/src/routes/diagnosticum/index.ts";
 const SESSION = "workers/api/src/routes/diagnosticum/session.ts";
+// Форма ответа /answer вынесена в отдельный модуль (бюджет 400 строк),
+// поэтому проверки формы читают его: поведение то же.
+const ANSWER_PAYLOAD = "workers/api/src/routes/diagnosticum/answer-payload.ts";
 const MODEL = "workers/api/src/routes/diagnosticum/model.ts";
 const MIGRATION = "database/migrations/20261120_diagnosticum.sql";
 
@@ -195,9 +198,10 @@ test("диагностикум: ЭМ отделены от препаратов,
   assert.ok(model.includes('| "exam"'), "экзамен есть в типах режимов");
 
   const session = await read(SESSION);
+  const payload = await read(ANSWER_PAYLOAD);
   assert.ok(session.includes('attempt.mode === "exam"'), "экзамен проверяется на сервере");
   assert.ok(session.includes("В экзамене подсказки недоступны"), "подсказки в экзамене запрещены");
-  assert.ok(session.includes("exam: true"), "ответ экзамена не отдаёт разбор");
+  assert.ok(payload.includes("exam: true"), "ответ экзамена не отдаёт разбор");
 
   const runner = await read("src/components/trainers/DiagnosticumRunner.tsx");
   assert.ok(runner.includes("total: examLength"), "экзамен идёт серией вопросов настраиваемой длины");
@@ -219,8 +223,9 @@ test("диагностикум: электронограммы идут отде
   assert.ok(route.includes("buildElectronogramQuestion(bank.cards)"), "вопрос ЭМ строится по карточкам");
 
   const session = await read(SESSION);
+  const payload = await read(ANSWER_PAYLOAD);
   assert.ok(session.includes("Для электронограмм подсказок нет"), "у ЭМ нет подсказок");
-  assert.ok(session.includes('attempt.mode === "electronogram" ? "" : attempt.guide_key'), "ЭМ не отдаёт ключ методички");
+  assert.ok(payload.includes('attempt.mode === "electronogram" ? "" : attempt.guide_key'), "ЭМ не отдаёт ключ методички");
 });
 
 test("диагностикум: режимы экзамена и ЭМ доступны из интерфейса тренажёра", async () => {
