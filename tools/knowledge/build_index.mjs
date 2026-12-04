@@ -66,11 +66,15 @@ const SUBJECT_ORDER = [
 const COLLOQUIUM_KIND = "colloquium";
 
 const sha256 = (buffer) => createHash("sha256").update(buffer).digest("hex");
+// Входы читаем с нормализованными переводами строк: рабочая копия на Windows
+// приходит с CRLF, CI — с LF; без нормализации sha256 и текст чанков разъезжаются,
+// и `--check` падает только в CI.
+const readInput = (rel) => readFileSync(path.join(REPO, rel), "utf8").replace(/\r\n/g, "\n");
 const kb = (bytes) => Math.round(bytes / 1000);
 const mb = (bytes) => (bytes / 1e6).toFixed(1).replace(".", ",");
 
 function readText(rel) {
-  return readFileSync(path.join(REPO, rel), "utf8");
+  return readFileSync(path.join(REPO, rel), "utf8").replace(/\r\n/g, "\n");
 }
 
 function listFiles(relDir, filter) {
@@ -106,8 +110,8 @@ function buildLectures(manifestInputs, counters) {
   for (const file of listFiles(LECTURES_DIR, (name) => name.endsWith(".md"))) {
     const subject = file.split("/")[3];
     const name = path.basename(file, ".md");
-    const raw = readFileSync(path.join(REPO, file));
-    manifestInputs[file] = { sha256: sha256(raw), bytes: raw.length };
+    const raw = readInput(file);
+    manifestInputs[file] = { sha256: sha256(raw), bytes: Buffer.byteLength(raw, "utf8") };
     subjects.add(subject);
 
     const { meta, body } = splitFrontmatter(raw.toString("utf8"));
@@ -166,8 +170,8 @@ function buildColloquium(manifestInputs, counters) {
       counters.unmappedSources.push(file);
       continue;
     }
-    const raw = readFileSync(path.join(REPO, file));
-    manifestInputs[file] = { sha256: sha256(raw), bytes: raw.length };
+    const raw = readInput(file);
+    manifestInputs[file] = { sha256: sha256(raw), bytes: Buffer.byteLength(raw, "utf8") };
 
     const parsed = parseColloquium(raw.toString("utf8"));
     const section = SECTION_BY_ID.get(sectionId);
@@ -309,22 +313,22 @@ export function buildIndex() {
   }
   const docx = buildDocxCorpus({ repo: REPO, referenceBySection });
   for (const file of listDocxFiles(REPO)) {
-    const raw = readFileSync(path.join(REPO, file));
-    manifestInputs[file] = { sha256: sha256(raw), bytes: raw.length };
+    const raw = readInput(file);
+    manifestInputs[file] = { sha256: sha256(raw), bytes: Buffer.byteLength(raw, "utf8") };
   }
 
   const portals = buildPortals({ repo: REPO });
   for (const source of portals.sources) {
     if (manifestInputs[source.file]) continue;
-    const raw = readFileSync(path.join(REPO, source.file));
-    manifestInputs[source.file] = { sha256: sha256(raw), bytes: raw.length };
+    const raw = readInput(source.file);
+    manifestInputs[source.file] = { sha256: sha256(raw), bytes: Buffer.byteLength(raw, "utf8") };
   }
 
   const materials = buildMaterials({ repo: REPO });
   for (const source of materials.sources) {
     if (manifestInputs[source.file]) continue;
-    const raw = readFileSync(path.join(REPO, source.file));
-    manifestInputs[source.file] = { sha256: sha256(raw), bytes: raw.length };
+    const raw = readInput(source.file);
+    manifestInputs[source.file] = { sha256: sha256(raw), bytes: Buffer.byteLength(raw, "utf8") };
   }
 
   const bucketMaps = [lectures.buckets, colloquium.buckets, docx.buckets, portals.buckets, materials.buckets];

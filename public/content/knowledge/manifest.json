@@ -80,60 +80,60 @@
   ],
   "inputs": {
     "docs/physiology-explanations/cns-2026-11-28-v2.docx": {
-      "sha256": "994f65480a081e79ed24a35498d5bea9afcef991a6793d7683c3dc2a9c41fd45",
-      "bytes": 141286
+      "sha256": "fb1121e64ab8cd7f763c5bb59364b878989802a726bb319fed1b3d750a7fa915",
+      "bytes": 253935
     },
     "docs/physiology-explanations/cns-2026-11-28.md": {
-      "sha256": "1a5154046ffb56fe4154223e9c4867e9e91ad54e2c28d03544e5bf03d1bc2092",
-      "bytes": 508892
+      "sha256": "91dd0b6caedf231cc412efc2bd523cd3c679f1e2d7b480ea355d79780b6040c6",
+      "bytes": 505514
     },
     "docs/physiology-explanations/dyhanie-vydelenie-2026-11-28-v2.docx": {
-      "sha256": "bdce9b8affb45e26d850cb9f1b08787704c660caf688540310b122273accf0f9",
-      "bytes": 143567
+      "sha256": "306516f86f96ff3da20a290b2aadcd68f8232b4206c6adb9cfa2b0b25256cc5f",
+      "bytes": 257449
     },
     "docs/physiology-explanations/dyhanie-vydelenie-2026-11-28.md": {
-      "sha256": "622c19713246c6bd9198de035645c29e2dc930b0d451a1c5f9dd2b0d9ecb53ed",
-      "bytes": 496558
+      "sha256": "cc699e1291ab2a58e3f6f6955a48a1676d3ff39bcbcddf1cfda95435b1f2b746",
+      "bytes": 492608
     },
     "docs/physiology-explanations/krov-endokrin-2026-11-28-v2.docx": {
-      "sha256": "ffcdf992e8d94aeef9c9605b85077e5a2e86290d708da14194ef6019248ed322",
-      "bytes": 197926
+      "sha256": "e965954c3d1c550c8448f8e8a83cf82a7f320992d07c33a98266d8c05d70a55a",
+      "bytes": 357609
     },
     "docs/physiology-explanations/krov-endokrin-2026-11-28.md": {
-      "sha256": "394c44ed9540e3aca0465c649c8b2a0c2cf5ee2a04ee4f84187542e34d6ceed6",
-      "bytes": 695610
+      "sha256": "6f2e49a2f5bff54afa0f0bec9c4e9eeed5f6cac33c1222aa3f2e7a5563452538",
+      "bytes": 691037
     },
     "docs/physiology-explanations/pishchevarenie-obmen-2026-11-28-v2.docx": {
-      "sha256": "11e19451b57d877ba055e5dc470a13ed706dd4399bc29ff2c88142a799b7d5a3",
-      "bytes": 190290
+      "sha256": "5d1274333e4e3f81928fbc9b7b660016561a3f1b16c74c2642533ec200d80cd4",
+      "bytes": 343566
     },
     "docs/physiology-explanations/pishchevarenie-obmen-2026-11-28.md": {
-      "sha256": "85c1330c8615d5dc3135092b3ed124514ca89fc8e4d83d9d432ca50fff94696e",
-      "bytes": 639738
+      "sha256": "4c4d9dd15f2e0f9397ca18ad82d105e9b7d7a93b56a8cb06b892d8321e38d781",
+      "bytes": 635036
     },
     "docs/physiology-explanations/sensornye-vnd-2026-11-28-v2.docx": {
-      "sha256": "3c5ae050bdbc4985be0d018d0bec9b3cf25f361f9e5ca454f597184bae9a63ff",
-      "bytes": 130363
+      "sha256": "6c49a815ebdafc2c97a6bfa5c2a4fd114327116ad1ac099655afbe5c2cdeda0f",
+      "bytes": 234613
     },
     "docs/physiology-explanations/sensornye-vnd-2026-11-28.md": {
-      "sha256": "2d6f599c1bc9caa2d7bb054aba4c40286d75e213e234066e9c8eead6e5e30848",
-      "bytes": 432155
+      "sha256": "a542e7dcba41ba5194378c423cf6482dd60538077d0294355ca5db5522c4655a",
+      "bytes": 429276
     },
     "docs/physiology-explanations/serdce-sosudistaya-2026-11-28-v2.docx": {
-      "sha256": "8cf7ba28488209c88db93062fed9fda644ea9c1a6331fcf1cecc35bcf3e8db10",
-      "bytes": 160240
+      "sha256": "03793f00e1f7e1d4ace7f0712265f27d9e418d8e256a0af2fbac0c93c8d053fe",
+      "bytes": 288884
     },
     "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md": {
-      "sha256": "97105716baba847d7faf6fa35231f0e35c71f446333d2651dd6ec1b150e1d9a9",
-      "bytes": 568213
+      "sha256": "abf70396efa08b99f9f4f442b8ecdec451f947f5e9b7062dfb620497d7aea052",
+      "bytes": 564551
     },
     "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28-v2.docx": {
-      "sha256": "35b536c32cf1e1c669cfc18efb975ff1db46f0ac0b7e637ff103629a70889af4",
-      "bytes": 4300065
+      "sha256": "541d819242e4955c141fa8764e1e7cf2a982939ccbcb423c796d0c87b2193e69",
+      "bytes": 7822032
     },
     "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.docx": {
-      "sha256": "4019b616bf400ebecae266d6eba61b66122ab4a190cdb4533a5c0dc1b312653f",
-      "bytes": 445661
+      "sha256": "53d5581c60700c9aa7c3a3c40c0a079eedd5e5817cc46f9801d2181772f8fc5c",
+      "bytes": 809604
     },
     "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md": {
       "sha256": "07d7ecce81e7188edfa2c22a42b011205ef4879bc84b8d1b4406f6fa46c1ff5b",
@@ -264,8 +264,8 @@
       "bytes": 26156
     },
     "public/content/lectures/histology/hist-18-pishchevaritelnyy-kanal.md": {
-      "sha256": "5d722cb45d6f2a64fa3c5635f46a0351e4d635423cea9859880025f29b27dcef",
-      "bytes": 29674
+      "sha256": "388137aeeda85a9920c0c56411b47ab272cab7934de085caddc06638eb788a39",
+      "bytes": 29471
     },
     "public/content/lectures/histology/hist-20-sredniy-otdel-zhkt.md": {
       "sha256": "f71dd6c5258d6ca51dff06f422642e59bb2c7b7d4525e8440bca592e35bed86f",
@@ -320,104 +320,104 @@
       "bytes": 17566
     },
     "public/content/lectures/physiology/digest-01.md": {
-      "sha256": "8b6e2d019db95f7fbc6da58e4a212f1c56c659345a19550a12abd061d403acb5",
-      "bytes": 25749
+      "sha256": "d9f124cc65ae1b8f4b3f9f971ad6b07a366dc2154f7143d0bb74c9b3cd915618",
+      "bytes": 25592
     },
     "public/content/lectures/physiology/digest-02.md": {
-      "sha256": "f1e25fcffb8280428c3132fdee1b70430847bdf259727065e72343768ce3614f",
-      "bytes": 25631
+      "sha256": "45448d4d36335217e475601de3f35b3fb8fe1e5392bde716917be5409b0db14f",
+      "bytes": 25452
     },
     "public/content/lectures/physiology/digest-03.md": {
-      "sha256": "89d0da17c4169651f7e9e97ca49c37818a1702d9d1140d409ea83605a4800b1a",
-      "bytes": 20240
+      "sha256": "a5195de3403fc33658676c81cc4b231769e033d947ac2699a4805c19f5ab346b",
+      "bytes": 20114
     },
     "public/content/lectures/physiology/digest-04.md": {
-      "sha256": "22a8cb846aefef83aaa54911184a3cedea3073b594e5603099b8ef23e2577eaf",
-      "bytes": 19749
+      "sha256": "a3bfee73ef64539fac3247e02fb15c55192c70858e19011511744b28c69678a4",
+      "bytes": 19594
     },
     "public/content/lectures/physiology/digest-05.md": {
-      "sha256": "421f73c8d0520b20a17b63967c310fa18cbdda8b4b91b6e23a1ce6f2c1c18bf4",
-      "bytes": 17929
+      "sha256": "32e53ee51375680892375a9a46724d82f0a2bf05d169310afbf6588fbe36b108",
+      "bytes": 17794
     },
     "public/content/lectures/physiology/krov-01.md": {
-      "sha256": "f6fc61ffd4a75bb3c8988433afc8b9eb81bab1bf4aacb601949bd5f1e8cd1196",
-      "bytes": 43985
+      "sha256": "557f459caf721227c354e3447d1d6b4f116c7383d28ebbc85509cd9849ee05e4",
+      "bytes": 43710
     },
     "public/content/lectures/physiology/krov-04.md": {
       "sha256": "e6e296fe87fd4af637d18067f4c0b60cea852cbac60171cbb6adea8637267320",
       "bytes": 14849
     },
     "public/content/lectures/physiology/lec-44db6ebee0344e24.md": {
-      "sha256": "4f6a930eff6a9c2aff5d14d39bdda9a5a41f258e4e79d54eac298aae1ad45a91",
-      "bytes": 97037
+      "sha256": "0ab0139e561c34e2b795df8a6779a250efc836722143f11d9bf9fd2ce4bdfc85",
+      "bytes": 96409
     },
     "public/content/lectures/physiology/lec-6940f5d6a7884a58.md": {
-      "sha256": "eb33ab2c55822e64e62fbb68319aaea8bb704b58999e9f65099b8c6e00e68975",
-      "bytes": 104836
+      "sha256": "8a805a9afa373532b73adfa153272c1efb3a8386b1aa250274a8f525a5ff205b",
+      "bytes": 103763
     },
     "public/content/lectures/physiology/lec-6fb509db7efb4fbd.md": {
-      "sha256": "435a46a694c10a950fdfcdb08312d57bd91949bcd9a7e781b2fdc92152960958",
-      "bytes": 99611
+      "sha256": "233d5e6229c71433416d20fbd4a96d2863add39b4db3e93620e99fc7f3bed652",
+      "bytes": 98618
     },
     "public/content/lectures/physiology/lec-75da7a3c6a354eed.md": {
-      "sha256": "c88c5c63feebba4988c69ba7fc17a94e0cf9892d13ddd5157b21e75f5e557b42",
-      "bytes": 98083
+      "sha256": "a801c0af92c8632e60620028e0580ca1af1c2f226d7a45dcaed594598f9013e9",
+      "bytes": 96999
     },
     "public/content/lectures/physiology/lec-7689425cf2c14023.md": {
-      "sha256": "e437bc61de15ade2c2e48ea950201cb865972c8540dfa3e8e534124d90e57c38",
-      "bytes": 64817
+      "sha256": "271ecd5af0c0fe0e9ff9dd6c265d5c92c5204504b74b82495754ed200e6b4113",
+      "bytes": 64475
     },
     "public/content/lectures/physiology/lec-7a1a41c1be12466b.md": {
-      "sha256": "6a67b4bc326c4705441e6aa7b17d68c0fa7687d8826b8580a70fdabe199f8dc7",
-      "bytes": 86173
+      "sha256": "44d2aebdf6f1b86c6267bb3d6e7d26a829d071fe6dcd3c4e6bdaaff2d8b9ff98",
+      "bytes": 85334
     },
     "public/content/lectures/physiology/lec-7f9d0be106de460f.md": {
-      "sha256": "3e20e65936f1c4f37d4df7f89eb814005e72237a7ff463eb77c8662b4bd7728b",
-      "bytes": 98692
+      "sha256": "c959b0275e37e7679f1216fcfb8cef118191446894aaa5182784021e072117d0",
+      "bytes": 98074
     },
     "public/content/lectures/physiology/lec-8c7c3b4980a04971.md": {
-      "sha256": "22a22387623fecf74abbc9a2fd7338818d152f2861bdf9b3143c5538c2b70cbc",
-      "bytes": 57502
+      "sha256": "59241b1283ff710a6a2a137ff0c8bd67d8ab5ac2dbaa690e750cb83deb38ac34",
+      "bytes": 57154
     },
     "public/content/lectures/physiology/lec-c549c1fe308d4bbb.md": {
-      "sha256": "2d3037ac33bd976828345cc2e18ba9478978b314957bfb9309c3ccca77c498a9",
-      "bytes": 177443
+      "sha256": "5b5f363e23a238e005e5ea75949a33bbd2b6d6c3435f504c06e7e8e8bd82b2e1",
+      "bytes": 175655
     },
     "public/content/lectures/physiology/lec-f032784e3caf4e67.md": {
-      "sha256": "8d13a8f899bdb6ccce5db91c6f029065d7481944c257c790215415e3d84cdd1a",
-      "bytes": 115250
+      "sha256": "79fe6ce1cebef1970bf4b388a76807ed72adb3639d3346f99f9dca76e400db88",
+      "bytes": 114464
     },
     "public/content/lectures/physiology/lec-fc517dbd545b422c.md": {
-      "sha256": "5851d09b801f62cf082842edc4fb86d78ecdfab7e9aa66c68f0807cc7f194c8f",
-      "bytes": 127419
+      "sha256": "17a909f79b13b7f91638b045bdbefbda136a23abae7ffa6aa0d8618de19fcc7e",
+      "bytes": 126332
     },
     "public/content/lectures/physiology/resp-01.md": {
-      "sha256": "b719010a1fd7b173ef3deef3fa35ec34ae8aa3564eac4050c143736b250640e3",
-      "bytes": 22047
+      "sha256": "a879d435a66db1a6e7d24640d0fef14fbec4952eae43657ade673b6b9aaf06c8",
+      "bytes": 21892
     },
     "public/content/lectures/physiology/resp-02.md": {
-      "sha256": "37ad4888ebcbe94ae86675140ea5e098851a1ff7194e10f083954500bf793a85",
-      "bytes": 17771
+      "sha256": "899632e46e58cf8345b3b2bd5db8b53ee8a1722111ffb11e229a947156721239",
+      "bytes": 17629
     },
     "public/content/lectures/physiology/resp-03.md": {
-      "sha256": "5821b346b1887d3fc09b398dad256e588c83092607d08ca6de5ad77ed058d3ac",
-      "bytes": 21847
+      "sha256": "2e77141452eee0b5f2b529f71a29226f424d4e8abe49539231ac5221c0d753b4",
+      "bytes": 21681
     },
     "public/content/lectures/physiology/sense-01.md": {
-      "sha256": "4eb8b6b8a735b51ad18ca9b92a4a716808c170cd76185d24faf6cbbd708fdafd",
-      "bytes": 28774
+      "sha256": "a2a790342a2965d031112196ee82d9336f66154b62d34d878a1e686c657ae4af",
+      "bytes": 28598
     },
     "public/content/lectures/physiology/sense-02.md": {
-      "sha256": "31739f6144d994e485445ba1e71e5babf00dfccb542f56ccd9fc07ac609292c5",
-      "bytes": 20383
+      "sha256": "fed07366c450432775f188f456c6e737c89bd88b64e3d66d6421fa6be72cfd16",
+      "bytes": 20249
     },
     "public/content/lectures/physiology/sense-03.md": {
-      "sha256": "0600057f2b06a658adf930dc7276bdf15eeb5e405cf7dcf72e66569a2ba81334",
-      "bytes": 19825
+      "sha256": "363f0a68a193310bcb58cdb5a680588cc8941665e702cd95fd89dccd75a5ae26",
+      "bytes": 19688
     },
     "public/content/lectures/physiology/sense-04.md": {
-      "sha256": "d3569502b2b38f00c26e3502b94c68f1760e3f724d74258eeec472d165297d14",
-      "bytes": 21214
+      "sha256": "ebae10066f6d95a9be57d7e45d58e4dea448ec52b3ce6218a4e71c19fbb2d281",
+      "bytes": 21070
     },
     "public/content/portals/chem-sdf.json": {
       "sha256": "1e2fd6b7ed7f899beccd824f72a63ed625daf944675658d20318d13cc88b8a01",
@@ -456,8 +456,8 @@
       "bytes": 303634
     },
     "public/content/portals/lectures-english.json": {
-      "sha256": "6bfd1b8fbae0452f67ea378c2db1764c603bc34e7e287ebb2341e3eeea5837a4",
-      "bytes": 43319
+      "sha256": "8c904fcf7719c8a75584502b774207d550ea02b2475c498fb42f0dffe2f49de0",
+      "bytes": 43291
     },
     "public/content/portals/lectures-hist.json": {
       "sha256": "ee0a334537bb711112f8743f7c9f33cb98a5b978b2e2f3b15871ada390431b35",
@@ -468,8 +468,8 @@
       "bytes": 156979
     },
     "public/content/portals/lectures-latin.json": {
-      "sha256": "54048fc0ac870dff31f8ae47a786c548ace47dc99f3bd0eb2ea9583d5969bc7d",
-      "bytes": 131952
+      "sha256": "ddeca612c867280855a21af23ce923a4b58dc9781a1b26ec73f6629fcaa2ef75",
+      "bytes": 131894
     },
     "public/content/portals/lectures-math.json": {
       "sha256": "b1f6add1c995cd66f9d59055e89e417455758ec5d98a9abadd7439bf94753eb2",
@@ -524,8 +524,8 @@
       "bytes": 41133
     },
     "public/content/portals/mc-chem-archive-l4.json": {
-      "sha256": "7098defcf4f166fb5fa493234f114cdaf88b1462801d04f2aa480b4d14e72fd7",
-      "bytes": 62103
+      "sha256": "335db109036686362a629c6120f1a2cb58c25836ad0ec22c222674c82b0e1013",
+      "bytes": 61644
     },
     "public/content/portals/mc-chem-archive-l6.json": {
       "sha256": "f7037f5ed76bbf2087b19b790598ff534a699bc85a9aaeb40ca2401fe0e4f445",
@@ -724,16 +724,16 @@
       "bytes": 586387
     },
     "public/content/portals/ticket-banks/math.json": {
-      "sha256": "216e865cfab21a5087050bdad807a69463500e785792b7d24b4e3fe86bb5f205",
-      "bytes": 97767
+      "sha256": "07662df65c43ef5004b19421af6f81d9a2a2cafce4999490cfe2b944e9926fb9",
+      "bytes": 96580
     },
     "public/content/portals/ticket-banks/organic_chemistry.json": {
       "sha256": "0d99d3c1494ef2c1c88dd20e48b35b99c88d20f2ba9fdeb49bb3c5ed81e2174a",
       "bytes": 110171
     },
     "public/content/portals/ticket-banks/physics.json": {
-      "sha256": "66c15ad4684b7257e3306567fa01c89e2fadbb4b92336bc7f21957343c440907",
-      "bytes": 111901
+      "sha256": "8d0f80c35a1cae0874cdd5e20cec28cd7f8de664a43482baeb0e2f923d821fc5",
+      "bytes": 109946
     },
     "public/content/portals/ticket-banks/physiology.json": {
       "sha256": "bda80677480166e59f15bd16c40f91b352e826025d0edd24d470219627b554e5",
