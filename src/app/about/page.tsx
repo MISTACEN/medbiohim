@@ -112,6 +112,17 @@ export default function AboutPage() {
       </section>
 
       <section className="card p-5">
+        <h2 className="font-semibold text-slate-900">Доступность и удобство</h2>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          Что проверяем на телефоне, с клавиатуры и со скринридером — и что уже
+          исправлено.
+        </p>
+        <Link href="/a11y" className="mt-3 inline-block text-sm font-semibold text-indigo-600 hover:underline">
+          Проверки доступности →
+        </Link>
+      </section>
+
+      <section className="card p-5">
         <h2 className="font-semibold text-slate-900">Как проверяем вопросы</h2>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">
           Откуда берётся эталон, почему часть вопросов без него и что произойдёт

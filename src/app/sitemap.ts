@@ -22,6 +22,7 @@ const ROUTES: Array<{ path: string; priority: number; changeFrequency: "daily" |
   { path: "/tech", priority: 0.5, changeFrequency: "monthly" },
   { path: "/sources", priority: 0.5, changeFrequency: "monthly" },
   { path: "/quality", priority: 0.5, changeFrequency: "monthly" },
+  { path: "/a11y", priority: 0.4, changeFrequency: "monthly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
