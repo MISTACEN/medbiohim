@@ -3,12 +3,16 @@
 // но нет ни одного теста. Группировка — по префиксу source_key: один префикс =
 // один смысловой банк (модуль + тема + тест).
 //
-// Скрипт идемпотентен: модуль и тема ищутся по естественному ключу
-// (subject_id,title) и (module_id,title) под advisory-lock, тест — upsert по
-// уникальному частичному индексу tests_subject_source_key_uq (subject_id,
-// source_key), связи вставляются только недостающие (ON CONFLICT по
-// test_questions(test_id,question_id)). Повторный запуск не создаёт дублей и
-// доливает новые вопросы в конец банка.
+// Скрипт идемпотентен по стабильному ключу `<slug>#<номер занятия>`:
+//   * тест — upsert по частичному уникальному индексу tests_subject_source_key_uq
+//     (subject_id, source_key = 'full:<bank>'); ключ не зависит от заголовка;
+//   * модуль и тема — сначала через module_id/topic_id уже существующего теста
+//     (переименование в админке не создаёт второй модуль), затем по
+//     (subject_id,title) / (module_id,title) под advisory-lock;
+//   * если дубли модуля/темы уже наплодились, берётся канонический (меньший
+//     order_index, затем меньший id), в лог идёт «!» — новые не создаются;
+//   * связи вставляются только недостающие (ON CONFLICT test_questions).
+// Повторный запуск не создаёт дублей и доливает новые вопросы в конец банка.
 //
 //   node tools/content/seed_subject_banks.mjs                 # dry: план + preflight
 //   node tools/content/seed_subject_banks.mjs --apply         # записать одной транзакцией
@@ -31,6 +35,10 @@
 //   --time-per-question=SEC    выставить time_limit_sec = SEC * кол-во вопросов
 //   --publish-min-ready=N      публиковать тест, только если детерминированно
 //                              оцениваемых вопросов >= N% (иначе черновик)
+//   --audience=warn|draft|block|off
+//                              что делать с банком, который не сможет начать ни одна
+//                              активная группа (курс предмета ≠ курс группы, занятия нет):
+//                              warn — показать; draft — создать черновиком; block — блокер
 //   --help
 //
 // Выход: 0 — успех; 1 — ошибка выполнения; 2 — preflight-блокер (ничего не записано).
@@ -38,6 +46,8 @@ import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
 import { parseOptions, resolveCorrectIndexes } from "../../integrations/cloudflare-api/src/question-format.js";
+import { BANKS, bankKey, testSourceKey, topicTitle, testTitle, classifyQuestions, readiness, publishDecision, canonicalOf } from "../subject-tests/lib/banks.mjs";
+import { audienceMatrix, audienceSummary } from "../subject-tests/lib/audience.mjs";
 
 const EXIT_OK = 0, EXIT_ERROR = 1, EXIT_BLOCKED = 2;
 
@@ -50,7 +60,8 @@ const valueOf = (name, fallback = null) => {
 };
 
 if (has("--help") || has("-h")) {
-  console.log(fs.readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(0, 40).join("\n"));
+  const header = fs.readFileSync(new URL(import.meta.url), "utf8").split("\n");
+  console.log(header.slice(0, header.findIndex((line) => line.startsWith("import "))).join("\n"));
   process.exit(EXIT_OK);
 }
 
@@ -65,6 +76,15 @@ const REQUIRE_OPEN_ANSWERS = has("--require-open-answers");
 const ALLOW_DUPLICATE_SLUG = has("--allow-duplicate-slug");
 const TIME_PER_QUESTION = Number(valueOf("time-per-question", 0)) || 0;
 const PUBLISH_MIN_READY = Number(valueOf("publish-min-ready", 0)) || 0;
+// Кто вообще сможет начать тест: RPC отдаёт 403 INVALID_SUBJECT_CONTEXT, если
+// курс предмета не совпадает с курсом группы и у группы нет занятия по предмету.
+// warn (по умолчанию) — показать матрицу; draft — такие банки не публиковать;
+// block — считать блокером; off — не проверять.
+const AUDIENCE_MODE = String(valueOf("audience", "warn"));
+if (!["warn", "draft", "block", "off"].includes(AUDIENCE_MODE)) {
+  console.error(`--audience: неизвестный режим «${AUDIENCE_MODE}» (warn|draft|block|off)`);
+  process.exit(EXIT_ERROR);
+}
 const ONLY_BANKS = String(valueOf("banks", "") || "").split(",").map((s) => s.trim()).filter(Boolean);
 const SUBJECT_OVERRIDES = new Map();
 for (let i = 0; i < argv.length; i += 1) {
@@ -78,15 +98,8 @@ for (let i = 0; i < argv.length; i += 1) {
 }
 
 // Префикс source_key -> как назвать модуль/тему/тест. Предмет берётся по slug.
-const BANKS = {
-  "legacy_qbs:biology": { subject: "biology", title: "Общая биология", order: 1 },
-  "legacy_ticks": { subject: "biology", title: "Паразитология", order: 2 },
-  "legacy_qbs:history": { subject: "history", title: "История России", order: 1 },
-  "legacy_qbs:inorganic_chemistry": { subject: "inorganic_chemistry", title: "Неорганическая химия", order: 1 },
-  "legacy_qbs:physics": { subject: "physics", title: "Физика", order: 1 },
-  "legacy_qbs:math": { subject: "math", title: "Математика", order: 1 },
-  "legacy_qbs:математический_анализ": { subject: "математический_анализ", title: "Математический анализ", order: 1 },
-};
+// Метаданные и стабильные ключи живут в tools/subject-tests/lib/banks.mjs:
+// ключ банка = `<slug>#<номер занятия>`, ключ теста = `full:<bank>`.
 
 const selectedBanks = ONLY_BANKS.length ? ONLY_BANKS : Object.keys(BANKS);
 for (const bank of selectedBanks) {
@@ -222,37 +235,70 @@ for (const bank of selectedBanks) {
     [subjectId, `${bank}%`],
   )).rows;
 
-  const ready = [];
-  const quarantined = [];
-  for (const row of rows) {
-    if (String(row.type).toLowerCase() === "mcq") {
-      const options = parseOptions(row.options);
-      if (options.some((o) => o.correct === true)) { ready.push(row); continue; }
-      const res = resolveCorrectIndexes(options, row.answer);
-      const repairable = res.indexes.length === 1 && !res.order;
-      if (UNREADY_MODE === "include") ready.push(row);
-      else quarantined.push({ ...row, repairable, reason: row.answer ? "нет options[].correct (answer распознаётся однозначно)" : "нет options[].correct и нет answer" });
-      continue;
-    }
-    ready.push(row);
-  }
+  const { ready, quarantined } = classifyQuestions(rows, {
+    mode: UNREADY_MODE, parseOptions, resolveCorrectIndexes,
+  });
 
   // Потолок оценки: сколько вопросов банка вообще можно засчитать детерминированно.
   const mcqBroken = bankRow.mcq_broken;
   const openNoAnswer = bankRow.open_no_answer;
-  const deterministic = bankTotal - mcqBroken - openNoAnswer;
-  const readyPercent = bankTotal ? Math.round((deterministic / bankTotal) * 1000) / 10 : 0;
+  const { deterministic, percent: readyPercent } = readiness({ bankTotal, mcqBroken, openNoAnswer });
 
-  const existing = (await q(
-    `select id, title, is_published, archived_at, module_id, topic_id from tests where subject_id = $1 and source_key = $2 limit 1`,
-    [subjectId, `full:${bank}`],
-  )).rows[0] || null;
+  const existing = canonicalOf((await q(
+    `select id, title, is_published, archived_at, module_id, topic_id, order_index
+       from tests where subject_id = $1 and source_key = $2 order by order_index, id`,
+    [subjectId, testSourceKey(bank)],
+  )).rows);
 
   plan.push({
-    bank, meta, subjectId, subjectRow: target.chosen,
+    bank, meta, subjectId, subjectRow: target.chosen, key: bankKey(bank), sourceKey: testSourceKey(bank),
     rows, ready, quarantined, mcqBroken, openNoAnswer, existing, bankTotal, deterministic, readyPercent,
     linkable: ready.length,
   });
+}
+
+// ---------------------------------------------------------------- аудитория
+// Кто вообще сможет начать тест. Правило 1:1 с RPC: курс предмета ≠ курс
+// группы и нет активного занятия по предмету → 403 INVALID_SUBJECT_CONTEXT.
+// В PGlite-фикстуре таблиц групп нет — проверка там просто пропускается.
+let audienceKnown = false;
+if (AUDIENCE_MODE !== "off") {
+  const tables = (await q(
+    `select to_regclass('public.groups') is not null as groups,
+            to_regclass('public.group_memberships') is not null as memberships,
+            to_regclass('public.schedules') is not null as schedules,
+            to_regclass('public.schedule_entries') is not null as entries`,
+  )).rows[0];
+  if (tables.groups && tables.memberships && tables.schedules && tables.entries) {
+    const groups = (await q(
+      `select g.id, g.code, g.course_number,
+              (select count(*)::int from group_memberships gm where gm.group_id = g.id and gm.is_active) as members
+         from groups g where g.is_active order by g.course_number nulls last, g.code`,
+    )).rows.map((g) => ({ id: g.id, code: g.code, courseNumber: g.course_number, members: g.members }));
+    const scheduled = new Set((await q(
+      `select sch.group_id, s.slug
+         from schedules sch
+         join schedule_entries se on se.schedule_id = sch.id
+         join subjects s on s.id = se.subject_id
+        where sch.is_active and coalesce(se.is_cancelled, false) = false
+          and s.slug = any($1::text[])`,
+      [slugs],
+    )).rows.map((r) => `${r.group_id}:${r.slug}`));
+    const matrix = audienceMatrix({
+      subjects: plan.map((p) => ({ bank: p.bank, slug: p.meta.subject, courseNumber: p.subjectRow.course_number })),
+      groups,
+      scheduled,
+    });
+    const summary = new Map(audienceSummary(matrix).map((row) => [row.bank, row]));
+    for (const p of plan) p.audience = summary.get(p.bank) || null;
+    audienceKnown = true;
+  }
+}
+
+for (const p of plan) {
+  const noAudience = Boolean(p.audience && p.audience.allowedGroups === 0);
+  p.noAudience = noAudience;
+  p.publish = publishDecision(p.readyPercent, PUBLISH_MIN_READY) && !(AUDIENCE_MODE === "draft" && noAudience);
 }
 
 if (!plan.length) {
@@ -263,19 +309,36 @@ if (!plan.length) {
 }
 
 log("");
-log("банк".padEnd(34), "предмет".padEnd(22), "в банке", "новых", "mcq без ответа", "открытых без эталона", "потолок %", "тест");
+log("банк".padEnd(34), "ключ".padEnd(30), "в банке", "новых", "mcq без ответа", "открытых без эталона", "потолок %", "тест", "публикация");
 for (const p of plan) {
   log(
     p.bank.padEnd(34),
-    String(p.meta.subject).padEnd(22),
+    String(p.key).padEnd(30),
     String(p.bankTotal).padStart(6),
     String(p.linkable).padStart(10),
     String(p.mcqBroken).padStart(14),
     String(p.openNoAnswer).padStart(20),
     String(p.readyPercent).padStart(9),
-    p.existing ? `есть ${p.existing.id.slice(0, 8)}` : "—",
+    (p.existing ? `есть ${p.existing.id.slice(0, 8)}` : "—").padEnd(13),
+    p.publish ? "опубликован" : (p.noAudience && AUDIENCE_MODE === "draft" ? "черновик (нет аудитории)" : "черновик"),
   );
 }
+if (audienceKnown) {
+  log("\nаудитория по правилу RPC (курс предмета = курс группы или занятие группы):");
+  log("банк".padEnd(34), "групп", "стартует", "студентов");
+  for (const p of plan) {
+    if (!p.audience) continue;
+    const a = p.audience;
+    log(
+      p.bank.padEnd(34),
+      String(a.groups).padStart(5),
+      String(a.allowedGroups).padStart(7),
+      String(a.allowedStudents).padStart(9),
+      a.allowedGroups ? "" : "← ни одна активная группа не начнёт тест",
+    );
+  }
+}
+
 const totalLinks = plan.reduce((n, p) => n + p.linkable, 0);
 const totalQuarantine = plan.reduce((n, p) => n + p.quarantined.length, 0);
 log(`\nитого к привязке: ${totalLinks}, в карантине: ${totalQuarantine}`);
@@ -289,6 +352,13 @@ for (const p of plan) {
       `${p.bank}: ${p.mcqBroken} mcq без options[].correct — верный вариант не засчитается ` +
       `(RPC medbiohim_save_test_answer берёт эталон только из options[].correct). ` +
       `Сначала backfill (см. .tmp/subject-tests/mcq-backfill.sql), либо --unready=quarantine`,
+    );
+  }
+  if (p.audience && p.audience.allowedGroups === 0 && AUDIENCE_MODE === "block") {
+    blockers.push(
+      `${p.bank}: ни одна активная группа не сможет начать тест (курс ${p.subjectRow.course_number} ` +
+      `≠ курс групп) — старт даст 403 INVALID_SUBJECT_CONTEXT. Нужна группа нужного курса, ` +
+      `занятие в расписании или --audience=draft`,
     );
   }
   if (REQUIRE_OPEN_ANSWERS && p.openNoAnswer) {
@@ -313,14 +383,14 @@ if (VERIFY) {
     )).rows;
     if (modules.length !== 1) failures.push(`${p.bank}: модулей «${p.meta.title}» — ${modules.length}, ожидался 1`);
     const topics = modules.length
-      ? (await q(`select id from topics where module_id = $1 and title = $2`, [modules[0].id, `${p.meta.title} — банк вопросов`])).rows
+      ? (await q(`select id from topics where module_id = $1 and title = $2`, [modules[0].id, topicTitle(p.bank)])).rows
       : [];
-    if (topics.length !== 1) failures.push(`${p.bank}: тем «${p.meta.title} — банк вопросов» — ${topics.length}, ожидалась 1`);
+    if (topics.length !== 1) failures.push(`${p.bank}: тем «${topicTitle(p.bank)}» — ${topics.length}, ожидалась 1`);
     const tests = (await q(
       `select id, is_published from tests where subject_id = $1 and source_key = $2 and archived_at is null`,
-      [p.subjectId, `full:${p.bank}`],
+      [p.subjectId, p.sourceKey],
     )).rows;
-    if (tests.length !== 1) failures.push(`${p.bank}: тестов full:${p.bank} — ${tests.length}, ожидался 1`);
+    if (tests.length !== 1) failures.push(`${p.bank}: тестов ${p.sourceKey} — ${tests.length}, ожидался 1`);
     if (tests.length === 1 && !tests[0].is_published) log(`  ~ ${p.bank}: тест черновик (потолок ${p.readyPercent}%)`);
     if (tests.length === 1) {
       const linked = (await q(
@@ -361,11 +431,12 @@ if (!APPLY) {
 // ---------------------------------------------------------------- apply
 async function upsertModule(subjectId, title, orderIndex) {
   await q(`select pg_advisory_xact_lock(hashtext($1)::bigint)`, [`seed:module:${subjectId}:${title}`]);
-  const found = (await q(
-    `select id from modules where subject_id = $1 and title = $2 order by order_index, id limit 1`,
+  const rows = (await q(
+    `select id, order_index from modules where subject_id = $1 and title = $2`,
     [subjectId, title],
-  )).rows[0];
-  if (found) return { id: found.id, created: false };
+  )).rows;
+  const found = canonicalOf(rows);
+  if (found) return { id: found.id, created: false, duplicates: rows.length > 1 ? rows.length : null };
   const created = (await q(
     `insert into modules (subject_id, title, order_index, is_published) values ($1, $2, $3, true) returning id`,
     [subjectId, title, orderIndex],
@@ -375,11 +446,12 @@ async function upsertModule(subjectId, title, orderIndex) {
 
 async function upsertTopic(moduleId, title, orderIndex) {
   await q(`select pg_advisory_xact_lock(hashtext($1)::bigint)`, [`seed:topic:${moduleId}:${title}`]);
-  const found = (await q(
-    `select id from topics where module_id = $1 and title = $2 order by order_index, id limit 1`,
+  const rows = (await q(
+    `select id, order_index from topics where module_id = $1 and title = $2`,
     [moduleId, title],
-  )).rows[0];
-  if (found) return { id: found.id, created: false };
+  )).rows;
+  const found = canonicalOf(rows);
+  if (found) return { id: found.id, created: false, duplicates: rows.length > 1 ? rows.length : null };
   const created = (await q(
     `insert into topics (module_id, title, order_index, is_published) values ($1, $2, $3, true) returning id`,
     [moduleId, title, orderIndex],
@@ -396,15 +468,36 @@ try {
       log(`- ${p.bank}: все ${p.quarantined.length} вопросов в карантине — тест не создаётся`);
       continue;
     }
-    const topicTitle = `${p.meta.title} — банк вопросов`;
-    const mod = await upsertModule(p.subjectId, p.meta.title, p.meta.order);
+    // Стабильный якорь: у существующего теста module_id/topic_id важнее
+    // заголовков — переименование модуля в админке не создаёт второй.
+    let mod = null;
+    let topic = null;
+    if (p.existing?.module_id && p.existing?.topic_id) {
+      const chain = (await q(
+        `select m.id as module_id, t.id as topic_id
+           from modules m join topics t on t.module_id = m.id
+          where m.id = $1 and m.subject_id = $2 and t.id = $3`,
+        [p.existing.module_id, p.subjectId, p.existing.topic_id],
+      )).rows[0];
+      if (chain) {
+        mod = { id: chain.module_id, created: false, duplicates: null };
+        topic = { id: chain.topic_id, created: false, duplicates: null };
+      }
+    }
+    if (!mod) mod = await upsertModule(p.subjectId, p.meta.title, p.meta.order);
     if (mod.created) stats.modulesCreated += 1;
-    const topic = await upsertTopic(mod.id, topicTitle, p.meta.order);
+    if (mod.duplicates) log(`  ! ${p.bank}: модулей «${p.meta.title}» — ${mod.duplicates}, взят канонический ${mod.id.slice(0, 8)}`);
+    if (!topic) topic = await upsertTopic(mod.id, topicTitle(p.bank), p.meta.order);
     if (topic.created) stats.topicsCreated += 1;
+    if (topic.duplicates) log(`  ! ${p.bank}: тем «${topicTitle(p.bank)}» — ${topic.duplicates}, взята каноническая ${topic.id.slice(0, 8)}`);
 
     const timeLimit = TIME_PER_QUESTION > 0 ? TIME_PER_QUESTION * p.ready.length : null;
-    const publish = !PUBLISH_MIN_READY || p.readyPercent >= PUBLISH_MIN_READY;
-    if (!publish) log(`  · ${p.bank}: потолок ${p.readyPercent}% < ${PUBLISH_MIN_READY}% — тест уйдёт черновиком`);
+    const publish = p.publish;
+    if (!publish && p.noAudience && AUDIENCE_MODE === "draft") {
+      log(`  · ${p.bank}: ни одна активная группа не начнёт тест — черновик (--audience=draft)`);
+    } else if (!publish) {
+      log(`  · ${p.bank}: потолок ${p.readyPercent}% < ${PUBLISH_MIN_READY}% — тест уйдёт черновиком`);
+    }
     const upserted = (await q(
       `insert into tests (subject_id, module_id, topic_id, title, is_published, source_key, order_index, teacher_visible, time_limit_sec)
        values ($1, $2, $3, $4, $8, $5, $6, true, $7)
@@ -417,7 +510,7 @@ try {
                      archived_at = null,
                      time_limit_sec = coalesce(excluded.time_limit_sec, tests.time_limit_sec)
        returning id, (xmax = 0) as inserted`,
-      [p.subjectId, mod.id, topic.id, `${p.meta.title} — полный тест`, `full:${p.bank}`, p.meta.order, timeLimit, publish],
+      [p.subjectId, mod.id, topic.id, testTitle(p.bank), p.sourceKey, p.meta.order, timeLimit, publish],
     )).rows[0];
     if (upserted.inserted) stats.testsCreated += 1; else stats.testsUpdated += 1;
     const testId = upserted.id;
