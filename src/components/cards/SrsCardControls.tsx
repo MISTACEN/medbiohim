@@ -6,7 +6,7 @@
  * оставался в архитектурном бюджете компонента.
  */
 import type { RefObject } from "react";
-import { MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Flame, MoreVertical, Pencil, Trash2 } from "lucide-react";
 
 export type Rating = 1 | 2 | 3 | 4;
 
@@ -200,5 +200,63 @@ export function SrsRatingBar({
         </button>
       ))}
     </div>
+  );
+}
+
+/** Счётчик «трудных N из M»: сколько карточек в колоде требуют отдельной гонки. */
+export function SrsHardCounter({ stats }: { stats: { count: number; total: number } }) {
+  return (
+    <span
+      className="rounded-full border border-[var(--border)] px-3 py-1"
+      title="Низкий ease, срыв после повтора или просрочка больше двух недель"
+    >
+      Трудных {stats.count} из {stats.total}
+    </span>
+  );
+}
+
+/** Переключатель «только трудные»: состояние в aria-pressed, не только в цвете. */
+export function SrsHardToggle({
+  active,
+  onToggle,
+}: {
+  active: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onToggle}
+      title="Карточки с низким ease, срывами после повтора или давней просрочкой"
+      className={
+        "inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
+        (active
+          ? "border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
+          : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]")
+      }
+    >
+      <Flame aria-hidden="true" className="h-4 w-4" /> Только трудные
+    </button>
+  );
+}
+
+/** Пустое состояние «трудных»: возврат к обычной очереди одним нажатием. */
+export function SrsHardEmpty({
+  actionRef,
+  onShowRegular,
+}: {
+  actionRef?: RefObject<HTMLButtonElement | null>;
+  onShowRegular: () => void;
+}) {
+  return (
+    <button
+      ref={actionRef}
+      type="button"
+      onClick={onShowRegular}
+      className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white"
+    >
+      Показать обычную очередь
+    </button>
   );
 }

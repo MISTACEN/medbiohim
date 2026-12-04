@@ -160,13 +160,29 @@ export async function srsEnsure(count = 20, subject_id?: string, subject_slug?: 
     body: JSON.stringify({ count, subject_id, subject_slug }),
   });
 }
-export async function srsDue(limit = 20, subject_id?: string, subject_slug?: string, scope?: "shared" | "personal") {
+export type SrsHardStats = { count: number; total: number };
+export type SrsDueResult = {
+  items: SrsCard[];
+  count: number;
+  /** `hard` — очередь «трудных» карточек, `regular` — обычная по сроку. */
+  mode?: "regular" | "hard";
+  /** «Трудных N из M» в выбранном срезе; приходит и в обычном режиме. */
+  hard?: SrsHardStats;
+};
+export async function srsDue(
+  limit = 20,
+  subject_id?: string,
+  subject_slug?: string,
+  scope?: "shared" | "personal",
+  mode?: "hard",
+) {
   const p = new URLSearchParams();
   p.set("limit", String(limit));
   if (subject_id) p.set("subject_id", subject_id);
   else if (subject_slug) p.set("subject_slug", subject_slug);
   if (scope) p.set("scope", scope);
-  return api<{ items: SrsCard[]; count: number }>(`/srs/due?${p}`);
+  if (mode) p.set("mode", mode);
+  return api<SrsDueResult>(`/srs/due?${p}`);
 }
 export async function srsReview(card_id: string, rating: 1 | 2 | 3 | 4) {
   return api<{ card: SrsCard; summary: SrsSummary }>("/srs/review", {

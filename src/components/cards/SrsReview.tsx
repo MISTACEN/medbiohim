@@ -27,9 +27,10 @@ import { describeApiError } from "@/lib/errors";
 import { isQueuedResponse, pendingWrites, submitOrQueue } from "@/lib/offline";
 import { CardText } from "@/components/cards/CardText";
 import {
-  SrsCardEditor, SrsCardMenu, SrsDeleteConfirm, SrsRatingBar,
+  SrsCardEditor, SrsCardMenu, SrsDeleteConfirm, SrsHardCounter, SrsHardEmpty, SrsHardToggle, SrsRatingBar,
   type Rating,
 } from "@/components/cards/SrsCardControls";
+import { setQueryParam } from "@/lib/queryParam";
 
 type Scope = "shared" | "personal";
 
@@ -49,6 +50,7 @@ export function SrsReview() {
     return resolveSubjectSlug(slug || id);
   }, [search]);
   const scopeFromUrl = search.get("scope") === "personal" ? "personal" : "shared";
+  const hardFromUrl = search.get("mode") === "hard";
 
 // Стрик SRS живёт в localStorage: раньше он был только в useState и умирал
 // вместе с перезагрузкой страницы (FD5).
@@ -86,6 +88,9 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
   }, [streak, doneToday]);
   const [subjectSlug, setSubjectSlug] = useState("");
   const [scope, setScope] = useState<Scope>(scopeFromUrl);
+  /** Режим «только трудные»: ease < 2.0, срывы или давняя просрочка. */
+  const [hardOnly, setHardOnly] = useState(hardFromUrl);
+  const [hard, setHard] = useState<{ count: number; total: number } | null>(null);
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
   const [adding, setAdding] = useState(false);
@@ -100,13 +105,21 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
   /** Сколько ответов ждёт сети в офлайн-очереди (B-233). */
   const [queued, setQueued] = useState(0);
 
-  const refresh = useCallback(async (slug?: string, selectedScope: Scope = scopeFromUrl) => {
+  const refresh = useCallback(async (
+    slug?: string,
+    selectedScope: Scope = scopeFromUrl,
+    selectedHard: boolean = hardFromUrl,
+  ) => {
     setLoading(true);
     setError(null);
     // ВАЖНО: у srsDue третий параметр — subject_slug. Раньше слаг уходил
     // вторым аргументом в subject_id, из-за чего очередь повторения была
     // всегда пуста («На сейчас карточек нет») при живом счётчике «К повторению».
-    const [sumRes, dueRes] = await Promise.all([srsSummary(), srsDue(25, undefined, slug || undefined, selectedScope)]);
+    // Обычная очередь запрашивается ровно тем же вызовом, что и раньше.
+    const dueRequest = selectedHard
+      ? srsDue(25, undefined, slug || undefined, selectedScope, "hard")
+      : srsDue(25, undefined, slug || undefined, selectedScope);
+    const [sumRes, dueRes] = await Promise.all([srsSummary(), dueRequest]);
     setLoading(false);
     if (!sumRes.ok) {
       setError(describeApiError(sumRes.error));
@@ -115,18 +128,20 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     setSummary(sumRes.data);
     if (dueRes.ok) {
       setQueue(dueRes.data.items || []);
+      setHard(dueRes.data.hard ?? null);
       setIdx(0);
       setFlipped(false);
     } else {
       setError(describeApiError(dueRes.error));
     }
-  }, [scopeFromUrl]);
+  }, [scopeFromUrl, hardFromUrl]);
 
   useEffect(() => {
     if (fromUrl) setSubjectSlug(fromUrl);
     setScope(scopeFromUrl);
-    void refresh(fromUrl || undefined, scopeFromUrl);
-  }, [refresh, fromUrl, scopeFromUrl]);
+    setHardOnly(hardFromUrl);
+    void refresh(fromUrl || undefined, scopeFromUrl, hardFromUrl);
+  }, [refresh, fromUrl, scopeFromUrl, hardFromUrl]);
 
   // Состояние офлайн-очереди: показываем остаток и обновляем его, когда сеть
   // возвращается (отправкой занимается глобальный OfflineIndicator).
@@ -169,7 +184,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
       setError(describeApiError(res.error));
       return;
     }
-    await refresh(subjectSlug || undefined, scope);
+    await refresh(subjectSlug || undefined, scope, hardOnly);
   }
 
   async function addTrainerCards() {
@@ -181,7 +196,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
       setError(describeApiError(res.error));
       return;
     }
-    await refresh(subjectSlug || undefined, scope);
+    await refresh(subjectSlug || undefined, scope, hardOnly);
     // Сообщение ставим после refresh: сам refresh сбрасывает прошлую ошибку.
     if (res.data.added === 0) setError("Все доступные микропрепараты уже в колоде");
   }
@@ -196,13 +211,22 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     setNotice(null);
     setError(null);
     setFlipped(false);
-    try {
-      const url = new URL(window.location.href);
-      if (next === "personal") url.searchParams.set("scope", "personal");
-      else url.searchParams.delete("scope");
-      window.history.replaceState(null, "", url.toString());
-    } catch { /* не критично: состояние уже переключено */ }
-    void refresh(subjectSlug || fromUrl || undefined, next);
+    setQueryParam("scope", next === "personal" ? "personal" : null);
+    void refresh(subjectSlug || fromUrl || undefined, next, hardOnly);
+  }
+
+  /** «Только трудные»: режим в aria-pressed и в URL (`?mode=hard`). */
+  function switchHard(next: boolean) {
+    if (next === hardOnly) return;
+    setHardOnly(next);
+    setMenuOpen(false);
+    setConfirmDelete(false);
+    setEditing(false);
+    setNotice(null);
+    setError(null);
+    setFlipped(false);
+    setQueryParam("mode", next ? "hard" : null);
+    void refresh(subjectSlug || fromUrl || undefined, scope, next);
   }
 
   async function rate(r: Rating) {
@@ -236,7 +260,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     setFlipped(false);
     setMenuOpen(false);
     if (idx + 1 < queue.length) setIdx(idx + 1);
-    else await refresh(subjectSlug || undefined, scope);
+    else await refresh(subjectSlug || undefined, scope, hardOnly);
   }
 
   function startEdit() {
@@ -287,7 +311,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     setFlipped(false);
     if (!removed.ok) {
       setError(`${describeApiError(removed.error)} Старая версия карточки осталась — удалите её вручную.`);
-      await refresh(subjectSlug || undefined, scope);
+      await refresh(subjectSlug || undefined, scope, hardOnly);
       return;
     }
     setNotice("Карточка сохранена. Прогресс повторений начнётся заново — это новая версия.");
@@ -299,7 +323,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
       setQueue((current) => current.map((row) => (row.id === card.id ? createdCard : row)));
       return;
     }
-    await refresh(subjectSlug || undefined, scope);
+    await refresh(subjectSlug || undefined, scope, hardOnly);
   }
 
   async function removeCard() {
@@ -334,7 +358,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     if (!res.ok) { setError(describeApiError(res.error)); return; }
     setFront(""); setBack("");
     setNotice("Карточка добавлена.");
-    await refresh(subjectSlug || fromUrl || undefined, "personal");
+    await refresh(subjectSlug || fromUrl || undefined, "personal", hardOnly);
   }
 
   if (loading) {
@@ -372,6 +396,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
             <span className="rounded-full bg-[var(--primary-soft)] px-3 py-1 font-semibold text-[var(--primary)]">
               К повторению: {summary.due}
             </span>
+            {hard && <SrsHardCounter stats={hard} />}
             <span className="rounded-full border border-[var(--border)] px-3 py-1">
               В колоде: {summary.total}
             </span>
@@ -414,12 +439,13 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
             </button>
           ))}
         </div>
+        <SrsHardToggle active={hardOnly} onToggle={() => switchHard(!hardOnly)} />
         <select
           className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-sm"
           value={subjectSlug}
           onChange={(e) => {
             setSubjectSlug(e.target.value);
-            void refresh(e.target.value || undefined, scope);
+            void refresh(e.target.value || undefined, scope, hardOnly);
           }}
         >
           <option value="">Все предметы</option>
@@ -488,8 +514,12 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
       {!card ? (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-10 text-center shadow-sm">
           <Check aria-hidden="true" className="mx-auto h-10 w-10 text-[var(--success)]" />
-          <p className="mt-3 font-semibold">На сейчас карточек нет</p>
-          {scope === "personal" ? (
+          <p className="mt-3 font-semibold">
+            {hardOnly ? "Трудных нет — обычная очередь" : "На сейчас карточек нет"}
+          </p>
+          {hardOnly ? (
+            <SrsHardEmpty actionRef={emptyActionRef} onShowRegular={() => switchHard(false)} />
+          ) : scope === "personal" ? (
             <button ref={emptyActionRef} type="button" onClick={() => document.getElementById("srs-personal-front")?.focus()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Создать личную карточку</button>
           ) : (
             <button ref={emptyActionRef} type="button" onClick={() => void loadMore()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Набрать колоду</button>
