@@ -12,6 +12,7 @@ const ROUTES: Array<{ path: string; priority: number; changeFrequency: "daily" |
   { path: "/materials", priority: 0.7, changeFrequency: "weekly" },
   { path: "/library", priority: 0.7, changeFrequency: "weekly" },
   { path: "/tools", priority: 0.6, changeFrequency: "monthly" },
+  { path: "/ai", priority: 0.6, changeFrequency: "monthly" },
   { path: "/chemistry", priority: 0.6, changeFrequency: "monthly" },
   { path: "/latin", priority: 0.5, changeFrequency: "monthly" },
   { path: "/english", priority: 0.5, changeFrequency: "monthly" },
