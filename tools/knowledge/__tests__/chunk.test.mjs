@@ -3,7 +3,7 @@
  *
  * Склейка чанков через пустую строку обязана дать подготовленный текст
  * источника — с точностью до пробельных символов (границы абзацев при резке
- * могут сдвинуться, слова — нет). Проверяем на всех 63 лекциях, а не на одной
+ * могут сдвинуться, слова — нет). Проверяем на всех 69 лекциях, а не на одной
  * «удобной»: регрессия обычно приходит из таблиц и блоков ```base.
  */
 import assert from "node:assert/strict";
@@ -39,7 +39,7 @@ function lectureFiles() {
 
 test("склейка чанков восстанавливает текст каждой лекции", () => {
   const files = lectureFiles();
-  assert.equal(files.length, 63, "в public/content/lectures ожидается 63 лекции");
+  assert.equal(files.length, 69, "в public/content/lectures ожидается 69 лекций");
 
   for (const file of files) {
     const raw = readFileSync(file, "utf8");

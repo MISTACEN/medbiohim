@@ -1,12 +1,12 @@
 {
   "version": 1,
   "generator": "tools/knowledge/build_index.mjs",
-  "sourcesCount": 152,
+  "sourcesCount": 158,
   "stats": {
-    "chunks": 9633,
+    "chunks": 9763,
     "shards": 40,
-    "bytes": 13701315,
-    "lectures": 63,
+    "bytes": 13968419,
+    "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 628,
     "imagesReplacedByCaption": 285,
@@ -33,9 +33,9 @@
   "corpora": [
     {
       "corpus": "lectures",
-      "files": 63,
-      "chunks": 1489,
-      "chars": 1381088
+      "files": 69,
+      "chunks": 1619,
+      "chars": 1507830
     },
     {
       "corpus": "colloquium",
@@ -159,13 +159,37 @@
       "sha256": "31543deccb42a71c3f95a706ebdccfbb18a01c1c1a731c9ad1a1d101440d12e9",
       "bytes": 23882
     },
+    "public/content/lectures/chemistry/lec-chem-kinetika-ravnovesie.md": {
+      "sha256": "88fb05452b675b21180489d78d5447b38c7b369e48189e139728a1dc72ca0908",
+      "bytes": 37487
+    },
+    "public/content/lectures/chemistry/lec-chem-kompleksnye.md": {
+      "sha256": "15fb357e17a5d6afb1c863e7f77517388210fdcb23480afcd0a80ba6296ea06e",
+      "bytes": 43055
+    },
     "public/content/lectures/chemistry/lec-chem-oksosoedineniya.md": {
       "sha256": "cb19ccc0233e2ccb0013457edc3a98dc5c02ec278c321f6803500941fc2747ce",
       "bytes": 21142
     },
+    "public/content/lectures/chemistry/lec-chem-ovr.md": {
+      "sha256": "f09ca7cb76c09845f950cbeaf564a19948b92b3773246019e570f9caf28b6d68",
+      "bytes": 27584
+    },
+    "public/content/lectures/chemistry/lec-chem-ph-gidroliz.md": {
+      "sha256": "3e74876e2756df3bcbdfd199f36469397d32e4b5583a1cd4b308d4c4d3f963ee",
+      "bytes": 37757
+    },
+    "public/content/lectures/chemistry/lec-chem-rastvory-osmos.md": {
+      "sha256": "1a207f5f8ffba8382d55af7b30eabbddb6ef4a20e34342d0dd586bd9bb2daf69",
+      "bytes": 44815
+    },
     "public/content/lectures/chemistry/lec-chem-spirty.md": {
       "sha256": "1470c5282e58104ccd2d9e17c7c1f0a574ac0eb819ed692b71bd598489149a39",
       "bytes": 25504
+    },
+    "public/content/lectures/chemistry/lec-chem-termodinamika.md": {
+      "sha256": "c44d97588d88a500aec59197c97e878a6bfb8c51f0792ba12e1dc22eb64767ee",
+      "bytes": 34450
     },
     "public/content/lectures/histology/hist-00-gistotekhnika.md": {
       "sha256": "413ab70c635cd0f0e2e36f2b17e62556852247d77ede778524a0ff6818dfc8a2",
@@ -877,29 +901,29 @@
       ]
     },
     "chemistry": {
-      "chunks": 1950,
-      "bytes": 2729646,
+      "chunks": 2080,
+      "bytes": 2996750,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "chemistry/lectures.json",
-          "bytes": 491412,
-          "chunks": 240
+          "bytes": 581847,
+          "chunks": 287
         },
         {
           "id": "lectures-2",
           "title": "Лекции (часть 2)",
           "file": "chemistry/lectures-2.json",
-          "bytes": 491974,
-          "chunks": 241
+          "bytes": 580912,
+          "chunks": 280
         },
         {
           "id": "lectures-3",
           "title": "Лекции (часть 3)",
           "file": "chemistry/lectures-3.json",
-          "bytes": 492397,
-          "chunks": 231
+          "bytes": 580128,
+          "chunks": 275
         },
         {
           "id": "portal",
