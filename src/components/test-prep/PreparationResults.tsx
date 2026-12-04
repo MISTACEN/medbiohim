@@ -45,6 +45,8 @@ export function PreparationResults({ page }: { page: PreparationController }) {
         {meta?.title && <p className="mt-1 text-sm font-semibold text-slate-700">{meta.title}</p>}
         <p className="page-subtitle">
           Правильно {stats.stats?.correct ?? 0} из {stats.stats?.total ?? 0} · {stats.stats?.percent ?? 0}%.
+          {stats.stats?.self_assessed ? ` Из них самопроверка: ${stats.stats.self_assessed}.` : ""}
+          {stats.stats?.unresolved ? ` Проверка не завершена: ${stats.stats.unresolved}.` : ""}
           Изменить ответы больше нельзя, ниже — разбор.
         </p>
       </div>
@@ -100,7 +102,12 @@ export function PreparationResults({ page }: { page: PreparationController }) {
         {questions.map((qq, i) => {
           const user = answerDisplay(qq, answers[qq.id]);
           const etalon = etalonDisplay(qq, grading[qq.id]);
-          const ok = checked[qq.id] && answerCorrect(qq, answers[qq.id], grading[qq.id]);
+          const verdict = grading[qq.id];
+          // Самопроверка: вердикт поставил студент. Ждущий вопрос нельзя
+          // красить как ошибку и нельзя считать проверенным автоматически.
+          const selfCheck = verdict?.grading_source === "self_check";
+          const selfPending = selfCheck && verdict?.is_correct == null;
+          const ok = checked[qq.id] && answerCorrect(qq, answers[qq.id], verdict);
           const missed = user === "";
           return (
             <div
@@ -108,10 +115,23 @@ export function PreparationResults({ page }: { page: PreparationController }) {
               id={`q-${i}`}
               className={
                 "rounded-xl border p-4 text-sm " +
-                (ok ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/50" : missed ? "border-slate-200 bg-white" : "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]/40")
+                (selfPending
+                  ? "border-[var(--status-warn-border)] bg-[var(--status-warn-bg)]/40"
+                  : ok
+                    ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/50"
+                    : missed
+                      ? "border-slate-200 bg-white"
+                      : "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]/40")
               }
             >
-              <div className="text-xs text-slate-500">Вопрос {i + 1}</div>
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <span>Вопрос {i + 1}</span>
+                {selfCheck ? (
+                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700">
+                    самопроверка
+                  </span>
+                ) : null}
+              </div>
               <ChemRichText text={String(qq.text || qq.body || "")} className="mt-1 font-medium" />
               <div className="mt-3 space-y-1">
                 <div>
@@ -122,6 +142,16 @@ export function PreparationResults({ page }: { page: PreparationController }) {
                   <span className="text-slate-500">Правильный ответ: </span>
                   <div className="font-semibold text-[var(--status-ok-fg)]"><ChemRichText text={etalon || "—"} asHtml={qq.is_closed !== true} className="inline" /></div>
                 </div>
+                {selfPending ? (
+                  <div className="text-[var(--status-warn-fg)]">
+                    Автоматически не проверено: развёрнутый ответ сверяет студент.
+                  </div>
+                ) : null}
+                {selfCheck && verdict?.is_correct != null ? (
+                  <div className="text-slate-600">
+                    Ваш выбор: {verdict.is_correct ? "совпало по смыслу" : "не совпало"} (самопроверка).
+                  </div>
+                ) : null}
                 {qq.explanation ? (
                   <div className="mt-2 rounded-lg bg-white/70 p-3">
                     <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Пояснение кафедры</div>

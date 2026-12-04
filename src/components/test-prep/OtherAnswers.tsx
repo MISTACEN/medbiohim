@@ -107,7 +107,11 @@ export function MatchAnswer({ page, view }: { page: PreparationController; view:
 
 export function OpenAnswer({ page, view }: { page: PreparationController; view: QuestionView }) {
   const { q, answers, checked, experience, answer, setAnswers } = page;
-  const { isChecking } = view;
+  const { isChecking, openKind } = view;
+  // Развёрнутый ответ не проверяется построчно: после сохранения покажем
+  // эталон и попросим сверить смысл. Подпись кнопки не должна обещать
+  // автоматическую проверку, которой не будет.
+  const extended = openKind === "extended";
 
   return (
     <>
@@ -117,13 +121,25 @@ export function OpenAnswer({ page, view }: { page: PreparationController; view: 
         onChange={(next) => setAnswers((a) => ({ ...a, [q.id]: next }))}
         placeholder="Введите свой ответ…"
       />
+      {extended && experience === "prepare" && !checked[q.id] ? (
+        <p className="text-xs text-slate-500">
+          Это развёрнутый ответ: автоматического сравнения с эталоном нет. После сохранения покажем
+          эталон и попросим отметить, совпало ли по смыслу.
+        </p>
+      ) : null}
       <SafeCtaBar active={!checked[q.id]}>
         <button
           disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}
           onClick={() => void answer(answers[q.id] || "")}
           className="btn-primary"
         >
-          {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить ответ" : "Сохранить ответ"}
+          {isChecking
+            ? "Проверяем…"
+            : experience !== "prepare"
+              ? "Сохранить ответ"
+              : extended
+                ? "Сохранить и сверить с эталоном"
+                : "Проверить ответ"}
         </button>
       </SafeCtaBar>
     </>

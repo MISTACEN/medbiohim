@@ -12,7 +12,7 @@ import type { PreparationController } from "@/components/test-prep/usePreparatio
 import type { QuestionView } from "@/components/test-prep/view";
 import { mapTone, TONE_CLASS, TONE_LABEL, type MapTone } from "@/components/test-prep/result-tone";
 
-const LEGEND: MapTone[] = ["ok", "partial", "wrong", "skipped"];
+const LEGEND: MapTone[] = ["ok", "partial", "wrong", "self_check", "skipped"];
 
 export function QuestionNavigator({
   page,
@@ -87,7 +87,17 @@ export function QuestionNavigator({
                 (current ? " outline outline-2 outline-offset-1 outline-indigo-600" : "")
               }
             >
-              {view.hideNumbers ? (markedItem ? "!" : tone === "ok" ? "✓" : tone === "wrong" ? "✗" : "•") : index + 1}
+              {view.hideNumbers
+                ? markedItem
+                  ? "!"
+                  : tone === "ok"
+                    ? "✓"
+                    : tone === "wrong"
+                      ? "✗"
+                      : tone === "self_check"
+                        ? "◐"
+                        : "•"
+                : index + 1}
             </button>
           );
         })}

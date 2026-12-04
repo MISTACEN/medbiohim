@@ -6,6 +6,7 @@ import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import { RichChemText } from "@/components/chemistry/RichChemText";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { answerDisplay, optionLabel } from "@/components/test-prep/answers";
+import { SelfCheck, type SelfAssessment } from "@/components/test-prep/SelfCheck";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
 
@@ -17,17 +18,43 @@ function chunkClass(chunk: string): string {
   return /```chem|\[chem[: ]/i.test(chunk) ? "space-y-1" : "inline whitespace-pre-wrap";
 }
 
+/**
+ * Заголовок вердикта. Развёрнутый ответ не получает машинной оценки: пока
+ * студент не выбрал «совпало / не совпало», это не «не засчитано», а ожидание
+ * его решения. Формулировки ниже намеренно не называют самопроверку проверкой.
+ */
+function verdictHeadline(view: QuestionView): string {
+  if (view.staleAnswer) return "↻ Ответ сохранён до исправления банка: варианты изменились, перепроверьте вопрос";
+  if (view.selfCheck) return "◐ Развёрнутый ответ: сверьте его с эталоном";
+  if (view.selfAssessed === "matched") return "✓ Вы отметили: ответ совпал по смыслу";
+  if (view.selfAssessed === "not_matched") return "✗ Вы отметили: ответ не совпал";
+  if (view.unresolved) return "↻ Ответ сохранён; автоматическая проверка по эталону невозможна";
+  if (view.correct) return "✓ Ответ засчитан";
+  if (view.partial) return "◐ Частично верно: выбрана часть эталонных вариантов";
+  return "✗ Ответ не засчитан";
+}
+
+/** Цвет рамки: самопроверка — предупреждение, а не зелёный «зачёт» и не красная ошибка. */
+function verdictTone(view: QuestionView): string {
+  if (view.staleAnswer || view.unresolved || view.selfCheck || view.partial) {
+    return "rounded-xl bg-[var(--status-warn-bg)] p-4 text-[var(--status-warn-fg)]";
+  }
+  if (view.correct || view.selfAssessed === "matched") {
+    return "rounded-xl bg-[var(--status-ok-bg)] p-4 text-[var(--status-ok-fg)]";
+  }
+  return "rounded-xl bg-[var(--status-critical-bg)] p-4 text-[var(--status-critical-fg)]";
+}
+
 export function AnswerVerdict({ page, view }: { page: PreparationController; view: QuestionView }) {
-  const { q, answers, checked, experience, loading, meta, subjectSlugForAi, retryGrading } = page;
+  const { q, answers, checked, experience, loading, meta, subjectSlugForAi, retryGrading, selfAssess, selfBusy } = page;
   const {
     serverGrading,
-    staleAnswer,
     unresolved,
     correct,
-    partial,
     isOpen,
     isChecking,
     reference,
+    selfAssessed,
   } = view;
   const reveal = checked[q.id] && experience === "prepare";
 
@@ -45,17 +72,12 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
       )}
 
       {reveal && (
-        <div className={staleAnswer ? "rounded-xl bg-[var(--status-warn-bg)] p-4 text-[var(--status-warn-fg)]" : unresolved ? "rounded-xl bg-[var(--status-warn-bg)] p-4 text-[var(--status-warn-fg)]" : correct ? "rounded-xl bg-[var(--status-ok-bg)] p-4 text-[var(--status-ok-fg)]" : partial ? "rounded-xl bg-[var(--status-warn-bg)] p-4 text-[var(--status-warn-fg)]" : "rounded-xl bg-[var(--status-critical-bg)] p-4 text-[var(--status-critical-fg)]"}>
-          {staleAnswer
-            ? "↻ Ответ сохранён до исправления банка: варианты изменились, перепроверьте вопрос"
-            : unresolved
-            ? "↻ Ответ сохранён; автоматическая проверка по эталону невозможна"
-            : correct
-              ? "✓ Ответ засчитан"
-              : partial
-                ? "◐ Частично верно: выбрана часть эталонных вариантов"
-                : "✗ Ответ не засчитан"}
+        <div className={verdictTone(view)}>
+          {verdictHeadline(view)}
           {serverGrading?.grading_source === "ai" ? <div className="mt-1 text-xs">Проверка смысла через ИИ</div> : null}
+          {selfAssessed ? (
+            <div className="mt-1 text-xs font-semibold">Самопроверка: вердикт поставлен вами, автоматической проверки не было.</div>
+          ) : null}
           {serverGrading?.grading_feedback ? <div className="mt-1 text-sm">{String(serverGrading.grading_feedback)}</div> : null}
           {reference ? (
             <div className="mt-1 text-sm">
@@ -73,12 +95,23 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
           ) : (
             <div className="mt-1 text-sm">Эталон для этого вопроса не заполнен — ответ не считается ошибкой.</div>
           )}
-          {unresolved ? (
+          {view.selfCheck ? (
+            <SelfCheck
+              matchedTerms={(serverGrading?.matched_terms as string[] | undefined) || []}
+              missingTerms={(serverGrading?.missing_terms as string[] | undefined) || []}
+              chosen={selfAssessed}
+              busy={Boolean(selfBusy?.[q.id])}
+              onChoose={(verdict: SelfAssessment) =>
+                void selfAssess(q.id, answers[q.id] || "", verdict === "matched")
+              }
+            />
+          ) : null}
+          {unresolved && !view.selfCheck ? (
             <button type="button" disabled={loading} onClick={() => void retryGrading(q.id)} className="mt-2 rounded-lg border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)] disabled:opacity-50">
               Повторить проверку
             </button>
           ) : null}
-          {isOpen && (
+          {isOpen && !view.selfCheck && !selfAssessed && (
             <div className="mt-2 text-xs opacity-70">
               Для развёрнутых задач учитывается смысл ответа; орфографические ошибки не должны снижать результат.
             </div>

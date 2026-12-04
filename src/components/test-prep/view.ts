@@ -28,6 +28,16 @@ export type QuestionView = {
   isMatch: boolean;
   matchRights: string[];
   isOpen: boolean;
+  /**
+   * Режим проверки открытого ответа: `short` — детерминированный автозачёт,
+   * `extended` — самопроверка (эталон длинный, пересказ не сравнивается).
+   * `null` — вопрос закрытый или сервер ещё не сказал форму эталона.
+   */
+  openKind: "short" | "extended" | null;
+  /** Развёрнутый ответ сохранён и ждёт выбора студента: «совпало» / «не совпало». */
+  selfCheck: boolean;
+  /** Студент уже отметил результат самопроверки. */
+  selfAssessed: "matched" | "not_matched" | null;
   correctKeysList: string[];
   correctOptionKeys: Set<string>;
   isMulti: boolean;
@@ -120,8 +130,34 @@ export function questionView(args: {
   // Ответ из старой версии вопроса: его вариант больше не существует в банке
   // (мы чинили склеенные варианты), поэтому показывать вердикт нельзя.
   const staleAnswer = Boolean(checked[q.id]) && q.is_closed !== false && selectedOptionKeys.length === 0;
+  const reference = etalonDisplay(q, serverGrading);
+  // Форму эталона сообщает сервер (`answer_kind`), чтобы клиент не заводил
+  // второй классификатор текста. До ответа она нужна для подписи кнопки,
+  // после — для панели самопроверки; в вердикте сервера поле тоже есть.
+  const openKind: QuestionView["openKind"] = !isOpen
+    ? null
+    : q.answer_kind === "extended" || q.answer_kind === "short"
+      ? q.answer_kind
+      : serverGrading?.answer_kind === "extended" || serverGrading?.answer_kind === "short"
+        ? serverGrading.answer_kind
+        : null;
+  // Ждём выбора студента, а не вердикт машины: это не «проверка не удалась».
+  const selfCheck =
+    isOpen &&
+    openKind === "extended" &&
+    Boolean(checked[q.id]) &&
+    serverGrading?.grading_source === "self_check" &&
+    serverGrading?.is_correct == null;
+  const selfAssessed: QuestionView["selfAssessed"] =
+    isOpen && serverGrading?.grading_source === "self_check" && typeof serverGrading?.is_correct === "boolean"
+      ? serverGrading.is_correct
+        ? "matched"
+        : "not_matched"
+      : null;
   const correct = serverGrading?.is_correct === true && !partial && !noKey;
-  const unresolved = noKey || (serverGrading && serverGrading.is_correct == null);
+  // Ожидание самопроверки — не «автоматическая проверка невозможна»: решение
+  // ещё за студентом, поэтому вопрос не считается неразрешённым сбоем.
+  const unresolved = !selfCheck && (noKey || (serverGrading && serverGrading.is_correct == null));
   // Экзамен: ни вердиктов, ни номеров вопросов — всё только после сдачи.
   const hideNumbers = experience === "exam";
 
@@ -135,6 +171,9 @@ export function questionView(args: {
     isMatch,
     matchRights,
     isOpen,
+    openKind,
+    selfCheck,
+    selfAssessed,
     correctKeysList,
     correctOptionKeys,
     isMulti,
@@ -148,7 +187,7 @@ export function questionView(args: {
     hideNumbers,
     isLast: idx === questions.length - 1,
     experienceLabel: EXPERIENCE_LABEL[experience],
-    reference: etalonDisplay(q, serverGrading),
+    reference,
   };
 }
 
@@ -161,6 +200,9 @@ export function scoreSummary(
   const scoreOf = (item: { id: string }) => {
     const g = grading[item.id];
     if (!g) return null;
+    // `score: null` — вердикта ещё нет (ожидание самопроверки). Number(null)
+    // даёт 0, и раньше такой ответ молча считался ошибкой в сводке.
+    if (g.score == null) return g.is_correct === true ? 1 : g.is_correct === false ? 0 : null;
     const s = Number(g.score);
     if (Number.isFinite(s)) return Math.min(1, Math.max(0, s));
     return g.is_correct === true ? 1 : g.is_correct === false ? 0 : null;

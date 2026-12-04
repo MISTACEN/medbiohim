@@ -1,6 +1,8 @@
 import { authenticateSupabaseRequest } from "./supabase-auth.js";
 import { createB2DownloadUrls } from "./b2-download.js";
-import { normalizeQuestion, publicOptions, gradeClosedAnswer, gradeOpenAnswer, shuffleQuestionOptions } from "./question-format.js";
+import { normalizeQuestion, publicOptions, gradeClosedAnswer, shuffleQuestionOptions } from "./question-format.js";
+// Открытый ответ: короткий — детерминированно, развёрнутый — самопроверка.
+import { assessExtendedAnswer, classifyOpenAnswer, gradeShortOpenAnswer } from "./open-answer.js";
 
 const fail = (status, code, message, extra = {}) => ({ ok: false, status, code, message, ...extra });
 const uuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v || ""));
@@ -671,6 +673,9 @@ function gradePreparationAnswer(snapshot, given) {
     model: null,
     correct_keys: question.correct_keys,
     answer_display: question.answer_display,
+    // Клиенту нужен режим проверки ДО ответа (подпись кнопки и панель
+    // самопроверки). Это не эталон, а его форма — утечки правильного ответа нет.
+    answer_kind: question.is_closed ? null : classifyOpenAnswer(question.answer),
   };
   if (question.is_closed) {
     const graded = gradeClosedAnswer(question, given);
@@ -718,16 +723,41 @@ function gradePreparationAnswer(snapshot, given) {
       graded_at: null,
     };
   }
-  const correct = gradeOpenAnswer(answer, given) === true;
+  // Развёрнутый эталон (абзац) нельзя сравнить с пересказом построчно: раньше
+  // верный ответ «своими словами» гарантированно получал «не засчитано».
+  // Автоматического вердикта здесь нет — только эталон и подсказка по
+  // терминам, решение принимает студент (самопроверка).
+  if (classifyOpenAnswer(answer) === "extended") {
+    const hint = assessExtendedAnswer(answer, given);
+    return {
+      ...base,
+      is_correct: null,
+      score: null,
+      grading_status: "pending",
+      grading_source: "self_check",
+      confidence: null,
+      feedback: "Развёрнутый ответ: автоматическое сравнение по тексту здесь не работает. Сверьте свой ответ с эталоном и отметьте результат сами.",
+      key_terms: hint.key_terms,
+      matched_terms: hint.matched_terms,
+      missing_terms: hint.missing_terms,
+      self_assessment: null,
+      graded_at: null,
+    };
+  }
+  // Короткий ответ (термин, формула) — проверяем детерминированно, но строже:
+  // нормализация регистра/ё/пробелов/пунктуации и скобочные синонимы. Любой
+  // пересказ остаётся неверным, поэтому авто-зачёт не «снижает порог».
+  const correct = gradeShortOpenAnswer(answer, given);
   return {
     ...base,
     is_correct: correct,
     score: correct ? 100 : 0,
     grading_status: "deterministic",
+    grading_source: "rule_engine",
     confidence: 0.99,
     feedback: correct
       ? "Ответ совпадает с эталоном."
-      : "Ответ отличается от эталона; сравните его с правильным ответом после завершения теста.",
+      : "Ответ не совпадает с эталоном. Короткий ответ сравнивается точно, без синонимов.",
     graded_at: now,
   };
 }
@@ -776,6 +806,9 @@ function publicPreparationQuestion(snapshot, completed) {
       ? [...new Set(String(question.answer || "").split("|").map((part) => part.trim()).filter(Boolean))]
       : [],
     has_answer: Boolean(String(question.answer || "").trim()),
+    // Режим проверки открытого ответа: `short` — автозачёт по нормализации,
+    // `extended` — самопроверка. Это форма эталона, а не сам эталон.
+    answer_kind: question.is_closed ? null : classifyOpenAnswer(question.answer),
   };
   if (completed) {
     out.answer = question.answer || null;
@@ -1433,9 +1466,13 @@ export async function saveSupabasePreparation(request, env, sessionId, input, fe
       // а смысл развёрнутого ответа проверяет модель. Подключается снаружи, чтобы
       // planner оставался без зависимости от Workers AI.
       const questionView = normalizeQuestion(q);
+      const questionKind = questionView.is_closed ? "none" : classifyOpenAnswer(questionView.answer);
       if (
         typeof options.gradeOpen === "function" &&
         !questionView.is_closed &&
+        // Развёрнутый ответ по умолчанию оценивает студент (самопроверка):
+        // ИИ здесь подменял бы его выбор своим вердиктом.
+        questionKind !== "extended" &&
         String(answerText || "").trim() &&
         grade.is_correct !== true
       ) {
@@ -1450,6 +1487,33 @@ export async function saveSupabasePreparation(request, env, sessionId, input, fe
         } catch {
           // ИИ недоступен — остаётся вердикт правил, ответ не считается ошибкой зря.
         }
+      }
+      // Самопроверка развёрнутого ответа: студент сравнил свой текст с
+      // эталоном и нажал «Совпало по смыслу» / «Не совпало». Это его выбор, а
+      // не автопроверка — источник и статус остаются self_check, чтобы разбор
+      // и статистика не выдавали его за машинный вердикт.
+      const selfVerdict = String(body.self_assessment || "").trim().toLowerCase();
+      if (
+        verdictRevealed(session) &&
+        !questionView.is_closed &&
+        questionKind === "extended" &&
+        (selfVerdict === "matched" || selfVerdict === "not_matched") &&
+        String(answerText || "").trim()
+      ) {
+        const matched = selfVerdict === "matched";
+        grade = {
+          ...grade,
+          is_correct: matched,
+          score: matched ? 100 : 0,
+          grading_status: "manual",
+          grading_source: "self_check",
+          confidence: null,
+          feedback: matched
+            ? "Вы отметили, что ответ совпал по смыслу с эталоном (самопроверка)."
+            : "Вы отметили, что ответ не совпал с эталоном (самопроверка).",
+          self_assessment: selfVerdict,
+          graded_at: new Date().toISOString(),
+        };
       }
       const now = new Date().toISOString();
       const saved = await c.rows("test_preparation_results", { on_conflict: "session_id,question_id", select: "*" }, {
@@ -1508,11 +1572,14 @@ export async function finishSupabasePreparation(request, env, sessionId, fetcher
     const results = await rowsAll(c, "test_preparation_results", { select: "question_id,answer_text,is_correct,score,grading_status,grading_source,grading_confidence,grading_feedback,grading_model,graded_at",
       session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, order: "answered_at.asc,question_id.asc" });
     const byQuestion = new Map(results.map((r) => [String(r.question_id), r]));
-    let correct = 0, unresolved = 0;
+    let correct = 0, unresolved = 0, selfAssessed = 0;
     const topics = new Map();
     for (const id of ids) {
       const q = byId.get(id) || {}, row = byQuestion.get(id);
       if (row && row.is_correct === true) correct++;
+      // Вердикт «совпало/не совпало» студент поставил сам — считаем отдельно,
+      // чтобы итог не выглядел как автопроверка.
+      if (row && String(row.grading_source || "") === "self_check" && row.is_correct != null) selfAssessed++;
       if (row && ["pending", "error"].includes(String(row.grading_status || ""))) unresolved++;
       const topicId = String(q.topic_id || "unknown");
       if (!topics.has(topicId)) topics.set(topicId, { topic_id: q.topic_id ?? null, topic_name: String(q.topic_name || "Без темы"), total: 0, correct: 0 });
@@ -1559,10 +1626,10 @@ export async function finishSupabasePreparation(request, env, sessionId, fetcher
     if (patchError && !updated) {
       // Не прячем причину: отдаём её пользователю и в логи.
       const status = [400, 401, 403, 404, 409, 422].includes(Number(patchError?.status)) ? Number(patchError.status) : 503;
-      return fail(status, "FINISH_PATCH_FAILED", "Не удалось пометить сессию завершённой: " + String(patchError?.message || patchError).slice(0, 200), { stats: { total, answered, correct, wrong: Math.max(0, answered - correct - unresolved), unresolved: Math.min(answered, unresolved), unanswered: Math.max(0, total - answered), percent: total ? Math.round(correct / total * 10000) / 100 : 0, topics: [...topics.values()] } });
+      return fail(status, "FINISH_PATCH_FAILED", "Не удалось пометить сессию завершённой: " + String(patchError?.message || patchError).slice(0, 200), { stats: { total, answered, correct, wrong: Math.max(0, answered - correct - unresolved), unresolved: Math.min(answered, unresolved), self_assessed: selfAssessed, unanswered: Math.max(0, total - answered), percent: total ? Math.round(correct / total * 10000) / 100 : 0, topics: [...topics.values()] } });
     }
     return { ok: true, data: { session: safe,
-      stats: { total, answered, correct, wrong: Math.max(0, answered - correct - unresolved), unresolved: Math.min(answered, unresolved),
+      stats: { total, answered, correct, wrong: Math.max(0, answered - correct - unresolved), unresolved: Math.min(answered, unresolved), self_assessed: selfAssessed,
         unanswered: Math.max(0, total - answered), percent: total ? Math.round(correct / total * 10000) / 100 : 0, topics: [...topics.values()] },
       errors: results } };
   } catch (error) {
@@ -1629,6 +1696,9 @@ export async function retrySupabasePreparationGrading(request, env, sessionId, q
       const q = byId.get(String(row.question_id));
       if (!q) continue;
       const grade = gradePreparationAnswer(q, row.answer_text);
+      // Ожидание самопроверки — не сбой автопроверки: ИИ не должен решать за
+      // студента. Строку не трогаем, вердикт появится после его выбора.
+      if (grade.grading_source === "self_check" && grade.is_correct === null) continue;
       let finalGrade = grade;
       // Нейросеть — последняя инстанция: правила не смогли → AI финальный вердикт.
       if (grade.is_correct === null && !q.is_closed) {
@@ -1672,17 +1742,23 @@ export async function reviewSupabasePreparation(request, env, sessionId, fetcher
   try {
     const session = await getPreparationSession(c, sessionId);
     if (!session || String(session.status) !== "completed") return fail(404, "NOT_FOUND", "Завершённая сессия подготовки не найдена");
-    const rows = await c.rows("test_preparation_results", { select: "question_id,answer_text,is_correct,score,grading_status,grading_feedback",
+    const rows = await c.rows("test_preparation_results", { select: "question_id,answer_text,is_correct,score,grading_status,grading_source,grading_feedback",
       session_id: "eq." + String(session.id), user_id: "eq." + c.identity.id, order: "answered_at.asc", limit: "1000" });
     const incorrect = rows.filter((row) => row.is_correct === false), unresolved = rows.filter((row) => ["pending", "error"].includes(String(row.grading_status || "")));
+    // Самопроверка — отдельная категория: вердикт поставил студент, и итог не
+    // должен читаться как «проверено системой».
+    const selfChecked = rows.filter((row) => String(row.grading_source || "") === "self_check" && row.is_correct != null);
     // B-014: раньше в тексте для студента торчала внутренняя фраза «в Worker
     // пока не подключён». Разбор по правилам — это нормальный режим, а не
     // извинение: говорим, что проверено и что делать дальше.
-    const review = { summary: `Разбор по сохранённым ответам: проверено ${rows.length}, ошибок ${incorrect.length}, ждут проверки ${unresolved.length}.`,
+    const review = { summary: `Разбор по сохранённым ответам: проверено ${rows.length}, ошибок ${incorrect.length}, ждут проверки ${unresolved.length}`
+        + (selfChecked.length ? `, самопроверка ${selfChecked.length}` : "") + ".",
       summary_type: "rules",
       generated_by: "rule_engine", answered: rows.length, incorrect: incorrect.length, unresolved: unresolved.length,
+      self_assessed: selfChecked.length,
       items: [...incorrect, ...unresolved].map((row) => ({ question_id: row.question_id, is_correct: row.is_correct,
-        grading_status: row.grading_status, feedback: row.grading_feedback || (row.is_correct === false ? "Сверьте ответ с эталоном." : "Требуется ручная проверка.") })) };
+        grading_status: row.grading_status, grading_source: row.grading_source || null,
+        feedback: row.grading_feedback || (row.is_correct === false ? "Сверьте ответ с эталоном." : "Требуется ручная проверка.") })) };
     return { ok: true, data: { review, model: null } };
   } catch (error) {
     if (error?.status === 401) return fail(401, "UNAUTHORIZED", "Требуется войти в систему");
