@@ -83,17 +83,20 @@ with v(text, answer, src) as (
   values
 {values}
 )
+-- У public.questions нет колонки has_answer (проверено по information_schema):
+-- признак «есть эталон» выводится из answer is not null.
 update public.questions q
-   set answer = v.answer,
-       has_answer = true
+   set answer = v.answer
   from v
  where q.subject_id = '{SUBJECT_ID}'::uuid
    and q.type = 'open'
-   -- импортёр дописывает к тексту пометку банка через пустую строку:
-   -- сравниваем точный текст или префикс до пометки
-   and (btrim(q.text) = btrim(v.text)
-        or left(btrim(q.text), length(btrim(v.text)) + 3)
-           = btrim(v.text) || chr(10) || chr(10) || '[')
+   -- Импортёр дописывает к тексту пометку банка через пустую строку, а в
+   -- самом тексте встречаются переносы и двойные пробелы. Поэтому сравниваем
+   -- тексты, схлопнув пробелы с ОБЕИХ сторон: без этого dry-run давал 0
+   -- совпадений при 143 кандидатах (проверено на проде).
+   and (regexp_replace(btrim(q.text), '\s+', ' ', 'g') = v.text
+        or left(regexp_replace(btrim(q.text), '\s+', ' ', 'g'), length(v.text) + 3)
+           = v.text || chr(10) || chr(10) || '[')
    and (q.answer is null or btrim(q.answer) = '');
 
 -- Сколько строк реально получило эталон в этой транзакции:
@@ -102,9 +105,9 @@ select count(*) as backfilled_open
   join (values
 {values}
   ) as v(text, answer, src)
-    on (btrim(q.text) = btrim(v.text)
-        or left(btrim(q.text), length(btrim(v.text)) + 3)
-           = btrim(v.text) || chr(10) || chr(10) || '[')
+    on (regexp_replace(btrim(q.text), '\s+', ' ', 'g') = v.text
+        or left(regexp_replace(btrim(q.text), '\s+', ' ', 'g'), length(v.text) + 3)
+           = v.text || chr(10) || chr(10) || '[')
  where q.subject_id = '{SUBJECT_ID}'::uuid
    and q.type = 'open'
    and btrim(q.answer) <> '';
