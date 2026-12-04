@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { arbiterLine, correctLabel, statedVerdict } from "@/components/tests/arbiter-line";
+import { arbiterLine, contradictsKeyDispute, correctLabel, statedVerdict } from "@/components/tests/arbiter-line";
 
 const check = (verdict: "key" | "user" | "both", correct = "") => ({
   verdict,
@@ -78,5 +78,11 @@ describe("statedVerdict", () => {
 
   it("разбор без вердикта не выдумывает его", () => {
     expect(statedVerdict("Начнём с механизма агрегации тромбоцитов.")).toBeNull();
+  });
+
+  it("ловит разбор, который защищает ключ при спорном эталоне", () => {
+    expect(contradictsKeyDispute("## Источник\nВ ключе верно, ключ верен")).toBe(true);
+    expect(contradictsKeyDispute("Эталон верен: утром эозинофилов меньше")).toBe(true);
+    expect(contradictsKeyDispute("В ключе ошибка: утром эозинофилов больше")).toBe(false);
   });
 });

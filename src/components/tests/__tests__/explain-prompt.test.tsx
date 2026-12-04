@@ -194,4 +194,32 @@ describe("промпт режима «Полный разбор»", () => {
     expect(prompt).not.toContain("## Решение по шагам");
     expect(prompt).toContain("Что требует вопрос");
   });
+
+  it("при спорном ключе разбор обязан объяснять ошибку ключа, а не защищать его", () => {
+    const prompt = buildExplainPrompt({
+      question: "Количество эозинофилов ранним утром по сравнению со среднесуточным",
+      chosen: "больше",
+      correct: "меньше",
+      subjectName: "Физиология",
+      review: true,
+      options: ["больше", "меньше", "одинаково"],
+      mode: "full",
+      keyDisputed: true,
+    });
+    expect(prompt).toContain("признала ответ в ключе ошибочным");
+    expect(prompt).toContain("Не защищай ключ");
+  });
+
+  it("источник нельзя выдумывать: только пособие из эталона", () => {
+    const prompt = buildExplainPrompt({
+      question: "Вопрос",
+      chosen: "А",
+      correct: "Б",
+      review: true,
+      options: ["А", "Б"],
+      mode: "full",
+    });
+    expect(prompt).toContain("вымышленная ссылка хуже её отсутствия");
+    expect(prompt).toContain("Источник не указан в методичке");
+  });
 });

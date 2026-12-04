@@ -33,6 +33,15 @@ export function statedVerdict(firstAnswer: string): AiAnswerCheck["verdict"] | n
   return null;
 }
 
+/**
+ * Разбор утверждает, что ключ прав, хотя перепроверка уже сказала обратное.
+ * Такой текст нельзя показывать как ответ: на одном экране два вывода.
+ */
+export function contradictsKeyDispute(text: string): boolean {
+  const t = String(text || "");
+  return /ключ (?:верен|прав|не ошибается)|эталон (?:верен|прав|не ошибается)|в ключе (?:всё )?верно/i.test(t);
+}
+
 export function arbiterLine(
   arbiter: AiAnswerCheck | null,
   firstAnswer: string,

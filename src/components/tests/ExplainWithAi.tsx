@@ -21,7 +21,7 @@ import { describeApiError } from "@/lib/errors";
 import { getAccountSettings } from "@/lib/settings-api";
 import { AnswerSources } from "@/components/ai/AnswerSources";
 import { stripInlineSourceList } from "@/components/tutor/model";
-import { arbiterLine } from "@/components/tests/arbiter-line";
+import { arbiterLine, contradictsKeyDispute } from "@/components/tests/arbiter-line";
 import { BreakdownBody } from "@/components/tests/FullBreakdown";
 import { buildExplainPrompt } from "@/components/tests/explainPrompt";
 
@@ -153,6 +153,8 @@ export function ExplainWithAi({
   const [fullError, setFullError] = useState<string | null>(null);
   const [fullSources, setFullSources] = useState<unknown>(null);
   const [fullOpen, setFullOpen] = useState(true);
+  /** Перепроверка сказала «правы вы»: разбор обязан с этим согласоваться. */
+  const keyDisputed = arbiter?.verdict === "user";
 
   useEffect(() => {
     let alive = true;
@@ -239,6 +241,7 @@ export function ExplainWithAi({
     }
     const prompt = buildExplainPrompt({
       question, chosen, correct, subjectName, review, options, optionsAreImages, referenceKind, mode: "full",
+      keyDisputed,
     });
     const response = await aiChat([{ role: "user", content: prompt }], provider, {
       mode: "precise",
@@ -392,6 +395,15 @@ export function ExplainWithAi({
                 <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
                   <Loader2 aria-hidden="true" className="h-3 w-3 animate-spin" /> ИИ собирает разбор по разделам…
                 </p>
+              ) : null}
+              {full && keyDisputed && contradictsKeyDispute(full) ? (
+                <div
+                  role="status"
+                  className="mb-2 rounded-lg border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-1.5 text-[11px] leading-snug text-[var(--status-warn-fg)]"
+                >
+                  Разбор ниже расходится с перепроверкой: одна модель считает ключ ошибочным, другая — верным.
+                  Доверяйте методичке; спорный вопрос отмечен для проверки — нажмите «Сообщить об ошибке», если ключ действительно неверен.
+                </div>
               ) : null}
               {full ? <BreakdownBody content={full} /> : null}
               <AnswerSources sources={fullSources} />
