@@ -148,10 +148,13 @@ OpenRouter → OCR-шлюз**. Gemini читает картинку сам (пр
    base64 от `client_id:client_secret`). Ни client_id, ни secret по отдельности
    воркеру не нужны.
 
-2. **Прокси на Layero.** Route handler `/gigachat/oauth` и
-   `/gigachat/chat/completions` по контракту
-   [DEPLOY-LAYERO.md](DEPLOY-LAYERO.md) (раздел C1). Прокси не хранит ключи:
-   Basic-заголовок приходит от воркера. Деплой и проверка — по чек-листу там же.
+2. **Прокси на Layero.** Отдельное мини-приложение
+   [`integrations/layero-gigachat`](../integrations/layero-gigachat/README.md)
+   (маршруты `/oauth`, `/chat/completions`; контракт —
+   [DEPLOY-LAYERO.md](DEPLOY-LAYERO.md), раздел C1). Прокси не хранит ключи:
+   Basic-заголовок приходит от воркера. TLS проверяется по CA НУЦ Минцифры
+   (`NODE_EXTRA_CA_CERTS=.../certs/russiantrustedca.pem`). Деплой и проверка —
+   по чек-листу там же.
 
 3. **Секреты воркера** (`medbiohim-api`). Значения вводятся в prompt wrangler и
    в репозиторий не попадают:

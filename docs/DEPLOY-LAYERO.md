@@ -21,7 +21,16 @@ Cloudflare не может достучаться до Сбера (сеть, с�
   `callGigaChatCompletion` делает один повтор по `AI_UPSTREAM_UNAVAILABLE`
   (429 и ошибки настроек не ретраятся).
 
-**Контракт прокси (что должен реализовать route handler на Layero):**
+**Реализация прокси.** Отдельное мини-приложение
+[`integrations/layero-gigachat`](../integrations/layero-gigachat/README.md)
+(Next.js App Router, свой `package.json` и `package-lock.json`). В основном
+приложении маршрутов `src/app/gigachat/*` нет: они дублировали мини-приложение и
+ходили в Сбер с `rejectUnauthorized: false`. Прокси проверяет цепочку по CA НУЦ
+Минцифры из `integrations/layero-gigachat/certs/russiantrustedca.pem`
+(`NODE_EXTRA_CA_CERTS`); отключение проверки — только `GIGACHAT_TLS_INSECURE=1`
+для локальной отладки, на проде запрещено.
+
+**Контракт прокси (маршруты мини-приложения на Layero):**
 
 | Эндпоинт | Назначение | Запрос |
 |---|---|---|
@@ -59,7 +68,7 @@ Cloudflare не может достучаться до Сбера (сеть, с�
 ## Чек-лист внедрения (когда появится аккаунт Layero)
 
 1. [ ] Приложение Layero из репозитория, env из п. 2.
-2. [ ] Route handler прокси GigaChat (`/gigachat/oauth`, `/gigachat/chat/completions`).
+2. [ ] Мини-приложение `integrations/layero-gigachat` задеплоено; `GET /health` отвечает, CA НУЦ задан через `NODE_EXTRA_CA_CERTS`.
 3. [ ] Проверка прокси: curl oauth + чат с тестовыми кредами.
 4. [ ] `GIGACHAT_FALLBACK_BASE_URL` в wrangler vars воркера → `npm run deploy`.
 5. [ ] `NEXT_PUBLIC_FALLBACK_MIRROR_URL` в Vercel → редеплой фронта.

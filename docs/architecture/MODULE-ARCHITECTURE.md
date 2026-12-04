@@ -609,8 +609,9 @@ LOC-бюджет обновляется только вниз.
 
 Осталось не слито: `getJson` (`histologyContent` ↔ `physiologyContent`), `readJson`
 (`study/page` ↔ `StudySection`, разные слои — сервер/клиент), storage-хелперы во фронтенде
-(4 файла), `postHttps`/`unauthorized` в GigaChat-пути (сейчас не находятся как отдельные
-функции — проверять при следующем проходе).
+(4 файла), `postHttps`/`unauthorized` больше не дублируются: старый релей
+`src/app/gigachat/*` удалён 2026-12-05, резервный прокси живёт в
+`integrations/layero-gigachat`.
 
 #### Страницы: разнесено 40 из 40 (вторая волна — 2026-11-20)
 
