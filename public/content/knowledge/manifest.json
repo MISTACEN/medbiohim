@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 9763,
     "shards": 40,
-    "bytes": 13968556,
+    "bytes": 13968809,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 628,
@@ -41,7 +41,7 @@
       "corpus": "colloquium",
       "files": 7,
       "chunks": 3672,
-      "chars": 1903601
+      "chars": 1903757
     },
     {
       "corpus": "docx",
@@ -136,8 +136,8 @@
       "bytes": 445661
     },
     "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md": {
-      "sha256": "9cbbe5c0e7ed7dbe91457d2ecc8cfd37660e245a650222d1ca4ef379065472b1",
-      "bytes": 532839
+      "sha256": "07d7ecce81e7188edfa2c22a42b011205ef4879bc84b8d1b4406f6fa46c1ff5b",
+      "bytes": 529674
     },
     "public/content/knowledge-src/materials/histology.json": {
       "sha256": "153d54766611e520274b99172720384f54a85fbd930d201b6e8c98523e87ab2f",
@@ -743,7 +743,7 @@
   "subjects": {
     "physiology": {
       "chunks": 4629,
-      "bytes": 6589125,
+      "bytes": 6589378,
       "shards": [
         {
           "id": "vozbudimye",
@@ -756,7 +756,7 @@
           "id": "vozbudimye-2",
           "title": "Возбудимые системы (часть 2)",
           "file": "physiology/vozbudimye-2.json",
-          "bytes": 578729,
+          "bytes": 578982,
           "chunks": 444
         },
         {

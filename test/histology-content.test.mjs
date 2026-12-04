@@ -127,6 +127,19 @@ for (const summary of index.manuals) {
     // быть почти полным (допуск 10% — на пропуски в источнике).
     for (const bank of manual.banks) {
       const answered = bank.questions.filter((question) => question.answer).length;
+      // Банк помечен `partial`: часть эталонов отсутствует в источнике, и это
+      // зафиксировано в `missing_note`. Полное покрытие с него требовать нельзя,
+      // но и молча оставлять половину пустой — тоже: требуем хотя бы 50 % и
+      // объяснение, чего не хватает.
+      if (bank.partial) {
+        assert.ok(
+          typeof bank.missing_note === "string" && bank.missing_note.trim().length > 10,
+          `${summary.slug} / ${bank.title}: partial без missing_note`
+        );
+        const share = answered / bank.questions.length;
+        assert.ok(share >= 0.5, `${summary.slug} / ${bank.title}: partial coverage ${(share * 100).toFixed(1)}%`);
+        continue;
+      }
       if (answered === 0) continue;
       const coverage = answered / bank.questions.length;
       assert.ok(
