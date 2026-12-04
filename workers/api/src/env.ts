@@ -92,7 +92,14 @@ export type Env = {
   GIGACHAT_MODEL?: string;
   GIGACHAT_SCOPE?: string;
   GIGACHAT_BASE_URL?: string;
-  /** HTTPS relay for runtimes that do not trust the Russian Trusted CA. */
+  /**
+   * HTTPS-прокси GigaChat на Layero (или другом хосте с CA НУЦ Минцифры).
+   * Контракт: POST {BASE}/oauth и POST {BASE}/chat/completions, заголовки
+   * x-relay-secret и x-medbiohim-internal (docs/DEPLOY-LAYERO.md).
+   * Если задан — воркер ходит в GigaChat через прокси, иначе напрямую.
+   */
+  GIGACHAT_FALLBACK_BASE_URL?: string;
+  /** @deprecated Старое имя того же прокси; используйте GIGACHAT_FALLBACK_BASE_URL. */
   GIGACHAT_RELAY_URL?: string;
   GIGACHAT_RELAY_SECRET?: string;
   /** "1" forces direct OAuth + chat from the Worker (local tests/diagnostics). */
