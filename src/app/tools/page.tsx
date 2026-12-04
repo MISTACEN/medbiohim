@@ -13,6 +13,8 @@ import clsx from "clsx";
 
 import { CalculatorsView } from "@/components/tools/CalculatorsView";
 import { TutorWorkspace } from "@/components/tutor/TutorWorkspace";
+import { SiteFocusProvider } from "@/components/site-focus/SiteFocus";
+import { OralFocusNotice } from "@/components/site-focus/OralFocusNotice";
 
 type Tab = "calculators" | "tutor" | "languages";
 
@@ -70,58 +72,67 @@ function ToolsPageInner() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Инструменты">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => switchTab(item.id)}
-            className={clsx(
-              "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",
-              tab === item.id
-                ? "border-transparent bg-[var(--primary)] text-white"
-                : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]",
-            )}
-            title={item.hint}
-          >
-            <item.icon className="h-4 w-4" /> {item.label}
-          </button>
-        ))}
-      </div>
-
-      {tab === "calculators" ? <CalculatorsView /> : null}
-      {tab === "languages" ? (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Link
-            href="/latin"
-            className="card flex items-start gap-3 p-4 hover:border-[var(--primary)]"
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block text-base font-semibold">Латынь</span>
-              <span className="mt-0.5 block text-sm text-[var(--muted)]">
-                100 рецептов по Чернявскому, лексические минимумы, афоризмы, фарма-терминология,
-                диагнозы.
-              </span>
-            </span>
-          </Link>
-          <Link
-            href="/english"
-            className="card flex items-start gap-3 p-4 hover:border-[var(--primary)]"
-          >
-            <span className="min-w-0 flex-1">
-              <span className="block text-base font-semibold">Английский</span>
-              <span className="mt-0.5 block text-sm text-[var(--muted)]">
-                Топики с лексикой: письмо студента-медика, будущая профессия, ДВГМУ, врач-биохимик.
-              </span>
-            </span>
-          </Link>
+    <SiteFocusProvider>
+      <div className="space-y-5">
+        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Инструменты">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              onClick={() => switchTab(item.id)}
+              className={clsx(
+                "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",
+                tab === item.id
+                  ? "border-transparent bg-[var(--primary)] text-white"
+                  : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]",
+              )}
+              title={item.hint}
+            >
+              <item.icon className="h-4 w-4" /> {item.label}
+            </button>
+          ))}
         </div>
-      ) : null}
-      {tab === "tutor" ? <TutorWorkspace /> : null}
-    </div>
+
+        {tab === "calculators" ? <CalculatorsView /> : null}
+        {tab === "languages" ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link
+              href="/latin"
+              className="card flex items-start gap-3 p-4 hover:border-[var(--primary)]"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold">Латынь</span>
+                <span className="mt-0.5 block text-sm text-[var(--muted)]">
+                  100 рецептов по Чернявскому, лексические минимумы, афоризмы, фарма-терминология,
+                  диагнозы.
+                </span>
+              </span>
+            </Link>
+            <Link
+              href="/english"
+              className="card flex items-start gap-3 p-4 hover:border-[var(--primary)]"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-semibold">Английский</span>
+                <span className="mt-0.5 block text-sm text-[var(--muted)]">
+                  Топики с лексикой: письмо студента-медика, будущая профессия, ДВГМУ, врач-биохимик.
+                </span>
+              </span>
+            </Link>
+          </div>
+        ) : null}
+        {tab === "tutor" ? (
+          <>
+            {/* Фокус приходит из ссылки «Отвечать голосом»: звонок читает его
+                через useSiteFocus(), а без вопросов честно говорит, что делать. */}
+            <OralFocusNotice />
+            <TutorWorkspace />
+          </>
+        ) : null}
+      </div>
+    </SiteFocusProvider>
   );
 }
 

@@ -7,6 +7,7 @@ import chat from "./ai/chat";
 import notes from "./ai/notes";
 import transcribe from "./ai/transcribe";
 import breakdown from "./ai/breakdown";
+import oralCheck from "./ai/oral-check";
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 // Группы роутов держат свои обработчики и подключаются сюда; пути в них
@@ -19,6 +20,8 @@ ai.route("/", notes);
 ai.route("/", transcribe);
 // Полный разбор вопроса: кэш в site_content, один вызов модели на вопрос.
 ai.route("/", breakdown);
+// Устная проверка ответа по эталону: вердикт для звонка, без сохранения текста.
+ai.route("/", oralCheck);
 
 export { buildLectureContext, normalizeChatMode } from "./ai/helpers";
 export type { ChatMode, LectureCitation } from "./ai/helpers";

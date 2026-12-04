@@ -18,6 +18,7 @@ import {
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import PracticeBodyBlock from "./PracticeBodyBlock";
+import { VoiceAnswerButton } from "@/components/site-focus/VoiceAnswerButton";
 
 export default function TestRunner({
   group,
@@ -418,6 +419,21 @@ export default function TestRunner({
             {index + 1 >= total ? "Завершить" : "Далее"} <ArrowRight className="h-4 w-4" />
           </button>
         )}
+        {/* Голосом — с этого же вопроса: экзаменатор читает банк, а не первый. */}
+        <VoiceAnswerButton
+          focus={{
+            subjectSlug: subjectSlug ?? "physiology",
+            kind: "test",
+            questionId: String(question.number),
+            questionIndex: index,
+            total,
+          }}
+          questions={group.questions.map((item) => ({
+            id: String(item.number),
+            text: item.text,
+            answer: item.explanation || item.short || item.answer,
+          }))}
+        />
         {gradedCount === 0 && (
           <span className="self-center text-xs text-slate-500">
             В источнике нет машиночитаемого ключа к этому блоку — режим разбора без оценки.

@@ -163,6 +163,8 @@ export default function Colloquium({
 
       {view === "practice" && (
         <PracticeTab
+          subjectSlug={definition.subject}
+          sectionId={definition.id}
           questions={definition.questions}
           topics={definition.topics}
           map={map}

@@ -470,6 +470,8 @@ export const endpoints = {
     aiConversationMessages: (id: string): string => `/ai/conversations/${enc(id)}/messages`,
     /** Распознавание записанной реплики звонка — record-режим (docs/VOICE-CALL-MOBILE.md). */
     aiTranscribe: (): string => "/ai/transcribe",
+    /** Вердикт устного экзаменатора по эталону — docs/ORAL-EXAM.md. */
+    aiOralCheck: (): string => "/ai/oral-check",
     accountExport: (): string => "/account/export",
     accountDeletion: (): string => "/account/deletion",
   },

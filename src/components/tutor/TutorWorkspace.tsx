@@ -19,6 +19,14 @@ import { TutorModelPicker } from "@/components/tutor/TutorModelPicker";
 import { PROVIDER_LABEL, PROVIDER_ORDER } from "@/components/tutor/model";
 import { useVoiceCall } from "@/components/tutor/call/engine/useVoiceCall";
 import { CallScreen } from "@/components/tutor/call/ui/CallScreen";
+import { ExamScreen } from "@/components/tutor/call/ui/ExamScreen";
+import { useOralExam } from "@/components/tutor/call/oral/useOralExam";
+import {
+  toOralQuestions,
+  useSiteFocus,
+  useSiteFocusContext,
+  type SiteFocusQuestion,
+} from "@/components/site-focus";
 
 /**
  * Голосовой звонок поверх чата. Движок слушает микрофон и сам отправляет
@@ -54,8 +62,49 @@ function TutorCall({ chat }: { chat: TutorChatView }) {
   );
 }
 
+/**
+ * Устный экзаменатор поверх того же движка: читает вопрос, слушает ответ,
+ * сверяет с эталоном через `chat.checkOral` и озвучивает вердикт. Открывается
+ * по ссылке «Отвечать голосом» с коллоквиума или теста (`?oral=1`), вопросы
+ * приходят из `SiteFocusProvider` — см. `docs/ORAL-EXAM.md`.
+ */
+function TutorExam({
+  chat,
+  questions,
+  subject,
+  section,
+  onClose,
+}: {
+  chat: TutorChatView;
+  questions: SiteFocusQuestion[];
+  subject?: string;
+  section?: string;
+  onClose: () => void;
+}) {
+  const onTranscribe = (input: { audioBase64: string; mime: string; durationMs: number }) =>
+    chat.transcribeTurn(input.audioBase64, input.mime, input.durationMs);
+  const exam = useOralExam({
+    questions: toOralQuestions(questions),
+    subject: subject ?? "physiology",
+    kind: "colloquium",
+    onCheck: chat.checkOral,
+    onTranscribe,
+  });
+  const hint = [subject, section].filter(Boolean).join(" · ") || undefined;
+  return <ExamScreen exam={exam} onClose={onClose} hint={hint} />;
+}
+
 export function TutorWorkspace() {
   const chat = useTutorChat();
+  const focusState = useSiteFocusContext();
+  const focus = useSiteFocus();
+  // Экзаменатор важнее обычного звонка: если пришёл список вопросов, открываем его.
+  const oralQuestions = focusState.questions;
+  const examOpen = focusState.callRequested && !!oralQuestions?.length;
+
+  useEffect(() => {
+    if (examOpen && !chat.callOpen) chat.openCall();
+  }, [examOpen, chat]);
 
   if (chat.booting)
     return (
@@ -174,7 +223,20 @@ export function TutorWorkspace() {
           </div>
         </section>
       </div>
-      {chat.callOpen && <TutorCall chat={chat} />}
+      {examOpen && oralQuestions ? (
+        <TutorExam
+          chat={chat}
+          questions={oralQuestions}
+          subject={focus?.subjectSlug}
+          section={focus?.sectionId}
+          onClose={() => {
+            focusState.closeCall();
+            chat.closeCall();
+          }}
+        />
+      ) : (
+        chat.callOpen && <TutorCall chat={chat} />
+      )}
     </div>
   );
 }

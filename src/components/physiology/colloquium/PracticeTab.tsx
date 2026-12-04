@@ -7,6 +7,7 @@ import type { Question, Topic, Verdict } from "./types";
 import ProgressPanel from "./ProgressPanel";
 import QuestionTrainer from "./QuestionTrainer";
 import TopicFilter from "./TopicFilter";
+import { VoiceAnswerButton } from "@/components/site-focus/VoiceAnswerButton";
 
 /**
  * Отработка вопроса: выбор темы, список вопросов со статусом и карточка
@@ -19,8 +20,13 @@ export default function PracticeTab({
   onRecord,
   topic,
   onTopicChange,
+  subjectSlug,
+  sectionId,
 }: {
   questions: Question[];
+  /** Предмет и раздел — место для голосового звонка. */
+  subjectSlug: string;
+  sectionId: string;
   topics: Topic[];
   map: ProgressMap;
   onRecord: (kind: "question" | "task", id: number, verdict: Verdict) => void;
@@ -42,8 +48,30 @@ export default function PracticeTab({
     setActiveId(next.id);
   }
 
+  const activeIndex = active ? questions.findIndex((item) => item.id === active.id) : -1;
+
   return (
     <section className="space-y-4" aria-label="Отработка вопросов">
+      {/* Вход в звонок с текущего вопроса: номер берётся из полного списка,
+          фильтр темы его не сдвигает. */}
+      <div className="flex justify-end">
+        <VoiceAnswerButton
+          focus={
+            active
+              ? {
+                  subjectSlug,
+                  sectionId,
+                  kind: "colloquium",
+                  questionId: String(active.id),
+                  questionIndex: activeIndex >= 0 ? activeIndex : 0,
+                  total: questions.length,
+                }
+              : null
+          }
+          questions={questions.map((item) => ({ id: String(item.id), text: item.question || item.title, answer: item.answer }))}
+        />
+      </div>
+
       <ProgressPanel items={questions} topics={topics} map={map} onNext={goNext} />
 
       <div className="card space-y-3 p-4">

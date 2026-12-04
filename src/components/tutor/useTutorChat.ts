@@ -389,6 +389,21 @@ export function useTutorChat() {
     return text;
   },[]);
 
+  /**
+   * Вердикт устного экзаменатора: сервер сверяет ответ с эталоном
+   * (`POST /api/v1/ai/oral-check`, `docs/ORAL-EXAM.md`). Ошибки — русским
+   * текстом; экран экзаменатора показывает их вместо вердикта.
+   */
+  const checkOral=useCallback(async(input:import("@/components/tutor/call/oral/types").OralCheckInput):Promise<import("@/components/tutor/call/oral/types").OralCheckResult>=>{
+    const r=await api<import("@/components/tutor/call/oral/types").OralCheckResult>(endpoints.features.aiOralCheck(),{
+      method:"POST",
+      body:JSON.stringify(input),
+      timeoutMs:45000,
+    });
+    if(!r.ok) throw new Error(describeApiError(r.error));
+    return r.data;
+  },[]);
+
   /** Чипы источников конкретного ответа (пусто — панель не рисуется). */
   const sourcesFor = useCallback((messageId:string):TutorSourceChip[] => sourcesByMessage[messageId]||[], [sourcesByMessage]);
 
@@ -407,7 +422,7 @@ export function useTutorChat() {
     mobileList, setMobileList, bottomRef, inputRef,
     mode, setMode, subjectSlug, setSubjectSlug,
     keyboardInset, modelsFor, anyPlatformAvailable,
-    loadConversation, newChat, removeChat, send, askVoice, transcribeTurn,
+    loadConversation, newChat, removeChat, send, askVoice, transcribeTurn, checkOral,
     sourcesByMessage, sourcesFor,
     pickAttachment, onKeyDown, chooseProvider, applyCnsStarter,
     callOpen, openCall, closeCall, callTriggerRef,
