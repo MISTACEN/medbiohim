@@ -17,7 +17,7 @@ export const BREAKDOWN_KEY_PREFIX = "breakdown:";
  * Версия формата payload. Растёт, когда меняется смысл полей: старые записи
  * тогда остаются читаемыми, но POST без `force` их перегенерирует.
  */
-export const BREAKDOWN_SCHEMA_VERSION = 1;
+export const BREAKDOWN_SCHEMA_VERSION = 2; // v2: источник не выдумывается, спорный ключ объясняется
 
 /** Потолок на markdown: site_content — jsonb, гигантский ответ там не нужен. */
 export const BREAKDOWN_MAX_CHARS = 20000;

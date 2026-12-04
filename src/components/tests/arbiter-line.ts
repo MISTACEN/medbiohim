@@ -52,7 +52,7 @@ export function arbiterLine(
   const text = arbiter.verdict === "both"
     ? `Перепроверка: оба ответа неверны — правильный ${correctLabel(arbiter.correct, options) || "указан в разборе"}`
     : arbiter.verdict === "user"
-      ? "Перепроверка: правы вы, в ключе ошибка"
+      ? "Перепроверка: возможно, в ключе ошибка — сверьтесь с методичкой"
       : "Перепроверка: ключ верен";
   return { text, disagree: Boolean(stated && stated !== arbiter.verdict) };
 }

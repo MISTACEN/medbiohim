@@ -30,7 +30,7 @@ describe("arbiterLine", () => {
 
   it("прав студент — строка прямо говорит об ошибке в ключе", () => {
     const line = arbiterLine(check("user", "A"), "**В ключе ошибка: ваш ответ вернее.**");
-    expect(line?.text).toBe("Перепроверка: правы вы, в ключе ошибка");
+    expect(line?.text).toBe("Перепроверка: возможно, в ключе ошибка — сверьтесь с методичкой");
     expect(line?.disagree).toBe(false);
   });
 

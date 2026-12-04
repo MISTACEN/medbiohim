@@ -126,8 +126,10 @@ test("разбор ответа перепроверяет независимы�
   const chat = await source("../src/routes/ai/chat.ts");
   const text = await source("../src/routes/ai/helpers/text.ts");
   assert.match(chat, /ai\.post\("\/check-answer"/);
-  // Арбитр не подстраивается ни под ключ, ни под студента.
-  assert.match(chat, /не подстраивайся под ключ и не защищай студента/);
+  // Арбитр сверяется с материалом кафедры: общая литература не отменяет ключ.
+  assert.match(chat, /материал кафедры/);
+  assert.match(chat, /вердикт key/);
+  assert.match(chat, /Уверен меньше чем на 80/);
   assert.match(chat, /"verdict":"key\|user\|both"/);
   assert.match(text, /export function parseAnswerCheck/);
   // Фронт спрашивает арбитра параллельно с разбором и показывает расхождение.
