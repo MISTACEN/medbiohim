@@ -19,13 +19,21 @@ const api = vi.hoisted(() => ({
 
 const voice = vi.hoisted(() => ({
   onUtterance: null as null | ((text: string) => Promise<string>),
+  onTranscribe: null as null | ((input: { audioBase64: string; mime: string; durationMs: number }) => Promise<string>),
   start: vi.fn(),
   stop: vi.fn(),
+  startTurn: vi.fn(),
+  stopTurn: vi.fn(),
+  mode: "stream" as "stream" | "record",
   status: "listening" as "listening" | "unsupported",
   supported: true,
 }));
 
+// transcribeTurn ходит в API напрямую — сеть подменяем, чтобы проверить путь.
+const client = vi.hoisted(() => ({ api: vi.fn() }));
+
 vi.mock("@/lib/features-api", () => api);
+vi.mock("@/lib/api/client", () => client);
 vi.mock("@/lib/api", () => ({
   listSubjectsCatalog: vi.fn(async () => ({ ok: true, data: { items: [] } })),
   getTrainerFeedCard: vi.fn(),
@@ -36,20 +44,31 @@ vi.mock("@/components/ai/TutorMarkdown", () => ({
   TutorMarkdown: ({ content }: { content: string }) => <span>{content}</span>,
 }));
 vi.mock("@/components/tutor/call/engine/useVoiceCall", () => ({
-  useVoiceCall: (options: { onUtterance: (text: string) => Promise<string> }) => {
+  useVoiceCall: (options: {
+    onUtterance: (text: string) => Promise<string>;
+    onTranscribe?: (input: { audioBase64: string; mime: string; durationMs: number }) => Promise<string>;
+  }) => {
     voice.onUtterance = options.onUtterance;
+    voice.onTranscribe = options.onTranscribe ?? null;
     return {
       supported: voice.supported,
+      mode: voice.mode,
       status: voice.status,
       turns: [],
       interim: "",
       muted: false,
       seconds: 3,
       error: null,
+      recording: false,
+      permission: "granted",
       start: voice.start,
       stop: voice.stop,
       toggleMute: vi.fn(),
       interrupt: vi.fn(),
+      startTurn: voice.startTurn,
+      stopTurn: voice.stopTurn,
+      retry: vi.fn(),
+      requestPermission: vi.fn(async () => "granted"),
     };
   },
 }));
@@ -66,6 +85,8 @@ beforeEach(() => {
   // jsdom не умеет scrollIntoView — тьютор прокручивает ленту после каждого ответа.
   Element.prototype.scrollIntoView = vi.fn();
   voice.onUtterance = null;
+  voice.onTranscribe = null;
+  voice.mode = "stream";
   voice.status = "listening";
   voice.supported = true;
   api.aiConversations.mockResolvedValue({ ok: true, data: { items: [CONV] } });
@@ -123,6 +144,30 @@ describe("Звонок в тьюторе", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(voice.stop).toHaveBeenCalled();
     expect(document.activeElement).toBe(callButton);
+  });
+
+  it("record-режим: большая кнопка «Говорить» и распознавание через страницу", async () => {
+    voice.mode = "record";
+    client.api.mockResolvedValue({ ok: true, data: { text: "что такое ЦНС" } });
+    await openCall();
+
+    await screen.findByRole("heading", { name: "Звонок с тьютором" });
+    expect(screen.getByTestId("call-mode-note")).toHaveTextContent("Нажмите и говорите");
+
+    fireEvent.click(screen.getByRole("button", { name: "Говорить" }));
+    expect(voice.startTurn).toHaveBeenCalledTimes(1);
+
+    // Страница прокинула движку onTranscribe: запись уходит на сервер.
+    expect(voice.onTranscribe).toBeTypeOf("function");
+    let text = "";
+    await act(async () => {
+      text = await voice.onTranscribe!({ audioBase64: "QUJD", mime: "audio/webm", durationMs: 1200 });
+    });
+    expect(text).toBe("что такое ЦНС");
+    expect(client.api).toHaveBeenCalledWith(
+      "/ai/transcribe",
+      expect.objectContaining({ method: "POST" }),
+    );
   });
 
   it("без поддержки речи показывает плашку и не открывает экран", async () => {

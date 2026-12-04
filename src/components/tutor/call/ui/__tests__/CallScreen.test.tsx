@@ -20,6 +20,10 @@ const screenToEngine: VoiceCall extends EngineResult ? true : never = true;
 function makeCall(overrides: Partial<VoiceCall> = {}): VoiceCall {
   return {
     supported: true,
+    // Новые поля мобильного контракта: по умолчанию — десктопный stream.
+    mode: "stream",
+    recording: false,
+    permission: "granted",
     status: "listening",
     turns: [],
     interim: "",
@@ -30,6 +34,10 @@ function makeCall(overrides: Partial<VoiceCall> = {}): VoiceCall {
     stop: vi.fn(),
     toggleMute: vi.fn(),
     interrupt: vi.fn(),
+    startTurn: vi.fn(async () => {}),
+    stopTurn: vi.fn(),
+    retry: vi.fn(),
+    requestPermission: vi.fn(async () => "granted" as const),
     ...overrides,
   };
 }
@@ -169,8 +177,9 @@ describe("CallScreen: ошибка", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Микрофон занят другим приложением");
     expect(screen.queryByRole("button", { name: /микрофон/i })).toBeNull();
 
+    // «Повторить» — движковый retry: он перезапускает звонок без перезагрузки.
     fireEvent.click(screen.getByRole("button", { name: "Повторить" }));
-    expect(call.start).toHaveBeenCalledTimes(1);
+    expect(call.retry).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Завершить" }));
     expect(call.stop).toHaveBeenCalledTimes(1);

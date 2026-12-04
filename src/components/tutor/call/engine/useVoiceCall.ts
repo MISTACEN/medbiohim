@@ -1,18 +1,35 @@
 "use client";
 
 /**
- * Движок режима «звонок с ИИ»: непрерывное распознавание речи, автоотправка
- * реплики по паузе, чтение ответа и barge-in.
+ * Движок режима «звонок с ИИ»: непрерывное распознавание речи (stream) или
+ * запись по кнопке (record), автоотправка реплики, чтение ответа и barge-in.
  *
- * Сеть здесь не трогаем: текст реплики уходит в `onUtterance`, интегратор
- * возвращает готовый ответ, который движок озвучивает. Требования — docs/VOICE-CALL.md.
+ * Сеть здесь не трогаем: текст реплики уходит в `onUtterance`, запись — в
+ * `onTranscribe`. Требования — docs/VOICE-CALL.md и docs/VOICE-CALL-MOBILE.md.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { clean, getRecognitionCtor, pickRussianVoice, synthScope } from "./speech";
-import type { Recognition, RecognitionResultEvent } from "./speech";
-import type { CallStatus, CallTurn, VoiceCall, VoiceCallOptions } from "./types";
+import { isMobilePointer } from "./device";
+import { requestMicPermission } from "./permission";
+import { hasRecorderSupport } from "./recorder";
+import { createRecordTurn } from "./recordTurn";
+import type { RecordTurn } from "./recordTurn";
+import { clean, getRecognitionCtor, synthScope } from "./speech";
+import { createStreamRecognition } from "./streamRecognition";
+import type { StreamRecognition } from "./streamRecognition";
+import { createSpeaker } from "./tts";
+import type { Speaker } from "./tts";
+import type {
+  CallMode,
+  CallStatus,
+  CallTurn,
+  MicPermission,
+  VoiceCall,
+  VoiceCallOptions,
+} from "./types";
+import { acquireWakeLock, releaseWakeLock } from "./wakeLock";
+import type { WakeLockSentinelLike } from "./wakeLock";
 
 export type { CallStatus, CallTurn } from "./types";
 
@@ -21,26 +38,42 @@ export type UseVoiceCallOptions = VoiceCallOptions;
 
 export const DEFAULT_SILENCE_MS = 800;
 
-/** Chrome закрывает сессию распознавания после тишины — перезапускаем с паузой. */
-const RESTART_DELAY_MS = 250;
-/** Потолок подряд идущих перезапусков без единого распознанного слова. */
-const MAX_RESTARTS = 5;
+const MIC_DENIED_MESSAGE =
+  "Доступ к микрофону запрещён. Разрешите его в настройках браузера и нажмите «Повторить».";
+
+/**
+ * Режим выбирается один раз при старте: есть SpeechRecognition — stream,
+ * иначе MediaRecorder + onTranscribe — record, иначе звонок невозможен.
+ */
+function resolveMode(hasTranscribe: boolean): CallMode | null {
+  if (getRecognitionCtor()) return "stream";
+  if (hasTranscribe && hasRecorderSupport()) return "record";
+  return null;
+}
 
 export function useVoiceCall({
   onUtterance,
+  onTranscribe,
   lang = "ru-RU",
   silenceMs = DEFAULT_SILENCE_MS,
 }: UseVoiceCallOptions): VoiceCall {
-  const [supported, setSupported] = useState(() => getRecognitionCtor() !== null);
-  const [status, setStatus] = useState<CallStatus>("idle");
+  const [mode, setMode] = useState<CallMode>(() => resolveMode(Boolean(onTranscribe)) ?? "stream");
+  const [supported, setSupported] = useState(() => resolveMode(Boolean(onTranscribe)) !== null);
+  const [status, setStatus] = useState<CallStatus>(() =>
+    resolveMode(Boolean(onTranscribe)) ? "idle" : "unsupported",
+  );
   const [turns, setTurns] = useState<CallTurn[]>([]);
   const [interim, setInterim] = useState("");
   const [muted, setMuted] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [recording, setRecording] = useState(false);
+  const [permission, setPermission] = useState<MicPermission>("unknown");
 
   const onUtteranceRef = useRef(onUtterance);
   onUtteranceRef.current = onUtterance;
+  const onTranscribeRef = useRef(onTranscribe);
+  onTranscribeRef.current = onTranscribe;
   const langRef = useRef(lang);
   langRef.current = lang;
   const silenceRef = useRef(silenceMs);
@@ -51,25 +84,19 @@ export function useVoiceCall({
   const mutedRef = useRef(false);
   const deniedRef = useRef(false);
   const statusRef = useRef<CallStatus>("idle");
-  const interimRef = useRef("");
-  const restartsRef = useRef(0);
   const turnIdRef = useRef(0);
   const requestSeqRef = useRef(0);
-  const speechSeqRef = useRef(0);
-  const queueRef = useRef<string[]>([]);
-  const speakingNowRef = useRef(false);
-  /** Текст, уже отправленный по паузе: его же финальный результат не шлём второй раз. */
-  const pendingInterimSentRef = useRef("");
-  const recognitionRef = useRef<Recognition | null>(null);
-  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const restartTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const speakNextRef = useRef<() => void>(() => {});
-  const startRecognitionRef = useRef<() => void>(() => {});
-  const scheduleRestartRef = useRef<() => void>(() => {});
+  const speakerRef = useRef<Speaker | null>(null);
+  const streamRef = useRef<StreamRecognition | null>(null);
+  const recordTurnRef = useRef<RecordTurn | null>(null);
+  const wakeRef = useRef<WakeLockSentinelLike | null>(null);
+  const modeRef = useRef<CallMode>(mode);
+  const mobileRef = useRef(false);
+  const permissionRef = useRef<MicPermission>("unknown");
+  const permissionRequestRef = useRef<Promise<MicPermission> | null>(null);
+  const recordingRef = useRef(false);
   const submitRef = useRef<(text: string) => void>(() => {});
-  const handleResultRef = useRef<(event: RecognitionResultEvent) => void>(() => {});
-  const handleErrorRef = useRef<(event: { error?: string }) => void>(() => {});
 
   const applyStatus = useCallback((next: CallStatus) => {
     statusRef.current = next;
@@ -77,22 +104,7 @@ export function useVoiceCall({
   }, []);
 
   const applyInterim = useCallback((next: string) => {
-    interimRef.current = next;
     if (mountedRef.current) setInterim(next);
-  }, []);
-
-  const clearSilenceTimer = useCallback(() => {
-    if (silenceTimerRef.current !== null) {
-      clearTimeout(silenceTimerRef.current);
-      silenceTimerRef.current = null;
-    }
-  }, []);
-
-  const clearRestartTimer = useCallback(() => {
-    if (restartTimerRef.current !== null) {
-      clearTimeout(restartTimerRef.current);
-      restartTimerRef.current = null;
-    }
   }, []);
 
   const stopTick = useCallback(() => {
@@ -109,99 +121,108 @@ export function useVoiceCall({
     }, 1000);
   }, [stopTick]);
 
-  /** Снять все обработчики, чтобы abort не вызвал onend с перезапуском. */
-  const detachRecognition = useCallback((recognition: Recognition | null) => {
-    if (!recognition) return;
-    recognition.onresult = null;
-    recognition.onerror = null;
-    recognition.onend = null;
-    try {
-      recognition.abort();
-    } catch {
-      /* сессия уже закрыта */
-    }
-  }, []);
-
+  /** Отменить чтение: очередь чистится, barge-in и stop идут сюда. */
   const cancelSpeech = useCallback(() => {
-    speechSeqRef.current += 1;
-    queueRef.current = [];
-    speakingNowRef.current = false;
-    const synth = synthScope();
-    if (!synth) return;
+    const speaker = speakerRef.current;
+    if (speaker) {
+      speaker.cancel();
+      return;
+    }
     try {
-      synth.cancel();
+      synthScope()?.cancel();
     } catch {
       /* старый браузер */
     }
   }, []);
 
-  const speakNext = useCallback(() => {
-    if (!activeRef.current) {
-      queueRef.current = [];
-      return;
-    }
-    const next = queueRef.current.shift();
-    const synth = synthScope();
-    if (next === undefined || !synth) {
-      queueRef.current = [];
-      speakingNowRef.current = false;
-      if (statusRef.current === "speaking") {
+  const failMic = useCallback(
+    (message: string) => {
+      deniedRef.current = true;
+      activeRef.current = false;
+      requestSeqRef.current += 1;
+      stopTick();
+      streamRef.current?.stop();
+      cancelSpeech();
+      recordTurnRef.current?.cancel();
+      applyInterim("");
+      setError(message);
+      applyStatus("error");
+    },
+    [applyInterim, applyStatus, cancelSpeech, stopTick],
+  );
+
+  const ensureStream = useCallback((): StreamRecognition => {
+    if (streamRef.current) return streamRef.current;
+    streamRef.current = createStreamRecognition({
+      getLang: () => langRef.current,
+      getSilenceMs: () => silenceRef.current,
+      isActive: () => activeRef.current,
+      isMuted: () => mutedRef.current,
+      isDenied: () => deniedRef.current,
+      isMobile: () => mobileRef.current,
+      getStatus: () => statusRef.current,
+      setStatus: applyStatus,
+      setInterim: applyInterim,
+      setError: (message) => {
+        if (mountedRef.current) setError(message);
+      },
+      submit: (text) => submitRef.current(text),
+      cancelSpeech,
+      onFatal: failMic,
+      onUnsupported: () => {
+        setSupported(false);
+        applyStatus("unsupported");
+      },
+    });
+    return streamRef.current;
+  }, [applyInterim, applyStatus, cancelSpeech, failMic]);
+
+  const ensureSpeaker = useCallback((): Speaker => {
+    if (speakerRef.current) return speakerRef.current;
+    const speaker = createSpeaker({
+      synth: synthScope(),
+      lang: () => langRef.current,
+      createUtterance: (text) => {
+        try {
+          return new SpeechSynthesisUtterance(text);
+        } catch {
+          return null;
+        }
+      },
+      onSpeakingChange: (speaking) => {
+        if (!mountedRef.current || !activeRef.current) return;
+        if (speaking) {
+          applyStatus("speaking");
+          // Телефон: микрофон эксклюзивен, пока читаем — не слушаем.
+          if (mobileRef.current) ensureStream().pause();
+          return;
+        }
+        if (statusRef.current === "speaking") applyStatus("listening");
+        ensureStream().resume();
+      },
+    });
+    speakerRef.current = speaker;
+    return speaker;
+  }, [applyStatus, ensureStream]);
+
+  /** Поставить ответ в очередь чтения; false — читать нечем. */
+  const speakAnswer = useCallback(
+    (text: string) => {
+      const accepted = ensureSpeaker().speak(text);
+      if (!accepted) {
         applyStatus("listening");
+        return;
       }
-      return;
-    }
-    const seq = speechSeqRef.current;
-    let utterance: SpeechSynthesisUtterance | null = null;
-    try {
-      utterance = new SpeechSynthesisUtterance(next);
-    } catch {
-      utterance = null;
-    }
-    if (!utterance) {
-      queueRef.current = [];
-      speakingNowRef.current = false;
-      applyStatus("listening");
-      return;
-    }
-    utterance.lang = langRef.current;
-    utterance.rate = 1;
-    const voice = pickRussianVoice(synth.getVoices?.() ?? [], langRef.current);
-    if (voice) utterance.voice = voice;
-
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      // Отменили (barge-in/stop) — очередь уже очищена, состояние не трогаем.
-      if (seq !== speechSeqRef.current) return;
-      if (!mountedRef.current || !activeRef.current) return;
-      speakNextRef.current();
-    };
-    utterance.onend = finish;
-    utterance.onerror = finish;
-
-    speakingNowRef.current = true;
-    applyStatus("speaking");
-    try {
-      synth.speak(utterance);
-    } catch {
-      finish();
-    }
-  }, [applyStatus]);
-  speakNextRef.current = speakNext;
-
-  const enqueueSpeech = useCallback((text: string) => {
-    const cleanText = text.trim();
-    if (!cleanText || !activeRef.current) return;
-    queueRef.current.push(cleanText);
-    if (!speakingNowRef.current) speakNextRef.current();
-  }, []);
+      applyStatus("speaking");
+      if (mobileRef.current) ensureStream().pause();
+    },
+    [applyStatus, ensureSpeaker, ensureStream],
+  );
 
   const submit = useCallback(
     async (raw: string) => {
       const text = clean(raw);
       if (!text || !activeRef.current || mutedRef.current) return;
-      clearSilenceTimer();
       applyInterim("");
       turnIdRef.current += 1;
       const userTurn: CallTurn = {
@@ -237,260 +258,162 @@ export function useVoiceCall({
         { id: `turn-${turnIdRef.current}`, role: "assistant", text: answer, at: Date.now() },
       ]);
       setError(null);
-      enqueueSpeech(answer);
+      speakAnswer(answer);
     },
-    [applyInterim, applyStatus, clearSilenceTimer, enqueueSpeech],
+    [applyInterim, applyStatus, speakAnswer],
   );
   submitRef.current = submit;
 
-  const flush = useCallback((raw: string) => {
-    const text = clean(raw);
-    if (text) void submitRef.current(text);
-  }, []);
-
-  const scheduleSilence = useCallback(
-    (text: string) => {
-      clearSilenceTimer();
-      if (!text || mutedRef.current) return;
-      silenceTimerRef.current = setTimeout(() => {
-        silenceTimerRef.current = null;
-        if (!activeRef.current || mutedRef.current) return;
-        const pending = interimRef.current;
-        if (!pending) return;
-        pendingInterimSentRef.current = pending;
-        applyInterim("");
-        flush(pending);
-      }, Math.max(0, silenceRef.current));
-    },
-    [applyInterim, clearSilenceTimer, flush],
-  );
-
-  const handleResult = useCallback(
-    (event: RecognitionResultEvent) => {
-      if (!activeRef.current) return;
-      restartsRef.current = 0;
-
-      let finalText = "";
-      let interimText = "";
-      const results = event?.results;
-      const from = event?.resultIndex ?? 0;
-      if (results) {
-        for (let index = from; index < results.length; index += 1) {
-          const result = results[index];
-          if (!result) continue;
-          const chunk = String(result[0]?.transcript ?? "");
-          if (!chunk) continue;
-          if (result.isFinal) finalText += `${chunk} `;
-          else interimText += chunk;
-        }
+  const requestPermission = useCallback(async (): Promise<MicPermission> => {
+    if (permissionRequestRef.current) return permissionRequestRef.current;
+    const pending = (async (): Promise<MicPermission> => {
+      const result = await requestMicPermission();
+      if (result === "unknown") return result;
+      permissionRef.current = result;
+      if (!mountedRef.current) return result;
+      setPermission(result);
+      if (result === "denied") {
+        setError(MIC_DENIED_MESSAGE);
+        if (activeRef.current) applyStatus("error");
       }
-      const finalClean = clean(finalText);
-      const interimClean = clean(interimText);
+      return result;
+    })();
+    permissionRequestRef.current = pending;
+    try {
+      return await pending;
+    } finally {
+      permissionRequestRef.current = null;
+    }
+  }, [applyStatus]);
 
-      // Barge-in: студент заговорил, пока читали ответ — режем чтение сразу.
-      if ((finalClean || interimClean) && statusRef.current === "speaking") {
-        cancelSpeech();
-        applyStatus("thinking");
-      }
+  const ensureRecordTurn = useCallback((): RecordTurn => {
+    if (recordTurnRef.current) return recordTurnRef.current;
+    recordTurnRef.current = createRecordTurn({
+      isActive: () => activeRef.current,
+      isMuted: () => mutedRef.current,
+      getPermission: () => permissionRef.current,
+      requestPermission,
+      getOnTranscribe: () => onTranscribeRef.current,
+      setStatus: applyStatus,
+      setError: (message) => {
+        if (mountedRef.current) setError(message);
+      },
+      setRecording: (value) => {
+        recordingRef.current = value;
+        if (mountedRef.current) setRecording(value);
+      },
+      submit: (text) => submitRef.current(text),
+      cancelSpeech,
+    });
+    return recordTurnRef.current;
+  }, [applyStatus, cancelSpeech, requestPermission]);
 
-      if (interimClean) {
-        if (interimClean !== pendingInterimSentRef.current) pendingInterimSentRef.current = "";
-        applyInterim(interimClean);
-        scheduleSilence(interimClean);
+  /** Общий запуск: `start()` — с новым разговором, `retry()` — поверх ошибки. */
+  const begin = useCallback(
+    (resetTurns: boolean) => {
+      const nextMode = resolveMode(Boolean(onTranscribeRef.current));
+      if (!nextMode) {
+        setSupported(false);
+        applyStatus("unsupported");
+        return;
       }
 
-      if (finalClean) {
-        clearSilenceTimer();
-        applyInterim("");
-        const alreadySent = finalClean === pendingInterimSentRef.current;
-        pendingInterimSentRef.current = "";
-        if (!alreadySent) flush(finalClean);
-      }
-    },
-    [applyInterim, applyStatus, cancelSpeech, clearSilenceTimer, flush, scheduleSilence],
-  );
-  handleResultRef.current = handleResult;
-
-  const failMic = useCallback(
-    (message: string) => {
-      deniedRef.current = true;
+      // Сначала гасим прошлую сессию, чтобы её обработчики не ожили.
       activeRef.current = false;
-      requestSeqRef.current += 1;
-      clearSilenceTimer();
-      clearRestartTimer();
       stopTick();
+      streamRef.current?.reset();
+      recordTurnRef.current?.cancel();
       cancelSpeech();
-      const recognition = recognitionRef.current;
-      recognitionRef.current = null;
-      detachRecognition(recognition);
+      void releaseWakeLock(wakeRef.current);
+      wakeRef.current = null;
+
+      modeRef.current = nextMode;
+      setMode(nextMode);
+      setSupported(true);
+      activeRef.current = true;
+      deniedRef.current = false;
+      mutedRef.current = false;
+      setMuted(false);
+      permissionRequestRef.current = null;
+      requestSeqRef.current += 1;
+      speakerRef.current = null;
+      mobileRef.current = isMobilePointer();
+
+      if (resetTurns) {
+        turnIdRef.current = 0;
+        setTurns([]);
+        setSeconds(0);
+      }
       applyInterim("");
-      setError(message);
-      applyStatus("error");
+      setError(null);
+      applyStatus(nextMode === "stream" ? "connecting" : "listening");
+      startTick();
+
+      if (nextMode === "stream") ensureStream().start();
+      else ensureRecordTurn();
+
+      void acquireWakeLock().then((sentinel) => {
+        if (!sentinel) return;
+        if (!activeRef.current) {
+          void releaseWakeLock(sentinel);
+          return;
+        }
+        wakeRef.current = sentinel;
+      });
     },
     [
       applyInterim,
       applyStatus,
       cancelSpeech,
-      clearRestartTimer,
-      clearSilenceTimer,
-      detachRecognition,
+      ensureRecordTurn,
+      ensureStream,
+      startTick,
       stopTick,
     ],
   );
 
-  const handleError = useCallback(
-    (event: { error?: string }) => {
-      if (!activeRef.current) return;
-      const code = String(event?.error ?? "");
-      if (code === "aborted") return;
-      // Тишина — не ошибка: продолжаем слушать и не считаем это сбоем,
-      // иначе долгая пауза в разговоре исчерпает лимит перезапусков.
-      if (code === "no-speech") {
-        restartsRef.current = 0;
-        return;
-      }
-      if (code === "not-allowed" || code === "service-not-allowed") {
-        failMic(
-          "Доступ к микрофону запрещён. Разрешите его в настройках браузера и нажмите «Повторить».",
-        );
-        return;
-      }
-      if (code === "audio-capture") {
-        failMic("Микрофон не найден. Подключите его или продолжайте текстом.");
-        return;
-      }
-      if (code === "network") {
-        setError("Проблемы с распознаванием речи — проверьте соединение.");
-        return;
-      }
-      setError("Не удалось распознать речь — попробуйте ещё раз.");
-    },
-    [failMic],
-  );
-  handleErrorRef.current = handleError;
-
-  const scheduleRestart = useCallback(() => {
-    if (!activeRef.current || mutedRef.current || deniedRef.current) return;
-    if (restartTimerRef.current !== null) return;
-    if (restartsRef.current >= MAX_RESTARTS) {
-      failMic("Распознавание речи остановилось. Нажмите «Повторить».");
-      return;
-    }
-    restartsRef.current += 1;
-    restartTimerRef.current = setTimeout(() => {
-      restartTimerRef.current = null;
-      startRecognitionRef.current();
-    }, RESTART_DELAY_MS);
-  }, [failMic]);
-  scheduleRestartRef.current = scheduleRestart;
-
-  const startRecognition = useCallback(() => {
-    if (!activeRef.current || mutedRef.current || deniedRef.current) return;
-    if (recognitionRef.current) return;
-    const Ctor = getRecognitionCtor();
-    if (!Ctor) {
-      setSupported(false);
-      applyStatus("unsupported");
-      return;
-    }
-    let recognition: Recognition;
-    try {
-      recognition = new Ctor();
-    } catch {
-      failMic("Не удалось запустить микрофон. Разрешите доступ и нажмите «Повторить».");
-      return;
-    }
-    recognition.lang = langRef.current;
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.onresult = (event) => handleResultRef.current(event);
-    recognition.onerror = (event) => handleErrorRef.current(event);
-    recognition.onend = () => {
-      if (recognitionRef.current === recognition) recognitionRef.current = null;
-      if (!activeRef.current || deniedRef.current || mutedRef.current) return;
-      if (statusRef.current === "error") return;
-      scheduleRestartRef.current();
-    };
-    recognitionRef.current = recognition;
-    try {
-      recognition.start();
-    } catch {
-      recognitionRef.current = null;
-      scheduleRestartRef.current();
-      return;
-    }
-    if (statusRef.current === "connecting") applyStatus("listening");
-  }, [applyStatus, failMic]);
-  startRecognitionRef.current = startRecognition;
-
   const start = useCallback(() => {
     if (activeRef.current) return;
-    if (!getRecognitionCtor()) {
-      setSupported(false);
-      applyStatus("unsupported");
-      return;
-    }
-    cancelSpeech();
-    clearSilenceTimer();
-    clearRestartTimer();
-    requestSeqRef.current += 1;
-    turnIdRef.current = 0;
-    deniedRef.current = false;
-    restartsRef.current = 0;
-    pendingInterimSentRef.current = "";
-    mutedRef.current = false;
-    setMuted(false);
-    activeRef.current = true;
-    setSupported(true);
-    setTurns([]);
-    setError(null);
-    setSeconds(0);
-    applyInterim("");
-    applyStatus("connecting");
-    startTick();
-    startRecognitionRef.current();
-  }, [
-    applyInterim,
-    applyStatus,
-    cancelSpeech,
-    clearRestartTimer,
-    clearSilenceTimer,
-    startTick,
-  ]);
+    begin(true);
+  }, [begin]);
+
+  const retry = useCallback(() => {
+    if (recordingRef.current) recordTurnRef.current?.cancel();
+    begin(false);
+  }, [begin]);
 
   const stop = useCallback(() => {
     activeRef.current = false;
     requestSeqRef.current += 1;
-    clearSilenceTimer();
-    clearRestartTimer();
     stopTick();
-    const recognition = recognitionRef.current;
-    recognitionRef.current = null;
-    detachRecognition(recognition);
+    streamRef.current?.stop();
+    recordTurnRef.current?.cancel();
     cancelSpeech();
     applyInterim("");
     applyStatus("idle");
-  }, [applyInterim, applyStatus, cancelSpeech, clearRestartTimer, clearSilenceTimer, detachRecognition, stopTick]);
+    const wake = wakeRef.current;
+    wakeRef.current = null;
+    void releaseWakeLock(wake);
+  }, [applyInterim, applyStatus, cancelSpeech, stopTick]);
 
   const toggleMute = useCallback(() => {
     const next = !mutedRef.current;
     mutedRef.current = next;
     setMuted(next);
     if (!activeRef.current) return;
+    if (modeRef.current === "record") {
+      if (next) recordTurnRef.current?.cancel();
+      return;
+    }
     if (next) {
-      clearSilenceTimer();
-      clearRestartTimer();
-      const recognition = recognitionRef.current;
-      recognitionRef.current = null;
-      detachRecognition(recognition);
-      applyInterim("");
+      streamRef.current?.stop();
       if (statusRef.current !== "thinking" && statusRef.current !== "speaking") {
         applyStatus("listening");
       }
       return;
     }
-    startRecognitionRef.current();
-  }, [applyInterim, applyStatus, clearRestartTimer, clearSilenceTimer, detachRecognition]);
+    ensureStream().start();
+  }, [applyStatus, ensureStream]);
 
   const interrupt = useCallback(() => {
     cancelSpeech();
@@ -498,41 +421,69 @@ export function useVoiceCall({
       applyStatus("idle");
       return;
     }
+    if (modeRef.current === "record") {
+      if (!recordingRef.current) applyStatus("listening");
+      return;
+    }
     applyInterim("");
     applyStatus("listening");
-    startRecognitionRef.current();
-  }, [applyInterim, applyStatus, cancelSpeech]);
+    ensureStream().start();
+  }, [applyInterim, applyStatus, cancelSpeech, ensureStream]);
+
+  const startTurn = useCallback(async () => {
+    if (modeRef.current !== "record" || !activeRef.current) return;
+    await ensureRecordTurn().start();
+  }, [ensureRecordTurn]);
+
+  const stopTurn = useCallback(() => {
+    if (modeRef.current !== "record") return;
+    recordTurnRef.current?.stop();
+  }, []);
+
+  const cancelTurn = useCallback(() => {
+    if (modeRef.current !== "record") return;
+    recordTurnRef.current?.cancel();
+    if (activeRef.current) applyStatus("listening");
+  }, [applyStatus]);
 
   useEffect(() => {
     mountedRef.current = true;
-    const Ctor = getRecognitionCtor();
-    setSupported(Boolean(Ctor));
-    if (!Ctor) applyStatus("unsupported");
+    const available = resolveMode(Boolean(onTranscribeRef.current));
+    setSupported(available !== null);
+    if (!available) applyStatus("unsupported");
     return () => {
       mountedRef.current = false;
       activeRef.current = false;
       requestSeqRef.current += 1;
-      clearSilenceTimer();
-      clearRestartTimer();
       stopTick();
-      const recognition = recognitionRef.current;
-      recognitionRef.current = null;
-      detachRecognition(recognition);
+      streamRef.current?.stop();
+      recordTurnRef.current?.cancel();
       cancelSpeech();
+      const wake = wakeRef.current;
+      wakeRef.current = null;
+      void releaseWakeLock(wake);
     };
-  }, [applyStatus, cancelSpeech, clearRestartTimer, clearSilenceTimer, detachRecognition, stopTick]);
+  }, [applyStatus, cancelSpeech, stopTick]);
 
   return {
     supported,
+    mode,
     status,
     turns,
     interim,
     muted,
     seconds,
     error,
+    recording,
+    permission,
     start,
     stop,
     toggleMute,
     interrupt,
+    startTurn,
+    stopTurn,
+    cancelTurn,
+    retry,
+    requestPermission,
   };
 }

@@ -9,8 +9,17 @@ import { fetchWithTimeout } from "../../../lib/fetch-with-timeout";
  * Расшифровка идёт в тот же конспект-промпт, что и PDF/фото. Groq выбран потому,
  * что whisper-large-v3 у него быстрый (×200 realtime) и ключ уже есть у воркера.
  * Без GROQ_API_KEY — честный 503 AUDIO_NOT_CONFIGURED.
+ *
+ * Таймаут по умолчанию (60 с) рассчитан на конспект. Короткой реплике звонка
+ * ждать минуту незачем: маршрут передаёт свой через `options.timeoutMs`.
  */
-export async function transcribeAudio(env: Env, base64: string, mime: string, filename: string): Promise<ImageExtract> {
+export async function transcribeAudio(
+  env: Env,
+  base64: string,
+  mime: string,
+  filename: string,
+  options: { timeoutMs?: number } = {},
+): Promise<ImageExtract> {
   const key = String(env.GROQ_API_KEY || "").trim();
   if (!key) {
     return { text: "", code: "AUDIO_NOT_CONFIGURED", message: "Расшифровка аудио не настроена на сервере" };
@@ -26,7 +35,7 @@ export async function transcribeAudio(env: Env, base64: string, mime: string, fi
     method: "POST",
     headers: { authorization: `Bearer ${key}` },
     body: form,
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(Math.max(5_000, Math.min(120_000, options.timeoutMs ?? 60_000))),
   });
   if (!res.ok) {
     const detail = (await res.text()).slice(0, 300);

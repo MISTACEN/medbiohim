@@ -18,6 +18,8 @@ import {
 import { createMyLecture } from "@/lib/api/myLectures";
 import { listSubjectsCatalog } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
+import { api } from "@/lib/api/client";
+import { endpoints } from "@/lib/endpoints";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 
 import { FALLBACK_MODELS, VISION_PROVIDERS, type TutorNotesResult } from "./model";
@@ -41,6 +43,9 @@ import {
  */
 export const VOICE_STYLE_SUFFIX =
   "\n\n[Режим звонка: ответ читают вслух. Ответь 2–4 короткими предложениями подряд, без списков, таблиц и заголовков. Если нужен подробный разбор — предложи открыть чат и продолжить текстом.]";
+
+/** Лимит записи на сервере: 1,5 МБ base64 за одну реплику звонка. */
+export const TRANSCRIBE_LIMIT_B64 = 1_500_000;
 
 /** Суффикс стиля нужен только модели — в истории переписки его не показываем. */
 export function stripVoiceStyle(content: string): string {
@@ -359,6 +364,31 @@ export function useTutorChat() {
     return r.data.assistant_message.content+spokenSourcesSuffix(materials.results);
   },[]);
 
+  /**
+   * Распознавание одной записанной реплики — record-режим звонка
+   * (`docs/VOICE-CALL-MOBILE.md`). Движок присылает base64 записи, mime и
+   * длительность, а обратно получает текст. Ошибки — русским текстом: их
+   * показывает экран звонка, английских сообщений платформы студент видеть
+   * не должен. Запись никуда не сохраняется, лимит — отдельная квота сервера.
+   */
+  const transcribeTurn=useCallback(async(audioBase64:string,mime:string,durationMs:number):Promise<string>=>{
+    // Движок может прислать data URL целиком — сервер ждёт чистый base64.
+    const audio_base64=String(audioBase64||"").replace(/^data:[^,]+,/,"").trim();
+    if(!audio_base64) throw new Error("Запись пустая — попробуйте ещё раз.");
+    if(audio_base64.length>TRANSCRIBE_LIMIT_B64) throw new Error("Запись слишком длинная — говорите короче и повторите.");
+    const safeDuration=Number.isFinite(durationMs)?Math.max(0,Math.round(durationMs)):0;
+    const r=await api<{text?:string}>(endpoints.features.aiTranscribe(),{
+      method:"POST",
+      body:JSON.stringify({audio_base64,mime:mime||"audio/webm",duration_ms:safeDuration}),
+      // Whisper на записи до 30 с отвечает дольше обычного POST-таймаута.
+      timeoutMs:60000,
+    });
+    if(!r.ok) throw new Error(describeApiError(r.error));
+    const text=String(r.data?.text??"").trim();
+    if(!text) throw new Error("Речь не распознана — скажите ещё раз ближе к микрофону.");
+    return text;
+  },[]);
+
   /** Чипы источников конкретного ответа (пусто — панель не рисуется). */
   const sourcesFor = useCallback((messageId:string):TutorSourceChip[] => sourcesByMessage[messageId]||[], [sourcesByMessage]);
 
@@ -377,7 +407,7 @@ export function useTutorChat() {
     mobileList, setMobileList, bottomRef, inputRef,
     mode, setMode, subjectSlug, setSubjectSlug,
     keyboardInset, modelsFor, anyPlatformAvailable,
-    loadConversation, newChat, removeChat, send, askVoice,
+    loadConversation, newChat, removeChat, send, askVoice, transcribeTurn,
     sourcesByMessage, sourcesFor,
     pickAttachment, onKeyDown, chooseProvider, applyCnsStarter,
     callOpen, openCall, closeCall, callTriggerRef,

@@ -26,7 +26,16 @@ import { CallScreen } from "@/components/tutor/call/ui/CallScreen";
  * в той же переписке, что и напечатанное, а экран только показывает состояние.
  */
 function TutorCall({ chat }: { chat: TutorChatView }) {
-  const call = useVoiceCall({ onUtterance: chat.askVoice, lang: "ru-RU" });
+  /**
+   * `onTranscribe` нужен record-режиму: движок сам сеть не трогает, записанную
+   * реплику распознаёт страница — `chat.transcribeTurn` ходит в
+   * `POST /api/v1/ai/transcribe` (`docs/VOICE-CALL-MOBILE.md`).
+   */
+  // Функция пересоздаётся на рендер, но движок держит её в ref — слушание
+  // от этого не перезапускается.
+  const onTranscribe = (input: { audioBase64: string; mime: string; durationMs: number }) =>
+    chat.transcribeTurn(input.audioBase64, input.mime, input.durationMs);
+  const call = useVoiceCall({ onUtterance: chat.askVoice, onTranscribe, lang: "ru-RU" });
 
   // Звонок живёт ровно столько, сколько открыт экран: остановку движка на
   // размонтировании он делает сам.

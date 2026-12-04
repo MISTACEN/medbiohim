@@ -40,6 +40,7 @@ const FEATURE_LABELS: Record<string, string> = {
   oral_exam: "Устный экзамен",
   notes_file: "Конспект из файла",
   notes_audio: "Конспект из аудио",
+  voice_turn: "Голосовые реплики звонка",
   lecture_cloze: "Конспект с пропусками",
   lecture_podcast: "Подкаст лекции",
   lecture_cheatsheet: "Шпаргалка лекции",
