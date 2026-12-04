@@ -69,6 +69,23 @@ describe("итоги: кнопка «Отработать ошибки»", () =>
     expect(screen.queryByRole("button", { name: /Отработать ошибки/ })).toBeNull();
   });
 
+  it("проверочный прогон открывается, только когда известен id попытки", () => {
+    const attemptId = "22222222-2222-4222-8222-222222222222";
+    const push = vi.fn();
+    const { rerender } = render(
+      <PreparationResults page={makePage({ attemptId, router: { push } as never })} />,
+    );
+
+    const button = screen.getByRole("button", { name: "Проверить: прогон по слабым" });
+    expect(button).toHaveClass("btn-secondary");
+    fireEvent.click(button);
+    expect(push).toHaveBeenCalledWith(`/tests/retest/${attemptId}`);
+
+    // Без id попытки проверочный прогон запустить нечем — кнопки нет.
+    rerender(<PreparationResults page={makePage()} />);
+    expect(screen.queryByRole("button", { name: "Проверить: прогон по слабым" })).toBeNull();
+  });
+
   it("итог отработки уходит в существующий прогресс темы", async () => {
     render(
       <PreparationResults

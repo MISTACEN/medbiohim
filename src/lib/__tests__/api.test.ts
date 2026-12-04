@@ -22,7 +22,7 @@ vi.mock("@/lib/auth/session", () => ({
   clearSessionTokens: session.clearTokens,
 }));
 
-import { api, apiCached, clearRequestCoalesceCache, invalidateApiCache, listSubjects } from "@/lib/api";
+import { api, apiCached, clearRequestCoalesceCache, getRetest, invalidateApiCache, listSubjects, startRetest } from "@/lib/api";
 
 type FakeResponse = {
   ok: boolean;
@@ -585,5 +585,116 @@ describe("B-129: 403 без английских строк платформы",
 
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error.message).toBe("Раздел закрыт для вашей группы.");
+  });
+});
+
+describe("проверочный прогон: клиентские вызовы", () => {
+  const attempt = "11111111-1111-4111-8111-111111111111";
+
+  it("getRetest просит /tests/retest?attempt=… и сохраняет до/после", async () => {
+    fetchMock.mockResolvedValue(
+      success({
+        subject: "Биохимия",
+        test: { id: "test-1", title: "Биохимия: итоговый" },
+        before: { correct: 3, total: 12 },
+        after: { correct: 11, total: 12 },
+        retest: {
+          attempt_id: "retest-1",
+          status: "submitted",
+          score: 8,
+          max_score: 9,
+          percent: 88.89,
+          answered: 9,
+          fixed: 8,
+          still_wrong: 1,
+        },
+        questions: [
+          {
+            id: "q4",
+            number: 4,
+            text: "Четвёртый",
+            options: [{ key: "Б", label: "Второй", correct: true }],
+            answer: "Второй",
+          },
+        ],
+      })
+    );
+
+    const result = await getRetest(attempt);
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe(`/api/v1/tests/retest?attempt=${attempt}`);
+    expect(init.method ?? "GET").toBe("GET");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.before).toEqual({ correct: 3, total: 12 });
+      expect(result.data.after).toEqual({ correct: 11, total: 12 });
+      expect(result.data.questions[0].number).toBe(4);
+      expect(result.data.retest?.still_wrong).toBe(1);
+    }
+  });
+
+  it("getRetest без повтора отдаёт after=null и пустой список без ошибок", async () => {
+    fetchMock.mockResolvedValue(
+      success({
+        subject: "Химия",
+        test: { id: "test-2", title: "Химия" },
+        before: { correct: 12, total: 12 },
+        after: null,
+        retest: null,
+        questions: [],
+      })
+    );
+
+    const result = await getRetest(attempt);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.after).toBeNull();
+      expect(result.data.retest).toBeNull();
+      expect(result.data.questions).toEqual([]);
+    }
+  });
+
+  it("startRetest отправляет POST с attempt_id и возвращает созданную попытку", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        {
+          ok: true,
+          data: {
+            subject: "Биохимия",
+            test: { id: "test-1", title: "Биохимия: итоговый" },
+            before: { correct: 3, total: 12 },
+            after: null,
+            retest: { attempt_id: "new-attempt", status: "in_progress" },
+            questions: [],
+            attempt: { id: "new-attempt", status: "in_progress" },
+          },
+          requestId: "r-start",
+        },
+        201
+      )
+    );
+
+    const result = await startRetest(attempt);
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tests/retest");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ attempt_id: attempt });
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data.attempt?.id).toBe("new-attempt");
+  });
+
+  it("404 на чужую попытку приходит ошибкой, а не пустым разбором", async () => {
+    fetchMock.mockResolvedValue(failure("NOT_FOUND", "req-404", 404, "Попытка не найдена"));
+
+    const result = await getRetest(attempt);
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("NOT_FOUND");
+      expect(result.error.message).toContain("не найдена");
+    }
   });
 });

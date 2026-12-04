@@ -43,6 +43,9 @@ export function usePreparation() {
   const [idx, setIdx] = useState(0);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [checking, setChecking] = useState<Record<string, boolean>>({});
+  // Ожидание выбора самопроверки по конкретному вопросу: не блокирует
+  // остальной экран (глобальный `loading` выключил бы навигацию).
+  const [selfBusy, setSelfBusy] = useState<Record<string, boolean>>({});
   const [grading, setGrading] = useState<Record<string, any>>({});
   const [stats, setStats] = useState<any>(null);
   const [marked, setMarked] = useState<Record<string, boolean>>({});
@@ -79,6 +82,13 @@ export function usePreparation() {
     const raw = search.get("return") || "";
     return raw.startsWith("/") && !raw.startsWith("//") ? raw : "";
   }, [search]);
+  // Id попытки для проверочного прогона. Сессии подготовки не связаны с
+  // test_attempts, поэтому он появляется, только когда сервер его вернул или
+  // экран открыт ссылкой `?attempt=<id>` с итогов попытки.
+  const attemptId = useMemo(() => {
+    const candidate = String(session?.attempt_id || stats?.attempt_id || search.get("attempt") || "");
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate) ? candidate : "";
+  }, [session, stats, search]);
   const [experience, setExperience] = useState<Experience>(
     (search.get("mode") as any) === "exam"
       ? "exam"
@@ -408,6 +418,36 @@ export function usePreparation() {
     setAnswers((prev) => ({ ...prev, [item.id]: toggleSelection(item, prev[item.id], key, isMulti) }));
   }
 
+  /**
+   * Самопроверка развёрнутого ответа: студент сравнил свой текст с эталоном и
+   * нажал «Совпало по смыслу» / «Не совпало». Выбор сохраняется на сервере с
+   * пометкой self_check — в прогрессе и разборе он виден как самопроверка, а
+   * не как автоматический вердикт.
+   */
+  async function selfAssess(questionId: string, answerText: string, matched: boolean) {
+    if (!session) return;
+    setSelfBusy((busy) => ({ ...busy, [questionId]: true }));
+    const result = await savePreparation(session.id, {
+      question_id: questionId,
+      answer_text: answerText,
+      self_assessment: matched ? "matched" : "not_matched",
+    });
+    setSelfBusy((busy) => {
+      const next = { ...busy };
+      delete next[questionId];
+      return next;
+    });
+    if (result.ok && result.data?.grading) {
+      setGrading((g) => ({
+        ...g,
+        [questionId]: { ...result.data.grading, self_assessment: matched ? "matched" : "not_matched" },
+      }));
+      setChecked((c) => ({ ...c, [questionId]: true }));
+    } else if (!result.ok) {
+      setError(describeApiError(result.error));
+    }
+  }
+
   async function retryGrading(questionId: string) {
     if (!session) return;
     const r = await retryPreparationGrading(session.id, questionId);
@@ -446,6 +486,7 @@ export function usePreparation() {
     q,
     experience,
     returnHref,
+    attemptId,
     remainingSec,
     timeExpired,
     subjectSlugForAi,
@@ -462,5 +503,7 @@ export function usePreparation() {
     startExperience,
     toggleOption,
     retryGrading,
+    selfAssess,
+    selfBusy,
   };
 }

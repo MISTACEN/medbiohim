@@ -298,6 +298,60 @@ export async function finishPreparation(sessionId: string): Promise<any> { retur
 export async function recordDrillProgress(testId: string, progress: { closed: number; total: number }) {
   return api<any>(endpoints.tests.drill(testId), { method: "POST", body: JSON.stringify(progress) });
 }
+
+/**
+ * Проверочный прогон по слабым вопросам завершённой попытки.
+ *
+ * Считает сервер: `before` — снимок исходной попытки, `after` — он же плюс
+ * исправленное в повторе (`null`, пока повтора нет), `questions` — только
+ * незачтённые вопросы с номерами исходного снимка. Клиент ничего не
+ * пересчитывает, иначе «до/после» разошлось бы с тем, что показывает API.
+ */
+export type RetestOption = { key?: string; label?: string; correct?: boolean };
+export type RetestQuestion = {
+  id: string;
+  /** Номер вопроса в исходном снимке попытки (1-based). */
+  number: number;
+  text: string;
+  options: RetestOption[];
+  /** Текст зачтённых вариантов; для открытого вопроса — очищенный эталон. */
+  answer: string;
+};
+export type RetestScore = { correct: number; total: number };
+export type RetestAttemptSummary = {
+  attempt_id: string;
+  status: string | null;
+  score: number | null;
+  max_score: number | null;
+  percent: number | null;
+  answered: number;
+  fixed: number;
+  still_wrong: number;
+};
+export type RetestPayload = {
+  subject: string;
+  test: { id: string; title: string };
+  before: RetestScore;
+  after: RetestScore | null;
+  retest: RetestAttemptSummary | null;
+  questions: RetestQuestion[];
+};
+/** POST отвечает тем же разбором плюс созданной попыткой. */
+export type RetestStarted = RetestPayload & { attempt?: { id?: string } | null };
+
+/** Разбор попытки для экрана «было / стало». */
+export async function getRetest(attemptId: string, options: RequestInit = {}) {
+  const q = new URLSearchParams({ attempt: attemptId });
+  return api<RetestPayload>(endpoints.tests.retest(q.toString()), options);
+}
+
+/** Создать повтор только по слабым вопросам попытки; дальше — обычный проход. */
+export async function startRetest(attemptId: string) {
+  return api<RetestStarted>(endpoints.tests.retest(), {
+    method: "POST",
+    body: JSON.stringify({ attempt_id: attemptId }),
+  });
+}
 export async function preparationAiReview(sessionId: string): Promise<any> { return api(endpoints.tests.preparationAiReview(sessionId), { method: "POST", body: "{}" }) as any; }
 export async function retryPreparationGrading(sessionId: string, questionId?: string): Promise<any> { return api(endpoints.tests.preparationRetryGrading(sessionId), { method: "POST", body: JSON.stringify(questionId ? { question_id: questionId } : {}) }) as any; }
 export async function getBankProgress(testId: string, groupId?: string): Promise<any> {

@@ -18,7 +18,7 @@ import { ErrorDrill } from "@/components/test-prep/ErrorDrill";
 import { weakQuestionIds } from "@/components/test-prep/error-drill";
 
 export function PreparationResults({ page }: { page: PreparationController }) {
-  const { id, meta, stats, ai, questions, answers, checked, grading, returnHref, router, fullPass } = page;
+  const { id, meta, stats, ai, questions, answers, checked, grading, returnHref, router, fullPass, attemptId } = page;
   const [drillActive, setDrillActive] = useState(false);
   const weakIds = weakQuestionIds(questions, answers, grading);
 
@@ -56,6 +56,17 @@ export function PreparationResults({ page }: { page: PreparationController }) {
             className={fullPass ? "btn-primary" : "rounded-xl border px-4 py-2 font-semibold"}
           >
             Отработать ошибки ({weakIds.length})
+          </button>
+        ) : null}
+        {/* Проверочный прогон — отдельная попытка по тем же слабым вопросам:
+            доступен, только когда экран знает id исходной попытки. */}
+        {weakIds.length > 0 && attemptId ? (
+          <button
+            type="button"
+            onClick={() => router.push(`/tests/retest/${attemptId}`)}
+            className="btn-secondary inline-flex min-h-11 items-center"
+          >
+            Проверить: прогон по слабым
           </button>
         ) : null}
         {returnHref ? (
