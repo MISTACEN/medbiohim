@@ -26,6 +26,12 @@ const KIND_LABELS: Record<string, string> = {
   guide: "Методичка",
   manual: "Методичка",
   portal: "Методичка",
+  "portal-question": "Банк вопросов",
+  "portal-lecture": "Методичка",
+  "portal-ticket": "Билет",
+  "portal-cheat": "Шпаргалка",
+  material: "Материал",
+  docx: "Разбор",
 };
 
 export function kindLabel(kind: string | undefined): string {
