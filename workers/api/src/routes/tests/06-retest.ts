@@ -1,5 +1,6 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
+import { createServiceClient } from "../../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 import { UUID, invalid } from "./shared";
 
@@ -210,10 +211,14 @@ export function registerRetestRoutes(tests: TestsRouter) {
   tests.get("/retest", requireAuth, async (c) => {
     const rid = requestId();
     const db = c.get("supabase");
+    // У роли authenticated нет SELECT на test_attempts (42501), поэтому историю
+    // читает серверный клиент; принадлежность проверяет buildRetestPayload
+    // фильтром user_id, чужая попытка неотличима от несуществующей.
+    const readDb = createServiceClient(c.env) ?? db;
     const attemptId = c.req.query("attempt") || "";
     if (!UUID.test(attemptId)) return invalid(c, rid, "Некорректный ID попытки");
     try {
-      const payload = await buildRetestPayload(db, c.get("user").id, attemptId);
+      const payload = await buildRetestPayload(readDb, c.get("user").id, attemptId);
       if (!payload) {
         const { body, status } = fail("NOT_FOUND", "Попытка не найдена", 404, rid);
         return c.json(body, status as 404);
@@ -258,7 +263,7 @@ export function registerRetestRoutes(tests: TestsRouter) {
         const { body, status } = fail("RETEST_START_UNAVAILABLE", "Сервис не вернул попытку", 503, rid);
         return c.json(body, status as 503);
       }
-      const payload = await buildRetestPayload(db, c.get("user").id, String(created.id));
+      const payload = await buildRetestPayload(createServiceClient(c.env) ?? db, c.get("user").id, String(created.id));
       if (!payload) {
         const { body, status } = fail("RETEST_UNAVAILABLE", "Попытка создана, но недоступна", 503, rid);
         return c.json(body, status as 503);
