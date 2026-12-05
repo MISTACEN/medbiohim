@@ -61,7 +61,7 @@ test("код обновляется из сети первым, картинки
   assert.ok(codeBlock.indexOf("await fetch(request)") < codeBlock.indexOf("cache.match(request)"),
     "для js/css сеть должна идти раньше кэша");
   // Картинки/шрифты: кэш первый, обновление в фоне.
-  const immutableBlock = source.slice(source.indexOf("IMMUTABLE_EXTENSIONS.test(url.pathname)"));
+  const immutableBlock = source.slice(source.indexOf("Картинки и шрифты: кэш первый"));
   assert.ok(immutableBlock.indexOf("cache.match(request)") < immutableBlock.indexOf("await fetch(request)"),
     "картинки можно отдавать из кэша");
   assert.doesNotMatch(source, /STATIC_EXTENSIONS/, "старый общий список расширений не должен остаться");

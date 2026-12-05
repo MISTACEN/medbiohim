@@ -62,34 +62,47 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.startsWith("/_next/data/")) return;
 
+  const isCode = CODE_EXTENSIONS.test(url.pathname);
+  const isImmutable = IMMUTABLE_EXTENSIONS.test(url.pathname);
+  // Всё остальное (RSC-запросы `?_rsc=`, манифест, JSON) воркер не трогает:
+  // respondWith обязан получить Response, иначе браузер пишет
+  // «Failed to convert value to 'Response'» и RSC-переходы падают с ERR_FAILED.
+  if (!isCode && !isImmutable) return;
+
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    if (CODE_EXTENSIONS.test(url.pathname)) {
+    if (isCode) {
       try {
         const response = await fetch(request);
         if (response.ok && response.type === "basic") {
-          event.waitUntil(cache.put(request, response.clone()));
+          // waitUntil внутри respondWith уже недействителен — ждём запись сами.
+          await cache.put(request, response.clone()).catch(() => {});
         }
         return response;
       } catch {
         const cached = await cache.match(request);
         if (cached) return cached;
-        throw new Error("Нет сети и нет копии файла");
+        return new Response("", { status: 504, statusText: "Offline" });
       }
     }
 
-    if (!IMMUTABLE_EXTENSIONS.test(url.pathname)) return;
-
+    // Картинки и шрифты: кэш первый, обновление в фоне.
     const cached = await cache.match(request);
     if (cached) {
-      event.waitUntil(fetch(request).then((response) => {
-        if (response.ok && response.type === "basic") return cache.put(request, response.clone());
-      }).catch(() => {}));
+      fetch(request)
+        .then((response) => (response.ok && response.type === "basic" ? cache.put(request, response.clone()) : undefined))
+        .catch(() => {});
       return cached;
     }
-    const response = await fetch(request);
-    if (response.ok && response.type === "basic") event.waitUntil(cache.put(request, response.clone()));
-    return response;
+    try {
+      const response = await fetch(request);
+      if (response.ok && response.type === "basic") {
+        await cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    } catch {
+      return new Response("", { status: 504, statusText: "Offline" });
+    }
   })());
 });
