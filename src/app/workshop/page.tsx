@@ -8,16 +8,27 @@
  * PDF с вопросами разбирается на отдельные вопросы на сервере.
  */
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { BookOpen, Check, History, Layers, Microscope, Plus, Search, ShieldCheck, X } from "lucide-react";
-import LectureStudio from "@/components/workshop/LectureStudio";
-import MyLibrary from "@/components/workshop/MyLibrary";
-import QuestionBank from "@/components/workshop/QuestionBank";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { KIND_LABEL, STATUS_LABEL, formatDate } from "@/components/workshop/model";
-import { WorkshopComposer } from "@/components/workshop/WorkshopComposer";
-import { WorkshopDetail } from "@/components/workshop/WorkshopDetail";
 import { useWorkshopPage } from "@/components/workshop/useWorkshopPage";
+
+// Студия лекций (научный редактор + предпросмотр рендерера), свою библиотеку,
+// банк вопросов, форму загрузки и карточку материала грузим по требованию:
+// список материалов и фильтры рисуются сразу, без их JS.
+const sectionLoading = () => (
+  <div className="space-y-3 py-6" aria-label="Загрузка раздела">
+    <div className="h-9 w-48 animate-pulse rounded-xl bg-slate-200" />
+    <div className="card h-40 animate-pulse" />
+  </div>
+);
+const LectureStudio = dynamic(() => import("@/components/workshop/LectureStudio"), { ssr: false, loading: sectionLoading });
+const MyLibrary = dynamic(() => import("@/components/workshop/MyLibrary"), { ssr: false, loading: sectionLoading });
+const QuestionBank = dynamic(() => import("@/components/workshop/QuestionBank"), { ssr: false, loading: sectionLoading });
+const WorkshopComposer = dynamic(() => import("@/components/workshop/WorkshopComposer").then((m) => m.WorkshopComposer), { ssr: false, loading: sectionLoading });
+const WorkshopDetail = dynamic(() => import("@/components/workshop/WorkshopDetail").then((m) => m.WorkshopDetail), { ssr: false, loading: sectionLoading });
 
 export default function WorkshopPage() {
   const page = useWorkshopPage();

@@ -1,15 +1,26 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getLecture, type Lecture } from "@/lib/api";
-import { LectureView } from "@/components/lectures/LectureView";
-import LectureAiActions from "@/components/lectures/LectureAiActions";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { fetchStaticPlan, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
 import { normalizeStaticPlan } from "@/lib/subject-plan-next";
+
+// Сам текст лекции — это рендерер блоков, химические фигуры, тренажёры и режим
+// экзамена; панель «ИИ-действия» тянет pptxgenjs и подкаст. Обе части грузим
+// после ответа API: страница-оболочка и скелетон весят копейки.
+const lectureLoading = () => (
+  <div className="space-y-3 py-6" aria-label="Загрузка лекции">
+    <div className="h-9 w-2/3 animate-pulse rounded-xl bg-slate-200" />
+    <div className="card h-64 animate-pulse" />
+  </div>
+);
+const LectureView = dynamic(() => import("@/components/lectures/LectureView").then((m) => m.LectureView), { ssr: false, loading: lectureLoading });
+const LectureAiActions = dynamic(() => import("@/components/lectures/LectureAiActions"), { ssr: false });
 
 export default function LectureViewPage() {
   const params = useParams();

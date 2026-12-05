@@ -3,12 +3,12 @@
   "generator": "tools/knowledge/build_index.mjs",
   "sourcesCount": 158,
   "stats": {
-    "chunks": 9763,
+    "chunks": 9851,
     "shards": 40,
-    "bytes": 14070082,
+    "bytes": 14375628,
     "lectures": 69,
     "colloquiumFiles": 7,
-    "duplicatesRemoved": 628,
+    "duplicatesRemoved": 629,
     "imagesReplacedByCaption": 285,
     "quizzesSkipped": 353,
     "longQuestionsSplit": 14,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 80,
       "chunks": 4452,
-      "chars": 2784914
+      "chars": 2939682
     },
     {
       "corpus": "material",
@@ -708,20 +708,20 @@
       "bytes": 103289
     },
     "public/content/portals/ticket-banks/biology.json": {
-      "sha256": "03c811163e22029ead3544f7626062cd17f832558883cb7df7c8c5c5ec0a155b",
-      "bytes": 93928
+      "sha256": "14c78ca8c6ea6ab96fb9584afe65deca442d29401bf6d2815aaf09fd5e0cbb4d",
+      "bytes": 194702
     },
     "public/content/portals/ticket-banks/histology.json": {
       "sha256": "939d0129e6db790d0e03e749849795faca6216b84ddb77eb975a48c68d44a12a",
       "bytes": 251949
     },
     "public/content/portals/ticket-banks/history.json": {
-      "sha256": "144b08f24fda197af631053853911540a22ebe2e14e94d7795f40e3679627501",
-      "bytes": 38539
+      "sha256": "a6c01f5635fd137107b0a636f9262ef8a2c5a4bef2f7abab1ee3c22408853581",
+      "bytes": 62205
     },
     "public/content/portals/ticket-banks/inorganic_chemistry.json": {
-      "sha256": "bf1f79536c91f9f647fa8767d76da01dbe9e0c90331133be47319e58173128bc",
-      "bytes": 586387
+      "sha256": "070f9ccf717b3e73e75b8c40353367f1d006cc96a283f99856d17a85527de6f4",
+      "bytes": 708469
     },
     "public/content/portals/ticket-banks/math.json": {
       "sha256": "07662df65c43ef5004b19421af6f81d9a2a2cafce4999490cfe2b944e9926fb9",
@@ -732,8 +732,8 @@
       "bytes": 110171
     },
     "public/content/portals/ticket-banks/physics.json": {
-      "sha256": "8d0f80c35a1cae0874cdd5e20cec28cd7f8de664a43482baeb0e2f923d821fc5",
-      "bytes": 109946
+      "sha256": "a0edcc3812ea197ea6fc4fa89c3546ee4aa3f8ba11671af86c2c403fc66281f2",
+      "bytes": 144686
     },
     "public/content/portals/ticket-banks/physiology.json": {
       "sha256": "bda80677480166e59f15bd16c40f91b352e826025d0edd24d470219627b554e5",
@@ -949,28 +949,28 @@
       ]
     },
     "inorganic_chemistry": {
-      "chunks": 522,
-      "bytes": 915489,
+      "chunks": 572,
+      "bytes": 1051865,
       "shards": [
         {
           "id": "portal",
           "title": "Портал",
           "file": "inorganic_chemistry/portal.json",
-          "bytes": 457684,
-          "chunks": 263
+          "bytes": 525976,
+          "chunks": 299
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "inorganic_chemistry/portal-2.json",
-          "bytes": 457805,
-          "chunks": 259
+          "bytes": 525889,
+          "chunks": 273
         }
       ]
     },
     "biology": {
-      "chunks": 598,
-      "bytes": 679875,
+      "chunks": 626,
+      "bytes": 788424,
       "shards": [
         {
           "id": "lectures",
@@ -983,14 +983,14 @@
           "id": "portal",
           "title": "Портал",
           "file": "biology/portal.json",
-          "bytes": 280123,
-          "chunks": 414
+          "bytes": 388672,
+          "chunks": 442
         }
       ]
     },
     "physics": {
-      "chunks": 215,
-      "bytes": 323013,
+      "chunks": 225,
+      "bytes": 359843,
       "shards": [
         {
           "id": "lectures",
@@ -1003,8 +1003,8 @@
           "id": "portal",
           "title": "Портал",
           "file": "physics/portal.json",
-          "bytes": 104274,
-          "chunks": 119
+          "bytes": 141104,
+          "chunks": 129
         }
       ]
     },
@@ -1063,7 +1063,7 @@
     },
     "history": {
       "chunks": 164,
-      "bytes": 206010,
+      "bytes": 229801,
       "shards": [
         {
           "id": "lectures",
@@ -1076,7 +1076,7 @@
           "id": "portal",
           "title": "Портал",
           "file": "history/portal.json",
-          "bytes": 33197,
+          "bytes": 56988,
           "chunks": 85
         }
       ]

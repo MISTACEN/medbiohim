@@ -46,6 +46,10 @@ export function usePreparation() {
   // Ожидание выбора самопроверки по конкретному вопросу: не блокирует
   // остальной экран (глобальный `loading` выключил бы навигацию).
   const [selfBusy, setSelfBusy] = useState<Record<string, boolean>>({});
+  // Сколько подсказок разбора открыто по вопросу. Отдельная шкала прогресса:
+  // серверный вердикт от неё не зависит, а столбца `hints_used` в
+  // test_preparation_results нет — храним в локальном прогрессе сессии.
+  const [hintsUsed, setHintsUsed] = useState<Record<string, number>>({});
   const [grading, setGrading] = useState<Record<string, any>>({});
   const [stats, setStats] = useState<any>(null);
   const [marked, setMarked] = useState<Record<string, boolean>>({});
@@ -294,6 +298,53 @@ export function usePreparation() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timeExpired]);
 
+  useEffect(() => {
+    if (!session?.id) {
+      setHintsUsed({});
+      return;
+    }
+    try {
+      const raw = window.localStorage.getItem(`medbiohim:prep-hints:${session.id}`);
+      if (!raw) {
+        setHintsUsed({});
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      const next: Record<string, number> = {};
+      if (Array.isArray(parsed)) {
+        for (const row of parsed) {
+          const id = String(row?.question_id || "");
+          const count = Number(row?.hints_used);
+          if (id && Number.isFinite(count) && count > 0) next[id] = Math.min(4, Math.round(count));
+        }
+      }
+      setHintsUsed(next);
+    } catch {
+      setHintsUsed({});
+    }
+  }, [session?.id]);
+
+  /**
+   * Открытая подсказка не меняет вердикт: это только счётчик прогресса. Пишем
+   * его в локальный прогресс сессии (без миграции), чтобы после перезагрузки
+   * лестница оставалась на том же шаге.
+   */
+  function markHintsUsed(questionId: string, count: number) {
+    const value = Math.min(4, Math.max(1, Math.round(Number(count) || 1)));
+    setHintsUsed((prev) => {
+      const next = { ...prev, [questionId]: Math.max(prev[questionId] || 0, value) };
+      try {
+        if (session?.id) {
+          const rows = Object.entries(next).map(([id, hints_used]) => ({ question_id: id, hints_used }));
+          window.localStorage.setItem(`medbiohim:prep-hints:${session.id}`, JSON.stringify(rows));
+        }
+      } catch {
+        // Приватный режим — прогресс остаётся в памяти; ответ от этого не страдает.
+      }
+      return next;
+    });
+  }
+
   function answer(v: string) {
     if (!q || !session || checked[q.id] || checking[q.id] || timeExpired) return;
     const questionId = q.id;
@@ -505,5 +556,7 @@ export function usePreparation() {
     retryGrading,
     selfAssess,
     selfBusy,
+    hintsUsed,
+    markHintsUsed,
   };
 }

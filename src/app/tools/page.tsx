@@ -8,13 +8,24 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { Bot, Calculator, Languages } from "lucide-react";
 import clsx from "clsx";
 
-import { CalculatorsView } from "@/components/tools/CalculatorsView";
-import { TutorWorkspace } from "@/components/tutor/TutorWorkspace";
 import { SiteFocusProvider } from "@/components/site-focus/SiteFocus";
 import { OralFocusNotice } from "@/components/site-focus/OralFocusNotice";
+
+// Вкладки инструментов тяжёлые по-своему: калькуляторы тянут справочники формул,
+// ИИ-тьютор — движок голосового звонка и экран устного экзамена. Держим их вне
+// первого бандла: грузим только выбранную вкладку.
+const tabLoading = () => (
+  <div className="space-y-3 py-6" aria-label="Загрузка инструмента">
+    <div className="h-9 w-48 animate-pulse rounded-xl bg-slate-200" />
+    <div className="card h-40 animate-pulse" />
+  </div>
+);
+const CalculatorsView = dynamic(() => import("@/components/tools/CalculatorsView").then((m) => m.CalculatorsView), { ssr: false, loading: tabLoading });
+const TutorWorkspace = dynamic(() => import("@/components/tutor/TutorWorkspace").then((m) => m.TutorWorkspace), { ssr: false, loading: tabLoading });
 
 type Tab = "calculators" | "tutor" | "languages";
 

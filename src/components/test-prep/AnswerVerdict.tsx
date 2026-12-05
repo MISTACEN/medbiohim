@@ -153,6 +153,9 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
             subjectSlug={subjectSlugForAi || undefined}
             subjectName={meta?.subject || undefined}
             fullOnly={correct}
+            ladder
+            hintsUsed={page.hintsUsed?.[q.id] || 0}
+            onHintUsed={(count) => page.markHintsUsed(q.id, count)}
             questionId={q.id}
           />
         );

@@ -122,6 +122,30 @@ describe("полный разбор: кнопка и панель", () => {
     expect(screen.getByRole("button", { name: /Развернуть/ })).toBeTruthy();
   });
 
+  it("в режиме лестницы вместо «Полный разбор» открывает шаг 1", async () => {
+    answerWith(ANSWER);
+    const onHintUsed = vi.fn();
+    render(
+      <ExplainWithAi
+        question="Какой заместитель ориентирует в мета-положение?"
+        chosen="OH"
+        correct="NO₂"
+        options={["OH", "NO₂", "CH₃"]}
+        ladder
+        onHintUsed={onHintUsed}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /Полный разбор/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Разбор по шагам/ }));
+
+    await waitFor(() => expect(screen.getByTestId("hint-body-1")).toBeTruthy());
+    expect(screen.getByTestId("hint-body-1").textContent).toContain("мета-положение");
+    expect(onHintUsed).toHaveBeenCalledWith(1);
+    // Следующий шаг ещё закрыт: лестница, а не весь разбор сразу.
+    expect(screen.queryByTestId("hint-body-2")).toBeNull();
+  });
+
   it("в режиме fullOnly остаётся только «Полный разбор» — ответ верный", () => {
     answerWith(ANSWER);
     render(

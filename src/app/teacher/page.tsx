@@ -14,18 +14,29 @@
  * вкладках и панели проверки работ.
  */
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
 import { hasToken } from "@/lib/api";
-import { ImportTest } from "@/components/teacher/ImportTest";
-import { MyLectures } from "@/components/teacher/MyLectures";
-import { MyQuestionBank } from "@/components/teacher/MyQuestionBank";
-import { MyTests } from "@/components/teacher/MyTests";
-import { MyStudents } from "@/components/teacher/MyStudents";
-import { TestAssignments } from "@/components/teacher/TestAssignments";
 import { useTeacherWorkspace } from "@/components/teacher/useTeacherWorkspace";
 import { TeacherWorkspaceHeader } from "@/components/teacher/TeacherWorkspaceHeader";
 import { TeacherKpis, TeacherTabs } from "@/components/teacher/TeacherWorkspaceTabs";
-import { TeacherQueue } from "@/components/teacher/TeacherQueue";
+
+// Тяжёлые вкладки кабинета (импорт тестов из DOCX/PDF, научный редактор лекций,
+// банк вопросов, таблица студентов, назначения тестов) подтягиваются только
+// при выборе вкладки: шапка и KPI рисуются сразу, без их JS.
+const tabLoading = () => (
+  <div className="space-y-3 py-6" aria-label="Загрузка вкладки">
+    <div className="h-9 w-48 animate-pulse rounded-xl bg-slate-200" />
+    <div className="card h-40 animate-pulse" />
+  </div>
+);
+const ImportTest = dynamic(() => import("@/components/teacher/ImportTest").then((m) => m.ImportTest), { ssr: false, loading: tabLoading });
+const MyLectures = dynamic(() => import("@/components/teacher/MyLectures").then((m) => m.MyLectures), { ssr: false, loading: tabLoading });
+const MyQuestionBank = dynamic(() => import("@/components/teacher/MyQuestionBank").then((m) => m.MyQuestionBank), { ssr: false, loading: tabLoading });
+const MyTests = dynamic(() => import("@/components/teacher/MyTests").then((m) => m.MyTests), { ssr: false, loading: tabLoading });
+const MyStudents = dynamic(() => import("@/components/teacher/MyStudents").then((m) => m.MyStudents), { ssr: false, loading: tabLoading });
+const TestAssignments = dynamic(() => import("@/components/teacher/TestAssignments").then((m) => m.TestAssignments), { ssr: false, loading: tabLoading });
+const TeacherQueue = dynamic(() => import("@/components/teacher/TeacherQueue").then((m) => m.TeacherQueue), { ssr: false, loading: tabLoading });
 
 export default function TeacherPage() {
   const tw = useTeacherWorkspace();

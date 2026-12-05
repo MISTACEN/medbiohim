@@ -23,6 +23,7 @@ import { AnswerSources } from "@/components/ai/AnswerSources";
 import { stripInlineSourceList } from "@/components/tutor/model";
 import { arbiterLine, contradictsKeyDispute } from "@/components/tests/arbiter-line";
 import { BreakdownBody } from "@/components/tests/FullBreakdown";
+import { HintLadder } from "@/components/test-prep/HintLadder";
 import { buildExplainPrompt } from "@/components/tests/explainPrompt";
 
 // Промпты живут в отдельном модуле; реэкспорт сохраняет прежний вход для тестов и
@@ -100,6 +101,9 @@ export function ExplainWithAi({
   optionsAreImages = false,
   referenceKind = "text",
   fullOnly = false,
+  ladder = false,
+  hintsUsed = 0,
+  onHintUsed,
   questionId,
   className = "",
 }: {
@@ -124,6 +128,15 @@ export function ExplainWithAi({
   options?: string[];
   /** Только кнопка «Полный разбор»: ответ верный, разбирать ошибку нечего. */
   fullOnly?: boolean;
+  /**
+   * Лестница подсказок вместо одной кнопки «Полный разбор»: каждый раздел
+   * разбора открывается отдельным шагом. Вердикт от этого не меняется.
+   */
+  ladder?: boolean;
+  /** Сколько подсказок уже открыто в прогрессе (поле `hints_used`). */
+  hintsUsed?: number;
+  /** Сохранить новое число открытых подсказок в прогрессе. */
+  onHintUsed?: (count: number) => void;
   /**
    * id вопроса банка: по нему сервер отдаёт готовый разбор из кэша. Без него
    * работает локальный промпт — текст тот же, но каждый раз новый запрос.
@@ -216,8 +229,8 @@ export function ExplainWithAi({
    * шаги, «почему не другие варианты», типичную ошибку, самопроверку и
    * источник. Панель сворачиваемая и живёт ниже вопроса, задание не перекрывает.
    */
-  async function explainFull() {
-    if (fullBusy) return;
+  async function explainFull(): Promise<string | null> {
+    if (fullBusy) return null;
     setFullBusy(true);
     setFullError(null);
     setFullOpen(true);
@@ -228,15 +241,17 @@ export function ExplainWithAi({
     if (questionId) {
       const cached = await aiBreakdownGet(questionId).catch(() => null);
       if (cached?.ok && cached.data.markdown.trim()) {
-        setFull(cached.data.markdown);
+        const markdown = cached.data.markdown;
+        setFull(markdown);
         setFullBusy(false);
-        return;
+        return markdown;
       }
       const created = await aiBreakdownCreate(questionId).catch(() => null);
       if (created?.ok && created.data.markdown.trim()) {
-        setFull(created.data.markdown);
+        const markdown = created.data.markdown;
+        setFull(markdown);
         setFullBusy(false);
-        return;
+        return markdown;
       }
     }
     const prompt = buildExplainPrompt({
@@ -250,10 +265,12 @@ export function ExplainWithAi({
     setFullBusy(false);
     if (!response.ok) {
       setFullError(describeApiError(response.error));
-      return;
+      return null;
     }
-    setFull(stripInlineSourceList(response.data.message.content));
+    const markdown = stripInlineSourceList(response.data.message.content);
+    setFull(markdown);
     setFullSources(response.data.sources ?? null);
+    return markdown;
   }
 
   function askFollowUp() {
@@ -283,8 +300,9 @@ export function ExplainWithAi({
         ) : null}
         {/* Полный разбор — для любого вопроса банка, в том числе когда ответ
             верный или ключа нет. До ответа его не показываем: он раскрывает
-            решение целиком и обесценил бы прохождение теста. */}
-        {!clarify ? (
+            решение целиком и обесценил бы прохождение теста. В режиме
+            лестницы эту кнопку заменяют шаги `HintLadder`. */}
+        {!clarify && !ladder ? (
           <button
             type="button"
             onClick={() => { void explainFull(); }}
@@ -370,7 +388,21 @@ export function ExplainWithAi({
         </div>
       ) : null}
 
-      {full || fullBusy || fullError ? (
+      {ladder && !clarify ? (
+        <div className="mt-2">
+          <HintLadder
+            content={full}
+            hintsUsed={hintsUsed}
+            onHintUsed={onHintUsed}
+            onLoad={explainFull}
+            busy={fullBusy}
+            error={fullError}
+            renderContent={(text) => <BreakdownBody content={text} />}
+          />
+        </div>
+      ) : null}
+
+      {!ladder && (full || fullBusy || fullError) ? (
         <section
           aria-label="Полный разбор"
           className="mt-2 rounded-xl border border-[var(--primary)]/30 bg-[var(--background)] px-3 py-2.5"

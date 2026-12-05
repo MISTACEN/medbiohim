@@ -9,6 +9,9 @@
  *
  * Плюс описание клетки по памятке (открывает «4») и итоговая оценка через
  * computeExamGrade (шкала преподавателя: 3/4/5, ниже базы — «не зачтено»).
+ * Таймер (15/30/60 мин) с предупреждением за 5 минут и автосдачей, а после
+ * показа эталона студент сам выставляет 0–3 по критериям — сумма и процент
+ * по экзамену считаются в examCriteria.
  * Компонент автономен: контент приходит пропом `topic` (или из реестра по
  * `lectureId`), пустой контент не ломает рендер.
  */
@@ -24,8 +27,14 @@ import type {
 } from "@/lib/histology/selfWorkTypes";
 import { checkSelfWorkAnswer, selfWorkResultLabel, SELF_WORK_PASS_RATIO } from "@/lib/histology/openAnswerCheck";
 import { computeExamGrade, examGradeLabel, type ExamGradeResult } from "@/lib/histology/examGrade";
+import { computeExamCriteriaTotal } from "@/lib/histology/examCriteria";
 import { selfWorkTopicForLecture } from "@/lib/histology/selfWorkTopics";
 import { CheckResultPanel, RESULT_TONES } from "@/components/questions/CheckResultPanel";
+import { useExamTimer } from "@/components/lectures/useExamTimer";
+import { ExamTimerBar } from "@/components/lectures/ExamTimerBar";
+import { ExamWrittenTask } from "@/components/lectures/ExamWrittenTask";
+import { ExamOpenTypeSection } from "@/components/lectures/ExamOpenTypeSection";
+import { ExamMemoSection } from "@/components/lectures/ExamMemoSection";
 
 export type ExamModePanelProps = {
   lectureId?: string;
@@ -126,83 +135,6 @@ function electronogramIdentificationPoint(caption: string): SelfWorkKeyPoint {
   return { id: "identify", label: "Определена половая клетка", anyOf: variants };
 }
 
-type WrittenTaskProps = {
-  testId: string;
-  heading: string;
-  fieldId: string;
-  prompt: string;
-  answer: string;
-  result?: SelfWorkCheckResult;
-  model?: string;
-  explanation?: string;
-  onAnswer: (value: string) => void;
-  onCheck: () => void;
-  onRepeat: () => void;
-};
-
-/** Письменное задание экзамена: textarea, проверка, разбор, эталон, повтор. */
-function WrittenTask({
-  testId,
-  heading,
-  fieldId,
-  prompt,
-  answer,
-  result,
-  model,
-  explanation,
-  onAnswer,
-  onCheck,
-  onRepeat,
-}: WrittenTaskProps) {
-  return (
-    <section data-testid={testId} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">{heading}</div>
-      <p className="mt-1 text-sm font-semibold leading-6 text-slate-900 dark:text-slate-100">{prompt}</p>
-
-      <label htmlFor={fieldId} className="mt-3 block text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
-        Письменный ответ
-      </label>
-      <textarea
-        id={fieldId}
-        value={answer}
-        rows={5}
-        disabled={Boolean(result)}
-        onChange={(event) => onAnswer(event.target.value)}
-        placeholder="Напишите ответ своими словами…"
-        className="mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm leading-6 outline-none transition focus:border-[var(--primary)] disabled:opacity-70 dark:bg-slate-900"
-      />
-
-      <div className="mt-2 flex justify-end">
-        <button
-          type="button"
-          disabled={!answer.trim() || Boolean(result)}
-          onClick={onCheck}
-          className="btn-primary px-4 py-2 text-sm disabled:opacity-40"
-        >
-          Проверить
-        </button>
-      </div>
-
-      {result ? (
-        <>
-          <CheckResultPanel result={result} statusLabel={selfWorkResultLabel(result)} model={model} />
-          {explanation ? <p className="mt-2 text-xs leading-5 text-[var(--muted)]">{explanation}</p> : null}
-          <div className="mt-3 flex justify-end">
-            <button
-              type="button"
-              onClick={onRepeat}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-[var(--primary)]/50 dark:bg-slate-900 dark:text-slate-200"
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              Повторить
-            </button>
-          </div>
-        </>
-      ) : null}
-    </section>
-  );
-}
-
 function GradeBadge({ grade }: { grade: ExamGradeResult }) {
   const tone =
     grade.grade === 0 ? RESULT_TONES.critical : grade.grade >= 4 ? RESULT_TONES.ok : RESULT_TONES.warn;
@@ -261,6 +193,10 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
   const [electronogramIndex, setElectronogramIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [results, setResults] = useState<Record<string, SelfWorkCheckResult>>({});
+  /** Баллы самопроверки 0–3 по ключам открытых ответов. */
+  const [selfScores, setSelfScores] = useState<Record<string, number>>({});
+  const [limitMinutes, setLimitMinutes] = useState(30);
+  const [timeUpMessage, setTimeUpMessage] = useState<string | null>(null);
 
   const variant = variants[variantIndex] ?? variants[0] ?? null;
   const electronogram = electronograms[electronogramIndex] ?? electronograms[0] ?? null;
@@ -315,30 +251,68 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
   if (variant && !task3) missing.push("Задание 3 (теория)");
 
   const memoPoints = memoStepKeyPoints(memo);
+  const criteriaTotal = computeExamCriteriaTotal(
+    Object.entries(selfScores)
+      .filter(([key]) => Boolean(results[key]))
+      .map(([, score]) => score),
+  );
 
-  function setAnswer(key: string, value: string) {
-    if (!key) return;
-    setAnswers((current) => ({ ...current, [key]: value }));
-  }
-
-  function checkOpen(key: string, answer: string, keyPoints: SelfWorkKeyPoint[]) {
-    if (!key || !String(answer).trim() || results[key]) return;
-    setResults((current) => ({ ...current, [key]: checkSelfWorkAnswer(answer, keyPoints ?? []) }));
-  }
-
-  function checkLabels() {
-    if (!electronogram || !task2Key) return;
-    const answer = String(answers[task2Key] ?? "");
-    if (!answer.trim() || results[task2Key]) return;
-    // Задание 2 — «определить электронограмму И подписать структуры», поэтому
-    // кроме подписей проверяем название клетки (до проверки подпись скрыта).
+  /** Пункты задания 2: «определить электронограмму И подписать структуры», поэтому
+   *  кроме подписей проверяем название клетки (до проверки подпись скрыта). */
+  function electronogramPoints(): SelfWorkKeyPoint[] {
+    if (!electronogram) return [];
     const labelPoints: SelfWorkKeyPoint[] = (electronogram.labels ?? []).map((label) => ({
       id: `label-${label.n}`,
       label: `${label.n}. ${label.label}`,
       anyOf: label.anyOf?.length ? label.anyOf : [label.label],
     }));
-    const points = [electronogramIdentificationPoint(electronogram.caption), ...labelPoints];
-    setResults((current) => ({ ...current, [task2Key]: checkSelfWorkAnswer(answer, points) }));
+    return [electronogramIdentificationPoint(electronogram.caption), ...labelPoints];
+  }
+
+  /** Автосдача по нулю таймера: проверяем все непустые ответы, пустые не трогаем. */
+  function handleTimeExpired() {
+    setResults((current) => {
+      const next = { ...current };
+      const submit = (key: string, points: SelfWorkKeyPoint[]) => {
+        if (!key || next[key]) return;
+        const answer = answers[key];
+        if (!String(answer ?? "").trim()) return;
+        next[key] = checkSelfWorkAnswer(answer, points ?? []);
+      };
+      submit(task1Key, variant?.task1.keyPoints ?? []);
+      submit(task3Key, variant?.task3.keyPoints ?? []);
+      submit(detailKey, detailPoints);
+      submit(memoKey, memoPoints);
+      submit(task2Key, electronogramPoints());
+      for (const question of openTypeQuestions) submit(`open:${question.id}`, question.keyPoints ?? []);
+      return next;
+    });
+    setTimeUpMessage("Время вышло, ответы отправлены");
+  }
+
+  const timer = useExamTimer(limitMinutes, handleTimeExpired);
+  const locked = timer.expired;
+
+  function setAnswer(key: string, value: string) {
+    if (!key || locked) return;
+    setAnswers((current) => ({ ...current, [key]: value }));
+  }
+
+  function setSelfScore(key: string, score: number) {
+    if (!key) return;
+    setSelfScores((current) => ({ ...current, [key]: score }));
+  }
+
+  function checkOpen(key: string, answer: string, keyPoints: SelfWorkKeyPoint[]) {
+    if (!key || locked || !String(answer).trim() || results[key]) return;
+    setResults((current) => ({ ...current, [key]: checkSelfWorkAnswer(answer, keyPoints ?? []) }));
+  }
+
+  function checkLabels() {
+    if (locked || !electronogram || !task2Key) return;
+    const answer = String(answers[task2Key] ?? "");
+    if (!answer.trim() || results[task2Key]) return;
+    setResults((current) => ({ ...current, [task2Key]: checkSelfWorkAnswer(answer, electronogramPoints()) }));
   }
 
   function repeat(key: string) {
@@ -353,11 +327,19 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
       delete next[key];
       return next;
     });
+    setSelfScores((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
   }
 
-  /** «Пройти заново» — сброс ответов и результатов текущего варианта и оценки. */
+  /** «Пройти заново» — сброс ответов, баллов самопроверки, таймера и оценки. */
   function resetRun() {
     for (const key of [task1Key, task3Key, detailKey, task2Key, memoKey, ...openTypeKeys]) repeat(key);
+    setSelfScores({});
+    setTimeUpMessage(null);
+    timer.reset();
   }
 
   if (!exam || variants.length === 0) {
@@ -376,6 +358,16 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
       <h3 className="mt-1 text-base font-extrabold text-slate-900 dark:text-slate-100">{exam.title}</h3>
       {exam.intro ? <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{exam.intro}</p> : null}
 
+      <ExamTimerBar
+        limitMinutes={limitMinutes}
+        remainingSec={timer.remainingSec}
+        status={timer.status}
+        warning={timer.warning}
+        expiredMessage={timeUpMessage}
+        onLimit={setLimitMinutes}
+        onStart={timer.start}
+      />
+
       <div className="mt-3">
         <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Вариант самостоятельной</div>
         <div className="mt-1 flex flex-wrap gap-2" role="group" aria-label="Выбор варианта">
@@ -384,9 +376,10 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
               key={item.id}
               type="button"
               aria-pressed={index === activeVariantIndex}
+              disabled={timer.status !== "idle"}
               onClick={() => setVariantIndex(index)}
               className={
-                "rounded-xl border px-3 py-2 text-sm font-semibold transition " +
+                "rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:opacity-50 " +
                 (index === activeVariantIndex
                   ? "border-indigo-500 bg-indigo-100 text-indigo-900"
                   : "border-[var(--border)] bg-white text-slate-600 hover:border-indigo-300 dark:bg-slate-900 dark:text-slate-300")
@@ -406,7 +399,7 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
 
       {variant ? (
         <div className="mt-4 space-y-4">
-          <WrittenTask
+          <ExamWrittenTask
             testId="exam-task1"
             heading="Задание 1 · Осевые органы"
             fieldId={`exam-task1-${variant.id}`}
@@ -415,9 +408,13 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
             result={task1}
             model={variant.task1.model}
             explanation={variant.task1.explanation}
+            criteriaScore={selfScores[task1Key]}
+            criteriaName={`exam-criteria-${task1Key}`}
+            locked={locked}
             onAnswer={(value) => setAnswer(task1Key, value)}
             onCheck={() => checkOpen(task1Key, answers[task1Key] ?? "", variant.task1.keyPoints ?? [])}
             onRepeat={() => repeat(task1Key)}
+            onCriteria={(score) => setSelfScore(task1Key, score)}
           />
 
           <section data-testid="exam-task2" className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
@@ -431,9 +428,10 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
                   key={item.id}
                   type="button"
                   aria-pressed={index === activeElectronogramIndex}
+                  disabled={timer.status !== "idle"}
                   onClick={() => setElectronogramIndex(index)}
                   className={
-                    "rounded-xl border px-3 py-2 text-sm font-semibold transition " +
+                    "rounded-xl border px-3 py-2 text-sm font-semibold transition disabled:opacity-50 " +
                     (index === activeElectronogramIndex
                       ? "border-indigo-500 bg-indigo-100 text-indigo-900"
                       : "border-[var(--border)] bg-white text-slate-600 hover:border-indigo-300 dark:bg-slate-900 dark:text-slate-300")
@@ -481,7 +479,7 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
                     id={`exam-task2-${electronogram.id}`}
                     value={String(answers[task2Key] ?? "")}
                     rows={5}
-                    disabled={Boolean(task2)}
+                    disabled={Boolean(task2) || locked}
                     onChange={(event) => setAnswer(task2Key, event.target.value)}
                     placeholder="1 — …; 2 — …"
                     className="mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm leading-6 outline-none transition focus:border-[var(--primary)] disabled:opacity-70 dark:bg-slate-900"
@@ -489,7 +487,7 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
                   <div className="mt-2 flex justify-end">
                     <button
                       type="button"
-                      disabled={!String(answers[task2Key] ?? "").trim() || Boolean(task2)}
+                      disabled={!String(answers[task2Key] ?? "").trim() || Boolean(task2) || locked}
                       onClick={checkLabels}
                       className="btn-primary px-4 py-2 text-sm disabled:opacity-40"
                     >
@@ -506,8 +504,9 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
                       <div className="mt-3 flex justify-end">
                         <button
                           type="button"
+                          disabled={locked}
                           onClick={() => repeat(task2Key)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-[var(--primary)]/50 dark:bg-slate-900 dark:text-slate-200"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-[var(--primary)]/50 disabled:opacity-40 dark:bg-slate-900 dark:text-slate-200"
                         >
                           <RotateCcw className="h-4 w-4" aria-hidden="true" />
                           Повторить
@@ -522,7 +521,7 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
             )}
           </section>
 
-          <WrittenTask
+          <ExamWrittenTask
             testId="exam-task3"
             heading="Задание 3 · Развёрнутая теория"
             fieldId={`exam-task3-${variant.id}`}
@@ -531,13 +530,17 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
             result={task3}
             model={variant.task3.model}
             explanation={variant.task3.explanation}
+            criteriaScore={selfScores[task3Key]}
+            criteriaName={`exam-criteria-${task3Key}`}
+            locked={locked}
             onAnswer={(value) => setAnswer(task3Key, value)}
             onCheck={() => checkOpen(task3Key, answers[task3Key] ?? "", variant.task3.keyPoints ?? [])}
             onRepeat={() => repeat(task3Key)}
+            onCriteria={(score) => setSelfScore(task3Key, score)}
           />
 
           {hasDetail && task3 ? (
-            <WrittenTask
+            <ExamWrittenTask
               testId="exam-task3-detail"
               heading="Дополнительно · Максимально подробно (на «5»)"
               fieldId={`exam-task3-detail-${variant.id}`}
@@ -545,161 +548,47 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
               answer={String(answers[detailKey] ?? "")}
               result={detailKey ? results[detailKey] : undefined}
               model={variant.task3.detailModel ?? variant.task3.model}
+              criteriaScore={selfScores[detailKey]}
+              criteriaName={`exam-criteria-${detailKey}`}
+              locked={locked}
               onAnswer={(value) => setAnswer(detailKey, value)}
               onCheck={() => checkOpen(detailKey, answers[detailKey] ?? "", detailPoints)}
               onRepeat={() => repeat(detailKey)}
+              onCriteria={(score) => setSelfScore(detailKey, score)}
             />
           ) : null}
         </div>
       ) : null}
 
       {openType ? (
-        <section data-testid="exam-open" className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
-            {openType.title} · открывает «4»
-          </div>
-          {openType.intro ? <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{openType.intro}</p> : null}
-
-          {openTypeQuestions.length === 0 ? (
-            <p className="mt-2 text-sm text-[var(--status-warn-fg)]">Вопросы открытого типа для этой темы не заполнены.</p>
-          ) : (
-            <ol className="mt-3 space-y-3">
-              {openTypeQuestions.map((question) => {
-                const key = `open:${question.id}`;
-                const result = results[key];
-                return (
-                  <li key={question.id} data-testid={key} className="rounded-xl border border-[var(--border)] p-3">
-                    <p className="text-sm font-semibold leading-6 text-slate-900 dark:text-slate-100">{question.prompt}</p>
-                    <label
-                      htmlFor={`exam-${key}`}
-                      className="mt-2 block text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]"
-                    >
-                      Письменный ответ
-                    </label>
-                    <textarea
-                      id={`exam-${key}`}
-                      value={String(answers[key] ?? "")}
-                      rows={3}
-                      disabled={Boolean(result)}
-                      onChange={(event) => setAnswer(key, event.target.value)}
-                      className="mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm leading-6 outline-none transition focus:border-[var(--primary)] disabled:opacity-70 dark:bg-slate-900"
-                    />
-                    <div className="mt-2 flex justify-end gap-2">
-                      {result ? (
-                        <>
-                          <span className="mr-auto self-center text-xs font-semibold text-[var(--muted)]">
-                            {result.complete ? "✓ зачтено" : `разобрано ${result.score}/${result.max}`}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => repeat(key)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 transition hover:border-[var(--primary)]/50 dark:bg-slate-900 dark:text-slate-200"
-                          >
-                            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                            Повторить
-                          </button>
-                        </>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={!String(answers[key] ?? "").trim()}
-                          onClick={() => checkOpen(key, answers[key] ?? "", question.keyPoints ?? [])}
-                          className="btn-primary px-4 py-2 text-sm disabled:opacity-40"
-                        >
-                          Проверить
-                        </button>
-                      )}
-                    </div>
-                    {result ? <CheckResultPanel result={result} statusLabel={selfWorkResultLabel(result)} model={question.model} /> : null}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-
-          {openTypeResult ? (
-            <div className="mt-3">
-              <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Итог по заданию 4</div>
-              <CheckResultPanel result={openTypeResult} statusLabel={selfWorkResultLabel(openTypeResult)} />
-            </div>
-          ) : null}
-        </section>
+        <ExamOpenTypeSection
+          openType={openType}
+          questions={openTypeQuestions}
+          answers={answers}
+          results={results}
+          openTypeResult={openTypeResult}
+          criteriaScores={selfScores}
+          locked={locked}
+          onAnswer={setAnswer}
+          onCheck={checkOpen}
+          onRepeat={repeat}
+          onCriteria={setSelfScore}
+        />
       ) : null}
 
       {!openType && memo ? (
-        <section data-testid="exam-memo" className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
-            Описать клетку по памятке · открывает «4»
-          </div>
-          <h4 className="mt-1 text-sm font-extrabold text-slate-900 dark:text-slate-100">{memo.title}</h4>
-
-          <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-            {memo.steps.map((step, index) => (
-              <li key={`${step.title}-${index}`}>
-                <span className="font-semibold text-slate-900 dark:text-slate-100">{step.title}</span>
-                {step.hint ? <span className="text-[var(--muted)]"> — {step.hint}</span> : null}
-              </li>
-            ))}
-          </ol>
-
-          <label htmlFor="exam-memo-answer" className="mt-3 block text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
-            Описание клетки по памятке
-          </label>
-          <textarea
-            id="exam-memo-answer"
-            value={String(answers[memoKey] ?? "")}
-            rows={5}
-            disabled={Boolean(memoResult)}
-            onChange={(event) => setAnswer(memoKey, event.target.value)}
-            placeholder="Название и окраска → строение → источник развития → функции…"
-            className="mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm leading-6 outline-none transition focus:border-[var(--primary)] disabled:opacity-70 dark:bg-slate-900"
-          />
-          <div className="mt-2 flex justify-end">
-            <button
-              type="button"
-              disabled={!String(answers[memoKey] ?? "").trim() || Boolean(memoResult)}
-              onClick={() => checkOpen(memoKey, answers[memoKey] ?? "", memoPoints)}
-              className="btn-primary px-4 py-2 text-sm disabled:opacity-40"
-            >
-              Проверить описание
-            </button>
-          </div>
-
-          {memoResult ? (
-            <>
-              <CheckResultPanel result={memoResult} statusLabel={selfWorkResultLabel(memoResult)} />
-              <div className="mt-3 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => repeat(memoKey)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-[var(--primary)]/50 dark:bg-slate-900 dark:text-slate-200"
-                >
-                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  Повторить
-                </button>
-              </div>
-            </>
-          ) : null}
-
-          {memo.samples.length ? (
-            <div className="mt-4">
-              <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Образцы описания</div>
-              <div className="mt-1 space-y-2">
-                {memo.samples.map((sample) => (
-                  <details
-                    key={sample.id}
-                    className="rounded-xl border border-[var(--border)] bg-white px-3 py-2 dark:bg-slate-900"
-                  >
-                    <summary className="cursor-pointer select-none text-sm font-semibold text-slate-800 dark:text-slate-100">
-                      {sample.title}
-                    </summary>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--muted)]">{sample.text}</p>
-                  </details>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </section>
+        <ExamMemoSection
+          memo={memo}
+          answer={String(answers[memoKey] ?? "")}
+          result={memoResult}
+          criteriaScore={selfScores[memoKey]}
+          criteriaName={`exam-criteria-${memoKey}`}
+          locked={locked}
+          onAnswer={(value) => setAnswer(memoKey, value)}
+          onCheck={() => checkOpen(memoKey, answers[memoKey] ?? "", memoPoints)}
+          onRepeat={() => repeat(memoKey)}
+          onCriteria={(score) => setSelfScore(memoKey, score)}
+        />
       ) : null}
 
       <section data-testid="exam-grade" className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
@@ -731,6 +620,20 @@ export function ExamModePanel({ lectureId, topic }: ExamModePanelProps) {
             всех трёх заданий появится оценка по шкале.
           </p>
         )}
+
+        <div data-testid="exam-criteria-total" className="mt-3 rounded-xl border border-[var(--border)] px-3 py-2">
+          <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Итог по критериям (0–3 за ответ)</div>
+          {criteriaTotal.graded > 0 ? (
+            <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {criteriaTotal.sum} из {criteriaTotal.max} баллов · {criteriaTotal.percent}%
+              <span className="ml-2 text-xs font-normal text-[var(--muted)]">оценено ответов: {criteriaTotal.graded}</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              Оцените открытые ответы по шкале 0–3 после показа эталона — сумма баллов и процент появятся здесь.
+            </p>
+          )}
+        </div>
 
         <ScaleTable scale={scale} />
 

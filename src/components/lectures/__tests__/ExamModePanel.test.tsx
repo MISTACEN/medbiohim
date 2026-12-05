@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { ExamModePanel } from "../ExamModePanel";
 import { checkSelfWorkAnswer, checkSelfWorkLabels } from "@/lib/histology/openAnswerCheck";
 import { computeExamGrade, examGradeLabel } from "@/lib/histology/examGrade";
@@ -407,5 +407,133 @@ describe("ExamModePanel: задание 4 (вопросы открытого т�
     // Сброс очищает всю попытку: база и четвёртое задание снова не выполнены.
     expect(screen.queryByTestId("exam-grade-badge")).toBeNull();
     expect(panel("exam-grade").getByText(/До итоговой оценки не хватает/)).toBeTruthy();
+  });
+});
+
+/** Таймер экзамена: отсчёт по wall-clock, предупреждение за 5 минут, автосдача. */
+describe("ExamModePanel: таймер экзамена", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function clockText(): string {
+    return screen.getByTestId("exam-timer-clock").textContent ?? "";
+  }
+
+  function fillAnswer(testId: string, label: string, value: string) {
+    fireEvent.change(panel(testId).getByLabelText(label), { target: { value } });
+  }
+
+  it("тикает от выбранного лимита, предупреждает на 5 минутах и автосдаёт по нулю", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-05T10:00:00Z"));
+    render(<ExamModePanel topic={topic} />);
+
+    // По умолчанию — 30 минут; выбираем 15 и запускаем.
+    expect(clockText()).toBe("30:00");
+    fireEvent.click(screen.getByRole("button", { name: "15 мин" }));
+    expect(clockText()).toBe("15:00");
+    fireEvent.click(screen.getByRole("button", { name: "Начать экзамен" }));
+
+    expect(screen.queryByTestId("exam-timer-warning")).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(clockText()).toBe("14:00");
+
+    // Ответы пишем до истечения времени: по нулю они должны уйти сами.
+    fillAnswer("exam-task1", "Письменный ответ", "хорда");
+    fillAnswer("exam-task2", "Подписи структур (по номерам)", TASK2_ANSWER);
+    fillAnswer("exam-task3", "Письменный ответ", "гаструляция");
+
+    act(() => {
+      vi.advanceTimersByTime(9 * 60_000);
+    });
+    expect(clockText()).toBe("05:00");
+    expect(screen.getByTestId("exam-timer-warning")).toBeTruthy();
+
+    act(() => {
+      vi.advanceTimersByTime(5 * 60_000);
+    });
+    expect(clockText()).toBe("00:00");
+    expect(screen.getByTestId("exam-timer-expired").textContent).toBe("Время вышло, ответы отправлены");
+
+    // Автосдача проверила непустые ответы и закрыла поля.
+    expect(panel("exam-task1").getByText("100%")).toBeTruthy();
+    expect(panel("exam-task2").getByText("100%")).toBeTruthy();
+    expect(panel("exam-task3").getByText("100%")).toBeTruthy();
+    expect((panel("exam-task1").getByLabelText("Письменный ответ") as HTMLTextAreaElement).disabled).toBe(true);
+  });
+
+  it("не сдаёт пустые ответы и не даёт сменить вариант после старта", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-05T10:00:00Z"));
+    render(<ExamModePanel topic={topic} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "15 мин" }));
+    fireEvent.click(screen.getByRole("button", { name: "Начать экзамен" }));
+    expect((screen.getByRole("button", { name: "Вариант 2" }) as HTMLButtonElement).disabled).toBe(true);
+
+    act(() => {
+      vi.advanceTimersByTime(15 * 60_000);
+    });
+
+    expect(screen.getByTestId("exam-timer-expired")).toBeTruthy();
+    // Пустой ответ не превращается в результат — проверять нечего.
+    expect(panel("exam-task1").queryByText("100%")).toBeNull();
+    expect(panel("exam-task1").queryByText(/0%/)).toBeNull();
+    expect(panel("exam-grade").getByText(/До итоговой оценки не хватает/)).toBeTruthy();
+  });
+});
+
+/** Критериальная шкала 0–3: самопроверка после эталона и сумма по экзамену. */
+describe("ExamModePanel: критериальная шкала 0–3", () => {
+  function criteria(testId: string) {
+    return within(panel(testId).getByTestId("criteria-scale"));
+  }
+
+  it("появляется только после проверки ответа и сохраняет выбор студента", () => {
+    render(<ExamModePanel topic={topic} />);
+    expect(panel("exam-task1").queryByTestId("criteria-scale")).toBeNull();
+
+    writeAndCheck("exam-task1", "хорда");
+    const scale = criteria("exam-task1");
+
+    // Все четыре критерия с описаниями на месте.
+    for (const title of ["Неверно", "Частично", "Верно с недочётами", "Полно"]) {
+      expect(scale.getByText(title)).toBeTruthy();
+    }
+
+    fireEvent.click(scale.getByLabelText(/Полно/));
+    expect((scale.getByLabelText(/Полно/) as HTMLInputElement).checked).toBe(true);
+    expect((scale.getByLabelText(/Частично/) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it("суммирует баллы и показывает процент по экзамену", () => {
+    render(<ExamModePanel topic={topic} />);
+    writeAndCheck("exam-task1", "хорда");
+    writeAndCheck("exam-task3", "гаструляция");
+
+    // Пока ничего не оценено — подсказка вместо суммы.
+    expect(panel("exam-grade").getByText(/Оцените открытые ответы по шкале 0–3/)).toBeTruthy();
+
+    fireEvent.click(criteria("exam-task1").getByLabelText(/Полно/));
+    expect(panel("exam-grade").getByText("3 из 3 баллов · 100%")).toBeTruthy();
+
+    fireEvent.click(criteria("exam-task3").getByLabelText(/Верно с недочётами/));
+    expect(panel("exam-grade").getByTestId("exam-criteria-total").textContent).toContain("5 из 6 баллов · 83%");
+    expect(panel("exam-grade").getByTestId("exam-criteria-total").textContent).toContain("оценено ответов: 2");
+  });
+
+  it("«Пройти заново» сбрасывает баллы самопроверки", () => {
+    render(<ExamModePanel topic={topic} />);
+    writeAndCheck("exam-task1", "хорда");
+    fireEvent.click(criteria("exam-task1").getByLabelText(/Полно/));
+    expect(panel("exam-grade").getByText("3 из 3 баллов · 100%")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Пройти заново" }));
+
+    expect(panel("exam-grade").getByText(/Оцените открытые ответы по шкале 0–3/)).toBeTruthy();
+    expect(panel("exam-task1").queryByTestId("criteria-scale")).toBeNull();
   });
 });

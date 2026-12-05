@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Лабораторная скамья: вкладки титрования, электрохимии, спектроскопии,
- * кондуктометрии и органической лаборатории. Реализация вкладок разнесена
- * по `./lab/` (model.ts — перечень вкладок и форматирование, ui.tsx — общие
- * примитивы, TitrationTab / ElectrochemistryTab / SpectroscopyTab /
- * OrganicLabs — содержимое), кондуктометрия — ./ConductometryLab.
+ * Лабораторная скамья: вкладки стехиометрии, титрования, электрохимии,
+ * спектроскопии, кондуктометрии и органической лаборатории. Реализация вкладок
+ * разнесена по `./lab/` (model.ts — перечень вкладок и форматирование, ui.tsx —
+ * общие примитивы, TitrationTab / ElectrochemistryTab / SpectroscopyTab /
+ * StoichiometryTab / OrganicLabs — содержимое), кондуктометрия —
+ * ./ConductometryLab.
  */
 import { useState } from "react";
 
@@ -17,6 +18,7 @@ import { ElectrochemistryTab } from "./lab/ElectrochemistryTab";
 import { TABS, type Tab } from "./lab/model";
 import { OrganicLabs } from "./lab/OrganicLabs";
 import { SpectroscopyTab } from "./lab/SpectroscopyTab";
+import { StoichiometryTab } from "./lab/StoichiometryTab";
 import { TitrationTab } from "./lab/TitrationTab";
 
 
@@ -34,6 +36,7 @@ export function LabBench() {
       />
 
       <div className="card p-4 sm:p-5">
+        {tab === "stoichiometry" && <StoichiometryTab />}
         {tab === "titration" && <TitrationTab />}
         {tab === "electrochemistry" && <ElectrochemistryTab />}
         {tab === "spectroscopy" && <SpectroscopyTab />}

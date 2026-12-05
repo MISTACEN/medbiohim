@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, ClipboardCheck, ExternalLink, FileDown, FlaskConical, Printer, X } from "lucide-react";
-import { ChemistryModule } from "@/modules/subjects/submodules/chemistry";
 import type { Lecture } from "@/lib/api";
 import { LectureRenderer } from "@/components/lectures/LectureRenderer";
 import { LectureLearningLinks } from "@/components/lectures/LectureLearningLinks";
@@ -16,6 +16,22 @@ import { resolveLectureSubjectKey, submoduleOf } from "@/lib/lectures/submodules
 import { readChemPanelOpen, writeChemPanelOpen } from "@/lib/lectures/chemPanelState";
 import { resetPrintScope } from "@/lib/chemistry/export";
 import { lectureChemContext } from "@/lib/chemistry/lectureContext";
+
+// Химический модуль (таблица Менделеева, лаборатории, балансировщик реакций)
+// открывается кнопкой в правом нижнем углу поверх лекции — держим его вне
+// бандла самой лекции и подгружаем в момент открытия панели.
+const ChemistryModule = dynamic(
+  () => import("@/modules/subjects/submodules/chemistry").then((m) => m.ChemistryModule),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-3 py-4" aria-label="Загрузка химического модуля">
+        <div className="h-8 w-40 animate-pulse rounded-xl bg-slate-200" />
+        <div className="card h-48 animate-pulse" />
+      </div>
+    ),
+  },
+);
 
 /**
  * Оформление лекции в одном месте: отдельная страница /lectures/:id и чтение
