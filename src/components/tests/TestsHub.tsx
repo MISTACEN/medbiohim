@@ -595,8 +595,11 @@ export function TestsHub({
             setShowFullBanks={setShowFullBanks}
           />
 
-          {groups.slice(0, groupLimit).map((group) => {
+          {groups.slice(0, groupLimit).map((group, groupIndex, visible) => {
             const open = search.trim().length > 0 || openGroups[group.key] === true;
+            // Заголовок модуля печатаем один раз на серию тем: раньше он повторялся
+            // у каждой темы (по химии — 101 одинаковый блок подряд) и съедал экран.
+            const showModule = groupIndex === 0 || visible[groupIndex - 1].moduleId !== group.moduleId;
             return (
               <section
                 key={group.key}
@@ -606,10 +609,10 @@ export function TestsHub({
                   type="button"
                   onClick={() => setOpenGroups((prev) => ({ ...prev, [group.key]: !open }))}
                   aria-expanded={open}
-                  className="flex w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-slate-50 sm:px-4"
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-slate-50 sm:px-4"
                 >
                   <div className="min-w-0 flex-1">
-                    {(!scoped || !group.tests.every((test) => test.isFallbackModule)) && (
+                    {showModule && (!scoped || !group.tests.every((test) => test.isFallbackModule)) && (
                       <div className="truncate text-[11px] font-bold uppercase tracking-wide text-indigo-600">
                         {group.moduleTitle}
                       </div>

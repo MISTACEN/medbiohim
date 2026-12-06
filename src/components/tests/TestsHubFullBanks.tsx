@@ -44,7 +44,7 @@ export function TestsHubFullBanks({
     <section className="overflow-hidden rounded-2xl border border-indigo-200 bg-indigo-50/40 shadow-sm">
       <header className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
         <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Полные тесты</div>
+          <div className="text-[11px] font-bold uppercase tracking-wide text-indigo-600 sm:text-xs">Полные тесты</div>
           <h2 className="mt-0.5 truncate text-sm font-extrabold text-slate-950 sm:text-base">
             Все вопросы методичек одним заходом
           </h2>
@@ -87,7 +87,7 @@ export function TestsHubFullBanks({
         )}
 
         {showFullBanks && fullManuals.length > 0 && (
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 lg:grid-cols-2">
             {fullManuals.map((test) => {
               const slug = (test.source || "").replace(/^phys_full:/, "");
               const sections = manualSections[slug] || [];
@@ -97,7 +97,7 @@ export function TestsHubFullBanks({
               };
               return (
                 <article key={test.id} className="rounded-xl border border-indigo-200 bg-white p-3">
-                  <h3 className="text-sm font-extrabold leading-snug text-slate-900">
+                  <h3 className="line-clamp-2 text-sm font-extrabold leading-snug text-slate-900 sm:text-base">
                     {test.title.replace(/^Полный тест · /, "")}
                   </h3>
                   <p className="mt-0.5 text-xs text-[var(--muted)]">
@@ -135,7 +135,7 @@ export function TestsHubFullBanks({
                           return (
                             <div key={section.title} className="rounded-lg border border-[var(--border)] bg-slate-50/50 p-2">
                               <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0 text-[11px] font-semibold leading-snug text-slate-700">
+                                <div className="min-w-0 text-xs font-semibold leading-snug text-slate-700">
                                   {section.title}
                                   <span className="ml-1 font-normal text-[var(--muted)]">· {section.count}</span>
                                 </div>
