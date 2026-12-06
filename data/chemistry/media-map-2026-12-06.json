@@ -1,0 +1,592 @@
+{
+ "schema": "chem-media-map/v1",
+ "generated": "2026-12-06",
+ "base_commit": "e98c2e3e",
+ "db_touched": false,
+ "note": "Карта предложений, не применена к БД. Ключ — questions.id из локального дампа .tmp/all_mcq_meta.json (снимок, 2026-12-03). Перед записью сверять source_key в живой БД. Нарезка t3.13-q48-papaverine-pubchem.webp — не скан сборника, а структура из PubChem; в pending помечена substitute:true.",
+ "scope": {
+  "bank": "черновик «Химия · часть 1» (chem-part1-*), 18 тестов, 577 связей, is_published=false",
+  "source_artifact": "data/chemistry/part1-collection-2026-11.json (источник «Часть I (ДВГМУ, 2016)»)",
+  "figure_source": "архив C:/Users/MISTACEN/Desktop/вуз/04_Химия → «Химия_тесты_постранично_рабочая_версия.pdf/.docx» (144 страницы-скана) → нарезки public/content/portals/figures/chem-p1/"
+ },
+ "counts": {
+  "draft_rows": 577,
+  "draft_mcq": 379,
+  "draft_open": 198,
+  "need_figure": 61,
+  "no_figure_needed": 516,
+  "crop_candidates_total": 105,
+  "crop_for_needed": 58,
+  "no_crop": 3,
+  "crop_empty": 4,
+  "mapped_by_uuid": 25,
+  "pending": 36
+ },
+ "map": {
+  "06f147a3-39d6-4afb-9698-803d7fc3631e": {
+   "file": "t1.2-p10-q007.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t1_2-q007",
+   "theme": "1.2",
+   "printedNumber": 15,
+   "kind": "mcq",
+   "page": 10,
+   "label": "Вопрос 15, тема 1.2"
+  },
+  "01dcbe75-5192-4062-a026-a876f04e1e98": {
+   "file": "t1.2-p10-q009.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t1_2-q009",
+   "theme": "1.2",
+   "printedNumber": 17,
+   "kind": "mcq",
+   "page": 10,
+   "label": "Вопрос 17, тема 1.2"
+  },
+  "47234fa5-2a04-4204-900f-c9d7cb680923": {
+   "file": "t1.3-p13-q007.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.97,
+   "sourceKey": "chem-part1-t1_3-q007",
+   "theme": "1.3",
+   "printedNumber": 7,
+   "kind": "mcq",
+   "page": 13,
+   "label": "Вопрос 7, тема 1.3"
+  },
+  "1d93dfb0-e44c-4371-a515-fa14f83bd535": {
+   "file": "t1.3-p14-q012.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.97,
+   "sourceKey": "chem-part1-t1_3-q012",
+   "theme": "1.3",
+   "printedNumber": 12,
+   "kind": "mcq",
+   "page": 14,
+   "label": "Вопрос 12, тема 1.3"
+  },
+  "f00e6fb5-31fa-410d-a072-44d30f831252": {
+   "file": "t1.3-p16-q36.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t1_3-q024",
+   "theme": "1.3",
+   "printedNumber": 36,
+   "kind": "open",
+   "page": 16,
+   "label": "Вопрос 36, тема 1.3"
+  },
+  "9d78b376-3e6a-4b61-b0fe-ea94efd8e65c": {
+   "file": "t1.3-p16-q37.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t1_3-q025",
+   "theme": "1.3",
+   "printedNumber": 37,
+   "kind": "open",
+   "page": 16,
+   "label": "Вопрос 37, тема 1.3"
+  },
+  "97d96c54-06a6-4323-902e-8b6fb9f004a1": {
+   "file": "t1.4-p20-q47-50.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t1_4-q038",
+   "theme": "1.4",
+   "printedNumber": 47,
+   "kind": "mcq",
+   "page": 20,
+   "label": "Вопрос 47, тема 1.4"
+  },
+  "9c2322b9-ce5b-4f3e-8482-d032d18a64fa": {
+   "file": "t1.4-p20-q48.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t1_4-q039",
+   "theme": "1.4",
+   "printedNumber": 48,
+   "kind": "mcq",
+   "page": 20,
+   "label": "Вопрос 48, тема 1.4"
+  },
+  "25805a65-1ebe-4fde-9220-13ef3d2ca1b6": {
+   "file": "t1.4-p20-q49.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t1_4-q040",
+   "theme": "1.4",
+   "printedNumber": 49,
+   "kind": "mcq",
+   "page": 20,
+   "label": "Вопрос 49, тема 1.4"
+  },
+  "527ccad7-9854-452e-8f8f-23e24de8b2b8": {
+   "file": "t3.1-p27-q42.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_1-q020",
+   "theme": "3.1",
+   "printedNumber": 42,
+   "kind": "open",
+   "page": 27,
+   "label": "Вопрос 42, тема 3.1"
+  },
+  "436e0109-39a0-4541-ad3d-8900943c1703": {
+   "file": "t3.1-p27-q43.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_1-q021",
+   "theme": "3.1",
+   "printedNumber": 43,
+   "kind": "open",
+   "page": 27,
+   "label": "Вопрос 43, тема 3.1"
+  },
+  "62190abc-755a-4727-9d3d-24d650419124": {
+   "file": "t3.12-p81-q13.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_12-q001",
+   "theme": "3.12",
+   "printedNumber": 13,
+   "kind": "mcq",
+   "page": 81,
+   "label": "Вопрос 13, тема 3.12"
+  },
+  "30c9173c-ed5a-4256-bdb9-28ecd1bc940b": {
+   "file": "t3.12-p81-q14.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_12-q002",
+   "theme": "3.12",
+   "printedNumber": 14,
+   "kind": "mcq",
+   "page": 81,
+   "label": "Вопрос 14, тема 3.12"
+  },
+  "adf928bc-2efd-473f-b428-1faf87036559": {
+   "file": "t3.12-p82-q15.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_12-q003",
+   "theme": "3.12",
+   "printedNumber": 15,
+   "kind": "mcq",
+   "page": 82,
+   "label": "Вопрос 15, тема 3.12"
+  },
+  "49fc7a02-85dd-4d10-94c3-d89a9f6446e4": {
+   "file": "t3.12-p82-q46.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_12-q030",
+   "theme": "3.12",
+   "printedNumber": 46,
+   "kind": "mcq",
+   "page": 82,
+   "label": "Вопрос 46, тема 3.12"
+  },
+  "e20daeac-4e5a-4c81-99c9-32346ef691ac": {
+   "file": "t3.12-p83-q48.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_12-q032",
+   "theme": "3.12",
+   "printedNumber": 48,
+   "kind": "mcq",
+   "page": 83,
+   "label": "Вопрос 48, тема 3.12"
+  },
+  "3b05bc5d-e4d7-432d-93d9-a774bbee4449": {
+   "file": "t3.12-p83-q49.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_12-q033",
+   "theme": "3.12",
+   "printedNumber": 49,
+   "kind": "mcq",
+   "page": 83,
+   "label": "Вопрос 49, тема 3.12"
+  },
+  "423907cc-8e3b-43f0-b2ec-8f09154ac421": {
+   "file": "t3.13-p89-q11.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q009",
+   "theme": "3.13",
+   "printedNumber": 11,
+   "kind": "mcq",
+   "page": 89,
+   "label": "Вопрос 11, тема 3.13"
+  },
+  "28b7a31d-5035-47cb-9663-d830d1587879": {
+   "file": "t3.13-p89-q12.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q010",
+   "theme": "3.13",
+   "printedNumber": 12,
+   "kind": "mcq",
+   "page": 89,
+   "label": "Вопрос 12, тема 3.13"
+  },
+  "cf77a6f1-a15f-413e-9c05-a4a0adfd190e": {
+   "file": "t3.13-p89-q21.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q011",
+   "theme": "3.13",
+   "printedNumber": 21,
+   "kind": "mcq",
+   "page": 89,
+   "label": "Вопрос 21, тема 3.13"
+  },
+  "f5e9ee75-b046-42d5-839e-aebd84d888bf": {
+   "file": "t3.13-p90-q22-23.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q012",
+   "theme": "3.13",
+   "printedNumber": 22,
+   "kind": "mcq",
+   "page": 90,
+   "label": "Вопрос 22, тема 3.13"
+  },
+  "f4f45623-2b3e-4abf-8a11-a13700424c39": {
+   "file": "t3.13-p90-q22-23.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q013",
+   "theme": "3.13",
+   "printedNumber": 23,
+   "kind": "mcq",
+   "page": 90,
+   "label": "Вопрос 23, тема 3.13"
+  },
+  "7c085b0c-a9a0-43d0-beea-e4062d6c076b": {
+   "file": "t3.13-p90-q24.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q014",
+   "theme": "3.13",
+   "printedNumber": 24,
+   "kind": "mcq",
+   "page": 90,
+   "label": "Вопрос 24, тема 3.13"
+  },
+  "bb3ee346-f154-443a-80fb-748c85dc5c01": {
+   "file": "t3.13-p90-q52.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q033",
+   "theme": "3.13",
+   "printedNumber": 52,
+   "kind": "mcq",
+   "page": 90,
+   "label": "Вопрос 52, тема 3.13"
+  },
+  "dd359feb-8c5b-4b50-acef-b5ffe9873661": {
+   "file": "t3.13-p91-q56.webp",
+   "source": "archive-04-Himiya → Химия_тесты_постранично (144 стр.) → нарезка chem-p1",
+   "confidence": 0.93,
+   "sourceKey": "chem-part1-t3_13-q036",
+   "theme": "3.13",
+   "printedNumber": 56,
+   "kind": "mcq",
+   "page": 91,
+   "label": "Вопрос 56, тема 3.13"
+  }
+ },
+ "pending": [
+  {
+   "theme": "1.2",
+   "printedNumber": 16,
+   "kind": "mcq",
+   "stem": "Все заместители проявляют электроноакцепторные свойства в соединении ([структуры на стр. 11])",
+   "reason": "нарезки нет"
+  },
+  {
+   "theme": "1.2",
+   "printedNumber": 18,
+   "kind": "mcq",
+   "stem": "Все заместители проявляют электроноакцепторные свойства в соединении ([структуры на стр. 11])",
+   "reason": "нарезки нет"
+  },
+  {
+   "theme": "1.3",
+   "printedNumber": 32,
+   "kind": "open",
+   "stem": "Проекционная формула Ньюмена скошенной конформации аминоэтанола (коламина). Варианты 1–5 — рисунки [стр. 17]",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t1.3-p15-q32.webp"
+  },
+  {
+   "theme": "1.3",
+   "printedNumber": 33,
+   "kind": "open",
+   "stem": "Проекционная формула Ньюмена заслонённой конформации бутана. Варианты 1–5 — рисунки [стр. 17]",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t1.3-p15-q33.webp"
+  },
+  {
+   "theme": "1.3",
+   "printedNumber": 34,
+   "kind": "open",
+   "stem": "Структурная формула Z-1,2-дибром-1-йодэтена. Варианты 1–5 — рисунки [стр. 17]",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t1.3-p15-q34.webp"
+  },
+  {
+   "theme": "1.3",
+   "printedNumber": 35,
+   "kind": "open",
+   "stem": "Структурная формула E-1,2-дибром-1-йодэтена. Варианты 1–5 — рисунки [стр. 17]",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t1.3-p15-q35.webp"
+  },
+  {
+   "theme": "1.3",
+   "printedNumber": 38,
+   "kind": "open",
+   "stem": "Наиболее напряжённая конформация ментана. Варианты 1–5 — рисунки [стр. 18]",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t1.3-p18-q038.webp"
+  },
+  {
+   "theme": "1.3",
+   "printedNumber": 39,
+   "kind": "open",
+   "stem": "Наиболее выгодная конформация метилциклогексана. Варианты 1–5 — рисунки [стр. 18]",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t1.3-p18-q039.webp"
+  },
+  {
+   "theme": "3.1",
+   "printedNumber": 44,
+   "kind": "open",
+   "stem": "Наиболее выгодная конформация ментола. Варианты 1–5 — рисунки ниже",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.1-p30-q044.webp"
+  },
+  {
+   "theme": "3.1",
+   "printedNumber": 45,
+   "kind": "open",
+   "stem": "Наиболее выгодная конформация метилциклогексана. Варианты 1–5 — рисунки ниже",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.1-p28-q45.webp"
+  },
+  {
+   "theme": "3.2",
+   "printedNumber": 26,
+   "kind": "open",
+   "stem": "Структурная формула Z-1,2-дибром-1-йодэтена (варианты 1–5 — рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.2-p32-q26.webp"
+  },
+  {
+   "theme": "3.2",
+   "printedNumber": 27,
+   "kind": "open",
+   "stem": "Структурная формула E-1,2-дибром-1-йодэтена (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.2-p32-q27.webp"
+  },
+  {
+   "theme": "3.2",
+   "printedNumber": 28,
+   "kind": "open",
+   "stem": "Структурная формула E-1-бром-1-йод-2-хлорэтена (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.2-p32-q28.webp"
+  },
+  {
+   "theme": "3.2",
+   "printedNumber": 29,
+   "kind": "open",
+   "stem": "Структурная формула Z-1-бром-1-йод-2-хлорэтена (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.2-p32-q29.webp"
+  },
+  {
+   "theme": "3.2",
+   "printedNumber": 30,
+   "kind": "open",
+   "stem": "Структурная формула Z-1-бром-2-хлорэтена (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.2-p32-q30.webp"
+  },
+  {
+   "theme": "3.2",
+   "printedNumber": 31,
+   "kind": "open",
+   "stem": "Структурная формула E-1,2-дибром-1-хлорэтена (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.2-p32-q31.webp"
+  },
+  {
+   "theme": "3.2",
+   "printedNumber": 32,
+   "kind": "open",
+   "stem": "Структурная формула Z-1,2-дибром-1-хлорэтена (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.2-p32-q32.webp"
+  },
+  {
+   "theme": "3.4",
+   "printedNumber": 36,
+   "kind": "open",
+   "stem": "Смесь нитробензола и толуола, обработанная Br₂(Fe), образует преимущественно продукт (варианты 1–5 — рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.4-p41-q36.webp"
+  },
+  {
+   "theme": "3.4",
+   "printedNumber": 37,
+   "kind": "open",
+   "stem": "Смесь метоксибензола и толуола, обработанная Br₂(Fe), образует преимущественно продукт (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.4-p41-q37.webp"
+  },
+  {
+   "theme": "3.4",
+   "printedNumber": 38,
+   "kind": "open",
+   "stem": "Смесь бензойной кислоты и толуола, обработанная Br₂(Fe), образует преимущественно продукт (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.4-p41-q38.webp"
+  },
+  {
+   "theme": "3.4",
+   "printedNumber": 39,
+   "kind": "open",
+   "stem": "Смесь фенола и бензойной кислоты, обработанная Br₂(Fe), образует преимущественно продукт (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.4-p41-q39.webp"
+  },
+  {
+   "theme": "3.4",
+   "printedNumber": 40,
+   "kind": "open",
+   "stem": "Смесь толуола и бензальдегида, обработанная Cl₂(AlCl₃), образует преимущественно продукт (рисунок ниже)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.4-p41-q40.webp"
+  },
+  {
+   "theme": "3.12",
+   "printedNumber": 31,
+   "kind": "open",
+   "stem": "Структуре хинолина соответствует формула (варианты 1–5 — на рисунке)",
+   "reason": "нарезка пустая (аудит 2026-12-02)",
+   "file": "t3.12-p82-q31.webp"
+  },
+  {
+   "theme": "3.12",
+   "printedNumber": 37,
+   "kind": "open",
+   "stem": "Лекарственное вещество — тубазид (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.12-p82-q37.webp"
+  },
+  {
+   "theme": "3.12",
+   "printedNumber": 41,
+   "kind": "open",
+   "stem": "Лекарственное вещество — изониазид (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.12-p82-q41.webp"
+  },
+  {
+   "theme": "3.12",
+   "printedNumber": 42,
+   "kind": "open",
+   "stem": "Противопеллагрическому витамину (витамин РР) соответствует структура (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.12-p82-q42.webp"
+  },
+  {
+   "theme": "3.12",
+   "printedNumber": 47,
+   "kind": "open",
+   "stem": "Лактим-лактамная и кето-енольная таутомерия характерны для соединения (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.12-p83-q47.webp"
+  },
+  {
+   "theme": "3.12",
+   "printedNumber": 50,
+   "kind": "open",
+   "stem": "Лактим-лактамная таутомерия характерна для вещества (варианты 1–5 — на рисунке)",
+   "reason": "нарезка пустая (аудит 2026-12-02)",
+   "file": "t3.12-p83-q50.webp"
+  },
+  {
+   "theme": "3.12",
+   "printedNumber": 51,
+   "kind": "open",
+   "stem": "Структурными изомерами является пара гетероциклов (пары 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.12-p83-q51.webp"
+  },
+  {
+   "theme": "3.13",
+   "printedNumber": 1,
+   "kind": "open",
+   "stem": "Структуре хинолина соответствует формула (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.13-p88-q1.webp"
+  },
+  {
+   "theme": "3.13",
+   "printedNumber": 2,
+   "kind": "open",
+   "stem": "Структуре пурина соответствует формула (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.13-p88-q2.webp"
+  },
+  {
+   "theme": "3.13",
+   "printedNumber": 3,
+   "kind": "open",
+   "stem": "Структуре индола соответствует формула (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.13-p88-q3.webp"
+  },
+  {
+   "theme": "3.13",
+   "printedNumber": 4,
+   "kind": "open",
+   "stem": "Нумерации ядра пурина по правилам ИЮПАК соответствует вариант (варианты 1–5 — на рисунке)",
+   "reason": "нет строки в локальном дампе (open/не найден)",
+   "file": "t3.13-p88-q4.webp"
+  },
+  {
+   "theme": "3.13",
+   "printedNumber": 10,
+   "kind": "mcq",
+   "stem": "В молекуле тиамина бромида содержатся гетероциклы (формула — на рисунке)",
+   "reason": "нарезка пустая (аудит 2026-12-02)",
+   "file": "t3.13-p88-q10.webp"
+  },
+  {
+   "theme": "3.13",
+   "printedNumber": 48,
+   "kind": "mcq",
+   "stem": "Приведённые свойства согласуются со свойствами папаверина (структура — на рисунке)",
+   "reason": "нарезки из сборника нет; есть замена PubChem — требует решения методиста",
+   "file": "t3.13-q48-papaverine-pubchem.webp",
+   "substitute": true,
+   "confidence": 0.6
+  },
+  {
+   "theme": "3.13",
+   "printedNumber": 54,
+   "kind": "mcq",
+   "stem": "Реагенты для качественного (функционального) анализа хинина (структура — на рисунке)",
+   "reason": "нарезка пустая (аудит 2026-12-02)",
+   "file": "t3.13-p90-q54.webp"
+  }
+ ]
+}

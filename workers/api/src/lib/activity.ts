@@ -16,6 +16,7 @@ export const ACTIVITY_KINDS = [
   "homework_marked",
   "assignment_updated",
   "quest_chest",
+  "journal_opened",
 ] as const;
 
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
@@ -38,6 +39,12 @@ export type ActivityInput = {
  */
 export const LECTURE_OPEN_DEBOUNCE_MINUTES = 30;
 
+/**
+ * B-258: «журнал открыт» — событие одного дня. Вместо окна в минутах у него
+ * `ref_id` = дата (YYYY-MM-DD), поэтому повторный вход в тот же день новую
+ * строку не создаёт: лента не должна состоять из десяти «Открыт журнал».
+ */
+
 export function lectureDebounceSince(now = Date.now()): string {
   return new Date(now - LECTURE_OPEN_DEBOUNCE_MINUTES * 60000).toISOString();
 }
@@ -46,6 +53,7 @@ export function lectureDebounceSince(now = Date.now()): string {
 async function recentlyLogged(
   service: any,
   userId: string,
+  kind: ActivityKind,
   refId: string | null,
 ): Promise<boolean> {
   try {
@@ -53,11 +61,12 @@ async function recentlyLogged(
       .from("activity_events")
       .select("id")
       .eq("user_id", userId)
-      .eq("kind", "lecture_opened")
-      .gte("created_at", lectureDebounceSince())
+      .eq("kind", kind)
       .limit(1);
     // Без ref_id дебаунсить нечем: считаем, что события нет.
     if (!refId) return false;
+    // Лекция — окно в минутах, журнал — уникальность в пределах дня (ref_id).
+    if (kind === "lecture_opened") query = query.gte("created_at", lectureDebounceSince());
     query = query.eq("ref_id", refId);
     const { data, error } = await query;
     // Сбой проверки не должен терять событие: пишем как обычно.
@@ -74,7 +83,8 @@ export async function logActivity(env: Env, input: ActivityInput): Promise<boole
     const service = createServiceClient(env);
     if (!service) return false; // без service_role лента просто не ведётся
     const refId = input.refId ? String(input.refId).slice(0, 120) : null;
-    if (input.kind === "lecture_opened" && (await recentlyLogged(service, String(input.userId), refId))) {
+    const debounced = input.kind === "lecture_opened" || input.kind === "journal_opened";
+    if (debounced && (await recentlyLogged(service, String(input.userId), input.kind, refId))) {
       return false;
     }
     const { error } = await service.from("activity_events").insert({

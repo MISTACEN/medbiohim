@@ -14,6 +14,7 @@ import type { Env } from "../../env";
 import { isMissingTable } from "./shared";
 import { MODE_LABELS } from "./shared";
 import type { DiagnosticumMode } from "./model";
+import { remainingSessionSec } from "./sessions-clock";
 
 const list = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -73,6 +74,9 @@ list.get("/sessions", requireAuth, async (c) => {
           score: row.score ?? null,
           correct_count: row.correct_count ?? null,
           timer_sec: row.timer_sec ?? null,
+          // Ф3-04: по незавершённой серии история показывает реальный остаток,
+          // поэтому «продолжить» с другого устройства ведёт в живую серию.
+          remaining_sec: remainingSessionSec(row),
           created_at: row.created_at,
           finished_at: row.finished_at,
         })),

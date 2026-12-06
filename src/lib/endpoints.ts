@@ -414,6 +414,7 @@ export const endpoints = {
     progressMastery: (query?: string): string => withQuery("/progress/mastery", query),
     /** Фаза 5: лента учебных событий студента. */
     activity: (query?: string): string => withQuery("/activity", query),
+    activityOpen: (): string => "/activity/open",
     academicState: (): string => "/academic/state",
     academicSync: (): string => "/academic/sync",
     academicAiPlan: (): string => "/academic/ai-plan",

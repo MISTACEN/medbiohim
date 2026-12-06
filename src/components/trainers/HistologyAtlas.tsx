@@ -19,6 +19,7 @@ import { TrainerImageViewer } from "@/components/trainers/TrainerImageViewer";
 import { PreparationGuidePanel } from "@/components/trainers/PreparationGuidePanel";
 import { lessonKeyOf } from "@/lib/histologyOrder";
 import {
+  atlasCaptionProps,
   atlasCardName,
   atlasHotspots,
   atlasImages,
@@ -534,6 +535,7 @@ export function HistologyAtlas({
           lesson={topicLabel(lessonKeyOf(viewerCard as never))}
           captions={captionsOf(viewerCard)}
           hotspots={atlasHotspots(viewerCard)}
+          {...atlasCaptionProps(viewerCard)}
           images={atlasImages(viewerCard)}
           onClose={() => setViewerId(null)}
           onPrev={visible.length > 1 ? () => step(-1) : undefined}

@@ -5,24 +5,25 @@
  * текст не уходят на сервер, чужие строки не покидают браузер — показываем
  * ровно одну строку: свою.
  *
- * B-258: текст обещал отправку отметки «материал открыт», а запроса не было.
- * Теперь отметка действительно отправляется — но только для материала из плана
- * темы, если журнал открыт по ссылке `/journal?material=<id>`; сама страница
- * больше ничего на сервер не отправляет.
+ * B-258: на сервер уходят ровно две отметки — «журнал открыт»
+ * (`POST /activity/open`, раз в день, `ref_id` = дата) и «материал открыт»
+ * только при входе по ссылке из плана темы `/journal?material=<id>`
+ * (`POST /materials/:id/open`). Снимок и распознанный текст — никогда.
  */
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Camera, Check, Copy, Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
+import { JournalOcrPanel } from "@/components/journal/JournalOcrPanel";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { markMaterialOpened } from "@/lib/api";
+import { markMaterialOpened, openSurface } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
-import { isolateStudentRow } from "@/lib/journal";
-import { loadTesseract } from "@/lib/journal-ocr";
 
 /** Формат id материала — тот же, что принимает воркер (`materials/:id/open`). */
 const MATERIAL_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 /** В рамках вкладки повторно не отмечаем: отметка идемпотентна, но лишний POST не нужен. */
 const MARK_KEY_PREFIX = "mbh:journal:opened:";
+/** Факт открытия страницы: ключ по дате, чтобы за день был один запрос. */
+const VISIT_KEY_PREFIX = "mbh:journal:visit:";
 
 type JournalMark =
   | { status: "idle"; materialId: "" }
@@ -41,24 +42,6 @@ export default function JournalPage() {
   const { user, loading: authLoading } = useAuth();
   const [mark, setMark] = useState<JournalMark>({ status: "idle", materialId: "" });
   const markAttempts = useRef<Set<string>>(new Set());
-  const [fullName, setFullName] = useState("");
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState("");
-  const [error, setError] = useState("");
-  const [row, setRow] = useState<{ line: string; grades: string[]; candidates: number } | null>(null);
-  const [notFound, setNotFound] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (user?.name && !fullName) setFullName(user.name);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user?.name]);
-
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
-
   /**
    * Отметка «материал открыт» для материала из плана темы. Один запрос на
    * материал за жизнь страницы; повтор — только по кнопке «Повторить».
@@ -101,53 +84,22 @@ export default function JournalPage() {
     void sendMark(materialId);
   }, [authLoading, user, sendMark]);
 
-  function pickPhoto(file: File | null) {
-    setError(""); setRow(null); setNotFound(false); setCopied(false);
-    setPhoto(file);
-    if (preview) URL.revokeObjectURL(preview);
-    setPreview(file ? URL.createObjectURL(file) : null);
-  }
-
-  async function recognize() {
-    if (!photo) { setError("Сначала выберите фото журнала"); return; }
-    if (fullName.trim().split(/\s+/).length < 2) { setError("Укажите фамилию и имя — иначе строку не отличить от однофамильца"); return; }
-    setBusy(true); setError(""); setRow(null); setNotFound(false);
+  /**
+   * Факт открытия журнала. Один запрос в день на пользователя: повторный вход
+   * ничего не шлёт, а сервер всё равно дедублицирует по `ref_id` = дата.
+   */
+  useEffect(() => {
+    if (authLoading || !user) return;
+    const day = new Date().toISOString().slice(0, 10);
     try {
-      setStep("Загружаем OCR-движок…");
-      const tesseract = await loadTesseract();
-      setStep("Распознаём фото на устройстве…");
-      const worker = await tesseract.createWorker("rus", 1, {
-        logger: (message: any) => {
-          if (message?.status === "recognizing text") setStep(`Распознаём: ${Math.round(Number(message.progress || 0) * 100)}%`);
-        },
-      });
-      try {
-        const { data } = await worker.recognize(photo);
-        // Важно: наружу отдаём только результат isolateStudentRow. Полный
-        // текст OCR не попадает ни в состояние, ни в DOM.
-        const isolated = isolateStudentRow(data?.text || "", fullName);
-        if (!isolated.matched || !isolated.line) {
-          setNotFound(true);
-        } else {
-          setRow({ line: isolated.line, grades: isolated.grades, candidates: isolated.candidates });
-        }
-      } finally {
-        await worker.terminate().catch(() => undefined);
+      if (window.sessionStorage.getItem(VISIT_KEY_PREFIX + day) === "1") return;
+    } catch { /* приватный режим: отправляем, сервер дедублицирует */ }
+    void openSurface("journal").then((result) => {
+      if (result.ok) {
+        try { window.sessionStorage.setItem(VISIT_KEY_PREFIX + day, "1"); } catch { /* не критично */ }
       }
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Не удалось распознать фото");
-    } finally {
-      setBusy(false);
-      setStep("");
-    }
-  }
-
-  async function copyRow() {
-    if (!row) return;
-    await navigator.clipboard.writeText(row.line).catch(() => undefined);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  }
+    });
+  }, [authLoading, user]);
 
   return (
     <main className="mx-auto max-w-3xl space-y-5 p-4 sm:p-6">
@@ -162,80 +114,11 @@ export default function JournalPage() {
         </p>
       </header>
 
-      <section className="card space-y-3 p-4">
-        <label className="block text-sm">
-          <span className="mb-1 block text-xs font-semibold text-slate-500">Ваши фамилия и имя</span>
-          <input
-            value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
-            placeholder="Иванов Иван"
-            className="w-full rounded-xl border border-[var(--border)] px-3 py-2"
-          />
-        </label>
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={(event) => pickPhoto(event.target.files?.[0] || null)}
-            className="hidden"
-          />
-          <button type="button" onClick={() => inputRef.current?.click()} className="btn-secondary inline-flex items-center gap-2">
-            <Camera className="h-4 w-4" /> Сделать или выбрать фото
-          </button>
-          <button type="button" onClick={() => void recognize()} disabled={busy || !photo} className="btn-primary inline-flex items-center gap-2 disabled:opacity-50">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-            {busy ? (step || "Распознаём…") : "Распознать на устройстве"}
-          </button>
-        </div>
-        {preview && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Фото журнала" className="max-h-64 w-auto rounded-xl border object-contain" />
-        )}
-        {error && <p className="rounded-xl bg-[var(--status-critical-bg)] p-2 text-sm text-[var(--status-critical-fg)]">{error}</p>}
-      </section>
-
-      {notFound && (
-        <section className="card flex items-start gap-3 p-4 text-sm">
-          <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-[var(--status-warn-fg)]" />
-          <div>
-            <b>Строка не найдена.</b> Проверьте написание фамилии и имени или сделайте фото ровнее и ближе к своей строке.
-            Чужой текст мы не показываем — даже для проверки.
-          </div>
-        </section>
-      )}
-
-      {row && (
-        <section className="card space-y-3 p-4">
-          <div className="flex items-center gap-2 font-semibold"><Check className="h-4 w-4 text-[var(--status-ok-fg)]" /> Ваша строка</div>
-          <div className="rounded-xl border border-[var(--border)] bg-slate-50 p-3 font-medium">{row.line}</div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-slate-500">Оценки в строке:</span>
-            {row.grades.length ? row.grades.map((grade, index) => (
-              <span key={`${grade}-${index}`} className="rounded-full bg-[var(--status-ok-bg)] px-2 py-0.5 text-xs font-semibold text-[var(--status-ok-fg)]">{grade}</span>
-            )) : <span className="text-xs text-slate-500">не распознаны — проверьте глазами</span>}
-          </div>
-          {row.candidates > 1 && (
-            <p className="text-xs text-[var(--status-warn-fg)]">Совпало строк: {row.candidates}. Показана самая полная — сверьте инициалы.</p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void copyRow()} className="btn-secondary inline-flex items-center gap-2 text-sm">
-              {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? "Скопировано" : "Скопировать строку"}
-            </button>
-            <Link href="/study#assignments" className="btn-primary inline-flex items-center gap-2 text-sm">Добавить отработку вручную</Link>
-          </div>
-          {row.grades.length > 0 && (
-            <p className="text-xs text-slate-500">
-              Оценки: {row.grades.join(", ")}. Импорт в отработки не автоматический — сверьте с журналом и внесите вручную.
-            </p>
-          )}
-        </section>
-      )}
+      <JournalOcrPanel initialName={user?.name || ""} />
 
       <section className="rounded-xl border border-[var(--border)] p-3 text-xs leading-relaxed text-slate-500">
         <b className="text-slate-700">Что остаётся на устройстве.</b> Снимок и распознанный текст на сервер не загружаются;
-        OCR-движок скачивается один раз и работает локально. Единственный запрос этой страницы — отметка «материал открыт»
+        OCR-движок скачивается один раз и работает локально. Запросы страницы — отметка «журнал открыт» (раз в день) и, если вы пришли из плана темы, отметка «материал открыт»
         для материала из плана темы, если журнал открыт по ссылке <code>/journal?material=…</code>: передаются только id
         материала и время, без фото, текста и оценок. Без такой ссылки страница не отправляет ничего.
         <div className="mt-2 border-t border-[var(--border)] pt-2" aria-live="polite">

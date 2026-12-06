@@ -252,10 +252,19 @@ export type PreparationGuideSummary = {
 };
 
 export type PreparationGuideSource = {
+  /** Вид источника: лекция, методичка, заметка, файл. */
+  type?: string;
+  id?: string;
   manual?: string;
-  page?: number;
+  title?: string;
+  text?: string;
+  note?: string;
+  page?: number | string;
   file_id?: string;
   url?: string;
+  /** Ф3-07: отметка «сверено с первоисточником» — без неё статус «требует сверки». */
+  verified?: boolean;
+  status?: string;
 };
 
 export type PreparationGuideDetail = PreparationGuideSummary & {
@@ -267,6 +276,8 @@ export type PreparationGuideDetail = PreparationGuideSummary & {
   differential?: string[] | null;
   mistakes?: string[] | null;
   sources?: PreparationGuideSource[] | null;
+  /** Ф3-07: статус сверки в плане кафедры, если он заведён в данных. */
+  plan_status?: string | null;
 };
 
 export async function listPreparationGuides() {

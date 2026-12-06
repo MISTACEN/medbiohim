@@ -266,3 +266,14 @@ export async function integrationImport(items: IntegrationImportInput[]) { retur
 export async function integrationImportDelete(id: string) { return api<{ deleted: boolean }>(endpoints.misc.integrationImport(id), { method: "DELETE" }); }
 export async function trackExternalPlatformClick(payload: { platform: string; title: string; href: string; subject_slug?: string | null }) { return api<any>(endpoints.misc.externalPlatformClick(), { method: "POST", body: JSON.stringify(payload) }); }
 export async function externalPlatformStats() { return api<any>(endpoints.misc.externalPlatformStats()); }
+
+/**
+ * B-258 / Ф6-08: отметить сам факт открытия страницы (пока только журнал).
+ * Сервер сам решает, какой вид события писать; повтор в тот же день не дублируется.
+ */
+export async function openSurface(surface: "journal") {
+  return api<{ kind: string; ref_id: string; logged: boolean }>(endpoints.misc.activityOpen(), {
+    method: "POST",
+    body: JSON.stringify({ surface }),
+  });
+}

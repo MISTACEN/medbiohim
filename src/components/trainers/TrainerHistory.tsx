@@ -18,6 +18,8 @@ import {
   type DiagnosticumSessionSummary,
 } from "@/lib/diagnosticum-api";
 import { historyLabel } from "@/components/trainers/HistologyTrainerParts";
+// Ф3-04: незавершённую серию продолжаем с любого устройства — из серверной истории.
+import { isResumable, remainingLabel } from "@/components/trainers/diagnosticum-session-clock";
 import type { Training } from "@/lib/content-api";
 
 type TrainerHistoryProps = {
@@ -26,6 +28,8 @@ type TrainerHistoryProps = {
   onResume: (id: string) => void;
   onReview: (id: string) => void;
   onCancel: (id: string) => void;
+  /** Ф3-04: открыть серверную серию в режиме экзамена (в т.ч. с другого устройства). */
+  onResumeSeries: (sessionId: string) => void;
 };
 
 /** Подписи правильных вариантов из разбора серии (эталон уже раскрыт сервером). */
@@ -42,7 +46,7 @@ function correctLabels(item: DiagnosticumSessionItem): string[] {
   return out;
 }
 
-export function TrainerHistory({ sessions, onResume, onReview, onCancel }: TrainerHistoryProps) {
+export function TrainerHistory({ sessions, onResume, onReview, onCancel, onResumeSeries }: TrainerHistoryProps) {
   const [extra, setExtra] = useState<DiagnosticumSessionSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -99,7 +103,7 @@ export function TrainerHistory({ sessions, onResume, onReview, onCancel }: Train
                 {item.score != null ? ` · ${item.score} б.` : ""}
                 {item.status !== "finished" ? " · не завершена" : ""}
               </span>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {item.status === "finished" ? (
                   <button
                     type="button"
@@ -108,8 +112,21 @@ export function TrainerHistory({ sessions, onResume, onReview, onCancel }: Train
                   >
                     {openId === item.session_id ? "Скрыть" : "Разбор"}
                   </button>
+                ) : isResumable(item) ? (
+                  <>
+                    {remainingLabel(item) ? (
+                      <span className="text-xs text-slate-500">{remainingLabel(item)}</span>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => onResumeSeries(item.session_id)}
+                      className="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-indigo-700 hover:bg-indigo-100"
+                    >
+                      Продолжить
+                    </button>
+                  </>
                 ) : (
-                  <span className="text-xs text-slate-500">продолжите в тренажёре</span>
+                  <span className="text-xs text-slate-500">серия прервана</span>
                 )}
               </div>
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight, Menu, Microscope } from "lucide-react";
@@ -17,56 +17,15 @@ import { HistologyAtlas } from "@/components/trainers/HistologyAtlas";
 import { TrainerHistory } from "@/components/trainers/TrainerHistory";
 import { HistologyTrainerFilters } from "@/components/trainers/HistologyTrainerFilters";
 import { DiagnosticumRunner } from "@/components/trainers/DiagnosticumRunner";
+import { PRACTICE_HINTS, PracticeModeTabs, type PracticeMode } from "@/components/trainers/PracticeModeTabs";
+// Ф3-04: «Продолжить» из истории открывает серверную серию в режиме экзамена.
+import { saveExamSessionId } from "@/components/trainers/diagnosticum-exam-storage";
 import { groupAtlasCards, guideForCard, indexGuides, type PreparationGuide } from "@/lib/histologyAtlas";
 import { describeApiError } from "@/lib/errors";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import { compareRu } from "@/lib/collation";
 import type { AnswerRow } from "@/components/trainers/histologyFormat";
 
-/** Режимы практики: диагностикум и своя серия — один выбор, а не два блока. */
-const PRACTICE_MODES = [
-  { id: "complex", label: "Разбор" },
-  { id: "exam", label: "Экзамен" },
-  { id: "electronogram", label: "Электронограммы" },
-  { id: "labels", label: "Подписи" },
-  { id: "cards", label: "Своя серия" },
-  { id: "atlas", label: "Атлас" },
-] as const;
-
-type PracticeMode = (typeof PRACTICE_MODES)[number]["id"];
-
-/** Одна строка вместо абзаца: подсказка меняется вместе с выбранным режимом. */
-const PRACTICE_HINTS: Record<PracticeMode, string> = {
-  complex: "Разбор: препарат, структуры и утверждения в одном задании, с методичкой.",
-  exam: "Экзамен: без подсказок и эталонов; длина серии и таймер — до старта.",
-  electronogram: "Электронограммы: отдельный банк структур, без подсказок.",
-  labels: "Подписи: сопоставьте метку (А, Б, 1…) с настоящей подписью из легенды; эталон — после ответа.",
-  cards: "Своя серия: тип, режим ответа, количество и темы.",
-  atlas: "Атлас: все препараты курса с карточками и методичками.",
-};
-
-
-/**
- * Клавиатурная навигация по вкладкам режимов: стрелки и Home/End.
- * `role="tab"` без этого не даёт перейти на соседний режим без мыши (B-125).
- */
-function handlePracticeKeys(
-  event: KeyboardEvent<HTMLDivElement>,
-  ids: readonly string[],
-  current: string,
-  select: (id: string) => void,
-) {
-  const index = ids.indexOf(current);
-  let next = -1;
-  if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % ids.length;
-  else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + ids.length) % ids.length;
-  else if (event.key === "Home") next = 0;
-  else if (event.key === "End") next = ids.length - 1;
-  if (next < 0) return;
-  event.preventDefault();
-  select(ids[next]);
-  document.getElementById(`practice-tab-${ids[next]}`)?.focus();
-}
 
 function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
   const searchParams = useSearchParams();
@@ -116,6 +75,9 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
     return bySection[section] ?? "complex";
   });
   const [atlasOpen, setAtlasOpen] = useState(false);
+  // Счётчик перезапуска раннера: без него «Продолжить» при уже открытом
+  // экзамене не перечитало бы хранилище (эффект восстановления — на монтирование).
+  const [resumeSeq, setResumeSeq] = useState(0);
   const [loading, setLoading] = useState(true);
   // Методички препаратов: разбор показывает их прямо в карточке тренажёра,
   // поэтому индекс гидов грузим один раз на всю сессию.
@@ -368,38 +330,8 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
                 <h2 className="font-bold">Практика по препаратам</h2>
                 <p className="mt-1 text-sm text-slate-500">{PRACTICE_HINTS[practice]}</p>
               </div>
-              <div
-                className="flex flex-wrap gap-2"
-                role="tablist"
-                aria-label="Режим практики"
-                aria-orientation="horizontal"
-                onKeyDown={(event) =>
-                  handlePracticeKeys(event, PRACTICE_MODES.map((item) => item.id), practice, (id) =>
-                    setPractice(id as PracticeMode),
-                  )
-                }
-              >
-                {PRACTICE_MODES.map((item) => (
-                  <button
-                    key={item.id}
-                    id={`practice-tab-${item.id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={practice === item.id}
-                    aria-controls={`practice-panel-${item.id}`}
-                    tabIndex={practice === item.id ? 0 : -1}
-                    onClick={() => setPractice(item.id)}
-                    className={
-                      "rounded-full border px-3 py-1.5 text-sm font-semibold transition " +
-                      (practice === item.id
-                        ? "border-indigo-400 bg-indigo-50 text-indigo-800"
-                        : "border-[var(--border)] bg-white text-slate-600 hover:border-indigo-200")
-                    }
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
+              {/* Ф3-04: вкладки режимов — отдельный компонент (бюджет 600 строк). */}
+              <PracticeModeTabs practice={practice} onSelect={setPractice} />
               <div
                 role="tabpanel"
                 id={`practice-panel-${practice}`}
@@ -439,6 +371,9 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
                 </p>
               ) : (
                 <DiagnosticumRunner
+                  // Ключ только по «Продолжить»: переключение режима не должно
+                  // пересоздавать раннер и терять набранный ответ (Ф3-05).
+                  key={`run-${resumeSeq}`}
                   mode={practice}
                   showModeChips={false}
                   // Сервер принимает не больше 30 карточек в серии.
@@ -466,6 +401,14 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
               onResume={(id) => void loadSession(id)}
               onReview={(id) => void loadSession(id, true)}
               onCancel={(id) => void restart(id)}
+              onResumeSeries={(sessionId) => {
+                // Указатель на серию кладём локально, состав и ответы читаются
+                // с сервера: поэтому так же продолжается с другого устройства.
+                saveExamSessionId(sessionId);
+                setSelectedCardIds([]);
+                setPractice("exam");
+                setResumeSeq((value) => value + 1);
+              }}
             />
         </div>
 

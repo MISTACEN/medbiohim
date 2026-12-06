@@ -34,6 +34,8 @@ import {
 } from "@/components/trainers/diagnosticum-exam-storage";
 import { attemptFromItem, reviewFromSession } from "@/components/trainers/diagnosticum-exam-resume";
 import { useExamCountdown } from "@/components/trainers/useExamCountdown";
+// Ф3-04: остаток восстановленной серии считает сервер.
+import { resumeTimerSec } from "@/components/trainers/diagnosticum-session-clock";
 import { sessionNotice } from "@/components/trainers/session-notice";
 import { DiagnosticumStatsDetails } from "@/components/trainers/DiagnosticumStatsDetails";
 import { DiagnosticumPartsList } from "@/components/trainers/DiagnosticumPartsList";
@@ -235,10 +237,11 @@ export function DiagnosticumRunner({
           finished: false,
         });
         // Таймер берём из серии: локальный дефолт после перезагрузки другой,
-        // и сессия, начатая на 60 с, показывала 90 с.
+        // и сессия, начатая на 60 с, показывала 90 с. Ф3-04: на текущий вопрос
+        // ставим фактический остаток (`remaining_sec`), а не полное время.
         const restoredTimer = Number(data.timer_sec ?? 0);
         setExamTime(restoredTimer > 0 ? restoredTimer : 0);
-        setTimeLeft(restoredTimer > 0 ? restoredTimer : 0);
+        setTimeLeft(restoredTimer > 0 ? resumeTimerSec(data) : 0);
         setResumedNote(true);
       });
       return;

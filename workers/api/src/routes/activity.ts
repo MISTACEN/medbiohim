@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { logActivity } from "../lib/activity";
 
 const activity = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -37,6 +38,36 @@ activity.get("/", requireAuth, async (c) => {
     );
     return c.json(body, status as 503);
   }
+});
+
+/**
+ * B-258 / Ф6-08: страница отмечает сам факт открытия.
+ *
+ * Клиент присылает только имя поверхности (`journal`), вид события выбирает
+ * сервер — подделать `kind` через API по-прежнему нельзя. Повтор в тот же день
+ * лента не дублирует: `ref_id` = дата.
+ */
+const OPEN_SURFACES: Record<string, "journal_opened"> = { journal: "journal_opened" };
+
+activity.post("/open", requireAuth, async (c) => {
+  const rid = requestId();
+  const user = c.get("user");
+  let body: Record<string, unknown> = {};
+  try {
+    const parsed = await c.req.json();
+    if (parsed && typeof parsed === "object") body = parsed as Record<string, unknown>;
+  } catch {
+    // Пустое тело — считаем ошибкой поверхности ниже.
+  }
+  const surface = String(body.surface || "");
+  const kind = OPEN_SURFACES[surface];
+  if (!kind) {
+    const { body: failBody, status } = fail("VALIDATION_ERROR", "Неизвестная поверхность", 400, rid);
+    return c.json(failBody, status as 400);
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  const logged = await logActivity(c.env, { userId: user.id, kind, refId: day, payload: { surface } });
+  return c.json(ok({ kind, ref_id: day, logged }, rid));
 });
 
 export default activity;

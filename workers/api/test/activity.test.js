@@ -52,7 +52,10 @@ test("all six write points are wired", async () => {
 test("repeated lecture opens are debounced for half an hour", async () => {
   const lib = await source("../src/lib/activity.ts");
   assert.match(lib, /LECTURE_OPEN_DEBOUNCE_MINUTES = 30/);
-  assert.match(lib, /input\.kind === "lecture_opened" && \(await recentlyLogged\(/);
+  // B-258: набор дебаунсируемых видов собран в `debounced` (лекция + журнал),
+  // поэтому литерал проверяет состав набора и сам вызов проверки, а не одну строку.
+  assert.match(lib, /input\.kind === "lecture_opened"/);
+  assert.match(lib, /if \(debounced && \(await recentlyLogged\(/);
   assert.match(lib, /\.eq\("ref_id", refId\)/);
   // Сбой проверки не теряет событие: пишем как обычно.
   assert.match(lib, /if \(error\) return false;\r?\n    return Array\.isArray\(data\)/);

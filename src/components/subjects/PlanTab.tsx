@@ -1,4 +1,7 @@
 "use client";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 import type { TabId } from "./tabs-config";
 import { setTopicPyramid } from "@/lib/api/subjects";
 
@@ -45,6 +48,16 @@ type Props = {
 };
 
 export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modules, topicItems, topicProgressById, topicBusy, cycleTopicStatus, openTopicMaterial, onSelectTab, onOpenLecture, isAdmin, subjectHref }: Props) {
+  /**
+   * Ф7-06: тема адресуется параметром `?tab=plan&topic=<id>` — из библиотеки и
+   * из карточки материала. Адрес лишь подсвечивает строку и прокручивает к ней.
+   */
+  const focusTopic = useSearchParams().get("topic");
+  useEffect(() => {
+    if (!focusTopic) return;
+    const node = document.getElementById(`topic-${focusTopic}`);
+    if (node) node.scrollIntoView({ block: "center", behavior: "auto" });
+  }, [focusTopic]);
   return (
     <section className="card p-5">
             <h2 className="text-lg font-bold">Учебный план</h2>
@@ -94,7 +107,16 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
                         const status = item?.status || "pending";
                         const nextDate = (item?.schedule_dates || [])[0];
                         return (
-                          <div key={tp.id || j} className="border-b py-2 last:border-0">
+                          <div
+                            key={tp.id || j}
+                            id={`topic-${String(tp.id)}`}
+                            className={
+                              "border-b py-2 last:border-0 " +
+                              (focusTopic && focusTopic === String(tp.id)
+                                ? "-mx-2 rounded-lg bg-[var(--primary-soft)]/40 px-2"
+                                : "")
+                            }
+                          >
                             <div className="flex flex-wrap items-center gap-2">
                               <button
                                 type="button"
@@ -132,6 +154,13 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
                                   не открыто: {item.unopened_materials_count}
                                 </span>
                               )}
+                              <Link
+                                href={`${subjectHref}?tab=materials&topic=${encodeURIComponent(String(tp.id))}`}
+                                title="Материалы библиотеки, привязанные к этой теме"
+                                className="rounded-full bg-[var(--status-neutral-bg)] px-2 py-0.5 text-xs text-[var(--status-neutral-fg)] hover:opacity-80"
+                              >
+                                материалы по теме
+                              </Link>
                               {nextDate?.date && (
                                 <span className="rounded-full bg-[var(--status-info-bg)] px-2 py-0.5 text-xs text-[var(--status-info-fg)]" title="Занятие по расписанию, привязанное к теме">
                                   📅 {nextDate.date.slice(5)}{nextDate.type ? " · " + nextDate.type : ""}

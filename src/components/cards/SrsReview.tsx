@@ -1,12 +1,9 @@
 "use client";
 
 /**
- * Повторение (SRS) (SM-2). Не экзаменационные билеты — они на /tickets.
- *
- * Личные карточки (scope=personal) можно править и удалять: серверного PATCH
- * для `srs_cards` нет, поэтому правка сохраняется как новая карточка, а старая
- * удаляется. Оценка уходит через офлайн-очередь: при сетевой ошибке ответ не
- * теряется, а ждёт связи на устройстве.
+ * Повторение (SRS) (SM-2); билеты — на /tickets. Личную карточку правим как
+ * «новая + удалить» (серверного PATCH нет). Оценка уходит через офлайн-очередь:
+ * при сетевой ошибке ответ не теряется, а ждёт связи.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -26,7 +23,7 @@ import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import { describeApiError } from "@/lib/errors";
 import { isQueuedResponse, pendingWrites, submitOrQueue } from "@/lib/offline";
 import { CardText } from "@/components/cards/CardText";
-import { ImageLightbox } from "@/components/media/ImageLightbox";
+import { SrsCardImage } from "@/components/cards/SrsCardImage";
 import {
   SrsCardEditor, SrsCardMenu, SrsDeleteConfirm, SrsHardCounter, SrsHardEmpty, SrsHardToggle, SrsRatingBar,
   type Rating,
@@ -113,10 +110,8 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
   ) => {
     setLoading(true);
     setError(null);
-    // ВАЖНО: у srsDue третий параметр — subject_slug. Раньше слаг уходил
-    // вторым аргументом в subject_id, из-за чего очередь повторения была
-    // всегда пуста («На сейчас карточек нет») при живом счётчике «К повторению».
-    // Обычная очередь запрашивается ровно тем же вызовом, что и раньше.
+    // ВАЖНО: у srsDue третий параметр — subject_slug (не subject_id), иначе
+    // очередь пуста при живом счётчике «К повторению».
     const dueRequest = selectedHard
       ? srsDue(25, undefined, slug || undefined, selectedScope, "hard")
       : srsDue(25, undefined, slug || undefined, selectedScope);
@@ -155,9 +150,8 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
 
   const card = queue[idx] || null;
 
-  // B-234: после оценки кнопки рейтинга исчезают вместе с ответом, и фокус
-  // проваливается в `document.body`. Держим фокус на карточке: ставим его, как
-  // только React отрисовал следующую карточку (в том числе после `refresh`).
+  // B-234: после оценки фокус проваливался в `document.body` — ставим его на
+  // карточку, как только React отрисовал следующую (в том числе после refresh).
   // Если очередь опустела — фокус уходит на действие пустого состояния.
   const cardButtonRef = useRef<HTMLButtonElement | null>(null);
   const emptyActionRef = useRef<HTMLButtonElement | null>(null);
@@ -558,19 +552,8 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
             />
           ) : (
             <>
-              {/* Ф3-03: изображение микропрепарата над текстом. Показывается на
-                  обеих сторонах (вопрос и ответ — это один и тот же препарат);
-                  лайтбокс — существующий ImageLightbox, без вложенной кнопки
-                  внутрь кнопки-карточки. */}
-              {card.image_url ? (
-                <ImageLightbox
-                  src={card.image_url}
-                  alt="Микропрепарат к карточке"
-                  caption="Микропрепарат"
-                  className="overflow-hidden rounded-xl border border-[var(--border)]"
-                  imageClassName="max-h-[420px] w-full object-contain"
-                />
-              ) : null}
+              {/* Ф3-03: снимок микропрепарата — отдельный компонент. */}
+              <SrsCardImage url={card.image_url} />
               <button
                 ref={cardButtonRef}
                 type="button"

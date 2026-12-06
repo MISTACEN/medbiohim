@@ -29,6 +29,10 @@ export type AtlasCard = {
     captions?: unknown;
     imagePath?: unknown;
     imageUrl?: unknown;
+    /** Ф3-02: подпись снимка (название · увеличение · окраска) и её источник. */
+    imageCaption?: unknown;
+    imageCaptionStatus?: unknown;
+    imageSource?: unknown;
   } | null;
 };
 
@@ -53,6 +57,38 @@ export function atlasCardName(card: AtlasCard): string {
   const name = String(card.preparation?.name || "").trim();
   if (name) return name;
   return String(card.title || "").trim() || "Препарат";
+}
+
+/**
+ * Ф3-02: подпись снимка из `preparation.imageCaption`.
+ *
+ * Хранится отдельно от `captions` намеренно: `captions` — легенда электронограмм
+ * и синонимы ответа, и описательная строка там ломала бы режим «Подписи».
+ */
+export function atlasImageCaption(card: AtlasCard): string {
+  const value = String(card.preparation?.imageCaption ?? "").replace(/\s+/g, " ").trim();
+  return value;
+}
+
+/** Источник снимка (путь в каталоге) — для блока «откуда взято». */
+export function atlasImageSource(card: AtlasCard): string {
+  // Путь не «прихорашиваем»: двойные пробелы в именах файлов архива — часть
+  // пути, по нему снимок ищут.
+  return String(card.preparation?.imageSource ?? "").trim();
+}
+
+/** Подпись не сверена с методичкой: показываем это словом, а не молчим. */
+export function atlasCaptionNeedsReview(card: AtlasCard): boolean {
+  return String(card.preparation?.imageCaptionStatus ?? "") === "needs_review";
+}
+
+/** Пропсы подписи для `TrainerImageViewer` — одной строкой на месте вызова. */
+export function atlasCaptionProps(card: AtlasCard) {
+  return {
+    imageCaption: atlasImageCaption(card),
+    imageSource: atlasImageSource(card),
+    captionNeedsReview: atlasCaptionNeedsReview(card),
+  };
 }
 
 function captionsOf(card: AtlasCard): string[] {

@@ -231,12 +231,18 @@ test("диагностикум: электронограммы идут отде
 test("диагностикум: режимы экзамена и ЭМ доступны из интерфейса тренажёра", async () => {
   const trainer = await read("src/components/trainers/HistologyTrainer.tsx");
   // Режимы выбираются в общем блоке практики, раннер получает уже выбранный.
-  assert.ok(trainer.includes("const PRACTICE_MODES"), "режимы практики объявлены списком");
+  // Ф3-04: полоса режимов вынесена в `PracticeModeTabs` (бюджет 600 строк) —
+  // список объявлен там, у раннера остаётся выбранный режим.
+  const modesSource = await read("src/components/trainers/PracticeModeTabs.tsx");
+  assert.ok(modesSource.includes("const PRACTICE_MODES"), "режимы практики объявлены списком");
   for (const mode of ['id: "exam"', 'id: "electronogram"', 'id: "complex"', 'id: "cards"', 'id: "atlas"']) {
-    assert.ok(trainer.includes(mode), `в режимах практики нет ${mode}`);
+    assert.ok(modesSource.includes(mode), `в режимах практики нет ${mode}`);
   }
+  assert.ok(trainer.includes("PracticeModeTabs"), "вкладки режимов подключены на экране практики");
   assert.ok(
-    /<DiagnosticumRunner[\s\S]{0,200}?mode=\{practice\}/.test(trainer),
+    // Между вызовом раннера и `mode` может стоять ключ восстановления и
+    // комментарий Ф3-04 — окно шире прежнего, связь та же.
+    /<DiagnosticumRunner[\s\S]{0,400}?mode=\{practice\}/.test(trainer),
     "раннер получает выбранный режим",
   );
   assert.ok(

@@ -63,9 +63,11 @@ export function buildHint(verdict: ColloquiumVerdict, covered: number, total: nu
 }
 
 /** Правила: вердикт без сети, тот же контракт, что у ИИ-пути. */
-export function gradeByRules(item: ColloquiumItem, transcript: string): GradePayload {
-  const points = keyPointsOf(item);
-  const result = buildCoverage(points, transcript, { curated: item.curated });
+export function gradeByRules(item: ColloquiumItem, transcript: string, overridePoints?: string[]): GradePayload {
+  const points = overridePoints && overridePoints.length ? overridePoints : keyPointsOf(item);
+  // Критерии билета курируются в данных, а не выведены из текста эталона.
+  const curated = overridePoints && overridePoints.length ? true : item.curated;
+  const result = buildCoverage(points, transcript, { curated });
   const verdict = verdictFor(result.ratio);
   const missed = result.coverage.filter((entry) => !entry.hit).map((entry) => entry.point);
   return {
@@ -102,6 +104,9 @@ export const GRADE_SYSTEM = [
   "Проверяешь, отражены ли в свободном ответе студента заданные тезисы эталона.",
   "Не снижай за орфографию, порядок слов и краткость: важно наличие смысла.",
   "Не придумывай тезисы сверх списка и не переписывай его.",
+  "Морфологический признак (тезис) помечай hit:true только если в ответе студента есть слова-источник;",
+  "для каждого hit указывай evidence — слова из ответа студента. Если источника в ответе нет, оставь hit:false.",
+  "Не подтверждай тезис без источника: «не проверено» лучше ложного подтверждения.",
 ].join(" ");
 
 export function asObject(raw: string): Record<string, unknown> | null {
@@ -202,16 +207,40 @@ export function parseAiGrade(raw: string, points: string[]): ParsedGrade | null 
   return { hits, hint };
 }
 
-/** Подтверждённое правилами остаётся подтверждённым: модель может добавить, но не отнять. */
+/**
+ * Подтверждённое правилами остаётся подтверждённым: модель не отнимает.
+ * Правило F5-04: модель НЕ добавляет морфологический признак без источника.
+ * ИИ может подтвердить тезис, который правила не подтвердили, только если указал
+ * слова-источник (evidence) из ответа студента. Без источника hit остаётся false
+ * и помечается «не проверено» — ложное подтверждение отклоняется, найденное
+ * эталоном (правилами) не удаляется.
+ */
 export function mergeGrade(rules: GradePayload, parsed: ParsedGrade, item: ColloquiumItem): GradePayload {
   const coverage = rules.coverage.map((entry, index) => {
     const ai = parsed.hits[index];
     if (!ai) return entry;
-    return {
-      point: entry.point,
-      hit: entry.hit || ai.hit,
-      ...(ai.evidence ? { evidence: ai.evidence } : entry.evidence ? { evidence: entry.evidence } : {}),
-    } as CoverageItem;
+    // Подтверждено правилами (эталон): остаётся подтверждённым, источник — лучший из имеющихся.
+    if (entry.hit) {
+      return {
+        point: entry.point,
+        hit: true,
+        ...(ai.evidence ? { evidence: ai.evidence } : entry.evidence ? { evidence: entry.evidence } : {}),
+      } as CoverageItem;
+    }
+    // Правила не подтвердили: модель подтверждает ТОЛЬКО при наличии источника (evidence).
+    if (ai.hit && ai.evidence) {
+      return { point: entry.point, hit: true, evidence: ai.evidence } as CoverageItem;
+    }
+    // Модель пометила hit без источника → отказ/конверт «не проверено»: hit остаётся false.
+    if (ai.hit && !ai.evidence) {
+      return {
+        point: entry.point,
+        hit: false,
+        evidence: "не проверено: источник не указан",
+      } as CoverageItem;
+    }
+    // Модель подтвердила, что тезис не отражён: оставляем как есть (не добавляем).
+    return entry;
   });
   const covered = coverage.filter((entry) => entry.hit).length;
   const verdict = verdictFor(coverage.length ? covered / coverage.length : 0);

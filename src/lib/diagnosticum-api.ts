@@ -127,6 +127,8 @@ export type DiagnosticumSessionSummary = {
   score: number | null;
   correct_count: number | null;
   timer_sec: number | null;
+  /** Ф3-04: остаток по незавершённой серии считает сервер. */
+  remaining_sec?: number | null;
   created_at: string | null;
   finished_at: string | null;
 };
@@ -198,6 +200,9 @@ export type DiagnosticumSession = {
   mode: DiagnosticumMode;
   section: string;
   timer_sec: number | null;
+  /** Ф3-04: начало серии и фактический остаток (null — таймера нет). */
+  started_at?: string | null;
+  remaining_sec?: number | null;
   status: "in_progress" | "finished" | "abandoned";
   total: number;
   score?: number | null;

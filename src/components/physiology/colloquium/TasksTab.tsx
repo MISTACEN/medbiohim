@@ -6,6 +6,8 @@ import { nextUnworked } from "./progress";
 import type { Question, Topic, Verdict } from "./types";
 import QuestionTrainer from "./QuestionTrainer";
 import TopicFilter from "./TopicFilter";
+import BloodCalcTrainer from "./calc/BloodCalcTrainer";
+import { bloodCalcTasks } from "./calc/blood-tasks";
 
 /** Ситуационные задачи: та же проверка по тезисам, но kind: "task". */
 export default function TasksTab({
@@ -87,6 +89,19 @@ export default function TasksTab({
       ) : (
         <p className="card p-4 text-sm text-[var(--muted)]">В этой теме пока нет задач.</p>
       )}
+
+      <div className="space-y-3" aria-label="Расчётные задачи по крови">
+        <div className="card p-4">
+          <h2 className="font-bold text-[var(--text)]">Расчётные задачи по крови</h2>
+          <p className="mt-1 text-sm leading-6 text-[var(--muted)]">
+            Проверка по формуле (1:200, 80 малых квадратов, 1/4000 мм³) с допуском ±2 % и разбором,
+            какие границы нормы нарушены. {bloodCalcTasks.length} задач.
+          </p>
+        </div>
+        {bloodCalcTasks.map((task) => (
+          <BloodCalcTrainer key={task.id} task={task} />
+        ))}
+      </div>
     </section>
   );
 }

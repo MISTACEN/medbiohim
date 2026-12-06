@@ -23,7 +23,10 @@ import {
   indexDataset,
   keyPointsOf,
   loadDataset,
+  pointsForCheck,
+  findTicketItem,
   readBody,
+  type CheckMode,
   type ColloquiumDataset,
   type ColloquiumKind,
   type ColloquiumVerdict,
@@ -34,11 +37,15 @@ import type { ExplainLevel } from "./colloquium/explain.ts";
 import { buildGradePrompt, GRADE_SYSTEM, gradeByRules, mergeGrade, parseAiGrade } from "./colloquium/grading.ts";
 import { buildExplainPrompt, explainByRules } from "./colloquium/explain.ts";
 import { buildDrawPrompt, DRAW_UNAVAILABLE_COMMENT, hasVision, imagePayloadError, parseDrawResult } from "./colloquium/draw.ts";
+import { createAttemptsRouter, type AttemptStore } from "./colloquium/attempts.ts";
+import { createDrawingsRouter, type DrawingStore } from "./colloquium/drawings.ts";
 
 export * from "./colloquium/shared.ts";
 export * from "./colloquium/grading.ts";
 export * from "./colloquium/explain.ts";
 export * from "./colloquium/draw.ts";
+export * from "./colloquium/attempts.ts";
+export * from "./colloquium/drawings.ts";
 
 type ColloquiumHono = Hono<{ Bindings: Env; Variables: AuthVariables }>;
 
@@ -50,6 +57,10 @@ export type ColloquiumDeps = {
   complete?: (env: Env, messages: ChatMessage[], images?: string[]) => Promise<{ text: string } | null>;
   /** Вопросы и задачи: в тестах — фикстуры, в воркере — файл данных. */
   data?: ColloquiumDataset;
+  /** Хранилище попыток: тесты подставляют фикстуру вместо Supabase. */
+  attempts?: AttemptStore;
+  /** Хранилище схем: тесты подставляют фикстуру вместо Supabase. */
+  drawings?: DrawingStore;
 };
 
 /**
@@ -77,6 +88,12 @@ export function createColloquiumRouter(deps: ColloquiumDeps = {}): ColloquiumHon
   const dataset = () => (deps.data ? Promise.resolve(deps.data) : loadDataset());
 
   router.use("*", auth);
+
+  // Попытки и схемы (Ф5-01, Ф5-05) живут отдельными файлами, но монтируются
+  // здесь: `workers/api/src/index.ts` остаётся нетронутым, а auth/лимит
+  // действуют на весь раздел коллоквиума.
+  router.route("/", createAttemptsRouter({ store: deps.attempts, auth }));
+  router.route("/", createDrawingsRouter({ store: deps.drawings, auth }));
 
   /** 30 запросов / 10 минут на пользователя — общий бюджет коллоквиума. */
   const throttled = async (c: any): Promise<Response | null> => {
@@ -126,13 +143,22 @@ export function createColloquiumRouter(deps: ColloquiumDeps = {}): ColloquiumHon
       return c.json(payload, status as 422);
     }
     const kind: ColloquiumKind = kindRaw === "task" ? "task" : "question";
+    // Два способа проверки билета: по критериям (по умолчанию) и по эталону.
+    const modeRaw = String(body.checkMode ?? "criteria").trim().toLowerCase();
+    if (modeRaw !== "criteria" && modeRaw !== "reference") {
+      const { body: payload, status } = fail("VALIDATION", "checkMode должен быть criteria или reference", 422, rid);
+      return c.json(payload, status as 422);
+    }
+    const checkMode = modeRaw as CheckMode;
+    const ticketId = String(body.ticketId ?? "").trim().slice(0, 80);
     const transcript = clampTranscript(body.transcript);
     if (!transcript) {
       const { body: payload, status } = fail("VALIDATION", "Пустой ответ: расскажите тему своими словами", 422, rid);
       return c.json(payload, status as 422);
     }
 
-    const item = findItem(await dataset(), id, kind);
+    const data = await dataset();
+    const item = findItem(data, id, kind);
     if (!item) {
       const { body: payload, status } = fail(
         "NOT_FOUND",
@@ -142,9 +168,20 @@ export function createColloquiumRouter(deps: ColloquiumDeps = {}): ColloquiumHon
       );
       return c.json(payload, status as 404);
     }
+    if (ticketId && !data.tickets.has(ticketId)) {
+      const { body: payload, status } = fail("VALIDATION", "Билет коллоквиума не найден", 422, rid);
+      return c.json(payload, status as 422);
+    }
+    const ticketItem = findTicketItem(data, ticketId, kind, id);
+    if (ticketId && !ticketItem) {
+      const { body: payload, status } = fail("VALIDATION", "Этого вопроса нет в выбранном билете", 422, rid);
+      return c.json(payload, status as 422);
+    }
 
-    const points = keyPointsOf(item);
-    const rules = gradeByRules(item, transcript);
+    // Проверка по эталону берёт предложения полного ответа, по критериям —
+    // критерии билета (данные) или keyPoints вопроса.
+    const points = pointsForCheck(item, checkMode, ticketItem);
+    const rules = gradeByRules(item, transcript, points);
     let result: GradePayload = rules;
     try {
       const generated = await complete(c.env, [

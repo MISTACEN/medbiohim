@@ -1,10 +1,74 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpenCheck, Loader2, RotateCcw, X } from "lucide-react";
+import { BookOpenCheck, CheckCircle2, Loader2, RotateCcw, ShieldAlert, X } from "lucide-react";
 import { getPreparationGuide, type PreparationGuideDetail } from "@/lib/content-api";
 import { describeApiError } from "@/lib/errors";
 import { srsAddTrainerCard } from "@/lib/features-api";
+// Ф3-07: источник и честный статус проверки методички.
+import { guideSourceLines, guideVerification } from "@/components/trainers/guide-verification";
+
+/**
+ * Ф3-07: блок «Источник» и плашка статуса проверки.
+ *
+ * Текст и статус берутся из данных гида (`sources`, `plan_status`); если
+ * отметки о сверке нет — так и написано «требует сверки», а не «проверено».
+ */
+function SourceBlock({ guide }: { guide: PreparationGuideDetail }) {
+  const sources = guideSourceLines(guide.sources);
+  const verification = guideVerification(guide);
+  const verified = verification.state === "verified";
+  return (
+    <section
+      className={
+        "rounded-xl border px-3 py-2 " +
+        (verified
+          ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]"
+          : "border-[var(--status-warn-border)] bg-[var(--status-warn-bg)]")
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Источник</h3>
+        <span
+          className={
+            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide " +
+            (verified
+              ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
+              : "bg-white/70 text-[var(--status-warn-fg)]")
+          }
+        >
+          {verified ? <CheckCircle2 className="h-3 w-3" /> : <ShieldAlert className="h-3 w-3" />}
+          {verification.label}
+        </span>
+      </div>
+      {sources.length ? (
+        <ul className="mt-1 space-y-0.5 text-xs leading-5 text-slate-700">
+          {sources.map((source, index) => (
+            <li key={index}>
+              {source.href ? (
+                <a
+                  href={source.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline decoration-dotted underline-offset-2"
+                >
+                  {source.label}
+                </a>
+              ) : (
+                source.label
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-xs leading-5 text-slate-600">
+          Запись об источнике в карточке отсутствует.
+        </p>
+      )}
+      <p className="mt-1 text-[11px] leading-5 text-slate-600">{verification.hint}</p>
+    </section>
+  );
+}
 
 /**
  * Методическая карточка препарата: как искать структуры, что считать
@@ -108,6 +172,8 @@ export function PreparationGuidePanel({
                 </span>
               ))}
             </div>
+
+            <SourceBlock guide={guide} />
 
             <div className="grid gap-3 sm:grid-cols-2">
               <section>

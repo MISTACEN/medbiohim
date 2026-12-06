@@ -19,6 +19,12 @@ type Props = {
   captions?: string[];
   /** Указатели основной картинки (колонка trainer_feed_cards.hotspots). */
   hotspots?: TrainerHotspot[];
+  /** Ф3-02: подпись снимка (название · увеличение · окраска). */
+  imageCaption?: string;
+  /** Ф3-02: откуда снимок — путь в учебном архиве. */
+  imageSource?: string;
+  /** Ф3-02: подпись не сверена с методичкой. */
+  captionNeedsReview?: boolean;
   /** Дополнительные снимки: переключаются миниатюрами без выхода из атласа. */
   images?: TrainerCardImage[];
   onClose: () => void;
@@ -36,6 +42,9 @@ export function TrainerImageViewer({
   lesson,
   captions = [],
   hotspots = [],
+  imageCaption = "",
+  imageSource = "",
+  captionNeedsReview = false,
   images = [],
   onClose,
   onPrev,
@@ -126,6 +135,21 @@ export function TrainerImageViewer({
   const details = (
     <div className="flex flex-col gap-3 pb-1">
       {gallery}
+      {/* Ф3-02: подпись снимка под изображением — препарат, увеличение, окраска. */}
+      {!activeImage && imageCaption ? (
+        <figure className="m-0">
+          <figcaption className="text-xs font-semibold text-white/80">{imageCaption}</figcaption>
+          {imageSource ? (
+            <p className="mt-0.5 text-[11px] leading-5 text-white/50">Источник: {imageSource}</p>
+          ) : null}
+          {captionNeedsReview ? (
+            // Статус — семантическим бейджем темы, а не сырым цветом (F1–F2 DoD).
+            <p className="badge-warning mt-1 inline-block">
+              Подпись требует сверки: имя файла в архиве записано сокращённо.
+            </p>
+          ) : null}
+        </figure>
+      ) : null}
       {activeCaption ? <p className="text-xs font-semibold text-white/70">{activeCaption}</p> : null}
       {activeHotspots.length > 0 ? (
         <ol className="grid gap-1 sm:grid-cols-2">

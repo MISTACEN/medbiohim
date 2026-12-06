@@ -30,6 +30,7 @@ import {
   recentGuideKeys,
   reviewOf,
 } from "./sessions-model";
+import { sessionRestorePayload } from "./session-restore";
 
 const sessions = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -231,6 +232,9 @@ sessions.post("/sessions", requireAuth, async (c) => {
         mode: mode,
         section: effectiveSection,
         timer_sec: timerSec,
+        // Свежая серия: остаток равен полному времени (Ф3-04, единый контракт).
+        started_at: created.data.created_at,
+        remaining_sec: timerSec,
         status: "in_progress",
         total: items.length,
         // Сколько вопросов просили и уложилась ли серия в этот запрос:
@@ -285,35 +289,8 @@ sessions.get("/sessions/:id", requireAuth, async (c) => {
     return c.json(errorBody, status as 404 | 503);
   }
 
-  const finished = String(loaded.session.status) === "finished";
-  return c.json(
-    ok(
-      {
-        session_id: String(loaded.session.id),
-        mode: loaded.session.mode,
-        section: String(loaded.session.section || ""),
-        timer_sec: loaded.session.timer_sec ?? null,
-        status: loaded.session.status,
-        total: Number(loaded.session.total_count ?? loaded.attempts.length),
-        score: finished ? loaded.session.score ?? null : null,
-        correct_count: finished ? loaded.session.correct_count ?? null : null,
-        finished_at: loaded.session.finished_at ?? null,
-        items: loaded.attempts.map((row) =>
-          finished
-            ? reviewOf(row)
-            : {
-                attempt_id: row.id,
-                index: Number(row.session_index ?? 0),
-                section: String(row.section || ""),
-                question: row.question ? publicQuestion(row.question) : null,
-                answered: Boolean(row.answered_at),
-                hints_total: hintsTotalFor(loaded.session.mode),
-              },
-        ),
-      },
-      rid,
-    ),
-  );
+  // Ф3-04: форма ответа (остаток времени, вопросы, разбор) — в session-restore.
+  return c.json(ok(sessionRestorePayload(loaded.session, loaded.attempts), rid));
 });
 
 /**

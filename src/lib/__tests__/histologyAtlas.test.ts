@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   EM_ATLAS_GROUP,
+  atlasCaptionProps,
   atlasCardName,
+  atlasImageCaption,
+  atlasImageSource,
   atlasStats,
   dedupeAtlasCards,
   difficultyLabel,
@@ -28,6 +31,36 @@ const card = (overrides: Record<string, unknown> = {}) => {
     ...overrides,
   };
 };
+
+describe("Ф3-02: подпись снимка в атласе", () => {
+  it("читает подпись, источник и статус сверки из preparation", () => {
+    const withCaption = card({
+      preparation: {
+        name: "Трахея",
+        imageCaption: "Дыхательная система. Трахея · малое увеличение · окраска: гематоксилин-эозин",
+        imageSource: "частная/9. Дыхательная система.  Трахея м.ув..jpg",
+        imageCaptionStatus: "verified",
+      },
+    });
+    expect(atlasImageCaption(withCaption)).toBe(
+      "Дыхательная система. Трахея · малое увеличение · окраска: гематоксилин-эозин",
+    );
+    expect(atlasImageSource(withCaption)).toBe("частная/9. Дыхательная система.  Трахея м.ув..jpg");
+    expect(atlasCaptionProps(withCaption)).toEqual({
+      imageCaption: "Дыхательная система. Трахея · малое увеличение · окраска: гематоксилин-эозин",
+      imageSource: "частная/9. Дыхательная система.  Трахея м.ув..jpg",
+      captionNeedsReview: false,
+    });
+  });
+
+  it("карточка без подписи не получает пустых строк", () => {
+    expect(atlasImageCaption(card())).toBe("");
+    expect(atlasImageSource(card())).toBe("");
+    expect(atlasCaptionProps(card()).captionNeedsReview).toBe(false);
+    const needsReview = card({ preparation: { name: "Хрящ", imageCaptionStatus: "needs_review" } });
+    expect(atlasCaptionProps(needsReview).captionNeedsReview).toBe(true);
+  });
+});
 
 describe("atlasCardName", () => {
   it("берёт название препарата, затем заголовок карточки", () => {

@@ -11,6 +11,8 @@ export const PARTIAL_RATIO = 0.35;
 export type ColloquiumVerdict = "pass" | "partial" | "fail";
 export type ColloquiumKind = "question" | "task";
 export type CoverageItem = { point: string; hit: boolean; evidence?: string };
+/** Два независимых способа проверки билета: по эталону и по критериям. */
+export type CheckMode = "criteria" | "reference";
 
 export type ColloquiumItem = {
   id: number;
@@ -106,6 +108,49 @@ export function keyPointsOf(item: ColloquiumItem, max = 6): string[] {
 
 type RawItem = Record<string, unknown>;
 
+export type ColloquiumTicketItem = {
+  kind: ColloquiumKind;
+  questionId: number;
+  /** Критерии билета: обязательные смысловые элементы (данные, не догадка). */
+  criteria: string[];
+};
+
+export type ColloquiumTicket = {
+  id: string;
+  title: string;
+  description: string;
+  items: ColloquiumTicketItem[];
+};
+
+function toTicket(raw: unknown, fallbackIndex: number): ColloquiumTicket | null {
+  const record = (raw && typeof raw === "object" ? raw : null) as RawItem | null;
+  if (!record) return null;
+  const id = String(record.id ?? "").trim() || `ticket-${fallbackIndex + 1}`;
+  const items = (Array.isArray(record.items) ? record.items : [])
+    .map((entry) => {
+      const item = (entry && typeof entry === "object" ? entry : null) as RawItem | null;
+      if (!item) return null;
+      const questionId = Number(item.questionId ?? item.question_id ?? item.id);
+      if (!Number.isInteger(questionId) || questionId <= 0) return null;
+      const criteria = Array.isArray(item.criteria)
+        ? item.criteria.map((point) => String(point ?? "").trim()).filter((point) => point.length >= 3)
+        : [];
+      return {
+        kind: item.kind === "task" ? ("task" as const) : ("question" as const),
+        questionId,
+        criteria,
+      };
+    })
+    .filter((item): item is ColloquiumTicketItem => item !== null);
+  if (!items.length) return null;
+  return {
+    id,
+    title: String(record.title ?? "").trim() || id,
+    description: String(record.description ?? "").trim(),
+    items,
+  };
+}
+
 function toItem(raw: unknown, fallbackId: number): ColloquiumItem {
   const record = (raw && typeof raw === "object" ? raw : {}) as RawItem;
   const keyPoints = Array.isArray(record.keyPoints) ? record.keyPoints.map((point) => String(point ?? "")) : [];
@@ -123,7 +168,11 @@ function toItem(raw: unknown, fallbackId: number): ColloquiumItem {
   };
 }
 
-export function indexDataset(raw: unknown): { questions: Map<number, ColloquiumItem>; tasks: Map<number, ColloquiumItem> } {
+export function indexDataset(raw: unknown): {
+  questions: Map<number, ColloquiumItem>;
+  tasks: Map<number, ColloquiumItem>;
+  tickets: Map<string, ColloquiumTicket>;
+} {
   const source = Array.isArray(raw) ? { questions: raw, tasks: [] } : ((raw || {}) as RawItem);
   const build = (list: unknown): Map<number, ColloquiumItem> => {
     const map = new Map<number, ColloquiumItem>();
@@ -134,16 +183,63 @@ export function indexDataset(raw: unknown): { questions: Map<number, ColloquiumI
     });
     return map;
   };
-  return { questions: build(source.questions), tasks: build(source.tasks) };
+  const tickets = new Map<string, ColloquiumTicket>();
+  if (Array.isArray(source.tickets)) {
+    source.tickets.forEach((entry, index) => {
+      const ticket = toTicket(entry, index);
+      if (ticket) tickets.set(ticket.id, ticket);
+    });
+  }
+  return { questions: build(source.questions), tasks: build(source.tasks), tickets };
 }
 
 export type ColloquiumDataset = {
   questions: Map<number, ColloquiumItem>;
   tasks: Map<number, ColloquiumItem>;
+  tickets: Map<string, ColloquiumTicket>;
 };
 
 export function findItem(data: ColloquiumDataset, id: number, kind: ColloquiumKind): ColloquiumItem | null {
   return (kind === "task" ? data.tasks : data.questions).get(id) ?? null;
+}
+
+/** Элемент билета по стабильному id вопроса; чужая тема не подставляется. */
+export function findTicketItem(
+  data: ColloquiumDataset,
+  ticketId: string,
+  kind: ColloquiumKind,
+  questionId: number,
+): ColloquiumTicketItem | null {
+  if (!ticketId) return null;
+  const ticket = data.tickets.get(ticketId);
+  if (!ticket) return null;
+  return ticket.items.find((item) => item.kind === kind && item.questionId === questionId) ?? null;
+}
+
+/** Предложения эталона без markdown-разметки: сверка «по эталону». */
+export function referencePoints(answer: unknown, max = 8): string[] {
+  return String(answer ?? "")
+    .split(/\n+/)
+    .map((line) => line.replace(/^\s*#{1,6}\s*/, "").replace(/^\s*[-*•]\s*/, "").trim())
+    .flatMap((line) => line.split(/(?<=[.!?;])\s+/))
+    .map((line) => line.trim())
+    .filter((line) => line.length >= 12)
+    .slice(0, max);
+}
+
+/**
+ * Тезисы для проверки: «по критериям» — критерии билета (данные) или keyPoints
+ * вопроса; «по эталону» — предложения полного эталонного ответа.
+ */
+export function pointsForCheck(
+  item: ColloquiumItem,
+  mode: CheckMode,
+  ticketItem: ColloquiumTicketItem | null,
+): string[] {
+  if (mode === "reference") return referencePoints(item.answer || item.simple);
+  const criteria = ticketItem?.criteria ?? [];
+  if (criteria.length) return criteria.slice(0, 8);
+  return keyPointsOf(item);
 }
 
 /**

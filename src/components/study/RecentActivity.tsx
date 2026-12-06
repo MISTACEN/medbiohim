@@ -27,6 +27,7 @@ const META: Record<string, { icon: typeof BookOpen; title: string; href: string 
   srs_review: { icon: Layers, title: "Повторение карточки", href: "/cards" },
   homework_marked: { icon: Brain, title: "Отметка по ДЗ", href: "/homework" },
   assignment_updated: { icon: HelpCircle, title: "Отработка обновлена", href: "/study#assignments" },
+  journal_opened: { icon: BookOpen, title: "Открыт журнал", href: "/journal" },
 };
 
 /** Относительное время без зависимостей: минуты → часы → дни. */
