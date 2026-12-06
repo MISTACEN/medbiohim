@@ -51,7 +51,7 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
         <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
           <GraduationCap className="h-3.5 w-3.5" /> Учёба
         </p>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-[28px]">План, отработки и прогресс в одном месте</h1>
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-[28px]">План дня, отработки и сводка прогресса</h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
           Сводка считается по расписанию, официальному плану, тестам и вашим отметкам. ИИ-ассистент помогает собрать план дня и подготовиться к контрольным.
         </p>

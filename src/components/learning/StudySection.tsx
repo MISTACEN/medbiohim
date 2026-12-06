@@ -24,8 +24,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
-  hasToken,
-  listMyAssignments,
   saveMyAssignments,
   updateMyAssignment,
   type MyAssignment,
@@ -33,6 +31,7 @@ import {
 } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { aiChat } from "@/lib/features-api";
+import { useStudySources } from "@/lib/study/study-data";
 import {
   HISTOLOGY_PROGRAM,
   KR_DATE_DEFAULT,
@@ -113,10 +112,10 @@ export function StudySection() {
   const [nerveEms, setNerveEms] = useState<NerveElectronogram[]>([]);
   const [emsError, setEmsError] = useState("");
 
-  const [assignments, setAssignments] = useState<MyAssignment[]>([]);
-  const [assignmentsLoading, setAssignmentsLoading] = useState(false);
-  const [assignmentsSettled, setAssignmentsSettled] = useState(false);
   const [assignmentsError, setAssignmentsError] = useState("");
+  // Отметки статусов, сделанные на этой странице: ложатся поверх снимка из
+  // общего источника, пока сервер не вернёт то же самое при обновлении.
+  const [statusOverrides, setStatusOverrides] = useState<Record<string, MyAssignmentStatus>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [syncBusy, setSyncBusy] = useState(false);
   const aiRun = useRef(0);
@@ -162,24 +161,13 @@ export function StudySection() {
     };
   }, []);
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (!hasToken()) {
-      setAssignmentsSettled(true);
-      return;
-    }
-    setAssignmentsLoading(true);
-    void (async () => {
-      const result = await listMyAssignments();
-      if (result.ok) {
-        setAssignments(Array.isArray(result.data?.items) ? (result.data.items as MyAssignment[]) : []);
-      } else {
-        setAssignmentsError(describeApiError(result.error));
-      }
-      setAssignmentsLoading(false);
-      setAssignmentsSettled(true);
-    })();
-  }, [authLoading]);
+  // Ф6-01: ДЗ читаются из общего снимка /study, а не отдельным запросом:
+  // хаб, «Отработки» и этот блок видят один и тот же ответ /assignments.
+  const shared = useStudySources({ enabled: mounted && !authLoading && Boolean(user) });
+  const assignments = useMemo<MyAssignment[]>(
+    () => shared.assignments.map((item) => (statusOverrides[item.id] ? { ...item, status: statusOverrides[item.id] } : item)),
+    [shared.assignments, statusOverrides],
+  );
 
   const plan = useMemo(() => {
     if (!mounted) return null;
@@ -269,12 +257,16 @@ export function StudySection() {
     [plan, planKey, roadmap, user],
   );
 
-  // Автопересборка: отметил задачу → через секунду план уже с новыми акцентами.
+  // Ф6-02: ИИ не запускается сам. Показываем только ответ, сохранённый ранее
+  // в localStorage (сеть не трогаем); новый разбор — по кнопке «Собрать с ИИ».
   useEffect(() => {
-    if (!mounted || !user || !assignmentsSettled || !plan) return;
-    const timer = setTimeout(() => void runAi(), 900);
-    return () => clearTimeout(timer);
-  }, [mounted, user, assignmentsSettled, plan, runAi]);
+    if (!mounted || !user || !planKey) return;
+    const cached = readJson<AiPlanPatch | null>(`study.ai.v2.${planKey}`, null);
+    if (cached) {
+      setPatch(cached);
+      setAiState("done");
+    }
+  }, [mounted, user, planKey]);
 
   const toggleTask = useCallback((id: string) => {
     setDone((current) => {
@@ -301,7 +293,7 @@ export function StudySection() {
     setAssignmentsError("");
     const result = await updateMyAssignment(item.id, { status });
     if (result.ok) {
-      setAssignments((current) => current.map((entry) => (entry.id === item.id ? { ...entry, status } : entry)));
+      setStatusOverrides((current) => ({ ...current, [item.id]: status }));
     } else {
       setAssignmentsError(describeApiError(result.error));
     }
@@ -328,10 +320,8 @@ export function StudySection() {
     }
     const saved = await saveMyAssignments(items);
     if (saved.ok) {
-      const refreshed = await listMyAssignments();
-      if (refreshed.ok) {
-        setAssignments(Array.isArray(refreshed.data?.items) ? (refreshed.data.items as MyAssignment[]) : []);
-      }
+      // Перечитать трекер: запрос один, снимок общий с хабом и секцией отработок.
+      shared.refresh();
     } else {
       setAssignmentsError(describeApiError(saved.error));
     }
@@ -381,8 +371,9 @@ export function StudySection() {
             </p>
             <h2 className="mt-1 text-2xl font-extrabold tracking-tight">Гистология: отработки и КР</h2>
             <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
-              Отмечай, что уже сдано. План по дням и порядок отработок пересоберутся сами; сайтовый ИИ расставит акценты.
-              Сроки и темы — из текста преподавателя, без выдуманных дат.
+              Отмечай, что уже сдано: план по дням и порядок отработок пересоберутся сами. Сайтовый ИИ расставит
+              акценты только по кнопке «Собрать с ИИ» — сам он не запускается. Сроки и темы — из текста преподавателя,
+              без выдуманных дат.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -477,7 +468,7 @@ export function StudySection() {
                 Войди, чтобы перенести долги в трекер отработок и включить ИИ на сайте.{" "}
                 <Link href="/login" className="font-semibold text-indigo-600">Войти</Link>
               </p>
-            ) : assignmentsLoading ? (
+            ) : shared.loading ? (
               <p className="mt-2 inline-flex items-center gap-2 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Загружаем…</p>
             ) : assignments.length === 0 ? (
               <p className="mt-2 text-sm text-[var(--muted)]">

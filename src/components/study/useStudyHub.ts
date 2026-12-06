@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { getProgress } from "@/lib/api";
-import { describeApiError } from "@/lib/errors";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { KR_DATE_DEFAULT, progressOf, HISTOLOGY_PROGRAM } from "@/lib/study/program";
 import { useStudentAgenda } from "@/lib/study/agenda";
 import type { AgendaItem } from "@/lib/study/agenda";
+import { useStudyProgress } from "@/lib/study/study-data";
 
-import { DONE_KEY, KR_KEY, daysBetween, isoTodayLocal, readJson, type ProgressPayload } from "./study-hub-model";
+import { DONE_KEY, KR_KEY, daysBetween, isoTodayLocal, readJson } from "./study-hub-model";
 import { useStudyAside } from "./use-study-aside";
 import { useStudySession } from "./useStudySession";
 
@@ -16,24 +15,32 @@ import { useStudySession } from "./useStudySession";
  * из localStorage, лента «Ближайшее» (buildAgenda), правая колонка (B-238)
  * и единый гейт сессии (B-236).
  *
- * Все защищённые источники (прогресс, лента, правая колонка) включаются только
- * когда AuthProvider уже знает пользователя. Пока сессия проверяется или её нет,
- * запросы не уходят — иначе истёкший токен давал пачку 401 до готовности сессии.
+ * Ф6-01: сеть живёт в `lib/study/study-data.ts`. Хаб и секции страницы
+ * (подготовка, отработки, учебный план) читают один и тот же снимок, поэтому
+ * на /study ровно один запрос на источник, а не по одному на каждый блок.
+ *
+ * Все защищённые источники включаются только когда AuthProvider уже знает
+ * пользователя: пока сессия проверяется или её нет, запросы не уходят.
  */
 export function useStudyHub() {
   const session = useStudySession();
   const ready = session.ready;
 
-  const [progress, setProgress] = useState<ProgressPayload | null>(null);
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [krDate, setKrDate] = useState(KR_DATE_DEFAULT);
   const [today, setToday] = useState("");
-  const [progressLoading, setProgressLoading] = useState(true);
-  const [progressError, setProgressError] = useState("");
   const [prepTarget, setPrepTarget] = useState<AgendaItem | null>(null);
   const [planTarget, setPlanTarget] = useState<AgendaItem | null>(null);
 
-  const { agenda, academic, assignments, loading: agendaLoading } = useStudentAgenda({ enabled: ready });
+  const {
+    agenda,
+    academic,
+    assignments,
+    loading: agendaLoading,
+    fetchedAt,
+    refresh: refreshAgenda,
+  } = useStudentAgenda({ enabled: ready });
+  const progress = useStudyProgress({ enabled: ready, scope: session.userId, groupId: session.groupId ?? null });
   const aside = useStudyAside({ enabled: ready, userId: session.userId });
 
   // Сессия живёт в HttpOnly-куке, поэтому hasToken() (legacy localStorage)
@@ -47,45 +54,39 @@ export function useStudyHub() {
     setToday(isoTodayLocal());
   }, []);
 
-  useEffect(() => {
-    if (!ready) {
-      setProgress(null);
-      setProgressError("");
-      setProgressLoading(false);
-      return;
-    }
-    let cancelled = false;
-    setProgressLoading(true);
-    setProgressError("");
-    void getProgress(undefined, session.groupId ?? undefined).then((result) => {
-      if (cancelled) return;
-      if (result.ok) setProgress(result.data as ProgressPayload);
-      else setProgressError(describeApiError(result.error));
-      setProgressLoading(false);
-    });
-    return () => { cancelled = true; };
-  }, [ready, session.groupId]);
+  const refreshProgress = progress.refresh;
+  const reloadAside = aside.reload;
+  /** «Обновить» в шапке: сбрасывает кэш источников, каждый уходит один раз. */
+  const refresh = useCallback(() => {
+    refreshAgenda();
+    refreshProgress();
+    reloadAside();
+  }, [refreshAgenda, refreshProgress, reloadAside]);
 
+  const payload = progress.data;
   const studyProgress = useMemo(() => progressOf(HISTOLOGY_PROGRAM, done), [done]);
   const academicDebts = academic?.debts?.length ?? 0;
   const totalDebts = assignments.filter((item) => item.status !== "passed").length + academicDebts;
-  const overall = progress?.overall_pct ?? null;
-  const homework = progress?.homework;
-  const tests = progress?.tests;
+  const overall = payload?.overall_pct ?? null;
+  const homework = payload?.homework;
+  const tests = payload?.tests;
   const homeworkPct = homework && homework.total > 0 ? Math.round((homework.done / homework.total) * 100) : 0;
   const testsPct = tests && tests.attempts > 0 ? Math.round(((tests.finished ?? 0) / tests.attempts) * 100) : 0;
   const daysLeft = krDate && today ? daysBetween(krDate, today) : 0;
-  const loading = agendaLoading || progressLoading;
+  const loading = agendaLoading || progress.loading;
 
   return {
     session, ready, authLoading: session.status === "loading", loggedIn, loading,
-    progress, progressLoading, progressError,
+    progress: payload, progressLoading: progress.loading, progressError: progress.error,
+    /** Время сборки снимка (мс): 0 — ещё не собрано. */
+    dataFetchedAt: Math.max(fetchedAt, progress.fetchedAt),
     krDate, daysLeft, today,
     agenda, agendaLoading, academic, assignments,
     aside,
     prepTarget, setPrepTarget, planTarget, setPlanTarget,
     studyProgress, academicDebts, totalDebts,
     overall, homework, tests, homeworkPct, testsPct,
+    refresh,
   };
 }
 

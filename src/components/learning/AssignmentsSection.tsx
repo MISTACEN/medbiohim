@@ -5,8 +5,6 @@ import Link from "next/link";
 import { CalendarDays, CheckCircle2, ChevronDown, ClipboardList, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import {
   deleteMyAssignment,
-  hasToken,
-  listMyAssignments,
   saveMyAssignments,
   updateMyAssignment,
   type MyAssignment,
@@ -16,6 +14,7 @@ import { SkeletonCards } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { describeApiError } from "@/lib/errors";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useStudySources } from "@/lib/study/study-data";
 
 /**
  * Личный трекер отработок. Это «мои» данные, а не ведомость: сервер хранит
@@ -130,7 +129,7 @@ function parseCsv(input: string): { rows: ParsedRow[]; error?: string } {
 }
 
 export function AssignmentsSection() {
-  const { loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ message: string; requestId?: string } | null>(null);
   const [items, setItems] = useState<MyAssignment[]>([]);
@@ -150,25 +149,27 @@ export function AssignmentsSection() {
   const [csvBusy, setCsvBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
+  // Ф6-01: трекер отработок читает общий снимок /study. Инициальный запрос
+  // здесь больше не уходит — он уже сделан хабом (или будет, если секцию
+  // открыли по якорю раньше); после записи трекер просто обновляет снимок.
+  const shared = useStudySources({ enabled: !authLoading && Boolean(user) });
+  const refreshShared = shared.refresh;
+
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const result = await listMyAssignments();
-    if (result.ok) {
-      setItems(Array.isArray(result.data?.items) ? (result.data.items as MyAssignment[]) : []);
-    } else {
-      setError({ message: describeApiError(result.error), requestId: (result.error as { requestId?: string })?.requestId });
-    }
-    setLoading(false);
-  }, []);
+    refreshShared();
+  }, [refreshShared]);
 
   useEffect(() => {
-    if (authLoading || !hasToken()) {
+    if (authLoading) {
       setLoading(false);
       return;
     }
-    void load();
-  }, [authLoading, load]);
+    setItems(shared.assignments);
+    setLoading(shared.loading);
+    if (shared.error) setError({ message: shared.error });
+  }, [authLoading, shared.assignments, shared.error, shared.loading]);
 
   const addEntry = async () => {
     if (!subject.trim() || !topic.trim()) {
@@ -278,7 +279,7 @@ export function AssignmentsSection() {
 
   if (authLoading) return <SkeletonCards count={3} />;
 
-  if (!hasToken()) {
+  if (!user) {
     return (
       <div className="card p-8 text-center">
         <ClipboardList className="mx-auto h-10 w-10" style={{ color: "var(--muted)" }} />

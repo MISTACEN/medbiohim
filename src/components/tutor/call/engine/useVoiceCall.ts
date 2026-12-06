@@ -15,7 +15,7 @@ import { requestMicPermission } from "./permission";
 import { hasRecorderSupport } from "./recorder";
 import { createRecordTurn } from "./recordTurn";
 import type { RecordTurn } from "./recordTurn";
-import { clean, getRecognitionCtor, synthScope } from "./speech";
+import { clean, getRecognitionCtor, pickRussianVoice, synthScope } from "./speech";
 import { createStreamRecognition } from "./streamRecognition";
 import type { StreamRecognition } from "./streamRecognition";
 import { createSpeaker } from "./tts";
@@ -69,6 +69,12 @@ export function useVoiceCall({
   const [error, setError] = useState<string | null>(null);
   const [recording, setRecording] = useState(false);
   const [permission, setPermission] = useState<MicPermission>("unknown");
+  /**
+   * Русский голос синтеза. Список голосов в браузере приходит асинхронно,
+   * поэтому: есть голоса — отвечаем точно, пусто — оставляем `undefined`,
+   * и экран проверяет сам (`useRussianVoice`).
+   */
+  const [voiceRu, setVoiceRu] = useState<boolean | undefined>(undefined);
 
   const onUtteranceRef = useRef(onUtterance);
   onUtteranceRef.current = onUtterance;
@@ -349,6 +355,11 @@ export function useVoiceCall({
       applyStatus(nextMode === "stream" ? "connecting" : "listening");
       startTick();
 
+      // Голосовой набор проверяем на старте звонка: экран показывает пометку
+      // «нет русского голоса» по факту, а не по догадке.
+      const voices = synthScope()?.getVoices?.() ?? [];
+      if (voices.length) setVoiceRu(pickRussianVoice(voices, langRef.current) !== null);
+
       if (nextMode === "stream") ensureStream().start();
       else ensureRecordTurn();
 
@@ -476,6 +487,7 @@ export function useVoiceCall({
     error,
     recording,
     permission,
+    voiceRu,
     start,
     stop,
     toggleMute,

@@ -1,10 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { Calendar, CheckCircle2, Clock3, RefreshCw, RotateCw, Sparkles, TriangleAlert } from "lucide-react";
-import { getAcademicState, generateAcademicAiPlan, syncAcademicState, type AcademicState } from "@/lib/api";
+import { generateAcademicAiPlan, syncAcademicState, type AcademicState } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
+import { useStudySources } from "@/lib/study/study-data";
+import { useStudySession } from "@/components/study/useStudySession";
 import GlobalNextSession from "@/components/subjects/GlobalNextSession";
 
 const label: Record<string,string> = {
@@ -16,34 +18,45 @@ function eventTitle(e: Record<string,unknown>) {
   return String(e.subject_name || "Предмет") + " — " + (label[String(e.event_kind)] || String(e.event_kind || "занятие"));
 }
 
+/** Ответ /academic/state бывает частичным: дорисовываем форму, а не падаем. */
+function withDefaults(data: AcademicState): AcademicState {
+  return {
+    ...data,
+    session: data.session ?? null,
+    plan: data.plan ?? { available: false, items: 0, concrete_items: 0 },
+    metrics: data.metrics ?? { closed: 0, in_progress: 0, not_started: 0, debts: 0, tracked: 0 },
+    debts: Array.isArray(data.debts) ? data.debts : [],
+    upcoming: Array.isArray(data.upcoming) ? data.upcoming : [],
+    weak_topics: Array.isArray(data.weak_topics) ? data.weak_topics : [],
+    recommendations: Array.isArray(data.recommendations) ? data.recommendations : [],
+  };
+}
+
 export function AcademicSection() {
-  const [state,setState]=useState<AcademicState|null>(null);
+  // Ф6-01: академическое состояние приходит из общего снимка /study — того же,
+  // что рисует «Долги» в шапке. Отдельного запроса здесь больше нет.
+  const studySession = useStudySession();
+  const shared = useStudySources({ enabled: studySession.ready });
+  const refreshShared = shared.refresh;
+  const [snapshot, setSnapshot] = useState<AcademicState | null>(null);
   const [planItems,setPlanItems]=useState<any[]>([]);
-  const [loading,setLoading]=useState(true);
   const [generating,setGenerating]=useState(false);
   const [syncing,setSyncing]=useState(false);
   const [error,setError]=useState<string|null>(null);
 
-  const load=useCallback(async()=>{
-    setLoading(true); setError(null);
-    const r=await getAcademicState();
-    if(r.ok) setState({ ...r.data, session: r.data.session ?? null,
-      plan: r.data.plan ?? { available: false, items: 0, concrete_items: 0 },
-      metrics: r.data.metrics ?? { closed: 0, in_progress: 0, not_started: 0, debts: 0, tracked: 0 },
-      debts: Array.isArray(r.data.debts) ? r.data.debts : [],
-      upcoming: Array.isArray(r.data.upcoming) ? r.data.upcoming : [],
-      weak_topics: Array.isArray(r.data.weak_topics) ? r.data.weak_topics : [],
-      recommendations: Array.isArray(r.data.recommendations) ? r.data.recommendations : [],
-    }); else setError(describeApiError(r.error));
-    setLoading(false);
-  },[]);
+  const state = snapshot ?? (shared.academic ? withDefaults(shared.academic) : null);
+  const loading = shared.loading && !state;
 
-  useEffect(()=>{ void load(); },[load]);
+  const load=useCallback(()=>{
+    setError(null);
+    setSnapshot(null);
+    refreshShared();
+  },[refreshShared]);
 
   const syncNow=async()=>{
     setSyncing(true); setError(null);
     const r=await syncAcademicState();
-    if(r.ok) await load(); else setError(describeApiError(r.error));
+    if(r.ok) { setSnapshot(null); refreshShared(); } else setError(describeApiError(r.error));
     setSyncing(false);
   };
 
@@ -52,14 +65,14 @@ export function AcademicSection() {
     const r=await generateAcademicAiPlan();
     if(r.ok) {
       setPlanItems(Array.isArray(r.data.items) ? r.data.items : []);
-      if(r.data.source_state) setState({ ...r.data.source_state, plan: r.data.source_state.plan ?? state?.plan ?? { available: false, items: 0, concrete_items: 0 } });
-      else await load();
+      if(r.data.source_state) setSnapshot(withDefaults(r.data.source_state));
+      else { setSnapshot(null); refreshShared(); }
     } else setError(describeApiError(r.error));
     setGenerating(false);
   };
 
   if(loading) return <div className="space-y-4"><div className="h-32 animate-pulse rounded-2xl bg-slate-100"/><div className="h-64 animate-pulse rounded-2xl bg-slate-100"/></div>;
-  if(!state) return <div className="rounded-2xl border bg-[var(--card)] p-6 text-[var(--status-critical-fg)]">{error || "Не удалось загрузить академическое состояние"}</div>;
+  if(!state) return <div className="rounded-2xl border bg-[var(--card)] p-6 text-[var(--status-critical-fg)]">{error || shared.error || "Не удалось загрузить академическое состояние"}</div>;
 
   const session=state.session;
   // В сводке академического состояния — только аттестационные события:

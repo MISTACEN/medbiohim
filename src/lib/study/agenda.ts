@@ -3,15 +3,14 @@
  *
  * Чистая сборка buildAgenda — вход: академическое состояние (RPC
  * sync_my_academic_state), планировщик (/planner: ДЗ + посещаемость) и личные
- * отработки. Хук useStudentAgenda грузит все три источника и отдаёт единый
- * отсортированный список — его используют и /study, и /schedule, чтобы
- * «план дня» и расписание не расходились.
+ * отработки. Сеть живёт в `study-data.ts`: один снимок на студента, поэтому
+ * «план дня» и расписание не расходятся, а второй монтаж не стреляет заново.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { AcademicState, MyAssignment } from "@/lib/api/types";
-import { getAcademicState } from "@/lib/api/misc";
-import { getStudentPlanner } from "@/lib/api/schedule";
-import { listMyAssignments } from "@/lib/api/homeworks";
+
+export type { PlannerHomework } from "./study-data";
+import { useStudySources, type PlannerHomework, type StudyPlannerPayload } from "./study-data";
 
 export const EVENT_LABEL: Record<string, string> = {
   retake: "пересдача",
@@ -53,17 +52,6 @@ export type AgendaItem = {
   daysLeft?: number | null;
   /** Темы события из curriculum_items (/academic/state) — контекст чек-листа. */
   prepTopics?: Array<{ topic_id?: string | null; title?: string; mastery_pct?: number | null }>;
-};
-
-export type PlannerHomework = {
-  id: string;
-  title: string;
-  due_date: string | null;
-  subject_name: string | null;
-  subject_slug: string | null;
-  my_status: "done" | "pending" | "submitted" | "graded" | "returned";
-  grade?: number | null;
-  teacher_comment?: string | null;
 };
 
 export type AgendaData = {
@@ -175,6 +163,8 @@ export type UseStudentAgendaResult = {
   academic: AcademicState | null;
   planner: AgendaData["planner"];
   assignments: MyAssignment[];
+  /** Время сборки снимка (мс) — бейдж «данные изменились». */
+  fetchedAt: number;
   refresh: () => void;
 };
 
@@ -182,65 +172,15 @@ export function useStudentAgenda(options: { enabled?: boolean } = {}): UseStuden
   // B-236: до готовности сессии защищённые источники не запрашиваются.
   // По умолчанию поведение прежнее (всегда включено) — /schedule не меняется.
   const enabled = options.enabled ?? true;
-  const [academic, setAcademic] = useState<AcademicState | null>(null);
-  const [planner, setPlanner] = useState<AgendaData["planner"]>(null);
-  const [assignments, setAssignments] = useState<MyAssignment[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadTick, setReloadTick] = useState(0);
-
-  const refresh = useCallback(() => setReloadTick((t) => t + 1), []);
-
-  useEffect(() => {
-    if (!enabled) {
-      setLoading(false);
-      return;
-    }
-    let cancelled = false;
-    const controller = new AbortController();
-    setLoading(true);
-    setError(null);
-
-    // Расписание — на 3 недели вперёд: план дня не смотрит дальше.
-    const from = isoToday();
-    const to = new Date(Date.now() + 21 * 86400000).toISOString().slice(0, 10);
-
-    void (async () => {
-      const [academicResult, plannerResult, assignmentsResult] = await Promise.all([
-        getAcademicState({ signal: controller.signal }),
-        getStudentPlanner(from, to, undefined, { signal: controller.signal }),
-        listMyAssignments(),
-      ]);
-      if (cancelled) return;
-      // Академ-состояние не критично: без него лента всё равно собирается.
-      if (academicResult.ok) setAcademic(academicResult.data);
-      if (plannerResult.ok) {
-        const payload = plannerResult.data as { homeworks?: PlannerHomework[]; recovery?: any[] };
-        setPlanner({ homeworks: payload?.homeworks ?? [], recovery: payload?.recovery ?? [] });
-      }
-      if (assignmentsResult.ok) setAssignments((assignmentsResult.data as { items?: MyAssignment[] })?.items ?? []);
-      const failed = [academicResult, plannerResult, assignmentsResult].every((r) => !r.ok);
-      if (failed) setError("Не удалось загрузить учебные данные");
-      setLoading(false);
-    })().catch(() => {
-      if (!cancelled) {
-        setError("Не удалось загрузить учебные данные");
-        setLoading(false);
-      }
-    });
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [reloadTick, enabled]);
+  const sources = useStudySources({ enabled });
+  const { academic, planner, assignments, loading, error, fetchedAt, refresh } = sources;
 
   const agenda = useMemo(
-    () => buildAgenda({ academic, planner, assignments }),
+    () => buildAgenda({ academic, planner: planner as StudyPlannerPayload | null, assignments }),
     [academic, planner, assignments],
   );
 
-  return { loading, error, data: { academic, planner, assignments, agenda }, agenda, academic, planner, assignments, refresh };
+  return { loading, error, data: { academic, planner, assignments, agenda }, agenda, academic, planner, assignments, fetchedAt, refresh };
 }
 
 /** Готовиться по ИИ-чеклисту можно к аттестационным событиям. */

@@ -75,6 +75,11 @@ export type VoiceCall = {
   /** Идёт запись реплики (только record-режим). */
   recording: boolean;
   permission: MicPermission;
+  /**
+   * Есть ли в системе русский голос синтеза. Движок знает это точнее экрана;
+   * `undefined` — список голосов ещё не пришёл (экран проверит сам).
+   */
+  voiceRu?: boolean;
   start(): void;
   stop(): void;
   toggleMute(): void;

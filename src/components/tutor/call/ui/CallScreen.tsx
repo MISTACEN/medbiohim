@@ -33,7 +33,7 @@ import type { CallTurn, VoiceCall } from "@/components/tutor/call/engine/types";
 import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 import { useCoarsePointer, useRecordingSeconds, useRussianVoice } from "./device";
-import { RECORD_LIMIT_S, callExtras, callMode, modeNote } from "./mode";
+import { RECORD_LIMIT_S, callMode, isRecording, modeNote } from "./mode";
 import {
   TONE_DOT,
   TONE_TEXT,
@@ -81,17 +81,16 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
 
   const dialogRef = useDialogA11y<HTMLDivElement>({ open: true, onEscape: onClose });
 
-  // Новые поля движка читаются опционально: экран работает и до его расширения.
-  // TODO(engine): см. шапку `mode.ts` — убрать `callExtras`, когда поля будут в `VoiceCall`.
-  const extras = callExtras(call);
-  const mode = callMode(extras);
-  const recording = mode === "record" && Boolean(extras.recording);
-  const denied = extras.permission === "denied";
+  // Поля движка читаются напрямую: он объявляет режим, разрешение, запись и
+  // наличие русского голоса (см. `engine/types.ts`).
+  const mode = callMode(call);
+  const recording = isRecording(call);
+  const denied = call.permission === "denied";
 
   const coarse = useCoarsePointer();
   const systemVoiceRu = useRussianVoice();
   // Движок знает про голоса точнее (он их и выбирает) — его слово важнее.
-  const voiceRu = typeof extras.voiceRu === "boolean" ? extras.voiceRu : systemVoiceRu;
+  const voiceRu = typeof call.voiceRu === "boolean" ? call.voiceRu : systemVoiceRu;
   const recordSeconds = useRecordingSeconds(recording);
 
   const unsupported = !call.supported || call.status === "unsupported";
@@ -130,25 +129,24 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
 
   /** «Повторить» после отказа: движок перезапускает микрофон сам. */
   const retry = () => {
-    if (extras.retry) extras.retry();
+    if (call.retry) call.retry();
     else call.start();
   };
 
   /**
-   * «Отменить» выбрасывает запись без отправки.
-   * TODO(engine): `VoiceCall` пока не отдаёт отмену, хотя внутри движка она
-   * есть (`recordTurn.cancel()`). Без `cancelTurn` обрываем запись `stopTurn`
-   * — и реплика уходит на распознавание. Нужен публичный `cancelTurn()`.
+   * «Отменить» выбрасывает запись без отправки: движок отдаёт `cancelTurn()`,
+   * который чистит MediaRecorder и не зовёт распознавание. `stopTurn` — только
+   * запасной путь для движка без отмены (старые сборки, тестовые фейки).
    */
   const cancelRecord = () => {
-    if (extras.cancelTurn) extras.cancelTurn();
-    else extras.stopTurn?.();
+    if (call.cancelTurn) call.cancelTurn();
+    else call.stopTurn();
   };
 
   /** Главная кнопка record-режима: начать → отправить → перебить → думаю. */
   const talk = (() => {
     if (recording) {
-      return { label: "Отправить", caption: "Отправить", disabled: false, onPress: () => extras.stopTurn?.() };
+      return { label: "Отправить", caption: "Отправить", disabled: false, onPress: () => call.stopTurn() };
     }
     if (speaking) {
       return { label: "Перебить", caption: "Перебить", disabled: false, onPress: () => call.interrupt() };
@@ -160,8 +158,9 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
       label: "Говорить",
       caption: "Говорить",
       disabled: denied,
-      // TODO(engine): `startTurn` появится вместе с record-режимом; без него кнопка молчит.
-      onPress: () => { void extras.startTurn?.(); },
+      onPress: () => {
+        void call.startTurn();
+      },
     };
   })();
 

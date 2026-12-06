@@ -127,8 +127,8 @@ describe("CallScreen: record-режим", () => {
   });
 
   it("«Отменить» без cancelTurn не отправляет реплику молча в пустоту", () => {
-    // TODO(engine): пока движок не умеет отмену, «Отменить» зовёт stopTurn —
-    // тест фиксирует текущее поведение, а не идеал.
+    // Движок без отмены (старая сборка): «Отменить» завершает запись через
+    // stopTurn — тест фиксирует запасной путь, основной путь проверен выше.
     const call = makeCall({ mode: "record", recording: true });
     renderScreen(call);
     fireEvent.click(screen.getByRole("button", { name: "Отменить" }));

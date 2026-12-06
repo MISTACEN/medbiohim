@@ -21,16 +21,16 @@
  *  3. лента «Ближайшее» — аттестации, ДЗ, отработки одним таймлайном;
  *  4. слабые места, карточки SRS и вспомогательные виджеты справа;
  *  5. ИИ-ассистент с учебным контекстом;
- *  6. подробные разделы: подготовка, учебный план, прогресс, отработки.
+ *  6. подробные разделы: подготовка, учебный план, отработки; прогресс — на /progress.
  *
- * Старые адреса /academic, /assignments и /progress ведут сюда якорями.
+ * Старые адреса /academic и /assignments ведут сюда якорями; /progress —
+ * отдельная страница (Ф6-03), здесь только короткий переход к ней.
  */
 import Link from "next/link";
-import { FileText, Loader2, LogIn } from "lucide-react";
+import { ArrowRight, FileText, Loader2, LogIn } from "lucide-react";
 
 import { AcademicSection } from "@/components/learning/AcademicSection";
 import { AssignmentsSection } from "@/components/learning/AssignmentsSection";
-import { ProgressSection } from "@/components/learning/ProgressSection";
 import { StudySection } from "@/components/learning/StudySection";
 import { AgendaTimeline } from "@/components/study/AgendaTimeline";
 import { BadgeCollection } from "@/components/study/BadgeCollection";
@@ -154,7 +154,22 @@ export default function StudyPage() {
           </section>
 
           <section id="progress" className="scroll-mt-24">
-            <ProgressSection />
+            {/* Ф6-03: подробный прогресс живёт на /progress. Здесь — только
+                короткий переход, чтобы /study и /progress не дублировали расчёт. */}
+            <Link
+              href="/progress"
+              className="flex flex-col gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition hover:border-[var(--primary)]/50 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span className="min-w-0">
+                <span className="block font-bold">Прогресс по предметам и темам</span>
+                <span className="mt-0.5 block text-sm text-[var(--muted)]">
+                  Точность тестов и тренажёра, посещаемость, темы к повторению — на отдельной странице
+                </span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--primary)]">
+                Открыть прогресс <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
           </section>
 
           <section id="assignments" className="scroll-mt-24">
