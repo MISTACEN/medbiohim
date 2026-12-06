@@ -62,7 +62,7 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
             {/* Синхронизация с /study: план дня и ИИ-подготовка собирают
                 события из того же хука useStudentAgenda. */}
             {!canCreateHomework && (
-              <Link href="/study" className="mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold" style={{ color: "var(--primary)", borderColor: "var(--border)" }}>
+              <Link href="/study" className="mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold" style={{ color: "var(--on-primary-soft)", borderColor: "var(--border)" }}>
                 <Sparkles className="h-3.5 w-3.5" /> Готовиться с ИИ — в «Учёбе»
               </Link>
             )}
@@ -183,7 +183,7 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
             </div>
             <div className="flex flex-wrap gap-2">
               {([["present", "Был"], ["excused", "Уважительная"], ["sick", "Болезнь"], ["unexcused", "Пропуск"]] as const).map(([status, label]) => (
-                <button key={status} type="button" disabled={attendanceBusy} aria-pressed={selected.attendance_status === status} onClick={() => void setAttendance(selected, status)} className="rounded-lg border px-2 py-1 disabled:opacity-50" style={selected.attendance_status === status ? { borderColor: "var(--primary)", color: "var(--primary)" } : undefined}>{label}</button>
+                <button key={status} type="button" disabled={attendanceBusy} aria-pressed={selected.attendance_status === status} onClick={() => void setAttendance(selected, status)} className="rounded-lg border px-2 py-1 disabled:opacity-50" style={selected.attendance_status === status ? { borderColor: "var(--primary)", color: "var(--on-primary-soft)" } : undefined}>{label}</button>
               ))}
             </div>
           </div>

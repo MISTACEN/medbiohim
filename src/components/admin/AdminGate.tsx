@@ -30,7 +30,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       <div className="card mx-auto max-w-md p-8 text-center">
         <div
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl"
-          style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+          style={{ background: "var(--primary-soft)", color: "var(--on-primary-soft)" }}
         >
           <LogIn className="h-6 w-6" />
         </div>
@@ -54,7 +54,7 @@ export function AdminGate({ children }: { children: React.ReactNode }) {
       <div className="card mx-auto max-w-lg p-8 text-center" role="alert">
         <div
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl"
-          style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+          style={{ background: "var(--primary-soft)", color: "var(--on-primary-soft)" }}
         >
           <ShieldAlert className="h-6 w-6" />
         </div>

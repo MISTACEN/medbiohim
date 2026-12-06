@@ -89,7 +89,7 @@ html.dark[data-theme="classic-dark"] {
   --background: #0b1220;
   --card: #111827;
   --text: #e5e7eb;
-  --muted: #94a3b8;
+  --muted: #9aa9bc;
   --sidebar: #020617;
   --sidebar-text: #e2e8f0;
   --sidebar-active: #2563eb;
@@ -392,12 +392,16 @@ body {
   .badge-success { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--status-ok-bg); color: var(--status-ok-fg); border: 1px solid var(--status-ok-border); }
   .badge-danger { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--status-critical-bg); color: var(--status-critical-fg); border: 1px solid var(--status-critical-border); }
   .badge-warning { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--status-warn-bg); color: var(--status-warn-fg); border: 1px solid var(--status-warn-border); }
-  .badge-primary { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--primary-soft); color: var(--primary); }
+  /* B-256: текст на мягкой подсветке берёт --on-primary-soft: в тёмных темах
+     --primary на --primary-soft давал 2.56–3.13:1. */
+  .badge-primary { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--primary-soft); color: var(--on-primary-soft); }
   /* Этап D: тона, которых не хватало при ручной сборке плашек. */
   .badge-neutral { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--status-neutral-bg); color: var(--status-neutral-fg); border: 1px solid var(--status-neutral-border); }
   .badge-pending { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--status-pending-bg); color: var(--status-pending-fg); border: 1px solid var(--status-pending-border); }
   .app-sidebar { background: var(--sidebar); color: var(--sidebar-text); }
-  .app-sidebar-active { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; }
+  /* B-256: белый текст на заливке требует «сплошного» шага: --primary в
+     тёмных темах даёт 3.68:1. */
+  .app-sidebar-active { background: linear-gradient(135deg, var(--primary-solid), var(--accent-solid)); color: #fff; }
 }
 
 /* B-240: компоненты красят сплошные кнопки литералом text-white прямо на
@@ -486,7 +490,7 @@ html[data-theme="crystal-glass"] .border-indigo-100 { border-color: var(--border
 .schedule-corner{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--muted);background:color-mix(in srgb,var(--primary-soft) 35%,var(--card))}
 .schedule-day-head{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--border);border-bottom:1px solid var(--border);font-size:12px;font-weight:700;text-transform:capitalize;color:var(--muted);background:color-mix(in srgb,var(--background) 75%,var(--card))}
 .schedule-day-head strong{font-size:17px;line-height:1.2;color:var(--text)}
-.schedule-day-head span{position:absolute;right:8px;top:7px;border-radius:999px;padding:2px 6px;font-size:8px;color:#fff;background:var(--primary)}
+.schedule-day-head span{position:absolute;right:8px;top:7px;border-radius:999px;padding:2px 6px;font-size:8px;color:#fff;background:var(--primary-solid)}
 .schedule-day-today{background:color-mix(in srgb,var(--primary-soft) 55%,var(--card))}
 .schedule-times{position:relative;border-right:1px solid var(--border);background:var(--card)}
 .schedule-time{height:63px;display:flex;align-items:flex-start;justify-content:center;padding-top:2px;font-size:10px;font-weight:600;color:var(--muted)}
@@ -498,7 +502,7 @@ html[data-theme="crystal-glass"] .border-indigo-100 { border-color: var(--border
 .schedule-icon-btn:hover,.schedule-today-btn:hover{border-color:color-mix(in srgb,var(--primary) 45%,var(--border));background:var(--primary-soft)}
 .schedule-tabs{display:flex;gap:3px;border:1px solid var(--border);padding:4px;border-radius:13px;background:var(--card)}
 .schedule-tab{border:0;border-radius:9px;padding:7px 14px;font-size:11px;font-weight:700;color:var(--muted);background:transparent}
-.schedule-tab-active{color:#fff;background:linear-gradient(135deg,var(--primary),var(--accent));box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 22%,transparent)}
+.schedule-tab-active{color:#fff;background:linear-gradient(135deg,var(--primary-solid),var(--accent-solid));box-shadow:0 4px 12px color-mix(in srgb,var(--primary) 22%,transparent)}
 .schedule-period{font-size:13px;font-weight:700;color:var(--muted)}
 .schedule-card{border-color:transparent;isolation:isolate;background-clip:padding-box;box-shadow:0 1px 3px rgba(15,23,42,.06)}
 .schedule-lecture{background:linear-gradient(0deg,color-mix(in srgb,#6366f1 28%,var(--card)),color-mix(in srgb,#6366f1 28%,var(--card))),var(--card);border-color:color-mix(in srgb,#6366f1 40%,var(--border));color:var(--text)}
@@ -515,7 +519,7 @@ html[data-theme="crystal-glass"] .border-indigo-100 { border-color: var(--border
 .schedule-day-picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
 .schedule-day-pill{display:flex;min-width:76px;flex-direction:column;align-items:center;border:1px solid var(--border);border-radius:13px;padding:8px 10px;background:var(--card);color:var(--muted)}
 .schedule-day-pill b{color:var(--text)}
-.schedule-day-pill-active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.schedule-day-pill-active{border-color:var(--primary);background:var(--primary-soft);color:var(--on-primary-soft)}
 /* B-185: занятие в сетке недели красилось bg-indigo-50 — в тёмных темах
    светлая подложка со светлым текстом давала 1.1:1, названия предметов
    исчезали. Подложка и текст идут от темы, как у выбранного дня выше. */
@@ -621,8 +625,8 @@ html[data-theme="aero-glass"] .text-slate-500 {
 .schedule-month-cell-selected{background:color-mix(in srgb,var(--primary-soft) 54%,var(--card));box-shadow:inset 0 0 0 2px var(--primary);}
 .schedule-month-cell-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
 .schedule-month-day-number{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;border-radius:50%;font-size:13px;font-weight:800;}
-.schedule-month-cell-today .schedule-month-day-number{background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--primary) 28%,transparent);}
-.schedule-month-count{border-radius:999px;padding:2px 6px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--primary);font-size:9px;font-weight:800;}
+.schedule-month-cell-today .schedule-month-day-number{background:linear-gradient(135deg,var(--primary-solid),var(--accent-solid));color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--primary) 28%,transparent);}
+.schedule-month-count{border-radius:999px;padding:2px 6px;background:color-mix(in srgb,var(--primary) 10%,transparent);color:var(--on-primary-soft);font-size:9px;font-weight:800;}
 .schedule-month-events{display:flex;flex-direction:column;gap:4px;}
 .schedule-mini-event{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:7px;padding:4px 6px;font-size:9px;font-weight:600;}
 .schedule-mini-event b{font-size:8px;margin-right:3px;}
@@ -700,8 +704,8 @@ html[data-theme="aero-glass"] .text-slate-500 {
 .lecture-editor-content img{display:block;max-width:100%;height:auto;max-height:520px;border-radius:13px;border:1px solid var(--border);object-fit:contain;margin:12px auto}.lecture-editor-content video{display:block;width:100%;max-height:520px;border-radius:13px;border:1px solid var(--border);margin:12px auto}.lecture-editor-content a{color:var(--primary);text-decoration:underline}
 .lecture-editor-media{border-top:1px solid var(--border);padding:13px;background:color-mix(in srgb,var(--background) 70%,var(--card))}
 .lecture-media-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--primary)}.lecture-media-head span{display:block;margin-top:2px;font-size:9px;color:var(--muted);font-weight:500}
-.lecture-media-tabs{display:flex;gap:5px;margin-top:10px}.lecture-media-tabs button{border:1px solid var(--border);border-radius:999px;padding:6px 10px;background:var(--card);font-size:10px;font-weight:800;color:var(--muted)}.lecture-media-tabs button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.lecture-media-search{display:flex;gap:7px;margin-top:8px}.lecture-media-search input{min-width:0;flex:1;border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:11px;background:var(--card)}.lecture-media-search button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:9px 12px;background:var(--primary);color:#fff;font-size:10px;font-weight:800}.lecture-media-search button:disabled{opacity:.55}
+.lecture-media-tabs{display:flex;gap:5px;margin-top:10px}.lecture-media-tabs button{border:1px solid var(--border);border-radius:999px;padding:6px 10px;background:var(--card);font-size:10px;font-weight:800;color:var(--muted)}.lecture-media-tabs button.active{background:var(--primary-solid);color:#fff;border-color:var(--primary-solid)}
+.lecture-media-search{display:flex;gap:7px;margin-top:8px}.lecture-media-search input{min-width:0;flex:1;border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:11px;background:var(--card)}.lecture-media-search button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;padding:9px 12px;background:var(--primary-solid);color:#fff;font-size:10px;font-weight:800}.lecture-media-search button:disabled{opacity:.55}
 .lecture-search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px;margin-top:9px;max-height:280px;overflow:auto}.lecture-search-result{display:flex;align-items:center;gap:7px;min-width:0;padding:7px;border:1px solid var(--border);border-radius:10px;background:var(--card);text-align:left;font-size:9px;color:var(--text)}.lecture-search-result:hover{border-color:var(--primary)}.lecture-search-result img{width:58px;height:42px;object-fit:cover;border-radius:6px;flex-shrink:0}.lecture-search-result span{min-width:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .lecture-editor-urlrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:9px}.lecture-editor-urlrow input{width:80px;border:1px solid var(--border);border-radius:8px;padding:7px;font-size:10px}.lecture-editor-urlrow span{font-size:9px;color:var(--muted)}.lecture-editor-urlrow button{border:1px solid var(--border);border-radius:8px;padding:7px 9px;background:var(--card);font-size:10px;font-weight:700}
 .lecture-attachments{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:9px;color:var(--muted)}.lecture-attachment{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:999px;padding:4px 7px;background:var(--card);color:var(--text)}.lecture-attachment button{display:inline-flex}
@@ -1189,7 +1193,8 @@ button {
   left: -9999px;
   top: 0;
   z-index: 100;
-  background: var(--primary);
+  /* Белый текст на --primary даёт 3,68:1 (ниже AA) — заливка берёт тёмный шаг. */
+  background: var(--primary-solid, var(--primary));
   color: #fff;
   padding: 0.5rem 1rem;
   border-radius: 0 0 0.75rem 0;
@@ -1242,19 +1247,65 @@ table {
 
 /* F11: до гидрации ThemeProvider применит сохранённую тему из inline-скрипта. */
 
-/* B-255: тёмные темы. Светлые литералы утилит (bg-white/slate-50/slate-100,
-   indigo-50 и т.п.) вне шапки превращались в «светлые острова» с невидимым
-   текстом. Перекрашиваем их в токены темы; правило идёт после @tailwind
-   utilities, поэтому перекрывает утилиту той же специфичности. */
-.dark .bg-white,
-.dark .bg-white\/80 { background-color: var(--card); }
-.dark .bg-slate-50 { background-color: color-mix(in srgb, var(--card) 88%, #ffffff); }
-.dark .bg-slate-100 { background-color: color-mix(in srgb, var(--card) 74%, #ffffff); }
-.dark .bg-indigo-50 { background-color: color-mix(in srgb, var(--card) 80%, #6366f1); }
-.dark .bg-violet-50 { background-color: color-mix(in srgb, var(--card) 80%, #8b5cf6); }
-.dark .bg-amber-50 { background-color: color-mix(in srgb, var(--card) 80%, #f59e0b); }
-.dark .bg-emerald-50 { background-color: color-mix(in srgb, var(--card) 80%, #10b981); }
-.dark .text-slate-600 { color: color-mix(in srgb, var(--text) 84%, transparent); }
-.dark .text-slate-700 { color: color-mix(in srgb, var(--text) 90%, transparent); }
-.dark .text-slate-900 { color: var(--text); }
-.dark .border-white { border-color: var(--border); }
+/* B-255/B-256: тёмные темы. Сырые палитровые утилиты Tailwind (bg-white,
+   slate-50/100, indigo-50, text-slate-400…950, text-indigo-500…700) дают либо
+   «светлый остров» с невидимым текстом, либо тёмный текст на тёмной карточке
+   (замер 06.12: «Все вопросы методичек» 1.08:1, «Все разделы» 1.79:1).
+   Утилиты приводятся к токенам темы. Селекторы идут через :where(), поэтому
+   специфичность остаётся (0,1,1): владелец — утилита плюс один класс html,
+   а hover:/focus: варианты (0,2,0) перекрывают сброс без !important.
+   Исключения: `dark:` варианты Tailwind сами имеют (0,2,0) — те, что ниже AA
+   (`dark:text-slate-500` 3.73:1, `dark:bg-indigo-500` с белым 4.47:1),
+   перечислены отдельными правилами. */
+/* Поверхности */
+.dark :where(.bg-white, .bg-white\/80, .bg-white\/90, .bg-white\/95) { background-color: var(--card); }
+.dark :where(.bg-slate-50, .bg-slate-50\/50, .bg-slate-50\/60, .bg-slate-50\/70, .bg-slate-50\/80) { background-color: color-mix(in srgb, var(--card) 88%, #ffffff); }
+.dark :where(.bg-slate-100, .bg-slate-100\/70, .bg-slate-100\/90) { background-color: color-mix(in srgb, var(--card) 74%, #ffffff); }
+.dark :where(.bg-indigo-50, .bg-indigo-50\/30, .bg-indigo-50\/40, .bg-indigo-50\/50, .bg-indigo-50\/60, .bg-indigo-50\/70, .bg-indigo-50\/80, .bg-indigo-100, .bg-indigo-100\/70) { background-color: var(--primary-soft); }
+.dark :where(.bg-violet-50) { background-color: color-mix(in srgb, var(--card) 80%, #8b5cf6); }
+.dark :where(.bg-amber-50) { background-color: color-mix(in srgb, var(--card) 80%, #f59e0b); }
+.dark :where(.bg-emerald-50) { background-color: color-mix(in srgb, var(--card) 80%, #10b981); }
+/* Сплошная заливка под белым текстом: литерал индиго давал 4.47:1. */
+.dark :where(.bg-indigo-400, .bg-indigo-500, .bg-indigo-600) { background-color: var(--primary-solid); }
+/* Варианты Tailwind (`dark:`) собираются после этой таблицы, поэтому
+   одинаковую с ними специфичность (0,2,0) повышаем до (0,2,1) через html. */
+html.dark .dark\:bg-indigo-400,
+html.dark .dark\:bg-indigo-500,
+html.dark .hover\:bg-indigo-400:hover,
+html.dark .hover\:bg-indigo-500:hover,
+html.dark .hover\:bg-indigo-700:hover,
+html.dark .dark\:hover\:bg-indigo-400:hover,
+html.dark .dark\:hover\:bg-indigo-500:hover { background-color: var(--primary-solid-hover); }
+/* Отдыхающее состояние `dark:bg-indigo-500` — заливка, а не ховер. */
+html.dark .dark\:bg-indigo-400,
+html.dark .dark\:bg-indigo-500 { background-color: var(--primary-solid); }
+/* Текст */
+.dark :where(.text-slate-950, .text-slate-900, .text-slate-800, .text-slate-700) { color: var(--text); }
+.dark :where(.text-slate-600, .text-slate-500, .text-slate-400) { color: var(--muted); }
+html.dark .dark\:text-slate-500 { color: var(--muted); }
+/* Акцентный текст: литерал индиго-600 в тёмной теме — 2.82:1. */
+.dark :where(.text-indigo-700, .text-indigo-600, .text-indigo-500) { color: var(--on-primary-soft); }
+/* Состояния наведения — отдельные утилиты (0,3,0), их не достаёт сброс выше:
+   hover:text-indigo-600 давал на тёмной карточке те же 2.82:1. */
+html.dark .hover\:text-indigo-800:hover,
+html.dark .hover\:text-indigo-700:hover,
+html.dark .hover\:text-indigo-600:hover,
+html.dark .hover\:text-indigo-500:hover,
+html.dark .group:hover .group-hover\:text-indigo-700,
+html.dark .group:hover .group-hover\:text-indigo-500 { color: var(--on-primary-soft); }
+html.dark .hover\:text-slate-900:hover,
+html.dark .hover\:text-slate-800:hover,
+html.dark .hover\:text-slate-700:hover { color: var(--text); }
+html.dark .hover\:text-slate-600:hover,
+html.dark .hover\:text-slate-500:hover { color: var(--muted); }
+/* B-256: --primary как цвет текста рассчитан на заливку (2.56–3.96:1 на
+   --primary-soft и --card). В тёмных темах акцентный текст берёт
+   --on-primary-soft (6.4–13.0:1). */
+.dark :where(.text-\[var\(--primary\)\]) { color: var(--on-primary-soft); }
+.dark :where(.border-white) { border-color: var(--border); }
+
+/* B-256: «текст --primary на подложке --primary-soft» — структурная пара,
+   которая не читается ни в одной теме (3.06:1 в aurora-glass, 2.56 в
+   midnight). Текст на мягком акценте всегда --on-primary-soft. */
+.bg-\[var\(--primary-soft\)\].text-\[var\(--primary\)\],
+.bg-\[var\(--primary-soft\)\] :where(.text-\[var\(--primary\)\]) { color: var(--on-primary-soft); }

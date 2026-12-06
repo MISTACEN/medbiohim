@@ -373,7 +373,7 @@ export function ImportTest({ onCreated }: { onCreated?: () => void }) {
           </label>
 
           <details className="text-sm">
-            <summary className="cursor-pointer text-xs font-semibold" style={{ color: "var(--primary)" }}>
+            <summary className="cursor-pointer text-xs font-semibold" style={{ color: "var(--on-primary-soft)" }}>
               Как должен выглядеть файл
             </summary>
             <pre

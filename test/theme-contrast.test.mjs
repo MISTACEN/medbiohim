@@ -210,6 +210,22 @@ test("статусные тройки контрастны: fg на своей �
   assert.deepEqual(failures, [], `низкий контраст статусных пар:\n${failures.join("\n")}`);
 });
 
+test("в тёмных темах --muted читается и на мягком акценте (B-256)", async () => {
+  // Подпись в карточке помощи (#help) стоит на --primary-soft, а не на --card:
+  // #94A3B8 на #1E3A5F давало 4.49:1 при пороге 4.5. Светлые темы не входят —
+  // там приглушённый текст на мягком акценте встречается реже, и порог у них
+  // держится карточкой.
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    const bg = surface(tokens, "--background");
+    if (!bg || luminance(bg) >= 0.2) continue;
+    const ratio = pair(tokens, "--muted", "--primary-soft");
+    if (ratio === null) continue;
+    if (ratio < AA) failures.push(`${name}: --muted на --primary-soft = ${ratio.toFixed(2)}`);
+  }
+  assert.deepEqual(failures, [], `приглушённый текст на мягком акценте в тёмной теме:\n${failures.join("\n")}`);
+});
+
 test("--status-solid-ink читается на любой сплошной статусной заливке (B-189, B-235)", async () => {
   const failures = [];
   for (const { name, tokens } of tokenSets(await css())) {

@@ -337,7 +337,7 @@ export function MyStudents() {
             className="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
             style={
               group === "all"
-                ? { background: "var(--primary)", color: "#fff" }
+                ? { background: "var(--primary-solid)", color: "#fff" }
                 : { color: "var(--muted)" }
             }
           >
@@ -352,7 +352,7 @@ export function MyStudents() {
                 type="button"
                 onClick={() => setGroup(name)}
                 className="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-                style={active ? { background: "var(--primary)", color: "#fff" } : { color: "var(--muted)" }}
+                style={active ? { background: "var(--primary-solid)", color: "#fff" } : { color: "var(--muted)" }}
               >
                 {name} · {count}
               </button>

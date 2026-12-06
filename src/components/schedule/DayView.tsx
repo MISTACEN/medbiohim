@@ -41,7 +41,7 @@ export function DayView({ schedule }: { schedule: ScheduleController }) {
           />
         ) : currentDayItems.map((item) => (
           <button key={item.id || item.start_time} type="button" className="flex w-full gap-4 p-4 text-left hover:bg-black/5" onClick={() => openLesson(item)}>
-            <div className="w-24 shrink-0 text-sm font-semibold" style={{ color: "var(--primary)" }}>{item.start_time.slice(0, 5)}–{item.end_time.slice(0, 5)}</div>
+            <div className="w-24 shrink-0 text-sm font-semibold" style={{ color: "var(--on-primary-soft)" }}>{item.start_time.slice(0, 5)}–{item.end_time.slice(0, 5)}</div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <b className="font-bold" style={{ borderLeft: `3px solid ${subjectColor(item)}`, paddingLeft: 8 }}>{item.subject_name || "Занятие"}</b>

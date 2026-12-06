@@ -38,7 +38,7 @@ export function ScheduleHeader({ schedule }: { schedule: ScheduleController }) {
         </div>
         <p className="page-subtitle">{groupName}{course != null ? ` · ${course} курс` : ""}{semester != null ? ` · семестр ${semester}` : ""} · {yearLabel}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
+          <div className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold" style={{ background: "var(--primary-soft)", color: "var(--on-primary-soft)" }}>
             <Database className="h-3.5 w-3.5" />{" "}
             {`${sourceLabel(source) ? `${sourceLabel(source)} · ` : ""}${totalCount} ${pluralRu(totalCount, ["занятие", "занятия", "занятий"])} за семестр`}
           </div>

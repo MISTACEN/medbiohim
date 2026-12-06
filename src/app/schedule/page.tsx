@@ -54,7 +54,7 @@ export default function SchedulePage() {
         <div className="schedule-period">
           {`${weekTitle(schedule.weekStart)} · на неделе ${schedule.weekCount} ${pluralRu(schedule.weekCount, ["занятие", "занятия", "занятий"])}`}
         </div>
-        {schedule.activePeriod && <div className="w-full rounded-xl border px-3 py-2 text-xs font-semibold" style={{ background: "color-mix(in srgb,var(--primary) 7%,transparent)", color: "var(--primary)" }}>{schedule.activePeriod.title}: {schedule.activePeriod.start_date}{schedule.activePeriod.end_date ? ` — ${schedule.activePeriod.end_date}` : ""}</div>}
+        {schedule.activePeriod && <div className="w-full rounded-xl border px-3 py-2 text-xs font-semibold" style={{ background: "color-mix(in srgb,var(--primary) 7%,transparent)", color: "var(--on-primary-soft)" }}>{schedule.activePeriod.title}: {schedule.activePeriod.start_date}{schedule.activePeriod.end_date ? ` — ${schedule.activePeriod.end_date}` : ""}</div>}
       </div>
 
       {/* Планировщик: полный список ДЗ семестра свёрнут — ДЗ видны прямо на

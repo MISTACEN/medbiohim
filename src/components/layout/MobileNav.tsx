@@ -84,7 +84,7 @@ export function MobileNav() {
               {active && (
                 <span
                   className="absolute top-0 h-1 w-8 rounded-full"
-                  style={{ background: "var(--primary)" }}
+                  style={{ background: "var(--primary-solid)" }}
                 />
               )}
               <span

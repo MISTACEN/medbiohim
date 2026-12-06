@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, configure, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -10,6 +10,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // тест падал по таймауту и выглядел как регресс. Лимит поднят, проверки не
 // ослаблены.
 vi.setConfig({ testTimeout: 20000 });
+// findBy*/waitFor по умолчанию ждут 1000 мс. Вкладка «Аттестации» грузится
+// динамическим импортом: под параллельной нагрузкой полного прогона секунды не
+// хватало и тест падал на «не нашёл region», хотя отдельно проходил 5/5.
+configure({ asyncUtilTimeout: 8000 });
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));

@@ -30,7 +30,7 @@ export function EmptyState({
       {Icon && (
         <div
           className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl"
-          style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+          style={{ background: "var(--primary-soft)", color: "var(--on-primary-soft)" }}
         >
           <Icon className="h-5 w-5" />
         </div>

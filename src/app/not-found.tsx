@@ -7,7 +7,7 @@ export default function NotFound() {
       <div className="card text-center">
         <div
           className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl"
-          style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
+          style={{ background: "var(--primary-soft)", color: "var(--on-primary-soft)" }}
         >
           <Compass className="h-6 w-6" />
         </div>

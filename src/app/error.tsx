@@ -22,7 +22,7 @@ export default function AppError({
   return (
     <div className="mx-auto max-w-2xl py-10">
       <div className="card text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl" style={{ background: "var(--primary-soft)", color: "var(--on-primary-soft)" }}>
           <AlertTriangle className="h-6 w-6" />
         </div>
         <h1 className="mt-4 text-xl font-bold" style={{ color: "var(--text)" }}>
