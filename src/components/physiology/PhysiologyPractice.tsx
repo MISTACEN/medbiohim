@@ -93,6 +93,20 @@ function collectTestQuestions(manual: PhysiologyManual) {
   return [...manual.lessons.flatMap((item) => item.tests), ...manual.banks].flatMap((group) => group.questions);
 }
 
+/**
+ * Вопросы группы занятия. Меню занятий хранит только адрес («банк + подраздел»
+ * или диапазон номеров), а не сами вопросы: материализованный срез удвоил бы
+ * `stats.questions`. Поэтому срез собирается здесь, по номерам вопросов банка.
+ */
+function resolveLessonTestQuestions(manual: PhysiologyManual, item: PhysiologyTestGroup) {
+  if (item.questions && item.questions.length > 0) return item.questions;
+  const bank = manual.banks?.[Number(item.bank ?? 0)];
+  if (!bank?.questions?.length) return [];
+  const from = Number(item.from) || 1;
+  const to = Number(item.to) || bank.questions.length;
+  return bank.questions.filter((question) => question.number >= from && question.number <= to);
+}
+
 /** Перемешивание Фишера — Йетса: итоговый тест идёт не по темам, а вперемешку. */
 function shuffleQuestions<T>(items: T[]): T[] {
   const result = [...items];
@@ -583,24 +597,27 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
         <section id="lesson-tests" className="card scroll-mt-24 space-y-3 p-5">
           <h2 className="text-lg font-bold">2 · Тесты занятия</h2>
           {lesson.tests.length ? (
-            lesson.tests.map((item) => (
+            lesson.tests.map((item) => {
+              const questions = resolveLessonTestQuestions(manual, item);
+              return (
               <article key={item.title} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-slate-50 p-4">
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-slate-900">{item.title}</div>
                   <div className="mt-1 text-xs text-slate-500">
-                    {plural(item.questions.length, "вопрос", "вопроса", "вопросов")} ·{" "}
-                    {item.questions.filter((question) => question.answer).length > 0 ? "с проверкой" : "разбор"}
+                    {plural(questions.length, "вопрос", "вопроса", "вопросов")} ·{" "}
+                    {questions.filter((question) => question.answer).length > 0 ? "с проверкой" : "разбор"}
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setGroup(item)}
+                  onClick={() => setGroup({ ...item, questions })}
                   className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
                 >
                   <Play className="h-4 w-4" /> Начать
                 </button>
               </article>
-            ))
+              );
+            })
           ) : (
             <div className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-sm text-[var(--status-warn-fg)]">
               К занятию не привязан отдельный банк тестов.{" "}
