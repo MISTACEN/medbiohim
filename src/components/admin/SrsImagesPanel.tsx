@@ -81,7 +81,7 @@ export function SrsImagesPanel() {
         </div>
       ) : cards.length === 0 ? (
         <div className="card text-center py-12 space-y-2">
-          <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto" />
+          <CheckCircle2 className="h-12 w-12 text-[var(--success)] mx-auto" />
           <h2 className="text-lg font-bold text-slate-900">Все карточки с фото</h2>
           <p className="text-sm text-slate-500">Нет SRS-карточек, нуждающихся в привязке изображений.</p>
         </div>

@@ -22,11 +22,11 @@ npm run check                  # node --test + tsc (маршруты, RLS, пр�
 
 | Проверка | Ожидается |
 |---|---|
-| `npm test` | **509 / 509**, fail 0 |
-| `npx vitest run` | **261 файл / 2 095 тестов**, fail 0 |
-| `workers/api npm run check` | **980 / 980**, fail 0 |
+| `npm test` | **525 / 525**, fail 0 |
+| `npx vitest run` | **267 файлов / 2 120 тестов**, fail 0 |
+| `workers/api npm run check` | **1 000 / 1 000**, fail 0 |
 | `npm run typecheck` | 0 ошибок |
-| `npm run lint` | 0 ошибок (предупреждения допускаются, их 87) |
+| `npm run lint` | 0 ошибок (предупреждения допускаются, их 88) |
 | `npm run build` | успешно, `.next/BUILD_ID` на месте |
 | архитектура | `node --test test/architecture-fitness.test.mjs` → **6/6** |
 
@@ -42,9 +42,7 @@ npm run check                  # node --test + tsc (маршруты, RLS, пр�
 
 ## Известные флейки (не считать падением)
 
-- `src/components/subjects/__tests__/subject-page-tabs.test.tsx` — под параллельной
-  нагрузкой jsdom иногда не находит `region «Аттестации»`; в изоляции всегда зелёный.
-  Перед выводами: `npx vitest run src/components/subjects/__tests__/subject-page-tabs.test.tsx`.
+- `subject-page-tabs.test.tsx` — страница предмета рендерится целиком ~5 с; лимит в файле поднят до 20 с (07.12), флейк закрыт. Если снова упадёт — это реальный регресс вкладок, а не таймаут.
 
 ## Правило доказательства
 

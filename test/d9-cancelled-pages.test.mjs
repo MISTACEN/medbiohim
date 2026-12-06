@@ -25,7 +25,7 @@ const PAGES = [
 
 // Страница-редирект больше не грузит данные сама: вместо useApiRequest от неё
 // требуется только переход и отсутствие состояния загрузки.
-const REDIRECT_PAGES = new Set(["src/app/progress/page.tsx"]);
+const REDIRECT_PAGES = new Set();
 
 // После разнесения страница собирается из доменных компонентов: загрузка живёт
 // в хуке домена, поэтому проверяем страницу вместе с папкой её компонентов.
@@ -43,6 +43,8 @@ const DOMAIN_OF_PAGE = {
   "src/app/subjects/page.tsx": "subjects/catalog",
   "src/app/tests/bank/[id]/page.tsx": "tests-hub/bank",
   "src/app/trainers/feed/[subject]/page.tsx": "trainers",
+  // Ф6-03: /progress стал самостоятельной страницей, загрузка — в ProgressPage.
+  "src/app/progress/page.tsx": "study",
 };
 
 function pageSource(page) {
