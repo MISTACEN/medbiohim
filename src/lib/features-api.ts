@@ -572,3 +572,14 @@ export function formatAccountDate(value?: string | null): string {
     minute: "2-digit",
   });
 }
+
+export async function srsAdminGetImages() {
+  return api<{ items?: any[]; cards?: any[]; preparations: any[] }>("/srs/admin/images");
+}
+
+export async function srsUpdateCardImage(id: string, image_url: string) {
+  return api<{ updated: boolean; card: any }>(`/srs/cards/${encodeURIComponent(id)}/image`, {
+    method: "POST",
+    body: JSON.stringify({ image_url }),
+  });
+}
