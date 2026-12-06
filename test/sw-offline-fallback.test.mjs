@@ -113,3 +113,84 @@ test("B-184: activate удаляет прежние версии кэша по �
   const source = await readFile(path.join(root, "public", "sw.js"), "utf8");
   assert.ok(source.includes("key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME"), "старые ключи убираются");
 });
+
+/**
+ * B-241: в браузере оставался прежний воркер, а консоль показывала
+ * «The FetchEvent … resulted in a network error response: the promise was
+ * rejected» и «Failed to convert value to 'Response'». Причины и что держим:
+ *  1) провал `cache.add("/offline.html")` больше не отменяет install — иначе
+ *     новый воркер не встаёт и старый живёт вечно;
+ *  2) любой отказ внутри respondWith превращается в 503-Response, а не в
+ *     сетевую ошибку;
+ *  3) платформенные пути Cloudflare (`/cdn-cgi/`) и сам `sw.js` не трогаем —
+ *     иначе ломается проверка браузера («код 99») и обновление воркера.
+ */
+async function loadWorkerWithHandlers({ scriptUrl = "https://medbiohim.test/sw.js?v=v1", cachesImpl, fetchImpl } = {}) {
+  const source = await readFile(path.join(root, "public", "sw.js"), "utf8");
+  const handlers = new Map();
+  const self = {
+    location: new URL(scriptUrl),
+    addEventListener: (type, fn) => handlers.set(type, fn),
+    skipWaiting: () => {},
+    clients: { claim: async () => {} },
+  };
+  const caches = cachesImpl || { open: async () => ({ add: async () => {}, match: async () => undefined, put: async () => {} }), keys: async () => [], delete: async () => true };
+  const fetchFn = fetchImpl || (async () => new Response(""));
+  new Function("self", "caches", "fetch", "Response", "URL", source)(self, caches, fetchFn, Response, URL);
+  return { handlers };
+}
+
+function fetchEvent(request) {
+  const event = { request, waitUntil: () => {}, respondWith: (promise) => { event.response = promise; } };
+  return event;
+}
+
+test("B-241: провал кэширования offline.html не отменяет установку воркера", async () => {
+  const { handlers } = await loadWorkerWithHandlers({
+    cachesImpl: {
+      open: async () => ({ add: async () => { throw new Error("404"); }, match: async () => undefined, put: async () => {} }),
+      keys: async () => [],
+      delete: async () => true,
+    },
+  });
+  let waited;
+  handlers.get("install")({ waitUntil: (promise) => { waited = promise; } });
+  await waited; // не должно отклониться
+});
+
+test("B-241: отказ навигации и кэша отдаёт Response, а не rejected promise", async () => {
+  const { handlers } = await loadWorkerWithHandlers({
+    cachesImpl: {
+      open: async () => { throw new Error("storage disabled"); },
+      keys: async () => [],
+      delete: async () => true,
+    },
+    fetchImpl: async () => { throw new Error("offline"); },
+  });
+  const event = fetchEvent({ method: "GET", url: "https://medbiohim.test/subjects", mode: "navigate", cache: "default" });
+  handlers.get("fetch")(event);
+  const response = await event.response;
+  assert.ok(response instanceof Response, "respondWith обязан получить Response");
+  assert.equal(response.status, 503);
+});
+
+test("B-241: RSC-запрос и проверка браузера Cloudflare не перехватываются", async () => {
+  const { handlers } = await loadWorkerWithHandlers();
+
+  const rsc = fetchEvent({ method: "GET", url: "https://medbiohim.test/subjects?_rsc=abc", mode: "cors", cache: "default" });
+  handlers.get("fetch")(rsc);
+  assert.equal(rsc.response, undefined, "RSC отдаёт сеть, воркер не вмешивается");
+
+  const challenge = fetchEvent({
+    method: "GET",
+    url: "https://medbiohim.test/cdn-cgi/challenge-platform/scripts/jsd/main.js",
+    mode: "no-cors",
+    cache: "default",
+  });
+  handlers.get("fetch")(challenge);
+  assert.equal(challenge.response, undefined, "скрипт JS-challenge не кэшируется и не подменяется");
+
+  const worker = fetchEvent({ method: "GET", url: "https://medbiohim.test/sw.js?v=v1", mode: "same-origin", cache: "default" });
+  handlers.get("fetch")(worker);
+  assert.equal(worker.response, undefined, "сам воркер — только сеть");
+});

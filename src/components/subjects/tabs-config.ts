@@ -80,6 +80,15 @@ export const NAV_LABELS: Record<GroupId, string> = {
   progress: "Прогресс",
 };
 
+/**
+ * B-168: «Практика» — одно название для двух разных продуктов.
+ * У гистологии это тренажёр по препаратам, у физиологии и химии — база вопросов
+ * с эталонами. Подпись группы теперь называет то, что внутри.
+ */
+export function practiceNavLabel(slug?: string | null): string {
+  return String(slug || "").trim() === "histology" ? "Практикум" : "База вопросов";
+}
+
 /** Подразделы «Тестов»: один набор и один порядок у всех предметов. */
 export const TEST_SUBNAV = [
   { id: "tests" as TabId, label: "Тесты" },

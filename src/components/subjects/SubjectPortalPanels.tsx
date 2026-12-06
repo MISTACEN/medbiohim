@@ -5,6 +5,7 @@ import { LatinArea } from "@/components/subjects/LatinArea";
 import { EnglishArea } from "@/components/subjects/EnglishArea";
 import { COLLOQUIUM_SUBJECTS } from "@/components/physiology/colloquium/registry";
 import ExternalPlatformLinks from "@/components/university/ExternalPlatformLinks";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 
 // Платформы, химия, коллоквиум и тренажёры — отдельные тяжёлые экраны;
@@ -58,6 +59,19 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
               <LegacyMCTests subjectIds={portal.mcSubjectIds} initialTestId={page.searchParams?.get("mc") || undefined} />
             </section>
           ) : null}
+          {/* Ф3-09: 38 дайджестов физиологии были достижимы только сами из себя —
+              добавляем вход с страницы предмета. */}
+          {slug === "physiology" && (
+            <section className="card space-y-2 p-4 sm:p-5">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--muted)]">Дайджесты по темам</h2>
+              <p className="text-sm text-[var(--muted)]">
+                38 разборов тем физиологии: краткое содержание, формулы и ответы на типовые вопросы.
+              </p>
+              <Link href="/physiology/digests" className="btn-secondary inline-flex min-h-11 items-center text-sm">
+                Открыть дайджесты
+              </Link>
+            </section>
+          )}
           <ExternalPlatformLinks subjectSlug={slug} />
         </div>
       )}

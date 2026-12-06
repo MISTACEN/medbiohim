@@ -54,7 +54,11 @@ export default function OralExamPage() {
   }, [search, id]);
 
   useEffect(() => {
-    if (authLoading || !id || !user) return;
+    // Ф1-19: пока идёт auth-бутстрап — ждём; аноним не должен крутить вечный
+    // спиннер: ветка `return` без setLoading(false) оставляла «Готовим вопросы…».
+    if (authLoading) return;
+    if (!id) { setLoading(false); return; }
+    if (!user) { setLoading(false); return; }
     let cancelled = false;
     void (async () => {
       const count = Math.min(MAX_ORAL_COUNT, Math.max(1, Number(search.get("count")) || DEFAULT_ORAL_COUNT));
@@ -109,6 +113,17 @@ export default function OralExamPage() {
       </header>
       {error ? (
         <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>
+      ) : !user ? (
+        // Ф1-19: анониму — приглашение войти, а не пустой экран/спиннер.
+        <div className="card space-y-3 p-6 text-sm text-[var(--muted)]">
+          <p>Устный экзамен доступен после входа: вопросы берутся из вашей сессии подготовки.</p>
+          <Link
+            href={`/login?next=${encodeURIComponent(`/tests/preparation/${id}/oral`)}`}
+            className="btn-primary inline-flex text-sm"
+          >
+            Войти
+          </Link>
+        </div>
       ) : questions.length === 0 ? (
         <div className="card p-5 text-sm text-[var(--muted)]">
           В этой подборке нет вопросов с эталонным ответом — устный разбор пока недоступен. Используйте обычные режимы прохождения.

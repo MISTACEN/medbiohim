@@ -76,6 +76,20 @@ describe("Modal: фокус и Tab-ловушка", () => {
     outside.remove();
   });
 
+  it("фон вне окна становится inert и освобождается после закрытия", () => {
+    render(<Harness />);
+    const outside = document.createElement("button");
+    outside.textContent = "Ссылка под окном";
+    document.body.appendChild(outside);
+
+    fireEvent.click(screen.getByRole("button", { name: "Открыть" }));
+    expect(outside.hasAttribute("inert")).toBe(true);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(outside.hasAttribute("inert")).toBe(false);
+    outside.remove();
+  });
+
   it("блокирует прокрутку страницы и снимает блокировку после закрытия", () => {
     openDialog();
     expect(document.body.style.overflow).toBe("hidden");
@@ -116,5 +130,23 @@ describe("Modal: фокус и Tab-ловушка", () => {
     expect(outer).not.toHaveBeenCalled();
     // Прокрутка остаётся заблокированной, пока открыто внешнее окно.
     expect(document.body.style.overflow).toBe("hidden");
+  });
+
+  it("нижняя шторка прижата к низу на телефоне (P0-13/B-223)", () => {
+    render(
+      <Modal open onClose={() => {}} sheet size="none" card={false} className="max-w-md rounded-t-2xl bg-white p-5">
+        <button type="button">Ок</button>
+      </Modal>,
+    );
+    const backdrop = screen.getByRole("dialog").parentElement as HTMLElement;
+    expect(backdrop.className).toContain("items-end");
+    expect(backdrop.className).toContain("sm:place-items-center");
+    expect(backdrop.getAttribute("data-motion")).toBe("none");
+  });
+
+  it("затемнение размывает фон, а не только меняет прозрачность (B-226)", () => {
+    openDialog();
+    // В тёмных темах bg-black/40 даёт 1.05:1 — размытие отделяет карточку.
+    expect(screen.getByRole("dialog").parentElement?.className).toContain("backdrop-blur-sm");
   });
 });

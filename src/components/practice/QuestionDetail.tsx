@@ -171,6 +171,14 @@ export function QuestionDetail({
           />
         )}
 
+        {/* B-242: сервер не отдаёт эталон, пока идёт контрольная по вопросу —
+            кнопка «Показать эталон» открыла бы пустое место. */}
+        {selected.answer_hidden ? (
+          <p className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-sm text-[var(--status-warn-fg)]">
+            Эталон скрыт, пока по этому вопросу идёт незавершённая контрольная работа.
+            Он снова появится после завершения попытки.
+          </p>
+        ) : (
         <button
           type="button"
           className="btn-primary inline-flex items-center gap-2 text-sm"
@@ -179,8 +187,9 @@ export function QuestionDetail({
           {showAnswer ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           {showAnswer ? "Скрыть эталон" : "Показать эталон"}
         </button>
+        )}
 
-        {showAnswer && (
+        {showAnswer && !selected.answer_hidden && (
           <div className="rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/80 p-4 text-sm text-slate-800">
             <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--status-ok-fg)]">
               Официальный ответ

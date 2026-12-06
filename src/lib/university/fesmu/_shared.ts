@@ -93,7 +93,11 @@ function agentFor(url: URL): https.Agent | undefined {
   return relaxedAgent;
 }
 
-function guardUrl(input: string): { url: URL | null; error: string | null } {
+/**
+ * Ф2-02: экспортируется для теста — ослабление TLS разрешено только для
+ * доменов из FESMU_HOST, и проверка домена живёт в одном месте.
+ */
+export function guardUrl(input: string): { url: URL | null; error: string | null } {
   if (typeof input !== "string" || !input.trim()) return { url: null, error: "Пустой URL" };
   let url: URL;
   try {

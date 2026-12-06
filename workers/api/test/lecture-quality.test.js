@@ -4,6 +4,7 @@ import {
   checkLectureForPublish,
   lectureBodyLength,
   normalizeLectureTitle,
+  syncPublishedLecture,
   MIN_PUBLISH_CHARS,
 } from "../src/lib/lecture-quality.ts";
 
@@ -44,4 +45,43 @@ test("название сравнивается без «Неделя 3 · Ле�
 
 test("объём считается по тексту без разметки", () => {
   assert.ok(lectureBodyLength({ body_md: body(MIN_PUBLISH_CHARS + 500) }) > MIN_PUBLISH_CHARS);
+});
+
+/** P-154: каталог студентов — отдельная таблица `histology_lectures`, поэтому
+ *  публикация/удаление обязаны синхронизировать её, а не только site_content. */
+function captureDb(result = { error: null }) {
+  const calls = [];
+  return {
+    calls,
+    from(table) {
+      return {
+        upsert(row, options) {
+          calls.push({ table, row, options });
+          return Promise.resolve(result);
+        },
+      };
+    },
+  };
+}
+
+test("P-154: публикация доносит лекцию до каталога студентов", async () => {
+  const db = captureDb();
+  const ok = await syncPublishedLecture(db, { id: "lec-1", title: "Кровь", body_md: "# текст" }, true);
+  assert.equal(ok, true);
+  assert.equal(db.calls[0].table, "histology_lectures");
+  assert.equal(db.calls[0].row.is_published, true);
+  assert.equal(db.calls[0].row.kind, "written_lecture");
+  assert.equal(db.calls[0].options.onConflict, "id");
+});
+
+test("P-154: снятие публикации и удаление убирают лекцию из каталога", async () => {
+  const db = captureDb();
+  assert.equal(await syncPublishedLecture(db, { id: "lec-1", title: "Кровь", body_md: "" }, false), true);
+  assert.equal(db.calls[0].row.is_published, false);
+});
+
+test("P-154: ошибка синка не выдаётся за успех", async () => {
+  const db = captureDb({ error: { message: "boom" } });
+  assert.equal(await syncPublishedLecture(db, { id: "lec-1", title: "Кровь" }, true), false);
+  assert.equal(await syncPublishedLecture(captureDb(), { id: "" }, true), false);
 });

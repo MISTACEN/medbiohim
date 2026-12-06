@@ -9,7 +9,7 @@ import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { subjectCategory } from "@/lib/subjectCategories";
 import { compareRu } from "@/lib/collation";
-import { CATEGORY_ORDER, type ExamWindow, type Item, type Tool } from "@/components/subjects/catalog/model";
+import { CATEGORY_ORDER, dedupeSubjects, type ExamWindow, type Item, type Tool } from "@/components/subjects/catalog/model";
 
 export function useCatalogPage() {
   const { user } = useAuth();
@@ -59,16 +59,19 @@ export function useCatalogPage() {
         return {
           tools,
           note: null,
-          items: (r.data.items || []).map((s: any) => {
-            const meta = byName.get((s.name || "").toLowerCase());
-            return {
-              ...s,
-              category: meta?.category || subjectCategory(s.name, s.slug),
-              icon: meta?.icon,
-              blurb: meta?.blurb,
-              slug: s.slug || meta?.slug || s.id,
-            };
-          }),
+          // B-015: дубли одного предмета в БД не должны давать две карточки.
+          items: dedupeSubjects(
+            (r.data.items || []).map((s: any) => {
+              const meta = byName.get((s.name || "").toLowerCase());
+              return {
+                ...s,
+                category: meta?.category || subjectCategory(s.name, s.slug),
+                icon: meta?.icon,
+                blurb: meta?.blurb,
+                slug: s.slug || meta?.slug || s.id,
+              };
+            })
+          ),
         };
       }
       if (cat.ok) {

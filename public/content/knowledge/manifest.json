@@ -67,7 +67,7 @@
       "group": "public/content/portals/figures",
       "pattern": "*",
       "count": 107,
-      "bytes": 2100664,
+      "bytes": 2100666,
       "reason": "изображения: текстового слоя нет (подписи — в JSON портала)"
     },
     {
@@ -140,8 +140,8 @@
       "bytes": 529674
     },
     "public/content/knowledge-src/materials/histology.json": {
-      "sha256": "153d54766611e520274b99172720384f54a85fbd930d201b6e8c98523e87ab2f",
-      "bytes": 594613
+      "sha256": "218b8294a13e17b3f7995036a9fb9c5731481df77a00e18986177f6826042bf4",
+      "bytes": 594615
     },
     "public/content/lectures/chemistry/lec-chem-areny.md": {
       "sha256": "275a81fc8b2c1804de8455d65d152ac62194e4571a90d91d174a4bfc2e6fe89d",

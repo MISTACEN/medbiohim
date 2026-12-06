@@ -13,8 +13,9 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import { endpoints } from "@/lib/endpoints";
 import { PreparationSubmissions } from "@/components/admin/PreparationSubmissions";
+import { ModerationPanel } from "@/components/admin/panels/ModerationPanel";
 
-type Tab = "atlas" | "workshop";
+type Tab = "atlas" | "workshop" | "fixes";
 
 export function ModerationHub() {
   const [tab, setTab] = useState<Tab>("atlas");
@@ -73,6 +74,17 @@ export function ModerationHub() {
           >
             Мастерская{workshopPending !== null ? ` · ${workshopPending}` : ""}
           </button>
+          <button
+            type="button"
+            onClick={() => setTab("fixes")}
+            aria-pressed={tab === "fixes"}
+            className={
+              "rounded-xl border px-3 py-1.5 text-sm font-semibold " +
+              (tab === "fixes" ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-slate-600")
+            }
+          >
+            Запросы старост и фиксы
+          </button>
         </div>
         <div className="flex items-center gap-2 text-xs text-slate-500">
           <span>всего в очереди: {total}</span>
@@ -81,6 +93,8 @@ export function ModerationHub() {
           </button>
         </div>
       </div>
+
+      {tab === "fixes" ? <ModerationPanel /> : null}
 
       {tab === "atlas" ? <PreparationSubmissions /> : null}
 

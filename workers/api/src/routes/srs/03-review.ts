@@ -59,13 +59,24 @@ async function reviewCard(c: any, cardId: string, rating: number) {
       .maybeSingle();
     if (writeError) throw writeError;
 
-    const [names, cards] = await Promise.all([subjectNames(supabase), loadCards(supabase, user.id, 2000)]);
-    const newAvailable = await countNewQuestions(supabase, cards);
+    // B-120: карточка уже записана. Пересчёт сводки (до 2000 карточек плюс
+    // счётчик новых вопросов) не должен превращать успешный повтор в 503:
+    // именно так оценка «проходила со второго раза». Сводка — best-effort,
+    // клиент обновит её следующим запросом.
+    let names = new Map<string, string>();
+    let summary: ReturnType<typeof summarize> | null = null;
+    try {
+      names = await subjectNames(supabase);
+      const cards = await loadCards(supabase, user.id, 2000);
+      summary = summarize(cards, names, await countNewQuestions(supabase, cards));
+    } catch (summaryError) {
+      console.error("[srs:review] summary", summaryError);
+    }
     return c.json(
       ok(
         {
           card: formatCard((updated || current) as SrsRow, names, Math.round(now.getTime() / 1000)),
-          summary: summarize(cards, names, newAvailable),
+          summary,
         },
         rid,
       ),

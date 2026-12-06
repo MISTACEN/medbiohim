@@ -135,7 +135,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-16">
+    <div className="mx-auto max-w-6xl space-y-6 pb-16 page-above-nav">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={`/subjects/${attestation.subject_slug}`}

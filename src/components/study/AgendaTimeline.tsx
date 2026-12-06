@@ -39,9 +39,9 @@ const KIND_TONE: Record<string, string> = {
   credit: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
   colloquium: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
   control_work: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
-  homework: "bg-indigo-50 text-indigo-700",
-  assignment: "bg-violet-50 text-violet-700",
-  lesson: "bg-slate-100 text-slate-600",
+  homework: "bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200",
+  assignment: "bg-violet-50 text-violet-700 dark:bg-violet-500/20 dark:text-violet-200",
+  lesson: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200",
 };
 
 /** Компактная строка рядового занятия — время, предмет, тема. */
@@ -50,7 +50,7 @@ function LessonRow({ item }: { item: AgendaItem }) {
   return (
     <li className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition hover:bg-[var(--card)]">
       <span className="w-10 shrink-0 tabular-nums text-[var(--muted)]">{item.time || "—"}</span>
-      <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-lg " + (KIND_TONE[item.kind] || "bg-slate-100 text-slate-600")} aria-hidden>
+      <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-lg " + (KIND_TONE[item.kind] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200")} aria-hidden>
         <Icon className="h-3 w-3" />
       </span>
       <span className="min-w-0 flex-1">
@@ -99,7 +99,7 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
 
   function renderItem(item: AgendaItem) {
     const prep = isPrepTarget(item);
-    const tone = KIND_TONE[item.kind] || "bg-slate-100 text-slate-600";
+    const tone = KIND_TONE[item.kind] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200";
     const Icon = KIND_ICON[item.kind] || CalendarDays;
     return (
       <li

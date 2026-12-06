@@ -16,6 +16,10 @@
  * `useDialogA11y` (B-222): раньше окно открывалось с фокусом на `document.body`,
  * а Tab уходил в страницу под затемнением.
  *
+ * B-226: в тёмных темах `bg-black/40` почти не отделяет карточку от страницы
+ * (1.05:1 — оба цвета близки к чёрному), поэтому к затемнению добавлен
+ * `backdrop-blur-sm`: размытие фона не зависит от прозрачности оверлея.
+ *
  * Затемнение помечено `data-motion="none"`: `main > *` анимирует fade-up
  * (`transform`), а transform на прямом ребёнке `<main>` превращает
  * `position: fixed` в relative-to-document и растягивает backdrop на высоту
@@ -26,7 +30,7 @@ import { useDialogA11y } from "./dialogA11y";
 
 export type ModalRole = "dialog" | "alertdialog";
 export type ModalLevel = 50 | 60 | 70;
-export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl" | "5xl";
+export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl" | "5xl" | "none";
 
 const LEVEL_CLASSES: Record<ModalLevel, string> = {
   50: "z-50",
@@ -41,6 +45,8 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   xl: "max-w-4xl",
   "2xl": "max-w-6xl",
   "5xl": "max-w-5xl",
+  // Ширина приходит из className: нижние шторки задают свой max-w-*.
+  none: "",
 };
 
 type Props = {
@@ -60,6 +66,8 @@ type Props = {
   closeOnEscape?: boolean;
   /** `false` — карточка без стилей `.card` (полноэкранные читалки задают свои). */
   card?: boolean;
+  /** Нижняя шторка: прижата к низу на телефоне, по центру с `sm`. */
+  sheet?: boolean;
   className?: string;
 };
 
@@ -76,6 +84,7 @@ export function Modal({
   closeOnBackdrop = true,
   closeOnEscape = true,
   card = true,
+  sheet = false,
   className = "",
 }: Props) {
   const dialogRef = useDialogA11y<HTMLDivElement>({
@@ -88,7 +97,11 @@ export function Modal({
   return (
     <div
       data-motion="none"
-      className={"fixed inset-0 grid place-items-center bg-black/40 p-4 " + LEVEL_CLASSES[level]}
+      className={
+        (sheet
+          ? "fixed inset-0 flex items-end justify-center bg-black/40 backdrop-blur-sm p-0 sm:grid sm:place-items-center sm:p-4 "
+          : "fixed inset-0 grid place-items-center bg-black/40 backdrop-blur-sm p-4 ") + LEVEL_CLASSES[level]
+      }
       onClick={closeOnBackdrop ? onClose : undefined}
     >
       <div

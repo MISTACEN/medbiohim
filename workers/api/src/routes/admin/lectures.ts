@@ -189,7 +189,14 @@ export function registerLectures(admin: AdminApp) {
       })) return c.res;
       const items = store.items.filter((x: any) => String(x.id) !== id);
       await writeLectures(db, store, items);
-      return c.json(ok({ deleted: true }, rid));
+      // P-154: удалённая лекция не должна оставаться в каталоге студентов.
+      // Снятие публикации из `histology_lectures` — единственный способ убрать её
+      // из выдачи, иначе запись живёт там до ручной чистки. Черновик в каталоге
+      // не значится, поэтому лишнюю строку ему не создаём.
+      const catalogSynced = existing.status === "published"
+        ? await syncPublishedLecture(db, existing, false).catch(() => false)
+        : true;
+      return c.json(ok({ deleted: true, catalog_synced: catalogSynced }, rid));
     } catch (dbError) { console.error("[admin]", dbError); return error(c, rid, 503, "DB_ERROR", "Не удалось удалить лекцию"); }
   });
 }

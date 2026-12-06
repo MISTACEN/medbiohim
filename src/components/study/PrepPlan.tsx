@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, Layers, Loader2, RefreshCw, Save, X } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import { compressStudyPlan, generateStudyPlan, getStudyPlan, toggleStudyPlanItem } from "@/lib/api/misc";
 import { describeApiError } from "@/lib/errors";
 import type { StudyPlan } from "@/lib/api/types";
@@ -119,11 +120,18 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
   const doneItems = plan?.days.reduce((sum, day) => sum + day.items.filter((entry) => entry.done).length, 0) ?? 0;
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl">
+    <Modal
+      open
+      onClose={onClose}
+      labelledBy="prep-plan-title"
+      sheet
+      size="none"
+      card={false}
+      className="max-h-[88dvh] max-w-2xl overflow-y-auto rounded-t-2xl bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl"
+    >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-bold">
+            <h2 id="prep-plan-title" className="flex items-center gap-2 text-lg font-bold">
               <CalendarClock className="h-5 w-5 text-[var(--primary)]" /> План подготовки
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">
@@ -259,7 +267,6 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
             </div>
           </>
         ) : null}
-      </div>
-    </div>
+    </Modal>
   );
 }

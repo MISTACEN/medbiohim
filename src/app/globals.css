@@ -33,7 +33,7 @@ html[data-theme="classic-light"] {
   --background: #f9fafb;
   --card: #ffffff;
   --text: #0f172a;
-  --muted: #64748b;
+  --muted: #5f6e83;
   --sidebar: #0f172a;
   --sidebar-text: #e2e8f0;
   --sidebar-active: #2563eb;
@@ -343,14 +343,18 @@ html[data-theme="crystal-glass"] {
   color-scheme: light;
 }
 
-/* F9: плотность интерфейса — компактный режим уменьшает отступы таблиц. */
+/* F9/B-174: плотность интерфейса. Оба значения были объявлены, но таблицы их
+   не читали — переключатель «Плотность таблиц» ничего не менял. Теперь
+   компактный режим реально сжимает строки; обычный оставляет вёрстку как была,
+   поэтому чужой padding у таблиц не переписывается. */
 :root, html[data-density="comfortable"] {
-  --cell-py: 0.75rem;
-  --row-gap: 1rem;
+  --cell-py: 0.5rem;
 }
 html[data-density="compact"] {
-  --cell-py: 0.375rem;
-  --row-gap: 0.5rem;
+  --cell-py: 0.25rem;
+}
+html[data-density="compact"] :is(th, td) {
+  padding-block: var(--cell-py);
 }
 
 html { scroll-behavior: smooth; background-color: var(--background); }
@@ -1237,3 +1241,20 @@ table {
 }
 
 /* F11: до гидрации ThemeProvider применит сохранённую тему из inline-скрипта. */
+
+/* B-255: тёмные темы. Светлые литералы утилит (bg-white/slate-50/slate-100,
+   indigo-50 и т.п.) вне шапки превращались в «светлые острова» с невидимым
+   текстом. Перекрашиваем их в токены темы; правило идёт после @tailwind
+   utilities, поэтому перекрывает утилиту той же специфичности. */
+.dark .bg-white,
+.dark .bg-white\/80 { background-color: var(--card); }
+.dark .bg-slate-50 { background-color: color-mix(in srgb, var(--card) 88%, #ffffff); }
+.dark .bg-slate-100 { background-color: color-mix(in srgb, var(--card) 74%, #ffffff); }
+.dark .bg-indigo-50 { background-color: color-mix(in srgb, var(--card) 80%, #6366f1); }
+.dark .bg-violet-50 { background-color: color-mix(in srgb, var(--card) 80%, #8b5cf6); }
+.dark .bg-amber-50 { background-color: color-mix(in srgb, var(--card) 80%, #f59e0b); }
+.dark .bg-emerald-50 { background-color: color-mix(in srgb, var(--card) 80%, #10b981); }
+.dark .text-slate-600 { color: color-mix(in srgb, var(--text) 84%, transparent); }
+.dark .text-slate-700 { color: color-mix(in srgb, var(--text) 90%, transparent); }
+.dark .text-slate-900 { color: var(--text); }
+.dark .border-white { border-color: var(--border); }

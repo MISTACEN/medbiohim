@@ -119,12 +119,12 @@ export default function ExamAgent() {
       </div>
 
       <div className="mt-3 flex flex-wrap items-end gap-2">
-        <label className="text-xs" style={{ color: "var(--muted)" }}>
+        <label className="min-w-0 max-w-full text-xs" style={{ color: "var(--muted)" }}>
           Предмет
           <select
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
-            className="mt-1 block rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-sm"
+            className="mt-1 block w-full max-w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-sm"
           >
             {subjects.length === 0 && <option value="">загрузка…</option>}
             {subjects.map((item) => (
@@ -134,7 +134,7 @@ export default function ExamAgent() {
             ))}
           </select>
         </label>
-        <label className="text-xs" style={{ color: "var(--muted)" }}>
+        <label className="min-w-0 max-w-full text-xs" style={{ color: "var(--muted)" }}>
           Дата экзамена
           <input
             type="date"
@@ -142,7 +142,7 @@ export default function ExamAgent() {
             min={isoDate(0)}
             max={isoDate(180)}
             onChange={(event) => setEventDate(event.target.value)}
-            className="mt-1 block rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-sm"
+            className="mt-1 block w-full max-w-full min-w-0 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-sm"
           />
         </label>
         <button

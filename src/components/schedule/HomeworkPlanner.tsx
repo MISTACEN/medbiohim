@@ -4,6 +4,8 @@
  * Планировщик заданий: свёрнутый список всех ДЗ семестра с поиском, фильтрами
  * и переносом срока. Разметка перенесена из `src/app/schedule/page.tsx`.
  */
+import { useState } from "react";
+
 import { CalendarClock, CheckCircle2, ClipboardList, Loader2, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { addDaysYmd, shortDateRu, subjectColor } from "@/components/schedule/utils";
@@ -29,6 +31,9 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
     rescheduleHomework,
     now,
   } = schedule;
+
+  // B-197: перенос меняет срок для всей группы, поэтому спрашиваем подтверждение.
+  const [confirmMove, setConfirmMove] = useState<string | null>(null);
 
   if (loading || homeworks.length === 0) return null;
 
@@ -89,18 +94,42 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
                     {hs !== "done" && hs !== "overdue" && homeworkStatusLabel(h) && <span className="rounded-full bg-[var(--status-warn-bg)] px-1.5 py-0.5 font-semibold text-[var(--status-warn-fg)]">{homeworkStatusLabel(h)}</span>}
                   </div>
                 </div>
-                {editable && (
+                {editable && (confirmMove === String(h.id) ? (
+                  <div role="group" aria-label="Подтверждение переноса срока" className="flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="font-semibold">
+                      Перенести на {shortDateRu(addDaysYmd(due || now.date, 1))} для всей группы?
+                    </span>
+                    <button
+                      type="button"
+                      disabled={homeworkBusy === String(h.id)}
+                      onClick={() => {
+                        setConfirmMove(null);
+                        void rescheduleHomework(h, 1);
+                      }}
+                      className="rounded-lg border border-[var(--primary)] bg-[var(--primary)] px-2 py-1 font-semibold text-white"
+                    >
+                      {homeworkBusy === String(h.id) ? "Переносим…" : "Перенести"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmMove(null)}
+                      className="rounded-lg border border-[var(--border)] px-2 py-1 font-semibold"
+                    >
+                      Отмена
+                    </button>
+                  </div>
+                ) : (
                   <button
                     type="button"
                     disabled={homeworkBusy === String(h.id)}
-                    onClick={() => void rescheduleHomework(h, 1)}
+                    onClick={() => setConfirmMove(String(h.id))}
                     title={`Перенести срок на ${shortDateRu(addDaysYmd(due || now.date, 1))}`}
                     className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold hover:border-[var(--primary)]"
                   >
                     {homeworkBusy === String(h.id) ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CalendarClock className="h-3.5 w-3.5" />}
                     На день позже
                   </button>
-                )}
+                ))}
               </li>
             );
           })}

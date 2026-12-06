@@ -111,8 +111,15 @@ export function getRefreshToken(): string | null {
   return null;
 }
 
+/**
+ * P-107: после перезагрузки in-memory токена нет, а сессия живёт в HttpOnly
+ * куках до ответа `/auth/me`. UI-гейты `hasToken()` (`/tests`, `/homework`,
+ * `/schedule`, админка) успевали отрисовать «Войдите» и не перепроверялись.
+ * Маркер прошлой сессии — единственный признак, доступный до bootstrap;
+ * настоящую авторизацию всё равно проверяет API (401 → refresh).
+ */
 export function hasAccessToken(): boolean {
-  return !!inMemoryAccessToken || sessionAlive;
+  return !!inMemoryAccessToken || sessionAlive || hasSessionMarker();
 }
 
 /** С этапа 3 факт наличия refresh-куки клиенту неизвестен; всегда false. */
@@ -189,6 +196,16 @@ export async function setSessionTokens(access: string, refresh?: string): Promis
 export function clearSessionTokens(): void {
   inMemoryAccessToken = null;
   sessionAlive = false;
+  // Выход/отвергнутый refresh: маркер прошлой сессии больше не нужен, иначе
+  // страницы считали бы пользователя вошедшим до первого 401 (P-107).
+  const store = storage();
+  if (store) {
+    try {
+      store.removeItem(SESSION_SEEN_KEY);
+    } catch {
+      /* приватный режим */
+    }
+  }
   clearLegacyTokenStorage();
   if (resetUserScopedCaches) resetUserScopedCaches();
 }

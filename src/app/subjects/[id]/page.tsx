@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { useSubjectPage } from "@/components/subjects/useSubjectPage";
 import { SubjectHeader } from "@/components/subjects/SubjectHeader";
 import { SubjectPortalPanels } from "@/components/subjects/SubjectPortalPanels";
@@ -17,6 +18,10 @@ import { SUBJECT_PANEL_ID, subjectTabId } from "@/components/subjects/SubjectTab
  */
 function SubjectPageInner({ params }: { params: Promise<{ id: string }> }) {
   const page = useSubjectPage({ params });
+
+  // Ф1-17 / B-251: несуществующий предмет — экран «Страница не найдена»,
+  // а не пустая оболочка предмета с ошибкой запроса.
+  if (page.subjectMissing) notFound();
 
   if (page.loading) return (
     <div className="mx-auto max-w-6xl space-y-4" aria-label="Загрузка">

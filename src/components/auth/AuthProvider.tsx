@@ -35,6 +35,12 @@ export type AppUser = {
   groupCode?: string;
   groupRole?: "student" | "starosta";
   groups: Array<{ id: string; name: string; code?: string; course_number?: number; role_in_group?: "student" | "starosta" }>;
+  /**
+   * B-249: есть ли у пользователя загруженный аватар. Профиль отдаёт признак
+   * (`has_uploaded_avatar` или сырой `avatar_key`), и только при нём имеет смысл
+   * запрашивать `/storage/avatar/<id>` — иначе каждая страница получала 404.
+   */
+  hasAvatar?: boolean;
 };
 
 type AuthCtx = {
@@ -113,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       markSessionAlive();
       const data = res.data as {
-        user?: { id?: string; full_name?: string; email?: string; name?: string };
+        user?: { id?: string; full_name?: string; email?: string; name?: string; has_uploaded_avatar?: boolean; avatar_key?: string | null; avatar_url?: string | null };
         roles?: string[];
         groups?: Array<{ id: string; name: string; code?: string; course_number?: number; role_in_group?: "student" | "starosta" }>;
         course?: number | null;
@@ -145,6 +151,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         course: data.course ?? primary?.course_number ?? undefined,
         semester: data.semester ?? undefined,
         groups,
+        // B-249: `undefined` = старая сборка воркера признак не прислала —
+        // тогда ведём себя как раньше (запрос), `false` = аватара нет.
+        hasAvatar: typeof u.has_uploaded_avatar === "boolean" ? u.has_uploaded_avatar : undefined,
       });
     } catch {
       // Keep the stored credentials when profile loading fails unexpectedly.

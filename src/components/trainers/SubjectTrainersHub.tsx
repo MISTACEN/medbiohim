@@ -211,7 +211,7 @@ function SrsPanel() {
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center shadow-sm">
           <Check className="mx-auto h-9 w-9 text-[var(--success)]" />
           <p className="mt-3 font-semibold">На сейчас карточек нет</p>
-          {scope === "shared" ? <button type="button" onClick={() => void loadMore()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Набрать колоду</button> : null}
+          {scope === "shared" ? <button type="button" onClick={() => void loadMore()} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Набрать колоду</button> : null}
         </div>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">

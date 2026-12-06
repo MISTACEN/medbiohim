@@ -29,6 +29,9 @@ function HelpTabsInner({ initialTab, faqSection, newsSection }: {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
+  const tabId = (value: Tab) => `help-tab-${value}`;
+  const panelId = (value: Tab) => `help-panel-${value}`;
+
   function switchTab(next: Tab) {
     setTab(next);
     try {
@@ -43,8 +46,11 @@ function HelpTabsInner({ initialTab, faqSection, newsSection }: {
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Разделы помощи">
         <button
           type="button"
+          id={tabId("faq")}
           role="tab"
           aria-selected={tab === "faq"}
+          aria-controls={panelId("faq")}
+          tabIndex={tab === "faq" ? 0 : -1}
           onClick={() => switchTab("faq")}
           className={clsx(
             "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",
@@ -57,8 +63,11 @@ function HelpTabsInner({ initialTab, faqSection, newsSection }: {
         </button>
         <button
           type="button"
+          id={tabId("news")}
           role="tab"
           aria-selected={tab === "news"}
+          aria-controls={panelId("news")}
+          tabIndex={tab === "news" ? 0 : -1}
           onClick={() => switchTab("news")}
           className={clsx(
             "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",
@@ -70,7 +79,26 @@ function HelpTabsInner({ initialTab, faqSection, newsSection }: {
           <Sparkles className="h-4 w-4" /> Что нового
         </button>
       </div>
-      {tab === "faq" ? faqSection : newsSection}
+      {/* B-216: панель связана с вкладкой через aria-controls/labelledby;
+          раньше был только роль tab без tabpanel, и диктор не объявлял содержимое. */}
+      <div
+        role="tabpanel"
+        id={panelId("faq")}
+        aria-labelledby={tabId("faq")}
+        tabIndex={0}
+        hidden={tab !== "faq"}
+      >
+        {faqSection}
+      </div>
+      <div
+        role="tabpanel"
+        id={panelId("news")}
+        aria-labelledby={tabId("news")}
+        tabIndex={0}
+        hidden={tab !== "news"}
+      >
+        {newsSection}
+      </div>
     </>
   );
 }

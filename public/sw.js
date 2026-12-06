@@ -20,10 +20,33 @@ const IMMUTABLE_EXTENSIONS = /\.(?:woff2?|ttf|otf|svg|png|jpe?g|webp|ico)$/i;
 // первая, кэш только как офлайн-фолбэк.
 const CODE_EXTENSIONS = /\.(?:css|js)$/i;
 
+// Последний рубеж для respondWith: отказ промиса браузер показывает как
+// «network error response: the promise was rejected» и страница не грузится
+// вовсе. Лучше честная 503 с текстом, чем пустой экран.
+function offlineResponse() {
+  return new Response("Нет подключения к сети", {
+    status: 503,
+    statusText: "Offline",
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
+
+function respondGuarded(event, promise) {
+  event.respondWith(Promise.resolve(promise).catch(() => offlineResponse()));
+}
+
 self.addEventListener("install", (event) => {
   // Offline-fallback для HTML-навигации: без сети пользователь видит
   // понятную страницу вместо браузерной ошибки.
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add("/offline.html")));
+  // B-241: сбой кэширования офлайн-страницы (404, офлайн в момент установки,
+  // квота) не должен отменять установку. Раньше `cache.add` без catch ронял
+  // install, новый воркер отбрасывался — и в браузере навсегда оставался
+  // прежний, который ломал RSC и отдавал не-Response.
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.add("/offline.html"))
+      .catch(() => {})
+  );
   self.skipWaiting();
 });
 
@@ -42,19 +65,26 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/") || url.pathname.includes("login")) return;
 
+  // Платформенные пути Cloudflare (JS-challenge, Turnstile, cdn-cgi) воркер не
+  // трогает: кэш или подмена скрипта проверки даёт браузеру «Не удалось
+  // проверить ваш браузер» с кодом ошибки и режет вход целиком.
+  if (url.pathname.startsWith("/cdn-cgi/")) return;
+  // Сам воркер — только сеть, иначе обновление может застрять в кэше.
+  if (url.pathname === "/sw.js") return;
+  // Классическая ловушка Cache API: only-if-cached с чужим mode браузер
+  // отвергает уже после respondWith.
+  if (request.cache === "only-if-cached" && request.mode !== "same-origin") return;
+
   // HTML-навигация: сеть как есть, при сбое — офлайн-страница.
   // API-ответы и auth не кэшируются и не подменяются.
   if (request.mode === "navigate") {
-    event.respondWith((async () => {
+    respondGuarded(event, (async () => {
       try {
         return await fetch(request);
       } catch {
         const cache = await caches.open(CACHE_NAME);
         const fallback = await cache.match("/offline.html");
-        return fallback || new Response("Нет подключения к сети", {
-          status: 503,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
+        return fallback || offlineResponse();
       }
     })());
     return;
@@ -69,7 +99,7 @@ self.addEventListener("fetch", (event) => {
   // «Failed to convert value to 'Response'» и RSC-переходы падают с ERR_FAILED.
   if (!isCode && !isImmutable) return;
 
-  event.respondWith((async () => {
+  respondGuarded(event, (async () => {
     const cache = await caches.open(CACHE_NAME);
 
     if (isCode) {
@@ -83,7 +113,7 @@ self.addEventListener("fetch", (event) => {
       } catch {
         const cached = await cache.match(request);
         if (cached) return cached;
-        return new Response("", { status: 504, statusText: "Offline" });
+        return offlineResponse();
       }
     }
 
@@ -102,7 +132,7 @@ self.addEventListener("fetch", (event) => {
       }
       return response;
     } catch {
-      return new Response("", { status: 504, statusText: "Offline" });
+      return offlineResponse();
     }
   })());
 });

@@ -223,10 +223,12 @@ session.post("/answer", requireAuth, async (c) => {
       })
     : { verdicts: {} as Record<string, boolean>, outcomes: {} as Record<string, TextOutcome>, debug: {} as Record<string, AiDebug> };
   const result = gradeAnswer(answerKey, submitted, Number(attempt.hints_used || 0), text.verdicts);
-  // Экзамен: разбор в БД не пишем. `diagnosticum_attempts.feedback` открыт
-  // authenticated на SELECT, поэтому `{parts, guide_key}` читался через
-  // PostgREST сразу после ответа — эталон утекал до конца серии (P-132).
-  // Разбор экзамена собирается на итоге серии по `answers`, не по `feedback`.
+  // Экзамен: разбор в БД не пишем. Колонка `diagnosticum_attempts.feedback`
+  // была открыта authenticated на SELECT, поэтому `{parts, guide_key}` читался
+  // через PostgREST сразу после ответа — эталон утекал до конца серии (P-132).
+  // Грант снимает `20261205_diagnosticum_feedback_grant.sql`, но и без него
+  // экзаменационные строки не должны содержать разбор. Разбор собирается на
+  // итоге серии по `answers`, не по `feedback`.
   const feedback = attempt.mode === "exam"
     ? {
         score: result.score,

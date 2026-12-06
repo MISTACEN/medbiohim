@@ -72,7 +72,7 @@ function CardsPageInner() {
             aria-selected={tab === item.id}
             onClick={() => switchTab(item.id)}
             className={clsx(
-              "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",
+              "inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",
               tab === item.id
                 ? "border-transparent bg-[var(--primary)] text-white"
                 : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]",

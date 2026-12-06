@@ -6,6 +6,7 @@ import {
   normalizeQuestion,
   publicOptions,
 } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { decideQuestionAnswerReveal, questionInOpenAttempt } from "./question-answer-gate";
 
 const questions = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -328,21 +329,27 @@ questions.get("/:id", requireAuth, async (c) => {
       answer: (data as any).answer,
       options: (data as any).options,
     }, { extractTextOptions: true });
+    // B-242: пока идёт незавершённая контрольная по этому вопросу, эталон не
+    // уезжает — даже если студент открыл карточку вручную.
+    const revealAnswers = decideQuestionAnswerReveal(
+      await questionInOpenAttempt(c.get("supabase"), c.get("user").id, id),
+    );
     const question = {
       ...data,
       stem: normalized.text,
       text: normalized.text,
       type: normalized.type,
-      options: publicOptions(normalized, true),
+      options: publicOptions(normalized, revealAnswers),
       is_closed: normalized.is_closed,
       closed: normalized.is_closed,
       allow_multiple: normalized.allow_multiple,
       requires_order: normalized.order_indexes.length > 0,
-      answer: normalized.answer || null,
-      answer_display: normalized.answer_display || "",
-      answer_resolution: normalized.resolution,
-      correct_keys: normalized.correct_keys,
-      correct_indexes: normalized.correct_indexes,
+      answer: revealAnswers ? normalized.answer || null : null,
+      answer_display: revealAnswers ? normalized.answer_display || "" : "",
+      answer_resolution: revealAnswers ? normalized.resolution : null,
+      correct_keys: revealAnswers ? normalized.correct_keys : [],
+      correct_indexes: revealAnswers ? normalized.correct_indexes : [],
+      answer_hidden: !revealAnswers,
       topic: topic?.title || "",
       subject_name: subject?.name || "",
       subject_slug: subject?.slug || null,

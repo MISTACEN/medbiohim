@@ -29,6 +29,19 @@ export type Subject = {
 export type Module = { id?: string; title?: string; topics?: { id?: string; title?: string }[] };
 
 /**
+ * Ф1-17 / B-251: предмета нет в каталоге и API отдал 404. Это не «ошибка
+ * запроса»: страница обязана показать 404-экран, а не пустую оболочку с
+ * «Повторить». Отдельный тип — чтобы страница отличила 404 от сбоя сети.
+ */
+export class SubjectNotFoundError extends Error {
+  readonly code = "SUBJECT_NOT_FOUND" as const;
+  constructor(message: string) {
+    super(message);
+    this.name = "SubjectNotFoundError";
+  }
+}
+
+/**
  * D9: результат первого этапа загрузки предмета — ядро страницы (предмет,
  * модули, план, тесты). `ready: false` — версия «ещё не готовы» (bootstrap
  * авторизации), страница показывает скелетон.
@@ -74,7 +87,12 @@ export async function loadSubjectCore({
       ? cat.data.items.find((x: any) => x.id === routeId || x.slug === routeId) ||
         cat.data.items.find((x: any) => x.name.toLowerCase() === decodeURIComponent(routeId).toLowerCase())
       : null;
-    if (!r.ok && !hit) throw new Error(describeApiError(r.error));
+    if (!r.ok && !hit) {
+      // Ф1-17: 404 по несуществующему предмету — отдельный тип, страница
+      // отрисует not-found вместо карточки с ошибкой запроса.
+      if (r.error.code === "NOT_FOUND") throw new SubjectNotFoundError(describeApiError(r.error));
+      throw new Error(describeApiError(r.error));
+    }
     // Cloudflare returns the subject row directly; the legacy SpaceWeb
     // contract may wrap it as { subject, modules }. Accept both shapes and
     // retain the catalog row as a safe fallback so a shape mismatch cannot
@@ -147,6 +165,9 @@ export async function loadSubjectCore({
     }
     return { ready: true, subjectId: routeId, slug, subject, modules, topicItems: responseData?.items || [], plan, tests, resourceErrors };
   } catch (cause) {
+    // Ф1-17: тип 404 нельзя терять в общей обёртке — страница различает
+    // «предмета нет» и «запрос не удался» именно по нему.
+    if (cause instanceof SubjectNotFoundError) throw cause;
     throw new Error(cause instanceof Error && cause.message ? cause.message : "Не удалось загрузить предмет");
   }
 }

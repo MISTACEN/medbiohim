@@ -166,7 +166,7 @@ export function HeaderSearch() {
         style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--text)" }}
       />
       <kbd
-        className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 sm:block"
+        className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 sm:block"
         style={{ borderColor: "var(--border)" }}
       >
         Ctrl K

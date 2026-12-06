@@ -11,6 +11,7 @@ import {
   TEST_SUBNAV,
   navIdsFor,
   normalizeTab,
+  practiceNavLabel,
 } from "@/components/subjects/tabs-config";
 
 /**
@@ -45,6 +46,13 @@ describe("раскладка страницы предмета", () => {
 
   it("у каждого раздела есть подпись", () => {
     for (const id of NAV_ORDER) expect(NAV_LABELS[id]).toBeTruthy();
+  });
+
+  // B-168: под словом «Практика» у гистологии тренажёр, у остальных — база вопросов.
+  it("подпись практики называет её содержимое", () => {
+    expect(practiceNavLabel("histology")).toBe("Практикум");
+    expect(practiceNavLabel("physiology")).toBe("База вопросов");
+    expect(practiceNavLabel("chemistry_organic_physical")).toBe("База вопросов");
   });
 });
 

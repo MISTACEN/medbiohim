@@ -370,7 +370,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="mx-auto max-w-2xl space-y-6 page-above-nav">
       {fromUrl && (
         <Link
           href={`/subjects/${encodeURIComponent(fromUrl)}`}
@@ -429,7 +429,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
               aria-pressed={scope === item.id}
               onClick={() => switchScope(item.id)}
               className={
-                "px-3 py-2 text-sm font-semibold transition " +
+                "inline-flex min-h-11 items-center px-3 py-2 text-sm font-semibold transition " +
                 (scope === item.id
                   ? "bg-[var(--primary)] text-white"
                   : "text-[var(--muted)] hover:text-[var(--text)]")
@@ -469,7 +469,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
           type="button"
           onClick={() => void loadMore()}
           disabled={busy}
-          className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--primary-soft)] disabled:opacity-40"
+          className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--primary-soft)] disabled:opacity-40"
         >
           +20 новых в колоду
         </button>
@@ -477,7 +477,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
           type="button"
           onClick={() => void addTrainerCards()}
           disabled={busy}
-          className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--primary-soft)] disabled:opacity-40"
+          className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-3 py-2 text-sm hover:bg-[var(--primary-soft)] disabled:opacity-40"
           title="Карточки из методичек: признаки → название препарата"
         >
           +10 микропрепаратов
@@ -520,9 +520,9 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
           {hardOnly ? (
             <SrsHardEmpty actionRef={emptyActionRef} onShowRegular={() => switchHard(false)} />
           ) : scope === "personal" ? (
-            <button ref={emptyActionRef} type="button" onClick={() => document.getElementById("srs-personal-front")?.focus()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Создать личную карточку</button>
+            <button ref={emptyActionRef} type="button" onClick={() => document.getElementById("srs-personal-front")?.focus()} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Создать личную карточку</button>
           ) : (
-            <button ref={emptyActionRef} type="button" onClick={() => void loadMore()} className="mt-4 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Набрать колоду</button>
+            <button ref={emptyActionRef} type="button" onClick={() => void loadMore()} className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white">Набрать колоду</button>
           )}
         </div>
       ) : (

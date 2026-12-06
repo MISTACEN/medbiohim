@@ -4,6 +4,7 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import progressMastery from "./progress-mastery";
+import { buildProgressSummary } from "../lib/progress-summary";
 
 const progress = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 // Мастерство по вопросам после последнего полного теста: /progress/mastery.
@@ -13,7 +14,9 @@ progress.get("/", requireAuth, async (c) => {
   const user = c.get("user");
   const supabase = c.get("supabase");
   try {
-    const [subjects, topics] = await Promise.all([
+    // B-196: шапка `/study` ждёт overall_pct/homework/tests. Сводка собирается
+    // best-effort: сбой одной из дополнительных таблиц не валит весь прогресс.
+    const [subjects, topics, attemptsRes, groupsRes] = await Promise.all([
       supabase
         .from("user_subject_progress")
         .select("user_id,subject_id,percent,completed_topics_count,last_activity_at,updated_at")
@@ -24,15 +27,70 @@ progress.get("/", requireAuth, async (c) => {
         .select("user_id,topic_id,status,percent,last_activity_at")
         .eq("user_id", user.id)
         .limit(500),
+      supabase
+        .from("test_attempts")
+        .select("status,percent")
+        .eq("user_id", user.id)
+        .limit(1000),
+      supabase
+        .from("group_memberships")
+        .select("group_id")
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .limit(20),
     ]);
     if (subjects.error && topics.error) {
       console.error("[progress:read]", { subjectError: subjects.error.message, topicError: topics.error.message });
       const { body, status } = fail("DB_UNAVAILABLE", "Прогресс недоступен", 503, rid);
       return c.json(body, status as 503);
     }
+    const groupIds = (groupsRes.data || [])
+      .map((row) => String(row.group_id || ""))
+      .filter(Boolean);
+    const homeworksRes = groupIds.length
+      ? await supabase.from("homeworks").select("id").in("group_id", groupIds).limit(1000)
+      : { data: [], error: null };
+    const homeworkRows = homeworksRes.error ? [] : (homeworksRes.data || []);
+    const homeworkIds = homeworkRows.map((row) => String(row.id)).filter(Boolean);
+    const [homeworkProgressRes, homeworkSubmissionsRes] = homeworkIds.length
+      ? await Promise.all([
+          supabase
+            .from("homework_progress")
+            .select("homework_id,completed")
+            .eq("user_id", user.id)
+            .in("homework_id", homeworkIds)
+            .limit(1000),
+          supabase
+            .from("homework_submissions")
+            .select("homework_id,status")
+            .eq("user_id", user.id)
+            .in("homework_id", homeworkIds)
+            .limit(1000),
+        ])
+      : [{ data: [], error: null }, { data: [], error: null }];
+    if (homeworksRes.error || homeworkProgressRes.error || homeworkSubmissionsRes.error) {
+      console.error("[progress:homework]", {
+        homeworks: homeworksRes.error?.message,
+        progress: homeworkProgressRes.error?.message,
+        submissions: homeworkSubmissionsRes.error?.message,
+      });
+    }
+    if (attemptsRes.error) console.error("[progress:attempts]", attemptsRes.error.message);
+
+    const headline = buildProgressSummary({
+      subjects: subjects.data || [],
+      attempts: attemptsRes.error ? [] : (attemptsRes.data || []),
+      homeworks: homeworkRows,
+      homeworkProgress: homeworkProgressRes.error ? [] : (homeworkProgressRes.data || []),
+      homeworkSubmissions: homeworkSubmissionsRes.error ? [] : (homeworkSubmissionsRes.data || []),
+    });
+
     return c.json(ok({
       items: subjects.data || [],
       topics: topics.data || [],
+      overall_pct: headline.overall_pct,
+      homework: headline.homework,
+      tests: headline.tests,
       summary: {
         subjects_count: (subjects.data || []).length,
         topics_count: (topics.data || []).length,

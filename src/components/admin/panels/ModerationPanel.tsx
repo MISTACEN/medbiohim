@@ -47,7 +47,9 @@ export function ModerationPanel() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="page-title">Роли и быстрые фиксы</h1>
+          {/* h2, а не h1: панель живёт внутри /admin/moderation, где заголовок
+              страницы уже есть (B-175). */}
+          <h2 className="page-title">Роли и быстрые фиксы</h2>
           <p className="page-subtitle">Запросы старост, предпросмотр изменений и откат в течение 24 часов</p>
         </div>
         <div className="flex gap-2 text-sm">

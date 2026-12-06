@@ -122,17 +122,19 @@ export default function QuestionTrainer({ question, attempts, onGraded, onNext }
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          onClick={() => requestReference("answer")}
+          aria-expanded={referenceMode === "answer"}
+          onClick={() => (referenceMode === "answer" ? setReferenceMode(null) : requestReference("answer"))}
           className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 text-sm font-bold text-[var(--text)] hover:border-[var(--primary)]"
         >
-          Показать эталон
+          {referenceMode === "answer" ? "Скрыть эталон" : "Показать эталон"}
         </button>
         <button
           type="button"
-          onClick={() => requestReference("cheatsheet")}
+          aria-expanded={referenceMode === "cheatsheet"}
+          onClick={() => (referenceMode === "cheatsheet" ? setReferenceMode(null) : requestReference("cheatsheet"))}
           className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--card)] px-4 text-sm font-bold text-[var(--muted)] hover:text-[var(--text)]"
         >
-          Эталон + шпаргалка
+          {referenceMode === "cheatsheet" ? "Скрыть эталон и шпаргалку" : "Эталон + шпаргалка"}
         </button>
         {result && onNext && (
           <button

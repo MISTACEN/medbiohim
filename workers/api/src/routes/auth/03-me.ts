@@ -50,6 +50,10 @@ auth.get("/me", requireAuth, async (c) => {
             id: user.id,
             email: user.email,
             ...(profileRes.data || {}),
+            // B-249: клиенту нужен только признак, есть ли загруженный аватар:
+            // без него он запрашивал /storage/avatar/<id> на каждой странице и
+            // получал 404. Сам ключ файла наружу не выводим.
+            has_uploaded_avatar: Boolean((profileRes.data as any)?.avatar_key),
           },
           roles,
           groups,

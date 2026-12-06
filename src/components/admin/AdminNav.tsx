@@ -31,7 +31,6 @@ import {
   Megaphone,
   Settings2,
   Ticket,
-  Wrench,
   UploadCloud,
   Users,
   Lock,
@@ -77,7 +76,7 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { href: "/admin/preparation-guides", label: "Методички препаратов", icon: Library, short: "Методички", strictAdmin: true, desc: "Признаки, структуры и шаги поиска для атласа и диагностикума." },
       { href: "/admin/trainer-cards", label: "Карточки препаратов", icon: ImageIcon, short: "Карточки", strictAdmin: true, desc: "Изображения препарата, подписи к структурам и архив вместо удаления." },
       { href: "/admin/import/bonus", label: "Импорт бонус-набора", icon: Upload, short: "Импорт", strictAdmin: true, desc: "Манифест набора: что уже в банке, а что ещё нет." },
-      { href: "/admin/moderation", label: "Модерация", icon: Activity, short: "Модерация", strictAdmin: true, desc: "Заявки в атлас и очередь Мастерской: общий счётчик и один вход." },
+      { href: "/admin/moderation", label: "Модерация", icon: Activity, short: "Модерация", strictAdmin: true, desc: "Заявки в атлас, очередь Мастерской и запросы старост: общий вход." },
       { href: "/admin/diagnosticum/sets", label: "Наборы диагностикума", icon: ListOrdered, short: "Наборы", strictAdmin: true, desc: "Состав «Первой диагностики»: порядок, номера и ключи методичек." },
       { href: "/admin/preparation-submissions", label: "Заявки в атлас", icon: BadgeCheck, short: "Заявки", strictAdmin: true, desc: "Снимки студентов: опубликовать в общем атласе или вернуть с пояснением." },
       { href: "/admin/em-captions", label: "Подписи электронограмм", icon: ImageIcon, short: "Подписи ЭМ", strictAdmin: true, desc: "Пакетная сверка подписей из архива методичек и запись в карточки." },
@@ -85,7 +84,6 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { href: "/admin/access", label: "Доступы к разделам", icon: Lock, short: "Доступы", strictAdmin: true, desc: "Разделы open/restricted, разрешения пользователям и группам, журнал доступа." },
       { href: "/admin/announcements", label: "Объявления и сайт", icon: Megaphone, short: "Объявления", desc: "Новости и тексты главной страницы." },
       { href: "/admin/workshop", label: "Мастерская", icon: Layers, desc: "Очередь публикаций, жалобы и режим публикации." },
-      { href: "/admin/moderation", label: "Роли и быстрые фиксы", icon: Wrench, short: "Фиксы", desc: "Запросы старост, предпросмотр и откат правок." },
       { href: "/admin/tools", label: "ДЗ, файлы, диагностика", icon: Settings2, short: "ДЗ / файлы", desc: "Проверка ДЗ, материалы, сообщество, Storage, health." },
     ],
   },
@@ -150,20 +148,29 @@ export function AdminNav() {
         ))}
       </aside>
 
-      <nav className="flex gap-2 overflow-x-auto pb-1 lg:hidden" aria-label="Разделы админ-панели">
-        {flat.map(({ href, label, short, icon: Icon }) => {
-          const active = isAdminRoute(pathname, href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700"}`}
-            >
-              <Icon className="h-4 w-4" />
-              {short || label}
-            </Link>
-          );
-        })}
+      {/* B-187: на телефоне была одна лента 4 310 px — группы в ней не читались.
+          Теперь разделы идут друг под другом, а пункты переносятся по строкам. */}
+      <nav className="space-y-2 lg:hidden" aria-label="Разделы админ-панели">
+        {sections.map((section) => (
+          <div key={section.title}>
+            <div className="px-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{section.title}</div>
+            <div className="flex flex-wrap gap-1.5">
+              {section.items.map(({ href, label, short, icon: Icon }) => {
+                const active = isAdminRoute(pathname, href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700"}`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {short || label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
     </>
   );

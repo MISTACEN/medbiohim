@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { createCommunityPost, getAvatarUrl, listCommunityPosts, me } from "@/lib/api";
 import { Loader2, MessageSquare, Send } from "lucide-react";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { PostDiscussion } from "@/components/community/PostDiscussion";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonList } from "@/components/ui/Skeleton";
@@ -42,6 +44,8 @@ function AuthorAvatar({ userId, name, hasAvatar }: { userId?: string; name: stri
 }
 
 export default function CommunityPage() {
+  // Ф1-20: без гейта аноним видел форму поста и «недоступно» вместо приглашения.
+  const { user, loading: authLoading } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -69,6 +73,7 @@ export default function CommunityPage() {
   }, [groupId]);
 
   useEffect(() => {
+    if (!user) { setGroups([]); setGroupId(""); return; }
     (async () => {
       const profile = await me();
       if (profile.ok) {
@@ -77,9 +82,9 @@ export default function CommunityPage() {
         if (gs.length === 1) setGroupId(String(gs[0].id ?? gs[0].group_id ?? ""));
       }
     })();
-  }, []);
+  }, [user]);
 
-  useEffect(() => { if (groupId) void reload(); }, [groupId, reload]);
+  useEffect(() => { if (user && groupId) void reload(); }, [user, groupId, reload]);
 
   async function submitPost(e: React.FormEvent) {
     e.preventDefault();
@@ -114,6 +119,7 @@ export default function CommunityPage() {
         </div>
       )}
 
+      {user && (
       <form onSubmit={submitPost} className="card space-y-3 p-5">
         <h2 className="font-semibold">Новый пост</h2>
         {groups.length > 1 && (
@@ -144,8 +150,18 @@ export default function CommunityPage() {
           Опубликовать
         </button>
       </form>
+      )}
 
-      {loading ? (
+      {authLoading ? (
+        <SkeletonList count={3} rows={3} />
+      ) : !user ? (
+        <div className="card space-y-3 p-6 text-sm text-[var(--muted)]">
+          <p>Сообщество группы открыто после входа: посты и обсуждения видны участникам.</p>
+          <Link href="/login?next=%2Fcommunity" className="btn-primary inline-flex items-center gap-2 text-sm">
+            Войти
+          </Link>
+        </div>
+      ) : loading ? (
         <SkeletonList count={3} rows={3} />
       ) : posts.length === 0 ? (
         <EmptyState

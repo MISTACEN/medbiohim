@@ -185,7 +185,8 @@ export async function srsDue(
   return api<SrsDueResult>(`/srs/due?${p}`);
 }
 export async function srsReview(card_id: string, rating: 1 | 2 | 3 | 4) {
-  return api<{ card: SrsCard; summary: SrsSummary }>("/srs/review", {
+  // B-120: сводка пересчитывается best-effort — ответ без неё всё равно успешен.
+  return api<{ card: SrsCard; summary: SrsSummary | null }>("/srs/review", {
     method: "POST",
     body: JSON.stringify({ card_id, rating }),
   });

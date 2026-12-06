@@ -34,6 +34,13 @@ export function TestQuestionModal({ page, draft }: Props) {
           <Button variant="secondary" size="sm" icon={X} aria-label="Закрыть" className="px-2 py-2" onClick={() => setDraft(null)} />
         </div>
 
+        {/* B-224: закрытие по фону отключено, чтобы случайный клик не стёр правки.
+            Об этом надо сказать вслед, иначе окно выглядит «залипшим». */}
+        <p className="mt-1 text-xs text-[var(--muted)]">
+          Клик по фону окно не закрывает — изменения сохраняет только «Сохранить».
+          Закрыть без сохранения можно крестиком или клавишей Esc.
+        </p>
+
         {error && <div className="mt-3 rounded-xl bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
 
         <label className="mt-4 block text-sm">

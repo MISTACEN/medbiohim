@@ -7,6 +7,7 @@
  */
 import { useState } from "react";
 import { Loader2, X, CheckSquare } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
 import { aiChat } from "@/lib/features-api";
 import { describeApiError } from "@/lib/errors";
 import { EVENT_LABEL, type AgendaItem } from "@/lib/study/agenda";
@@ -72,11 +73,18 @@ export function PrepChecklist({ item, onClose }: { item: AgendaItem; onClose: ()
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl">
+    <Modal
+      open
+      onClose={onClose}
+      labelledBy="prep-checklist-title"
+      sheet
+      size="none"
+      card={false}
+      className="max-h-[85dvh] max-w-lg overflow-y-auto rounded-t-2xl bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl"
+    >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="flex items-center gap-2 text-lg font-bold">
+            <h2 id="prep-checklist-title" className="flex items-center gap-2 text-lg font-bold">
               <CheckSquare className="h-5 w-5 text-[var(--primary)]" /> Подготовка
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">{item.title}{item.date ? ` · ${item.date.split("-").reverse().join(".")}` : ""}</p>
@@ -121,7 +129,6 @@ export function PrepChecklist({ item, onClose }: { item: AgendaItem; onClose: ()
             ) : null}
           </>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }

@@ -5,6 +5,7 @@ import { Archive, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, MessageSquare
 import { listQuestionTopics, listQuestions } from "@/lib/api";
 import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
 import QuestionComments from "@/components/questions/QuestionComments";
+import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
 
 const PAGE_SIZE = 20;
@@ -180,8 +181,9 @@ function ArchiveBankView({ bank }: { bank: PortalTicketBank }) {
 
       {total > PAGE_SIZE && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-          <span>
+          <span className="inline-flex flex-wrap items-center gap-2">
             Вопросы {from}–{to} из {total}
+            <PageJump pages={pages} current={safePage} onGo={setPage} />
           </span>
           <div className="flex gap-2">
             <button
@@ -555,8 +557,14 @@ export default function SubjectQuestionBank({
 
           {total > PAGE_SIZE && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <span>
+              <span className="inline-flex flex-wrap items-center gap-2">
                 Вопросы {from}–{to} из {total}
+                <PageJump
+                  pages={Math.max(1, Math.ceil(total / PAGE_SIZE))}
+                  current={page}
+                  onGo={setPage}
+                  disabled={loading}
+                />
               </span>
               <div className="flex gap-2">
                 <button

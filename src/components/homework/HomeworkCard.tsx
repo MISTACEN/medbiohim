@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { CalendarDays, ChevronDown, Loader2, Paperclip, Send, X } from "lucide-react";
 
 import { SkeletonList } from "@/components/ui/Skeleton";
+import { Modal } from "@/components/ui/Modal";
 
 import { SUBMISSION_LABELS, fmtDate, isDone, isOverdue, type Homework } from "./model";
 import type { HomeworkDataView } from "./useHomeworkData";
@@ -180,13 +181,15 @@ export function HomeworkCard({ hw, item }: { hw: HomeworkDataView; item: Homewor
       )}
 
       {confirmOpen && (
-        <div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={`hw-confirm-${item.id}`}
+        <Modal
+          open
+          onClose={() => setConfirmOpen(false)}
+          labelledBy={`hw-confirm-${item.id}`}
+          sheet
+          size="none"
+          card={false}
+          className="max-w-md rounded-t-2xl bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl"
         >
-          <div className="w-full max-w-md rounded-t-2xl bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl">
             <h2 id={`hw-confirm-${item.id}`} className="text-lg font-bold">
               Задание уже сдано
             </h2>
@@ -214,8 +217,7 @@ export function HomeworkCard({ hw, item }: { hw: HomeworkDataView; item: Homewor
                 Отправить новую версию
               </button>
             </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </li>
   );

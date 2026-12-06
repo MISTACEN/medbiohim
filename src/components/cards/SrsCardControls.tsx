@@ -125,7 +125,7 @@ export function SrsCardEditor({
           type="button"
           onClick={onCancel}
           disabled={busy}
-          className="flex-1 rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold disabled:opacity-40"
+          className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold disabled:opacity-40"
         >
           Отмена
         </button>
@@ -230,7 +230,7 @@ export function SrsHardToggle({
       onClick={onToggle}
       title="Карточки с низким ease, срывами после повтора или давней просрочкой"
       className={
-        "inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
+        "inline-flex min-h-11 items-center gap-1 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
         (active
           ? "border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
           : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]")

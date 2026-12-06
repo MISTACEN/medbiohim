@@ -32,7 +32,7 @@ export function TestsViewNav({ page }: { page: TestsCatalogController }) {
             onClick={() => selectView(id)}
             aria-current={active ? "page" : undefined}
             className={
-              "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[13px] font-bold transition sm:min-h-10 sm:flex-none sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm " +
+              "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[13px] font-bold transition sm:min-h-11 sm:flex-none sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm " +
               (active
                 ? "bg-indigo-600 text-white shadow-sm"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")

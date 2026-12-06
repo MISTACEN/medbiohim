@@ -45,6 +45,37 @@ export function focusableWithin(root: HTMLElement): HTMLElement[] {
   });
 }
 
+/**
+ * Пока окно открыто, всё вне его ветки в DOM помечается `inert`.
+ * `aria-modal` скрывает фон только от скринридера, а браузерные Tab/клики
+ * и переход по ссылкам страницы под затемнением оставались доступны.
+ * Поднимаемся от окна к `body` и у каждого предка помечаем соседей — так
+ * изоляция работает и для модалки, отрисованной глубоко в дереве.
+ */
+type BackgroundUndo = () => void;
+
+function isolateBackground(dialog: HTMLElement): BackgroundUndo {
+  const marked: Array<{ element: Element; hadInert: boolean }> = [];
+  let node: Element = dialog;
+  const root = document.documentElement;
+  while (node.parentElement && node.parentElement !== root) {
+    const parent = node.parentElement;
+    for (const sibling of Array.from(parent.children)) {
+      if (sibling === node) continue;
+      if (sibling.tagName === "SCRIPT" || sibling.tagName === "STYLE") continue;
+      marked.push({ element: sibling, hadInert: sibling.hasAttribute("inert") });
+      sibling.setAttribute("inert", "");
+    }
+    if (parent === document.body) break;
+    node = parent;
+  }
+  return () => {
+    for (const { element, hadInert } of marked) {
+      if (!hadInert) element.removeAttribute("inert");
+    }
+  };
+}
+
 /** Открытые окна: Escape и Tab обрабатывает только верхнее. */
 const dialogStack: HTMLElement[] = [];
 
@@ -106,6 +137,7 @@ export function useDialogA11y<T extends HTMLElement>({ open, onEscape, initialFo
 
     dialogStack.push(dialog);
     lockBodyScroll();
+    const restoreBackground = isolateBackground(dialog);
 
     const autofocus = dialog.querySelector<HTMLElement>("[data-dialog-autofocus]");
     const target =
@@ -165,6 +197,8 @@ export function useDialogA11y<T extends HTMLElement>({ open, onEscape, initialFo
       document.removeEventListener("keydown", onKeyDown, true);
       const index = dialogStack.indexOf(dialog);
       if (index >= 0) dialogStack.splice(index, 1);
+      // Сначала снимаем inert: иначе вернуть фокус на кнопку-триггер нельзя.
+      restoreBackground();
       unlockBodyScroll();
       if (restoreTo && restoreTo.isConnected) restoreTo.focus({ preventScroll: true });
     };

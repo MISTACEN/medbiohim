@@ -15,7 +15,7 @@ import { SafeCtaBar } from "@/components/test-prep/SafeCtaBar";
 import { MissingFigureNotice } from "@/components/test-prep/MissingFigureNotice";
 import { InlineStructures } from "@/components/chemistry/InlineStructures";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
-import type { QuestionView } from "@/components/test-prep/view";
+import { canClarifyWithAi, type QuestionView } from "@/components/test-prep/view";
 
 export function QuestionCard({ page, view }: { page: PreparationController; view: QuestionView }) {
   const { q, idx, questions, mode, experience, next, finish, setIdx, fullPass, topicAt } = page;
@@ -90,8 +90,9 @@ export function QuestionCard({ page, view }: { page: PreparationController; view
       )}
 
       {/* Непонятный вопрос — сразу спросить ИИ на странице, до ответа: он
-          объясняет смысл и термины, но не называет правильный вариант. */}
-      {!view.isOpen && !page.checked[q.id] ? (
+          объясняет смысл и термины, но не называет правильный вариант.
+          В экзамене подсказки нет вовсе (B-112). */}
+      {!view.isOpen && canClarifyWithAi(experience, !!page.checked[q.id]) ? (
         <ExplainWithAi
           clarify
           question={String(q.text || q.body || "")}

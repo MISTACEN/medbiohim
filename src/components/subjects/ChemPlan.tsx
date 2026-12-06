@@ -94,8 +94,8 @@ export default function ChemPlan({
           {plan.controls.length ? ` · ${plan.controls.length} контрольных точек` : ""}
           {plan.faculty ? `. ${plan.faculty}` : ""}
         </p>
-        <p className="mt-1 text-xs text-slate-400">Даты синхронизированы с расписанием занятий на сайте.</p>
-        {plan.note && <p className="mt-1 text-xs text-slate-400">{plan.note}</p>}
+        <p className="mt-1 text-xs text-slate-500">Даты синхронизированы с расписанием занятий на сайте.</p>
+        {plan.note && <p className="mt-1 text-xs text-slate-500">{plan.note}</p>}
       </section>
 
       {/* Крупное ближайшее занятие + предстоящие + свёрнутые прошедшие. */}
@@ -126,7 +126,7 @@ export default function ChemPlan({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-bold" style={{ color: "var(--text)" }}>{c.title}</span>
                   {c.date ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-400">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
                       <CalendarDays className="size-3.5" /> {formatPlanDateShort(c.date)}
                     </span>
                   ) : null}
@@ -157,7 +157,7 @@ export default function ChemPlan({
 
       {split.upcoming.length > 0 && (
         <section className="space-y-2">
-          <h3 className="flex items-center gap-2 px-1 text-sm font-bold uppercase tracking-wide text-slate-400">
+          <h3 className="flex items-center gap-2 px-1 text-sm font-bold uppercase tracking-wide text-slate-500">
             <FlaskConical className="size-4" /> Предстоящие занятия
           </h3>
           <div className="grid gap-3">

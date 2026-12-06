@@ -229,7 +229,8 @@ export const USERS_ROLE_LABEL: Record<string, string> = {
   moderator: "Модератор",
   admin: "Администратор",
 };
-export const USERS_PAGE_SIZE = 50;
+// B-188: при 50 карточках страница вырастала до 15 292 px (около 18 экранов).
+export const USERS_PAGE_SIZE = 15;
 
 /* ---------------- Группы (/admin/groups) ---------------- */
 

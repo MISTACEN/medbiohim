@@ -68,6 +68,11 @@ export function PracticeFilters({
             </span>
           )}
         </button>
+        {typeof allQuestionsTotal === "number" && allQuestionsTotal > subjectTotal && (
+          <p className="basis-full text-xs text-[var(--muted)]">
+            Всего в базе {allQuestionsTotal}; {allQuestionsTotal - subjectTotal} вопросов без привязки к предмету — поэтому сумма по предметам меньше.
+          </p>
+        )}
         {subjectsLoading ? (
           <span className="inline-flex min-h-10 items-center gap-2 text-sm text-[var(--muted)]">
             <Loader2 className="h-4 w-4 animate-spin" /> Загружаю предметы…

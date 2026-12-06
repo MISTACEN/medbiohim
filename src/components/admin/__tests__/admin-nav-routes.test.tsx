@@ -20,6 +20,17 @@ describe("навигация админки без мёртвых ссылок (
     expect(missing).toEqual([]);
   });
 
+  it("один маршрут — один пункт меню (B-175)", () => {
+    const hrefs = ADMIN_SECTIONS.flatMap((section) => section.items.map((item) => item.href));
+    const duplicates = hrefs.filter((href, index) => hrefs.indexOf(href) !== index);
+    expect(duplicates).toEqual([]);
+  });
+
+  it("/admin/moderation смонтирован и ведёт к заявкам старост", () => {
+    const hrefs = ADMIN_SECTIONS.flatMap((section) => section.items.map((item) => item.href));
+    expect(hrefs.filter((href) => href === "/admin/moderation")).toHaveLength(1);
+  });
+
   it("/admin/files честно объясняет, где ДЗ и файлы, вместо 404", () => {
     render(<AdminFilesPage />);
     expect(screen.getByRole("heading", { level: 1, name: /Отдельной страницы файлов нет/ })).toBeInTheDocument();

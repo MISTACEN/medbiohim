@@ -40,6 +40,7 @@ import {
   GROUP_OF,
   MATERIAL_SUBNAV,
   NAV_LABELS,
+  practiceNavLabel,
   PRACTICE_SUBNAV,
   TEST_SUBNAV,
   isTabId,
@@ -49,7 +50,7 @@ import {
   type GroupId,
   type TabId,
 } from "@/components/subjects/tabs-config";
-import { loadSubjectAux, loadSubjectCore, type Module, type Subject, type SubjectCoreLoad } from "@/components/subjects/subject-loaders";
+import { loadSubjectAux, loadSubjectCore, SubjectNotFoundError, type Module, type Subject, type SubjectCoreLoad } from "@/components/subjects/subject-loaders";
 import { submoduleForSubject } from "@/modules/subjects";
 import { legacyPortalConfig } from "@/lib/portalContent";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -74,6 +75,8 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   const tabFromQuery = searchParams.get("tab") || "";
   const { user, loading: authLoading } = useAuth();
   const [subject, setSubject] = useState<Subject | null>(null);
+  // Ф1-17: предмета нет в каталоге (404) — страница показывает not-found.
+  const [subjectMissing, setSubjectMissing] = useState(false);
   const [modules, setModules] = useState<Module[]>([]);
   const [topicItems, setTopicItems] = useState<any[]>([]);
   const [plan, setPlan] = useState<SubjectPlan | null>(null);
@@ -157,7 +160,12 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   // Этап 1 — ядро страницы: каталог, предмет, план и тесты (AbortSignal
   // отменяет запросы при unmount и смене предмета/группы).
   const { data: coreLoad, loading: coreLoading, error: coreError } = useApiRequest<SubjectCoreLoad>(
-    (signal) => loadSubjectCore({ params, authLoading, groupId: user?.groupId ?? undefined, signal }),
+    (signal) =>
+      loadSubjectCore({ params, authLoading, groupId: user?.groupId ?? undefined, signal }).catch((e) => {
+        // Ф1-17: 404 предмета запоминаем отдельно от общей ошибки загрузки.
+        if (e instanceof SubjectNotFoundError) setSubjectMissing(true);
+        throw e;
+      }),
     [params, authLoading, user?.groupId],
   );
 
@@ -455,7 +463,13 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   };
   const nav = navIdsFor({ lessons: navEnabled.lessons, portal: navEnabled.portal }).map((id) => ({
     id,
-    label: id === "portal" ? portal?.tabLabel || NAV_LABELS.portal : NAV_LABELS[id],
+    // B-168: подпись «Практики» называет её содержимое у этого предмета.
+    label:
+      id === "portal"
+        ? portal?.tabLabel || NAV_LABELS.portal
+        : id === "practice"
+          ? practiceNavLabel(slug)
+          : NAV_LABELS[id],
     Icon: NAV_ICONS[id],
   }));
   const group = GROUP_OF[tab];
@@ -493,6 +507,7 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     subnav,
     loading,
     error,
+    subjectMissing,
     searchParams,
     user,
     // данные

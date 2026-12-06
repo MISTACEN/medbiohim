@@ -19,7 +19,7 @@ export function TestLayoutCard({ trainerLayout, onSelect }: TestLayoutCardProps)
     <section className="card space-y-5 p-5">
       <div>
         <h2 className="text-lg font-semibold">Формат отображения тестов</h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">Общий параметр для всех тестов и тренировок. Здесь можно сразу увидеть мини-пример каждого варианта.</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">Действует в подготовке к тестам и в тренажёре по гистологии. Контрольный тест и разбор «Диагностикума» идут по одному заданию — их вид не меняется. Здесь можно сразу увидеть мини-пример каждого варианта.</p>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         {LAYOUTS.map(([id, label, hint]) => {

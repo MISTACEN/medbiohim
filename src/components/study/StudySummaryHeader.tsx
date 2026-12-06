@@ -89,7 +89,7 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--muted)]">
           <span>
             Подготовка к КР: <b className="font-semibold text-[var(--text)]">{fmtDate(hub.krDate)}</b>
-            {hub.daysLeft > 0 ? ` · осталось ${hub.daysLeft} дн.` : ""}
+            {hub.daysLeft > 0 ? ` · осталось ${hub.daysLeft} дн.` : hub.daysLeft < 0 ? " · дата прошла" : ""}
           </span>
           <span>Задачи подготовки: {hub.studyProgress.done} из {hub.studyProgress.total}</span>
           {hub.authLoading || hub.loading ? (
@@ -110,7 +110,7 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
             <a
               key={anchor.href}
               href={anchor.href}
-              className="rounded-full px-2.5 py-1 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--primary-soft)] hover:text-[var(--primary)]"
             >
               {anchor.label}
             </a>

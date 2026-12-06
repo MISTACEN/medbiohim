@@ -190,6 +190,25 @@ describe("хранение сессии", () => {
     expect(localStorage.getItem(LEGACY_REFRESH_KEY)).toBeNull();
   });
 
+  it("P-107: маркер прошлой сессии даёт hasToken до bootstrap", () => {
+    clearSessionTokens();
+    expect(hasAccessToken()).toBe(false);
+    localStorage.setItem("mb_session_seen", "1");
+    // Сессия в HttpOnly куках: токена в памяти нет, но UI не должен слать
+    // вошедшего пользователя на /login после перезагрузки страницы.
+    expect(hasAccessToken()).toBe(true);
+  });
+
+  it("clearSessionTokens снимает маркер прошлой сессии", async () => {
+    await signIn();
+    expect(hasAccessToken()).toBe(true);
+
+    clearSessionTokens();
+
+    expect(localStorage.getItem("mb_session_seen")).toBeNull();
+    expect(hasAccessToken()).toBe(false);
+  });
+
   it("clearSessionTokens чистит память и legacy-ключи", async () => {
     localStorage.setItem(LEGACY_ACCESS_KEY, "old");
     localStorage.setItem(LEGACY_REFRESH_KEY, "old");

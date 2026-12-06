@@ -62,6 +62,33 @@ export function controlLabel(v?: string | null) {
   return m[v] || v;
 }
 
+/**
+ * B-015: в основной БД один и тот же предмет лежит несколькими строками (дубли
+ * с разными id), поэтому в каталоге появлялись две одинаковые карточки, а часы
+ * были только у одной из них. Склеиваем строки с одинаковым названием в одну
+ * карточку и берём часы/з.е. из той строки, где они заполнены.
+ */
+export function dedupeSubjects(items: Item[]): Item[] {
+  const out: Item[] = [];
+  const index = new Map<string, number>();
+  for (const s of items) {
+    const key = String(s.name || "").trim().toLowerCase();
+    const at = index.get(key);
+    if (at == null) {
+      index.set(key, out.length);
+      out.push({ ...s });
+      continue;
+    }
+    const kept = out[at];
+    if (kept.total_hours == null && s.total_hours != null) kept.total_hours = s.total_hours;
+    if (kept.credits == null && s.credits != null) kept.credits = s.credits;
+    if (!kept.hours_note && s.hours_note) kept.hours_note = s.hours_note;
+    if (!kept.blurb && s.blurb) kept.blurb = s.blurb;
+    if (!kept.category && s.category) kept.category = s.category;
+  }
+  return out;
+}
+
 /** Ближняя аттестация: сегодня внутри окна «сессия − 90 дней … конец сессии» для курса/семестра предмета. */
 export function examBadge(s: Item, windows: Record<string, ExamWindow[]>): { label: string; tone: "exam" | "credit" } | null {
   if (!s.control_type || !s.course_number || !s.semester) return null;

@@ -59,6 +59,10 @@ export function useTopicPage() {
     setError("");
 
     (async () => {
+      // P-67: любая ошибка сети/`withRetry` внутри эффекта раньше прерывала
+      // цепочку до `setLoading(false)`, и страница навсегда оставалась в
+      // «Загружаю лекцию и тесты…». Теперь ошибка показывается текстом.
+      try {
       // У химии слаг плана в адресе («organic_chemistry») не совпадает со
       // слагом предмета в БД («chemistry_organic_physical»), а у предмета
       // несколько активных строк (семестры). Поэтому тесты собираем по всем
@@ -150,7 +154,14 @@ export function useTopicPage() {
       if (!cancelled && !lectureRes?.ok && testItems.length === 0) {
         setError("Не удалось загрузить лекции и тесты. Проверьте вход и попробуйте обновить страницу.");
       }
-      if (!cancelled) setLoading(false);
+      } catch (err) {
+        if (!cancelled) {
+          console.warn("[topic-page]", err instanceof Error ? err.message : String(err));
+          setError("Не удалось загрузить лекцию и тесты: сервер не ответил. Обновите страницу.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     })();
 
     return () => {

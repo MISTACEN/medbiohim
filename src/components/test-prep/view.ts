@@ -54,6 +54,15 @@ export type QuestionView = {
   reference: string;
 };
 
+/**
+ * B-112: «Спросить ИИ» по формулировке — это подсказка, поэтому в экзамене
+ * кнопки быть не должно. Режим «Контрольный» идёт через другой раннер и здесь
+ * не затрагивается.
+ */
+export function canClarifyWithAi(experience: Experience, checked: boolean): boolean {
+  return experience !== "exam" && !checked;
+}
+
 export function questionView(args: {
   q: any;
   questions: unknown[];

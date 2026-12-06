@@ -87,6 +87,19 @@ describe("QuestionTrainer", () => {
     expect(screen.queryByText("Сначала попробуйте ответить сами — открыть ответ?")).toBeNull();
   });
 
+  it("после открытия эталона кнопка предлагает его скрыть", () => {
+    render(<QuestionTrainer question={question} attempts={1} onGraded={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Показать эталон" }));
+    expect(screen.getByText("Коротко")).toBeInTheDocument();
+
+    const hide = screen.getByRole("button", { name: "Скрыть эталон" });
+    expect(hide).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(hide);
+
+    expect(screen.queryByText("Коротко")).toBeNull();
+    expect(screen.getByRole("button", { name: "Показать эталон" })).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("скрывает микрофон, если Web Speech API недоступен, и показывает подпись", () => {
     render(<QuestionTrainer question={question} attempts={0} onGraded={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Записать ответ голосом" })).toBeNull();
