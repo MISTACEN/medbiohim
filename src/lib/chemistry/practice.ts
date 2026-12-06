@@ -37,6 +37,17 @@ export const TOPIC_LABEL: Record<PracticeTopic, string> = Object.fromEntries(
   PRACTICE_TOPICS.map((topic) => [topic.id, topic.label]),
 ) as Record<PracticeTopic, string>;
 
+export type PracticeTaskParts = {
+  /** Какую формулу студент должен записать (эталон в обычной записи). */
+  formula?: { expected: string; hint?: string };
+  /**
+   * Структурная формула: эталон задаётся брутто-формулой. Рисунок на решётке
+   * сверяется по составу (редактор сам считает формулу по связям), а не по
+   * SMILES — одна молекула имеет несколько валидных записей.
+   */
+  structure?: { expectedFormula: string; hint?: string };
+};
+
 export type PracticeQuestion = {
   id: string;
   topic: PracticeTopic;
@@ -46,6 +57,12 @@ export type PracticeQuestion = {
   steps: string[];
   /** Оговорки модели: что расчёт не учитывает. */
   notes: string[];
+  /**
+   * Ф4-01: части одного задания. Расчёт есть у всех задач; формула и структура
+   * появляются только там, где предмет их действительно требует. Один вопрос —
+   * один ответ из трёх частей, а не три отдельных экрана.
+   */
+  parts?: PracticeTaskParts;
 };
 
 export type PracticeVariant = {
@@ -184,6 +201,33 @@ const MOLAR_FORMULAS: Record<PracticeDifficulty, string[]> = {
   3: ["(NH4)2SO4", "Ca(OH)2", "Fe2(SO4)3", "K3PO4", "Al2(SO4)3", "Cu(NO3)2"],
 };
 
+/**
+ * Брутто-формула правильного строения. Ключ — запись вещества в задаче,
+ * значение — состав, который редактор структуры посчитает по связям сам
+ * (водороды добавляются по валентностям). Только вещества, которые студент
+ * действительно может собрать на решётке: у кислот водород не поставить,
+ * поэтому их в список не берём.
+ */
+const STRUCTURE_FORMULAS: Record<string, string> = {
+  CH4: "CH4",
+  NH3: "NH3",
+  CO2: "CO2",
+  O2: "O2",
+  C2H5OH: "C2H6O",
+  C6H12O6: "C6H12O6",
+};
+
+/** Части задания: формула есть всегда, структура — если её можно нарисовать. */
+function partsFor(formula: string): PracticeTaskParts {
+  const structure = STRUCTURE_FORMULAS[formula];
+  return {
+    formula: { expected: formula, hint: "Сначала запишите формулу вещества — по ней идёт расчёт." },
+    ...(structure
+      ? { structure: { expectedFormula: structure, hint: "Соберите строение из атомов: водороды редактор добавит сам." } }
+      : {}),
+  };
+}
+
 const ACIDS: Array<{ formula: string; name: string; protons: number }> = [
   { formula: "HCl", name: "соляная кислота", protons: 1 },
   { formula: "HNO3", name: "азотная кислота", protons: 1 },
@@ -212,6 +256,7 @@ function molarMassTask(rng: Rng, difficulty: PracticeDifficulty): Omit<PracticeQ
       `M = ${Object.entries(composition).map(([s, c]) => `${c}·${formatNumber(getElementBySymbol(s)?.atomic_mass ?? 0, 3)}`).join(" + ")} = ${formatNumber(mass, 2)} г/моль.`,
     ],
     notes: ["Атомные массы — из снимка периодической таблицы; для изотопных смесей это средние значения."],
+    parts: partsFor(formula),
   };
 }
 
@@ -236,6 +281,7 @@ function concentrationTask(rng: Rng, difficulty: PracticeDifficulty): Omit<Pract
       `m = n·M = ${formatNumber(moles, 4)} · ${formatNumber(mass, 2)} = ${formatNumber(required, 2)} г.`,
     ],
     notes: ["Расчёт идеальный: поправка на плотность раствора и объёмное сжатие при растворении не учитывается."],
+    parts: partsFor(solute.formula),
   };
 }
 
@@ -279,6 +325,9 @@ function phTask(rng: Rng, difficulty: PracticeDifficulty): Omit<PracticeQuestion
           `pH = ${formatNumber(pValue, 2)}.`,
         ],
     notes: ["Активности приравнены к концентрациям (ионная сила не учитывается) — для разбавленных растворов это допустимо."],
+    // Здесь нужна только формула: строение кислот и оснований на решётке
+    // без водородов не собрать, поэтому второй части у задания нет.
+    parts: { formula: { expected: kind.formula, hint: "Запишите формулу вещества, для которого считаете pH." } },
   };
 }
 

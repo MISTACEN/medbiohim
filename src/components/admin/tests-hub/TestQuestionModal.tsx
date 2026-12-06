@@ -3,7 +3,7 @@
 import { Check, CheckCircle2, Plus, Trash2, X } from "lucide-react";
 
 import { Button, Modal } from "@/components/ui";
-import { QUESTION_TYPES } from "./model";
+import { QUESTION_TYPES, OPTION_TYPES, MATCH_TYPES } from "./model";
 import type { QuestionDraft } from "./model";
 import type { TestQuestionsController } from "./useTestQuestions";
 
@@ -75,21 +75,22 @@ export function TestQuestionModal({ page, draft }: Props) {
           </label>
         </div>
 
-        {(draft.type === "mcq" || draft.type === "multiple" || draft.type === "ordering") && (
+        {(OPTION_TYPES.has(draft.type)) && (
           <section className="mt-4 rounded-2xl border border-slate-200 p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-sm font-bold text-slate-900">
-                Варианты ответа
+                {MATCH_TYPES.has(draft.type) ? "Левые части пар" : "Варианты ответа"}
                 {draft.type === "ordering" && <span className="ml-2 text-xs font-normal text-slate-500">порядок правильного ответа задаётся в поле «Ответ» ниже</span>}
+                {MATCH_TYPES.has(draft.type) && <span className="ml-2 text-xs font-normal text-slate-500">правые части перечисляются через «|» в поле «Ответ» ниже, в том же порядке</span>}
               </div>
               <button type="button" className="rounded-xl border bg-slate-50 px-3 py-1.5 text-xs font-bold" onClick={addOption}>
-                <Plus className="mr-1 inline h-3.5 w-3.5" />Добавить вариант
+                <Plus className="mr-1 inline h-3.5 w-3.5" />{MATCH_TYPES.has(draft.type) ? "Добавить пару" : "Добавить вариант"}
               </button>
             </div>
             <div className="mt-3 space-y-2">
               {draft.options.map((option, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  {draft.type !== "ordering" && (
+                  {(draft.type === "mcq" || draft.type === "multiple") && (
                     <button
                       type="button"
                       role={draft.type === "mcq" ? "radio" : "checkbox"}
@@ -130,7 +131,13 @@ export function TestQuestionModal({ page, draft }: Props) {
           <textarea
             className="input mt-1 min-h-20 w-full"
             value={draft.answer}
-            placeholder={draft.type === "open" ? "Эталон ответа и пояснение для проверки" : "Например: 2 или пояснение к правильным вариантам"}
+            placeholder={
+              MATCH_TYPES.has(draft.type)
+                ? "Правые части пар через «|» — в порядке левых частей: Мотивация|Речь|Память"
+                : draft.type === "open"
+                  ? "Эталон ответа и пояснение для проверки"
+                  : "Например: 2 или пояснение к правильным вариантам"
+            }
             onChange={(e) => patchDraft({ answer: e.target.value })}
           />
         </label>

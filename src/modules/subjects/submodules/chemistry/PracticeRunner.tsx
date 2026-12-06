@@ -16,6 +16,8 @@ import {
 } from "@/lib/chemistry/practice";
 import { CHEM_PLAN_HREF, planAnchorLabel, planLinkFor } from "@/lib/chemistry/planLinks";
 import { csvFilename, downloadCsv, printCurrentView, toCsv } from "@/lib/chemistry/export";
+import { clearDraft } from "@/lib/chemistry/answer-draft";
+import { ChemicalCoreTask } from "./ChemicalCoreTask";
 
 const CSV_COLUMNS = [
   { key: "№", label: "№" },
@@ -61,6 +63,9 @@ export function PracticeRunner() {
   const answered = checked.filter((check) => check.status !== "empty").length;
 
   function resetResults() {
+    // Ф4-01: сброс ответов должен убирать и черновики, иначе после reload
+    // вернутся стёртые формулы и рисунки.
+    for (const question of variant.questions) clearDraft(question.id);
     setAnswers({});
     setChecks({});
     setRevealed({});
@@ -244,41 +249,54 @@ export function PracticeRunner() {
               </div>
               <p className="text-[15px] leading-7">{question.prompt}</p>
 
-              <div className="flex flex-wrap items-center gap-2 print:hidden">
-                <label className="flex items-center gap-2">
-                  <span className="sr-only">Ответ на задачу {index + 1}</span>
-                  <input
+              {/* Ф4-01: формула, строение и расчёт — части одного задания, а не
+                  отдельные вкладки. Черновик пишется по id вопроса. */}
+              <div className="space-y-2 print:hidden">
+                {question.parts ? (
+                  <ChemicalCoreTask
+                    question={question}
                     value={answers[question.id] || ""}
-                    onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
-                    onKeyDown={(event) => { if (event.key === "Enter") checkOne(question.id); }}
-                    inputMode="decimal"
-                    placeholder={`Ответ, ${question.answer.unit}`}
-                    className="w-44 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-sm"
+                    onChange={(next) => setAnswers((current) => ({ ...current, [question.id]: next }))}
                   />
-                </label>
-                <button type="button" onClick={() => checkOne(question.id)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold">
-                  Проверить
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRevealed((current) => ({ ...current, [question.id]: !current[question.id] }))}
-                  className="text-xs font-semibold text-indigo-600 hover:underline"
-                >
-                  {showSteps ? "Скрыть решение" : "Показать решение"}
-                </button>
-                {status === "correct" && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-ok-fg)]">
-                    <CheckCircle2 className="h-4 w-4" /> верно
-                  </span>
+                ) : (
+                  <label className="flex items-center gap-2">
+                    <span className="sr-only">Ответ на задачу {index + 1}</span>
+                    <input
+                      value={answers[question.id] || ""}
+                      onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
+                      onKeyDown={(event) => { if (event.key === "Enter") checkOne(question.id); }}
+                      inputMode="decimal"
+                      placeholder={`Ответ, ${question.answer.unit}`}
+                      aria-label={`Ответ на задачу ${index + 1}`}
+                      className="w-44 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-sm"
+                    />
+                  </label>
                 )}
-                {status === "incorrect" && (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-critical-fg)]">
-                    <XCircle className="h-4 w-4" /> {check && "hint" in check ? check.hint : "неверно"}
-                  </span>
-                )}
-                {status === "invalid" && (
-                  <span className="text-xs font-semibold text-[var(--status-warn-fg)]">{check && "message" in check ? check.message : "Проверьте формат"}</span>
-                )}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => checkOne(question.id)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold">
+                    Проверить
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRevealed((current) => ({ ...current, [question.id]: !current[question.id] }))}
+                    className="text-xs font-semibold text-indigo-600 hover:underline"
+                  >
+                    {showSteps ? "Скрыть решение" : "Показать решение"}
+                  </button>
+                  {status === "correct" && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-ok-fg)]">
+                      <CheckCircle2 className="h-4 w-4" /> верно
+                    </span>
+                  )}
+                  {status === "incorrect" && (
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--status-critical-fg)]">
+                      <XCircle className="h-4 w-4" /> {check && "hint" in check ? check.hint : "неверно"}
+                    </span>
+                  )}
+                  {status === "invalid" && (
+                    <span className="text-xs font-semibold text-[var(--status-warn-fg)]">{check && "message" in check ? check.message : "Проверьте формат"}</span>
+                  )}
+                </div>
               </div>
 
               {(showSteps || (check && check.status !== "correct")) && (

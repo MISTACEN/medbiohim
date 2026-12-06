@@ -1,10 +1,66 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { attachQuestionMedia } from "../../lib/question-media";
+import { gradeMatchAnswer, isMatchQuestionType } from "../../lib/match-grading";
 import { UUID, invalid, rpcResult } from "./shared";
 import { assignmentGate } from "./assignment-gate";
 
 import type { TestsRouter } from "./types";
+
+/**
+ * Ф4-02: соответствия проверяются серверно на финише попытки.
+ *
+ * Сохранение ответа уже ставит вердикт (ветка `match` в
+ * `medbiohim_save_test_answer`), но ответы, сохранённые до миграции, остались
+ * с `is_correct = null` и в сумму попытки не попадали. Поэтому перед финишем
+ * считаем их здесь и одним вызовом пишем через `medbiohim_apply_match_grades`.
+ * Ошибка проверки не блокирует сдачу: SQL-финиш досчитает соответствия сам.
+ */
+async function applyMatchGrades(c: any, attemptId: string): Promise<void> {
+  const db = c.get("supabase");
+  try {
+    const { data: attempt, error: attemptError } = await db
+      .from("test_attempts")
+      .select("id,status,question_snapshot")
+      .eq("id", attemptId)
+      .eq("user_id", c.get("user").id)
+      .maybeSingle();
+    if (attemptError || !attempt || String(attempt.status) !== "in_progress") return;
+    const snapshot: any[] = Array.isArray(attempt.question_snapshot) ? attempt.question_snapshot : [];
+    const matchById = new Map<string, any>();
+    for (const question of snapshot) {
+      if (question?.id && isMatchQuestionType(question?.type)) matchById.set(String(question.id), question);
+    }
+    if (!matchById.size) return;
+
+    const { data: answers, error: answersError } = await db
+      .from("test_answers")
+      .select("question_id,answer_text,is_correct")
+      .eq("attempt_id", attemptId);
+    if (answersError) return;
+
+    const grades = (Array.isArray(answers) ? answers : [])
+      .filter((row: any) => row?.is_correct == null && matchById.has(String(row.question_id)))
+      .map((row: any) => {
+        const question = matchById.get(String(row.question_id));
+        const grade = gradeMatchAnswer(question?.answer ?? "", row?.answer_text ?? "");
+        return {
+          question_id: String(row.question_id),
+          is_correct: grade.isCorrect,
+          score: grade.score,
+          feedback: grade.feedback,
+          supported: grade.supported,
+        };
+      })
+      .filter((grade) => grade.supported && grade.is_correct !== null);
+    if (!grades.length) return;
+
+    const { error } = await db.rpc("medbiohim_apply_match_grades", { p_attempt_id: attemptId, p_grades: grades });
+    if (error) console.warn("[tests:match-grades]", error.message ?? error);
+  } catch (gradeError) {
+    console.warn("[tests:match-grades]", gradeError);
+  }
+}
 
 export function registerAttemptRoutes(tests: TestsRouter) {
 async function startAttempt(c: any, rid: string, testId: string) {
@@ -60,6 +116,8 @@ tests.post("/attempts/:id/finish", requireAuth, async (c) => {
   const rid = requestId(), db = c.get("supabase"), id = (c.req.param("id") ?? "");
   if (!UUID.test(id)) return invalid(c, rid, "Некорректный ID попытки");
   try {
+    // Ф4-02: до подсчёта очков выносим вердикты по соответствиям.
+    await applyMatchGrades(c, id);
     const { data, error } = await db.rpc("medbiohim_finish_test_attempt", { p_attempt_id: id });
     if (!error) {
       // Фаза 5: завершение теста — событие ленты (сбой записи не влияет на ответ).

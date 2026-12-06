@@ -31,6 +31,15 @@ export type PhysiologyMatch = {
 export type PhysiologyTestGroup = {
   title: string;
   questions: PhysiologyQuestion[];
+  /**
+   * Привязка к занятию хранит адрес группы, а не сами вопросы: `bank` — индекс
+   * банка методички, `from`/`to` — номера вопросов включительно. Так состав
+   * банков не дублируется в данных, а срез собирается в UI.
+   */
+  bank?: number;
+  from?: number;
+  to?: number;
+  subsection?: number;
 };
 
 /**

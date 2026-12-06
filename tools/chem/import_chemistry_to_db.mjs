@@ -16,6 +16,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { canImportProvenance, normalizeProvenance } from "../../src/lib/chemistry/provenance.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const SUBJECT_ID = "67f64120-ceac-45bf-a0cf-55d07b5379cc";
@@ -55,6 +56,29 @@ function chunks(items, size) {
 }
 
 const collection = JSON.parse(readFileSync(resolve(ROOT, "data/chemistry/part1-collection-2026-11.json"), "utf8"));
+
+// Ф4-05: у каждой единицы должно быть происхождение. Источник сборника
+// наследуется вопросом; без источника импорт блокируется, кроме явного
+// --allow-unknown (тогда строки уходят со статусом unknown).
+const BANK_VERSION = 1;
+const BANK_CHECKED_AT = "2026-12-06";
+const provenanceUnits = (Array.isArray(collection.themes) ? collection.themes : []).flatMap((theme) =>
+  (Array.isArray(theme?.questions) ? theme.questions : []).map((question, index) => ({
+    id: `${theme?.id ?? "?"}#${question?.number ?? index + 1}`,
+    ...normalizeProvenance(
+      { source: question?.source, version: question?.version, checkedAt: question?.checked_at },
+      { source: collection?.source, version: BANK_VERSION, checkedAt: BANK_CHECKED_AT },
+    ),
+  })),
+);
+if (!canImportProvenance(provenanceUnits, { allowUnknown: process.argv.includes("--allow-unknown") })) {
+  const missing = provenanceUnits.filter((unit) => !unit.source).slice(0, 5).map((unit) => unit.id);
+  console.error(
+    `Импорт остановлен: ${provenanceUnits.filter((unit) => !unit.source).length} вопросов без источника ` +
+      `(например, ${missing.join(", ")}). Запустите tools/chem/validate_provenance.mjs или добавьте --allow-unknown.`,
+  );
+  process.exit(1);
+}
 
 // Тема → topic_id по номеру («1.1 · …» в плане занятий).
 const topics = await api(
@@ -116,6 +140,12 @@ for (const theme of collection.themes) {
     questions.push({
       source_key: `${testKey}-q${String(position).padStart(3, "0")}`,
       source: SOURCE_KIND,
+      // Ф4-05: происхождение строки — рядом с каналом импорта (`source`),
+      // чтобы «откуда вопрос» не выводилось из source_key глазами.
+      provenance_source: collection?.source ?? null,
+      provenance_version: collection?.source ? BANK_VERSION : 0,
+      provenance_status: collection?.source ? "draft" : "unknown",
+      provenance_checked_at: collection?.source ? BANK_CHECKED_AT : null,
       subject_id: SUBJECT_ID,
       module_id: topic?.module_id ?? null,
       topic_id: topic?.id ?? null,

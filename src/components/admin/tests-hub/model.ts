@@ -49,10 +49,26 @@ export const QUESTION_TYPES: Array<[string, string]> = [
   ["short", "Короткий ответ"],
   ["number", "Число"],
   ["ordering", "Установить порядок"],
+  ["match", "Соответствие (match)"],
 ];
 
-export const CLOSED_TYPES = new Set(["mcq", "multiple", "ordering"]);
+// Ф4-02: `match` — закрытый тип: варианты вопроса это левые части пар, а
+// правые части и порядок эталона задаются в поле «Ответ» через «|».
+// В базе исторически встречается и написание `matching` — оба значения
+// проверяются сервером одинаково.
+export const CLOSED_TYPES = new Set(["mcq", "multiple", "ordering", "match", "matching"]);
 export const CORRECT_TYPES = new Set(["mcq", "multiple"]);
+/** Типы, где нужен редактор вариантов (но не отметка «правильный»). */
+export const OPTION_TYPES = new Set(["mcq", "multiple", "ordering", "match", "matching"]);
+export const MATCH_TYPES = new Set(["match", "matching"]);
+
+/** Сколько пар ждёт вопрос-соответствие: правые части эталона через «|». */
+export function matchPairCount(answer: string): number {
+  return String(answer ?? "")
+    .split("|")
+    .map((part) => part.trim())
+    .filter(Boolean).length;
+}
 
 /** Row.options может быть массивом {label, correct} или старым массивом строк. */
 export function toEditableOptions(raw: unknown): QuestionOption[] {

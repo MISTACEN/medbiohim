@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminContentArchive, adminDbList, adminUpdateBankQuestion, hasToken, type AdminDbRow } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
-import { CORRECT_TYPES, draftToPayload, toDraft, type QuestionDraft, type QuestionOption } from "./model";
+import { CORRECT_TYPES, MATCH_TYPES, OPTION_TYPES, draftToPayload, matchPairCount, toDraft, type QuestionDraft, type QuestionOption } from "./model";
 
 export type TestQuestionsController = ReturnType<typeof useTestQuestions>;
 
@@ -106,7 +106,7 @@ export function useTestQuestions() {
     setDraft((prev) => {
       if (!prev) return prev;
       // Для закрытых типов без вариантов сразу даём две пустые строки.
-      const needsOptions = ["mcq", "multiple", "ordering"].includes(nextType);
+      const needsOptions = OPTION_TYPES.has(nextType);
       const options = needsOptions && prev.options.length < 2
         ? [...prev.options, ...Array.from({ length: 2 - prev.options.length }, () => ({ label: "", correct: false }))]
         : prev.options;
@@ -144,6 +144,15 @@ export function useTestQuestions() {
       if (d.options.some((option) => !option.label.trim())) return "Заполни текст каждого варианта (или удали пустые).";
       if (!d.options.some((option) => option.correct)) return "Пометьте хотя бы один вариант как правильный.";
       if (d.type === "mcq" && d.options.filter((option) => option.correct).length !== 1) return "Для одиночного выбора должен быть ровно один правильный вариант.";
+    }
+    // Ф4-02: соответствие без пар нечем проверять на сервере; число правых
+    // частей должно совпасть с числом левых, иначе пара теряется молча.
+    if (MATCH_TYPES.has(d.type)) {
+      if (d.options.length < 2) return "Для соответствия нужно минимум 2 пары.";
+      if (d.options.some((option) => !option.label.trim())) return "Заполни левую часть каждой пары (или удали пустые).";
+      const pairs = matchPairCount(d.answer);
+      if (!pairs) return "Перечисли правые части пар через «|» в поле «Ответ».";
+      if (pairs !== d.options.length) return `Правых частей ${pairs}, а левых ${d.options.length}: их должно быть поровну.`;
     }
     if (d.difficulty !== "" && (!/^[1-5]$/.test(d.difficulty))) return "Сложность — целое число от 1 до 5.";
     return "";

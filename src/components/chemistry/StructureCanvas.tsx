@@ -39,6 +39,9 @@ export type StructureCanvasChange = {
   formula: string;
   mass: number;
   info: ChemStructure | null;
+  /** Снимок рисунка: нужен, чтобы сохранить черновик ответа и восстановить его. */
+  atoms: Record<string, string>;
+  bonds: LatticeBond[];
 };
 type Snapshot = { atoms: Record<string, string>; bonds: LatticeBond[] };
 
@@ -50,6 +53,7 @@ const pointOf = (id: string) => {
 export default function StructureCanvas({
   embedded = false,
   onChange,
+  initial,
 }: {
   /**
    * Встроенный режим: поле и инструменты без собственного превью и карточки —
@@ -59,11 +63,17 @@ export default function StructureCanvas({
   embedded?: boolean;
   /** Схема изменилась: контейнер обновляет молекулу для вкладок 2D/3D/VSEPR. */
   onChange?: (payload: StructureCanvasChange) => void;
+  /** Начальный рисунок: восстановление черновика ответа после перезагрузки. */
+  initial?: Snapshot;
 } = {}) {
   // Состояние схемы — один объект: два обновления в одном такте (например,
   // «Очистить» и сразу шаблон) должны видеть результат друг друга, иначе
   // обработчики читают старое замыкание и шаблон добавляется к старой схеме.
-  const [state, setState] = useState<Snapshot>({ atoms: {}, bonds: [] });
+  const [state, setState] = useState<Snapshot>(() =>
+    initial && Object.keys(initial.atoms).length
+      ? { atoms: { ...initial.atoms }, bonds: initial.bonds.map((bond) => ({ ...bond })) }
+      : { atoms: {}, bonds: [] },
+  );
   const stateRef = useRef<Snapshot>(state);
   const atoms = state.atoms;
   const bonds = state.bonds;
@@ -267,8 +277,8 @@ export default function StructureCanvas({
     onChangeRef.current = onChange;
   }, [onChange]);
   useEffect(() => {
-    onChangeRef.current?.({ smiles, formula: formula.formula, mass: formula.mass, info });
-  }, [smiles, formula.formula, formula.mass, info]);
+    onChangeRef.current?.({ smiles, formula: formula.formula, mass: formula.mass, info, atoms, bonds });
+  }, [smiles, formula.formula, formula.mass, info, atoms, bonds]);
 
   // живое название: схема → SMILES → PubChem (с задержкой и кэшем)
   useEffect(() => {
