@@ -7,12 +7,30 @@
  * `role="dialog"`/`aria-modal`/`aria-labelledby`, focus trap, возврат фокуса и
  * блокировку прокрутки страницы (B-210, B-225).
  */
-import { ExternalLink, Loader2, X } from "lucide-react";
+import { ExternalLink, Link2, Loader2, X } from "lucide-react";
+import Link from "next/link";
 import { materialTypeLabel, originalLinkLabel, sourceFormat } from "@/components/subjects/tabs-config";
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
 import { Modal } from "@/components/ui/Modal";
 
 const TITLE_ID = "subject-material-reader-title";
+
+/**
+ * Адрес темы в учебном плане (Ф7-06).
+ *
+ * Якорей у тем плана нет — `PlanTab` рисует их без `id`, поэтому `#topic-<id>`
+ * вёл бы в никуда. Тема адресуется query-параметром, тем же `?topic=`, которым
+ * вкладка «Материалы» фильтрует список: один формат на оба направления связи.
+ */
+function planTopicHref(subjectId: string | null | undefined, topicId: string): string {
+  const key = String(subjectId || "").trim();
+  const path = key
+    ? `/subjects/${encodeURIComponent(key)}`
+    : typeof window === "undefined"
+      ? ""
+      : window.location.pathname;
+  return `${path}?tab=plan&topic=${encodeURIComponent(topicId)}`;
+}
 
 /**
  * Тело читалки: сначала ДОКУМЕНТ, и только если файла нет — распознанный текст.
@@ -50,10 +68,13 @@ function MaterialDocument({ material }: { material: any }) {
 }
 
 export function MaterialReader({ page }: { page: SubjectController }) {
-  const { activeMaterial, setActiveMaterial, subject, materialLoading, materialError } = page;
+  const { activeMaterial, setActiveMaterial, subject, subjectId, materialLoading, materialError } = page;
   if (!activeMaterial) return null;
 
   const close = () => setActiveMaterial(null);
+  // Материал может быть вне плана: тогда строки темы в шапке просто нет.
+  const topicId = String(activeMaterial.topic_id || "").trim();
+  const topicTitle = String(activeMaterial.topic_title || "").trim();
 
   return (
     <Modal
@@ -70,6 +91,14 @@ export function MaterialReader({ page }: { page: SubjectController }) {
           <div className="text-xs font-semibold uppercase tracking-wide text-indigo-500">{subject?.name} · {materialTypeLabel(activeMaterial.type)}</div>
           <h2 id={TITLE_ID} className="mt-1 text-xl font-extrabold text-slate-900">{activeMaterial.title}</h2>
           {activeMaterial.source?.name && <div className="mt-1 text-xs text-slate-500">Исходный файл: {activeMaterial.source.name}</div>}
+          {topicId ? (
+            <Link
+              href={planTopicHref(subjectId, topicId)}
+              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+            >
+              <Link2 className="h-3.5 w-3.5" aria-hidden /> {topicTitle ? `Тема плана: ${topicTitle}` : "Тема плана"}
+            </Link>
+          ) : null}
         </div>
         <button type="button" className="rounded-xl p-2 hover:bg-slate-100" onClick={close} aria-label="Закрыть"><X className="h-5 w-5" /></button>
       </header>

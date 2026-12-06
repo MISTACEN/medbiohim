@@ -44,19 +44,69 @@ const KIND_TONE: Record<string, string> = {
   lesson: "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200",
 };
 
-/** Компактная строка рядового занятия — время, предмет, тема. */
-function LessonRow({ item }: { item: AgendaItem }) {
+/** Дни между двумя ISO-датами (yyyy-mm-dd); без Intl — SSR и клиент совпадают. */
+function daysBetween(fromIso: string, toIso: string): number {
+  const a = Date.parse(fromIso + "T00:00:00Z");
+  const b = Date.parse(toIso + "T00:00:00Z");
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
+  return Math.round((b - a) / 86400000);
+}
+
+/**
+ * Причина, почему пункт в ленте дня — одна короткая строка под заголовком.
+ *
+ * Приоритет: явная метка из слоя данных (ДЗ «просрочено»/«срок близко»,
+ * SRS-повторение «пора повторить: N карточек») → отработка → занятие по
+ * расписанию → низкое освоение (готовность к событию) → дедлайн (дни до
+ * события). Нет данных — причины нет: придумывать её нельзя.
+ *
+ * Лента (agenda.ts) не хранит причину в отдельном поле, поэтому здесь — только
+ * представление из kind/meta/masteryPct/daysLeft/date. Формулировки зеркальны
+ * «Плану отработки» (mastery-plan.ts), но под ленту, а не под вопрос.
+ */
+export function agendaReason(item: AgendaItem, todayIso: string): string | null {
+  // Явная метка из слоя данных: ДЗ «просрочено»/«срок близко», SRS-повторение.
+  if (item.meta && item.meta.trim()) return item.meta.trim();
+
+  // Отработка — личный пункт, который ещё нужно закрыть.
+  if (item.kind === "assignment") return "нужна отработка";
+
+  // Расписание — рядовое занятие из расписания.
+  if (item.kind === "lesson") return "занятие по расписанию";
+
+  // Низкое освоение: готовность к событию (темы плана × прогресс по темам).
+  if (item.masteryPct != null) {
+    return `освоено ${Math.round(item.masteryPct)}%`;
+  }
+
+  // Дедлайн: дни до события — из daysLeft, иначе из даты.
+  const days = item.daysLeft ?? (item.date ? daysBetween(todayIso, item.date) : null);
+  if (days != null) {
+    if (days < 0) return "просрочено";
+    if (days === 0) return "сегодня";
+    return `через ${days} ${pluralRu(days, ["день", "дня", "дней"])}`;
+  }
+
+  return null;
+}
+
+/** Компактная строка рядового занятия — время, предмет, тема, причина. */
+function LessonRow({ item, todayIso }: { item: AgendaItem; todayIso: string }) {
   const Icon = KIND_ICON[item.kind] || CalendarDays;
+  const reason = agendaReason(item, todayIso);
   return (
-    <li className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm transition hover:bg-[var(--card)]">
+    <li className="flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm transition hover:bg-[var(--card)]">
       <span className="w-10 shrink-0 tabular-nums text-[var(--muted)]">{item.time || "—"}</span>
-      <span className={"grid h-6 w-6 shrink-0 place-items-center rounded-lg " + (KIND_TONE[item.kind] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200")} aria-hidden>
+      <span className={"mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg " + (KIND_TONE[item.kind] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200")} aria-hidden>
         <Icon className="h-3 w-3" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="font-medium">{item.subject || "Предмет"}</span>
         {item.title && item.subject && !item.title.startsWith(item.subject) ? (
           <span className="text-[var(--muted)]"> · {item.title}</span>
+        ) : null}
+        {reason ? (
+          <span data-reason className="mt-0.5 block text-[12px] text-[var(--muted)]">{reason}</span>
         ) : null}
       </span>
     </li>
@@ -101,6 +151,10 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
     const prep = isPrepTarget(item);
     const tone = KIND_TONE[item.kind] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200";
     const Icon = KIND_ICON[item.kind] || CalendarDays;
+    // Причина «почему в плане» — отдельная строка под заголовком.
+    const reason = agendaReason(item, todayIso);
+    // Не показываем готовность ещё раз, если она уже стала причиной.
+    const reasonIsMastery = item.masteryPct != null && reason === `освоено ${Math.round(item.masteryPct)}%`;
     return (
       <li
         key={item.id}
@@ -119,16 +173,18 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
                 {item.title}
               </span>
             </div>
+            {reason ? (
+              <p data-reason className="mt-0.5 text-[12px] text-[var(--muted)]">{reason}</p>
+            ) : null}
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--muted)]">
               <span className="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-1.5 py-0.5 font-semibold text-[var(--primary)]">
                 <CalendarDays className="h-3 w-3" /> {fmtDate(item.date)}{item.time ? " · " + item.time : ""}
               </span>
-              {item.masteryPct != null ? (
+              {item.masteryPct != null && !reasonIsMastery ? (
                 <span className="font-semibold text-[var(--primary)]">
                   готовность {item.masteryPct}%{item.daysLeft != null ? ` · через ${item.daysLeft} дн.` : ""}
                 </span>
               ) : null}
-              {item.meta ? <span>{item.meta}</span> : null}
             </div>
           </div>
         </div>
@@ -225,7 +281,7 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
                       {dayItems
                         .slice()
                         .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")))
-                        .map((item) => <LessonRow key={item.id} item={item} />)}
+                        .map((item) => <LessonRow key={item.id} item={item} todayIso={todayIso} />)}
                     </ol>
                   </div>
                 ))}

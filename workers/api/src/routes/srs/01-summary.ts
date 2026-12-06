@@ -5,6 +5,21 @@ import { UUID, subjectNames, loadCards, summarize, countNewQuestions } from "./s
 
 import type { SrsRouter } from "./types";
 
+/**
+ * Ф3-03: адрес изображения микропрепарата из медиа вопроса-источника.
+ *
+ * `questions.media` — jsonb-массив вида [{ "url": "...", ... }]; берём первый
+ * элемент с непустым url. Если медиа нет (или это не изображение) — null:
+ * карточка без картинки остаётся валидной, формат ответа не меняется.
+ */
+export function questionImageUrl(media: unknown): string | null {
+  if (!Array.isArray(media)) return null;
+  const first = media.find(
+    (item: any) => item && typeof item === "object" && typeof item.url === "string" && item.url.trim(),
+  );
+  return first ? String((first as any).url).trim() : null;
+}
+
 export function registerSummaryRoutes(srs: SrsRouter) {
 srs.get("/summary", requireAuth, async (c) => {
   const rid = requestId();
@@ -64,7 +79,7 @@ srs.post("/ensure", requireAuth, async (c) => {
     for (let from = 0; rows.length < count; from += PAGE) {
       let query = supabase
         .from("questions")
-        .select("id,text,answer,subject_id")
+        .select("id,text,answer,subject_id,media")
         .eq("is_published", true)
         .is("archived_at", null)
         .order("created_at", { ascending: true })
@@ -88,6 +103,8 @@ srs.post("/ensure", requireAuth, async (c) => {
         subject_id: (question as any).subject_id || null,
         subject_slug: subjectSlugs.get(String((question as any).subject_id || "")) || subjectSlug || null,
         topic: null,
+        // Ф3-03: картинка переносится из медиа вопроса-источника; пусто — null.
+        image_url: questionImageUrl((question as any).media),
         ease: 2.5,
         interval: 0,
         reps: 0,

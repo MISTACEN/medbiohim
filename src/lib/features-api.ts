@@ -143,6 +143,8 @@ export type SrsCard = {
   due_at: number;
   due_in_hours: number;
   reviewed_at?: string | null;
+  /** Ф3-03: изображение микропрепарата; null у карточек без медиа. */
+  image_url?: string | null;
 };
 export type SrsSummary = {
   due: number;

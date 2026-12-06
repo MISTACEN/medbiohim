@@ -1,19 +1,46 @@
 "use client";
 
 /**
- * Журнал преподавателя: фото распознаётся на устройстве, на сервер уходит
- * только ваша отметка «прочитал» — сам снимок и чужие строки не покидают
- * браузер. Показываем ровно одну строку: свою.
+ * Журнал преподавателя: фото распознаётся на устройстве, снимок и распознанный
+ * текст не уходят на сервер, чужие строки не покидают браузер — показываем
+ * ровно одну строку: свою.
+ *
+ * B-258: текст обещал отправку отметки «материал открыт», а запроса не было.
+ * Теперь отметка действительно отправляется — но только для материала из плана
+ * темы, если журнал открыт по ссылке `/journal?material=<id>`; сама страница
+ * больше ничего на сервер не отправляет.
  */
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Camera, Check, Copy, Loader2, ShieldCheck, TriangleAlert } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { markMaterialOpened } from "@/lib/api";
+import { describeApiError } from "@/lib/errors";
 import { isolateStudentRow } from "@/lib/journal";
 import { loadTesseract } from "@/lib/journal-ocr";
 
+/** Формат id материала — тот же, что принимает воркер (`materials/:id/open`). */
+const MATERIAL_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** В рамках вкладки повторно не отмечаем: отметка идемпотентна, но лишний POST не нужен. */
+const MARK_KEY_PREFIX = "mbh:journal:opened:";
+
+type JournalMark =
+  | { status: "idle"; materialId: "" }
+  | { status: "sending"; materialId: string }
+  | { status: "marked" | "failed" | "skipped"; materialId: string; message?: string };
+
+function alreadyMarked(materialId: string): boolean {
+  try { return window.sessionStorage.getItem(MARK_KEY_PREFIX + materialId) === "1"; } catch { return false; }
+}
+
+function rememberMarked(materialId: string): void {
+  try { window.sessionStorage.setItem(MARK_KEY_PREFIX + materialId, "1"); } catch { /* приватный режим */ }
+}
+
 export default function JournalPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const [mark, setMark] = useState<JournalMark>({ status: "idle", materialId: "" });
+  const markAttempts = useRef<Set<string>>(new Set());
   const [fullName, setFullName] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -31,6 +58,48 @@ export default function JournalPage() {
   }, [user?.name]);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  /**
+   * Отметка «материал открыт» для материала из плана темы. Один запрос на
+   * материал за жизнь страницы; повтор — только по кнопке «Повторить».
+   * Ошибка сервера не мешает OCR и не блокирует интерфейс.
+   */
+  const sendMark = useCallback(async (materialId: string, force = false) => {
+    if (!MATERIAL_ID_RE.test(materialId)) return;
+    if (!force) {
+      if (markAttempts.current.has(materialId)) return;
+      markAttempts.current.add(materialId);
+      if (alreadyMarked(materialId)) { setMark({ status: "marked", materialId }); return; }
+    }
+    setMark({ status: "sending", materialId });
+    try {
+      const result = await markMaterialOpened(materialId);
+      if (result.ok) {
+        rememberMarked(materialId);
+        setMark({ status: "marked", materialId });
+      } else {
+        setMark({ status: "failed", materialId, message: describeApiError(result.error) });
+      }
+    } catch {
+      setMark({ status: "failed", materialId, message: "Сервер не ответил" });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authLoading) return;
+    const fromUrl = new URLSearchParams(window.location.search).get("material") || "";
+    const materialId = MATERIAL_ID_RE.test(fromUrl) ? fromUrl : "";
+    if (!materialId) {
+      setMark({ status: "skipped", materialId: "", message: "страница открыта не из плана темы" });
+      return;
+    }
+    if (!user) {
+      if (alreadyMarked(materialId)) { setMark({ status: "marked", materialId }); return; }
+      setMark({ status: "skipped", materialId, message: "войдите, чтобы отметка сохранилась" });
+      return;
+    }
+    void sendMark(materialId);
+  }, [authLoading, user, sendMark]);
 
   function pickPhoto(file: File | null) {
     setError(""); setRow(null); setNotFound(false); setCopied(false);
@@ -165,8 +234,31 @@ export default function JournalPage() {
       )}
 
       <section className="rounded-xl border border-[var(--border)] p-3 text-xs leading-relaxed text-slate-500">
-        <b className="text-slate-700">Что остаётся на устройстве.</b> Снимок и распознанный текст не загружаются на сервер;
-        OCR-движок скачивается один раз и работает локально. На сервер можно отправить только отметку «материал открыт» из плана темы.
+        <b className="text-slate-700">Что остаётся на устройстве.</b> Снимок и распознанный текст на сервер не загружаются;
+        OCR-движок скачивается один раз и работает локально. Единственный запрос этой страницы — отметка «материал открыт»
+        для материала из плана темы, если журнал открыт по ссылке <code>/journal?material=…</code>: передаются только id
+        материала и время, без фото, текста и оценок. Без такой ссылки страница не отправляет ничего.
+        <div className="mt-2 border-t border-[var(--border)] pt-2" aria-live="polite">
+          {mark.status === "sending" && <span>Отправляем отметку «материал открыт»…</span>}
+          {mark.status === "marked" && (
+            <span className="inline-flex items-center gap-1 font-medium text-[var(--status-ok-fg)]">
+              <Check className="h-3.5 w-3.5" /> Материал отмечен открытым в плане темы.
+            </span>
+          )}
+          {mark.status === "skipped" && <span>Отметка не отправлена: {mark.message}.</span>}
+          {mark.status === "failed" && (
+            <span className="inline-flex flex-wrap items-center gap-2">
+              <span className="text-[var(--status-critical-fg)]">Отметку отправить не удалось: {mark.message}.</span>
+              <button
+                type="button"
+                onClick={() => void sendMark(mark.materialId, true)}
+                className="rounded-lg border border-[var(--border)] px-2 py-0.5 font-semibold text-indigo-700"
+              >
+                Повторить
+              </button>
+            </span>
+          )}
+        </div>
       </section>
     </main>
   );

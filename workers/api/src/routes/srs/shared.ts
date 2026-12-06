@@ -2,7 +2,7 @@
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const CARD_FIELDS =
-  "id,user_id,source_type,source_id,front,back,subject_id,subject_slug,topic,ease,interval,reps,due_at,reviewed_at,stability,difficulty,state,lapses,created_at,updated_at";
+  "id,user_id,source_type,source_id,front,back,subject_id,subject_slug,topic,ease,interval,reps,due_at,reviewed_at,stability,difficulty,state,lapses,image_url,created_at,updated_at";
 
 export type SrsRow = {
   id?: string;
@@ -19,6 +19,7 @@ export type SrsRow = {
   reps?: number | string | null;
   due_at?: string | null;
   reviewed_at?: string | null;
+  image_url?: string | null;
 };
 
 export function toEpoch(value: unknown, fallback: number): number {
@@ -49,6 +50,9 @@ export function formatCard(row: SrsRow, subjectNames: Map<string, string>, now: 
     due_at: dueAt,
     due_in_hours: Math.round(((dueAt - now) / 3600) * 10) / 10,
     reviewed_at: row.reviewed_at || null,
+    // Ф3-03: изображение микропрепарата; у карточек без медиа — null, а не undefined,
+    // чтобы поле присутствовало в ответе и старые клиенты не падали.
+    image_url: row.image_url ? String(row.image_url) : null,
   };
 }
 

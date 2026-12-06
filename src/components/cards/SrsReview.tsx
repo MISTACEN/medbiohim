@@ -26,6 +26,7 @@ import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import { describeApiError } from "@/lib/errors";
 import { isQueuedResponse, pendingWrites, submitOrQueue } from "@/lib/offline";
 import { CardText } from "@/components/cards/CardText";
+import { ImageLightbox } from "@/components/media/ImageLightbox";
 import {
   SrsCardEditor, SrsCardMenu, SrsDeleteConfirm, SrsHardCounter, SrsHardEmpty, SrsHardToggle, SrsRatingBar,
   type Rating,
@@ -557,6 +558,19 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
             />
           ) : (
             <>
+              {/* Ф3-03: изображение микропрепарата над текстом. Показывается на
+                  обеих сторонах (вопрос и ответ — это один и тот же препарат);
+                  лайтбокс — существующий ImageLightbox, без вложенной кнопки
+                  внутрь кнопки-карточки. */}
+              {card.image_url ? (
+                <ImageLightbox
+                  src={card.image_url}
+                  alt="Микропрепарат к карточке"
+                  caption="Микропрепарат"
+                  className="overflow-hidden rounded-xl border border-[var(--border)]"
+                  imageClassName="max-h-[420px] w-full object-contain"
+                />
+              ) : null}
               <button
                 ref={cardButtonRef}
                 type="button"
