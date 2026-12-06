@@ -23,6 +23,7 @@ import {
   mapItem,
   notify,
   readSettings,
+  resolvePublishStatus,
   rolesOf,
   saveVersion,
   staffIds,
@@ -252,7 +253,9 @@ workshop.post("/items", requireAuth, async (c) => {
     subjectId = suggestions[0]?.id ?? null;
   }
   const settings = await readSettings(c);
-  const status = settings.moderation_mode === "manual" && !(input.status === "draft") ? "pending" : "published";
+  // B-261: раньше `status: "draft"` опубликовывал материал немедленно —
+  // решение вынесено в `resolvePublishStatus`, чтобы поведение проверялось тестом.
+  const status = resolvePublishStatus(settings.moderation_mode, input.status);
   const title = String(input.title || "").trim().slice(0, 160)
     || defaultTitle(kind, null, input.topic, fileRows[0]?.original_name);
 

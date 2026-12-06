@@ -156,3 +156,18 @@ export async function staffIds(c: any): Promise<string[]> {
 export async function authorOrStaff(c: any, item: any): Promise<boolean> {
   return String(item?.author_id) === String(c.get("user").id) || await isStaff(c);
 }
+
+/**
+ * B-261: статус публикации материала Workshop.
+ *
+ * Черновик остаётся черновиком; в ручном режиме модерации всё остальное уходит
+ * на проверку; в открытом режиме публикуется сразу. Раньше `status: "draft"`
+ * попадал в ветку «опубликовано» — материал обходил модерацию.
+ */
+export function resolvePublishStatus(
+  moderationMode: string | null | undefined,
+  requested: string | null | undefined,
+): "draft" | "pending" | "published" {
+  if (requested === "draft") return "draft";
+  return moderationMode === "manual" ? "pending" : "published";
+}
