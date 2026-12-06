@@ -8,6 +8,7 @@ import { registerReviewRoutes } from "./srs/03-review";
 import { registerDeleteRoutes } from "./srs/04-delete";
 import { registerDueRoutes } from "./srs/05-due";
 import { registerRootRoutes } from "./srs/06-root";
+import { registerAdminImageRoutes } from "./srs/07-admin-images";
 export { nextReviewState } from "./srs/fsrs";
 export { isHardCard, hardStats, HARD_EASE_THRESHOLD, HARD_OVERDUE_DAYS } from "./srs/hard";
 export type { FsrsCardState } from "./srs/fsrs";
@@ -20,5 +21,6 @@ registerReviewRoutes(srs);
 registerDeleteRoutes(srs);
 registerDueRoutes(srs);
 registerRootRoutes(srs);
+registerAdminImageRoutes(srs);
 
 export default srs;
