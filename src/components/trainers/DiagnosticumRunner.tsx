@@ -45,6 +45,8 @@ import { useDiagnosticumTextMode } from "@/components/trainers/use-diagnosticum-
 import { useDiagnosticumParts } from "@/components/trainers/use-diagnosticum-parts";
 import { useDiagnosticumHint, useDiagnosticumRepeat } from "@/components/trainers/use-diagnosticum-actions";
 import { DiagnosticumResultPanel } from "@/components/trainers/DiagnosticumResultPanel";
+import { useDiagnosticumModeSwitcher } from "@/components/trainers/use-diagnosticum-mode";
+import type { ModeSnapshot } from "@/components/trainers/diagnosticum-mode-switch";
 import {
   DiagnosticumExamProgress,
   DiagnosticumExamResult,
@@ -145,25 +147,28 @@ export function DiagnosticumRunner({
     };
   }, []);
 
-  // Смена режима снаружи должна сбросить текущее задание, иначе останется
-  // картинка и вопрос предыдущего формата.
-  useEffect(() => {
-    if (controlledMode) setLocalMode(controlledMode);
-  }, [controlledMode]);
-
-  useEffect(() => {
-    setAttempt(null);
-    setResult(null);
-    setSelected({});
-    setTextValues({});
-    resetHints();
-    setExam(null);
-    setTimedOut(false);
-    resetRepeat();
-    setNotice(null);
-    resumeTried.current = false;
-    setResumedNote(false);
-  }, [mode, resetHints, resetRepeat, setSelected]);
+  // B-257 / Ф3-05: снимок режима, восстановление и `?mode=` — в хуке.
+  const { selectMode } = useDiagnosticumModeSwitcher({
+    mode,
+    setMode: setLocalMode,
+    controlledMode,
+    snapshot: { attempt, result, selected, textValues } satisfies ModeSnapshot,
+    restore: (back) => {
+      setAttempt(back?.attempt ?? null);
+      setResult(back?.result ?? null);
+      setSelected(back?.selected ?? {});
+      setTextValues(back?.textValues ?? {});
+    },
+    afterSwitch: () => {
+      resetHints();
+      setExam(null);
+      setTimedOut(false);
+      resetRepeat();
+      setNotice(null);
+      resumeTried.current = false;
+      setResumedNote(false);
+    },
+  });
 
   // Восстановление экзамена после перезагрузки. Одного раза на вход в режим
   // достаточно: дальше серия живёт в состоянии, а не в хранилище.
@@ -484,11 +489,7 @@ export function DiagnosticumRunner({
         overview={overview}
         mode={mode}
         showModeChips={showModeChips}
-        onSelectMode={(next) => {
-          setLocalMode(next);
-          setAttempt(null);
-          setResult(null);
-        }}
+        onSelectMode={selectMode}
         section={section}
         onSectionChange={setSection}
         examLength={examLength}
