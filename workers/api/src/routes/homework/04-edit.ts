@@ -57,6 +57,8 @@ homework.patch("/:id", requireAuth, async (c) => {
     
     // Роль teacher не даёт прав на чужие группы: область складывается из
     // авторства, явного проверяющего и назначенных групп/студентов (§10).
+    // capability: personal.homework.manage — закрыто владением (created_by),
+    // членством в группе и областью преподавателя (loadTeacherScope).
     if (!isManager) {
       if (isTeacher) {
         const scope = await loadTeacherScope(db, user.id);

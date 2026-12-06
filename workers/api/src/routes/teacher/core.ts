@@ -13,7 +13,7 @@ import {
 } from "../../lib/permissions";
 import { describeScope, loadTeacherScope } from "../../lib/teacher-scope";
 
-import { UUID, error, scopedHomeworks, scopedSubmissions, studentDirectory, teacherSubjects, uniqueIds, type TeacherEnv } from "./_shared";
+import { UUID, error, scopedHomeworks, scopedSubmissions, studentDirectory, subjectTargetIsTeacher, teacherSubjects, uniqueIds, type TeacherEnv } from "./_shared";
 
 const teacher = new Hono<TeacherEnv>();
 
@@ -216,8 +216,10 @@ teacher.put("/subjects", requireAuth, async (c) => {
   if (subjectIds.length > 200) return error(c, rid, 422, "VALIDATION_ERROR", "Максимум 200 предметов");
 
   try {
-    // Учитель должен существовать; роль не навязываем — панель уже листает
-    // только преподавателей, а серверная проверка роли учителями отдельно.
+    // Учитель должен существовать; набор предметов выдаём только аккаунту с
+    // ролью teacher (или admin, который тоже ведёт занятия). Без проверки роли
+    // админ записывал предметы студенту — инвариант «teacher_subjects только у
+    // teacher» не держался (B-265).
     const { data: teacher, error: teacherError } = await db
       .from("users")
       .select("id")
@@ -225,6 +227,9 @@ teacher.put("/subjects", requireAuth, async (c) => {
       .maybeSingle();
     if (teacherError) throw teacherError;
     if (!teacher) return error(c, rid, 404, "NOT_FOUND", "Преподаватель не найден");
+    if (!(await subjectTargetIsTeacher(db, teacherId))) {
+      return error(c, rid, 422, "VALIDATION_ERROR", "Предметы назначаются только преподавателю");
+    }
 
     // Предметы должны существовать: иначе тишина при опечатке id.
     const { data: subjectRows, error: subjectsError } = await db

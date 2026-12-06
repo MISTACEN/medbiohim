@@ -13,10 +13,10 @@
 <!-- gen:summary:start -->
 - Ролей: **4** (admin, teacher, student, moderator).
 - Capability в серверной модели: **14** (`workers/api/src/lib/permissions.ts:22-36`).
-- Проверок прав в маршрутах Worker: **63** в 22 файлах, покрывают **58** маршрутов.
-- RLS-политик (итоговое состояние после drop/create): **209** на 102 таблицах; из них с явной ролью или групповой функцией: **38**.
-- Миграций просмотрено: **386** (database/migrations, supabase/migrations, backend/database/migrations).
-- Capability, которые где-либо передаются в проверку по имени: **2** из 14.
+- Проверок прав в маршрутах Worker: **62** в 22 файлах, покрывают **58** маршрутов.
+- RLS-политик (итоговое состояние после drop/create): **225** на 104 таблицах; из них с явной ролью или групповой функцией: **51**.
+- Миграций просмотрено: **393** (database/migrations, supabase/migrations, backend/database/migrations).
+- Capability, которые где-либо передаются в проверку по имени: **3** из 14.
 <!-- gen:summary:end -->
 
 ## 1. Модель: роль → capability
@@ -38,7 +38,7 @@
 | `admin.settings.manage` | да | — | — | — | 0 | admin |
 | `admin.audit.view` | да | — | — | — | 0 | admin |
 | `teacher.content.manage` | да | да | — | — | 10 | admin, teacher |
-| `teacher.tests.publish` | да | да | — | — | 0 | admin, teacher |
+| `teacher.tests.publish` | да | да | — | — | 1 | admin, teacher |
 | `teacher.results.view` | да | да | — | — | 9 | admin, teacher |
 | `teacher.submissions.grade` | да | да | — | — | 0 | admin, teacher |
 | `workshop.publish` | да | — | да | да | 0 | admin, student, moderator |
@@ -78,9 +78,9 @@
 | `teacher.content.manage` | GET `/teacher/tests` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:26` | `requireTeachingCapability` |
 | `teacher.content.manage` | POST `/teacher/tests` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:98` | `requireTeachingCapability` |
 | `teacher.content.manage` | PATCH `/teacher/tests/:id` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:207` | `requireTeachingCapability` |
-| `teacher.content.manage` | DELETE `/teacher/tests/:id` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:254` | `requireTeachingCapability` |
+| `teacher.content.manage` | DELETE `/teacher/tests/:id` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:260` | `requireTeachingCapability` |
 | `teacher.content.manage` | GET `/tests/preview/:id` | gatedModule("subjects") | `workers/api/src/routes/tests/03-banks.ts:15` | `requireTeachingCapability` |
-| `teacher.tests.publish` | — | — | — | **нет проверки по имени capability** (держатели: admin, teacher) |
+| `teacher.tests.publish` | PATCH `/teacher/tests/:id` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:238` | `requireTeachingCapability` |
 | `teacher.results.view` | GET `/teacher/test-assignments` | requireAuth (внутри) | `workers/api/src/routes/teacher/assigned-tests/02-list.ts:24` | `requireTeachingCapability` |
 | `teacher.results.view` | GET `/teacher/test-assignments/:id/analytics` | requireAuth (внутри) | `workers/api/src/routes/teacher/assigned-tests/04-analytics.ts:12` | `requireTeachingCapability` |
 | `teacher.results.view` | GET `/teacher/test-assignments/:id/export` | requireAuth (внутри) | `workers/api/src/routes/teacher/assigned-tests/05-export.ts:12` | `requireTeachingCapability` |
@@ -116,25 +116,23 @@
 | роль | `admin` | PATCH `/groups/:id/members/:userId` | studentOnly + teacherBlock | `workers/api/src/routes/groups.ts:268` |
 | роль | `admin` | DELETE `/groups/:id/members/:userId` | studentOnly + teacherBlock | `workers/api/src/routes/groups.ts:300` |
 | область | `область преподавателя` | GET `/homeworks/:id/submissions` | studentOnly + teacherBlock | `workers/api/src/routes/homework/03-submissions.ts:36` |
-| область | `область преподавателя` | PATCH `/homeworks/:id` | studentOnly + teacherBlock | `workers/api/src/routes/homework/04-edit.ts:63` |
-| область | `область преподавателя` | DELETE `/homeworks/:id` | studentOnly + teacherBlock | `workers/api/src/routes/homework/04-edit.ts:140` |
-| область | `область преподавателя` | — (помощник `submissions.ts`) | studentOnly + teacherBlock | `workers/api/src/routes/submissions.ts:19` |
-| область | `область преподавателя` | — (помощник `submissions.ts`) | studentOnly + teacherBlock | `workers/api/src/routes/submissions.ts:37` |
-| роль | `teacher\|moderator\|admin` | POST `/submissions/:id/grade` | studentOnly + teacherBlock | `workers/api/src/routes/submissions.ts:87` |
-| область | `область преподавателя` | POST `/submissions/:id/grade` | studentOnly + teacherBlock | `workers/api/src/routes/submissions.ts:98` |
-| роль | `teacher\|moderator\|admin` | POST `/submissions/:id/return` | studentOnly + teacherBlock | `workers/api/src/routes/submissions.ts:148` |
-| область | `область преподавателя` | POST `/submissions/:id/return` | studentOnly + teacherBlock | `workers/api/src/routes/submissions.ts:159` |
+| область | `область преподавателя` | PATCH `/homeworks/:id` | studentOnly + teacherBlock | `workers/api/src/routes/homework/04-edit.ts:65` |
+| область | `область преподавателя` | DELETE `/homeworks/:id` | studentOnly + teacherBlock | `workers/api/src/routes/homework/04-edit.ts:142` |
+| область | `область преподавателя` | — (помощник `submissions.ts`) | authorOnly | `workers/api/src/routes/submissions.ts:19` |
+| область | `область преподавателя` | — (помощник `submissions.ts`) | authorOnly | `workers/api/src/routes/submissions.ts:37` |
+| область | `область преподавателя` | POST `/submissions/:id/grade` | authorOnly | `workers/api/src/routes/submissions.ts:98` |
+| область | `область преподавателя` | POST `/submissions/:id/return` | authorOnly | `workers/api/src/routes/submissions.ts:159` |
 | роль | `admin` | POST `/teacher/assignments` | requireAuth (внутри) | `workers/api/src/routes/teacher/assignments.ts:70` |
 | роль | `admin` | DELETE `/teacher/assignments/:id` | requireAuth (внутри) | `workers/api/src/routes/teacher/assignments.ts:119` |
 | роль | `admin` | PATCH `/teacher/assignments/:id/detail` | requireAuth (внутри) | `workers/api/src/routes/teacher/assignments.ts:141` |
 | роль | `admin` | GET `/teacher/candidates` | requireAuth (внутри) | `workers/api/src/routes/teacher/core.ts:123` |
 | роль | `admin` | PUT `/teacher/subjects` | requireAuth (внутри) | `workers/api/src/routes/teacher/core.ts:206` |
-| роль | `admin` | PATCH `/teacher/tests/:id/owner` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:280` |
-| роль | `admin` | PATCH `/teacher/tests/:id/visibility` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:317` |
-| роль | `moderator\|admin` | GET `/workshop/settings` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:59` |
-| роль | `moderator\|admin` | GET `/workshop/items` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:89` |
-| роль | `moderator\|admin` | GET `/workshop/items/:id` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:151` |
-| роль | `moderator\|admin` | POST `/workshop/items` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:171` |
+| роль | `admin` | PATCH `/teacher/tests/:id/owner` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:286` |
+| роль | `admin` | PATCH `/teacher/tests/:id/visibility` | requireAuth (внутри) | `workers/api/src/routes/teacher/tests.ts:323` |
+| роль | `moderator\|admin` | GET `/workshop/settings` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:60` |
+| роль | `moderator\|admin` | GET `/workshop/items` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:90` |
+| роль | `moderator\|admin` | GET `/workshop/items/:id` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:152` |
+| роль | `moderator\|admin` | POST `/workshop/items` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/catalog.ts:172` |
 | владение | `автор или staff` | PATCH `/workshop/items/:id` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/items.ts:26` |
 | роль | `moderator\|admin` | PATCH `/workshop/items/:id` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/items.ts:42` |
 | владение | `автор или staff` | POST `/workshop/items/:id/visibility` | gatedModule("workshop") + denyRoles | `workers/api/src/routes/workshop/items.ts:71` |
@@ -171,6 +169,7 @@
 | `homeworks` | `homework_insert_authenticated` | insert | владелец / authenticated | `database/migrations/20261030_rls_consolidation.sql:78` |
 | `homeworks` | `homework_select_authenticated` | select | владелец / authenticated | `database/migrations/20261030_rls_consolidation.sql:64` |
 | `homeworks` | `homework_update_authenticated` | update | группа (староста/член) | `database/migrations/20261030_rls_consolidation.sql:101` |
+| `homeworks` | `homeworks_select_teacher_scope` | select | teacher | `database/migrations/20261207140000_rls_holder_tables.sql:273` |
 | `moderation_actions` | `moderation_actions_staff_read` | select | admin, moderator | `database/migrations/20261031_workshop_and_governance.sql:291` |
 | `moderation_actions` | `moderation_actions_staff_update` | update | admin, moderator | `database/migrations/20261031_workshop_and_governance.sql:299` |
 | `moderation_actions` | `moderation_actions_staff_write` | insert | admin, moderator | `database/migrations/20261031_workshop_and_governance.sql:295` |
@@ -178,7 +177,8 @@
 | `my_assignments` | `my_assignments_insert_own` | insert | владелец / authenticated | `database/migrations/20261028_my_assignments.sql:35` |
 | `my_assignments` | `my_assignments_select_own` | select | владелец / authenticated | `database/migrations/20261028_my_assignments.sql:28` |
 | `my_assignments` | `my_assignments_update_own` | update | владелец / authenticated | `database/migrations/20261028_my_assignments.sql:42` |
-| `questions` | — | — | — | **политик в миграциях нет** |
+| `questions` | `questions_select_author_teacher` | select | admin, moderator, teacher | `database/migrations/20261207140000_rls_holder_tables.sql:184` |
+| `questions` | `questions_write_admin` | all | admin | `database/migrations/20261207140000_rls_holder_tables.sql:201` |
 | `roles` | — | — | — | **политик в миграциях нет** |
 | `site_content` | `site_content_admin_dashboard_insert` | insert | admin | `supabase/migrations/20261015113039_admin_site_content_access.sql:28` |
 | `site_content` | `site_content_admin_dashboard_update` | update | admin | `supabase/migrations/20261015113039_admin_site_content_access.sql:38` |
@@ -186,19 +186,31 @@
 | `subjects` | `subjects_read_all` | select | владелец / authenticated | `database/migrations/004_rls_basic.sql:15` |
 | `teacher_assignments` | `teacher_assignments_delete_admin_v1` | delete | admin | `supabase/migrations/20261105090000_teacher_assignments.sql:89` |
 | `teacher_assignments` | `teacher_assignments_insert_admin_v1` | insert | admin | `supabase/migrations/20261105090000_teacher_assignments.sql:68` |
-| `teacher_assignments` | `teacher_assignments_select_scope_v1` | select | admin | `supabase/migrations/20261105090000_teacher_assignments.sql:54` |
+| `teacher_assignments` | `teacher_assignments_select_scope_v2` | select | admin, teacher | `database/migrations/20261207140000_rls_holder_tables.sql:211` |
 | `teacher_assignments` | `teacher_assignments_update_admin_v1` | update | admin | `supabase/migrations/20261105090000_teacher_assignments.sql:78` |
 | `teacher_subjects` | `teacher_subjects_delete_admin_v1` | delete | admin | `supabase/migrations/20261106120000_teacher_catalog.sql:82` |
 | `teacher_subjects` | `teacher_subjects_insert_admin_v1` | insert | admin | `supabase/migrations/20261106120000_teacher_catalog.sql:61` |
-| `teacher_subjects` | `teacher_subjects_select_scope_v1` | select | admin | `supabase/migrations/20261106120000_teacher_catalog.sql:48` |
+| `teacher_subjects` | `teacher_subjects_select_scope_v2` | select | admin, teacher | `database/migrations/20261207140000_rls_holder_tables.sql:224` |
 | `teacher_subjects` | `teacher_subjects_update_admin_v1` | update | admin | `supabase/migrations/20261106120000_teacher_catalog.sql:71` |
-| `test_answers` | `test_answers_owner_after_submit` | select | владелец / authenticated | `database/migrations/20261013_secure_test_answer_review.sql:5` |
+| `test_answers` | `test_answers_owner_after_submit` | select | владелец / authenticated | `database/migrations/20261207_question_match_grading.sql:5` |
+| `test_answers` | `test_answers_select_own_or_teacher` | select | admin, teacher | `database/migrations/20261207140000_rls_holder_tables.sql:138` |
+| `test_answers` | `test_answers_write_own` | all | владелец / authenticated | `database/migrations/20261207140000_rls_holder_tables.sql:165` |
 | `test_assignment_students` | `test_assignment_students_select_own_v2` | select | владелец / authenticated | `supabase/migrations/20261108160000_assignment_rls_recursion.sql:38` |
+| `test_assignment_students` | `test_assignment_students_teacher_write` | all | teacher | `database/migrations/20261207140000_rls_holder_tables.sql:250` |
 | `test_assignments` | `test_assignments_select_teacher_or_group_v2` | select | владелец / authenticated | `supabase/migrations/20261108160000_assignment_rls_recursion.sql:30` |
+| `test_assignments` | `test_assignments_teacher_write` | all | teacher | `database/migrations/20261207140000_rls_holder_tables.sql:235` |
 | `test_attempts` | `attempts_own` | all | владелец / authenticated | `database/migrations/004_rls_basic.sql:18` |
+| `test_attempts` | `test_attempts_insert_own` | insert | владелец / authenticated | `database/migrations/20261207140000_rls_holder_tables.sql:124` |
+| `test_attempts` | `test_attempts_select_own_or_teacher` | select | admin, teacher | `database/migrations/20261207140000_rls_holder_tables.sql:103` |
+| `test_attempts` | `test_attempts_update_own` | update | владелец / authenticated | `database/migrations/20261207140000_rls_holder_tables.sql:129` |
 | `test_preparation_results` | — | — | — | **политик в миграциях нет** |
-| `test_questions` | — | — | — | **политик в миграциях нет** |
+| `test_questions` | `test_questions_select_published_or_author` | select | admin | `database/migrations/20261207140000_rls_holder_tables.sql:70` |
+| `test_questions` | `test_questions_write_author_teacher` | all | teacher | `database/migrations/20261207140000_rls_holder_tables.sql:82` |
+| `tests` | `tests_delete_author_teacher` | delete | admin, teacher | `database/migrations/20261207140000_rls_holder_tables.sql:59` |
+| `tests` | `tests_insert_author_teacher` | insert | teacher | `database/migrations/20261207140000_rls_holder_tables.sql:39` |
 | `tests` | `tests_read_published` | select | владелец / authenticated | `database/migrations/004_rls_basic.sql:17` |
+| `tests` | `tests_select_catalog_or_author` | select | admin | `database/migrations/20261207140000_rls_holder_tables.sql:30` |
+| `tests` | `tests_update_author_teacher` | update | admin, teacher | `database/migrations/20261207140000_rls_holder_tables.sql:47` |
 | `user_roles` | `user_roles_delete_admin_v1` | delete | admin | `supabase/migrations/20261016160523_admin_user_directory_rls.sql:47` |
 | `user_roles` | `user_roles_insert_admin_v1` | insert | admin | `supabase/migrations/20261016160523_admin_user_directory_rls.sql:38` |
 | `user_roles` | `user_roles_select_authenticated` | select | admin | `database/migrations/20261030_rls_consolidation.sql:38` |
@@ -230,9 +242,12 @@
 | `homework_submissions` | `homework_submissions_update` | update | admin, moderator, teacher | — | `database/migrations/20260918_runtime_contract_security_reconcile.sql:26` |
 | `homeworks` | `homework_delete_authenticated` | delete | — | да | `database/migrations/20261030_rls_consolidation.sql:115` |
 | `homeworks` | `homework_update_authenticated` | update | — | да | `database/migrations/20261030_rls_consolidation.sql:101` |
+| `homeworks` | `homeworks_select_teacher_scope` | select | teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:273` |
 | `moderation_actions` | `moderation_actions_staff_read` | select | admin, moderator | — | `database/migrations/20261031_workshop_and_governance.sql:291` |
 | `moderation_actions` | `moderation_actions_staff_update` | update | admin, moderator | — | `database/migrations/20261031_workshop_and_governance.sql:299` |
 | `moderation_actions` | `moderation_actions_staff_write` | insert | admin, moderator | — | `database/migrations/20261031_workshop_and_governance.sql:295` |
+| `questions` | `questions_select_author_teacher` | select | admin, moderator, teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:184` |
+| `questions` | `questions_write_admin` | all | admin | — | `database/migrations/20261207140000_rls_holder_tables.sql:201` |
 | `schedule_entries` | `schedule_entries_read_v3` | select | admin, moderator, teacher | — | `database/migrations/20260918_rls_policy_and_rpc_hardening.sql:41` |
 | `schedules` | `schedules_read_v3` | select | admin, moderator, teacher | — | `database/migrations/20260918_rls_policy_and_rpc_hardening.sql:55` |
 | `site_content` | `site_content_admin_dashboard_insert` | insert | admin | — | `supabase/migrations/20261015113039_admin_site_content_access.sql:28` |
@@ -241,12 +256,22 @@
 | `staff_requests` | `staff_requests_admin` | all | admin | — | `database/migrations/20261031_workshop_and_governance.sql:285` |
 | `teacher_assignments` | `teacher_assignments_delete_admin_v1` | delete | admin | — | `supabase/migrations/20261105090000_teacher_assignments.sql:89` |
 | `teacher_assignments` | `teacher_assignments_insert_admin_v1` | insert | admin | — | `supabase/migrations/20261105090000_teacher_assignments.sql:68` |
-| `teacher_assignments` | `teacher_assignments_select_scope_v1` | select | admin | — | `supabase/migrations/20261105090000_teacher_assignments.sql:54` |
+| `teacher_assignments` | `teacher_assignments_select_scope_v2` | select | admin, teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:211` |
 | `teacher_assignments` | `teacher_assignments_update_admin_v1` | update | admin | — | `supabase/migrations/20261105090000_teacher_assignments.sql:78` |
 | `teacher_subjects` | `teacher_subjects_delete_admin_v1` | delete | admin | — | `supabase/migrations/20261106120000_teacher_catalog.sql:82` |
 | `teacher_subjects` | `teacher_subjects_insert_admin_v1` | insert | admin | — | `supabase/migrations/20261106120000_teacher_catalog.sql:61` |
-| `teacher_subjects` | `teacher_subjects_select_scope_v1` | select | admin | — | `supabase/migrations/20261106120000_teacher_catalog.sql:48` |
+| `teacher_subjects` | `teacher_subjects_select_scope_v2` | select | admin, teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:224` |
 | `teacher_subjects` | `teacher_subjects_update_admin_v1` | update | admin | — | `supabase/migrations/20261106120000_teacher_catalog.sql:71` |
+| `test_answers` | `test_answers_select_own_or_teacher` | select | admin, teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:138` |
+| `test_assignment_students` | `test_assignment_students_teacher_write` | all | teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:250` |
+| `test_assignments` | `test_assignments_teacher_write` | all | teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:235` |
+| `test_attempts` | `test_attempts_select_own_or_teacher` | select | admin, teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:103` |
+| `test_questions` | `test_questions_select_published_or_author` | select | admin | — | `database/migrations/20261207140000_rls_holder_tables.sql:70` |
+| `test_questions` | `test_questions_write_author_teacher` | all | teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:82` |
+| `tests` | `tests_delete_author_teacher` | delete | admin, teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:59` |
+| `tests` | `tests_insert_author_teacher` | insert | teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:39` |
+| `tests` | `tests_select_catalog_or_author` | select | admin | — | `database/migrations/20261207140000_rls_holder_tables.sql:30` |
+| `tests` | `tests_update_author_teacher` | update | admin, teacher | — | `database/migrations/20261207140000_rls_holder_tables.sql:47` |
 | `user_roles` | `user_roles_delete_admin_v1` | delete | admin | — | `supabase/migrations/20261016160523_admin_user_directory_rls.sql:47` |
 | `user_roles` | `user_roles_insert_admin_v1` | insert | admin | — | `supabase/migrations/20261016160523_admin_user_directory_rls.sql:38` |
 | `user_roles` | `user_roles_select_authenticated` | select | admin | — | `database/migrations/20261030_rls_consolidation.sql:38` |
@@ -290,32 +315,15 @@
 | `admin.modules.manage` | admin | роль `admin`: 14 вызовов `requireAdmin`, напр. `workers/api/src/routes/groups.ts:104`; гранулярность capability не применяется |
 | `admin.settings.manage` | admin | роль `admin`: 14 вызовов `requireAdmin`, напр. `workers/api/src/routes/groups.ts:104`; гранулярность capability не применяется |
 | `admin.audit.view` | admin | роль `admin`: 14 вызовов `requireAdmin`, напр. `workers/api/src/routes/groups.ts:104`; гранулярность capability не применяется |
-| `teacher.tests.publish` | admin, teacher | в файлах, читающих `tests`: `requireAdmin` — напр. `workers/api/src/routes/teacher/assignments.ts:70` |
-| `teacher.submissions.grade` | admin, teacher | в файлах, читающих `homework_submissions`: `requireContentOwnership`, `isWithinTeachingScope`, `canReviewSubmission`, `STAFF_ROLES`, `requireAdmin` — напр. `workers/api/src/routes/admin-parity/homeworks.ts:147` |
-| `workshop.publish` | admin, student, moderator | в файлах, читающих `workshop_items`: `isStaff`, `authorOrStaff` — напр. `workers/api/src/routes/workshop/catalog.ts:59` |
-| `workshop.moderate` | admin, moderator | в файлах, читающих `workshop_items`: `isStaff`, `authorOrStaff` — напр. `workers/api/src/routes/workshop/catalog.ts:59` |
-| `personal.homework.manage` | admin, teacher, student | в файлах, читающих `homeworks`: `requireContentOwnership`, `isWithinTeachingScope`, `canReviewSubmission`, `STAFF_ROLES`, `requireAdmin` — напр. `workers/api/src/routes/admin-parity/homeworks.ts:147` |
+| `teacher.submissions.grade` | admin, teacher | в файлах, читающих `homework_submissions`: `requireContentOwnership`, `isWithinTeachingScope`, `canReviewSubmission`, `requireAdmin` — напр. `workers/api/src/routes/admin-parity/homeworks.ts:147` |
+| `workshop.publish` | admin, student, moderator | в файлах, читающих `workshop_items`: `isStaff`, `authorOrStaff` — напр. `workers/api/src/routes/workshop/catalog.ts:60` |
+| `workshop.moderate` | admin, moderator | в файлах, читающих `workshop_items`: `isStaff`, `authorOrStaff` — напр. `workers/api/src/routes/workshop/catalog.ts:60` |
+| `personal.homework.manage` | admin, teacher, student | в файлах, читающих `homeworks`: `requireContentOwnership`, `isWithinTeachingScope`, `canReviewSubmission`, `requireAdmin` — напр. `workers/api/src/routes/admin-parity/homeworks.ts:147` |
 
 ### B. Capability без RLS-политики, где упомянута роль-держатель
 
 | capability | таблица без политики с ролью-держателем | держатели |
 | --- | --- | --- |
-| `teacher.content.manage` | `questions` | teacher |
-| `teacher.content.manage` | `teacher_assignments` | teacher |
-| `teacher.content.manage` | `teacher_subjects` | teacher |
-| `teacher.content.manage` | `test_answers` | teacher |
-| `teacher.content.manage` | `test_assignment_students` | teacher |
-| `teacher.content.manage` | `test_assignments` | teacher |
-| `teacher.content.manage` | `test_attempts` | teacher |
-| `teacher.content.manage` | `test_questions` | teacher |
-| `teacher.content.manage` | `tests` | teacher |
-| `teacher.tests.publish` | `test_assignments` | teacher |
-| `teacher.tests.publish` | `test_questions` | teacher |
-| `teacher.tests.publish` | `tests` | teacher |
-| `teacher.results.view` | `teacher_subjects` | teacher |
-| `teacher.results.view` | `test_answers` | teacher |
-| `teacher.results.view` | `test_attempts` | teacher |
-| `personal.homework.manage` | `homeworks` | teacher, student |
 | `personal.homework.manage` | `my_assignments` | teacher, student |
 
 ### C. RLS с ролью без соответствующей capability в коде
@@ -388,13 +396,20 @@
 | GET `/api/v1/teacher/test-assignments/:id/export` | requireAuth (внутри) | `requireTeachingCapability` → `teacher.results.view` | `workers/api/src/routes/teacher/assigned-tests/05-export.ts:12` |
 | GET `/api/v1/teacher/tests` | requireAuth (внутри) | `requireTeachingCapability` → `teacher.content.manage` | `workers/api/src/routes/teacher/tests.ts:26` |
 | POST `/api/v1/teacher/tests` | requireAuth (внутри) | `requireTeachingCapability` → `teacher.content.manage` | `workers/api/src/routes/teacher/tests.ts:98` |
-| DELETE `/api/v1/teacher/tests/:id` | requireAuth (внутри) | `requireTeachingCapability` → `teacher.content.manage` | `workers/api/src/routes/teacher/tests.ts:254` |
+| DELETE `/api/v1/teacher/tests/:id` | requireAuth (внутри) | `requireTeachingCapability` → `teacher.content.manage` | `workers/api/src/routes/teacher/tests.ts:260` |
 | PATCH `/api/v1/teacher/tests/:id` | requireAuth (внутри) | `requireTeachingCapability` → `teacher.content.manage` | `workers/api/src/routes/teacher/tests.ts:207` |
-| PATCH `/api/v1/teacher/tests/:id/owner` | requireAuth (внутри) | `requireAdmin` (admin) | `workers/api/src/routes/teacher/tests.ts:280` |
-| PATCH `/api/v1/teacher/tests/:id/visibility` | requireAuth (внутри) | `requireAdmin` (admin) | `workers/api/src/routes/teacher/tests.ts:317` |
+| PATCH `/api/v1/teacher/tests/:id` | requireAuth (внутри) | `requireTeachingCapability` → `teacher.tests.publish` | `workers/api/src/routes/teacher/tests.ts:238` |
+| PATCH `/api/v1/teacher/tests/:id/owner` | requireAuth (внутри) | `requireAdmin` (admin) | `workers/api/src/routes/teacher/tests.ts:286` |
+| PATCH `/api/v1/teacher/tests/:id/visibility` | requireAuth (внутри) | `requireAdmin` (admin) | `workers/api/src/routes/teacher/tests.ts:323` |
 <!-- gen:teacherRoutes:end -->
 
 ## 7. Найдено
+
+> **Статус на 2026-12-07.** B-265 (§7.7), B-266 (§7.3) и B-267 (§7.8) закрыты:
+> роль цели проверяется при выдаче предметов, у `teacher.tests.publish`
+> появился вызов по имени, RLS-миграция на 11 таблиц написана (не применена).
+> Подробности и что осталось — `docs/PERMISSIONS-FIX-2026-12-07.md`.
+> Секция ниже описывает состояние на `e98c2e3e` и не переписывается.
 
 Секция фиксирует расхождения, а не исправляет их. Ни один файл вне `docs/` и
 `tools/` этой задачей не менялся. Ссылки — на базу `e98c2e3e`.

@@ -177,3 +177,67 @@ test("admin-parity: преподаватель создаёт ДЗ только 
   // Сдачи всех групп преподаватель не получает и здесь.
   assert.doesNotMatch(slice, /adminListHomeworks/);
 });
+
+test("B-266: реестр «capability → чем закрыто» полон", async () => {
+  const lib = await source("../src/lib/permissions.ts");
+  const registry = lib.slice(
+    lib.indexOf("Реестр «capability → чем закрыто»"),
+    lib.indexOf("type Ctx ="),
+  );
+  assert.ok(registry.length > 0, "реестр найден");
+  const expected = [
+    "admin.users.manage", "admin.roles.manage", "admin.groups.manage",
+    "admin.subjects.manage", "admin.modules.manage", "admin.settings.manage",
+    "admin.audit.view", "teacher.tests.publish", "teacher.submissions.grade",
+    "workshop.publish", "workshop.moderate", "personal.homework.manage",
+  ];
+  for (const capability of expected) {
+    assert.match(
+      registry,
+      new RegExp(`// capability: ${capability.replace(/\./g, "\\.")} — закрыто `),
+      `${capability}: маркер с фактическим гейтом`,
+    );
+  }
+
+  // Публикация теста больше не прячется за teacher.content.manage.
+  const tests = await source("../src/routes/teacher/tests.ts");
+  assert.match(tests, /requireTeachingCapability\(c, "teacher\.tests\.publish"\)/);
+  const patch = tests.slice(tests.indexOf('teacher.patch("/tests/:id"'));
+  assert.ok(
+    patch.indexOf("teacher.tests.publish") < patch.indexOf('from("tests").update'),
+    "проверка публикации стоит до записи",
+  );
+});
+
+test("B-267: RLS-миграция покрывает таблицы §4B и идемпотентна", async () => {
+  const sql = await source("../../../database/migrations/20261207140000_rls_holder_tables.sql");
+  const tables = [
+    "tests", "test_questions", "test_assignments", "test_assignment_students",
+    "test_attempts", "test_answers", "questions", "teacher_assignments",
+    "teacher_subjects", "homeworks",
+  ];
+  for (const table of tables) {
+    assert.match(
+      sql,
+      new RegExp(`create policy \\w+ on public\\.${table}\\b`),
+      `${table}: политика с ролью-держателем`,
+    );
+  }
+  for (const table of ["tests", "test_questions", "test_attempts", "test_answers", "questions"]) {
+    assert.match(sql, new RegExp(`alter table public\\.${table} enable row level security`));
+  }
+  // my_assignments — личный трекер: RLS включён, новых политик нет намеренно.
+  assert.match(sql, /alter table public\.my_assignments enable row level security/);
+  assert.doesNotMatch(sql, /create policy \w+ on public\.my_assignments/);
+  // Роль-держатель упомянута, идемпотентность — drop перед каждым create.
+  assert.match(sql, /has_app_role\(\(select auth\.uid\(\)\), 'teacher'\)/);
+  const creates = sql.match(/create policy (\w+) on public\.(\w+)/g) || [];
+  assert.equal(creates.length, 18, "18 политик");
+  for (const statement of creates) {
+    const [, name, table] = statement.match(/create policy (\w+) on public\.(\w+)/);
+    assert.ok(
+      sql.includes(`drop policy if exists ${name} on public.${table}`),
+      `${name}: drop policy if exists перед create`,
+    );
+  }
+});

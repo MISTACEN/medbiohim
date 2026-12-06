@@ -108,6 +108,9 @@ homework.post("/", requireAuth, async (c) => {
   }
 
   try {
+    // capability: personal.homework.manage — закрыто членством в активной
+    // группе (memberGroupIds) и created_by = user.id: личное задание
+    // (group_id is null) либо задание своей группы.
     const { data: memberships, error: membershipError } = await db.from("group_memberships")
       .select("group_id,groups(id,is_active)").eq("user_id", user.id).eq("is_active", true).limit(100);
     if (membershipError) throw membershipError;

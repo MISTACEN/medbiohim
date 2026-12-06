@@ -57,6 +57,29 @@ test("фронт и сервер согласованы: PUT на тот же п
   assert.ok(core.includes('teacher.put("/subjects"'), "сервер слушает тот же путь");
 });
 
+test("B-265: цель должна быть преподавателем, иначе 422", async () => {
+  const { canReceiveSubjects } = await import("../src/lib/teacher-target.ts");
+
+  assert.equal(canReceiveSubjects(["teacher"]), true);
+  assert.equal(canReceiveSubjects(["admin"]), true);
+  assert.equal(canReceiveSubjects(["admin", "teacher"]), true);
+  assert.equal(canReceiveSubjects(["student"]), false);
+  assert.equal(canReceiveSubjects(["moderator"]), false);
+  assert.equal(canReceiveSubjects([]), false);
+  // Коды ролей из БД могут прийти в другом регистре — сравнение нормализуется.
+  assert.equal(canReceiveSubjects([" Teacher "]), true);
+
+  const core = await read(CORE);
+  const putBlock = core.slice(core.indexOf('teacher.put("/subjects"'));
+  assert.ok(putBlock.includes("subjectTargetIsTeacher(db, teacherId)"), "роль цели проверяется");
+  assert.match(putBlock, /return error\(c, rid, 422, "VALIDATION_ERROR", "Предметы назначаются только преподавателю"\)/);
+  // Проверка стоит до записи в teacher_subjects.
+  assert.ok(
+    putBlock.indexOf("subjectTargetIsTeacher") < putBlock.indexOf('.from("teacher_subjects")'),
+    "отказ раньше любой записи",
+  );
+});
+
 test("миграция teacher_subjects: таблица и RLS на месте", async () => {
   // DDL живёт в supabase/migrations (замороженный канон этой волны) —
   // сверяем, что таблица и её RLS действительно описаны в миграциях.

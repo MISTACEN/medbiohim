@@ -5,6 +5,8 @@
 import type { Env } from "../../env";
 import type { AuthVariables } from "../../middleware/auth";
 import { fail } from "../../lib/response";
+import { callerRoles } from "../../lib/permissions";
+import { canReceiveSubjects } from "../../lib/teacher-target";
 import { loadTeacherSubjectIds } from "../../lib/teacher-scope";
 
 export type TeacherEnv = { Bindings: Env; Variables: AuthVariables };
@@ -34,6 +36,17 @@ export function error(c: any, rid: string, status: number, code: string, message
 
 export function uniqueIds(values: Array<string | null | undefined>): string[] {
   return [...new Set(values.map((value) => String(value || "")).filter(Boolean))];
+}
+
+/**
+ * Предметы — атрибут кабинета преподавателя, поэтому набор можно выдать только
+ * аккаунту с ролью `teacher` (admin тоже ведёт занятия и допустим). Раньше
+ * PUT /teacher/subjects проверял лишь существование пользователя, и админ мог
+ * записать предметы студенту — инвариант «teacher_subjects только у teacher»
+ * не держался (B-265).
+ */
+export async function subjectTargetIsTeacher(db: any, userId: string): Promise<boolean> {
+  return canReceiveSubjects(await callerRoles(db, userId));
 }
 
 type HomeworkRow = {

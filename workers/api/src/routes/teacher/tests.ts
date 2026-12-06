@@ -232,6 +232,12 @@ teacher.patch("/tests/:id", requireAuth, async (c) => {
     patch.max_attempts = value;
   }
   if (!Object.keys(patch).length) return error(c, rid, 422, "VALIDATION_ERROR", "Нет полей для обновления");
+  // capability: teacher.tests.publish — закрыто requireTeachingCapability на
+  // самой смене is_published: teacher.content.manage выше даёт правку названия
+  // и настроек, но не публикацию.
+  if ("is_published" in patch && !(await requireTeachingCapability(c, "teacher.tests.publish"))) {
+    return c.res;
+  }
   const service = createServiceClient(c.env);
   if (!service) return error(c, rid, 503, "SERVICE_UNAVAILABLE", "Сервис недоступен");
   try {

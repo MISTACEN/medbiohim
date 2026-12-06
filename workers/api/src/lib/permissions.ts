@@ -15,6 +15,8 @@ import type { Context } from "hono";
 import type { Env } from "../env";
 import type { AuthVariables } from "../middleware/auth";
 import { fail, requestId } from "./response";
+import { canReceiveSubjects } from "./teacher-target";
+export { canReceiveSubjects };
 
 export const ROLES = ["admin", "teacher", "student", "moderator"] as const;
 export type Role = (typeof ROLES)[number];
@@ -64,6 +66,31 @@ const CAPABILITIES_BY_ROLE: Record<Role, readonly Capability[]> = {
   moderator: MODERATOR_CAPABILITIES,
   student: STUDENT_CAPABILITIES,
 };
+
+/**
+ * Реестр «capability → чем закрыто» (B-266).
+ *
+ * Здесь собраны capabilities, у которых в маршрутах нет вызова с их именем:
+ * ниже отмечено, каким гейтом доступ реально закрыт. Строки-маркеры
+ * `// capability: <id> — закрыто <чем>` живут рядом с самим гейтом; этот блок —
+ * сводка по всем, включая домены, которые в текущей волне правит другой агент.
+ *
+ * admin.* — держатель один (admin), поэтому роль admin и есть capability:
+ * `requireAdmin` на маршруте эквивалентен проверке admin.users.manage и т.д.
+ * Гранулярность «роль × capability» в админке не применяется намеренно.
+ */
+// capability: admin.users.manage — закрыто requireAdmin (admin — единственный держатель admin.*)
+// capability: admin.roles.manage — закрыто requireAdmin
+// capability: admin.groups.manage — закрыто requireAdmin
+// capability: admin.subjects.manage — закрыто requireAdmin
+// capability: admin.modules.manage — закрыто requireAdmin
+// capability: admin.settings.manage — закрыто requireAdmin
+// capability: admin.audit.view — закрыто requireAdmin
+// capability: teacher.tests.publish — закрыто requireTeachingCapability(teacher.tests.publish) в PATCH /teacher/tests/:id при смене is_published (routes/teacher/tests.ts)
+// capability: teacher.submissions.grade — закрыто STAFF_ROLES + canReviewSubmission (routes/submissions.ts; маркер в файле не поставлен — файл занят другой задачей)
+// capability: workshop.publish — закрыто authorOrStaff/isStaff + гейт модуля (routes/workshop/*; маркер в файле не поставлен — файл занят другой задачей)
+// capability: workshop.moderate — закрыто isStaff (routes/workshop/moderation.ts; маркер в файле не поставлен — файл занят другой задачей)
+// capability: personal.homework.manage — закрыто членством в группе и created_by (routes/homework/01-create.ts, 04-edit.ts)
 
 type Ctx = Context<{ Bindings: Env; Variables: AuthVariables }>;
 
@@ -124,8 +151,9 @@ export function canManageGlobalCatalog(roles: readonly string[]): boolean {
   return hasCapability(roles, "admin.subjects.manage");
 }
 
+/** Кабинет преподавателя: teacher или admin (правило — lib/teacher-target.ts). */
 export function canUseTeacherWorkspace(roles: readonly string[]): boolean {
-  return roles.includes("admin") || roles.includes("teacher");
+  return canReceiveSubjects(roles);
 }
 
 /**
