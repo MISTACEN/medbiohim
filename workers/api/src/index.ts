@@ -224,7 +224,11 @@ v1.route("/homeworks", studentOnly(homework));
 v1.route("/assignments", gatedModule("assignments", assignments));
 v1.route("/topics", studentOnly(topics));
 v1.route("/homework", studentOnly(homework));
-v1.route("/submissions", studentOnly(submissions));
+// Оценка/возврат работы — проверяющие маршруты кабинета преподавателя, а не
+// студенческие. teacherBlock накрывал их 403 до обработчика (B-262), хотя
+// внутри уже есть проверка роли (capability teacher.submissions.grade) и области
+// canReviewSubmission. Студентов и анонимов отсекают сами обработчики.
+v1.route("/submissions", authorOnly(submissions));
 v1.route("/planner", studentOnly(planner));
 v1.route("/academic", gatedModule("academic", academic));
 // Фаза 1: готовность к событию и сохранённый план подготовки по дням.

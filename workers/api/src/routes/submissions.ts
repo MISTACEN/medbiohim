@@ -3,10 +3,10 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { isWithinTeachingScope, loadTeacherScope } from "../lib/teacher-scope";
+import { hasCapability } from "../lib/permissions";
 
 const submissions = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const STAFF_ROLES = new Set(["teacher", "moderator", "admin"]);
 
 /**
  * Область проверки работы. Одной роли staff недостаточно (план §10):
@@ -84,7 +84,7 @@ submissions.post("/:id/grade", requireAuth, async (c) => {
   const comment = payload?.comment == null ? null : String(payload.comment).slice(0, 5000);
   try {
     const roles = await callerRoles(db, user.id);
-    if (!roles.some((role) => STAFF_ROLES.has(role))) {
+    if (!hasCapability(roles, "teacher.submissions.grade")) {
       const { body, status } = fail("FORBIDDEN", "Проверять работы могут только преподаватели и администраторы", 403, rid);
       return c.json(body, status as 403);
     }
@@ -145,7 +145,7 @@ submissions.post("/:id/return", requireAuth, async (c) => {
   }
   try {
     const roles = await callerRoles(db, user.id);
-    if (!roles.some((role) => STAFF_ROLES.has(role))) {
+    if (!hasCapability(roles, "teacher.submissions.grade")) {
       const { body, status } = fail("FORBIDDEN", "Возвращать работы на доработку могут только преподаватели и администраторы", 403, rid);
       return c.json(body, status as 403);
     }
