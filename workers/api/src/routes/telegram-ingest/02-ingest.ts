@@ -117,45 +117,76 @@ telegramIngest.post("/ingest", async (c) => {
 
     const existing = await db
       .from("telegram_messages")
-      .select("id,processing_status")
+      .select("id,processing_status,message_text,caption")
       .eq("telegram_chat_id", chatId)
       .eq("telegram_message_id", messageId)
       .maybeSingle();
+
+    // Повторная доставка. Раньше здесь всегда возвращался `duplicate`: если первый
+    // проход падал между INSERT и классификацией, сообщение навсегда оставалось в
+    // `processing`, а правка (`edited_message`) игнорировалась как дубль. Теперь
+    // незавершённое сообщение обрабатываем заново, изменённый текст перезаписываем
+    // и переклассифицируем. Черновик ДЗ дедуплицируется по `telegram_message_id`,
+    // поэтому повтор не создаёт копий.
+    let stored: TelegramMessageRow | null = null;
     if (existing.data?.id) {
-      return c.json(ok({ status: "duplicate", message_id: existing.data.id }, rid));
+      const status = String(existing.data.processing_status || "");
+      const textChanged =
+        (message.text || null) !== (existing.data.message_text || null) ||
+        (message.caption || null) !== (existing.data.caption || null);
+      const unfinished = status === "received" || status === "processing";
+      if (!unfinished && !textChanged) {
+        return c.json(ok({ status: "duplicate", message_id: existing.data.id }, rid));
+      }
+      const resumed = await db
+        .from("telegram_messages")
+        .update({
+          message_text: message.text || null,
+          caption: message.caption || null,
+          processing_status: "received",
+          raw_payload: rawPayload,
+        })
+        .eq("id", existing.data.id)
+        .select("*")
+        .maybeSingle();
+      if (resumed.error || !resumed.data) throw new Error("Failed to resume Telegram message");
+      stored = resumed.data as TelegramMessageRow;
     }
 
-    const insertedMessage = await db
-      .from("telegram_messages")
-      .insert({
-        telegram_chat_id: chatId,
-        telegram_message_id: messageId,
-        telegram_user_id: Number.isSafeInteger(Number(message.from?.id)) ? Number(message.from.id) : null,
-        reply_to_message_id: Number.isSafeInteger(Number(message.reply_to_message?.message_id))
-          ? Number(message.reply_to_message.message_id)
-          : null,
-        message_text: message.text || null,
-        caption: message.caption || null,
-        telegram_date: Number.isSafeInteger(Number(message.date)) ? new Date(Number(message.date) * 1000).toISOString() : null,
-        telegram_media_group_id: message.media_group_id || null,
-        processing_status: "received",
-        raw_payload: rawPayload,
-      })
-      .select("*")
-      .maybeSingle();
-    if (insertedMessage.error || !insertedMessage.data) {
-      // A concurrent webhook retry may have inserted the same message first.
-      if ((insertedMessage.error as any)?.code === "23505") {
-        return c.json(ok({ status: "duplicate" }, rid));
+    if (!stored) {
+      const insertedMessage = await db
+        .from("telegram_messages")
+        .insert({
+          telegram_chat_id: chatId,
+          telegram_message_id: messageId,
+          telegram_user_id: Number.isSafeInteger(Number(message.from?.id)) ? Number(message.from.id) : null,
+          reply_to_message_id: Number.isSafeInteger(Number(message.reply_to_message?.message_id))
+            ? Number(message.reply_to_message.message_id)
+            : null,
+          message_text: message.text || null,
+          caption: message.caption || null,
+          telegram_date: Number.isSafeInteger(Number(message.date)) ? new Date(Number(message.date) * 1000).toISOString() : null,
+          telegram_media_group_id: message.media_group_id || null,
+          processing_status: "received",
+          raw_payload: rawPayload,
+        })
+        .select("*")
+        .maybeSingle();
+      if (insertedMessage.error || !insertedMessage.data) {
+        // A concurrent webhook retry may have inserted the same message first.
+        if ((insertedMessage.error as any)?.code === "23505") {
+          return c.json(ok({ status: "duplicate" }, rid));
+        }
+        throw new Error("Failed to store Telegram message");
       }
-      throw new Error("Failed to store Telegram message");
+      stored = insertedMessage.data as TelegramMessageRow;
     }
-    const stored = insertedMessage.data as TelegramMessageRow;
+    const messageRow = stored as TelegramMessageRow;
 
     if (!chat.group_id || chat.is_active === false) {
       await db.from("telegram_messages")
         .update({ processing_status: "ignored", processed_at: new Date().toISOString() })
-        .eq("id", stored.id);
+        .eq("id", messageRow.id);
       return c.json(ok({
         status: "chat_unbound",
         reply: chatCreated
@@ -164,13 +195,13 @@ telegramIngest.post("/ingest", async (c) => {
       }, rid));
     }
 
-    await db.from("telegram_messages").update({ processing_status: "processing" }).eq("id", stored.id);
+    await db.from("telegram_messages").update({ processing_status: "processing" }).eq("id", messageRow.id);
     const classification = await classifyMessage(c.env, {
       text,
       chatTitle: String(chat.telegram_title || message.chat.title || ""),
       hasAttachment,
     });
-    await updateMessageClassification(db, stored.id, classification);
+    await updateMessageClassification(db, messageRow.id, classification);
 
     if (classification.category !== "homework" || classification.confidence < HOMEWORK_THRESHOLD) {
       // Never answer ordinary chatter: a group would get a bot message under
@@ -193,7 +224,7 @@ telegramIngest.post("/ingest", async (c) => {
     try {
       // Ф6-05: задание в группу попадает только после подтверждения черновика
       // преподавателем/старостой в /admin/telegram. Бот лишь создаёт черновик.
-      const draft = await createHomeworkDraft(db, stored, chat, classification);
+      const draft = await createHomeworkDraft(db, messageRow, chat, classification);
       return c.json(ok({
         status: "draft_created",
         classification: {
@@ -212,7 +243,7 @@ telegramIngest.post("/ingest", async (c) => {
       console.error("[telegram-ingest:draft]", error);
       await db.from("telegram_messages")
         .update({ processing_status: "failed", ai_reason: "draft_failed" })
-        .eq("id", stored.id);
+        .eq("id", messageRow.id);
       return c.json(ok({
         status: "draft_failed",
         classification: {

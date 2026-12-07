@@ -34,7 +34,7 @@ test("homework above threshold becomes a draft, never a direct homework", async 
   // Ф6-05: в ДЗ группы задание попадает только после подтверждения черновика.
   const route = await readTelegramIngestDomain();
   assert.match(route, /status: "draft_created"/);
-  assert.match(route, /await createHomeworkDraft\(db, stored, chat, classification\)/);
+  assert.match(route, /await createHomeworkDraft\(db, messageRow, chat, classification\)/);
   assert.doesNotMatch(route, /await publishTelegramHomework\(db, stored, chat, classification\)/);
   assert.match(route, /replyForDraft\(classification\)/);
   assert.doesNotMatch(route, /status: published\.created \? "homework_created"/);
@@ -67,4 +67,23 @@ test("Workers AI is bound without API keys; GigaChat is optional", async () => {
   assert.doesNotMatch(wrangler, /GIGACHAT_RELAY_URL/);
   assert.match(env, /AI\?: Ai/);
   assert.match(env, /AI_SORT_PROVIDER\?: string/);
+});
+
+test("вебхук по умолчанию указывает на боевой маршрут /api/v1/telegram/ingest", async () => {
+  // Найдено 07.12: админка ставила /telegram/webhook, а маршрут — /telegram/ingest.
+  // Telegram получал 404 и уходил в бесконечные повторы.
+  const admin = await adminRoutesSource();
+  assert.match(admin, /\/api\/v1\/telegram\/ingest/);
+  assert.doesNotMatch(admin, /\/api\/v1\/telegram\/webhook/);
+  assert.doesNotMatch(admin, /origin \+ "\/api\/webhook"/);
+});
+
+test("повторная доставка не теряет сообщение: незавершённое обрабатывается заново", async () => {
+  // Раньше любой повтор возвращал duplicate: если первый проход падал между
+  // INSERT и классификацией, сообщение навсегда оставалось в processing.
+  const route = await readTelegramIngestDomain();
+  assert.match(route, /status === "received" \|\| status === "processing"/);
+  assert.match(route, /textChanged/);
+  assert.match(route, /Failed to resume Telegram message/);
+  assert.match(route, /processing_status: "received"/);
 });
