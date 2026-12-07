@@ -2,6 +2,7 @@ import { requireAuth } from "../../middleware/auth";
 import { ok, requestId } from "../../lib/response";
 import { createServiceClient } from "../../lib/supabase";
 import { publishTelegramHomework, updateMessageClassification } from "../../lib/telegram-homework";
+import { confirmHomeworkDraft, DraftStateError, rejectHomeworkDraft } from "../../lib/telegram-drafts";
 import { gigachatConfigured, gigachatTransport } from "../../lib/gigachat";
 import { workersAiConfigured, workersAiModel } from "../../lib/workers-ai";
 import { STRICT_ADMINS, UUID, bodyJson, error, gate, type AdminApp } from "./shared";
@@ -144,6 +145,78 @@ export function registerTelegram(admin: AdminApp) {
     } catch (dbError) {
       console.error("[admin:telegram-publish]", dbError);
       return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось опубликовать задание");
+    }
+  });
+
+  admin.get("/telegram/drafts", requireAuth, async (c) => {
+    const rid = requestId();
+    if (!await gate(c, ["admin", "moderator"])) return;
+    const db = createServiceClient(c.env);
+    if (!db) return error(c, rid, 503, "DB_UNAVAILABLE", "Сервисный доступ к базе не настроен");
+    const limit = Math.min(Math.max(Number(c.req.query("limit") || 100), 1), 200);
+    const groupId = c.req.query("group_id") || "";
+    const chatId = c.req.query("chat_id") || "";
+    const status = c.req.query("status") || "";
+    if (groupId && !UUID.test(groupId)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный group_id");
+    if (status && !["pending", "confirmed", "rejected"].includes(status)) {
+      return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный статус черновика");
+    }
+    try {
+      let query = db.from("telegram_homework_drafts")
+        .select("id,telegram_message_id,telegram_chat_id,group_id,groups(name,code),status,title,description,subject_id,subject_name,due_at,tasks,levels,confidence,missing,homework_id,confirmed_by,confirmed_at,rejected_at,created_at")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (groupId) query = query.eq("group_id", groupId);
+      if (chatId && /^-?\d{1,24}$/.test(chatId)) query = query.eq("telegram_chat_id", Number(chatId));
+      if (status) query = query.eq("status", status);
+      const { data, error: dbError } = await query;
+      if (dbError) return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось загрузить черновики из бота");
+      return c.json(ok({ items: data || [] }, rid));
+    } catch (dbError) {
+      console.error("[admin:telegram-drafts]", dbError);
+      return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось загрузить черновики из бота");
+    }
+  });
+
+  // Ф6-05: подтверждение черновика создаёт задание группы; повторное нажатие
+  // ничего не создаёт (идемпотентность внутри confirmHomeworkDraft).
+  admin.patch("/telegram/drafts/:id/confirm", requireAuth, async (c) => {
+    const rid = requestId();
+    if (!await gate(c, ["admin", "moderator"])) return;
+    const id = c.req.param("id") || "";
+    if (!UUID.test(id)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный ID черновика");
+    const db = createServiceClient(c.env);
+    if (!db) return error(c, rid, 503, "DB_UNAVAILABLE", "Сервисный доступ к базе не настроен");
+    const user = c.get("user");
+    try {
+      const result = await confirmHomeworkDraft(db, id, String(user?.id || ""));
+      return c.json(ok(result, rid));
+    } catch (dbError) {
+      if (dbError instanceof DraftStateError) {
+        return error(c, rid, dbError.status, dbError.code, dbError.message);
+      }
+      console.error("[admin:telegram-draft-confirm]", dbError);
+      return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось подтвердить черновик");
+    }
+  });
+
+  // Отклонение: черновик помечается rejected и в ДЗ группы не попадает.
+  admin.delete("/telegram/drafts/:id", requireAuth, async (c) => {
+    const rid = requestId();
+    if (!await gate(c, ["admin", "moderator"])) return;
+    const id = c.req.param("id") || "";
+    if (!UUID.test(id)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный ID черновика");
+    const db = createServiceClient(c.env);
+    if (!db) return error(c, rid, 503, "DB_UNAVAILABLE", "Сервисный доступ к базе не настроен");
+    try {
+      const result = await rejectHomeworkDraft(db, id);
+      return c.json(ok(result, rid));
+    } catch (dbError) {
+      if (dbError instanceof DraftStateError) {
+        return error(c, rid, dbError.status, dbError.code, dbError.message);
+      }
+      console.error("[admin:telegram-draft-reject]", dbError);
+      return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось отклонить черновик");
     }
   });
 

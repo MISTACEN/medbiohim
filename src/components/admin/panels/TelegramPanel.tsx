@@ -3,15 +3,16 @@
 /** Telegram → задания: композиция. GigaChat сортирует сообщения, задания попадают в выбранную учебную группу. */
 import { Bot, RefreshCw, Send, Sparkles } from "lucide-react";
 import { TelegramChats } from "@/components/admin/panels/TelegramChats";
+import { TelegramDrafts } from "@/components/admin/panels/TelegramDrafts";
 import { TelegramMessages } from "@/components/admin/panels/TelegramMessages";
 import { useTelegramPanel } from "@/components/admin/panels/useTelegramPanel";
 
 export function TelegramPanel() {
   const panel = useTelegramPanel();
   const {
-    chats, groups, messages, aiStatus, chatFilter,
-    busy, publishing, note, error,
-    reload, selectChat, bind, webhook, publish,
+    chats, groups, messages, drafts, aiStatus, chatFilter,
+    busy, publishing, confirming, rejecting, note, error,
+    reload, selectChat, bind, webhook, publish, confirmDraft, rejectDraft,
     chatTitle, cloudflareAiReady, gigachatReady, provider, ingestReady,
   } = panel;
 
@@ -61,6 +62,15 @@ export function TelegramPanel() {
       groups={groups}
       busy={busy}
       onBind={(chat, groupId) => void bind(chat, groupId)}
+    />
+
+    <TelegramDrafts
+      drafts={drafts}
+      busy={busy}
+      confirming={confirming}
+      rejecting={rejecting}
+      onConfirm={(draft) => void confirmDraft(draft)}
+      onReject={(draft) => void rejectDraft(draft)}
     />
 
     <TelegramMessages

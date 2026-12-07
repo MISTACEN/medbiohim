@@ -112,6 +112,15 @@ export async function adminTelegramMessages(chatId?: string | number, limit = 50
   return api(endpoints.admin.telegramMessages(q.toString())) as any;
 }
 export async function adminPublishTelegramMessage(id: string): Promise<any> { return api(endpoints.admin.telegramMessagePublish(id), { method: "POST", body: "{}" }) as any; }
+/** Ф6-05: черновики ДЗ из Telegram-бота и подтверждение/отклонение. */
+export async function adminTelegramDrafts(params: { groupId?: string; status?: string; limit?: number } = {}): Promise<any> {
+  const q = new URLSearchParams({ limit: String(params.limit ?? 100) });
+  if (params.groupId) q.set("group_id", params.groupId);
+  if (params.status) q.set("status", params.status);
+  return api(endpoints.admin.telegramDrafts(q.toString())) as any;
+}
+export async function adminConfirmTelegramDraft(id: string): Promise<any> { return api(endpoints.admin.telegramDraftConfirm(id), { method: "PATCH", body: "{}" }) as any; }
+export async function adminRejectTelegramDraft(id: string): Promise<any> { return api(endpoints.admin.telegramDraftReject(id), { method: "DELETE" }) as any; }
 export async function adminSetTelegramWebhook(): Promise<any> { return api(endpoints.admin.telegramSetWebhook(), { method: "POST", body: "{}" }) as any; }
 export async function adminSetUserRole(userId: string, role: string, action = "assign"): Promise<any> { return api(endpoints.admin.userRoles(), { method: "POST", body: JSON.stringify({ user_id: userId, role, action }) }) as any; }
 export async function adminListUsers(params: { q?: string; role?: string; groupId?: string; limit?: number; offset?: number } = {}): Promise<any> {

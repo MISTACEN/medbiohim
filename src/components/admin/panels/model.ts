@@ -207,6 +207,60 @@ export function telegramShortDate(value: string | null | undefined) {
   return new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(date);
 }
 
+/* ---------------- Черновики ДЗ из Telegram-бота (Ф6-05) ---------------- */
+
+export type TelegramDraftRow = {
+  id: string;
+  telegram_message_id?: string | null;
+  telegram_chat_id?: number;
+  group_id?: string | null;
+  groups?: { name?: string | null; code?: string | null };
+  status?: string;
+  title?: string;
+  description?: string | null;
+  subject_name?: string | null;
+  due_at?: string | null;
+  tasks?: string[];
+  levels?: { base?: string[]; main?: string[]; deep?: string[] } | null;
+  confidence?: number | null;
+  missing?: string[];
+  homework_id?: string | null;
+  confirmed_at?: string | null;
+  rejected_at?: string | null;
+  created_at?: string | null;
+};
+
+export const TELEGRAM_DRAFT_STATUS_LABEL: Record<string, string> = {
+  pending: "Ожидает",
+  confirmed: "Подтверждено",
+  rejected: "Отклонено",
+};
+
+export const TELEGRAM_DRAFT_MISSING_LABEL: Record<string, string> = {
+  subject: "предмет",
+  due: "срок",
+  tasks: "пункты задания",
+};
+
+/** «Что боту не хватило» — человекочитаемым списком («предмет, срок»). */
+export function telegramDraftMissingText(missing: string[] | null | undefined): string {
+  const labels = (Array.isArray(missing) ? missing : [])
+    .map((key) => TELEGRAM_DRAFT_MISSING_LABEL[key])
+    .filter(Boolean);
+  if (!labels.length) return "Бот понял всё";
+  return "Не хватает: " + labels.join(", ");
+}
+
+export function telegramDraftHasMissing(missing: string[] | null | undefined): boolean {
+  return Array.isArray(missing) && missing.length > 0;
+}
+
+export function telegramDraftStatusClass(status: string | null | undefined): string {
+  if (status === "confirmed") return "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)] border-[var(--status-ok-border)]";
+  if (status === "rejected") return "bg-slate-100 text-slate-500 border-slate-200";
+  return "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] border-[var(--status-warn-border)]";
+}
+
 /* ---------------- Пользователи (/admin/users) ---------------- */
 
 export type UsersAdminUser = {

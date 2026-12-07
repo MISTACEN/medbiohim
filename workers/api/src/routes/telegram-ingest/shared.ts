@@ -123,6 +123,16 @@ export function replyForCandidate(classification: Classification): { text: strin
   };
 }
 
+/** Ф6-05: задание публикует человек после проверки, бот лишь создал черновик. */
+export function replyForDraft(classification: Classification): { text: string; path: string } {
+  const provider = classificationProviderLabel(classification.provider);
+  return {
+    text: "📝 Распознал задание (" + Math.round(classification.confidence * 100) + "%, " + provider +
+      "). Отправил на подтверждение преподавателю — в ДЗ попадёт после проверки.",
+    path: "/admin/telegram",
+  };
+}
+
 /**
  * Публичная проверка связки «API → бот»: отправляет заведомо пустой секрет и
  * ждёт 401. Никаких секретов и текстов сообщений здесь нет, поэтому маршрут

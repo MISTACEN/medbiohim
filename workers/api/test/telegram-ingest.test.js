@@ -21,13 +21,23 @@ test("Telegram ingest is mounted and protected by a shared secret", async () => 
   assert.doesNotMatch(route, /redirect: "error"/);
 });
 
-test("ingest classifies every text message and creates homework only above threshold", async () => {
+test("ingest classifies every text message and creates a draft only above threshold", async () => {
   const route = await readTelegramIngestDomain();
   assert.match(route, /classifyMessage\(c\.env/);
   assert.match(route, /HOMEWORK_THRESHOLD = 0\.65/);
   assert.match(route, /classification\.category !== "homework" \|\| classification\.confidence < HOMEWORK_THRESHOLD/);
-  assert.match(route, /publishTelegramHomework/);
+  assert.match(route, /createHomeworkDraft/);
   assert.match(route, /material_candidate/);
+});
+
+test("homework above threshold becomes a draft, never a direct homework", async () => {
+  // Ф6-05: в ДЗ группы задание попадает только после подтверждения черновика.
+  const route = await readTelegramIngestDomain();
+  assert.match(route, /status: "draft_created"/);
+  assert.match(route, /await createHomeworkDraft\(db, stored, chat, classification\)/);
+  assert.doesNotMatch(route, /await publishTelegramHomework\(db, stored, chat, classification\)/);
+  assert.match(route, /replyForDraft\(classification\)/);
+  assert.doesNotMatch(route, /status: published\.created \? "homework_created"/);
 });
 
 test("ordinary chatter never triggers a bot reply", async () => {

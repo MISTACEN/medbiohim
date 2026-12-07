@@ -1,9 +1,10 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { createServiceClient } from "../../lib/supabase";
 import { classifyMessage } from "../../lib/telegram-classify";
-import { publishTelegramHomework, updateMessageClassification } from "../../lib/telegram-homework";
+import { updateMessageClassification } from "../../lib/telegram-homework";
+import { createHomeworkDraft } from "../../lib/telegram-drafts";
 import type { TelegramChatRow, TelegramMessageRow } from "../../lib/telegram-homework";
-import { MAX_BODY_BYTES, HOMEWORK_THRESHOLD, verifyIngestRequest, replyForCreated, replyForContinued, replyForCandidate } from "./shared";
+import { MAX_BODY_BYTES, HOMEWORK_THRESHOLD, verifyIngestRequest, replyForCandidate, replyForDraft } from "./shared";
 
 import type { TelegramIngestRouter } from "./types";
 
@@ -190,32 +191,37 @@ telegramIngest.post("/ingest", async (c) => {
     }
 
     try {
-      const published = await publishTelegramHomework(db, stored, chat, classification);
+      // Ф6-05: задание в группу попадает только после подтверждения черновика
+      // преподавателем/старостой в /admin/telegram. Бот лишь создаёт черновик.
+      const draft = await createHomeworkDraft(db, stored, chat, classification);
       return c.json(ok({
-        status: published.created ? "homework_created" : "homework_continued",
+        status: "draft_created",
         classification: {
           category: classification.category,
           confidence: classification.confidence,
           provider: classification.provider,
           model: classification.model,
         },
-        homework: published,
-        reply: published.continued ? replyForContinued(published.title) : replyForCreated(published),
+        draft: {
+          id: draft.id,
+          missing: draft.missing,
+        },
+        reply: replyForDraft(classification),
       }, rid));
     } catch (error) {
-      console.error("[telegram-ingest:publish]", error);
+      console.error("[telegram-ingest:draft]", error);
       await db.from("telegram_messages")
-        .update({ processing_status: "failed", ai_reason: "publish_failed" })
+        .update({ processing_status: "failed", ai_reason: "draft_failed" })
         .eq("id", stored.id);
       return c.json(ok({
-        status: "publish_failed",
+        status: "draft_failed",
         classification: {
           category: classification.category,
           confidence: classification.confidence,
           provider: classification.provider,
         },
         reply: {
-          text: "⚠️ Сообщение распознано как задание, но сохранить его не удалось. Администратор увидит его в очереди.",
+          text: "⚠️ Сообщение распознано как задание, но сохранить черновик не удалось. Администратор увидит его в очереди.",
           path: "/admin/telegram",
         },
       }, rid));
