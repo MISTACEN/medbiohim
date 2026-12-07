@@ -20,20 +20,19 @@ import {
  * назывались по-разному. Порядок и подписи теперь объявлены один раз.
  */
 describe("раскладка страницы предмета", () => {
-  it("базовый набор разделов идёт в одном порядке", () => {
-    expect(navIdsFor()).toEqual(["plan", "tests", "materials", "practice", "attestations", "progress"]);
+  it("набор разделов одинаков у всех предметов — 8 из 8", () => {
+    // B-169: раньше «Занятия» были только у физиологии, «Платформы» скрывались
+    // без внешних ссылок — 7 / 8 / 7. Теперь состав меню не зависит от данных.
+    expect(navIdsFor()).toEqual(["plan", "lessons", "tests", "materials", "practice", "portal", "attestations", "progress"]);
+    expect(navIdsFor()).toHaveLength(8);
+    for (const flags of [{}, { lessons: true }, { portal: true }, { lessons: true, portal: true }]) {
+      expect(navIdsFor(flags), `флаги ${JSON.stringify(flags)} не должны менять состав`).toEqual(navIdsFor());
+    }
   });
 
-  it("дополнительные разделы встают на своё место, а не в конец наугад", () => {
-    expect(navIdsFor({ lessons: true, portal: true })).toEqual(
-      ["plan", "lessons", "tests", "materials", "practice", "portal", "attestations", "progress"],
-    );
-    // порядок — подпоследовательность NAV_ORDER при любой комбинации флагов
-    for (const flags of [{}, { lessons: true }, { portal: true }, { lessons: true, portal: true }]) {
-      const ids = navIdsFor(flags);
-      const positions = ids.map((id) => NAV_ORDER.indexOf(id));
-      expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    }
+  it("разделы идут строго в порядке NAV_ORDER", () => {
+    const positions = navIdsFor().map((id) => NAV_ORDER.indexOf(id));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
   it("подразделы одинаковы у всех предметов и подписаны одинаково", () => {

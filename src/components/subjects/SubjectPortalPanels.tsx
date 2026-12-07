@@ -40,6 +40,23 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
 
       {tab === "english" && english && <EnglishArea />}
 
+      {tab === "portal" && !portal && externalPlatforms.length === 0 && (
+        // B-169: раздел «Платформы» есть у всех, но внешние платформы подключены
+        // не к каждому предмету — говорим это прямо, а не прячем вкладку.
+        <section className="card space-y-3 p-5">
+          <h2 className="text-lg font-bold">Внешних платформ по предмету нет</h2>
+          <p className="text-sm text-[var(--muted)]">
+            Здесь появляются подключённые внешние платформы и архивы кафедры. По этому предмету пока
+            подключены только материалы сайта — они во вкладке «Материалы».
+          </p>
+          <Link
+            href={`/subjects/${encodeURIComponent(subjectId)}?tab=materials`}
+            className="btn-secondary inline-flex min-h-11 items-center text-sm"
+          >
+            Открыть материалы
+          </Link>
+        </section>
+      )}
       {tab === "portal" && (portal || externalPlatforms.length > 0) && (
         <div className="space-y-6">
           {portal?.hoba && <HobaPortal />}
@@ -76,9 +93,31 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
         </div>
       )}
 
-      {tab === "lessons" && slug === "physiology" && (
-        <PhysiologyPractice backHref={`/subjects/${encodeURIComponent(subjectId)}?tab=plan`} backLabel="К учебному плану" />
-      )}
+      {/* B-169: раздел есть у всех предметов, но занятия ведутся не по каждому —
+          вместо исчезновения вкладки показываем, где они на самом деле. */}
+      {tab === "lessons" &&
+        (slug === "physiology" ? (
+          <PhysiologyPractice backHref={`/subjects/${encodeURIComponent(subjectId)}?tab=plan`} backLabel="К учебному плану" />
+        ) : (
+          <section className="card space-y-3 p-5">
+            <h2 className="text-lg font-bold">Занятий по этому предмету нет</h2>
+            <p className="text-sm text-[var(--muted)]">
+              Практические занятия с банками вопросов и подразделами ведутся по «Физиологии». По остальным
+              предметам расписание и темы живут во вкладке «План».
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/subjects/${encodeURIComponent(subjectId)}?tab=plan`}
+                className="btn-secondary inline-flex min-h-11 items-center text-sm"
+              >
+                Открыть план
+              </Link>
+              <Link href="/subjects/physiology?tab=lessons" className="btn-primary inline-flex min-h-11 items-center text-sm">
+                Занятия физиологии
+              </Link>
+            </div>
+          </section>
+        ))}
     </>
   );
 }

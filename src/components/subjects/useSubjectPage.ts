@@ -461,7 +461,9 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     attestations: true,
     progress: true,
   };
-  const nav = navIdsFor({ lessons: navEnabled.lessons, portal: navEnabled.portal }).map((id) => ({
+  // B-169: набор разделов одинаков у всех предметов; navEnabled ниже решает,
+  // что показать ВНУТРИ раздела без данных.
+  const nav = navIdsFor().map((id) => ({
     id,
     // B-168: подпись «Практики» называет её содержимое у этого предмета.
     label:

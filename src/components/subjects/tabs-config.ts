@@ -61,12 +61,21 @@ export const NAV_ORDER: GroupId[] = ["plan", "lessons", "tests", "materials", "p
  */
 export type LayoutFlags = { lessons?: boolean; portal?: boolean };
 
-export function navIdsFor(flags: LayoutFlags = {}): GroupId[] {
-  return NAV_ORDER.filter((id) => {
-    if (id === "lessons") return Boolean(flags.lessons);
-    if (id === "portal") return Boolean(flags.portal);
-    return true;
-  });
+/**
+ * B-169: набор разделов одинаков у всех предметов — 8 из 8.
+ *
+ * Раньше «Занятия» были только у физиологии, а «Платформы» скрывались у
+ * предметов без внешних ссылок: у одного предмета 7 вкладок, у другого 8, и
+ * студент, перейдя между предметами, искал раздел заново. Теперь набор один,
+ * а отсутствие данных показывается внутри раздела честным пустым состоянием
+ * («Занятий по этому предмету нет»), а не исчезновением вкладки.
+ *
+ * Флаги сохранены в сигнатуре, потому что их считает `useSubjectPage`
+ * (и там же решает, что показать внутри раздела), но на состав меню они
+ * больше не влияют.
+ */
+export function navIdsFor(_flags: LayoutFlags = {}): GroupId[] {
+  return [...NAV_ORDER];
 }
 
 export const NAV_LABELS: Record<GroupId, string> = {

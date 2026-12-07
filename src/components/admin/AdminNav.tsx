@@ -10,6 +10,8 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { canSeeAdminItem } from "@/lib/admin/access";
 import {
   Activity,
+  Folder,
+  MapPin,
   ListOrdered,
   Upload,
   BadgeCheck,
@@ -80,11 +82,13 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { href: "/admin/moderation", label: "Модерация", icon: Activity, short: "Модерация", strictAdmin: true, desc: "Заявки в атлас, очередь Мастерской и запросы старост: общий вход." },
       { href: "/admin/diagnosticum/sets", label: "Наборы диагностикума", icon: ListOrdered, short: "Наборы", strictAdmin: true, desc: "Состав «Первой диагностики»: порядок, номера и ключи методичек." },
       { href: "/admin/preparation-submissions", label: "Заявки в атлас", icon: BadgeCheck, short: "Заявки", strictAdmin: true, desc: "Снимки студентов: опубликовать в общем атласе или вернуть с пояснением." },
+      { href: "/admin/hotspots", label: "Подписи на снимке", icon: MapPin, short: "Подписи на снимке", strictAdmin: true, desc: "Координаты подписей на снимках: клик по месту, перетаскивание, сохранение." },
       { href: "/admin/em-captions", label: "Подписи электронограмм", icon: ImageIcon, short: "Подписи ЭМ", strictAdmin: true, desc: "Пакетная сверка подписей из архива методичек и запись в карточки." },
       { href: "/admin/system", label: "Здоровье системы", icon: Activity, short: "Здоровье", strictAdmin: true, desc: "API, диагностикум, карточки, история, статистика и манифесты — одним экраном." },
       { href: "/admin/access", label: "Доступы к разделам", icon: Lock, short: "Доступы", strictAdmin: true, desc: "Разделы open/restricted, разрешения пользователям и группам, журнал доступа." },
       { href: "/admin/announcements", label: "Объявления и сайт", icon: Megaphone, short: "Объявления", desc: "Новости и тексты главной страницы." },
       { href: "/admin/workshop", label: "Мастерская", icon: Layers, desc: "Очередь публикаций, жалобы и режим публикации." },
+      { href: "/admin/files", label: "Файлы", icon: Folder, short: "Файлы", strictAdmin: true, desc: "Все загруженные файлы: владелец, тип, размер и удаление." },
       { href: "/admin/tools", label: "ДЗ, файлы, диагностика", icon: Settings2, short: "ДЗ / файлы", desc: "Проверка ДЗ, материалы, сообщество, Storage, health." },
     ],
   },
