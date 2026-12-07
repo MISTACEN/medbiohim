@@ -24,7 +24,7 @@ npm run check                  # node --test + tsc (маршруты, RLS, пр�
 |---|---|
 | `npm test` | **530 / 530**, fail 0 |
 | `npx vitest run` | **270 файлов / 2 140 тестов**, fail 0 |
-| `workers/api npm run check` | **1 015 / 1 015**, fail 0 |
+| `workers/api npm run check` | **1 017 / 1 017**, fail 0 |
 | `npm run typecheck` | 0 ошибок |
 | `npm run lint` | 0 ошибок (предупреждения допускаются, их 90) |
 | `npm run build` | успешно, `.next/BUILD_ID` на месте |
