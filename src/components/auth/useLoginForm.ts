@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { clearTokens, login, recoverPassword, setTokens } from "@/lib/api";
 import { telegramWidgetConfig, telegramWidgetLogin } from "@/lib/api/auth";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { safeNextPath } from "@/lib/navigation";
+import { resolveLoginNext } from "@/lib/navigation";
 import { startMagicLink } from "@/lib/supabase";
 import { describeApiError } from "@/lib/errors";
 
@@ -48,8 +48,10 @@ export function useLoginForm() {
 
   const rawNext = searchParams.get("next");
   // Only same-site paths: an open redirect must never be possible here.
+  // B-250: если `next` нет (гейт вёл на /login простой ссылкой), возвращаем на
+  // последнюю страницу, а не на главную.
   useEffect(() => {
-    setNextPath(safeNextPath(rawNext));
+    setNextPath(resolveLoginNext(rawNext));
   }, [rawNext]);
 
   // Возврат после отмены OAuth приходит с query-причиной (/login?error=…).

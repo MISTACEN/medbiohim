@@ -194,35 +194,6 @@ describe("api(): ошибки API", () => {
   });
 });
 
-describe("api(): 401 и refresh", () => {
-  it("после 401 обновляет токен и повторяет запрос с новым Bearer", async () => {
-    session.refresh.mockResolvedValue("fresh-token");
-    fetchMock
-      .mockResolvedValueOnce(failure("UNAUTHORIZED", "req-401", 401))
-      .mockResolvedValueOnce(success({ id: "u1" }, "req-ok"));
-
-    const result = await api<{ id: string }>("/auth/me");
-
-    expect(result).toEqual({ ok: true, data: { id: "u1" }, requestId: "req-ok" });
-    expect(session.refresh).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    const [, retryInit] = fetchMock.mock.calls[1] as [string, RequestInit];
-    expect((retryInit.headers as Record<string, string>).Authorization).toBe(
-      "Bearer fresh-token"
-    );
-  });
-
-  it("если refresh не удался, второй запрос не отправляется", async () => {
-    session.refresh.mockResolvedValue(null);
-    fetchMock.mockResolvedValue(failure("UNAUTHORIZED", "req-401", 401));
-
-    const result = await api("/auth/me");
-
-    expect(result.ok).toBe(false);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-});
-
 describe("api(): отмена через AbortSignal", () => {
   it("передаёт отменённый сигнал в fetch и не бросает исключение наружу", async () => {
     const controller = new AbortController();

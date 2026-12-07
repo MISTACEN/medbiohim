@@ -38,6 +38,15 @@ function refreshWithSingleFlight(refreshToken: string): Promise<RefreshOutcome> 
   return promise;
 }
 
+/**
+ * Отказы Supabase Auth, после которых refresh-токен НЕ отвергнут: rate limit,
+ * таймаут, «попробуйте позже», временная блокировка проекта. Раньше любой
+ * не-5xx ответ (кроме самого 401) считался отказом в токене: маршрут отвечал
+ * 401 INVALID_REFRESH, чистил куки, и один краткий сбой Supabase навсегда
+ * выкидывал пользователя на /login (B-250).
+ */
+const TRANSIENT_UPSTREAM_STATUS = new Set([403, 408, 425, 429]);
+
 async function performSupabaseRefresh(refreshToken: string): Promise<RefreshOutcome> {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return { ok: false, transient: true };
   try {
@@ -57,7 +66,9 @@ async function performSupabaseRefresh(refreshToken: string): Promise<RefreshOutc
       redirect: "error",
       signal: AbortSignal.timeout(8000),
     });
-    if (!res.ok) return { ok: false, transient: res.status >= 500 };
+    if (!res.ok) {
+      return { ok: false, transient: res.status >= 500 || TRANSIENT_UPSTREAM_STATUS.has(res.status) };
+    }
     const data = (await res.json()) as { access_token?: unknown; refresh_token?: unknown; expires_in?: unknown };
     if (!isNonEmptyToken(data.access_token) || !isNonEmptyToken(data.refresh_token)) return { ok: false, transient: false };
     return {

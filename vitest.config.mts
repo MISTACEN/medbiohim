@@ -37,6 +37,9 @@ export default defineConfig({
             "src/lib/__tests__/api.test.ts",
             "src/lib/__tests__/api-retest.test.ts",
             "src/lib/__tests__/session.test.ts",
+            // B-250: refresh/single-flight/?next= — jsdom нужен для BroadcastChannel,
+            // localStorage и sessionStorage.
+            "src/lib/auth/__tests__/**/*.test.ts",
             "src/lib/knowledge/__tests__/**/*.test.ts",
             "src/hooks/__tests__/**/*.test.tsx",
             "src/components/**/__tests__/**/*.test.tsx",

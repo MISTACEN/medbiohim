@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { register } from "node:module";
+// session.ts тянет соседние модули без расширения и через "@/..." — тот же
+// резолвер, что у остальных тестов, работающих с TS-исходниками.
+register("./alias-resolver.mjs", import.meta.url);
 
-import {
+const {
   SESSION_EXPIRED_EVENT,
   clearSessionTokens,
   currentUserScope,
@@ -10,7 +14,7 @@ import {
   refreshAccessToken,
   refreshSessionResult,
   setSessionTokens,
-} from "../src/lib/auth/session.ts";
+} = await import("../src/lib/auth/session.ts");
 
 function fakeStorage() {
   const map = new Map();

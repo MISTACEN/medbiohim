@@ -21,6 +21,14 @@
 // домен api/*, который сам опирается на session — получался импорт-цикл
 // в статическом графе (26 вариантов обхода, виден линтерам и бандлеру).
 import type { ApiResult } from "@/lib/api/types";
+import {
+  markRefreshFinished,
+  markRefreshStarted,
+  otherTabRefreshAgeMs,
+  publishRefreshFailure,
+  publishRefreshSuccess,
+  subscribeRefresh,
+} from "./refresh-bus";
 
 const AUTH_SESSION_URL = "/api/auth/session";
 const AUTH_REFRESH_URL = "/api/auth/refresh";
@@ -127,6 +135,18 @@ export function hasRefreshToken(): boolean {
   return false;
 }
 
+/** Payload JWT без проверки подписи: клиенту нужны только `sub` и `iat`. */
+function tokenClaims(token: string): Record<string, unknown> | null {
+  const part = token.split(".")[1];
+  if (!part) return null;
+  try {
+    const json = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
+    return json && typeof json === "object" ? (json as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Область кэша — `sub` из access-токена. Без in-memory токена (свежая загрузка
  * страницы на куках) даёт "anon": кэш в этом случае общий с гостевым, но живёт
@@ -135,16 +155,21 @@ export function hasRefreshToken(): boolean {
 export function currentUserScope(): string | null {
   const token = inMemoryAccessToken;
   if (!token) return "anon";
-  try {
-    const part = token.split(".")[1];
-    if (!part) return null;
-    const json = JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/")));
-    return typeof json?.sub === "string" && json.sub ? json.sub : null;
-  } catch {
-    // Никогда не делим bucket кэша между непрозрачными или битыми токенами:
-    // такой запрос идёт без кэша, а авторизацию проверяет сам API.
-    return null;
-  }
+  const claims = tokenClaims(token);
+  if (!claims) return null;
+  return typeof claims.sub === "string" && claims.sub ? claims.sub : null;
+}
+
+/**
+ * Возраст access-токена в миллисекундах по `iat`. `null` — токен непрозрачный
+ * или выпущен без `iat` (тогда «свежесть» неизвестна).
+ */
+function accessTokenAgeMs(token: string | null = inMemoryAccessToken): number | null {
+  if (!token) return null;
+  const claims = tokenClaims(token);
+  if (!claims || typeof claims.iat !== "number" || !Number.isFinite(claims.iat)) return null;
+  const age = Date.now() - claims.iat * 1000;
+  return Number.isFinite(age) ? Math.max(0, age) : null;
 }
 
 /** Удалить legacy-ключи токенов из localStorage (mb_theme/mb_app_theme не трогаем). */
@@ -219,19 +244,110 @@ function announceSessionExpired(): void {
 
 type RefreshAttempt = {
   accessToken: string | null;
-  /** Код ошибки в словаре API-клиента; пустая строка — временный сбой. */
+  /** Код ошибки в словаре API-клиента; пустая строка — успех. */
   errorCode: string;
 };
 
+/**
+ * Сколько времени access, только что полученный обновлением, считается свежим:
+ * всплеск 401 (страница с десятками картинок и файлов) не должен превращаться
+ * в десяток ротаций mb_rt. Ротация без нужды — единственный способ «порвать»
+ * сессию: Supabase обнуляет её, если ротированный refresh-токен предъявят
+ * повторно вне reuse-window.
+ */
+const FRESH_TOKEN_MS = 5_000;
+/** Сколько ждать результат refresh соседней вкладки, прежде чем обновляться самому. */
+const CROSS_TAB_WAIT_MS = 1_500;
+
 let refreshPromise: Promise<RefreshAttempt> | null = null;
+let crossTabListenerReady = false;
+
+function refreshOk(token: string): RefreshAttempt {
+  return { accessToken: token, errorCode: "" };
+}
+
+function refreshFailed(code: string): RefreshAttempt {
+  return { accessToken: null, errorCode: code };
+}
+
+/** Свежий access этой (или принятый от соседней) вкладки — сеть не нужна. */
+function freshAccessToken(): string | null {
+  if (!inMemoryAccessToken) return null;
+  const age = accessTokenAgeMs(inMemoryAccessToken);
+  return age !== null && age < FRESH_TOKEN_MS ? inMemoryAccessToken : null;
+}
 
 /**
- * POST /api/auth/refresh — сервер ротирует куки сам (single-flight на сервере),
- * в теле 200 отдаёт свежий access для in-memory Bearer. 401 = refresh-токен
- * отвергнут (куки сервер уже очистил) → сессия завершена; 502/сеть — временный
- * сбой, состояние сессии сохраняется.
+ * Принять access, добытый другой вкладкой: кука mb_rt ротирована там же, а
+ * повторный refresh только добавил бы лишнюю ротацию.
+ */
+function adoptSharedAccess(token: string | null): void {
+  if (!token) return; // соседняя вкладка не смогла обновить сессию
+  const previousScope = currentUserScope();
+  inMemoryAccessToken = token;
+  sessionAlive = true;
+  if (previousScope !== currentUserScope() && resetUserScopedCaches) resetUserScopedCaches();
+}
+
+function ensureCrossTabAdoption(): void {
+  if (crossTabListenerReady) return;
+  crossTabListenerReady = true;
+  subscribeRefresh(adoptSharedAccess);
+}
+
+/** Дождаться токена от вкладки, которая обновляет сессию прямо сейчас. */
+function waitForSharedAccess(): Promise<string | null> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeRefresh((token) => finish(token));
+    function finish(token: string | null) {
+      if (settled) return;
+      settled = true;
+      unsubscribe();
+      if (timer) clearTimeout(timer);
+      resolve(token);
+    }
+    timer = setTimeout(() => finish(null), CROSS_TAB_WAIT_MS);
+  });
+}
+
+/**
+ * Сериализация refresh между вкладками. Web Locks есть во всех актуальных
+ * браузерах; без него остаётся метка в localStorage и ожидание канала.
+ */
+function withRefreshLock<T>(run: () => Promise<T>): Promise<T> {
+  const locks =
+    typeof navigator !== "undefined"
+      ? (navigator as Navigator & { locks?: LockManager }).locks
+      : undefined;
+  if (!locks || typeof locks.request !== "function") return run();
+  try {
+    return Promise.resolve(locks.request("mbh-auth-refresh", run));
+  } catch {
+    return run();
+  }
+}
+
+function expireSession(code: string): RefreshAttempt {
+  // Сервер уже очистил куки: refresh-токен отвергнут по-настоящему.
+  clearSessionTokens();
+  announceSessionExpired();
+  return refreshFailed(code);
+}
+
+/**
+ * POST /api/auth/refresh — сервер ротирует куки сам, в теле 200 отдаёт свежий
+ * access для in-memory Bearer.
+ *
+ * 401 — refresh-токен отвергнут (куки сервер уже очистил) → сессия завершена.
+ * 422 — куки mb_rt нет: у гостя это норма, у вернувшегося пользователя —
+ *       сессия кончилась (иначе он упирался в «Сначала войдите» без перехода).
+ * Всё остальное (403 CSRF/checkpoint, 408, 425, 429 rate limit Supabase, 5xx,
+ * сеть, битый JSON) — временный сбой: сессию сохраняем и НЕ разлогиниваем.
  */
 async function performRefresh(): Promise<RefreshAttempt> {
+  markRefreshStarted();
   try {
     const res = await fetch(AUTH_REFRESH_URL, {
       method: "POST",
@@ -246,38 +362,64 @@ async function performRefresh(): Promise<RefreshAttempt> {
       try {
         code = String((JSON.parse(text) as { error?: { code?: string } })?.error?.code || "");
       } catch {}
-      if (res.status === 401) {
-        // Сервер уже очистил куки — на клиенте завершаем сессию целиком.
-        clearSessionTokens();
-        announceSessionExpired();
-        return { accessToken: null, errorCode: code || "INVALID_REFRESH" };
+      if (res.status === 401) return expireSession(code || "INVALID_REFRESH");
+      if (res.status === 422) {
+        if (!hasSessionMarker()) return refreshFailed(code || "MISSING_COOKIE");
+        return expireSession(code || "MISSING_COOKIE");
       }
-      // Временный сбой (502 UPSTREAM, сеть): сессию не разлогиниваем.
-      return { accessToken: null, errorCode: code || (res.status >= 500 ? "UPSTREAM" : "AUTH_ERROR") };
+      return refreshFailed(code || "AUTH_TEMPORARY");
     }
     let parsed: { access_token?: unknown } | null = null;
     try {
       parsed = JSON.parse(text) as { access_token?: unknown };
     } catch {
-      return { accessToken: null, errorCode: "BAD_RESPONSE" };
+      return refreshFailed("BAD_RESPONSE");
     }
     const access = typeof parsed?.access_token === "string" ? parsed.access_token : "";
-    if (!access) return { accessToken: null, errorCode: "BAD_RESPONSE" };
+    if (!access) return refreshFailed("BAD_RESPONSE");
     inMemoryAccessToken = access;
     sessionAlive = true;
-    return { accessToken: access, errorCode: "" };
+    return refreshOk(access);
   } catch {
-    return { accessToken: null, errorCode: "NETWORK" };
+    return refreshFailed("NETWORK");
+  } finally {
+    markRefreshFinished();
   }
 }
 
+/** Тело обновления: внутри блокировки сначала смотрим, не сделал ли это кто-то другой. */
+async function runRefreshLocked(force: boolean): Promise<RefreshAttempt> {
+  if (!force) {
+    const reused = freshAccessToken();
+    if (reused) return refreshOk(reused);
+    if (otherTabRefreshAgeMs() < CROSS_TAB_WAIT_MS) {
+      const shared = await waitForSharedAccess();
+      if (shared) return refreshOk(shared);
+    }
+  }
+  return performRefresh();
+}
+
+async function runRefresh(force: boolean): Promise<RefreshAttempt> {
+  if (!force) {
+    const reused = freshAccessToken();
+    if (reused) return refreshOk(reused);
+  }
+  ensureCrossTabAdoption();
+  const attempt = await withRefreshLock(() => runRefreshLocked(force));
+  if (attempt.accessToken) publishRefreshSuccess(attempt.accessToken);
+  else publishRefreshFailure();
+  return attempt;
+}
+
 /**
- * Single-flight обновление access-токена. Все пути (обычный запрос, картинки
- * тренажёров, файлы материалов, `refreshSession`) обязаны ходить сюда.
+ * Single-flight обновление access-токена: одна сеть на вкладку, одно обновление
+ * на все вкладки. Все пути (обычный запрос, картинки тренажёров, файлы
+ * материалов, `refreshSession`) обязаны ходить сюда.
  */
-function refreshOnce(): Promise<RefreshAttempt> {
+function refreshOnce(force = false): Promise<RefreshAttempt> {
   if (!refreshPromise) {
-    refreshPromise = performRefresh().finally(() => {
+    refreshPromise = runRefresh(force).finally(() => {
       refreshPromise = null;
     });
   }

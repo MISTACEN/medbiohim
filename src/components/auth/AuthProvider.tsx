@@ -6,13 +6,15 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { SESSION_EXPIRED_EVENT, clearLegacyTokenStorage, hasSessionMarker, markSessionAlive } from "@/lib/auth/session";
 import { isTemporaryAuthFailure } from "@/lib/retry";
+import { rememberLastPath } from "@/lib/navigation";
 import { clearTokens, hasToken, logoutSession, me, refreshSession, setTokens, telegramWebAppLogin } from "@/lib/api";
 import { getTelegramInitData } from "@/lib/telegram-webapp";
 
@@ -62,6 +64,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [telegramNotice, setTelegramNotice] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  /** Когда профиль в последний раз подтверждался сервером. */
+  const lastCheckedAt = useRef(0);
+
+  // B-250: возврат после входа не должен зависеть от `?next=` в ссылке —
+  // запоминаем последнюю содержательную страницу (сам вход сюда не попадает).
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    rememberLastPath(`${window.location.pathname}${window.location.search}`);
+  }, [pathname]);
 
   /**
    * The session module clears the tokens only when the refresh token was explicitly
@@ -111,10 +123,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         res = await me();
       }
       if (!res.ok) {
-        // A service/database outage must not turn into an accidental logout.
-        // A rejected refresh (401) already cleared the session inside the
-        // session module; an access-only invalid session cannot be recovered.
-        setUser(null);
+        // A service/database outage must not turn into an accidental logout:
+        // при временном сбое оставляем ранее подтверждённого пользователя.
+        // Отвергнутый refresh (401/422) уже очистил сессию в модуле сессии.
+        setUser((previous) => (isTemporaryAuthFailure(res.error.code) ? previous : null));
         return;
       }
       markSessionAlive();
@@ -157,12 +169,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     } catch {
       // Keep the stored credentials when profile loading fails unexpectedly.
-      // A later navigation/reload can recover after the API comes back.
-      setUser(null);
+      // A later navigation/reload or the visibility revalidate below recovers
+      // after the API comes back — no accidental logout.
     } finally {
+      lastCheckedAt.current = Date.now();
       setLoading(false);
     }
   }, []);
+
+  /**
+   * B-250: вкладка, простоявшая час-два, возвращается из фона с уже истёкшим
+   * access и не подтверждает сессию до первого клика. Перепроверяем профиль при
+   * возврате в фокус и при восстановлении из bfcache — refresh идёт один и тот
+   * же (single-flight), поэтому это стоит одного лёгкого /auth/me.
+   */
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const revalidate = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (Date.now() - lastCheckedAt.current < 5 * 60_000) return;
+      void refresh();
+    };
+    document.addEventListener("visibilitychange", revalidate);
+    window.addEventListener("pageshow", revalidate);
+    return () => {
+      document.removeEventListener("visibilitychange", revalidate);
+      window.removeEventListener("pageshow", revalidate);
+    };
+  }, [refresh]);
 
   /**
    * Silent Telegram Mini App login, then the regular profile load.

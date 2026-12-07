@@ -11,6 +11,9 @@ const TEMPORARY_FAILURES = new Set([
   "DB_UNAVAILABLE",
   "AUTH_UPSTREAM",
   "AUTH_ERROR",
+  // Клиентский код refresh-пути: сервер ответил 4xx/403/429, но refresh-токен
+  // не отвергнут. Сервер такую строку не отдаёт — она живёт только на клиенте.
+  "AUTH_TEMPORARY",
 ]);
 
 export function isTemporaryFailure(code: string | undefined | null): boolean {

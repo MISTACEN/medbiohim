@@ -194,10 +194,15 @@ async function request(path: string, options: ApiRequestInit = {}, tokenOverride
 async function requestOnce<T>(path: string, options: ApiRequestInit): Promise<ApiResult<T>> {
   try {
     let { res, text } = await request(path, options);
-    // 401 — истёк access-токен; 403 после обновления сессии — устаревшие права
-    // в уже выданном токене. Один раз обновляем сессию и повторяем запрос:
+    // 401 — истёк access-токен. Один раз обновляем сессию и повторяем запрос:
     // без этого сохранение ответа падало одной попыткой и терялось.
-    if ((res.status === 401 || res.status === 403) && path !== "/auth/refresh") {
+    //
+    // 403 — это отказ в правах, а не истёкшая аутентификация: WAF/checkpoint,
+    // роли из БД, закрытый раздел. Refresh на 403 бесполезен (права берутся из
+    // `user_roles` в БД, а не из токена), зато каждая лишняя ротация mb_rt
+    // расширяет окно reuse-детекции Supabase и может обнулить всю сессию
+    // (B-250). Поэтому обновляемся только по 401.
+    if (res.status === 401 && path !== "/auth/refresh") {
       const access = await refreshAccessToken();
       if (access) ({ res, text } = await request(path, options, access));
     }
