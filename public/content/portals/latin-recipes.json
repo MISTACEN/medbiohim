@@ -347,7 +347,7 @@
     "Rp.: Cortidis Frangulae                     15,0",
     "          Foliorum Urticae                      15,0",
     "          Foliorum Menthae piperitae",
-    "          Rhizomatis cum radicibus Valerianae    5,0",
+    "          Rhizomatis cum radicibus Valerianae 5,0",
     "",
     "    Misce, fiat species.",
     "        Da.",
@@ -464,7 +464,7 @@
    "group": "par187",
    "isNew": false,
    "lines": [
-    "Rp.: Linimenti Synthomycini 1% cum Novocaino 0,5%   50,0",
+    "Rp.: Linimenti Synthomycini 1% cum Novocaino 0,5% 50,0",
     "",
     "    Da.",
     "    Signa: Линимент."
@@ -501,7 +501,7 @@
    "group": "par187",
    "isNew": false,
    "lines": [
-    "Rp.: Solutionis Nitroglycerini oleosae 1%   0,0005",
+    "Rp.: Solutionis Nitroglycerini oleosae 1% 0,0005",
     "",
     "    Da tales doses numero 20 in capsulis.",
     "    Signa: При болях в сердце."
@@ -615,7 +615,7 @@
    "group": "par205",
    "isNew": false,
    "lines": [
-    "Rp.: Tabulettas Methyloestradioli 0,0002   № 10",
+    "Rp.: Tabulettas Methyloestradioli 0,0002 № 10",
     "",
     "    Da.",
     "    Signa: По назначению врача."
@@ -755,7 +755,7 @@
    "group": "par205",
    "isNew": false,
    "lines": [
-    "Rp.: Solutionis Gentamycini sulfatis 4%   0,002 pro injectionibus",
+    "Rp.: Solutionis Gentamycini sulfatis 4% 0,002 pro injectionibus",
     "",
     "    Da tales doses numero 6 in ampullis.",
     "    Signa: В/м."
@@ -766,7 +766,7 @@
    "group": "par208",
    "isNew": false,
    "lines": [
-    "Rp.: Solutionis Hydrogenii peroxydi spirituosae 1,5%   50 ml",
+    "Rp.: Solutionis Hydrogenii peroxydi spirituosae 1,5% 50 ml",
     "",
     "    Da.",
     "    Signa: Наружно."
@@ -829,7 +829,7 @@
    "group": "par208",
    "isNew": false,
    "lines": [
-    "Rp.: Linimenti Methylis salicylatis compositi   50,0",
+    "Rp.: Linimenti Methylis salicylatis compositi 50,0",
     "",
     "    Da.",
     "    Signa: Растирание."
@@ -852,7 +852,7 @@
    "isNew": false,
    "lines": [
     "Rp.: Solutionis Norsulfazoli-natrii 10%",
-    "          Solutionis Natrii chloridi isotonicae   ana 10 ml",
+    "          Solutionis Natrii chloridi isotonicae ana 10 ml",
     "",
     "    Misce.",
     "        Da.",
@@ -880,7 +880,7 @@
    "group": "par208",
    "isNew": false,
    "lines": [
-    "Rp.: Solutionis Camphorae oleosae 10% ad usum externum   10 ml",
+    "Rp.: Solutionis Camphorae oleosae 10% ad usum externum 10 ml",
     "",
     "    Da.",
     "    Signa: Растирание."
@@ -891,7 +891,7 @@
    "group": "par208",
    "isNew": false,
    "lines": [
-    "Rp.: Solutionis Desoxycorticosteroni acetatis oleosae 0,5%   1 ml",
+    "Rp.: Solutionis Desoxycorticosteroni acetatis oleosae 0,5% 1 ml",
     "",
     "    Da tales doses numero 10 in ampullis.",
     "    Signa: В/м."
@@ -966,7 +966,7 @@
    "group": "par208",
    "isNew": false,
    "lines": [
-    "Rp.: Unguenti Hydrocortisoni acetatis 0,5%   20,0",
+    "Rp.: Unguenti Hydrocortisoni acetatis 0,5% 20,0",
     "",
     "    Da.",
     "    Signa: Мазь."
@@ -977,7 +977,7 @@
    "group": "par208",
    "isNew": false,
    "lines": [
-    "Rp.: Solutionis Furacilini spirituosae 0,1%    2 ml",
+    "Rp.: Solutionis Furacilini spirituosae 0,1% 2 ml",
     "          Mentholi                            0,06",
     "          Olei Eucalypti",
     "          Olei Ricini",
@@ -1006,7 +1006,7 @@
    "lines": [
     "Rp.: Natrii salicylatis                    1,0",
     "     Kalii iodidi                         0,1",
-    "     Solutionis Iodi spirituosae 5%    guttas VI",
+    "     Solutionis Iodi spirituosae 5% guttas VI",
     "     Aquae destillatae                ad 200 ml",
     "",
     "    Misce.",

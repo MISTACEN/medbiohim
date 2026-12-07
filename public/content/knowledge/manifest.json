@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 9851,
     "shards": 40,
-    "bytes": 14375628,
+    "bytes": 14374920,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 629,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 80,
       "chunks": 4452,
-      "chars": 2939682
+      "chars": 2939704
     },
     {
       "corpus": "material",
@@ -67,7 +67,7 @@
       "group": "public/content/portals/figures",
       "pattern": "*",
       "count": 107,
-      "bytes": 2100666,
+      "bytes": 2100665,
       "reason": "изображения: текстового слоя нет (подписи — в JSON портала)"
     },
     {
@@ -420,8 +420,8 @@
       "bytes": 21070
     },
     "public/content/portals/chem-sdf.json": {
-      "sha256": "1e2fd6b7ed7f899beccd824f72a63ed625daf944675658d20318d13cc88b8a01",
-      "bytes": 139251
+      "sha256": "a1a82605518d204542cca90e882d5c7218cf1d22ee390715da3fc32031518bd0",
+      "bytes": 139239
     },
     "public/content/portals/hoba-extra.json": {
       "sha256": "4ea158251f7c9dcc6988d011e2c499d4da08bf0e1cd2754417b7d7ca59fac728",
@@ -432,27 +432,27 @@
       "bytes": 247354
     },
     "public/content/portals/hoba-tasks.json": {
-      "sha256": "0dc278f977a7492de3fdad881b160d30eeab407af4b2824406dfbc12ebfbf5ce",
-      "bytes": 20617
+      "sha256": "ba91c0fcc9a4c9178548426ce6bdda290fc532a1b2a7fd41080bccd2c2cd7790",
+      "bytes": 20612
     },
     "public/content/portals/hoba-theory.json": {
-      "sha256": "62a3e2ec65807cb39a867d86ad79f71fddd28923eb00c6442d5a331cee7b7104",
-      "bytes": 289985
+      "sha256": "b1e256ac88f9e91f8f329ee1a6fadfad51ff260b265d16754a345f5c89c2386a",
+      "bytes": 289982
     },
     "public/content/portals/latin-recipes.json": {
-      "sha256": "e845f5d62a500ec7975dfaad5ed8dab60b6f691801deba3f058b8401d6350812",
-      "bytes": 25956
+      "sha256": "016d1222bb35b0e109e487e7525da5b2690fed08a8f13c8af7cbd15c4624001e",
+      "bytes": 25927
     },
     "public/content/portals/lectures-bio.json": {
       "sha256": "765dde690ce29f8a0f873f4f3b4d2e3e0375927c1bd20759e301ba9e4e31a2ee",
       "bytes": 394597
     },
     "public/content/portals/lectures-chem-organic.json": {
-      "sha256": "86541e93c4b217d00f4f281494f3b75f718dc85a014fefb633c58deefe24dbc6",
-      "bytes": 1473839
+      "sha256": "088e952d404fd6cd036d7d40507b3155e330291e46bf6f0fb2929c0181eeae34",
+      "bytes": 1472554
     },
     "public/content/portals/lectures-chem.json": {
-      "sha256": "6eaa638731982ad9297467e04b62365638e8be869578a76834bb29e9b636daab",
+      "sha256": "08ae3cfa9695704d8420178be71a11058243e4b1a16eae2884fe812497355e4f",
       "bytes": 303634
     },
     "public/content/portals/lectures-english.json": {
@@ -460,7 +460,7 @@
       "bytes": 43291
     },
     "public/content/portals/lectures-hist.json": {
-      "sha256": "ee0a334537bb711112f8743f7c9f33cb98a5b978b2e2f3b15871ada390431b35",
+      "sha256": "5ffc8e003f5f6a4451042a688b850aa4ca937809e09b01dba691d9be16f95f82",
       "bytes": 49570
     },
     "public/content/portals/lectures-history.json": {
@@ -472,12 +472,12 @@
       "bytes": 131894
     },
     "public/content/portals/lectures-math.json": {
-      "sha256": "b1f6add1c995cd66f9d59055e89e417455758ec5d98a9abadd7439bf94753eb2",
+      "sha256": "50989f1371c8ea71ce2d17d3f4ca2a3d5bf6ae5664615032675687a788aae556",
       "bytes": 163919
     },
     "public/content/portals/lectures-phys.json": {
-      "sha256": "6abb6b7a81038d6a74d24b05952aa0772d55e6f65ce1511c7f0f02242116a7d6",
-      "bytes": 219608
+      "sha256": "8d5df0917b2e78b88b1b967e84c7ac213cacb3daf035a71eca9147ec377ff473",
+      "bytes": 219604
     },
     "public/content/portals/mc-biology-bio-genetics.json": {
       "sha256": "9844011af77ab592c0a972f16c509c8e9f2f0ae24fe1e0e7667a35903821846c",
@@ -528,8 +528,8 @@
       "bytes": 61644
     },
     "public/content/portals/mc-chem-archive-l6.json": {
-      "sha256": "f7037f5ed76bbf2087b19b790598ff534a699bc85a9aaeb40ca2401fe0e4f445",
-      "bytes": 86935
+      "sha256": "393b2d3f01779665791b978cfea12397e8eba21c9f344bc12380b30bd6991b9b",
+      "bytes": 86933
     },
     "public/content/portals/mc-chem-archive-l7.json": {
       "sha256": "c2735083000f2f0581aee019083fd74aa4b09a8e232f8ab02dc75731abd728c7",
@@ -592,8 +592,8 @@
       "bytes": 15421
     },
     "public/content/portals/mc-chem3-2-1-metody-identifikacii-org.json": {
-      "sha256": "8cad13280d96156b1482c17c6b16e03c60f93cb62985cd8b066f23feb465c716",
-      "bytes": 18452
+      "sha256": "f17cdf779be83d7cf4d0131c052175baf81d41720166eb29ebc2aaa7b21342e6",
+      "bytes": 18450
     },
     "public/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json": {
       "sha256": "c34a9a51638c223e2b35bb9924c618f2ac2ced1482aadc90c43b764ac059322d",
@@ -612,7 +612,7 @@
       "bytes": 27487
     },
     "public/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json": {
-      "sha256": "9934fb963dc26476309a9bb498092510bb2c608ef5b115e91ae66a83ef4b582b",
+      "sha256": "aef5038e0e7a78d4bb9209b08d19c256090b7c9398ff94852d016b6959ceb7ca",
       "bytes": 16007
     },
     "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json": {
@@ -624,15 +624,15 @@
       "bytes": 4794
     },
     "public/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
-      "sha256": "d4057f453e75d719f3e244820810db2944dea582c5b93ec1c7ea147e0858fe00",
+      "sha256": "a1c725efae10e734f66ada61332faa3ccb91becec13779233539ad9478e3966b",
       "bytes": 13905
     },
     "public/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json": {
-      "sha256": "9505c80e0ea9e9388496c80ca84ae407a48d19b1c40150ef48179a43b4278fdd",
+      "sha256": "026384fe46ea08dfe415c5d289274cf029c2d39c4dea7aab7ca058e3ffac07e0",
       "bytes": 14556
     },
     "public/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json": {
-      "sha256": "af0d4a499c44086a12a2f0cb24ab72fb4f4bdd318f42103ad26dda549cdd0950",
+      "sha256": "fd7ef43dca5e5498323fb0d228f79b49e2ba719122dadb05a6f3fc991d0a822f",
       "bytes": 14902
     },
     "public/content/portals/mc-histology-cito-embriologiya.json": {
@@ -696,7 +696,7 @@
       "bytes": 12830
     },
     "public/content/portals/mc-physiology-physio-excitable.json": {
-      "sha256": "ce4e47c807b869f59405cfc989eb9fdea0305a4b85775b28437c4c29f518710e",
+      "sha256": "a0eba5a3bb7a3bac6ada35f151aef6748d8b82d301f10f7ecd316888983173b1",
       "bytes": 14272
     },
     "public/content/portals/mc-physiology-physio-respiration.json": {
@@ -712,16 +712,16 @@
       "bytes": 194702
     },
     "public/content/portals/ticket-banks/histology.json": {
-      "sha256": "939d0129e6db790d0e03e749849795faca6216b84ddb77eb975a48c68d44a12a",
-      "bytes": 251949
+      "sha256": "f82ed34fdd25549fae8c41e345f9e946354f40acbc0af9e664ea7332effd9d0d",
+      "bytes": 251948
     },
     "public/content/portals/ticket-banks/history.json": {
       "sha256": "a6c01f5635fd137107b0a636f9262ef8a2c5a4bef2f7abab1ee3c22408853581",
       "bytes": 62205
     },
     "public/content/portals/ticket-banks/inorganic_chemistry.json": {
-      "sha256": "070f9ccf717b3e73e75b8c40353367f1d006cc96a283f99856d17a85527de6f4",
-      "bytes": 708469
+      "sha256": "6fa39282323d130790513696d8967b3df75a988b801c490aaa0c731aef119de4",
+      "bytes": 708466
     },
     "public/content/portals/ticket-banks/math.json": {
       "sha256": "07662df65c43ef5004b19421af6f81d9a2a2cafce4999490cfe2b944e9926fb9",
@@ -861,7 +861,7 @@
     },
     "histology": {
       "chunks": 1265,
-      "bytes": 1996195,
+      "bytes": 1996194,
       "shards": [
         {
           "id": "lectures",
@@ -895,41 +895,41 @@
           "id": "portal",
           "title": "Портал",
           "file": "histology/portal.json",
-          "bytes": 258659,
+          "bytes": 258658,
           "chunks": 402
         }
       ]
     },
     "chemistry": {
       "chunks": 2080,
-      "bytes": 2996750,
+      "bytes": 2996090,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "chemistry/lectures.json",
-          "bytes": 581847,
+          "bytes": 581829,
           "chunks": 287
         },
         {
           "id": "lectures-2",
           "title": "Лекции (часть 2)",
           "file": "chemistry/lectures-2.json",
-          "bytes": 580912,
+          "bytes": 580530,
           "chunks": 280
         },
         {
           "id": "lectures-3",
           "title": "Лекции (часть 3)",
           "file": "chemistry/lectures-3.json",
-          "bytes": 580128,
+          "bytes": 579872,
           "chunks": 275
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 417935,
+          "bytes": 417933,
           "chunks": 338
         },
         {
@@ -943,27 +943,27 @@
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 417706,
+          "bytes": 417704,
           "chunks": 530
         }
       ]
     },
     "inorganic_chemistry": {
       "chunks": 572,
-      "bytes": 1051865,
+      "bytes": 1051851,
       "shards": [
         {
           "id": "portal",
           "title": "Портал",
           "file": "inorganic_chemistry/portal.json",
-          "bytes": 525976,
+          "bytes": 525965,
           "chunks": 299
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "inorganic_chemistry/portal-2.json",
-          "bytes": 525889,
+          "bytes": 525886,
           "chunks": 273
         }
       ]
@@ -990,13 +990,13 @@
     },
     "physics": {
       "chunks": 225,
-      "bytes": 359843,
+      "bytes": 359839,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "physics/lectures.json",
-          "bytes": 218739,
+          "bytes": 218735,
           "chunks": 96
         },
         {
@@ -1030,7 +1030,7 @@
     },
     "latin": {
       "chunks": 141,
-      "bytes": 116300,
+      "bytes": 116271,
       "shards": [
         {
           "id": "lectures",
@@ -1043,7 +1043,7 @@
           "id": "portal",
           "title": "Портал",
           "file": "latin/portal.json",
-          "bytes": 49438,
+          "bytes": 49409,
           "chunks": 100
         }
       ]
