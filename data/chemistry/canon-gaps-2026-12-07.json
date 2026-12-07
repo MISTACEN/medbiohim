@@ -1,0 +1,1312 @@
+{
+  "schema": "chem-canon-gaps/v1",
+  "generated_at": "2026-12-07",
+  "db_touched": false,
+  "question_key_note": "question_key = тема + печатный номер из сборника; в БД это не questions.source_key (тот нумеруется по-другому: печатный 1.4:47 = chem-part1-t1_4-q038).",
+  "sources": [
+    "data/chemistry/part1-collection-2026-11.json",
+    "data/chemistry/import/manifest.json",
+    "public/content/portals/mc-chem*.json (сверка ключей)"
+  ],
+  "rule_missing_key": "kind=mcq и issue «ключ словами» (29 = skippedUnkeyed в manifest.json)",
+  "rule_match_gap": "kind=match и хотя бы одно: left пуст, pairs пуст, pairs<left, options пуст, ключ пары не найден среди вариантов",
+  "counts": {
+    "total": 51,
+    "missing_key": 29,
+    "match_without_pair": 22,
+    "confirmed": 2,
+    "proposed": 30,
+    "no_data": 19,
+    "conflict": 22
+  },
+  "gaps": [
+    {
+      "question_key": "chem-part1-t1_1-n50",
+      "kind": "mcq",
+      "theme": "1.1",
+      "number": 50,
+      "number_to": null,
+      "text": "Циклобутан и бутен — это",
+      "options": [
+        "гомологи",
+        "межклассовые изомеры",
+        "геометрические изомеры",
+        "изомеры разветвления цепи",
+        "пространственные"
+      ],
+      "proposed_answer": "2",
+      "answer_note": "2 Структурные формулы к заданиям 2, 4, 5, 16, 17, 25 темы 1.1 (вырезаны из скана)",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "confirmed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json",
+        "id": 34,
+        "answer": "2"
+      },
+      "needs_curator": true,
+      "curator_action": "подтвердить ответ по скану"
+    },
+    {
+      "question_key": "chem-part1-t1_2-n38",
+      "kind": "mcq",
+      "theme": "1.2",
+      "number": 38,
+      "number_to": null,
+      "text": "Вещество, обладающее наиболее высокой электронной плотностью ароматического кольца",
+      "options": [
+        "HOOC-C₆H₅",
+        "C₆H₅-COH",
+        "C₆H₅-OH",
+        "C₆H₅-J",
+        "C₆H₅-CN"
+      ],
+      "proposed_answer": "3",
+      "answer_note": "3 Структурные формулы к заданиям 15–18 темы 1.2 (вырезаны из скана)",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "подтвердить ответ по скану"
+    },
+    {
+      "question_key": "chem-part1-t1_3-n18-19",
+      "kind": "match",
+      "theme": "1.3",
+      "number": 18,
+      "number_to": 19,
+      "text": "Установите соответствие. Изомеры: 18) энантиомеры; 19) конформеры. Пары представителей (А — CH₃CHOHCH₃ и CH₃CH₂CH₂OH;…",
+      "options": [
+        "А. CH₃CHOHCH₃ и CH₃CH₂CH₂OH; Б, В, Г,",
+        "Д. рисунки: Фишер/проекции винной и молочной кислот, кресловидные формы, замещённые циклобутаны, [стр. 15])"
+      ],
+      "proposed_answer": "18 → В; 19 → Г",
+      "answer_note": "18 — В; 19 — Г",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "pair_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "варианты А–Д разобраны неверно — переписать правую колонку"
+    },
+    {
+      "question_key": "chem-part1-t1_3-n20-21",
+      "kind": "match",
+      "theme": "1.3",
+      "number": 20,
+      "number_to": 21,
+      "text": "Установите соответствие. Изомеры: 20) σ-диастереомеры; 21) π- диастереоизомеры. Пары представителей (А — CH₃CH₂OCH₃ и…",
+      "options": [
+        "А. CH₃CH₂OCH₃ и CH₃CH₂CH₂OH",
+        "Б. Д — рисунки, [стр. 16])"
+      ],
+      "proposed_answer": "20 → Б; 21 → Д",
+      "answer_note": "20 — Б; 21 — Д",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "pair_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "варианты А–Д разобраны неверно — переписать правую колонку"
+    },
+    {
+      "question_key": "chem-part1-t1_3-n22-23",
+      "kind": "match",
+      "theme": "1.3",
+      "number": 22,
+      "number_to": 23,
+      "text": "Установите соответствие. Изомеры: 22) σ-диастереомеры; 23) энантиомеры. Пары представителей (А — CH₃CH₂OH и CH₃OCH₃;…",
+      "options": [],
+      "proposed_answer": "22 → Б; 23 → В",
+      "answer_note": "22 — Б; 23 — В",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t1_3-n26-27",
+      "kind": "match",
+      "theme": "1.3",
+      "number": 26,
+      "number_to": 27,
+      "text": "Установите соответствие. Энантиомер: 26) D-молочная кислота; 27) R- молочная кислота. Проекционные формулы Фишера А–Д…",
+      "options": [],
+      "proposed_answer": "26 → Б; 27 → Г",
+      "answer_note": "26 — Б; 27 — Г",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t1_3-n28-29",
+      "kind": "match",
+      "theme": "1.3",
+      "number": 28,
+      "number_to": 29,
+      "text": "Установите соответствие. Энантиомер: 28) L-яблочная кислота; 29) S- молочная кислота. Формулы Фишера А–Д — рисунки…",
+      "options": [],
+      "proposed_answer": "28 → В; 29 → А",
+      "answer_note": "28 — В; 29 — А",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t1_3-n30-31",
+      "kind": "match",
+      "theme": "1.3",
+      "number": 30,
+      "number_to": 31,
+      "text": "Установите соответствие. Энантиомер: 30) L-молочная кислота; 31) S- молочная кислота. Формулы Фишера А–Д — рисунки…",
+      "options": [],
+      "proposed_answer": "30 → Б; 31 → А",
+      "answer_note": "30 — Б; 31 — А",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t1_3-n40",
+      "kind": "mcq",
+      "theme": "1.3",
+      "number": 40,
+      "number_to": null,
+      "text": "Соединение, способное существовать в виде π-диастереомеров",
+      "options": [
+        "CH₃CH=CH₂",
+        "CH₂=CH₂",
+        "CH₃-CH₃",
+        "CHCl=CHCl",
+        "CH₂=CHCOOH"
+      ],
+      "proposed_answer": "4",
+      "answer_note": "4 Примечание: ответы к заданиям 18–23 и 26–39 сопоставлены по таблице ответов учебника (стр. 114), варианты в них даны рисунками. Проверьте по скану, особенно 5, 32–39. Рисунки к заданиям 18–23 и…",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "confirmed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chem-archive-l2.json",
+        "id": "II-52",
+        "answer": "4"
+      },
+      "needs_curator": true,
+      "curator_action": "подтвердить ответ по скану"
+    },
+    {
+      "question_key": "chem-part1-t1_4-n25",
+      "kind": "mcq",
+      "theme": "1.4",
+      "number": 25,
+      "number_to": null,
+      "text": "Укажите ряд соединений в порядке увеличения кислотности:",
+      "options": [
+        "фенол",
+        "2,4,6-тринитрофенол (пикриновая кислота)",
+        "п-нитрофенол"
+      ],
+      "proposed_answer": "1, 2, 3",
+      "answer_note": "1 2 3 (по ключу; по химии ожидается 1 3 2)",
+      "alternate_answer": "1, 3, 2",
+      "conflict": true,
+      "missing": [
+        "answer_key",
+        "single_answer"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t1_4-n50",
+      "kind": "mcq",
+      "theme": "1.4",
+      "number": 50,
+      "number_to": null,
+      "text": "Наиболее сильный кислотный центр норадреналина (структура как в 47)",
+      "options": [
+        "C-H ароматического кольца",
+        "аминогруппа",
+        "метиленовая группа (-CH₂-)",
+        "фенольный гидроксил",
+        "спиртовый гидроксил"
+      ],
+      "proposed_answer": "4",
+      "answer_note": "4 Структурные формулы к заданиям 47–50 темы 1.4 (вырезаны из скана) Раздел 2. Физико-химические методы анализа органических соединений",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "подтвердить ответ по скану"
+    },
+    {
+      "question_key": "chem-part1-t2_1-n29",
+      "kind": "mcq",
+      "theme": "2.1",
+      "number": 29,
+      "number_to": null,
+      "text": "Изомеры 1-йодпропан (CH₂J-CH₂-CH₃) и 2-йодпропан (CH₃-CHJ-CH₃) различают с помощью физико-химического метода",
+      "options": [
+        "ИК-спектроскопия",
+        "УФ-спектроскопия",
+        "ПМР",
+        "ЭПР",
+        "масс- спектрометрия"
+      ],
+      "proposed_answer": "3",
+      "answer_note": "3 Раздел 3. Строение и химические свойства основных классов органических соединений",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "подтвердить ответ по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_1-n9-12",
+      "kind": "match",
+      "theme": "3.1",
+      "number": 9,
+      "number_to": 12,
+      "text": "Родоначальная структура соединения (структуры нарисованы, см. рисунок ниже)",
+      "options": [],
+      "proposed_answer": null,
+      "answer_note": "9 — 3; 10 — 3; 11 — 4; 12 — 4",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "pairs",
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "пары не разобраны — вписать соответствия по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_10-n32",
+      "kind": "mcq",
+      "theme": "3.10",
+      "number": 32,
+      "number_to": null,
+      "text": "Укажите ряд последовательности возрастания кислотных свойств соединений:",
+      "options": [
+        "бензойная кислота",
+        "салициловая кислота",
+        "п-толуиловая кислота"
+      ],
+      "proposed_answer": "2, 1, 3",
+      "answer_note": "по ключу 2 1 3; по химии 3 1 2",
+      "alternate_answer": "3, 1, 2",
+      "conflict": true,
+      "missing": [
+        "answer_key",
+        "single_answer"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_10-n48",
+      "kind": "mcq",
+      "theme": "3.10",
+      "number": 48,
+      "number_to": null,
+      "text": "Название продукта гидролиза соединения CH₃COCH₂CN",
+      "options": [
+        "3-гидроксибутановая кислота",
+        "3-оксобутановая кислота",
+        "оксобутандиовая кислота",
+        "1-аминобутанон-2",
+        "2-оксопропановая кислота"
+      ],
+      "proposed_answer": "2",
+      "answer_note": "2 (по химии; в ключе скана «3»)",
+      "alternate_answer": "3",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_11-n10",
+      "kind": "mcq",
+      "theme": "3.11",
+      "number": 10,
+      "number_to": null,
+      "text": "Ароматическое соединение",
+      "options": [
+        "тетрагидрофуран",
+        "тиофен",
+        "дигидрофуран",
+        "пирролин",
+        "декалин"
+      ],
+      "proposed_answer": "3",
+      "answer_note": "по ключу 3; по химии — 2 (тиофен ароматичен, дигидрофуран нет)",
+      "alternate_answer": "2",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_11-n27-28",
+      "kind": "match",
+      "theme": "3.11",
+      "number": 27,
+      "number_to": 28,
+      "text": "Установите соответствие. Название: 27) тиазол; 28) фуран. Формулы А–Д — на рисунке ниже.",
+      "options": [],
+      "proposed_answer": "27 → Д; 28 → А",
+      "answer_note": "27 — Д; 28 — А",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t3_11-n29-30",
+      "kind": "match",
+      "theme": "3.11",
+      "number": 29,
+      "number_to": 30,
+      "text": "Установите соответствие. Название: 29) фурфурол; 30) пиррол. Формулы А–Д — на рисунке ниже.",
+      "options": [],
+      "proposed_answer": "29 → А; 30 → Г",
+      "answer_note": "29 — А; 30 — Г Рисунки к заданиям 27–30 темы 3.11 (вырезаны из скана)",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t3_12-n9-10",
+      "kind": "match",
+      "theme": "3.12",
+      "number": 9,
+      "number_to": 10,
+      "text": "Установите соответствие. Название: 9) изохинолин; 10) хинолин. Формулы А–Д — на рисунке.",
+      "options": [],
+      "proposed_answer": "9 → А; 10 → Д",
+      "answer_note": "9 — А; 10 — Д",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t3_13-n13-14",
+      "kind": "match",
+      "theme": "3.13",
+      "number": 13,
+      "number_to": 14,
+      "text": "Установите соответствие. Соединение: 13) никотин; 14) хинин. Структурные формулы А–Д — на рисунке.",
+      "options": [],
+      "proposed_answer": "13 → А; 14 → Б",
+      "answer_note": "13 — А; 14 — Б",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t3_13-n15-16",
+      "kind": "match",
+      "theme": "3.13",
+      "number": 15,
+      "number_to": 16,
+      "text": "Установите соответствие. Название соединения: 15) гипоксантин; 16) но- шпа. Структурные формулы А–Д — на рисунке.",
+      "options": [],
+      "proposed_answer": "15 → Г; 16 → В",
+      "answer_note": "15 — Г; 16 — В",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t3_13-n17-18",
+      "kind": "match",
+      "theme": "3.13",
+      "number": 17,
+      "number_to": 18,
+      "text": "Установите соответствие. Название соединения: 17) кониин; 18) никотин. Структурные формулы А–Д — на рисунке.",
+      "options": [],
+      "proposed_answer": "17 → Д; 18 → А",
+      "answer_note": "17 — Д; 18 — А",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "options"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "правая колонка (формулы А–Д) только на скане — перенести текстом"
+    },
+    {
+      "question_key": "chem-part1-t3_13-n27",
+      "kind": "mcq",
+      "theme": "3.13",
+      "number": 27,
+      "number_to": null,
+      "text": "Теофиллин, кофеин и теобромин содержат структуру",
+      "options": [
+        "гипоксантина",
+        "ксантина",
+        "аденина",
+        "гуанина",
+        "формальдегида"
+      ],
+      "proposed_answer": "2",
+      "answer_note": "2 (в ключе скана напечатано «1»)",
+      "alternate_answer": null,
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chem2-alkaloids.json",
+        "id": 12,
+        "answer": "2"
+      },
+      "needs_curator": true,
+      "curator_action": "ключ скана и другой банк расходятся — какой ответ эталонный"
+    },
+    {
+      "question_key": "chem-part1-t3_13-n43",
+      "kind": "mcq",
+      "theme": "3.13",
+      "number": 43,
+      "number_to": null,
+      "text": "Для мочевой кислоты возможны таутомерии",
+      "options": [
+        "амино-иминная",
+        "лактам-лактимная",
+        "кето-енольная",
+        "азольная",
+        "цикло-оксо"
+      ],
+      "proposed_answer": "2",
+      "answer_note": "2 (в ключе нечётко; по химии также 4)",
+      "alternate_answer": "4",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chem2-alkaloids.json",
+        "id": 20,
+        "answer": "3"
+      },
+      "needs_curator": true,
+      "curator_action": "ключ скана и другой банк расходятся — какой ответ эталонный"
+    },
+    {
+      "question_key": "chem-part1-t3_13-n47",
+      "kind": "mcq",
+      "theme": "3.13",
+      "number": 47,
+      "number_to": null,
+      "text": "Функциональный анализ в молекуле морфина можно провести с помощью",
+      "options": [
+        "реакции Вагнера",
+        "раствора K₂Cr₂O₇",
+        "пикриновой кислоты",
+        "раствора хлорида железа",
+        "танина"
+      ],
+      "proposed_answer": "1, 2, 3, 4, 5",
+      "answer_note": "1, 2, 3, 4, 5 (по ключу)",
+      "alternate_answer": null,
+      "conflict": true,
+      "missing": [
+        "answer_key",
+        "single_answer"
+      ],
+      "resolution": "proposed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chem2-alkaloids.json",
+        "id": 23,
+        "answer": "4"
+      },
+      "needs_curator": true,
+      "curator_action": "ключ скана и другой банк расходятся — какой ответ эталонный"
+    },
+    {
+      "question_key": "chem-part1-t3_13-n55",
+      "kind": "mcq",
+      "theme": "3.13",
+      "number": 55,
+      "number_to": null,
+      "text": "Алкалоид резерпин содержит (структура — на рисунке)",
+      "options": [
+        "простые эфирные связи",
+        "сложноэфирные связи",
+        "остаток галловой кислоты",
+        "бензимидазольный фрагмент",
+        "ядро пиперидина"
+      ],
+      "proposed_answer": "1, 2, 3, 4",
+      "answer_note": "1, 2, 3, 4 (по ключу скана)",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "answer_key",
+        "single_answer"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "подтвердить, один ответ или несколько"
+    },
+    {
+      "question_key": "chem-part1-t3_2-n6",
+      "kind": "mcq",
+      "theme": "3.2",
+      "number": 6,
+      "number_to": null,
+      "text": "Углеводород, используемый в качестве исходного сырья для синтеза хлоропренового каучука",
+      "options": [
+        "этилен",
+        "бутан",
+        "бутадиен-1,3",
+        "винилацетилен",
+        "изопрен"
+      ],
+      "proposed_answer": "3",
+      "answer_note": "3 (по ключу)",
+      "alternate_answer": null,
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json",
+        "id": 6,
+        "answer": "4"
+      },
+      "needs_curator": true,
+      "curator_action": "ключ скана и другой банк расходятся — какой ответ эталонный"
+    },
+    {
+      "question_key": "chem-part1-t3_3-n36",
+      "kind": "mcq",
+      "theme": "3.3",
+      "number": 36,
+      "number_to": null,
+      "text": "При нитровании толуола образуется соединение",
+      "options": [
+        "нитробензол",
+        "3-нитротолуол",
+        "3,5-динитротолуол",
+        "о-ксилол",
+        "1,2- динитробензол"
+      ],
+      "proposed_answer": "2",
+      "answer_note": "2 (по ключу)",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "подтвердить ответ по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_3-n42",
+      "kind": "mcq",
+      "theme": "3.3",
+      "number": 42,
+      "number_to": null,
+      "text": "Продукт окисления нафталина",
+      "options": [
+        "бензохинон",
+        "фталевый ангидрид",
+        "нафтохинон",
+        "бензальдегид",
+        "терефталевая кислота"
+      ],
+      "proposed_answer": "3",
+      "answer_note": "3 (по ключу)",
+      "alternate_answer": null,
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chem3-3-3-monoyadernye-areny.json",
+        "id": 42,
+        "answer": "2"
+      },
+      "needs_curator": true,
+      "curator_action": "ключ скана и другой банк расходятся — какой ответ эталонный"
+    },
+    {
+      "question_key": "chem-part1-t3_4-n41",
+      "kind": "mcq",
+      "theme": "3.4",
+      "number": 41,
+      "number_to": null,
+      "text": "В условиях взаимодействия веществ C₆H₅-CH₂-CH₃ + Br₂ (hν) реакция протекает по механизму",
+      "options": [
+        "электрофильное замещение",
+        "радикальное замещение",
+        "радикальное присоединение",
+        "электрофильное присоединение",
+        "нуклеофильное замещение"
+      ],
+      "proposed_answer": "3",
+      "answer_note": "по ключу 3 (по химии ожидается 2 — радикальное замещение)",
+      "alternate_answer": "2",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_4-n42",
+      "kind": "mcq",
+      "theme": "3.4",
+      "number": 42,
+      "number_to": null,
+      "text": "В условиях взаимодействия исходных веществ преимущественно образуется продукт: (CH₃)₂CH-CHCl-CH₃ + NaOH(водн.)",
+      "options": [
+        "2-метилбутен-2",
+        "2-бутанол",
+        "3-метилбутен-1",
+        "2-метилбутен-1",
+        "3- метилбутанол-2"
+      ],
+      "proposed_answer": "3",
+      "answer_note": "по ключу 3 (по химии для водного NaOH ожидается 5)",
+      "alternate_answer": "5",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_4-n55",
+      "kind": "mcq",
+      "theme": "3.4",
+      "number": 55,
+      "number_to": null,
+      "text": "Автор правила «В большинстве реакций дегидрогалогенирования атом водорода отщепляется от соседнего наименее…",
+      "options": [
+        "Марковников",
+        "Гриньяр",
+        "Коновалов",
+        "Зайцев",
+        "Зинин"
+      ],
+      "proposed_answer": "1",
+      "answer_note": "по ключу 1; по смыслу вопроса — 4 (Зайцев)",
+      "alternate_answer": "4",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_4-n59",
+      "kind": "mcq",
+      "theme": "3.4",
+      "number": 59,
+      "number_to": null,
+      "text": "Этиленхлорид",
+      "options": [
+        "CH₂=CH-Cl",
+        "CH₃Cl",
+        "Cl-CH=CH-CH₃",
+        "CH₃-CH₂-Cl",
+        "Cl-CH₂-CH₂-Cl"
+      ],
+      "proposed_answer": "1",
+      "answer_note": "по ключу 1; по смыслу — 5 (1,2-дихлорэтан)",
+      "alternate_answer": "5",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_4-n77-78",
+      "kind": "match",
+      "theme": "3.4",
+      "number": 77,
+      "number_to": 78,
+      "text": "Установите соответствие. Реагенты: 77) пропиленхлорид + NaOH (спирт.); 78) этилбензол + Cl₂ (FeCl₃). Название…",
+      "options": [
+        "А. п-хлорэтилбензол",
+        "Б. пропин",
+        "В. пропен",
+        "Г. м-хлорэтилбензол",
+        "Д. 1-хлор-1-фенилэтан"
+      ],
+      "proposed_answer": "77 → Б",
+      "answer_note": "77 — Б; 78 — по ключу Д (по химии ожидается А — п-хлорэтилбензол)",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "pairs_partial"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "нет пары для второго номера — дописать продукт"
+    },
+    {
+      "question_key": "chem-part1-t3_5-n38",
+      "kind": "mcq",
+      "theme": "3.5",
+      "number": 38,
+      "number_to": null,
+      "text": "Продукт реакции (в тексте задания повторено «нитрования» фенола)",
+      "options": [
+        "(CH₃O)(OH)SO₂",
+        "CH₃Cl",
+        "C₆H₅OH",
+        "C₆H₄(OH)(NO₂)",
+        "(H₃C-CO)₂O"
+      ],
+      "proposed_answer": "5",
+      "answer_note": "5 (по ключу; вероятно, задание на ацилирование фенола)",
+      "alternate_answer": null,
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "в ключе скана пометка о сомнении — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_5-n63",
+      "kind": "mcq",
+      "theme": "3.5",
+      "number": 63,
+      "number_to": null,
+      "text": "Этилметаноат получают из",
+      "options": [
+        "CH₃ONa + ClC₂H₅",
+        "C₆H₅ONa + (CH₃O)₂SO₂",
+        "CH₃OCH₃ + HJ",
+        "CH₃-CH₂-OH + HCOOH",
+        "CH₃-CH₂-OH + CH₃COOH"
+      ],
+      "proposed_answer": "5",
+      "answer_note": "по ключу 5; по химии — 4 (этилметаноат получают из этанола и муравьиной кислоты)",
+      "alternate_answer": "4",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_5-n72",
+      "kind": "mcq",
+      "theme": "3.5",
+      "number": 72,
+      "number_to": null,
+      "text": "Орто-, параориентантом в бензольном ядре является",
+      "options": [
+        "-SO₃H",
+        "-COOCH₃",
+        "-NH₂",
+        "-COBr",
+        "-CONH-CH₃"
+      ],
+      "proposed_answer": "2",
+      "answer_note": "по ключу 2; по химии — 3 (-NH₂)",
+      "alternate_answer": "3",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_5-n75",
+      "kind": "mcq",
+      "theme": "3.5",
+      "number": 75,
+      "number_to": null,
+      "text": "Продукт реакции элиминирования втор-бутилового спирта",
+      "options": [
+        "этилпропаноат",
+        "бутен-2",
+        "метоксиэтан",
+        "этин",
+        "2-вторбутоксибутан"
+      ],
+      "proposed_answer": "5",
+      "answer_note": "по ключу 5; по химии при элиминировании образуется бутен-2 (вариант 2)",
+      "alternate_answer": "2",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_6-n17",
+      "kind": "mcq",
+      "theme": "3.6",
+      "number": 17,
+      "number_to": null,
+      "text": "Соединение, вступающее в реакцию диазотирования",
+      "options": [
+        "дифениламин",
+        "пропанамид",
+        "п-N,N-диметиламинофенол",
+        "салициловая кислота",
+        "сульфаниловая кислота"
+      ],
+      "proposed_answer": "4",
+      "answer_note": "по ключу 4; по химии диазотируются первичные ароматические амины — 5 (сульфаниловая кислота)",
+      "alternate_answer": null,
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": {
+        "file": "public/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json",
+        "id": "II-284",
+        "answer": "5"
+      },
+      "needs_curator": true,
+      "curator_action": "ключ скана и другой банк расходятся — какой ответ эталонный"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n22-37",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 22,
+      "number_to": 37,
+      "text": "Азокрасители. Для каждой пары заданий (формула красителя — на рисунке ниже) установите соответствие: азокомпонента и…",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензальдегид",
+        "В. п- изопропиланилин",
+        "Г. анилин",
+        "Д. фенол"
+      ],
+      "proposed_answer": "22 → А; 23 → Б",
+      "answer_note": "22 — А; 23 — Б",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n24-25",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 24,
+      "number_to": 25,
+      "text": "Название: А. N,N-диметиланилин; Б. п-аминобензойная кислота; В. п- изопропиланилин; Г. анилин; Д. фенол",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензойная кислота",
+        "В. п- изопропиланилин",
+        "Г. анилин",
+        "Д. фенол"
+      ],
+      "proposed_answer": "24 → А; 25 → Г",
+      "answer_note": "24 — А; 25 — Г",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n26-27",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 26,
+      "number_to": 27,
+      "text": "Название: А. N,N-диметиланилин; Б. п-аминобензойная кислота; В. п- изопропиланилин; Г. анилин; Д. фенол",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензойная кислота",
+        "В. п- изопропиланилин",
+        "Г. анилин",
+        "Д. фенол"
+      ],
+      "proposed_answer": "26 → Д; 27 → Б",
+      "answer_note": "26 — Д; 27 — Б",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n28-29",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 28,
+      "number_to": 29,
+      "text": "Название: А. N,N-диметиланилин; Б. п-аминобензойная кислота; В. п- изопропиланилин; Г. сульфаниловая кислота; Д. фенол",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензойная кислота",
+        "В. п- изопропиланилин",
+        "Г. сульфаниловая кислота",
+        "Д. фенол"
+      ],
+      "proposed_answer": "28 → А; 29 → Г",
+      "answer_note": "28 — А; 29 — Г",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n30-31",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 30,
+      "number_to": 31,
+      "text": "Название: А. N,N-диметиланилин; Б. п-аминобензойная кислота; В. п- пропиланилин; Г. анилин; Д. фенол",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензойная кислота",
+        "В. п- пропиланилин",
+        "Г. анилин",
+        "Д. фенол"
+      ],
+      "proposed_answer": "30 → А; 31 → В",
+      "answer_note": "30 — А; 31 — В",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n32-33",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 32,
+      "number_to": 33,
+      "text": "Название: А. N,N-диметиланилин; Б. п-аминобензойная кислота; В. п- толуидин; Г. анилин; Д. фенол",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензойная кислота",
+        "В. п- толуидин",
+        "Г. анилин",
+        "Д. фенол"
+      ],
+      "proposed_answer": "32 → А; 33 → В",
+      "answer_note": "32 — А; 33 — В",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n34-35",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 34,
+      "number_to": 35,
+      "text": "Название: А. N,N-диметиланилин; Б. п-аминобензойная кислота; В. п- изопропиланилин; Г. анилин; Д. о-крезол",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензойная кислота",
+        "В. п- изопропиланилин",
+        "Г. анилин",
+        "Д. о-крезол"
+      ],
+      "proposed_answer": "34 → Д; 35 → В",
+      "answer_note": "34 — Д; 35 — В",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_7-n36-37",
+      "kind": "match",
+      "theme": "3.7",
+      "number": 36,
+      "number_to": 37,
+      "text": "Название: А. N,N-диметиланилин; Б. п-аминобензойная кислота; В. п- изопропиланилин; Г. анилин; Д. п-аминофенол",
+      "options": [
+        "А. N,N-диметиланилин",
+        "Б. п-аминобензойная кислота",
+        "В. п- изопропиланилин",
+        "Г. анилин",
+        "Д. п-аминофенол"
+      ],
+      "proposed_answer": "36 → А; 37 → Д",
+      "answer_note": "36 — А; 37 — Д Рисунки к заданиям 9–14 и 22–37 темы 3.7 (вырезаны из скана)",
+      "alternate_answer": null,
+      "conflict": false,
+      "missing": [
+        "left"
+      ],
+      "resolution": "no_data",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "левая часть (названия компонентов) потеряна — восстановить по скану"
+    },
+    {
+      "question_key": "chem-part1-t3_8-n50",
+      "kind": "mcq",
+      "theme": "3.8",
+      "number": 50,
+      "number_to": null,
+      "text": "Соединения, способные гидролизоваться в кислой среде (структуры 1 и 2 — на рисунке ниже; варианты ответов — формулы)",
+      "options": [
+        "HOCH₂CH(OH)CH(OCH₃)₂",
+        "CH₃-C(OCH₃)₂-CH₂CH₃",
+        "HOCH₂CH(OH)-CH(OCH₃)- OH"
+      ],
+      "proposed_answer": "3, 4, 5",
+      "answer_note": "в ключе напечатано «3 4 5» (нечётко, возможно «1 2 3»); по смыслу гидролизуются ацетали, кетали и полуацетали",
+      "alternate_answer": "1, 2, 3",
+      "conflict": true,
+      "missing": [
+        "answer_key",
+        "options_incomplete",
+        "single_answer"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_8-n51",
+      "kind": "mcq",
+      "theme": "3.8",
+      "number": 51,
+      "number_to": null,
+      "text": "Соединения, при гидролизе которых образуется бутаналь",
+      "options": [
+        "CH₃CH₂CH₂CH(OC₄H₉)₂",
+        "CH₃CH₂CH₂CH(SC₄H₉)₂",
+        "CH₃CH₂CH₂CH(OC₂H₅)₂",
+        "CH₃CH₂CH₂CH=C(CH₃)CH₂CH=O",
+        "CH₃CH₂CH₂CH=NCH₃"
+      ],
+      "proposed_answer": "2, 3, 5",
+      "answer_note": "в ключе напечатано «2 3 5»; по химии — 1, 3, 5",
+      "alternate_answer": "1, 3, 5",
+      "conflict": true,
+      "missing": [
+        "answer_key",
+        "single_answer"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_9-n19",
+      "kind": "mcq",
+      "theme": "3.9",
+      "number": 19,
+      "number_to": null,
+      "text": "Название продукта реакции CH₃-CH₂-COOH + PbO",
+      "options": [
+        "пропаноат свинца",
+        "ацетат свинца",
+        "этоксиэтан",
+        "2-хлорбутан",
+        "пропанамид"
+      ],
+      "proposed_answer": "1",
+      "answer_note": "1 (по химии; в ключе скана напечатано «2»)",
+      "alternate_answer": "2",
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "ключ скана и химия расходятся — подтвердить ответ"
+    },
+    {
+      "question_key": "chem-part1-t3_9-n62",
+      "kind": "mcq",
+      "theme": "3.9",
+      "number": 62,
+      "number_to": null,
+      "text": "При кислотном гидролизе лецитина образуются соединения",
+      "options": [
+        "глицерин + фосфорная кислота + ВЖК + коламин",
+        "фосфатидная кислота + коламин",
+        "глицерин + фосфат натрия + мыла + холин",
+        "глицерин + фосфат натрия + мыла + коламин",
+        "фосфатидная кислота + холин"
+      ],
+      "proposed_answer": "1",
+      "answer_note": "по химии — глицерин + фосфорная кислота + ВЖК + холин; в варианте 1 в скане напечатано «коламин» (вероятная опечатка учебника)",
+      "alternate_answer": null,
+      "conflict": true,
+      "missing": [
+        "answer_key"
+      ],
+      "resolution": "proposed",
+      "published_ref": null,
+      "needs_curator": true,
+      "curator_action": "в ключе скана пометка о сомнении — подтвердить ответ"
+    }
+  ]
+}

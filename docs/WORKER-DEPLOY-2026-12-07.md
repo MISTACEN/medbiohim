@@ -39,8 +39,8 @@
    - `database/migrations/20261207140000_rls_holder_tables.sql` — применена;
    - `database/migrations/20261207150000_b109_exclude_missing_from_score.sql` — применена;
    - `database/migrations/20261207160000_b264_workshop_child_policies.sql` — применена;
-   - `database/migrations/20261207170000_diagnosticum_caption_points.sql` — **не применена** (ждёт деплоя Ф3-02);
-   - `database/migrations/20261207180000_telegram_homework_drafts.sql` — **не применена** (ждёт деплоя Ф6-05).
+   - `database/migrations/20261207170000_diagnosticum_caption_points.sql` — **применена 07.12** (таблица `caption_points`, CHECK 0..1, UNIQUE по ключу+подписи, RLS: читают все, пишут admin/teacher — проверено ролями);
+   - `database/migrations/20261207180000_telegram_homework_drafts.sql` — **применена 07.12** (таблица `telegram_homework_drafts`, RLS-политика для admin/teacher/старосты группы).
 
 3. **Секреты воркера** (если ещё не заданы в Cloudflare):
    ```bash
