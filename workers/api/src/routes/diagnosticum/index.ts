@@ -35,6 +35,7 @@ import {
 import { buildLabelsQuestion, labelsAvailable } from "./labels";
 import { startLabelsAttempt } from "./labels-start";
 import attemptImage from "./attempt-image";
+import captionPoints from "./caption-points";
 import { FIRST_DIAGNOSTICUM, isSetSection, setGuides } from "./sets";
 import { loadActiveSets } from "./sets-store";
 import session from "./session";
@@ -389,9 +390,9 @@ diagnosticum.post("/start", requireAuth, async (c) => {
   );
 });
 
-// Серии монтируются раньше одиночных маршрутов: пути `/sessions*` не должны
-// перехватываться обработчиками попыток.
+// Серии — раньше одиночных маршрутов: `/sessions*` не должны перехватываться.
 diagnosticum.route("/", attemptImage);
+diagnosticum.route("/", captionPoints); // Ф3-02: подписи снимка (`/captions/...`).
 diagnosticum.route("/", sessionsList);
 diagnosticum.route("/", sessions);
 diagnosticum.route("/", session);

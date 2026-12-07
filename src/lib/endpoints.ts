@@ -314,6 +314,9 @@ export const endpoints = {
     telegramAiStatus: (): string => "/admin/telegram/ai-status",
     telegramMessages: (query?: string): string => withQuery("/admin/telegram/messages", query),
     telegramMessagePublish: (id: string): string => `/admin/telegram/messages/${enc(id)}/publish`,
+    telegramDrafts: (query?: string): string => withQuery("/admin/telegram/drafts", query),
+    telegramDraftConfirm: (id: string): string => `/admin/telegram/drafts/${enc(id)}/confirm`,
+    telegramDraftReject: (id: string): string => `/admin/telegram/drafts/${enc(id)}`,
     contentArchive: (): string => "/admin/content/archive",
     contentMove: (): string => "/admin/content/move",
     contentImport: (): string => "/admin/content/import",
@@ -400,6 +403,9 @@ export const endpoints = {
     sessionFinish: (id: string): string => `/diagnosticum/sessions/${enc(id)}/finish`,
     stats: (): string => "/diagnosticum/stats",
     mistakes: (): string => "/diagnosticum/mistakes",
+    /** Ф3-02: подписи снимка — точки с координатами (доли 0–1). */
+    captionPoints: (cardKey: string): string => `/diagnosticum/captions/${enc(cardKey)}/points`,
+
   },
   misc: {
     health: (): string => "/health",

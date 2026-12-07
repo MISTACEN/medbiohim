@@ -117,3 +117,17 @@ export async function listAttestations(subjectSlug?: string, type?: string) {
   return api<any>(endpoints.content.attestations(q.toString() || undefined));
 }
 export async function getAttestation(subjectSlug: string, slug: string) { return api<any>(endpoints.content.attestation(subjectSlug, slug)); }
+/** Ф3-02: подписи снимка с координатами — чтение открыто, запись admin/teacher. */
+export async function getCaptionPoints(cardKey: string) {
+  return api<any>(endpoints.diagnosticum.captionPoints(cardKey));
+}
+/** Заменяет набор подписей снимка целиком: новые точки, сдвинутые координаты, удалённые. */
+export async function saveCaptionPoints(
+  cardKey: string,
+  points: Array<{ caption_text: string; x: number; y: number }>,
+) {
+  return api<any>(endpoints.diagnosticum.captionPoints(cardKey), {
+    method: "PUT",
+    body: JSON.stringify({ points }),
+  });
+}
