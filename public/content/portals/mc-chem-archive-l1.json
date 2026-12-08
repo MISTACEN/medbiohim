@@ -271,7 +271,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-1.jpg",
    "imageWidth": 950,
-   "imageHeight": 289
+   "imageHeight": 289,
+   "needsFigure": true
   },
   {
    "id": "II-3",
@@ -285,7 +286,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-3.jpg",
    "imageWidth": 950,
-   "imageHeight": 293
+   "imageHeight": 293,
+   "needsFigure": true
   },
   {
    "id": "II-5",
@@ -299,7 +301,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-5.jpg",
    "imageWidth": 950,
-   "imageHeight": 294
+   "imageHeight": 294,
+   "needsFigure": true
   },
   {
    "id": "II-7",
@@ -313,7 +316,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-7.jpg",
    "imageWidth": 950,
-   "imageHeight": 298
+   "imageHeight": 298,
+   "needsFigure": true
   },
   {
    "id": "II-9",
@@ -327,7 +331,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-9.jpg",
    "imageWidth": 950,
-   "imageHeight": 204
+   "imageHeight": 204,
+   "needsFigure": true
   },
   {
    "id": "II-11",
@@ -691,7 +696,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-81.jpg",
    "imageWidth": 890,
-   "imageHeight": 252
+   "imageHeight": 252,
+   "needsFigure": true
   },
   {
    "id": "II-83",
@@ -705,7 +711,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-83.jpg",
    "imageWidth": 890,
-   "imageHeight": 254
+   "imageHeight": 254,
+   "needsFigure": true
   },
   {
    "id": "II-85",
@@ -719,7 +726,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-85.jpg",
    "imageWidth": 890,
-   "imageHeight": 306
+   "imageHeight": 306,
+   "needsFigure": true
   },
   {
    "id": "II-87",
@@ -733,7 +741,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-87.jpg",
    "imageWidth": 890,
-   "imageHeight": 276
+   "imageHeight": 276,
+   "needsFigure": true
   },
   {
    "id": "II-89",
@@ -747,7 +756,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-89.jpg",
    "imageWidth": 890,
-   "imageHeight": 276
+   "imageHeight": 276,
+   "needsFigure": true
   },
   {
    "id": "II-91",
@@ -761,7 +771,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-91.jpg",
    "imageWidth": 890,
-   "imageHeight": 278
+   "imageHeight": 278,
+   "needsFigure": true
   },
   {
    "id": "II-93",
@@ -775,7 +786,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-93.jpg",
    "imageWidth": 890,
-   "imageHeight": 277
+   "imageHeight": 277,
+   "needsFigure": true
   },
   {
    "id": "II-95",
@@ -789,7 +801,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-95.jpg",
    "imageWidth": 890,
-   "imageHeight": 279
+   "imageHeight": 279,
+   "needsFigure": true
   },
   {
    "id": "II-97",
@@ -803,7 +816,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-97.jpg",
    "imageWidth": 890,
-   "imageHeight": 431
+   "imageHeight": 431,
+   "needsFigure": true
   },
   {
    "id": "II-99",
@@ -817,7 +831,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-99.jpg",
    "imageWidth": 890,
-   "imageHeight": 289
+   "imageHeight": 289,
+   "needsFigure": true
   }
  ],
  "source": "Архив заданий кафедры химии ДВГМУ (занятия по учебному плану 2026/2027): занятие 1"

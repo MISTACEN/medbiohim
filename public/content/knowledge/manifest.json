@@ -496,28 +496,28 @@
       "bytes": 26283
     },
     "public/content/portals/mc-chem-archive-l1.json": {
-      "sha256": "af2eb4b2197e9465dda88628c62f5d723da20f8141494f6b21f66afcfb12f15d",
-      "bytes": 85314
+      "sha256": "22421afda40d7aa6a7ea83a3833f96339279d7427d7da5fb5b89e3060de6b6ab",
+      "bytes": 85674
     },
     "public/content/portals/mc-chem-archive-l10.json": {
       "sha256": "dde4c242fbe7bcf1e70e2f8317eb839cb57572058f7d265887518e45c0f87ddc",
       "bytes": 7366
     },
     "public/content/portals/mc-chem-archive-l11.json": {
-      "sha256": "e276d9ede8155f0876ecbb4d3fc8924c645acdc7988805b9c683259268440995",
-      "bytes": 30627
+      "sha256": "de980de37984af52a8cc9329cc9e7a2c32c7967e179c9e7ce8d6ad95376bd9ab",
+      "bytes": 30699
     },
     "public/content/portals/mc-chem-archive-l14.json": {
       "sha256": "778f0000c17f6df454d97bc35ae55a9fea167f952cbc1315d51097767e5c32dd",
       "bytes": 53961
     },
     "public/content/portals/mc-chem-archive-l15.json": {
-      "sha256": "336fc5d845fb17bb3a245bfda8b2a3a0249164e29c9af0b7b93db775d9280ba7",
-      "bytes": 45473
+      "sha256": "a091d578d97a929dd51afa8333d6b3d75184219033eea1f31e7320108b89b6cb",
+      "bytes": 45593
     },
     "public/content/portals/mc-chem-archive-l2.json": {
-      "sha256": "1f0558d8c126c8bbebe8ee23a42d2a5082897aabc25bfb3659345b98298e13f8",
-      "bytes": 25018
+      "sha256": "fc3fca69893bb25ca2c1f903e48d719cf3ba765b03386048edec1fd33c5a85fc",
+      "bytes": 25138
     },
     "public/content/portals/mc-chem-archive-l3.json": {
       "sha256": "3bd711f996a14d6b3dc882ad025a9bfc80509aa76525856d04439e25b2fc59d2",
@@ -584,8 +584,8 @@
       "bytes": 24701
     },
     "public/content/portals/mc-chem-archive-t-uglevody.json": {
-      "sha256": "b34adafd2993c34a2f571f7bf5afc8066ae7da3740db1d7ed5aabaa7e7ae6c55",
-      "bytes": 28500
+      "sha256": "c55a60210b34f6320e0def3ee518bf1209b6df023f3717fc37ba11e3d777ba98",
+      "bytes": 28524
     },
     "public/content/portals/mc-chem2-alkaloids.json": {
       "sha256": "effd7fb1e8704ee040d101d8025d33429ed64755888b133ad3a39f4fb7703797",
@@ -620,8 +620,8 @@
       "bytes": 6522
     },
     "public/content/portals/mc-chemistry-organic-part2-aminy.json": {
-      "sha256": "450b3c125feffe6a335bae81043ea2d27465c33fe7f34df277c7930157295820",
-      "bytes": 4901
+      "sha256": "ba94a8bff4dcfad6b4ab4df05772146d77c52c2e87ff413fd98f1bfafbce2668",
+      "bytes": 4949
     },
     "public/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
       "sha256": "e320859c1816e02514a0d9c7a89468d44b4e9c18eda1312c8a0630e2e89baa58",
@@ -656,20 +656,20 @@
       "bytes": 2181
     },
     "public/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json": {
-      "sha256": "bc4121d7617c73b94f8fbaf1180e318bae5bad3ba986ed1324e0acd29bb71f52",
-      "bytes": 13650
+      "sha256": "df6d87f994c5fa64ba23f2c5c52e04449f5d727bcd4cc442fe3e513320fc4749",
+      "bytes": 13794
     },
     "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json": {
-      "sha256": "d79e5403dbdb4f421bdf76f9f4addf77b802c2206cbc7447f4b8a091852402c4",
-      "bytes": 14650
+      "sha256": "079b81ea9cd7adade4769f81a396fd1a42bcf4e0c3713a167b2f049be9c2b136",
+      "bytes": 14842
     },
     "public/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json": {
-      "sha256": "c853590e8d6421aedc584e2ca45d5fa77e6439e3a719fc731753c3914c3b943e",
-      "bytes": 15902
+      "sha256": "0b8b3776b03e29b7b0af7facdf8309bc5dde60854d0d5a927e4ab089a4415247",
+      "bytes": 15998
     },
     "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json": {
-      "sha256": "ba478e42b42332e8787914a219e4fee807e3f4c9cae3076d325cf222b5fadf0e",
-      "bytes": 18041
+      "sha256": "5bb31ae82cd2894a9bd530294139038fbd0af9e239548c84a397c7aceb295028",
+      "bytes": 18473
     },
     "public/content/portals/mc-orgchem-chem-kinetics.json": {
       "sha256": "bc46fae536deec66394395906d8828d7890e4ec7c43a60c6902308c92c024dfa",

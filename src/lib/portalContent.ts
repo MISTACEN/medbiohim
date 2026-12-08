@@ -79,6 +79,11 @@ export type PortalMcQuestion = {
   /** Размеры картинки: без них ленивая загрузка не грузит файл (блок 2×2). */
   imageWidth?: number;
   imageHeight?: number;
+  /**
+   * Вопрос требует рисунка из методички: варианты в источнике были изображением,
+   * в банке остался только буквенный ключ. Такой вопрос показываем, но не оцениваем.
+   */
+  needsFigure?: boolean;
 };
 export type PortalMcTest = {
   id: string;

@@ -113,8 +113,11 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
   }
 
   if (activeId) {
+    // Вопросы с рисунком из методички не оцениваются: их нельзя ответить в интерфейсе,
+    // поэтому они не входят ни в «отвечено», ни в знаменатель результата.
+    const scored = questions?.filter((q) => !q.needsFigure) ?? [];
     const answeredCount = Object.values(picks).filter((value) => typeof value === "number" || value.trim().length > 0).length;
-    const correctCount = questions?.filter((q) => isQuestionCorrect(q, picks[String(q.id)])).length ?? 0;
+    const correctCount = scored.filter((q) => isQuestionCorrect(q, picks[String(q.id)])).length;
     return (
       <div className="space-y-4">
         <button
@@ -159,7 +162,14 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                         className="mt-3 max-h-80 max-w-full rounded-xl border border-slate-200 bg-white"
                       />
                     )}
-                    {q.kind === "text" ? (
+                    {q.needsFigure ? (
+                      // Варианты ответа в методичке были рисунком: в банке остался только
+                      // ключ буквами, ответить нечем. Показываем честно, а не пустой список.
+                      <p className="mt-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
+                        Вопрос с рисунком из методички — варианты в источнике изображением.
+                        Откройте PDF и сверьтесь с заданием; здесь ответ не оценивается.
+                      </p>
+                    ) : q.kind === "text" ? (
                       <label className="mt-3 block">
                         <span className="sr-only">Ответ на вопрос {qi + 1}</span>
                         <input
@@ -233,8 +243,8 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
             <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur">
               <span className="text-sm font-semibold text-slate-600">
                 {checked
-                  ? `Результат: ${correctCount} из ${questions.length}`
-                  : `Отвечено ${answeredCount} из ${questions.length}`}
+                  ? `Результат: ${correctCount} из ${scored.length}`
+                  : `Отвечено ${answeredCount} из ${scored.length}`}
               </span>
               {checked ? (
                 <button
@@ -250,7 +260,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
               ) : (
                 <button
                   type="button"
-                  disabled={answeredCount < questions.length}
+                  disabled={answeredCount < scored.length}
                   onClick={() => setChecked(true)}
                   className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40"
                 >

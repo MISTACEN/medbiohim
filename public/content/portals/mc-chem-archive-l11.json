@@ -148,7 +148,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-190.jpg",
    "imageWidth": 880,
-   "imageHeight": 284
+   "imageHeight": 284,
+   "needsFigure": true
   },
   {
    "id": "II-192",
@@ -162,7 +163,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-192.jpg",
    "imageWidth": 880,
-   "imageHeight": 309
+   "imageHeight": 309,
+   "needsFigure": true
   },
   {
    "id": "II-194",
@@ -176,7 +178,8 @@
    "note": "Задание на соответствие: сверяйте с эталоном после проверки.",
    "image": "/content/chem/images/archive/II-194.jpg",
    "imageWidth": 880,
-   "imageHeight": 315
+   "imageHeight": 315,
+   "needsFigure": true
   },
   {
    "id": "II-196",
