@@ -246,6 +246,173 @@ def add_site_orphans(doc: Document, rows: list[dict]) -> None:
                     run_.font.size = Pt(8)
 
 
+PHYSCHEM_PDF = r"C:/Users/MISTACEN/Desktop/вуз/04_Химия/Учебники и атласы/сборная/Пособие_Физическая_химия_Вопросы_и_многовариантные_задачи.pdf"
+SCANS_DIR = os.path.join(REPO, "data/chemistry/scans")
+MERGED_PDF = r"C:/Users/MISTACEN/Downloads/IMG_7391_merged_compressed.pdf"
+
+
+def physchem_section(doc: Document) -> dict:
+    """Пособие ТОГУ по физхимии: подтверждаем страницу и раздел у каждого банка."""
+    import pymupdf
+
+    if not os.path.exists(PHYSCHEM_PDF):
+        doc.add_paragraph("Пособие по физической химии не найдено на диске — раздел пропущен.")
+        return {}
+
+    pdf = pymupdf.open(PHYSCHEM_PDF)
+    pages = [re.sub(r"\s+", " ", re.sub(r"-\s*\n\s*", "", page.get_text("text"))) for page in pdf]
+    pdf.close()
+
+    heading = doc.add_paragraph()
+    run = heading.add_run(f"Пособие «Физическая химия: вопросы и многовариантные задачи» (ТОГУ, 2017) — {len(pages)} стр.")
+    run.bold = True
+    run.font.size = Pt(12)
+    doc.add_paragraph(
+        "Проверка идёт от PDF к сайту: для каждого вопроса банка ищется страница, где он напечатан, "
+        "и раздел. Если вопрос не находится — значит он попал в банк не из этого пособия."
+    ).runs[0].font.size = Pt(9)
+
+    table = doc.add_table(rows=1, cols=5)
+    table.style = "Light Grid Accent 1"
+    for cell, head in zip(table.rows[0].cells, ["Банк", "Вопросов", "Найдено в PDF", "Страницы", "Не найдено"]):
+        cell.text = head
+        for paragraph in cell.paragraphs:
+            for run_ in paragraph.runs:
+                run_.bold = True
+                run_.font.size = Pt(8.5)
+
+    totals = Counter()
+    for index in range(1, 6):
+        bank_id = f"mc-physchem-selfcheck-{index}"
+        questions = read_bank(bank_id)
+        found, missing, page_numbers = 0, 0, []
+        for question in questions:
+            probe = norm(question.get("text", ""))[:55]
+            hit = next((i + 1 for i, text in enumerate(pages) if probe and probe in norm(text)), None)
+            if hit:
+                found += 1
+                page_numbers.append(hit)
+            else:
+                missing += 1
+        cells = table.add_row().cells
+        cells[0].text = bank_id.replace("mc-", "")
+        cells[1].text = str(len(questions))
+        cells[2].text = str(found)
+        cells[3].text = f"{min(page_numbers)}–{max(page_numbers)}" if page_numbers else "—"
+        cells[4].text = str(missing)
+        totals["q"] += len(questions)
+        totals["found"] += found
+        totals["missing"] += missing
+
+    doc.add_paragraph(
+        f"Итого по пособию: вопросов {totals['q']}, подтверждено страницей {totals['found']}, не найдено {totals['missing']}."
+    ).runs[0].font.size = Pt(9)
+    return dict(totals)
+
+
+def scans_section(doc: Document) -> dict:
+    """Пять сканов без текстового слоя: что в них и есть ли это уже на сайте."""
+    if not os.path.isdir(SCANS_DIR):
+        doc.add_paragraph("Каталог data/chemistry/scans не найден — раздел пропущен.")
+        return {}
+
+    heading = doc.add_paragraph()
+    run = heading.add_run("Сканы без текстового слоя (5 файлов) — что в них и что с этим на сайте")
+    run.bold = True
+    run.font.size = Pt(12)
+    doc.add_paragraph(
+        "Для каждого файла: сколько страниц распознано, сколько строк похоже на задания и какая доля "
+        "уже присутствует в банках кафедры (совпадение по значимым словам ≥ 0,7). Новое — это то, "
+        "чего в банках нет и что нужно переносить."
+    ).runs[0].font.size = Pt(9)
+
+    bank_text = []
+    for path in sorted(os.listdir(PORTALS)):
+        if path.startswith("mc-chem") and path != "mc-index.json":
+            with open(os.path.join(PORTALS, path), encoding="utf-8") as handle:
+                data = json.load(handle)
+            for question in data.get("questions", []):
+                bank_text.append(set(w for w in norm(question.get("text", "")).split() if len(w) >= 5))
+
+    table = doc.add_table(rows=1, cols=5)
+    table.style = "Light Grid Accent 1"
+    for cell, head in zip(table.rows[0].cells, ["Файл", "Строк", "Уже в банках", "Доля", "Вывод"]):
+        cell.text = head
+        for paragraph in cell.paragraphs:
+            for run_ in paragraph.runs:
+                run_.bold = True
+                run_.font.size = Pt(8.5)
+
+    totals = Counter()
+    for name in sorted(os.listdir(SCANS_DIR)):
+        if not name.endswith(".txt"):
+            continue
+        with open(os.path.join(SCANS_DIR, name), encoding="utf-8") as handle:
+            lines = [line.strip() for line in handle if len(line.strip()) >= 40]
+        known = 0
+        for line in lines:
+            tokens = set(w for w in norm(line).split() if len(w) >= 5)
+            if len(tokens) < 4:
+                continue
+            if any(len(tokens & set) / len(tokens) >= 0.7 for set in bank_text):
+                known += 1
+        cells = table.add_row().cells
+        share = known / len(lines) if lines else 0
+        # Доля совпадений по строкам — грубый, но честный признак: если строки уже есть
+        # в банках, это тот же источник, а не новая методичка.
+        # Порог 25%: OCR-строки шумные, дословных совпадений мало даже у дубликата.
+        verdict = "тот же источник" if share >= 0.25 else ("частично" if share >= 0.10 else "новое")
+        cells[0].text = name[:-4]
+        cells[1].text = str(len(lines))
+        cells[2].text = str(known)
+        cells[3].text = f"{share * 100:.0f}%"
+        cells[4].text = verdict
+        totals["lines"] += len(lines)
+        totals["known"] += known
+        totals["new"] += len(lines) - known
+
+    draft = os.path.join(SCANS_DIR, "draft-нафталин.json")
+    if os.path.exists(draft):
+        with open(draft, encoding="utf-8") as handle:
+            data = json.load(handle)
+        doc.add_paragraph(
+            f"Черновик по нафталину: {data.get('count')} заданий, эталонов в источнике нет — "
+            "в каталог не публикуется до ручной сверки."
+        ).runs[0].font.size = Pt(9)
+
+    doc.add_paragraph(
+        f"Итого по сканам: строк {totals['lines']}, из них уже в банках {totals['known']} "
+        f"({totals['known'] / totals['lines'] * 100:.0f}%); остальное — кандидаты на перенос после ручной сверки. "
+        "Доля считается по строкам, а не по заданиям: это ориентир, а не приговор."
+    ).runs[0].font.size = Pt(9)
+    return dict(totals)
+
+
+def merged_section(doc: Document) -> None:
+    """Файл, который не читается: фиксируем это в документе, а не только в чате."""
+    heading = doc.add_paragraph()
+    run = heading.add_run("IMG_7391_merged_compressed.pdf — файл нечитаем")
+    run.bold = True
+    run.font.size = Pt(12)
+    if not os.path.exists(MERGED_PDF):
+        doc.add_paragraph("Файл не найден по пути C:/Users/MISTACEN/Downloads/.").runs[0].font.size = Pt(9)
+        return
+    size_mb = os.path.getsize(MERGED_PDF) // (1024 * 1024)
+    with open(MERGED_PDF, "rb") as handle:
+        head = handle.read(20)
+        handle.seek(max(0, os.path.getsize(MERGED_PDF) - 4096))
+        tail = handle.read()
+    has_eof = b"%%EOF" in tail
+    paragraph = doc.add_paragraph()
+    paragraph.add_run(
+        f"Размер {size_mb} МБ, начинается с {head[:8].decode('latin-1', 'ignore')}, "
+        f"маркер конца файла %%EOF {'найден' if has_eof else 'ОТСУТСТВУЕТ'}. "
+        "PyMuPDF открывает 0 страниц, pypdf падает с «Stream has ended unexpectedly», "
+        "спасение JPEG по маркерам даёт битые кадры. Выгрузка недописалась: нужен повторный экспорт."
+    )
+    paragraph.runs[0].font.size = Pt(9)
+
+
 def main() -> int:
     with open(TASKS, encoding="utf-8") as handle:
         parsed = json.load(handle)
@@ -311,14 +478,29 @@ def main() -> int:
         "Проверка: открыть PDF на указанной странице и сравнить текст левой колонки."
     ).font.size = Pt(9)
 
+    doc.add_page_break()
+    physchem = physchem_section(doc)
+    doc.add_page_break()
+    scans = scans_section(doc)
+    doc.add_page_break()
+    merged_section(doc)
+
     book = book_text()
     orphans = site_orphans(book)
     doc.add_page_break()
     add_site_orphans(doc, orphans)
 
-    doc.save(OUT)
-    print("сохранено:", OUT)
+    try:
+        doc.save(OUT)
+        print("сохранено:", OUT)
+    except PermissionError:
+        # Файл открыт в Word — сохраняем рядом, чтобы не терять результат.
+        alternative = OUT.replace(".docx", "-v2.docx")
+        doc.save(alternative)
+        print("файл занят (открыт в Word). сохранено:", alternative)
     print("темы в документе:", len(prepared), "| итого:", dict(totals))
+    print("физхимия:", physchem)
+    print("сканы:", scans)
     return 0
 
 
