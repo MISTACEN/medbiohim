@@ -612,8 +612,8 @@
       "bytes": 27487
     },
     "public/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json": {
-      "sha256": "aef5038e0e7a78d4bb9209b08d19c256090b7c9398ff94852d016b6959ceb7ca",
-      "bytes": 16007
+      "sha256": "d8f5167cbf53126c4e5662b870c85953a89d89f388c598d425d23611807294a1",
+      "bytes": 16160
     },
     "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json": {
       "sha256": "ca1c2e8228c5ff2d6dfb807161687099ff8f69e4a6e3ae5bd164d3c19bdad186",
@@ -624,16 +624,16 @@
       "bytes": 4901
     },
     "public/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
-      "sha256": "a1c725efae10e734f66ada61332faa3ccb91becec13779233539ad9478e3966b",
-      "bytes": 13905
+      "sha256": "e320859c1816e02514a0d9c7a89468d44b4e9c18eda1312c8a0630e2e89baa58",
+      "bytes": 14058
     },
     "public/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json": {
-      "sha256": "026384fe46ea08dfe415c5d289274cf029c2d39c4dea7aab7ca058e3ffac07e0",
-      "bytes": 14556
+      "sha256": "434e4c0641d1a3cfc503d7b8093ab331ded76170b6168f1e5dafa1cc5245ba15",
+      "bytes": 14709
     },
     "public/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json": {
-      "sha256": "fd7ef43dca5e5498323fb0d228f79b49e2ba719122dadb05a6f3fc991d0a822f",
-      "bytes": 14902
+      "sha256": "4b4851f0a951ffd82142770387dd3d127cd967d861939155ae664ac96365811b",
+      "bytes": 15055
     },
     "public/content/portals/mc-histology-cito-embriologiya.json": {
       "sha256": "5d6357feb5935903882810ba2326db30842ca27c5a21beb4cbc7da018932ee41",
