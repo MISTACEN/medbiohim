@@ -18,9 +18,11 @@
     "ацетилен",
     "ацетофенон"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": null
+   "answer": "бензойная кислота",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": "B34-2",
@@ -33,9 +35,11 @@
     "ацетилен",
     "этилен"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": null
+   "answer": "изобутилен",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": "B34-3",
@@ -48,9 +52,11 @@
     "ацетилен",
     "этилэтилен"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": null
+   "answer": "стирол",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": "B34-4",
@@ -63,9 +69,11 @@
     "этин",
     "ацетофенон"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": null
+   "answer": "буганон",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "book2-vision-page",
+   "correct": 0
   },
   {
    "id": "B34-5",
@@ -78,9 +86,11 @@
     "ацетилен",
     "этилэтилен"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": null
+   "answer": "ацетилен",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "book2-vision-page",
+   "correct": 3
   },
   {
    "id": "B34-6",
@@ -93,9 +103,11 @@
     "ацетилен",
     "этилен"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 73
+   "answer": "метилпропанол-2",
+   "selfCheck": false,
+   "page": 73,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": "B34-7",
@@ -108,9 +120,11 @@
     "этин",
     "пропилацетилен"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 73
+   "answer": "пропилацетилен",
+   "selfCheck": false,
+   "page": 73,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": "B34-8",
@@ -124,9 +138,11 @@
     "1.хлор-2-метилбутан",
     "2-хлор-2-метилбутан"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 73
+   "answer": "1.хлор-2-метилбутан",
+   "selfCheck": false,
+   "page": 73,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   }
  ]
 }

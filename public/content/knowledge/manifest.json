@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10109,
     "shards": 40,
-    "bytes": 14649204,
+    "bytes": 14650367,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 632,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4641,
-      "chars": 3047775
+      "chars": 3048439
     },
     {
       "corpus": "material",
@@ -604,8 +604,8 @@
       "bytes": 2941
     },
     "public/content/portals/mc-chem-book-3-4.json": {
-      "sha256": "55529402dbf5548d50bf86780eb93fa4807d1e4377780f76a0f009126a328e7f",
-      "bytes": 3860
+      "sha256": "b3be6dd4abf9ac1151c45aac7a47748e720ce45ddbe258de4889771c0a2d04a2",
+      "bytes": 4499
     },
     "public/content/portals/mc-chem-book-3-7.json": {
       "sha256": "9f2783b83eb68289f9c25ed527a9494177a4093d1799c34517ab661142e41be8",
@@ -684,20 +684,20 @@
       "bytes": 2181
     },
     "public/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json": {
-      "sha256": "1e93b706e9417ef83b693a9fb3a11ff17b98fd2426f0c312ef6ac2e375bd8591",
-      "bytes": 14123
+      "sha256": "448be38ed1acba30f5efc713079f35fbf1bf08b60e8a6992ce6c6edc777b993b",
+      "bytes": 14817
     },
     "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json": {
-      "sha256": "4f5ffd76e9ef34a37d7f40605e9dbf4fc5eb43a71364d58c2fdbf6eedc608cd2",
-      "bytes": 15168
+      "sha256": "75ff8f61f6f15a5a990390575ef1b278dd0b688aec9c33888aa6e3b76ac5bbc4",
+      "bytes": 15484
     },
     "public/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json": {
-      "sha256": "5b2b48de2b49b3db34eadad1591cf6c1fb62f3ba3c0f5723a7f54f910276d3cf",
-      "bytes": 17108
+      "sha256": "4648f5c971d34890fa17e0b7ecf71d32632fc709fd4e62a7d735545bbf10df5f",
+      "bytes": 17173
     },
     "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json": {
-      "sha256": "7886d996ded8bdb308001bdcebeee2d995e418b55713c71f0da4a56f7c461b7f",
-      "bytes": 19107
+      "sha256": "6bc29585177113360dd7e4e593e644cacbcf373b6a453f218552a8d74cc2fb37",
+      "bytes": 19175
     },
     "public/content/portals/mc-orgchem-chem-kinetics.json": {
       "sha256": "bc46fae536deec66394395906d8828d7890e4ec7c43a60c6902308c92c024dfa",
@@ -950,7 +950,7 @@
     },
     "chemistry": {
       "chunks": 2338,
-      "bytes": 3270374,
+      "bytes": 3271537,
       "shards": [
         {
           "id": "lectures",
@@ -984,15 +984,15 @@
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 509504,
-          "chunks": 528
+          "bytes": 510025,
+          "chunks": 527
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 509156,
-          "chunks": 547
+          "bytes": 509798,
+          "chunks": 548
         }
       ]
     },
