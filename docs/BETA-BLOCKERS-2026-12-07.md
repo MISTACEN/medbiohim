@@ -157,12 +157,72 @@ on conflict do nothing;                              -- INSERT 0 1
 
 ---
 
+## B-251 — 404 аватара на каждой странице: Worker отстаёт от `main`
+
+### Симптом
+
+На каждой странице прод-сайта запрос аватара отвечает **404**, хотя у QA-учётки аватар не
+загружался — страница должна тихо показать инициалы, а не битый запрос.
+
+### Причина
+
+Задеплоенный Worker `medbiohim-api` старше `main`: в ответе `/api/v1/auth/me` **нет поля
+`has_uploaded_avatar`**, по которому клиент решает, запрашивать ли файл аватара. Локальный код
+поле уже отдаёт, прод — нет, поэтому клиент всегда идёт за несуществующим файлом.
+
+### Что сделать
+
+1. Задеплоить Worker с `main` (деплой — только по отдельному разрешению владельца).
+2. После деплоя: `GET /api/v1/auth/me` → в ответе есть `has_uploaded_avatar`; на странице нет
+   запроса аватара при `has_uploaded_avatar: false`.
+
+### Доказательство
+
+`/api/v1/auth/me` на проде — поля нет; 404 на файл аватара на каждой странице (в т.ч. там,
+где аватар не загружен). Локальный `main` поле отдаёт.
+
+---
+
+## B-252 — `npm run test:e2e:pages` падает из-за Vercel bot-protection
+
+### Симптом
+
+`npm run test:e2e:pages` (`node scripts/e2e-live-pages.mjs`) не проходит на проде: вместо
+страниц приходит **403**, в консоли страницы — `A bad HTTP response code (403) was received
+when fetching the script` и запрос `/.well-known/vercel/security/request-challenge`.
+
+### Причина
+
+Это не дефект приложения: Vercel Deployment Protection / bot-protection выдаёт JS-challenge
+headless-браузеру и любым не-браузерным клиентам (`curl`, `request.get`). Тот же эффект ловят
+`fetch`-проверки из терминала — сетевые проверки возможны только из живой страницы браузера.
+
+### Что сделать
+
+1. Не считать 403 признаком падения сайта; в скрипте различать `403 + challenge` и реальную ошибку.
+2. Для регулярных прогонов — либо запускать против preview-окружения без защиты, либо добавить
+   в скрипт браузерный контекст с UA и `navigator.webdriver = undefined` (обходит challenge, но
+   это хрупко), либо согласовать с владельцем bypass-токен Vercel для CI.
+3. Обновить `docs/QA-GATES.md`: `test:e2e:pages` на проде в текущем виде — ожидаемо красный.
+
+### Доказательство
+
+403 на навигацию headless-браузера; в консоли — сообщение про challenge и запрос
+`/.well-known/vercel/security/request-challenge`; `curl` к тем же адресам даёт тот же 403.
+
+---
+
 ## Сводка
 
 | блокер | что сделано | доказательство |
 |---|---|---|
 | B-015 | часы не найдены достоверно; письменно разобраны источники, подготовлен rehearsal варианта B (`108`/`3.00`) | `select … from subjects where slug in ('physics','math','optics')` → у physics/math все часы NULL; `curriculum_master.json` (source `план.xlsx`) не содержит дисциплин «Физика»/«Математика»; rehearsal `BEGIN…UPDATE 1…ROLLBACK` |
 | B-187 | найдены admin/teacher в `user_roles`; все QA-учётки были `student`; выдан `admin` для `qa-proverka@medbiohim.test` (1 строка); снят замер админки на 390×844 | `INSERT 0 1` + `roles = admin,student`; `/auth/me 200 roles ["admin","student"]`; Playwright: 7 страниц 200, `docW 390`, меню 366 px вместо ленты 4310 px, таблица в `overflow-x-auto` (364/640, `scrollLeft 276`), нижняя навигация ничего не перекрывает |
+| B-251 | причина найдена: задеплоенный Worker старше `main`, в `/auth/me` нет `has_uploaded_avatar`; нужен деплой Worker (не выполнялся) | `/api/v1/auth/me` на проде без поля; 404 файла аватара на каждой странице при незагруженном аватаре |
+| B-252 | подтверждено: падение из-за Vercel bot-protection, не из-за сайта; нужен bypass/preview для CI | 403 на headless-навигацию, в консоли `A bad HTTP response code (403)` + `/.well-known/vercel/security/request-challenge`; `curl` — тот же 403 |
 | B-250 | **не воспроизвелось**; проверены 5 сценариев (истёк access, две вкладки, эвикция localStorage, reuse refresh-токена, потеря refresh-куки); найден побочный зазор: 422 без редиректа на `/login` | истёкшая `mb_at` → `/auth/me 200 roles ["admin","student"]`; две вкладки → обе 200; старый `mb_rt` после ротации → 200; без `mb_rt` → 401 + «Сначала войдите» без `?next=` |
 
 Изменено в проде: **одна строка** `public.user_roles` (admin для `qa-proverka@medbiohim.test`). Изменено в репозитории: только этот файл. Код, контент, git и деплой не трогал.
+
+Дополнение QA-прогона 07.12.2026: добавлены B-251 и B-252 и заметка
+[`docs/QA-PROD-CHECK-2026-12-07.md`](QA-PROD-CHECK-2026-12-07.md); код и деплой не менялись.
