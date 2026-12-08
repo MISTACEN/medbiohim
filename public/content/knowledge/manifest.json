@@ -1,11 +1,11 @@
 {
   "version": 1,
   "generator": "tools/knowledge/build_index.mjs",
-  "sourcesCount": 163,
+  "sourcesCount": 164,
   "stats": {
-    "chunks": 10064,
+    "chunks": 10072,
     "shards": 40,
-    "bytes": 14625139,
+    "bytes": 14628983,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 629,
@@ -19,8 +19,8 @@
     "docxBlocksFiltered": 36,
     "docxDuplicateFiles": 5,
     "docxCoversSkipped": 2,
-    "portalFiles": 85,
-    "portalQuestions": 1720,
+    "portalFiles": 86,
+    "portalQuestions": 1728,
     "portalTickets": 1177,
     "portalCheatChunks": 5,
     "portalLectureChunks": 1497,
@@ -51,9 +51,9 @@
     },
     {
       "corpus": "portal",
-      "files": 85,
-      "chunks": 4593,
-      "chars": 3043874
+      "files": 86,
+      "chunks": 4601,
+      "chars": 3044444
     },
     {
       "corpus": "material",
@@ -74,7 +74,7 @@
       "group": "public/content/portals",
       "pattern": "mc-index.json, ticket-banks/index.json",
       "count": 2,
-      "bytes": 18470,
+      "bytes": 18803,
       "reason": "оглавление банков (id и названия) — ссылки, а не текст"
     }
   ],
@@ -587,6 +587,10 @@
       "sha256": "c55a60210b34f6320e0def3ee518bf1209b6df023f3717fc37ba11e3d777ba98",
       "bytes": 28524
     },
+    "public/content/portals/mc-chem-book-3-4.json": {
+      "sha256": "55529402dbf5548d50bf86780eb93fa4807d1e4377780f76a0f009126a328e7f",
+      "bytes": 3860
+    },
     "public/content/portals/mc-chem2-alkaloids.json": {
       "sha256": "effd7fb1e8704ee040d101d8025d33429ed64755888b133ad3a39f4fb7703797",
       "bytes": 15548
@@ -921,8 +925,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2293,
-      "bytes": 3246309,
+      "chunks": 2301,
+      "bytes": 3250153,
       "shards": [
         {
           "id": "lectures",
@@ -949,22 +953,22 @@
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 501163,
-          "chunks": 416
+          "bytes": 502818,
+          "chunks": 417
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 502167,
-          "chunks": 495
+          "bytes": 502765,
+          "chunks": 501
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 500748,
-          "chunks": 540
+          "bytes": 502339,
+          "chunks": 541
         }
       ]
     },
