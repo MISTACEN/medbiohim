@@ -4,6 +4,7 @@ import { attachQuestionMedia } from "../../lib/question-media";
 import { gradeMatchAnswer, isMatchQuestionType } from "../../lib/match-grading";
 import { UUID, invalid, rpcResult } from "./shared";
 import { assignmentGate } from "./assignment-gate";
+import { applyAnswerStatusPolicy, normalizeAttemptMode } from "./answer-status";
 
 import type { TestsRouter } from "./types";
 
@@ -67,6 +68,10 @@ async function startAttempt(c: any, rid: string, testId: string) {
   const db = c.get("supabase");
   const groupId = c.req.query("group_id");
   if (!UUID.test(testId) || (groupId && !UUID.test(groupId))) return invalid(c, rid, "Некорректный ID теста или группы");
+  // B-109: `mode=control|exam` — вопросы без эталона в попытку не попадают,
+  // `mode=solution` — попадают с пометкой `answer_status: "missing"`.
+  const mode = normalizeAttemptMode(c.req.query("mode"));
+  if (mode === null) return invalid(c, rid, "Неизвестный режим попытки: control, exam или solution");
   try {
     // Дедлайн и лимит попыток назначения — до RPC: сама функция их не знает (P-118).
     const gate = await assignmentGate(db, c.get("user").id, testId);
@@ -75,6 +80,15 @@ async function startAttempt(c: any, rid: string, testId: string) {
       return c.json(body, status as 409);
     }
     const { data, error } = await db.rpc("medbiohim_start_test_attempt", { p_test_id: testId, p_group_id: groupId || null });
+    // B-109: вопросы без эталона не оцениваются, поэтому в контроле и экзамене
+    // их не выдаём. Снимок чистим до attachQuestionMedia — лишний вопрос не
+    // должен доехать до клиента ни в каком поле.
+    if (Array.isArray((data as any)?.questions)) {
+      (data as any).questions = await applyAnswerStatusPolicy(db, (data as any).questions, mode);
+    }
+    if (Array.isArray((data as any)?.data?.questions)) {
+      (data as any).data.questions = await applyAnswerStatusPolicy(db, (data as any).data.questions, mode);
+    }
     await attachQuestionMedia(db, (data as any)?.questions);
     return rpcResult(c, rid, data, error, "Не удалось начать тест", "attempt");
   } catch {

@@ -771,6 +771,17 @@ function verdictRevealed(session) {
   return String(session?.experience || "prepare") === "prepare";
 }
 
+/**
+ * B-109: вопрос без эталона (`answer_status = 'missing'`) не оценивается —
+ * SQL-финиш такие вопросы не считает. В контроле и экзамене он только тратит
+ * время студента, поэтому в выборку не попадает; в решении остаётся с пометкой.
+ */
+const STRICT_EXPERIENCES = new Set(["control", "exam"]);
+
+function isMissingAnswer(question) {
+  return String(question?.answer_status || "").trim().toLowerCase() === "missing";
+}
+
 /** Нейтральное подтверждение сохранения: ни вердикта, ни эталона. */
 function savedOnlyGrading(questionId) {
   return {
@@ -1064,6 +1075,11 @@ export async function startSupabasePreparation(request, env, testId, input = {},
   if (!uuid(testId)) return fail(422, "VALIDATION_ERROR", "Некорректный id теста");
   const body = input && typeof input === "object" && !Array.isArray(input) ? input : {};
   const requestedMode = String(body.mode || "full");
+  // B-109: режим нужен до выборки вопросов — от него зависит, попадут ли в
+  // попытку позиции без эталона. `solve` — клиентское имя режима «Решение».
+  const requestedExperience = ["prepare", "solve", "exam", "control"].includes(String(body.experience))
+    ? String(body.experience)
+    : "prepare";
   // count=all (он же count=0 / count=full / question_limit=all): полный проход по
   // всем опубликованным вопросам банка без случайной выборки и без обрезки до 30.
   const requestedCount = parseAttemptCount(body.count);
@@ -1153,7 +1169,7 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет опубликованных вопросов");
     // Вопросы читаем чанками по id: у большого банка in.(...) не влезает в URL,
     // а одна страница PostgREST ограничена 1000 строками (db-max-rows).
-    const questions = await rowsByIds(c, "questions", ids, { select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation,created_at", is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });
+    const questions = await rowsByIds(c, "questions", ids, { select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation,created_at,answer_status", is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });
     const questionById = new Map(questions.map((q) => [String(q.id), q]));
     if (!questionById.size) return fail(422, "NO_QUESTIONS", "В тесте нет доступных опубликованных вопросов");
     const moduleIds = [...new Set(questions.map((q) => String(q.module_id || "")).filter(uuid))];
@@ -1183,10 +1199,18 @@ export async function startSupabasePreparation(request, env, testId, input = {},
       : mode === "sequential"
         ? selectAttemptQuestions(candidates, candidates.length, { shuffle: false })
         : selectAttemptQuestions(candidates, Math.min(candidates.length, questionLimit ?? candidates.length));
-    ids = selected.map((row) => row.id);
-    if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет доступных опубликованных вопросов");
+    // B-109: позиция без эталона не оценивается, поэтому в контроле и экзамене
+    // она не попадает ни в снимок, ни в groups, ни в total_questions.
+    const strictMode = STRICT_EXPERIENCES.has(requestedExperience);
+    const usable = strictMode ? selected.filter((row) => !isMissingAnswer(questionById.get(row.id))) : selected;
+    if (!usable.length) {
+      return fail(422, "NO_QUESTIONS", strictMode
+        ? "В тесте нет вопросов с эталоном"
+        : "В тесте нет доступных опубликованных вопросов");
+    }
+    ids = usable.map((row) => row.id);
     // Группировка по темам для клиента: без неё фронту пришлось бы тянуть topics.
-    const groups = groupAttemptQuestions(selected);
+    const groups = groupAttemptQuestions(usable);
     const snapshot = ids.map((id) => {
       const q = questionById.get(id);
       // Снимок хранит уже нормализованные варианты: у них есть key/label/correct.
@@ -1221,6 +1245,9 @@ export async function startSupabasePreparation(request, env, testId, input = {},
         topic_title: topicMeta.get(String(q.topic_id || ""))?.title ?? null,
         topic_order_index: topicMeta.get(String(q.topic_id || ""))?.order_index ?? null,
         created_at: q.created_at ?? null,
+        // B-109: пометка едет в снимке — иначе режим решения не смог бы
+        // отличить вопрос без эталона от обычного после сохранения сессии.
+        answer_status: isMissingAnswer(q) ? "missing" : (q.answer_status ?? null),
       };
     });
     // Берём не только in_progress, но и abandoned: abandoned появлялась при старте
@@ -1267,9 +1294,7 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     // раньше отдавал 200 с чужой сессией, и клиент считал, что открыл контрольный
     // режим. Теперь явный 409: можно завершить старую сессию или повторить запрос
     // с switch_experience: true — тогда прогресс осознанно закрывается.
-    const requestedExperience = ["prepare", "solve", "exam", "control"].includes(String(body.experience))
-      ? String(body.experience)
-      : "prepare";
+    // (requestedExperience посчитан выше: от него зависит выборка вопросов, B-109.)
     if (resumeRow && String(resumeRow.experience || "prepare") !== requestedExperience) {
       if (body.switch_experience === true) {
         try {
@@ -1421,6 +1446,9 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
     const groups = groupAttemptQuestions(groupedRows);
     const questions = ids.map((id) => byId.get(id)).filter(Boolean).map((q) => {
       const pub = publicPreparationQuestion(q, completed);
+      // B-109: вопрос без эталона не оценивается. В режиме решения он остаётся,
+      // но с пометкой — интерфейс не обещает проверку такого ответа.
+      if (isMissingAnswer(q)) pub.answer_status = "missing";
       const meta = groupedById.get(String(q.id));
       if (meta) {
         pub.topic_title = meta.topic_title;

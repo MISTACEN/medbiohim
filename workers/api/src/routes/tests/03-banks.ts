@@ -3,6 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { callerRoles, canAdminister, requireTeachingCapability } from "../../lib/permissions";
 import { UUID, invalid, accessibleSubjectIds, recentAttemptTestIds } from "./shared";
 import { isMultiAnswerQuestion, mayRevealTestAnswers } from "./answer-reveal";
+import { applyAnswerStatusPolicy, normalizeAttemptMode } from "./answer-status";
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 
 import type { TestsRouter } from "./types";
@@ -147,6 +148,11 @@ tests.get("/:id", requireAuth, async (c) => {
   const rid = requestId(), db = c.get("supabase"), user = c.get("user"), id = (c.req.param("id") ?? "");
   if (!UUID.test(id)) return invalid(c, rid, "Некорректный ID теста");
   const bankView = c.req.query("view") === "bank";
+  // B-109: режим попытки задаёт клиент. `control`/`exam` — вопросы без эталона
+  // не выдаём; `solution` — помечаем `answer_status: "missing"`.
+  const mode = normalizeAttemptMode(c.req.query("mode"));
+  if (mode === null) return invalid(c, rid, "Неизвестный режим попытки: control, exam или solution");
+
   try {
     const { data, error } = await db.from("tests")
       .select("id,title,subject_id,module_id,topic_id,time_limit_sec,max_attempts,is_published,created_at,source_key,order_index")
@@ -177,7 +183,7 @@ tests.get("/:id", requireAuth, async (c) => {
       const { body, status } = fail("DB_UNAVAILABLE", "Состав теста временно недоступен", 503, rid);
       return c.json(body, status as 503);
     }
-    const questions = (links || []).flatMap((link: any) => {
+    let questions = (links || []).flatMap((link: any) => {
       const q = Array.isArray(link.question) ? link.question[0] : link.question;
       if (!q || q.is_published !== true || q.archived_at != null) return [];
       const topic = Array.isArray(q.topic) ? q.topic[0] : q.topic;
@@ -226,6 +232,10 @@ tests.get("/:id", requireAuth, async (c) => {
       return [item];
     });
     const test = { ...data, duration_sec: data.time_limit_sec };
+    // B-109: без эталона вопрос не оценивается — в контроле и экзамене его не
+    // показываем вовсе, в решении оставляем с пометкой `answer_status: "missing"`.
+    // Конверт ответа не меняем: его форма закреплена контрактным тестом.
+    questions = await applyAnswerStatusPolicy(db, questions, mode);
     return c.json(ok({ test, questions, source: "db", view: bankView ? "bank" : "test" }, rid));
   } catch {
     const { body, status } = fail("DB_UNAVAILABLE", "Тест недоступен", 503, rid);
