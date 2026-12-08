@@ -1,11 +1,18 @@
-# Деплой воркера `medbiohim-api` — чек-лист (07.12.2026)
+# Деплой воркера `medbiohim-api` — чек-лист (07.12.2026, обновлён 08.12)
 
-Состояние: **код собран, деплой упирается только в авторизацию Cloudflare.**
+> **08.12: деплой не заблокирован — воркер деплоит CI.**
+> `.github/workflows/deploy-medbiohim-api.yml` запускается на каждый push в `main`, если менялись
+> `workers/api/**` или `integrations/cloudflare-api/src/**`. Последний успешный запуск —
+> `Deploy MEDBIOHIM API to Cloudflare` на `7508e71` (success). Живая проверка: маршрут,
+> добавленный 07.12 (`8e87d467`), отвечает `200` — `GET /api/v1/diagnosticum/captions/<key>/points`.
+> `wrangler login` нужен только для **ручного/аварийного** деплоя, когда CI недоступен.
+
+Состояние: **код собран, деплой идёт автоматически при push в `main`.**
 Проверка 07.12: `wrangler deploy --dry-run` проходит, `Total Upload: 7729.55 KiB / gzip: 1427.59 KiB`,
 привязки читаются из `workers/api/wrangler.toml` (`TELEGRAM_BOT`, `AI`, vars `APP_ENV`, `CORS_ORIGINS`, `TELEGRAM_*`).
 
 `wrangler whoami` → `Not logged in` / `Failed to fetch auth token`. Ни `CLOUDFLARE_API_TOKEN` в окружении,
-ни сохранённого `~/.wrangler` нет.
+ни сохранённого `~/.wrangler` нет — поэтому ручной путь закрыт, но он и не нужен.
 
 ## Что включится в проде после деплоя
 
