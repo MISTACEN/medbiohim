@@ -61,6 +61,7 @@ def main() -> int:
     parser.add_argument("--questions", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--zoom", type=float, default=3.0)
+    parser.add_argument("--full", action="store_true", help="резать весь вопрос вместе со строкой ОТВЕТ")
     args = parser.parse_args()
 
     book = json.load(open(args.questions, encoding="utf-8"))
@@ -76,7 +77,25 @@ def main() -> int:
     manifest = []
     for page_number in range(document.page_count):
         page = document[page_number]
-        for row in rows_of(page):
+        rows = rows_of(page)
+        if args.full:
+            by_question: dict[int, list[dict]] = {}
+            for row in rows:
+                by_question.setdefault(row["question"], []).append(row)
+            for question, group in by_question.items():
+                top = min(row["y0"] for row in group) - 24
+                bottom = max(row["y1"] for row in group) + 26
+                rect = pymupdf.Rect(0, max(0, top), page.rect.width, min(page.rect.height, bottom))
+                if rect.height < 20:
+                    continue
+                pixmap = page.get_pixmap(clip=rect, matrix=pymupdf.Matrix(args.zoom, args.zoom))
+                name = f"full-q{question:03d}-p{page_number + 1}.png"
+                pixmap.save(os.path.join(args.out, name))
+                manifest.append({"question": question, "option": None, "page": page_number + 1,
+                                 "file": name, "kind": "full"})
+                saved += 1
+            continue
+        for row in rows:
             target = answers.get(row["question"])
             if target is None or int(target) != row["option"]:
                 continue
