@@ -1,14 +1,14 @@
 {
   "version": 1,
   "generator": "tools/knowledge/build_index.mjs",
-  "sourcesCount": 166,
+  "sourcesCount": 167,
   "stats": {
-    "chunks": 10092,
+    "chunks": 10095,
     "shards": 40,
-    "bytes": 14640072,
+    "bytes": 14641470,
     "lectures": 69,
     "colloquiumFiles": 7,
-    "duplicatesRemoved": 631,
+    "duplicatesRemoved": 632,
     "imagesReplacedByCaption": 285,
     "quizzesSkipped": 353,
     "longQuestionsSplit": 14,
@@ -19,8 +19,8 @@
     "docxBlocksFiltered": 36,
     "docxDuplicateFiles": 5,
     "docxCoversSkipped": 2,
-    "portalFiles": 88,
-    "portalQuestions": 1750,
+    "portalFiles": 89,
+    "portalQuestions": 1754,
     "portalTickets": 1177,
     "portalCheatChunks": 5,
     "portalLectureChunks": 1497,
@@ -51,9 +51,9 @@
     },
     {
       "corpus": "portal",
-      "files": 88,
-      "chunks": 4623,
-      "chars": 3046208
+      "files": 89,
+      "chunks": 4627,
+      "chars": 3046525
     },
     {
       "corpus": "material",
@@ -74,7 +74,7 @@
       "group": "public/content/portals",
       "pattern": "mc-index.json, ticket-banks/index.json",
       "count": 2,
-      "bytes": 19553,
+      "bytes": 19846,
       "reason": "оглавление банков (id и названия) — ссылки, а не текст"
     }
   ],
@@ -595,6 +595,10 @@
       "sha256": "55529402dbf5548d50bf86780eb93fa4807d1e4377780f76a0f009126a328e7f",
       "bytes": 3860
     },
+    "public/content/portals/mc-chem-book-3-7.json": {
+      "sha256": "9f2783b83eb68289f9c25ed527a9494177a4093d1799c34517ab661142e41be8",
+      "bytes": 1903
+    },
     "public/content/portals/mc-chem-book-3-9.json": {
       "sha256": "bcf72654adc5db7672cd3a1c031da03b8189e90e4bc8a32d650336fcb345ab4c",
       "bytes": 5536
@@ -933,8 +937,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2321,
-      "bytes": 3261242,
+      "chunks": 2324,
+      "bytes": 3262640,
       "shards": [
         {
           "id": "lectures",
@@ -961,15 +965,15 @@
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 505966,
-          "chunks": 419
+          "bytes": 507712,
+          "chunks": 420
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 506904,
-          "chunks": 516
+          "bytes": 506556,
+          "chunks": 518
         },
         {
           "id": "portal-3",
