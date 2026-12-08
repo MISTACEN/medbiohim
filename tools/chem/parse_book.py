@@ -32,7 +32,7 @@ import sys
 
 THEME = re.compile(r"Тема\s+(\d+\.\d+)\s*[.\s|:]*\s*([А-ЯЁA-Z][А-ЯЁA-Z ,.\-]{3,70})")
 TASK = re.compile(r"^\s*\|?\s*\|?\s*(\d{1,3})\s*\.\s+(.+)$")
-OPTION = re.compile(r"^\s*\|?\s*\|?\s*([1-6])\s*\)\s*(.+)$")
+OPTION = re.compile(r"^\s*\|?\s*([|1-6])\s*[).}]\s*(.+)$")
 PAGE = re.compile(r"^<<PAGE (\d+)>>$")
 # Формульные обломки OCR: латинские/кириллические смеси, «$», «;», одиночные символы.
 SUSPECT = re.compile(r"\$|\b(?:СН|СЕ|Ма|№|Ауи|Ари)[\s;:=]|[;{}]|\b[А-ЯA-Z]{1,3}\d?[=;]")
@@ -74,6 +74,7 @@ def theme_blocks(raw: str) -> list[tuple[str, str, int, int]]:
 
 def parse_block(block: str) -> list[dict]:
     tasks: list[dict] = []
+    orphans: list[str] = []
     current: dict | None = None
     last = 0
     page = None
@@ -100,11 +101,24 @@ def parse_block(block: str) -> list[dict]:
             continue
         if current is not None:
             if current["options"]:
-                current["options"][-1] += " " + normalize(line)
+                # Хвост строки после вариантов: чаще всего это продолжение условия,
+                # перенесённое на другую строку, а не вариант. Складываем отдельно.
+                orphans.append(normalize(line))
             else:
                 current["text"] += " " + normalize(line)
     if current:
         tasks.append(current)
+
+    # Условие, разорванное переносом («...гидролиза трет-» + «бутилхлорида»):
+    # склеиваем обрыв с первым подходящим хвостом, иначе студент видит половину.
+    for task in tasks:
+        if not task["text"].rstrip().endswith("-"):
+            continue
+        for index, fragment in enumerate(orphans):
+            if re.fullmatch(r"[а-яёa-z][а-яёa-z\- ]{2,40}", fragment) and fragment[:1].islower():
+                task["text"] = task["text"].rstrip()[:-1] + fragment
+                orphans.pop(index)
+                break
     return tasks
 
 
