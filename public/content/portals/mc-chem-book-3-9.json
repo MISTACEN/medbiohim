@@ -20,9 +20,11 @@
     "этин",
     "пропанол"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 126
+   "answer": "метилэтаноат",
+   "selfCheck": false,
+   "page": 126,
+   "answer_source": "book2-vision-page",
+   "correct": 0
   },
   {
    "id": "B39-50",
@@ -35,9 +37,11 @@
     "этилен",
     "ацетон"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 126
+   "answer": "ацетон",
+   "selfCheck": false,
+   "page": 126,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": "B39-51",
@@ -50,9 +54,11 @@
     "альдегид",
     "сложный эфир"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 126
+   "answer": "сложный эфир",
+   "selfCheck": false,
+   "page": 126,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": "B39-55",
@@ -65,9 +71,11 @@
     "этанамид",
     "пропанол"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 127
+   "answer": "метилэтаноат",
+   "selfCheck": false,
+   "page": 127,
+   "answer_source": "book2-vision-page",
+   "correct": 0
   },
   {
    "id": "B39-60",
@@ -80,9 +88,11 @@
     "глицерин + фосфат натрия + мыла + холин",
     "фосфатидная кислота + холин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 127
+   "answer": "глицерин + фосфат натрия + мыла + коламин",
+   "selfCheck": false,
+   "page": 127,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": "B39-61",
@@ -95,9 +105,11 @@
     "фосфатидная кислота + коламин",
     "глицерин + фосфат натрия + мыла + холин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 127
+   "answer": "глицерин + фосфат натрия + мыла + холин",
+   "selfCheck": false,
+   "page": 127,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": "B39-62",
@@ -110,9 +122,11 @@
     "глицерин + фосфат натрия + мыла + коламин",
     "фосфатидная кислота + холин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 127
+   "answer": "глицерин + фосфат натрия + мыла + холин",
+   "selfCheck": false,
+   "page": 127,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": "B39-63",
@@ -125,9 +139,11 @@
     "глицерин + фосфат натрия + мыла + коламин",
     "фосфатидная кислота + коламин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 129
+   "answer": "глицерин + фосфат натрия + мыла + холин",
+   "selfCheck": false,
+   "page": 129,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": "B39-64",
@@ -140,9 +156,11 @@
     "полуацетали",
     "простые эфиры"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 129
+   "answer": "сложные эфиры",
+   "selfCheck": false,
+   "page": 129,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": "B39-65",

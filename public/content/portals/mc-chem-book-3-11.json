@@ -19,9 +19,11 @@
     "пиридин",
     "пиррол"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 140
+   "answer": "пиррол",
+   "selfCheck": false,
+   "page": 140,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": 31,
@@ -34,9 +36,11 @@
     "замещение нуклеофильное (SN)",
     "замещение радикальное (SR)"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 141
+   "answer": "замещение электрофильное (SЕ)",
+   "selfCheck": false,
+   "page": 141,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": 32,
@@ -49,9 +53,11 @@
     "замещение нуклеофильное (SN)",
     "замещение радикальное (SR)"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 141
+   "answer": "замещение электрофильное (SЕ)",
+   "selfCheck": false,
+   "page": 141,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": 43,
@@ -64,9 +70,11 @@
     "декалин",
     "нафталин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 143
+   "answer": "фуран",
+   "selfCheck": false,
+   "page": 143,
+   "answer_source": "book2-vision-page",
+   "correct": 0
   },
   {
    "id": 44,
@@ -79,9 +87,11 @@
     "пиридин",
     "индол"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 143
+   "answer": "пиразол",
+   "selfCheck": false,
+   "page": 143,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   }
  ],
  "source": "Сборник ДВГМУ 2016, часть I, тема 3.11 — OCR стр. 139–143; эталонов в источнике нет"

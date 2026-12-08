@@ -19,9 +19,11 @@
     "пиримидин и тиазол",
     "тиофен и пиридазин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 144
+   "answer": "пиримидин и тиазол",
+   "selfCheck": false,
+   "page": 144,
+   "answer_source": "book2-vision-page",
+   "correct": 3
   },
   {
    "id": 14,
@@ -34,9 +36,11 @@
     "стеран",
     "лактон"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 144
+   "answer": "пиран",
+   "selfCheck": false,
+   "page": 144,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": 15,
@@ -49,9 +53,11 @@
     "пиперидин",
     "пиразин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 145
+   "answer": "пиридин",
+   "selfCheck": false,
+   "page": 145,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": 38,
@@ -64,9 +70,11 @@
     "фуран",
     "пиримидин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 146
+   "answer": "пиримидин",
+   "selfCheck": false,
+   "page": 146,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": 39,
@@ -79,9 +87,11 @@
     "фуран",
     "имидазол"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 146
+   "answer": "пиридин",
+   "selfCheck": false,
+   "page": 146,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": 40,
@@ -94,9 +104,11 @@
     "пиррол",
     "пиримидин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 146
+   "answer": "пиримидин",
+   "selfCheck": false,
+   "page": 146,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": 42,
@@ -109,9 +121,11 @@
     "тиамин",
     "рибофлавин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 147
+   "answer": "изониазид",
+   "selfCheck": false,
+   "page": 147,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": 46,
@@ -124,9 +138,11 @@
     "является диэтиламидом никотиновой кислоты",
     "является гидразидом изоникотиновой кислоты"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 147
+   "answer": "содержит пиримидиновый цикл",
+   "selfCheck": false,
+   "page": 147,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": 47,
@@ -139,9 +155,11 @@
     "уксусная кислота",
     "молочная кислота"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 147
+   "answer": "этанол",
+   "selfCheck": false,
+   "page": 147,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": 48,
@@ -154,9 +172,11 @@
     "это гидразид изоникотиновой кислоты",
     "это гидразид никотиновой кислоты"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 147
+   "answer": "это диэтиламид никотиновой кислоты",
+   "selfCheck": false,
+   "page": 147,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": 49,

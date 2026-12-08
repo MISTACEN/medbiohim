@@ -3,12 +3,12 @@
   "generator": "tools/knowledge/build_index.mjs",
   "sourcesCount": 170,
   "stats": {
-    "chunks": 10109,
+    "chunks": 10112,
     "shards": 40,
-    "bytes": 14650367,
+    "bytes": 14659441,
     "lectures": 69,
     "colloquiumFiles": 7,
-    "duplicatesRemoved": 632,
+    "duplicatesRemoved": 629,
     "imagesReplacedByCaption": 285,
     "quizzesSkipped": 353,
     "longQuestionsSplit": 14,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4641,
-      "chars": 3048439
+      "chars": 3052737
     },
     {
       "corpus": "material",
@@ -588,32 +588,32 @@
       "bytes": 28524
     },
     "public/content/portals/mc-chem-book-3-10.json": {
-      "sha256": "35c83e8ae509d721b633585a5f5a2597f869bcf0094f58489cf5d5ac862247e7",
-      "bytes": 2447
+      "sha256": "b52b6031b6cc7bc13a397e4e1a39bb8138c611b255f16a85c012c2062c9a4f28",
+      "bytes": 2811
     },
     "public/content/portals/mc-chem-book-3-11.json": {
-      "sha256": "7c50d314e9d24658004ab44cb2b2bab5b474d7470719481d4562e1a0ac26b80a",
-      "bytes": 2870
+      "sha256": "414c214ede385b74ee94b151834e6e92d9091cb78ab0249b18832623af8b4c2b",
+      "bytes": 3296
     },
     "public/content/portals/mc-chem-book-3-12.json": {
-      "sha256": "3c1c206c31c6653292ae2dd002ed34492a36d241e1559d7e9bc7a12c608f75e6",
-      "bytes": 5936
+      "sha256": "3c63bf5ccd2218dac10946adaa32527626cee2dc667e15a24170dd36501eaf84",
+      "bytes": 6761
     },
     "public/content/portals/mc-chem-book-3-13.json": {
-      "sha256": "8a28353b586bfbf23b644142d4c6e2dccc3f1a76a311586a1148cd0937cbd420",
-      "bytes": 2941
+      "sha256": "5a051e8137eab584a8387b139fdb46c358d219ccb5917abc4bc3336f1c04838b",
+      "bytes": 3392
     },
     "public/content/portals/mc-chem-book-3-4.json": {
       "sha256": "b3be6dd4abf9ac1151c45aac7a47748e720ce45ddbe258de4889771c0a2d04a2",
       "bytes": 4499
     },
     "public/content/portals/mc-chem-book-3-7.json": {
-      "sha256": "9f2783b83eb68289f9c25ed527a9494177a4093d1799c34517ab661142e41be8",
-      "bytes": 1903
+      "sha256": "70932d418c1c66612be4c877a1767af135374d2e2e3dd692bc65df3620c2d9ff",
+      "bytes": 2235
     },
     "public/content/portals/mc-chem-book-3-9.json": {
-      "sha256": "bcf72654adc5db7672cd3a1c031da03b8189e90e4bc8a32d650336fcb345ab4c",
-      "bytes": 5536
+      "sha256": "17e0b5786fc201bdfa39d7b05eb283e3c0a92427be133473913a474a86f3afa4",
+      "bytes": 6432
     },
     "public/content/portals/mc-chem2-alkaloids.json": {
       "sha256": "effd7fb1e8704ee040d101d8025d33429ed64755888b133ad3a39f4fb7703797",
@@ -949,8 +949,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2338,
-      "bytes": 3271537,
+      "chunks": 2341,
+      "bytes": 3280611,
       "shards": [
         {
           "id": "lectures",
@@ -977,22 +977,22 @@
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 509483,
-          "chunks": 421
+          "bytes": 512510,
+          "chunks": 423
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 510025,
-          "chunks": 527
+          "bytes": 512975,
+          "chunks": 523
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 509798,
-          "chunks": 548
+          "bytes": 512895,
+          "chunks": 553
         }
       ]
     },

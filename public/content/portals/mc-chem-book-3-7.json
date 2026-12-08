@@ -17,9 +17,11 @@
     "хлороформ в щелочной среде",
     "нитрат серебра"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 107
+   "answer": "хлороформ в щелочной среде",
+   "selfCheck": false,
+   "page": 107,
+   "answer_source": "book2-vision-page",
+   "correct": 3
   },
   {
    "id": "B37-38",
@@ -31,9 +33,11 @@
     "этанамид",
     "метанамин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 109
+   "answer": "п-метиланилин",
+   "selfCheck": false,
+   "page": 109,
+   "answer_source": "book2-vision-page",
+   "correct": 0
   },
   {
    "id": "B37-39",
@@ -45,9 +49,11 @@
     "пропанамид",
     "этанол"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 109
+   "answer": "п-толуидин",
+   "selfCheck": false,
+   "page": 109,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   },
   {
    "id": "B37-41",
@@ -59,9 +65,11 @@
     "метаналь",
     "анилин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 111
+   "answer": "анилин",
+   "selfCheck": false,
+   "page": 111,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   }
  ]
 }

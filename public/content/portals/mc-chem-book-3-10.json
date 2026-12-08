@@ -19,9 +19,11 @@
     "кротоновая кислота",
     "акриловая кислота"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 132
+   "answer": "кротоновая кислота",
+   "selfCheck": false,
+   "page": 132,
+   "answer_source": "book2-vision-page",
+   "correct": 3
   },
   {
    "id": 37,
@@ -34,9 +36,11 @@
     "лактид",
     "ненасыщенная кислота"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 132
+   "answer": "ненасыщенная кислота",
+   "selfCheck": false,
+   "page": 132,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": 38,
@@ -49,9 +53,11 @@
     "лактид",
     "лактам"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 132
+   "answer": "лактон",
+   "selfCheck": false,
+   "page": 132,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": 47,
@@ -64,9 +70,11 @@
     "этанол",
     "ацетондикарбоновая кислота"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 134
+   "answer": "ацетондикарбоновая кислота",
+   "selfCheck": false,
+   "page": 134,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   }
  ],
  "source": "Сборник ДВГМУ 2016, часть I, тема 3.10 — OCR стр. 132–134; эталонов в источнике нет"

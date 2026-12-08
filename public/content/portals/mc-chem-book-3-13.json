@@ -19,9 +19,11 @@
     "2,6-диоксипурин",
     "2,6,8-триоксипурин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 150
+   "answer": "2,6,8-триоксипурин",
+   "selfCheck": false,
+   "page": 150,
+   "answer_source": "book2-vision-page",
+   "correct": 4
   },
   {
    "id": 11,
@@ -34,9 +36,11 @@
     "птеридин",
     "хинолин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 150
+   "answer": "птеридин",
+   "selfCheck": false,
+   "page": 150,
+   "answer_source": "book2-vision-page",
+   "correct": 3
   },
   {
    "id": 12,
@@ -49,9 +53,11 @@
     "изоаллоксазин",
     "хинолин"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 150
+   "answer": "птеридин",
+   "selfCheck": false,
+   "page": 150,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": 21,
@@ -64,9 +70,11 @@
     "по основному центру",
     "по атомам углерода"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 151
+   "answer": "по атому азота пиперидинового кольца",
+   "selfCheck": false,
+   "page": 151,
+   "answer_source": "book2-vision-page",
+   "correct": 2
   },
   {
    "id": 40,
@@ -79,9 +87,11 @@
     "строение углеродного скелета",
     "наличие функциональных групп"
    ],
-   "answer": null,
-   "selfCheck": true,
-   "page": 154
+   "answer": "наличие гетероцикла",
+   "selfCheck": false,
+   "page": 154,
+   "answer_source": "book2-vision-page",
+   "correct": 1
   }
  ],
  "source": "Сборник ДВГМУ 2016, часть I, тема 3.13 — OCR стр. 150–157; эталонов в источнике нет"
