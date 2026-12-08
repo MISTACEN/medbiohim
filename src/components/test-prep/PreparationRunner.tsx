@@ -11,13 +11,16 @@
  * съела бы четверть ширины, поэтому там автоматически остаётся верхняя сетка.
  * На широком экране контейнер расширяется до max-w-6xl, на узком — max-w-3xl.
  */
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { QuestionCard } from "@/components/test-prep/QuestionCard";
+import { KeyboardHints } from "@/components/test-prep/KeyboardHints";
 import { RunHeader } from "@/components/test-prep/RunHeader";
 import { TopicNavigator } from "@/components/test-prep/TopicNavigator";
 import { TestLayoutNav } from "@/components/test-prep/TestLayoutNav";
+import { useTestHotkeys } from "@/components/test-prep/useTestHotkeys";
 import { useTestLayout } from "@/components/test-prep/useTestLayout";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import { questionView } from "@/components/test-prep/view";
@@ -27,11 +30,59 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
   const {
     q, idx, questions, experience, loading, error,
     answers, checked, checking, grading, dialog,
+    toggleOption, answer, next,
   } = page;
 
   const view = questionView({ q, questions, idx, answers, grading, checked, checking, experience });
   const layout = useTestLayout();
   const sidebar = layout === "sidebar" && !page.fullPass;
+
+  /**
+   * Разбор (пояснение кафедры) разворачивается после проверки ответа. Клавиша
+   * R и кнопка в вердикте меняют одно состояние; на новом вопросе он снова
+   * раскрыт — как и раньше, без скрытого текста по умолчанию.
+   */
+  const [explanationOpen, setExplanationOpen] = useState(true);
+  const currentId = q?.id;
+  useEffect(() => {
+    setExplanationOpen(true);
+  }, [currentId]);
+  const canExplain = experience === "prepare" && !!currentId && Boolean(checked[currentId]) && Boolean(q?.explanation);
+
+  // Цифры — только у вопроса с выбором варианта: в открытом, cloze и
+  // соответствии цифра может быть частью ответа.
+  const pickable = !!q && !view.isOpen && !view.isCloze && !view.isMatch;
+  const optionKeys = pickable ? view.displayEntries.map((entry) => entry.key) : undefined;
+
+  useTestHotkeys({
+    enabled: !!q && !loading,
+    optionKeys,
+    onPickOption: (index) => {
+      if (!q || checked[q.id] || view.isChecking) return;
+      const entry = view.displayEntries[index];
+      if (!entry) return;
+      toggleOption(q, view.isMulti, entry.key);
+    },
+    onEnter: () => {
+      if (!q) return false;
+      // Пока ответ не подтверждён, Enter подтверждает выбор — и только в
+      // тренировке: в экзамене и решении отправляет кнопка, которую студент
+      // видит, а не случайный Enter.
+      if (!checked[q.id]) {
+        if (experience !== "prepare" || view.isChecking || view.selectedOptionKeys.length === 0) return false;
+        void answer(JSON.stringify(view.selectedOptionKeys));
+        return true;
+      }
+      void next();
+      return true;
+    },
+    onToggleExplanation: canExplain
+      ? () => {
+          setExplanationOpen((open) => !open);
+          return true;
+        }
+      : undefined,
+  });
 
   return (
     // attemptPage: тот же безопасный отступ снизу, что и в контрольном
@@ -74,7 +125,12 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
           <TestLayoutNav page={page} view={view} layout={layout} />
         )}
 
-        <QuestionCard page={page} view={view} />
+        <QuestionCard
+          page={page}
+          view={view}
+          explanationOpen={explanationOpen}
+          onToggleExplanation={canExplain ? () => setExplanationOpen((open) => !open) : undefined}
+        />
 
         {q && !page.checked[q.id] && (
           <button
@@ -87,6 +143,9 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
         )}
 
         {dialog}
+
+        {/* Подсказка по клавиатуре — в потоке под карточкой, не поверх CTA. */}
+        <KeyboardHints explanation={experience === "prepare"} />
       </div>
     </div>
   );

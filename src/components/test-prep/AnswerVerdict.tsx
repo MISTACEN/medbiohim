@@ -45,7 +45,18 @@ function verdictTone(view: QuestionView): string {
   return "rounded-xl bg-[var(--status-critical-bg)] p-4 text-[var(--status-critical-fg)]";
 }
 
-export function AnswerVerdict({ page, view }: { page: PreparationController; view: QuestionView }) {
+export function AnswerVerdict({
+  page,
+  view,
+  explanationOpen = true,
+  onToggleExplanation,
+}: {
+  page: PreparationController;
+  view: QuestionView;
+  /** Разбор свёрнут клавишей R или кнопкой в заголовке блока. */
+  explanationOpen?: boolean;
+  onToggleExplanation?: () => void;
+}) {
   const { q, answers, checked, experience, loading, meta, subjectSlugForAi, retryGrading, selfAssess, selfBusy } = page;
   const {
     serverGrading,
@@ -118,12 +129,31 @@ export function AnswerVerdict({ page, view }: { page: PreparationController; vie
           )}
           {q.explanation ? (
             <div className="mt-3 rounded-xl bg-white/70 p-3 text-left">
-              <div className="text-xs font-bold uppercase tracking-wide opacity-70">Пояснение кафедры</div>
-              <RichChemText
-                text={String(q.explanation)}
-                className="mt-1 block whitespace-pre-wrap"
-                renderText={(chunk, key) => <ChemRichText key={key} text={chunk} className={chunkClass(chunk)} />}
-              />
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-xs font-bold uppercase tracking-wide opacity-70">Пояснение кафедры</div>
+                {/* Тот же тумблер, что и клавиша R: разбор длинный, и после
+                    чтения его хочется свернуть, не прокручивая весь вопрос. */}
+                {onToggleExplanation ? (
+                  <button
+                    type="button"
+                    data-testid="explanation-toggle"
+                    aria-expanded={explanationOpen}
+                    onClick={onToggleExplanation}
+                    className="rounded-full border border-[var(--border)] bg-white/70 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
+                  >
+                    {explanationOpen ? "Свернуть" : "Разбор"}
+                  </button>
+                ) : null}
+              </div>
+              {explanationOpen ? (
+                <div data-testid="explanation-panel">
+                  <RichChemText
+                    text={String(q.explanation)}
+                    className="mt-1 block whitespace-pre-wrap"
+                    renderText={(chunk, key) => <ChemRichText key={key} text={chunk} className={chunkClass(chunk)} />}
+                  />
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>

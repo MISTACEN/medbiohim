@@ -17,7 +17,18 @@ import { InlineStructures } from "@/components/chemistry/InlineStructures";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import { canClarifyWithAi, type QuestionView } from "@/components/test-prep/view";
 
-export function QuestionCard({ page, view }: { page: PreparationController; view: QuestionView }) {
+export function QuestionCard({
+  page,
+  view,
+  explanationOpen = true,
+  onToggleExplanation,
+}: {
+  page: PreparationController;
+  view: QuestionView;
+  /** Разбор «Пояснение кафедры»: свёрнут/развёрнут клавишей R. */
+  explanationOpen?: boolean;
+  onToggleExplanation?: () => void;
+}) {
   const { q, idx, questions, mode, experience, next, finish, setIdx, fullPass, topicAt } = page;
 
   // Названия веществ из вопроса и вариантов — одной строкой для поиска структур.
@@ -104,7 +115,7 @@ export function QuestionCard({ page, view }: { page: PreparationController; view
 
       <QuestionReport questionId={q.id} />
 
-      <AnswerVerdict page={page} view={view} />
+      <AnswerVerdict page={page} view={view} explanationOpen={explanationOpen} onToggleExplanation={onToggleExplanation} />
 
       {/* После проверки липким становится именно этот ряд: «Следующий» —
           главное действие, и оно не должно оказаться под меню (B-019). */}
