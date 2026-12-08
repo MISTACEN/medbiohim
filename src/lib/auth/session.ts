@@ -155,9 +155,13 @@ function tokenClaims(token: string): Record<string, unknown> | null {
 export function currentUserScope(): string | null {
   const token = inMemoryAccessToken;
   if (!token) return "anon";
+  // Никогда не делим bucket кэша между непрозрачными или битыми токенами:
+  // у такого токена нет `sub`, и любой общий ключ означал бы чужие данные.
   const claims = tokenClaims(token);
   if (!claims) return null;
-  return typeof claims.sub === "string" && claims.sub ? claims.sub : null;
+  const part = typeof claims.sub === "string" && claims.sub ? claims.sub : null;
+  if (!part) return null;
+  return part;
 }
 
 /**

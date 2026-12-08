@@ -24,8 +24,8 @@ const base = arg("base", process.env.SMOKE_BASE || "http://localhost:3200").repl
 const timeoutMs = Number(arg("timeout", "5000"));
 
 const checks = [
-  { name: "health", path: "/health", expect: [200], why: "воркер жив" },
-  { name: "каталог предметов", path: "/api/v1/subjects", expect: [200], why: "публичные данные отдаются" },
+  { name: "health", path: "/api/v1/health", expect: [200], why: "воркер жив" },
+  { name: "каталог без входа", path: "/api/v1/subjects", expect: [401], why: "каталог за сессией — гость получает 401, а не пустой список" },
   { name: "тесты без входа", path: "/api/v1/tests", expect: [401], why: "гейт пускает только своих" },
   { name: "профиль без входа", path: "/api/v1/auth/me", expect: [401], why: "сессия обязательна" },
   { name: "SRS-фото без входа", path: "/api/v1/srs/admin/images", expect: [401, 403], why: "админский маршрут закрыт" },

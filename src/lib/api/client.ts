@@ -261,7 +261,11 @@ export async function api<T>(path: string, options: ApiRequestInit = {}): Promis
     return result;
   }
   // Пользователь входит в ключ: смена аккаунта не должна отдавать чужой ответ.
-  const key = `${currentUserScope() ?? "anon"} ${(options.method || "GET").toUpperCase()} ${path}`;
+  // Непрозрачный или битый токен (null) не кэшируем вовсе: иначе его запросы
+  // попали бы в общий bucket и вернули чужие данные.
+  const userScope = currentUserScope();
+  if (userScope === null) return apiOnce<T>(path, options);
+  const key = `${userScope} ${(options.method || "GET").toUpperCase()} ${path}`;
   const now = Date.now();
   const hit = coalescedGets.get(key);
   const joined = hit && now - hit.at < GET_COALESCE_TTL_MS ? hit : null;

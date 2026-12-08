@@ -121,7 +121,10 @@ for (const source of apiModuleSources) apiClient += "\n" + source;
     sessionClient.includes("if (!part) return null;") &&
     sessionClient.includes("export function currentUserScope()");
   if (apiClient.includes("const userScope = currentUserScope();") &&
-      apiClient.includes("if (userScope === null) return api<T>(path, options);") &&
+      // Обход кэша: либо повторный вызов api, либо прямой apiOnce — смысл один,
+      // но после разбиения клиента кэш живёт в apiOnce.
+      (apiClient.includes("if (userScope === null) return api<T>(path, options);") ||
+       apiClient.includes("if (userScope === null) return apiOnce<T>(path, options);")) &&
       scopeIsGuarded) {
     pass("API cache bypasses malformed/opaque token scopes");
   } else {
