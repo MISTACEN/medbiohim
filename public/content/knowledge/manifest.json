@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10109,
     "shards": 40,
-    "bytes": 14649202,
+    "bytes": 14649204,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 632,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4641,
-      "chars": 3047774
+      "chars": 3047775
     },
     {
       "corpus": "material",
@@ -684,20 +684,20 @@
       "bytes": 2181
     },
     "public/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json": {
-      "sha256": "df6d87f994c5fa64ba23f2c5c52e04449f5d727bcd4cc442fe3e513320fc4749",
-      "bytes": 13794
+      "sha256": "1e93b706e9417ef83b693a9fb3a11ff17b98fd2426f0c312ef6ac2e375bd8591",
+      "bytes": 14123
     },
     "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json": {
       "sha256": "079b81ea9cd7adade4769f81a396fd1a42bcf4e0c3713a167b2f049be9c2b136",
       "bytes": 14842
     },
     "public/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json": {
-      "sha256": "0b8b3776b03e29b7b0af7facdf8309bc5dde60854d0d5a927e4ab089a4415247",
-      "bytes": 15998
+      "sha256": "b52c6b6ef2b8609942fa5f5aa5f55e6feae13017f4015877d53e04fc27a6a3f1",
+      "bytes": 16355
     },
     "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json": {
-      "sha256": "5bb31ae82cd2894a9bd530294139038fbd0af9e239548c84a397c7aceb295028",
-      "bytes": 18473
+      "sha256": "af4c779a62d99350e08127ac52472b69a0f6036a346375af59d6eb111ad4adf8",
+      "bytes": 18956
     },
     "public/content/portals/mc-orgchem-chem-kinetics.json": {
       "sha256": "bc46fae536deec66394395906d8828d7890e4ec7c43a60c6902308c92c024dfa",
@@ -950,7 +950,7 @@
     },
     "chemistry": {
       "chunks": 2338,
-      "bytes": 3270372,
+      "bytes": 3270374,
       "shards": [
         {
           "id": "lectures",
@@ -991,7 +991,7 @@
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 509154,
+          "bytes": 509156,
           "chunks": 547
         }
       ]
