@@ -149,7 +149,10 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
       const input = inputRef.current;
       if (!input) return;
-      // Скрытый CSS-экземпляр (мобильный/десктопный) фокус просто проигнорирует.
+      // Сайдбар и мобильная навигация вешают слушатель одновременно: видимый
+      // экземпляр — тот, что CSS не прячет (getClientRects не пустой), поэтому
+      // фокус получает только он. Скрытый (display:none) пропускает событие.
+      if (input.getClientRects().length === 0) return;
       event.preventDefault();
       input.focus();
       input.select();

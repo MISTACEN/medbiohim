@@ -86,9 +86,20 @@ describe("«недавние» в админ-меню", () => {
 });
 
 describe("горячая клавиша поиска", () => {
+  // jsdom не делает layout: getClientRects() всегда пустой. Стаб разбивает
+  // «видим/скрыт» вручную, как это выглядит в реальном браузере для
+  // display:none-экземпляра (мобильный/десктопный сайдбар по Tailwind).
+  function stubRects(input: HTMLElement, visible: boolean) {
+    Object.defineProperty(input, "getClientRects", {
+      configurable: true,
+      value: () => (visible ? [{ width: 1, height: 1 }] : []),
+    });
+  }
+
   it("Ctrl+K фокусирует поле", () => {
     render(<AdminSearch sections={ADMIN_SECTIONS} />);
     const input = screen.getByRole("searchbox");
+    stubRects(input, true);
     expect(input).not.toHaveFocus();
 
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
@@ -97,7 +108,37 @@ describe("горячая клавиша поиска", () => {
 
   it("Cmd+K тоже фокусирует", () => {
     render(<AdminSearch sections={ADMIN_SECTIONS} />);
+    const input = screen.getByRole("searchbox");
+    stubRects(input, true);
     fireEvent.keyDown(window, { key: "K", metaKey: true });
-    expect(screen.getByRole("searchbox")).toHaveFocus();
+    expect(input).toHaveFocus();
+  });
+
+  it("при двух экземплярах фокус получает только видимый", () => {
+    // Оба вешают keydown на window; один «скрыт по CSS» (getClientRects пустой).
+    render(
+      <>
+        <AdminSearch sections={ADMIN_SECTIONS} />
+        <AdminSearch sections={ADMIN_SECTIONS} />
+      </>
+    );
+    const [visibleInput, hiddenInput] = screen.getAllByRole("searchbox");
+    stubRects(visibleInput, true);
+    stubRects(hiddenInput, false);
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+
+    expect(visibleInput).toHaveFocus();
+    expect(hiddenInput).not.toHaveFocus();
+  });
+
+  it("скрытый экземпляр не фокусирует поле даже на Ctrl+K", () => {
+    render(<AdminSearch sections={ADMIN_SECTIONS} />);
+    const input = screen.getByRole("searchbox");
+    stubRects(input, false);
+
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+
+    expect(input).not.toHaveFocus();
   });
 });
