@@ -33,6 +33,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
   const [index, setIndex] = useState<PortalMcIndexEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [archive, setArchive] = useState(false);
   const [questions, setQuestions] = useState<PortalMcQuestion[] | null>(null);
   const [picks, setPicks] = useState<Record<string, number | string>>({});
   const [checked, setChecked] = useState(false);
@@ -57,6 +58,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
 
   async function open(id: string) {
     setActiveId(id);
+    setArchive(false);
     setQuestions(null);
     setPicks({});
     setChecked(false);
@@ -69,14 +71,36 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
     }
   }
 
+  /**
+   * Архивные банки (занятия кафедры) выведены из каталога, но их файлы на месте и на
+   * них ссылается поиск знаний (`?mc=chem-archive-l1`). Раньше такая ссылка упиралась
+   * в «тест не найден»: банк есть, открыть нельзя. Пробуем файл напрямую.
+   */
+  async function openFromArchive(id: string) {
+    setActiveId(id);
+    setArchive(true);
+    setQuestions(null);
+    setPicks({});
+    setChecked(false);
+    try {
+      const t = await loadMcTest(id);
+      setQuestions(t.questions);
+    } catch {
+      setArchive(false);
+      setActiveId(null);
+      setError("Этот тест не найден ни в каталоге, ни в архиве.");
+    }
+  }
+
   useEffect(() => {
     if (!initialTestId || !index || initialTestOpened.current === initialTestId) return;
     initialTestOpened.current = initialTestId;
-    if (!index.some((test) => test.id === initialTestId)) {
-      setError("Этот тест не найден в каталоге.");
+    if (index.some((test) => test.id === initialTestId)) {
+      void open(initialTestId);
       return;
     }
-    void open(initialTestId);
+    // В каталоге нет — но файл банка может существовать (архив кафедры).
+    void openFromArchive(initialTestId);
   }, [index, initialTestId]);
 
   if (error) return <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>;
@@ -108,6 +132,13 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
           <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
             <Loader2 className="size-4 animate-spin" /> Загружаем тест…
           </div>
+        )}
+
+        {archive && (
+          <p className="card border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
+            Архив кафедры: банк не входит в каталог тем, но открывается по прямой ссылке
+            (например, из поиска по конспектам).
+          </p>
         )}
 
         {questions && (

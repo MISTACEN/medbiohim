@@ -588,8 +588,8 @@
       "bytes": 28500
     },
     "public/content/portals/mc-chem2-alkaloids.json": {
-      "sha256": "fa92db661437c89ce385cd1e8001826502fa7b978c0501e079a1050a7f7663b2",
-      "bytes": 15421
+      "sha256": "effd7fb1e8704ee040d101d8025d33429ed64755888b133ad3a39f4fb7703797",
+      "bytes": 15548
     },
     "public/content/portals/mc-chem3-2-1-metody-identifikacii-org.json": {
       "sha256": "58e3b90fa80a0e88e7e4db88e8abebface86a7faaa1755fa977aee670ca80435",
@@ -608,8 +608,8 @@
       "bytes": 6077
     },
     "public/content/portals/mc-chemistry-alcohols-phenols-ethers.json": {
-      "sha256": "22741513a5525ef914735babd6ce31a964bd584d36c012ce79e2293b5d8af39f",
-      "bytes": 27487
+      "sha256": "39bdf673224dff538da72d6dac9693a8a60c23acc9e3c9701d30a78d0e77c794",
+      "bytes": 27674
     },
     "public/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json": {
       "sha256": "d8f5167cbf53126c4e5662b870c85953a89d89f388c598d425d23611807294a1",

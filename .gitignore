@@ -63,3 +63,4 @@ workers/api/.wrangler-bundle/
 .stitch/adc/
 .stitch/key
 .stitch/auth*.json
+cache/
