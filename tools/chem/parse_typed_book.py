@@ -50,7 +50,19 @@ def split_themes(pages: list[str]) -> list[dict]:
             merged[theme["code"]]["pages"].extend(theme["pages"])
         else:
             merged[theme["code"]] = theme
-    return list(merged.values())
+    # Хвост за пределами объявленного числа вопросов — это страницы следующих тем,
+    # у которых заголовок остался сканом. Их нельзя приписывать предыдущей теме:
+    # номера совпадут с чужими, и пара «вопрос ↔ банк» получится ложной.
+    result = []
+    tail = []
+    for theme in merged.values():
+        limit = theme["declared"] or len(theme["questions"])
+        result.append({**theme, "questions": theme["questions"][:limit]})
+        tail.extend(theme["questions"][limit:])
+    if tail:
+        result.append({"code": "без темы", "title": "Страницы без набранного заголовка",
+                       "declared": len(tail), "pages": [], "questions": tail})
+    return result
 
 
 def parse_page(text: str) -> list[dict]:
