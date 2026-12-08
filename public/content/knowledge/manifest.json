@@ -1,11 +1,11 @@
 {
   "version": 1,
   "generator": "tools/knowledge/build_index.mjs",
-  "sourcesCount": 158,
+  "sourcesCount": 163,
   "stats": {
-    "chunks": 9851,
+    "chunks": 10064,
     "shards": 40,
-    "bytes": 14374920,
+    "bytes": 14625139,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 629,
@@ -19,8 +19,8 @@
     "docxBlocksFiltered": 36,
     "docxDuplicateFiles": 5,
     "docxCoversSkipped": 2,
-    "portalFiles": 80,
-    "portalQuestions": 1579,
+    "portalFiles": 85,
+    "portalQuestions": 1720,
     "portalTickets": 1177,
     "portalCheatChunks": 5,
     "portalLectureChunks": 1497,
@@ -51,9 +51,9 @@
     },
     {
       "corpus": "portal",
-      "files": 80,
-      "chunks": 4452,
-      "chars": 2939704
+      "files": 85,
+      "chunks": 4593,
+      "chars": 3043874
     },
     {
       "corpus": "material",
@@ -74,7 +74,7 @@
       "group": "public/content/portals",
       "pattern": "mc-index.json, ticket-banks/index.json",
       "count": 2,
-      "bytes": 17361,
+      "bytes": 18470,
       "reason": "оглавление банков (id и названия) — ссылки, а не текст"
     }
   ],
@@ -675,6 +675,26 @@
       "sha256": "bc46fae536deec66394395906d8828d7890e4ec7c43a60c6902308c92c024dfa",
       "bytes": 2019
     },
+    "public/content/portals/mc-physchem-selfcheck-1.json": {
+      "sha256": "275f2d34243c5c6da17d09b9f08dee685eb601bfd5ea3f78362b5b0829394075",
+      "bytes": 30239
+    },
+    "public/content/portals/mc-physchem-selfcheck-2.json": {
+      "sha256": "8b9641808d15dc18d0ed806cb00e0a3a7ddfc6c983588651214e0d96ee8a42c0",
+      "bytes": 28187
+    },
+    "public/content/portals/mc-physchem-selfcheck-3.json": {
+      "sha256": "ee6eca5a66259f93dd8ac0c6ec0b68c391463ae48d6bdfc3e9d173b67b8bf1f9",
+      "bytes": 69743
+    },
+    "public/content/portals/mc-physchem-selfcheck-4.json": {
+      "sha256": "991b5185119f8fa43608271ac52325dca67aa2dd39f31ea6d178482248962406",
+      "bytes": 42026
+    },
+    "public/content/portals/mc-physchem-selfcheck-5.json": {
+      "sha256": "8d9a78b9b50e60f809ab888b5223ccf66197a8f288c0b1ec781747b26d2daaca",
+      "bytes": 13724
+    },
     "public/content/portals/mc-physics-phys-mech.json": {
       "sha256": "0e3877556dbc46b60713acb5e3b2339e3698682a152147a0cb923b5e8bcf368b",
       "bytes": 1420
@@ -901,8 +921,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2080,
-      "bytes": 2996090,
+      "chunks": 2293,
+      "bytes": 3246309,
       "shards": [
         {
           "id": "lectures",
@@ -929,22 +949,22 @@
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 417933,
-          "chunks": 338
+          "bytes": 501163,
+          "chunks": 416
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 418222,
-          "chunks": 370
+          "bytes": 502167,
+          "chunks": 495
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 417704,
-          "chunks": 530
+          "bytes": 500748,
+          "chunks": 540
         }
       ]
     },

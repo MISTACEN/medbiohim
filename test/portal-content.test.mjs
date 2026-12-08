@@ -35,6 +35,12 @@ test("mc-index: все банки существуют и согласованы
     assert.equal(bank.count, bank.questions.length, `${entry.id}: count ≠ questions.length`);
     assert.equal(bank.subjectId, entry.subjectId, `${entry.id}: subjectId расходится с индексом`);
     for (const q of bank.questions) {
+      // Вопросы для самопроверки (физхимия ТОГУ, пособие Яргаевой): эталона в
+      // источнике нет — проверяем только сам текст, разбор не показываем.
+      if (q.selfCheck === true) {
+        assert.ok(typeof q.text === "string" && q.text.length > 20, `${entry.id} №${q.id}: пустой текст самопроверки`);
+        continue;
+      }
       const kind = q.kind ?? "choice"; // поле опционально: без kind — выбор варианта
       if (kind === "choice") {
         assert.ok(

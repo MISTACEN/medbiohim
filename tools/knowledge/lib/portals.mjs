@@ -316,6 +316,19 @@ export function buildPortals({ repo }) {
     if (Array.isArray(data.questions) && data.questions.length) {
       const bankSection = subject === "physiology" ? physiologySectionForTopic(data.topic) : "portal";
       for (const question of data.questions) {
+        // Вопросы для самопроверки (физхимия ТОГУ) идут без эталона. Контракт
+        // «вопрос + ответ» к ним не применяется, поэтому отдельный kind: банк
+        // попадает в поиск, но не притворяется заданием с готовым ответом.
+        if (question.selfCheck === true) {
+          const text = `Вопрос для самопроверки: ${plain(question.text ?? "")}`.trim();
+          if (text.length > 30) {
+            const qid = slugId(question.id ?? counters.questions + 1);
+            addText(subject, bankSection, `qa:${subject}/${stem}:${qid}`, text, { ...source, kind: "portal-selfcheck" });
+            counters.questions += 1;
+            chunksBefore += 1;
+          }
+          continue;
+        }
         const text = questionText(question);
         if (!text) continue;
         const qid = slugId(question.id ?? counters.questions + 1);
