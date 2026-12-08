@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useCatalogPage } from "@/components/subjects/catalog/useCatalogPage";
 import { CatalogFilters } from "@/components/subjects/catalog/CatalogFilters";
 import { CatalogToolGrid, SubjectCard } from "@/components/subjects/catalog/CatalogCards";
 
 export default function SubjectsPage() {
   const page = useCatalogPage();
-  const { q, examWindows, tools, note, filtered, grouped, loading, openTutor } = page;
+  const { q, examWindows, tools, note, filtered, grouped, loading, needsAuth, openTutor } = page;
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -26,6 +27,17 @@ export default function SubjectsPage() {
 
       {loading ? (
         <div className="card p-6 text-sm text-[var(--muted)]">Загрузка предметов…</div>
+      ) : needsAuth ? (
+        <div className="card space-y-3 p-6">
+          <p className="text-base font-semibold text-[var(--foreground)]">Каталог виден после входа</p>
+          <p className="text-sm text-[var(--muted)]">
+            Предметы, планы и тесты привязаны к вашей группе и курсу — поэтому список
+            открывается под аккаунтом. Вход по учётной записи университета.
+          </p>
+          <Link href="/login?next=%2Fsubjects" className="btn btn-primary inline-flex w-fit items-center gap-2 text-sm">
+            Войти и открыть каталог
+          </Link>
+        </div>
       ) : filtered.length === 0 ? (
         <div className="card p-6 text-sm text-[var(--muted)]">Ничего не найдено{q ? ` по запросу «${q}»` : ""}.</div>
       ) : (

@@ -42,6 +42,8 @@ export function useCatalogPage() {
     if (user?.semester != null) setSemester(user.semester);
   }, [user?.course, user?.semester]);
 
+  const [needsAuth, setNeedsAuth] = useState(false);
+
   const { data, loading } = useApiRequest<{ items: Item[]; tools: Tool[]; note: string | null }>(async () => {
     try {
       const [cat, r] = await Promise.all([
@@ -53,6 +55,12 @@ export function useCatalogPage() {
       ]);
       const catalogMeta = cat.ok ? (cat.data as { items?: Item[]; tools?: Tool[] }) : null;
       const tools = catalogMeta?.tools || [];
+
+      // Гость: /api/v1/subjects закрыт сессией. Раньше это выглядело как
+      // «Ничего не найдено» — теперь страница честно предлагает войти.
+      const gate = !r.ok && (r.error?.code === "UNAUTHORIZED" || r.error?.code === "FORBIDDEN");
+      setNeedsAuth(gate);
+      if (gate) return { items: [], tools, note: null };
 
       if (r.ok && (r.data.items || []).length > 0) {
         const byName = new Map((catalogMeta?.items || []).map((x) => [x.name.toLowerCase(), x]));
@@ -132,6 +140,7 @@ export function useCatalogPage() {
     items,
     tools,
     note,
+    needsAuth,
     filtered,
     grouped,
     sems,
