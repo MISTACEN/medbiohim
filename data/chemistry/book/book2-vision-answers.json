@@ -82,5 +82,33 @@
    "бензойная кислота"
   ],
   "read_by": "vision, стр. 3"
+ },
+ {
+  "theme": "1.2",
+  "number": 16,
+  "page": 15,
+  "key": "5",
+  "options": [
+   "OH и Cl",
+   "NH2 и COH",
+   "OCH3 и NO2",
+   "CN и CH3",
+   "COH и CN"
+  ],
+  "read_by": "vision, стр. 15"
+ },
+ {
+  "theme": "1.2",
+  "number": 17,
+  "page": 15,
+  "key": "1",
+  "options": [
+   "OH и NH2",
+   "CN и COOH",
+   "OH и SO3H",
+   "CN и CH3",
+   "OC2H5 и CN"
+  ],
+  "read_by": "vision, стр. 15"
  }
 ]
