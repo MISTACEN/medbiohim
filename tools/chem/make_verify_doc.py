@@ -413,6 +413,58 @@ def merged_section(doc: Document) -> None:
     paragraph.runs[0].font.size = Pt(9)
 
 
+LEDGER = os.path.join(REPO, "data/chemistry/book/book-ledger.json")
+
+
+def ledger_section(doc: Document) -> None:
+    """Реестр номеров: что в книге есть, что мы собрали и чего не хватает.
+
+    Это главный ответ на «ничего не пропустить»: у каждого раздела своя нумерация,
+    и по ней видно ровно те номера, которых у нас нет.
+    """
+    if not os.path.exists(LEDGER):
+        doc.add_paragraph("Реестр номеров не собран: python3 tools/chem/book_ledger.py").runs[0].font.size = Pt(9)
+        return
+    with open(LEDGER, encoding="utf-8") as handle:
+        data = json.load(handle)
+
+    heading = doc.add_paragraph()
+    run = heading.add_run("Реестр номеров заданий: что собрано и чего не хватает")
+    run.bold = True
+    run.font.size = Pt(12)
+    doc.add_paragraph(
+        "Нумерация заданий в сборнике сквозная внутри темы. Колонка «пропущено» — это номера, "
+        "которых нет в нашем разборе: их надо добрать по указанным страницам. "
+        "Темы с текстовым слоем (1.х, 2.х, 3.1) добираются без потерь, у сканов таблицы «на соответствие» "
+        "распознаются мусором — это ручная работа."
+    ).runs[0].font.size = Pt(9)
+
+    table = doc.add_table(rows=1, cols=6)
+    table.style = "Light Grid Accent 1"
+    for cell, head in zip(table.rows[0].cells, ["Тема", "Страницы PDF", "Номеров собрано", "Крайний №", "Пропущено", "Слой"]):
+        cell.text = head
+        for paragraph in cell.paragraphs:
+            for run_ in paragraph.runs:
+                run_.bold = True
+                run_.font.size = Pt(8.5)
+
+    total_found = total_missing = 0
+    for theme in data.get("themes", []):
+        cells = table.add_row().cells
+        cells[0].text = theme["code"]
+        cells[1].text = f"{theme['pages'][0]}–{theme['pages'][1]}"
+        cells[2].text = str(theme["found"])
+        cells[3].text = str(theme["max_number"])
+        cells[4].text = str(len(theme["missing"]))
+        cells[5].text = "текст" if theme["source"] == "text" else "скан"
+        total_found += theme["found"]
+        total_missing += len(theme["missing"])
+    doc.add_paragraph(
+        f"Итого: собрано {total_found} номеров, пропущено {total_missing}. "
+        "Пропуски — это либо таблицы «на соответствие», либо потерянные OCR номера."
+    ).runs[0].font.size = Pt(9)
+
+
 def main() -> int:
     with open(TASKS, encoding="utf-8") as handle:
         parsed = json.load(handle)
@@ -478,6 +530,8 @@ def main() -> int:
         "Проверка: открыть PDF на указанной странице и сравнить текст левой колонки."
     ).font.size = Pt(9)
 
+    doc.add_page_break()
+    ledger_section(doc)
     doc.add_page_break()
     physchem = physchem_section(doc)
     doc.add_page_break()

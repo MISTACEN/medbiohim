@@ -30,6 +30,7 @@
     "chem:promote": "node tools/chem/promote_bank.mjs",
     "chem:check": "node --test test/chem-source-coverage.test.mjs",
     "chem:verify-doc": "python3 tools/chem/make_verify_doc.py",
+    "chem:ledger": "python3 tools/chem/book_ledger.py",
     "chem:import-xlsx": "node tools/chem/build_import_xlsx.mjs",
     "test:chem-xlsx": "node --test test/chemistry-import-xlsx.test.mjs",
     "test:contrast": "node scripts/check-contrast.mjs",
