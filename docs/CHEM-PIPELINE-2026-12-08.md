@@ -33,6 +33,7 @@ public/content/portals/mc-<id>.json + запись в mc-index.json
 | `npm run chem:coverage` | сверка разбора с банками сайта (доля общих значимых слов ≥ 0.7) | `--tasks <файл>`, `--json` |
 | `npm run chem:promote -- --file …` | проверка схемы и публикация банка + запись в индекс | `--apply` |
 | `npm run chem:check` | гейт: у каждого банка химии есть `source`, id латинский, схема сходится | — |
+| `npm run chem:verify-doc` | Word-сверка: по страницам и номерам заданий видно, что в методичке, что на сайте и что не перенесено | `docs/CHEM-VERIFY-2026-12-08.docx` |
 
 ## Что именно проверяет гейт (`test/chem-source-coverage.test.mjs`)
 

@@ -72,12 +72,12 @@ def theme_blocks(raw: str) -> list[tuple[str, str, int, int]]:
     return blocks
 
 
-def parse_block(block: str) -> list[dict]:
+def parse_block(block: str, start_page: int | None = None) -> list[dict]:
     tasks: list[dict] = []
     orphans: list[str] = []
     current: dict | None = None
     last = 0
-    page = None
+    page = start_page
     for line in block.split("\n"):
         page_match = PAGE.match(line)
         if page_match:
@@ -142,7 +142,9 @@ def main() -> int:
 
     report = {"source_dir": args.ocr, "pages": page_count, "themes": []}
     for code, title, start, end in blocks:
-        tasks = parse_block(raw[start:end])
+        # Страница, на которой начинается блок: последний маркер до его начала.
+        prefix_pages = [int(m.group(1)) for m in re.finditer(r"<<PAGE (\d+)>>", raw[:start])]
+        tasks = parse_block(raw[start:end], prefix_pages[-1] if prefix_pages else None)
         for task in tasks:
             task["options"] = [option for option in task["options"] if option]
             task["suspect"] = bool(
