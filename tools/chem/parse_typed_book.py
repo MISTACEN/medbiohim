@@ -55,9 +55,11 @@ def parse_theme(theme: dict) -> list[dict]:
             continue
         answer = answer_match.group(1).strip()
         before = block[:answer_match.start()]
+        # Варианты бывают и каждый с новой строки, и в одну строку через «2)» — режем по маркерам.
+        flat = " ".join(before.split())
         options = []
-        for option in OPTION.finditer(before):
-            value = " ".join((option.group(2) or option.group(4) or "").split())
+        for option in re.finditer(r"(?:^|\s)([1-5])\)\s*(.*?)(?=(?:\s[1-5]\))|$)", flat):
+            value = option.group(2).strip(" ;,.")
             if value:
                 options.append(value)
         # Текст вопроса — всё до первого варианта.
