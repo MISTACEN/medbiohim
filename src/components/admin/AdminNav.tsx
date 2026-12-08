@@ -6,7 +6,9 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useMemo } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { AdminSearch } from "@/components/admin/AdminSearch";
 import { canSeeAdminItem } from "@/lib/admin/access";
 import {
   Activity,
@@ -122,16 +124,22 @@ export function AdminNav() {
   const pathname = usePathname();
   const { user } = useAuth();
   // Прячем то, что сервер всё равно отклонит: студент не должен видеть CMS-разделы.
-  const sections = ADMIN_SECTIONS.map((section) => ({
-    ...section,
-    items: section.items.filter((item) => canSeeAdminItem(item, user?.roles)),
-  })).filter((section) => section.items.length > 0);
+  // useMemo — чтобы поиск и «недавние» не перезапускались на каждый рендер.
+  const sections = useMemo(
+    () =>
+      ADMIN_SECTIONS.map((section) => ({
+        ...section,
+        items: section.items.filter((item) => canSeeAdminItem(item, user?.roles)),
+      })).filter((section) => section.items.length > 0),
+    [user?.roles]
+  );
   const flat = sections.flatMap((section) => section.items);
   if (!flat.length) return null;
 
   return (
     <>
       <aside className="card hidden h-fit space-y-1 p-2 lg:sticky lg:top-4 lg:block" aria-label="Разделы админ-панели">
+        <AdminSearch sections={sections} />
         {sections.map((section) => (
           <div key={section.title} className="pb-1">
             <div className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">{section.title}</div>
@@ -156,6 +164,7 @@ export function AdminNav() {
       {/* B-187: на телефоне была одна лента 4 310 px — группы в ней не читались.
           Теперь разделы идут друг под другом, а пункты переносятся по строкам. */}
       <nav className="space-y-2 lg:hidden" aria-label="Разделы админ-панели">
+        <AdminSearch sections={sections} />
         {sections.map((section) => (
           <div key={section.title}>
             <div className="px-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{section.title}</div>
