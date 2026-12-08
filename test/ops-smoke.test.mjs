@@ -25,7 +25,7 @@ test("smoke принимает base из SMOKE_BASE и показывает пя
     timeout: 30000,
   });
   const output = String(result.stdout || "");
-  for (const name of ["health", "каталог предметов", "тесты без входа", "профиль без входа", "SRS-фото без входа"]) {
+  for (const name of ["health", "каталог без входа", "тесты без входа", "профиль без входа", "SRS-фото без входа"]) {
     assert.ok(output.includes(name), `в выводе нет проверки «${name}»`);
   }
   assert.equal(result.status, 1);
