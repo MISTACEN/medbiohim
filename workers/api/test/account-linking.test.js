@@ -74,7 +74,12 @@ test("Telegram: одноразовая ссылка, автоподтвержд�
 
   const page = await settingsPageSource();
   assert.match(page, /telegramWait/);
-  assert.match(page, /setInterval\(\(\) => \{ void tick\(\); \}, 3000\)/, "статус опрашивается сам");
+  // Опрос статуса остался сам по себе (раз в 3 секунды), но переехал в
+  // useVisibleInterval: в скрытой вкладке он больше не тикает (аудит энергии
+  // 09.12 — иначе вкладка жгла батарею, пока студент ждёт привязку).
+  assert.match(page, /useVisibleInterval\(\(\) => telegramTick\.current\(\), telegramPolling \? 3000 : null\)/, "статус опрашивается сам");
+  assert.match(page, /telegramTick\.current = \(\) => \{ void tick\(\); \}/);
+  assert.match(page, /telegramPolling = Boolean\(telegramWait\) && !telegramStatus\?\.linked/);
   assert.match(page, /formatWait\(telegramWait\.expiresAt - clock\)/);
   assert.match(page, /Ссылка на привязку истекла/);
   assert.match(page, /href=\{telegramWait\.url\}/, "ссылка открывается кнопкой, а не блокируемым popup");

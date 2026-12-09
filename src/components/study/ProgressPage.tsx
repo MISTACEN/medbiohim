@@ -22,6 +22,7 @@ import { useApiRequest } from "@/hooks/useApiRequest";
 import { pluralRu } from "@/lib/plural";
 import { fmtBuildTime } from "@/lib/study/plan-cache";
 import { useStudyProgress } from "@/lib/study/study-data";
+import { StudyEmptyState } from "@/components/study/StudyEmptyState";
 import { useStudySession } from "@/components/study/useStudySession";
 
 type SubjectSummary = {
@@ -240,9 +241,11 @@ export function ProgressPage() {
           </ul>
         </section>
       ) : (
-        <p className="card p-4 text-sm text-[var(--muted)]">
-          Пока нет попыток тестов и ответов в тренажёре — точность по предметам считать не из чего.
-        </p>
+        <StudyEmptyState
+          title="Пока нет попыток тестов и ответов в тренажёре"
+          body="Точность по предметам считается из завершённых попыток и ответов тренажёра. Пройди первый тест — цифры появятся здесь."
+          action={{ href: "/tests", label: "Открыть тесты" }}
+        />
       )}
 
       {focus.length ? (

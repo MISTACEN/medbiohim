@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KR_DATE_DEFAULT, progressOf, HISTOLOGY_PROGRAM } from "@/lib/study/program";
 import { useStudentAgenda } from "@/lib/study/agenda";
 import type { AgendaItem } from "@/lib/study/agenda";
 import { useStudyProgress } from "@/lib/study/study-data";
+import { resetTodayPlanCache } from "@/lib/study/plan-cache";
 
 import { DONE_KEY, KR_KEY, daysBetween, isoTodayLocal, readJson } from "./study-hub-model";
 import { useStudyAside } from "./use-study-aside";
@@ -31,6 +32,11 @@ export function useStudyHub() {
   const [today, setToday] = useState("");
   const [prepTarget, setPrepTarget] = useState<AgendaItem | null>(null);
   const [planTarget, setPlanTarget] = useState<AgendaItem | null>(null);
+  /** Счётчик для TodayPlan: «Обновить» сбрасывает кэш плана и перечитывает его. */
+  const [refreshToken, setRefreshToken] = useState(0);
+  /** Сервер вернул другой снимок прогресса — повод показать «данные изменились». */
+  const [dataChanged, setDataChanged] = useState(false);
+  const seenSnapshot = useRef<string | null>(null);
 
   const {
     agenda,
@@ -56,8 +62,11 @@ export function useStudyHub() {
 
   const refreshProgress = progress.refresh;
   const reloadAside = aside.reload;
-  /** «Обновить» в шапке: сбрасывает кэш источников, каждый уходит один раз. */
+  /** «Обновить» в шапке: сбрасывает кэш источников и плана дня, каждый уходит один раз. */
   const refresh = useCallback(() => {
+    resetTodayPlanCache();
+    setDataChanged(false);
+    setRefreshToken((value) => value + 1);
     refreshAgenda();
     refreshProgress();
     reloadAside();
@@ -65,8 +74,31 @@ export function useStudyHub() {
 
   const payload = progress.data;
   const studyProgress = useMemo(() => progressOf(HISTOLOGY_PROGRAM, done), [done]);
-  const academicDebts = academic?.debts?.length ?? 0;
-  const totalDebts = assignments.filter((item) => item.status !== "passed").length + academicDebts;
+
+  // Единый счёт «Долгов»: те же числа, что показывает секция «Учебный план»
+  // (state.metrics.debts), плюс незакрытые строки личного трекера. Раньше
+  // шапка брала `academic.debts.length`, а секция — `metrics.debts`, и две
+  // подписи «Долги» на одной странице расходились.
+  const assignmentDebts = assignments.filter((item) => item.status !== "passed").length;
+  const academicDebts = academic?.metrics?.debts ?? academic?.debts?.length ?? 0;
+  const totalDebts = assignmentDebts + academicDebts;
+
+  // Бейдж «данные изменились» — только факт: сервер вернул другой снимок.
+  const snapshotKey = payload
+    ? [payload.overall_pct ?? "", payload.homework?.done ?? "", payload.homework?.total ?? "", payload.tests?.finished ?? "", payload.tests?.attempts ?? ""].join("|")
+    : "";
+  useEffect(() => {
+    if (!snapshotKey) return;
+    if (seenSnapshot.current === null) {
+      seenSnapshot.current = snapshotKey;
+      return;
+    }
+    if (seenSnapshot.current !== snapshotKey) {
+      seenSnapshot.current = snapshotKey;
+      setDataChanged(true);
+    }
+  }, [snapshotKey]);
+
   const overall = payload?.overall_pct ?? null;
   const homework = payload?.homework;
   const tests = payload?.tests;
@@ -84,8 +116,12 @@ export function useStudyHub() {
     agenda, agendaLoading, academic, assignments,
     aside,
     prepTarget, setPrepTarget, planTarget, setPlanTarget,
-    studyProgress, academicDebts, totalDebts,
+    studyProgress, academicDebts, assignmentDebts, totalDebts,
     overall, homework, tests, homeworkPct, testsPct,
+    /** Снимок сервера отличается от предыдущего — бейдж «данные изменились». */
+    dataChanged,
+    /** Инвалидация плана дня: «Обновить», смена ДЗ/отработок. */
+    refreshToken,
     refresh,
   };
 }

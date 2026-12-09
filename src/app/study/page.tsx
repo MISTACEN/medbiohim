@@ -29,16 +29,13 @@
 import Link from "next/link";
 import { ArrowRight, FileText, Loader2, LogIn } from "lucide-react";
 
-import { AcademicSection } from "@/components/learning/AcademicSection";
-import { AssignmentsSection } from "@/components/learning/AssignmentsSection";
-import { StudySection } from "@/components/learning/StudySection";
 import { AgendaTimeline } from "@/components/study/AgendaTimeline";
 import { BadgeCollection } from "@/components/study/BadgeCollection";
 import { DailyCard } from "@/components/study/DailyCard";
 import { DailyGoalCard } from "@/components/study/DailyGoalCard";
 import { DailyQuests } from "@/components/study/DailyQuests";
-import ExamAgent from "@/components/study/ExamAgent";
 import { HashScroll } from "@/components/study/HashScroll";
+import { LazyBelowFold } from "@/components/study/LazyBelowFold";
 import { LeagueCard } from "@/components/study/LeagueCard";
 import { PrepChecklist } from "@/components/study/PrepChecklist";
 import { PrepPlan } from "@/components/study/PrepPlan";
@@ -46,10 +43,16 @@ import { PresenceBadge } from "@/components/study/PresenceBadge";
 import { RecentActivity } from "@/components/study/RecentActivity";
 import { SrsDueCard } from "@/components/study/SrsDueCard";
 import { StreakHeatmap } from "@/components/study/StreakHeatmap";
-import { StudyAssistant } from "@/components/study/StudyAssistant";
 import { StudySummaryHeader } from "@/components/study/StudySummaryHeader";
 import { TodayPlan } from "@/components/study/TodayPlan";
 import { WeakTopics } from "@/components/study/WeakTopics";
+import {
+  AcademicSectionLazy,
+  AssignmentsSectionLazy,
+  ExamAgentLazy,
+  StudyAssistantLazy,
+  StudySectionLazy,
+} from "@/components/study/lazy-sections";
 import { useStudyHub } from "@/components/study/useStudyHub";
 
 /** Заглушка вместо защищённых разделов: пока сессия проверяется или её нет. */
@@ -93,7 +96,7 @@ export default function StudyPage() {
             </section>
           ) : null}
           <section id="today" className="scroll-mt-24">
-            <TodayPlan />
+            <TodayPlan refreshToken={hub.refreshToken} />
           </section>
           <section id="timeline" className="scroll-mt-24">
             <AgendaTimeline agenda={hub.agenda} loading={hub.agendaLoading} onPrep={hub.setPrepTarget} onPlan={hub.setPlanTarget} />
@@ -119,14 +122,16 @@ export default function StudyPage() {
 
       {/* Локальный план подготовки и импорт конспекта не требуют сессии:
           StudySection читает программу и localStorage, запросов к API не делает. */}
-      <section id="prep" className="scroll-mt-24" aria-label="План подготовки">
-        <StudySection />
-      </section>
+      <LazyBelowFold id="prep" label="Подготовка" minHeight={420}>
+        <StudySectionLazy />
+      </LazyBelowFold>
 
-      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-        {hub.ready ? <ExamAgent /> : <div />}
-        <StudyAssistant />
-      </div>
+      <LazyBelowFold label="ИИ-помощники" minHeight={280} className="">
+        <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+          {hub.ready ? <ExamAgentLazy /> : <div />}
+          <StudyAssistantLazy />
+        </div>
+      </LazyBelowFold>
 
       <section id="import" className="scroll-mt-24">
         <Link
@@ -145,13 +150,13 @@ export default function StudyPage() {
 
       {hub.ready ? (
         <>
-          <section id="plan" className="scroll-mt-24" aria-labelledby="study-plan-title">
+          <LazyBelowFold id="plan" label="Учебный план" minHeight={380}>
             <div className="mb-3">
               <h2 id="study-plan-title" className="text-lg font-bold tracking-tight">Учебный план</h2>
               <p className="mt-0.5 text-sm text-[var(--muted)]">Официальный план кафедры, текущая сессия и академические требования.</p>
             </div>
-            <AcademicSection />
-          </section>
+            <AcademicSectionLazy />
+          </LazyBelowFold>
 
           <section id="progress" className="scroll-mt-24">
             {/* Ф6-03: подробный прогресс живёт на /progress. Здесь — только
@@ -172,9 +177,9 @@ export default function StudyPage() {
             </Link>
           </section>
 
-          <section id="assignments" className="scroll-mt-24">
-            <AssignmentsSection />
-          </section>
+          <LazyBelowFold id="assignments" label="Отработки" minHeight={380}>
+            <AssignmentsSectionLazy />
+          </LazyBelowFold>
         </>
       ) : (
         <SessionGate loading={hub.session.status === "loading"} />

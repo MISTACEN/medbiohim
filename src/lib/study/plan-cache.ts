@@ -1,3 +1,5 @@
+import type { StudyMastery } from "./mastery-plan";
+
 /**
  * Кэш «плана дня» (Ф6-02): время сборки, TTL и признак устаревания.
  *
@@ -74,4 +76,19 @@ export function fmtBuildTime(at: number | null | undefined): string {
 export function planFingerprint(data: { generated_at?: string | null; since?: string | null; source_attempt_id?: string | null } | null): string {
   if (!data) return "";
   return `${data.generated_at ?? ""}|${data.since ?? ""}|${data.source_attempt_id ?? ""}`;
+}
+
+/**
+ * Общий кэш плана дня: один экземпляр на вкладку, а не на компонент.
+ *
+ * Раньше кэш жил внутри `TodayPlan`, поэтому «Обновить» в шапке /study не мог
+ * его сбросить: новый снимок академики и отработок приходил, а план оставался
+ * прежним до истечения TTL. Теперь инвалидация — часть lib, и хаб зовёт её
+ * вместе с остальными источниками.
+ */
+export const todayPlanCache = createTtlCache<StudyMastery>(PLAN_TTL_MS);
+
+/** Сброс кэша плана: явное «обновить», смена состава ДЗ/отработок, тесты. */
+export function resetTodayPlanCache(): void {
+  todayPlanCache.clear();
 }
