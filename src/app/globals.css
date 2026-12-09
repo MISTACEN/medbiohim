@@ -715,7 +715,14 @@ html[data-theme="aero-glass"] .text-slate-500 {
 
 /* Mobile shell — one compact, touch-first layout */
 @media (max-width: 1023px) {
-  html, body { overflow-x: hidden; }
+  /* мобильный аудит 09.12: body НЕ должен становиться скролл-контейнером.
+     `overflow-x: hidden` на body превращает его в scroll-container
+     (overflow-y вычисляется в auto), и тогда position: sticky у липкого CTA
+     (attempt-safe-area.module.css, B-019) и у легаси-панели «Проверить»
+     (LegacyMCTests sticky bottom-4) перестаёт липнуть вообще — кнопка уходит
+     под нижнее меню. clip обрезает по горизонтали, не создавая контейнер. */
+  html { overflow-x: hidden; }
+  body { overflow-x: clip; }
   body { -webkit-tap-highlight-color: transparent; }
   button, a, input, select, textarea { touch-action: manipulation; }
   main { width: 100%; max-width: 100vw; overflow-x: clip; }
@@ -960,7 +967,11 @@ body {
   min-height: 100dvh;
   min-height: -webkit-fill-available;
   margin: 0;
-  overflow-x: hidden;
+  /* `hidden` на body делает его скролл-контейнером (overflow-y вычисляется в
+     auto), и тогда position: sticky внутри страницы не липнет вообще — липкий
+     CTA теста уезжал под нижнее меню. `clip` режет по горизонтали, не создавая
+     контейнер (мобильный аудит 09.12, проверено замером в браузере). */
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 *, *::before, *::after {
@@ -1197,6 +1208,11 @@ button {
   background: var(--primary-solid, var(--primary));
   color: #fff;
   padding: 0.5rem 1rem;
+  /* B-252: палец/клавиатура — цель не ниже 44 px, иначе ссылка «Перейти к
+     содержимому» была 40 px по высоте. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   border-radius: 0 0 0.75rem 0;
   font-weight: 600;
 }

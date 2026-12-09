@@ -2,6 +2,36 @@ import { fail, ok } from "../../lib/response";
 import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Колонки вопроса, нужные и превью автору, и банку подготовки. */
+export const BANK_QUESTION_COLUMNS =
+  "order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))";
+
+const BANK_QUESTION_PAGE = 500;
+
+/**
+ * Состав теста страницами. PostgREST отдаёт не больше 1000 строк за запрос
+ * (`max-rows`), поэтому «мега-микс» физиологии (2260 вопросов) приходил
+ * обрезанным до 1000 и пройти его целиком было нельзя. Порядок — тот же
+ * `order_index`, но с добивкой по `question_id`: без второй сортировки
+ * страницы могут пересекаться и терять вопросы на равных индексах.
+ */
+export async function loadBankQuestionLinks(readDb: any, testId: string) {
+  const rows: any[] = [];
+  for (let from = 0; from < 100_000; from += BANK_QUESTION_PAGE) {
+    const { data, error } = await readDb.from("test_questions")
+      .select(BANK_QUESTION_COLUMNS)
+      .eq("test_id", testId)
+      .order("order_index", { ascending: true })
+      .order("question_id", { ascending: true })
+      .range(from, from + BANK_QUESTION_PAGE - 1);
+    if (error) return { rows: null, error };
+    const page = Array.isArray(data) ? data : [];
+    rows.push(...page);
+    if (page.length < BANK_QUESTION_PAGE) break;
+  }
+  return { rows, error: null };
+}
 export const SAFE_ATTEMPT_FIELDS = ["id", "test_id", "user_id", "status", "score", "max_score", "percent", "started_at", "finished_at", "group_id", "session_id", "context_version"];
 export function testQuestionFingerprint(question: any, fallbackId: string): string {
   if (!question || typeof question !== "object") return `id:${fallbackId}`;

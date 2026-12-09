@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { THEMES, useTheme, type AppThemeId } from "@/components/theme/ThemeProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { useApiRequest } from "@/hooks/useApiRequest";
+import { useVisibleInterval } from "@/hooks/use-visible-interval";
 import { describeApiError } from "@/lib/errors";
 import { deleteAvatar, forgetAvatar, getAvatarUrl, uploadAvatar } from "@/lib/api";
 import {
@@ -241,8 +242,15 @@ export function useSettingsData() {
 
   // Автоподтверждение Telegram: пока ждём, проверяем статус раз в 3 секунды.
   // Таймер честно истекает: просроченная ссылка не «висит» вечно.
+  // Сам опрос идёт только в видимой вкладке: студент, свернувший приложение
+  // в ожидании привязки, не должен терять батарею на запрос раз в 3 секунды.
+  const telegramTick = useRef<() => void>(() => {});
+  const telegramPolling = Boolean(telegramWait) && !telegramStatus?.linked;
   useEffect(() => {
-    if (!telegramWait || telegramStatus?.linked) return;
+    if (!telegramWait || telegramStatus?.linked) {
+      telegramTick.current = () => {};
+      return;
+    }
     // Это остановка интервала опроса, а не ручной cancelled-флаг загрузки данных
     // (D9 требует useApiRequest для запросов страницы).
     let stopped = false;
@@ -265,10 +273,15 @@ export function useSettingsData() {
         }
       }
     };
+    telegramTick.current = () => { void tick(); };
     void tick();
-    const timer = setInterval(() => { void tick(); }, 3000);
-    return () => { stopped = true; clearInterval(timer); };
+    return () => {
+      stopped = true;
+      telegramTick.current = () => {};
+    };
   }, [telegramWait, telegramStatus?.linked]);
+
+  useVisibleInterval(() => telegramTick.current(), telegramPolling ? 3000 : null);
 
   async function onSaveProfile(e: FormEvent) {
     e.preventDefault();

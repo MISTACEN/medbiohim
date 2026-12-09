@@ -65,6 +65,7 @@ function makeDb(tables = {}, rpc = null) {
     const orders = [];
     let inFilter = null;
     let limit = null;
+    let range = null;
     let single = false;
     let head = false;
     let countMode = false;
@@ -81,6 +82,9 @@ function makeDb(tables = {}, rpc = null) {
       in(column, values) { inFilter = { column, values }; return builder; },
       order(column, options = {}) { orders.push([column, options]); return builder; },
       limit(value) { limit = value; return builder; },
+      // PostgREST-совместимый range: страницы банка грузятся по 500 строк,
+      // поэтому мок обязан уметь отдавать срез, иначе 503 вместо данных.
+      range(from, to) { range = [from, to]; return builder; },
       maybeSingle() { single = true; return builder; },
       then(resolve, reject) { return execute().then(resolve, reject); },
     };
@@ -128,6 +132,10 @@ function makeDb(tables = {}, rpc = null) {
       if (head) return { data: null, count: rows.length, error: null };
       if (single) return { data: rows[0] ?? null, count: countMode ? rows.length : null, error: null };
       const sliced = limit != null ? rows.slice(0, limit) : rows;
+      if (range) {
+        const [from, to] = range;
+        return { data: sliced.slice(from, to + 1), count: countMode ? rows.length : null, error: null };
+      }
       return { data: sliced, count: countMode ? rows.length : null, error: null };
     }
 
@@ -291,4 +299,35 @@ test("опыт клиента превращается в режим выдач�
   // Неизвестное значение не угадываем: роут отвечает 422.
   assert.equal(normalizeAttemptMode("full"), null);
   assert.equal(normalizeAttemptMode("trainer"), null);
+});
+
+/* ----------------- пагинация банка (лимит max-rows PostgREST) ----------------- */
+
+test("банк больше 1000 вопросов отдаётся целиком, а не обрезанным", async () => {
+  // Регрессия: «Все тесты физиологии · мега-микс» — 2260 вопросов, а PostgREST
+  // отдаёт максимум 1000 строк за запрос. До пагинации студент видел 1000 и
+  // пройти тест целиком не мог. Здесь тот же путь: 1200 связей — ждём 1200.
+  const bigTestId = "c2000000-0000-4000-8000-0000000000aa";
+  const TEXT = "Как называется структура, обеспечивающая проведение возбуждения?";
+  const questions = Array.from({ length: 1200 }, (_, index) => question(
+    `c2000001-0000-4000-8000-${String(index).padStart(12, "0")}`,
+    { text: `${TEXT} (${index})` },
+  ));
+  const links = questions.map((row, index) => ({ test_id: bigTestId, order_index: index, question: row }));
+  const state = makeDb({
+    tests: { rows: [{ ...TEST_ROW, id: bigTestId }] },
+    test_questions: { rows: links },
+    questions: { rows: questions },
+    subjects: { rows: [] },
+    group_memberships: { rows: [] },
+    test_attempts: { rows: [] },
+    test_assignment_students: { rows: [] },
+    test_assignments: { rows: [] },
+  });
+
+  const { response, body } = await call(state, `/${bigTestId}?view=bank`);
+
+  assert.equal(response.status, 200);
+  assert.equal(body.data.questions.length, 1200);
+  assert.equal(new Set(body.data.questions.map((item) => item.id)).size, 1200);
 });

@@ -32,6 +32,7 @@ import {
   type WeeklyLeague,
 } from "@/lib/api/misc";
 import { getLeague, srsDue, srsSummary, type LeagueData, type SrsCard, type SrsSummary } from "@/lib/features-api";
+import { useVisibleInterval } from "@/hooks/use-visible-interval";
 import { describeApiError } from "@/lib/errors";
 import type { ApiResult } from "@/lib/api/types";
 
@@ -203,19 +204,16 @@ export function useStudyAside(options: { enabled: boolean; userId: string | null
   // Присутствие должно обновляться, пока вкладка открыта: сервер считает
   // активными тех, кто отметился за последние 2 минуты. Остальные блоки
   // правой колонки повторно не грузим — только сердцебиение и счётчик.
-  useEffect(() => {
+  useVisibleInterval(() => {
     if (!enabled || !userId) return;
     const scope = `aside:${userId}:`;
-    const timer = setInterval(() => {
-      void shared(`${scope}presence`, async () => {
-        await presenceHeartbeat();
-        return getPresenceCount();
-      }).then((result) => {
-        if (alive.current) setAside((current) => ({ ...current, presence: presenceOf(result) }));
-      }).catch(() => {});
-    }, 60_000);
-    return () => clearInterval(timer);
-  }, [enabled, userId, tick]);
+    void shared(`${scope}presence`, async () => {
+      await presenceHeartbeat();
+      return getPresenceCount();
+    }).then((result) => {
+      if (alive.current) setAside((current) => ({ ...current, presence: presenceOf(result) }));
+    }).catch(() => {});
+  }, enabled && userId ? 60_000 : null);
 
   const loading = Object.values(aside).some((slice) => slice.loading);
   return { ...aside, loading, reload };

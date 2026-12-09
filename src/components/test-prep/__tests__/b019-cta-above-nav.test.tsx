@@ -115,4 +115,15 @@ describe("B-019: CTA не под нижней навигацией", () => {
     expect(choice).toContain("<SafeCtaBar");
     expect(other.match(/<SafeCtaBar/g)?.length).toBe(3);
   });
+
+  it("глобальный мобильный CSS не делает body скролл-контейнером (иначе sticky мёртв)", () => {
+    // Аудит 09.12: `html, body { overflow-x: hidden }` в мобильном медиа
+    // превращал body в scroll-container, и position: sticky переставал липнуть
+    // вообще — CTA уезжал под нижнее меню, хотя CSS бара был верный.
+    const globals = readFileSync(join(process.cwd(), "src", "app", "globals.css"), "utf8");
+    const mobile = globals.slice(globals.indexOf("@media (max-width: 1023px)"));
+    const block = mobile.slice(0, mobile.indexOf("@media", 1) === -1 ? undefined : mobile.indexOf("@media", 1));
+    expect(block).not.toMatch(/html\s*,\s*body\s*\{[^}]*overflow-x:\s*hidden/);
+    expect(block).toMatch(/body\s*\{[^}]*overflow-x:\s*clip/);
+  });
 });

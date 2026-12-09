@@ -36,8 +36,13 @@ export type StreamRecognitionDeps = {
   setError: (message: string | null) => void;
   submit: (text: string) => void;
   cancelSpeech: () => void;
-  /** Фатальная ошибка микрофона: звонок останавливается, экран показывает «Повторить». */
-  onFatal: (message: string) => void;
+  /**
+   * Фатальная ошибка: звонок останавливается, экран показывает «Повторить».
+   * Второй аргумент `fallback` = "record" значит, что микрофон и запись живы, а
+   * сломалось только распознавание: движок может переключиться на запись с
+   * отправкой на сервер вместо того, чтобы хоронить звонок.
+   */
+  onFatal: (message: string, fallback?: "record") => void;
   onUnsupported: () => void;
 };
 
@@ -106,7 +111,8 @@ export function createStreamRecognition(deps: StreamRecognitionDeps): StreamReco
     if (paused) return;
     if (restartTimer !== null) return;
     if (restarts >= MAX_RESTARTS) {
-      deps.onFatal("Распознавание речи остановилось. Нажмите «Повторить».");
+      // Служба распознавания молчит, но микрофон работает — предлагаем запись.
+      deps.onFatal("Распознавание речи остановилось. Нажмите «Повторить».", "record");
       return;
     }
     restarts += 1;

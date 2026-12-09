@@ -142,7 +142,29 @@ export function useVoiceCall({
   }, []);
 
   const failMic = useCallback(
-    (message: string) => {
+    (message: string, fallback?: "record") => {
+      // Распознавание отвалилось, а микрофон и запись живы: не хороним звонок,
+      // а переводим его в record-режим (запись → серверное распознавание).
+      // Раньше единственным исходом было «Звонок прервался» + «Повторить»,
+      // хотя студент мог просто нажать и говорить.
+      if (
+        fallback === "record"
+        && modeRef.current !== "record"
+        && onTranscribeRef.current
+        && hasRecorderSupport()
+      ) {
+        streamRef.current?.reset();
+        recordTurnRef.current?.cancel();
+        stopTick();
+        applyInterim("");
+        modeRef.current = "record";
+        setMode("record");
+        deniedRef.current = false;
+        activeRef.current = true;
+        setError("Распознавание речи недоступно — включён режим записи. Нажмите и говорите.");
+        applyStatus("listening");
+        return;
+      }
       deniedRef.current = true;
       activeRef.current = false;
       requestSeqRef.current += 1;

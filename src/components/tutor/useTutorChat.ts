@@ -347,11 +347,14 @@ export function useTutorChat() {
       ctx.provider!=="auto"&&ctx.provider!=="custom"&&ctx.model?ctx.model:undefined,
     );
     if(!r.ok){
-      setMessages(m=>m.filter(x=>x.id!==localId));
-      const reason=describeApiError(r.error);
-      setError(reason);
-      return "Не получилось ответить: "+reason;
-    }
+          setMessages(m=>m.filter(x=>x.id!==localId));
+          const reason=describeApiError(r.error);
+          setError(reason);
+          // Отказ не выдаём за реплику тьютора: движок звонка ловит throw и
+          // показывает ошибку. Иначе строка «Не получилось ответить…» уходила
+          // в ленту как ответ и озвучивалась голосом (аудит звонка 09.12).
+          throw new Error(reason);
+        }
     setConversation(r.data.conversation);
     setProvider(r.data.conversation.provider);
     setModel(r.data.conversation.model||"");

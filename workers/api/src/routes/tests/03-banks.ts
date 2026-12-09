@@ -1,10 +1,11 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { callerRoles, canAdminister, requireTeachingCapability } from "../../lib/permissions";
-import { UUID, invalid, accessibleSubjectIds, recentAttemptTestIds } from "./shared";
+import { UUID, invalid, accessibleSubjectIds, recentAttemptTestIds, loadBankQuestionLinks } from "./shared";
 import { isMultiAnswerQuestion, mayRevealTestAnswers } from "./answer-reveal";
 import { applyAnswerStatusPolicy, normalizeAttemptMode } from "./answer-status";
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
+import { createServiceClient } from "../../lib/supabase";
 
 import type { TestsRouter } from "./types";
 import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
@@ -12,6 +13,12 @@ import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 export function registerBankRoutes(tests: TestsRouter) {
 tests.get("/preview/:id", requireAuth, async (c) => {
   const rid = requestId(), db = c.get("supabase"), id = (c.req.param("id") ?? "");
+  // Колоночные гранты (20261209120000) закрывают answer/options/explanation для
+  // `authenticated`, поэтому состав теста читаем сервисным клиентом. Это
+  // безопасно: маршрут уже ограничен автором/админом выше, вопросы
+  // перепроверяются на is_published/archived_at в map, а эталон здесь положен —
+  // это author_preview, а не попытка студента.
+  const readDb = createServiceClient(c.env) ?? db;
   if (!UUID.test(id)) return invalid(c, rid, "Некорректный ID теста");
   if (!(await requireTeachingCapability(c, "teacher.content.manage"))) return c.res;
   try {
@@ -33,10 +40,7 @@ tests.get("/preview/:id", requireAuth, async (c) => {
       const { body, status } = fail("NOT_FOUND", "Тест не найден или не опубликован", 404, rid);
       return c.json(body, status as 404);
     }
-    const { data: links, error: linkError } = await db.from("test_questions")
-      .select("order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))")
-      .eq("test_id", id)
-      .order("order_index", { ascending: true });
+    const { rows: links, error: linkError } = await loadBankQuestionLinks(readDb, id);
     if (linkError) {
       const { body, status } = fail("DB_UNAVAILABLE", "Состав теста временно недоступен", 503, rid);
       return c.json(body, status as 503);
@@ -146,6 +150,13 @@ tests.get("/recommended", requireAuth, async (c) => {
 
 tests.get("/:id", requireAuth, async (c) => {
   const rid = requestId(), db = c.get("supabase"), user = c.get("user"), id = (c.req.param("id") ?? "");
+  // Вопросы теста читаем сервисным клиентом: после колоночных грантов
+  // (20261209120000) `authenticated` не видит answer/options/explanation, а
+  // состав теста собирается на сервере. Безопасность держится на явных
+  // фильтрах ниже (is_published/archived_at, publish-проверка теста) и на
+  // `publicOptions(normalized, revealAnswers)`: ключи уходят только если
+  // mayRevealTestAnswers разрешил показ.
+  const readDb = createServiceClient(c.env) ?? db;
   if (!UUID.test(id)) return invalid(c, rid, "Некорректный ID теста");
   const bankView = c.req.query("view") === "bank";
   // B-109: режим попытки задаёт клиент. `control`/`exam` — вопросы без эталона
@@ -175,10 +186,7 @@ tests.get("/:id", requireAuth, async (c) => {
     // Эталон в банке — только вне контрольного контекста: без незавершённой
     // попытки и без открытого назначения (ANSWER-FLAGS-LEAK-2026-12-05).
     const revealAnswers = await mayRevealTestAnswers(db, user.id, id, bankView);
-    const { data: links, error: linkError } = await db.from("test_questions")
-      .select("order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))")
-      .eq("test_id", id)
-      .order("order_index", { ascending: true });
+    const { rows: links, error: linkError } = await loadBankQuestionLinks(readDb, id);
     if (linkError) {
       const { body, status } = fail("DB_UNAVAILABLE", "Состав теста временно недоступен", 503, rid);
       return c.json(body, status as 503);

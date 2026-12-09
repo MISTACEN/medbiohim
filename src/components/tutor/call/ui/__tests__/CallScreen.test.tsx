@@ -316,3 +316,24 @@ describe("status-хелперы", () => {
     expect(statusView("speaking", true)).toEqual({ label: "Говорю", tone: "info" });
   });
 });
+
+describe("CallScreen: отказ чата не молчит", () => {
+  // Аудит звонка 09.12: ошибка отправки в чат раньше жила только в состоянии
+  // хука — движок озвучивал «Не получилось ответить…» как ответ тьютора, а на
+  // экране было тихо. Теперь движок отклоняет promise (askVoice throw), и та же
+  // ошибка показывается плашкой, не обрывая звонок.
+  it("показывает плашку с текстом ошибки и оставляет ленту и кнопку разговора", () => {
+    renderScreen(makeCall({ status: "listening", error: "Лимит на сегодня" }));
+    const notice = screen.getByTestId("call-notice");
+    expect(notice).toHaveTextContent("Лимит на сегодня");
+    expect(notice).toHaveAttribute("role", "alert");
+    expect(screen.getByTestId("call-feed")).toBeTruthy();
+    // Звонок продолжается: панель «Звонок прервался» не показывается.
+    expect(screen.getByRole("status")).toBeTruthy();
+  });
+
+  it("в состоянии «звонок прервался» плашка не дублируется", () => {
+    renderScreen(makeCall({ status: "error", error: "Звонок прервался" }));
+    expect(screen.queryByTestId("call-notice")).toBeNull();
+  });
+});

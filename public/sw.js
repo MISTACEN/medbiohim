@@ -19,6 +19,9 @@ const IMMUTABLE_EXTENSIONS = /\.(?:woff2?|ttf|otf|svg|png|jpe?g|webp|ico)$/i;
 // отдавал бы прошлую сборку до следующего захода, поэтому для кода — сеть
 // первая, кэш только как офлайн-фолбэк.
 const CODE_EXTENSIONS = /\.(?:css|js)$/i;
+// Адреса, по которым обновление из сети уже запрашивали в этой сессии воркера:
+// повторно не ходим (см. обработку картинок ниже).
+const REVALIDATED = new Set();
 
 // Последний рубеж для respondWith: отказ промиса браузер показывает как
 // «network error response: the promise was rejected» и страница не грузится
@@ -120,9 +123,16 @@ self.addEventListener("fetch", (event) => {
     // Картинки и шрифты: кэш первый, обновление в фоне.
     const cached = await cache.match(request);
     if (cached) {
-      fetch(request)
-        .then((response) => (response.ok && response.type === "basic" ? cache.put(request, response.clone()) : undefined))
-        .catch(() => {});
+      // Обновляем в фоне не более одного раза за сессию воркера: адрес картинки
+      // не меняется, а повторный поход в сеть на каждое открытие страницы — это
+      // лишние мегабайты и батарея у студента. Новый релиз всё равно открывает
+      // новый ключ кэша (CACHE_NAME), поэтому свежесть не теряется.
+      if (!REVALIDATED.has(request.url)) {
+        REVALIDATED.add(request.url);
+        fetch(request)
+          .then((response) => (response.ok && response.type === "basic" ? cache.put(request, response.clone()) : undefined))
+          .catch(() => {});
+      }
       return cached;
     }
     try {

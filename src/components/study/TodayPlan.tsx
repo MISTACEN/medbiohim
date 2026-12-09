@@ -21,14 +21,15 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, ClipboardCheck, ListChecks, Loader2, RefreshCw } from "lucide-react";
 import { getProgressMastery } from "@/lib/api";
+import { useVisibleInterval } from "@/hooks/use-visible-interval";
 import { describeApiError } from "@/lib/errors";
 import { pluralRu } from "@/lib/plural";
 import {
-  PLAN_TTL_MS,
-  createTtlCache,
   fmtBuildTime,
   isStale,
   planFingerprint,
+  resetTodayPlanCache,
+  todayPlanCache,
   type CacheEntry,
 } from "@/lib/study/plan-cache";
 import {
@@ -38,13 +39,10 @@ import {
   type StudyPlanRow,
 } from "@/lib/study/mastery-plan";
 
-/** Кэш на модуль: возврат на /study не пересчитывает план заново. */
-const planCache = createTtlCache<StudyMastery>(PLAN_TTL_MS);
+/** Кэш плана живёт в lib: его сбрасывает и хаб, когда обновил свои источники. */
+const planCache = todayPlanCache;
 
-/** Сброс кэша плана: тесты и «обновить» после явного действия пользователя. */
-export function resetTodayPlanCache(): void {
-  planCache.clear();
-}
+export { resetTodayPlanCache };
 
 function ActionButton({ row }: { row: StudyPlanRow }) {
   if (!row.actionLabel) return null;
@@ -63,10 +61,13 @@ function ActionButton({ row }: { row: StudyPlanRow }) {
 export function TodayPlan({
   mastery,
   subjectSlug = null,
+  refreshToken = 0,
 }: {
   /** Готовые данные (тесты/страница) — тогда сеть не трогаем. */
   mastery?: StudyMastery | null;
   subjectSlug?: string | null;
+  /** Счётчик из хаба: инвалидация кэша при «Обновить» и смене ДЗ/отработок. */
+  refreshToken?: number;
 }) {
   const fromProps = mastery !== undefined;
   const cacheKey = subjectSlug || "default";
@@ -111,12 +112,18 @@ export function TodayPlan({
     void load();
   }, [load]);
 
+  // «Обновить» в шапке сбрасывает кэш плана — здесь только перечитываем,
+  // чтобы бейдж «данные изменились» появился по факту нового снимка.
+  const tokenRef = useRef(refreshToken);
+  useEffect(() => {
+    if (tokenRef.current === refreshToken) return;
+    tokenRef.current = refreshToken;
+    void load(true);
+  }, [refreshToken, load]);
+
   // Раз в полминуты пересчитываем давность: «данные старше минуты» появляется
   // само, без перезагрузки страницы.
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
+  useVisibleInterval(() => setNow(Date.now()), 30_000);
 
   const data = fromProps ? (mastery as StudyMastery | null) : entry?.data ?? null;
   const rows = useMemo(

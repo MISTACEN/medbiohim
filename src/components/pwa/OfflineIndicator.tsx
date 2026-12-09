@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CloudOff, RefreshCw } from "lucide-react";
 import { flushOutbox, outboxAvailable, pendingWrites } from "@/lib/offline";
+import { useVisibleInterval } from "@/hooks/use-visible-interval";
 
 export function OfflineIndicator() {
   const [pending, setPending] = useState(0);
@@ -41,15 +42,18 @@ export function OfflineIndicator() {
     const handleOffline = () => setOnline(false);
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
-    const timer = window.setInterval(() => {
-      void pendingWrites().then(setPending);
-    }, 30000);
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
-      window.clearInterval(timer);
     };
   }, [flush]);
+
+  // Очередь неотправленных записей пересчитываем раз в полминуты и только в
+  // видимой вкладке: в фоне счётчик всё равно не виден, а чтение индекс-базы
+  // каждые 30 секунд будит телефон зря.
+  useVisibleInterval(() => {
+    void pendingWrites().then(setPending);
+  }, 30_000);
 
   if (!outboxAvailable || (online && pending === 0)) return null;
 

@@ -28,6 +28,21 @@ function isQuestionCorrect(question: PortalMcQuestion, value: number | string | 
   return typeof question.correct === "number" && value === question.correct;
 }
 
+/**
+ * Вопросы для самопроверки: в банке нет ни вариантов ответа, ни эталона (банки
+ * физхимии `physchem-selfcheck-*` — перечень вопросов к занятию). Без отдельной
+ * ветки они рисовались пустым гридом вариантов: ответить нечем, «Отвечено» не
+ * росло, и кнопка «Проверить» оставалась заблокированной навсегда.
+ */
+const SELF_CHECK_MARK = "самопроверка";
+
+function isSelfCheckQuestion(question: PortalMcQuestion): boolean {
+  return !question.needsFigure
+    && question.kind !== "text"
+    && (question.options ?? []).length === 0
+    && !String(question.answer ?? "").trim();
+}
+
 /** Легаси MC-тесты (биология, физика, математика, история, оргхим, физиология). */
 export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectIds?: string[]; initialTestId?: string }) {
   const [index, setIndex] = useState<PortalMcIndexEntry[] | null>(null);
@@ -36,7 +51,9 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
   const [archive, setArchive] = useState(false);
   const [questions, setQuestions] = useState<PortalMcQuestion[] | null>(null);
   const [picks, setPicks] = useState<Record<string, number | string>>({});
-  const [checked, setChecked] = useState(false);
+  // Проверка идёт по вопросу: студент видит вердикт сразу после ответа, а не
+  // после того, как ответит на все 50 (аудит мобильного интерфейса 09.12).
+  const [checkedIds, setCheckedIds] = useState<Record<string, true>>({});
   const initialTestOpened = useRef<string | null>(null);
 
   useEffect(() => {
@@ -61,7 +78,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
     setArchive(false);
     setQuestions(null);
     setPicks({});
-    setChecked(false);
+    setCheckedIds({});
     try {
       const t = await loadMcTest(id);
       setQuestions(t.questions);
@@ -81,7 +98,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
     setArchive(true);
     setQuestions(null);
     setPicks({});
-    setChecked(false);
+    setCheckedIds({});
     try {
       const t = await loadMcTest(id);
       setQuestions(t.questions);
@@ -115,9 +132,31 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
   if (activeId) {
     // Вопросы с рисунком из методички не оцениваются: их нельзя ответить в интерфейсе,
     // поэтому они не входят ни в «отвечено», ни в знаменатель результата.
-    const scored = questions?.filter((q) => !q.needsFigure) ?? [];
-    const answeredCount = Object.values(picks).filter((value) => typeof value === "number" || value.trim().length > 0).length;
-    const correctCount = scored.filter((q) => isQuestionCorrect(q, picks[String(q.id)])).length;
+    const scored = questions?.filter((q) => !q.needsFigure && !isSelfCheckQuestion(q)) ?? [];
+    const selfCheck = questions?.filter(isSelfCheckQuestion) ?? [];
+    // Считаем ответы только по оцениваемым вопросам: иначе отметки
+    // самопроверки раздували «Отвечено» сверх знаменателя.
+    const answeredCount = scored.filter((q) => {
+      const value = picks[String(q.id)];
+      return typeof value === "number" || (typeof value === "string" && value.trim().length > 0);
+    }).length;
+    const selfCheckMarked = selfCheck.filter((q) => picks[String(q.id)] === SELF_CHECK_MARK).length;
+    const isCheckedQuestion = (q: PortalMcQuestion) => Boolean(checkedIds[String(q.id)]);
+    const checkedCount = scored.filter(isCheckedQuestion).length;
+    const correctCount = scored.filter((q) => isCheckedQuestion(q) && isQuestionCorrect(q, picks[String(q.id)])).length;
+    const checkAll = () =>
+      setCheckedIds((current) => {
+        const next = { ...current };
+        for (const q of scored) {
+          const value = picks[String(q.id)];
+          if (typeof value === "number" || (typeof value === "string" && value.trim().length > 0)) next[String(q.id)] = true;
+        }
+        return next;
+      });
+    const resetRun = () => {
+      setPicks({});
+      setCheckedIds({});
+    };
     return (
       <div className="space-y-4">
         <button
@@ -149,6 +188,11 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
             <div className="grid gap-3">
               {questions.map((q, qi) => {
                 const pick = picks[String(q.id)];
+                const isChecked = Boolean(checkedIds[String(q.id)]);
+                // Кнопка показывается только у отвеченного оцениваемого вопроса:
+                // у самопроверки отметка и есть подтверждение.
+                const canCheck =
+                  !isChecked && pick !== undefined && !isSelfCheckQuestion(q) && !q.needsFigure;
                 return (
                   <article key={String(q.id)} className="card p-4">
                     <h3 className="font-semibold text-slate-800">{qi + 1}. {q.text}</h3>
@@ -169,26 +213,53 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                         Вопрос с рисунком из методички — варианты в источнике изображением.
                         Откройте PDF и сверьтесь с заданием; здесь ответ не оценивается.
                       </p>
+                    ) : isSelfCheckQuestion(q) ? (
+                      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                        <p className="text-xs text-slate-600">
+                          Вопрос для самопроверки: вариантов и эталона в источнике нет —
+                          сформулируйте ответ сами и сверьтесь с конспектом.
+                        </p>
+                        <button
+                          type="button"
+                          aria-pressed={pick === SELF_CHECK_MARK}
+                          onClick={() =>
+                            setPicks((current) => {
+                              const next = { ...current };
+                              if (next[String(q.id)] === SELF_CHECK_MARK) delete next[String(q.id)];
+                              else next[String(q.id)] = SELF_CHECK_MARK;
+                              return next;
+                            })
+                          }
+                          className={
+                            "mt-2 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
+                            (pick === SELF_CHECK_MARK
+                              ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
+                              : "border-slate-300 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/40")
+                          }
+                        >
+                          {pick === SELF_CHECK_MARK ? "Отмечено: ответил сам" : "Ответил сам — отметить"}
+                        </button>
+                      </div>
                     ) : q.kind === "text" ? (
                       <label className="mt-3 block">
                         <span className="sr-only">Ответ на вопрос {qi + 1}</span>
                         <input
                           type="text"
                           value={typeof pick === "string" ? pick : ""}
-                          disabled={checked}
+                          disabled={isChecked}
                           onChange={(event) => setPicks((current) => ({ ...current, [String(q.id)]: event.target.value }))}
                           placeholder="Введите ответ"
                           autoComplete="off"
                           className={
                             "w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50 " +
-                            (checked
+                            (isChecked
                               ? isQuestionCorrect(q, pick)
                                 ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]"
                                 : "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]"
                               : "border-slate-200")
                           }
                         />
-                        {checked && (
+                        {isChecked && (
                           <span className={"mt-2 block text-xs font-semibold " + (isQuestionCorrect(q, pick) ? "text-[var(--status-ok-fg)]" : "text-[var(--status-critical-fg)]")}>
                             {isQuestionCorrect(q, pick) ? "Верно" : "Ответ не совпал с эталоном"}
                           </span>
@@ -200,7 +271,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                         const isPick = pick === oi;
                         const isCorrect = q.correct === oi;
                         let cls = "border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40";
-                        if (checked) {
+                        if (isChecked) {
                           if (isCorrect) cls = "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]";
                           else if (isPick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
                           else cls = "border-slate-200 opacity-70";
@@ -211,26 +282,35 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                           <button
                             key={oi}
                             type="button"
-                            disabled={checked}
+                            disabled={isChecked}
                             onClick={() => setPicks((p) => ({ ...p, [String(q.id)]: oi }))}
                             className={"flex items-start gap-2 rounded-xl border px-3 py-2 text-left text-sm transition " + cls}
                           >
                             <span className="mt-0.5 text-xs font-bold text-slate-400">{String.fromCharCode(65 + oi)}</span>
                             <span className="flex-1">{opt}</span>
-                            {checked && isCorrect && <CheckCircle2 className="size-4 shrink-0 text-[var(--status-ok-fg)]" />}
-                            {checked && isPick && !isCorrect && <XCircle className="size-4 shrink-0 text-[var(--status-critical-fg)]" />}
+                            {isChecked && isCorrect && <CheckCircle2 className="size-4 shrink-0 text-[var(--status-ok-fg)]" />}
+                            {isChecked && isPick && !isCorrect && <XCircle className="size-4 shrink-0 text-[var(--status-critical-fg)]" />}
                           </button>
                         );
                       })}
                     </div>
                     )}
-                    {checked && q.answer && (
+                    {canCheck && (
+                      <button
+                        type="button"
+                        onClick={() => setCheckedIds((current) => ({ ...current, [String(q.id)]: true }))}
+                        className="mt-3 rounded-xl border border-indigo-300 px-3 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                      >
+                        Проверить
+                      </button>
+                    )}
+                    {isChecked && q.answer && (
                       <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
                         {q.kind === "text" ? "Эталонный ответ: " : "Ответ: "}
                         <RichChemText text={q.answer} />
                       </p>
                     )}
-                    {checked && q.note && (
+                    {isChecked && q.note && (
                       <p className="mt-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs text-[var(--status-warn-fg)]">
                         <RichChemText text={q.note} />
                       </p>
@@ -240,33 +320,40 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
               })}
             </div>
 
-            <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur">
+            {/* Панель липнет выше нижней навигации: `bottom-4` (16px) попадал в
+                полосу меню 773–844 при экране 844 — кнопку перекрывало (аудит
+                09.12). Отступ = высота меню 62px + safe-area + 8px просвета. */}
+            <div
+              className="sticky flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur"
+              style={{ bottom: "calc(62px + max(8px, env(safe-area-inset-bottom, 0px)) + 8px)" }}
+            >
               <span className="text-sm font-semibold text-slate-600">
-                {checked
-                  ? `Результат: ${correctCount} из ${scored.length}`
-                  : `Отвечено ${answeredCount} из ${scored.length}`}
+                {scored.length > 0
+                  ? `Отвечено ${answeredCount} из ${scored.length} · проверено ${checkedCount}${
+                    checkedCount ? ` (верно ${correctCount})` : ""
+                  }${selfCheck.length ? ` · самопроверка ${selfCheckMarked} из ${selfCheck.length}` : ""}`
+                  : `Самопроверка: отмечено ${selfCheckMarked} из ${selfCheck.length}`}
               </span>
-              {checked ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPicks({});
-                    setChecked(false);
-                  }}
-                  className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"
-                >
-                  Пройти заново
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled={answeredCount < scored.length}
-                  onClick={() => setChecked(true)}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40"
-                >
-                  Проверить
-                </button>
-              )}
+              <div className="flex flex-wrap gap-2">
+                {answeredCount > checkedCount && (
+                  <button
+                    type="button"
+                    onClick={checkAll}
+                    className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-500"
+                  >
+                    Проверить отвеченные
+                  </button>
+                )}
+                {(checkedCount > 0 || answeredCount > 0) && (
+                  <button
+                    type="button"
+                    onClick={resetRun}
+                    className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"
+                  >
+                    Пройти заново
+                  </button>
+                )}
+              </div>
             </div>
           </>
         )}

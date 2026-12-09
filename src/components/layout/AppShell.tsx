@@ -23,16 +23,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!hasToken()) return;
-    let timer: ReturnType<typeof setInterval> | null = null;
-    // Heartbeat только в видимой вкладке: в живом логе он давал 16 % трафика
-    // и продолжал биться ночью со свёрнутым окном (D33).
+    // Таймер живёт в браузере: тип `number` (DOM), а не NodeJS.Timeout —
+    // иначе `window.setInterval` не присваивается под @types/node.
+    let timer: number | null = null;
+    // Heartbeat only while this tab is visible; stop the interval entirely in
+    // the background and resume with a single update when the user returns.
+    const clearTimer = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
     const beat = () => {
       if (document.visibilityState !== "visible") return;
       void presenceHeartbeat();
     };
-    beat();
-    timer = setInterval(beat, 60_000);
-    return () => { if (timer) clearInterval(timer); };
+    const syncVisibility = () => {
+      if (document.visibilityState === "visible") {
+        if (timer === null) {
+          beat();
+          timer = window.setInterval(beat, 60_000);
+        }
+      } else {
+        clearTimer();
+      }
+    };
+
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", syncVisibility);
+      clearTimer();
+    };
   }, []);
 
   if (!mounted) {

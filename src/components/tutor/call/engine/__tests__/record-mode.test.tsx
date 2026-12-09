@@ -275,3 +275,34 @@ describe("record: разрешение на микрофон", () => {
     expect(FakeMediaRecorder.instances).toHaveLength(0);
   });
 });
+
+describe("отказ распознавания → запись", () => {
+  it("когда служба распознавания сдаётся, звонок продолжается в record-режиме", async () => {
+    // Аудит звонка 09.12: раньше единственным исходом отказа stream было
+    // «Звонок прервался» + «Повторить», хотя микрофон и запись исправны.
+    vi.stubGlobal("SpeechRecognition", FakeRecognition);
+    installMediaDevices();
+    const { result } = setup();
+    expect(result.current.mode).toBe("stream");
+
+    act(() => result.current.start());
+    expect(result.current.status).toBe("listening");
+
+    // Браузер закрывает сессию распознавания без единого слова: движок
+    // перезапускает её, пока не исчерпает лимит попыток.
+    for (let attempt = 0; attempt < 8 && result.current.mode === "stream"; attempt += 1) {
+      act(() => FakeRecognition.instances[FakeRecognition.instances.length - 1].stop());
+      await advance(300);
+      await flush();
+    }
+
+    expect(result.current.mode).toBe("record");
+    expect(result.current.status).toBe("listening");
+    expect(result.current.error).toMatch(/записи/);
+    // Звонок не оборван: кнопка записи работает.
+    await act(async () => {
+      await result.current.startTurn();
+    });
+    expect(FakeMediaRecorder.instances.length).toBeGreaterThan(0);
+  });
+});

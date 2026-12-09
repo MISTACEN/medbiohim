@@ -15,6 +15,14 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#4f46e5",
     lang: "ru",
     categories: ["education", "medical"],
+    // Быстрые действия в меню долгого нажатия на иконку приложения: самое
+    // частое у студента — тесты, учёба и расписание. Без них установленная
+    // PWA ощущается как браузерная закладка.
+    shortcuts: [
+      { name: "Тесты и подготовка", short_name: "Тесты", url: "/tests", description: "Каталог тестов, подготовка и отработка ошибок" },
+      { name: "Учёба", short_name: "Учёба", url: "/study", description: "План на сегодня и слабые места" },
+      { name: "Расписание", short_name: "Расписание", url: "/schedule", description: "Пары, домашние задания и дедлайны" },
+    ],
     // Chrome/Tide не декодирует SVG-иконки надёжно: растровые PNG обязательны,
     // SVG остаётся подстраховкой для любого size (PWA-установки старых билдов).
     icons: [

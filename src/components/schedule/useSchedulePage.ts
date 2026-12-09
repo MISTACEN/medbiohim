@@ -28,6 +28,7 @@ import {
   type SubjectPlanWeek,
 } from "@/lib/api";
 import { useApiRequest } from "@/hooks/useApiRequest";
+import { useVisibleInterval } from "@/hooks/use-visible-interval";
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { ScheduleBundle } from "@/components/schedule/ScheduleCard";
 import {
@@ -111,12 +112,9 @@ export function useSchedulePage() {
     if (window.matchMedia("(max-width: 767px)").matches) setView("day");
   }, []);
 
-  useEffect(() => {
-    const tick = () => setNow(nowParts());
-    tick();
-    const id = window.setInterval(tick, 15000);
-    return () => window.clearInterval(id);
-  }, [user?.course, user?.semester]);
+  // «Сейчас» пересчитываем раз в 15 секунд, но только пока вкладка видима:
+  // скрытая не должна будить телефон ради подсветки текущей пары.
+  useVisibleInterval(() => setNow(nowParts()), 15000);
 
   // D9: загрузка расписания, меты и planner'а через useApiRequest —
   // AbortSignal отменяет запросы при unmount и смене группы/курса.

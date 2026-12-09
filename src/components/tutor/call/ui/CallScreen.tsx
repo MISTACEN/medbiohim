@@ -341,7 +341,19 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
       )}
 
       <footer className="mt-3 shrink-0 px-5 [@media(max-height:520px)]:mt-1 [@media(max-height:520px)]:px-3">
-        {mode === "record" && failed ? (
+              {/* Отказ чата/распознавания не обрывает звонок — но и не должен молчать:
+                  раньше текст ошибки оставался только в состоянии хука, и студент
+                  слышал тишину, не понимая, что ответа не будет. */}
+              {!failed && !unsupported && !denied && call.error ? (
+                <p
+                  role="alert"
+                  data-testid="call-notice"
+                  className="mb-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-xs text-[var(--status-warn-fg)]"
+                >
+                  {call.error}
+                </p>
+              ) : null}
+              {mode === "record" && failed ? (
           // Сервер не распознал запись — главная кнопка бесполезна, нужна новая попытка.
           errorActions
         ) : mode === "record" ? (

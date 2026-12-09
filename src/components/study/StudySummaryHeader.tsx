@@ -1,30 +1,42 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { GraduationCap, Loader2, TriangleAlert } from "lucide-react";
+import { GraduationCap, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 
 import { fmtDate } from "@/lib/study/agenda-fmt";
+import { useVisibleInterval } from "@/hooks/use-visible-interval";
+import { STUDY_DATA_TTL_MS } from "@/lib/study/study-data";
+import { fmtBuildTime, isStale } from "@/lib/study/plan-cache";
 
 import { ANCHORS, GUEST_ANCHORS } from "./study-hub-model";
 import type { StudyHubView } from "./useStudyHub";
 
-/** Плитка сводки: цифра, пояснение и полоска прогресса. */
+/** Плитка сводки: цифра, пояснение, полоска прогресса и переход в свой раздел. */
 function StatTile({
   label,
   value,
   hint,
   barPct,
   barTone,
+  href,
+  actionLabel,
 }: {
   label: string;
   value: string;
   hint?: string;
   barPct?: number;
   barTone?: string;
+  /** Плитка ведёт в раздел, который она считает (У-229/241). */
+  href?: string;
+  actionLabel?: string;
 }) {
-  return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5">
-      <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">{label}</div>
+  const body = (
+    <>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">{label}</span>
+        {href ? <span className="text-[11px] font-semibold text-[var(--primary)]">{actionLabel ?? "открыть"} →</span> : null}
+      </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
         <span className="text-2xl font-extrabold leading-none tabular-nums tracking-tight">{value}</span>
         {hint ? <span className="text-[11px] font-semibold text-[var(--muted)]">{hint}</span> : null}
@@ -35,12 +47,31 @@ function StatTile({
           style={{ width: `${Math.max(0, Math.min(100, Number(barPct ?? 0)))}%` }}
         />
       </div>
-    </div>
+    </>
+  );
+
+  return href ? (
+    <Link
+      href={href}
+      className="block rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 transition hover:border-[var(--primary)]/50"
+    >
+      {body}
+    </Link>
+  ) : (
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5">{body}</div>
   );
 }
 
 /** Шапка хаба «Учёба»: сводка цифрами, строка про КР и якоря разделов. */
 export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
+  // Давность снимка пересчитываем на клиенте: «собрано в 14:32» и бейдж
+  // «данные старше минуты» должны появляться сами, без перезагрузки.
+  const [now, setNow] = useState(() => Date.now());
+  useVisibleInterval(() => setNow(Date.now()), 30_000);
+  const builtAt = hub.dataFetchedAt || 0;
+  const stale = builtAt > 0 && isStale(builtAt, now, STUDY_DATA_TTL_MS);
+  const showFreshness = hub.loggedIn && builtAt > 0;
+
   return (
     <header className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm sm:p-6">
       <div
@@ -62,6 +93,8 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
             value={hub.overall != null ? `${Math.round(Number(hub.overall))}%` : "—"}
             hint={hub.studyProgress.total ? `${hub.studyProgress.done} из ${hub.studyProgress.total} задач` : undefined}
             barPct={hub.overall != null ? Number(hub.overall) : 0}
+            href={hub.ready ? "/progress" : undefined}
+            actionLabel="прогресс"
           />
           <StatTile
             label="ДЗ"
@@ -69,6 +102,8 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
             hint={hub.homework && hub.homework.total > 0 ? `${hub.homeworkPct}%` : undefined}
             barPct={hub.homeworkPct}
             barTone="bg-[var(--status-ok-fg)]"
+            href={hub.ready ? "#assignments" : undefined}
+            actionLabel="отработки"
           />
           <StatTile
             label="Тесты"
@@ -76,13 +111,21 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
             hint={hub.tests?.avg_score != null ? `ср. ${Math.round(Number(hub.tests.avg_score))}` : undefined}
             barPct={hub.testsPct}
             barTone="bg-[var(--status-info-fg)]"
+            href="/tests"
+            actionLabel="тесты"
           />
           <StatTile
             label="Долги"
             value={String(hub.totalDebts)}
-            hint={hub.totalDebts ? "закрыть в отработках" : "нет"}
+            hint={
+              hub.totalDebts
+                ? `${hub.assignmentDebts} в трекере${hub.academicDebts ? ` + ${hub.academicDebts} по плану` : ""}`
+                : "нет"
+            }
             barPct={hub.totalDebts ? 100 : 0}
             barTone={hub.totalDebts ? "bg-[var(--status-critical-fg)]" : "bg-[var(--status-ok-fg)]"}
+            href={hub.ready ? "#assignments" : undefined}
+            actionLabel="закрыть"
           />
         </div>
 
@@ -92,6 +135,29 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
             {hub.daysLeft > 0 ? ` · осталось ${hub.daysLeft} дн.` : hub.daysLeft < 0 ? " · дата прошла" : ""}
           </span>
           <span>Задачи подготовки: {hub.studyProgress.done} из {hub.studyProgress.total}</span>
+          {showFreshness ? (
+            <span className="inline-flex flex-wrap items-center gap-2" data-testid="study-freshness">
+              <span data-testid="study-built-at">данные собраны в {fmtBuildTime(builtAt)}</span>
+              {hub.dataChanged ? (
+                <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">
+                  данные изменились
+                </span>
+              ) : stale ? (
+                <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">
+                  данные старше минуты
+                </span>
+              ) : null}
+              <button
+                type="button"
+                data-testid="study-freshness-refresh"
+                onClick={() => hub.refresh()}
+                disabled={hub.loading}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] px-2 py-0.5 font-semibold text-[var(--primary)] transition hover:border-[var(--primary)]/50 disabled:opacity-50"
+              >
+                <RefreshCw className="h-3 w-3" aria-hidden="true" /> обновить
+              </button>
+            </span>
+          ) : null}
           {hub.authLoading || hub.loading ? (
             <span className="inline-flex items-center gap-1"><Loader2 className="h-3.5 w-3.5 animate-spin" /> обновляем</span>
           ) : null}
