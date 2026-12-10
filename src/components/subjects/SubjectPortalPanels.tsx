@@ -20,9 +20,35 @@ const ArchiveLectures = dynamic(() => import("@/components/portals/ArchiveLectur
 const LegacyMCTests = dynamic(() => import("@/components/portals/LegacyMCTests"), { ssr: false, loading: tabLoading });
 const PhysiologyPractice = dynamic(() => import("@/components/physiology/PhysiologyPractice"), { ssr: false, loading: tabLoading });
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
+import { legacyTestFeedAvailable, publishedDbTestCount } from "@/lib/portalContent";
+
+/** «1 тест · 2 теста · 5 тестов». */
+function dbTestsWord(count: number) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  const forms =
+    mod10 === 1 && mod100 !== 11
+      ? "тест"
+      : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
+        ? "теста"
+        : "тестов";
+  return `${count} ${forms}`;
+}
 
 export function SubjectPortalPanels({ page }: { page: SubjectController }) {
-  const { tab, slug, subjectId, chemistry, latin, english, portal, externalPlatforms } = page;
+  const { tab, slug, subjectId, chemistry, latin, english, portal, externalPlatforms, tests } = page;
+
+  // Сильный движок тестов (`/subjects/<slug>/tests`) — вход отдельным заметным
+  // блоком. Показываем его только предметам с опубликованными тестами в БД
+  // (список проверен по БД, см. SUBJECTS_WITH_DB_TESTS): иначе студент видит
+  // ровно две разные ленты тестов по одному предмету.
+  const dbTestsFromData = Array.isArray(tests) ? tests.length : 0;
+  const dbTestsKnown = publishedDbTestCount(slug);
+  const dbTestsCount = dbTestsFromData > 0 ? dbTestsFromData : dbTestsKnown;
+  // Легаси-лента остаётся только там, где её банков в БД нет либо в JSON лежит
+  // контент, которого в БД нет (см. LEGACY_TEST_FEEDS). У биологии и
+  // гистологии банки целиком в БД — ленту на портале не дублируем.
+  const showLegacyFeed = Boolean(portal?.mcSubjectIds?.length) && legacyTestFeedAvailable(slug);
 
   return (
     <>
@@ -57,8 +83,27 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
           </Link>
         </section>
       )}
-      {tab === "portal" && (portal || externalPlatforms.length > 0) && (
+      {tab === "portal" && (portal || externalPlatforms.length > 0 || dbTestsCount != null) && (
         <div className="space-y-6">
+          {dbTestsCount != null && (
+            <section
+              aria-label="Тесты по предмету"
+              className="card space-y-3 border-indigo-300 bg-indigo-50/70 p-4 sm:p-5"
+            >
+              <h2 className="text-base font-bold text-indigo-900">Тесты по предмету — на отдельной вкладке</h2>
+              <p className="text-sm text-slate-700">
+                {dbTestsWord(dbTestsCount)} по этому предмету живут в движке тестов: один вопрос на
+                экране, мгновенная проверка после ответа и разбор ошибок. Это сильнее легаси-ленты
+                ниже, где все вопросы идут одной простыней.
+              </p>
+              <Link
+                href={`/subjects/${encodeURIComponent(subjectId)}/tests`}
+                className="btn-primary inline-flex min-h-11 items-center text-sm"
+              >
+                Открыть тесты предмета
+              </Link>
+            </section>
+          )}
           {portal?.hoba && <HobaPortal />}
           {portal?.sdf && <ChemSdf />}
           {portal?.parasitology && <MatchingTrainer />}
@@ -70,10 +115,10 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
               ]}
             />
           )}
-          {portal?.mcSubjectIds?.length ? (
+          {showLegacyFeed ? (
             <section className="space-y-3">
               <h2 className="px-1 text-sm font-bold uppercase tracking-wide text-slate-400">Тестовые тренировки</h2>
-              <LegacyMCTests subjectIds={portal.mcSubjectIds} initialTestId={page.searchParams?.get("mc") || undefined} />
+              <LegacyMCTests subjectIds={portal?.mcSubjectIds} initialTestId={page.searchParams?.get("mc") || undefined} />
             </section>
           ) : null}
           {/* Ф3-09: 38 дайджестов физиологии были достижимы только сами из себя —
@@ -86,6 +131,20 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
               </p>
               <Link href="/physiology/digests" className="btn-secondary inline-flex min-h-11 items-center text-sm">
                 Открыть дайджесты
+              </Link>
+            </section>
+          )}
+          {/* Ситуационные задачи биологии жили только в JSON-источнике —
+              добавляем вход со страницы предмета (портал биологии). */}
+          {slug === "biology" && (
+            <section className="card space-y-2 p-4 sm:p-5">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-[var(--muted)]">Ситуационные задачи</h2>
+              <p className="text-sm text-[var(--muted)]">
+                Задачи по биологии и паразитологии: анамнез, анализы, вопросы и эталонный
+                разбор — для самопроверки без подсказок.
+              </p>
+              <Link href="/biology/cases" className="btn-secondary inline-flex min-h-11 items-center text-sm">
+                Открыть задачи
               </Link>
             </section>
           )}

@@ -22,6 +22,18 @@ const CODE_EXTENSIONS = /\.(?:css|js)$/i;
 // Адреса, по которым обновление из сети уже запрашивали в этой сессии воркера:
 // повторно не ходим (см. обработку картинок ниже).
 const REVALIDATED = new Set();
+// Экономия трафика (Save-Data / 2G-3G). Клиент сообщает признак после
+// регистрации воркера (`navigator.connection`) — сам воркер Network Information
+// API не видит. При включённой экономии фоновое обновление кэша картинок и
+// шрифтов выключается целиком: адрес не меняется, а лишний поход в сеть на
+// каждой странице — это трафик и батарея студента.
+let SAVE_DATA = false;
+
+self.addEventListener("message", (event) => {
+  const payload = event.data;
+  if (!payload || payload.type !== "medbiohim:save-data") return;
+  SAVE_DATA = Boolean(payload.value);
+});
 
 // Последний рубеж для respondWith: отказ промиса браузер показывает как
 // «network error response: the promise was rejected» и страница не грузится
@@ -127,7 +139,9 @@ self.addEventListener("fetch", (event) => {
       // не меняется, а повторный поход в сеть на каждое открытие страницы — это
       // лишние мегабайты и батарея у студента. Новый релиз всё равно открывает
       // новый ключ кэша (CACHE_NAME), поэтому свежесть не теряется.
-      if (!REVALIDATED.has(request.url)) {
+      // При Save-Data / 2G-3G не обновляем вообще: фоновые походы в сеть
+      // заметны по трафику и разряду именно на медленном канале.
+      if (!SAVE_DATA && !REVALIDATED.has(request.url)) {
         REVALIDATED.add(request.url);
         fetch(request)
           .then((response) => (response.ok && response.type === "basic" ? cache.put(request, response.clone()) : undefined))

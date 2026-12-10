@@ -18,7 +18,12 @@ const api = vi.hoisted(() => ({
   aiNotesFromFile: vi.fn(),
 }));
 
+// askVoice шлёт реплику через транспортный api() напрямую (потолок таймаута в
+// зоне tutor), поэтому сеть звонка подменяется здесь, а не в features-api.
+const client = vi.hoisted(() => ({ api: vi.fn() }));
+
 vi.mock("@/lib/features-api", () => api);
+vi.mock("@/lib/api/client", () => client);
 vi.mock("@/lib/api", () => ({
   listSubjectsCatalog: vi.fn(async () => ({ ok: true, data: { items: [] } })),
   getTrainerFeedCard: vi.fn(),
@@ -120,6 +125,10 @@ beforeEach(() => {
     ok: true,
     data: { conversation: CONV, user_message: USER, assistant_message: ANSWER },
   });
+  client.api.mockResolvedValue({
+    ok: true,
+    data: { conversation: CONV, user_message: USER, assistant_message: ANSWER },
+  });
 });
 
 afterEach(() => {
@@ -150,8 +159,8 @@ describe("звонок с тьютором — полный круг", () => {
 
     say("Что такое ЦНС?", true);
 
-    await waitFor(() => expect(api.aiSendMessage).toHaveBeenCalledTimes(1));
-    const sent = String(api.aiSendMessage.mock.calls[0][1]);
+    await waitFor(() => expect(client.api).toHaveBeenCalledTimes(1));
+    const sent = String(JSON.parse(client.api.mock.calls[0][1].body).content);
     expect(sent).toContain("Что такое ЦНС?");
     // Разговорный стиль просим у модели явно — иначе ответ придёт простынёй.
     expect(sent.length).toBeGreaterThan("Что такое ЦНС?".length);

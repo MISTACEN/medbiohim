@@ -2,6 +2,7 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useVoiceCall } from "../useVoiceCall";
+import { MAX_NETWORK_RETRIES, NETWORK_RETRY_MS } from "../streamRecognition";
 
 type FakeChunk = { text: string; final: boolean };
 
@@ -211,6 +212,22 @@ describe("useVoiceCall: распознавание и отправка", () => {
 
     expect(onUtterance).toHaveBeenCalledTimes(1);
   });
+
+  it("пустой ответ модели объясняет, что делать, и не запускает озвучку", async () => {
+    // Аудит звонка 10.12: пустой ответ раньше молча возвращал статус listening —
+    // студент не понимал, ответил ли тьютор.
+    const onUtterance = vi.fn(async () => "   ");
+    const { result } = setup(onUtterance);
+    act(() => result.current.start());
+
+    act(() => lastRecognition().emit([{ text: "вопрос", final: true }]));
+    await flushPromises();
+
+    expect(result.current.status).toBe("listening");
+    expect(result.current.error).toMatch(/не ответил|текстом/i);
+    expect(result.current.turns.filter((turn) => turn.role === "assistant")).toHaveLength(0);
+    expect(speech.speak).not.toHaveBeenCalled();
+  });
 });
 
 describe("useVoiceCall: синтез речи", () => {
@@ -382,6 +399,58 @@ describe("useVoiceCall: микрофон", () => {
     expect(result.current.error).toMatch(/Не удалось получить ответ/);
     expect(result.current.status).toBe("listening");
     expect(result.current.turns.filter((turn) => turn.role === "assistant")).toHaveLength(0);
+  });
+});
+
+describe("useVoiceCall: сеть распознавания", () => {
+  // Аудит звонка 10.12: раньше network-ошибка только записывала текст, звонок
+  // продолжал «слушать» без перезапуска, а сообщение было без «пробую снова».
+  it("сетевой сбой показывает «пробую снова» и перезапускает распознавание", () => {
+    const { result } = setup();
+    act(() => result.current.start());
+
+    act(() => lastRecognition().emitError("network"));
+
+    expect(result.current.status).toBe("listening");
+    expect(result.current.error).toMatch(/соединение/i);
+    expect(FakeRecognition.instances).toHaveLength(1);
+
+    act(() => {
+      vi.advanceTimersByTime(NETWORK_RETRY_MS);
+    });
+
+    expect(FakeRecognition.instances).toHaveLength(2);
+    expect(lastRecognition().start).toHaveBeenCalledTimes(1);
+  });
+
+  it("успешное распознавание снимает плашку о сети", () => {
+    const { result } = setup();
+    act(() => result.current.start());
+    act(() => lastRecognition().emitError("network"));
+    expect(result.current.error).toMatch(/соединение/i);
+
+    act(() => {
+      vi.advanceTimersByTime(NETWORK_RETRY_MS);
+    });
+    act(() => lastRecognition().emit([{ text: "привет", final: false }]));
+
+    expect(result.current.error).toBeNull();
+    expect(result.current.interim).toBe("привет");
+  });
+
+  it("после исчерпания попыток называет причину и не молчит", () => {
+    const { result } = setup();
+    act(() => result.current.start());
+
+    for (let attempt = 0; attempt <= MAX_NETWORK_RETRIES; attempt += 1) {
+      act(() => lastRecognition().emitError("network"));
+      act(() => {
+        vi.advanceTimersByTime(NETWORK_RETRY_MS);
+      });
+    }
+
+    expect(result.current.status).toBe("error");
+    expect(result.current.error).toMatch(/интернет|соединение/i);
   });
 });
 

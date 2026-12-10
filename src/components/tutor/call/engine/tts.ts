@@ -11,6 +11,13 @@ import { pickRussianVoice } from "./speech";
 export const MAX_UTTERANCE_CHARS = 180;
 export const VOICES_TIMEOUT_MS = 2000;
 
+/**
+ * Синтез недоступен или сорвался: студент всё равно видит ответ текстом в
+ * ленте, но экран обязан это назвать — иначе тишина выглядит как «тьютор молчит».
+ */
+export const TTS_FALLBACK_MESSAGE =
+  "Озвучка недоступна — ответ показан текстом.";
+
 /** Минимум, который нужен от `SpeechSynthesisUtterance` (в jsdom его нет). */
 export type UtteranceLike = {
   lang: string;
@@ -27,6 +34,11 @@ export type SpeakerDeps = {
   createUtterance: (text: string) => UtteranceLike | null;
   /** true — начали читать, false — очередь опустела или чтение отменили. */
   onSpeakingChange: (speaking: boolean) => void;
+  /**
+   * Движок сообщает, что браузер отклонил utterance (`onerror`): очередь
+   * продолжается, но студент должен понимать, почему читает не всё.
+   */
+  onSpeechError?: () => void;
 };
 
 export type Speaker = {
@@ -190,7 +202,11 @@ export function createSpeaker(deps: SpeakerDeps): Speaker {
       pump();
     };
     utterance.onend = finish;
-    utterance.onerror = finish;
+    utterance.onerror = () => {
+      // Синтез сорвался на этой фразе — сообщаем движку, но очередь не рвём.
+      deps.onSpeechError?.();
+      finish();
+    };
 
     busy = true;
     if (!speaking) {

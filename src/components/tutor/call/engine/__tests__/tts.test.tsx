@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { MAX_UTTERANCE_CHARS, splitForSpeech } from "../tts";
+import { MAX_UTTERANCE_CHARS, splitForSpeech, TTS_FALLBACK_MESSAGE } from "../tts";
 import { useVoiceCall } from "../useVoiceCall";
 
 import {
@@ -161,5 +161,36 @@ describe("асинхронные голоса", () => {
 
     expect(FakeUtterance.instances).toHaveLength(1);
     expect(voiceOf(FakeUtterance.instances[0]).voice).toBeNull();
+  });
+});
+
+describe("синтез недоступен", () => {
+  // Аудит звонка 10.12: без speechSynthesis ответ оставался в ленте текстом,
+  // но экран молчал — студент думал, что тьютор не ответил.
+  it("ответ остаётся текстом, а экран называет причину тишины", async () => {
+    vi.stubGlobal("speechSynthesis", undefined);
+    const { result } = setup("Разбор темы");
+    act(() => result.current.start());
+
+    act(() => FakeRecognition.instances.at(-1)?.emit([{ text: "вопрос", final: true }]));
+    await flush();
+
+    expect(result.current.status).toBe("listening");
+    expect(result.current.turns.at(-1)).toMatchObject({ role: "assistant", text: "Разбор темы" });
+    expect(result.current.error).toBe(TTS_FALLBACK_MESSAGE);
+    expect(FakeUtterance.instances).toHaveLength(0);
+  });
+
+  it("сорвавшийся utterance тоже сообщает, что озвучка недоступна", async () => {
+    const { result } = setup("Разбор темы");
+    act(() => result.current.start());
+    act(() => FakeRecognition.instances.at(-1)?.emit([{ text: "вопрос", final: true }]));
+    await flush();
+
+    expect(result.current.status).toBe("speaking");
+    act(() => FakeUtterance.instances.at(-1)?.onerror?.());
+    await flush();
+
+    expect(result.current.error).toBe(TTS_FALLBACK_MESSAGE);
   });
 });

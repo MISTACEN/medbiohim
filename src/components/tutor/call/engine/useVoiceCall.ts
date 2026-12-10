@@ -18,7 +18,7 @@ import type { RecordTurn } from "./recordTurn";
 import { clean, getRecognitionCtor, pickRussianVoice, synthScope } from "./speech";
 import { createStreamRecognition } from "./streamRecognition";
 import type { StreamRecognition } from "./streamRecognition";
-import { createSpeaker } from "./tts";
+import { createSpeaker, TTS_FALLBACK_MESSAGE } from "./tts";
 import type { Speaker } from "./tts";
 import type {
   CallMode,
@@ -28,8 +28,8 @@ import type {
   VoiceCall,
   VoiceCallOptions,
 } from "./types";
-import { acquireWakeLock, releaseWakeLock } from "./wakeLock";
-import type { WakeLockSentinelLike } from "./wakeLock";
+import { createWakeLock } from "./wakeLock";
+import type { WakeLockController } from "./wakeLock";
 
 export type { CallStatus, CallTurn } from "./types";
 
@@ -96,7 +96,7 @@ export function useVoiceCall({
   const speakerRef = useRef<Speaker | null>(null);
   const streamRef = useRef<StreamRecognition | null>(null);
   const recordTurnRef = useRef<RecordTurn | null>(null);
-  const wakeRef = useRef<WakeLockSentinelLike | null>(null);
+  const wakeRef = useRef<WakeLockController | null>(null);
   const modeRef = useRef<CallMode>(mode);
   const mobileRef = useRef(false);
   const permissionRef = useRef<MicPermission>("unknown");
@@ -228,6 +228,11 @@ export function useVoiceCall({
         if (statusRef.current === "speaking") applyStatus("listening");
         ensureStream().resume();
       },
+      // Синтез сорвался на фразе: очередь дойдёт до конца, но экран обязан
+      // сказать, что часть ответа осталась только текстом.
+      onSpeechError: () => {
+        if (mountedRef.current) setError(TTS_FALLBACK_MESSAGE);
+      },
     });
     speakerRef.current = speaker;
     return speaker;
@@ -238,6 +243,10 @@ export function useVoiceCall({
     (text: string) => {
       const accepted = ensureSpeaker().speak(text);
       if (!accepted) {
+        // Синтеза в браузере нет (или не удалось создать utterance): ответ уже
+        // добавлен в ленту и виден текстом. Молчать нельзя — иначе студент
+        // решит, что тьютор не ответил.
+        if (mountedRef.current) setError(TTS_FALLBACK_MESSAGE);
         applyStatus("listening");
         return;
       }
@@ -277,6 +286,10 @@ export function useVoiceCall({
 
       const answer = reply.trim();
       if (!answer) {
+        // Модель вернула пустоту: не оставляем экран молчащим «Слушаю».
+        if (mountedRef.current) {
+          setError("Тьютор не ответил — скажите ещё раз или продолжите текстом.");
+        }
         applyStatus("listening");
         return;
       }
@@ -287,6 +300,8 @@ export function useVoiceCall({
       ]);
       setError(null);
       speakAnswer(answer);
+      // Ответ получен: если браузер успел снять Wake Lock в фоне — вернём.
+      void wakeRef.current?.ensure();
     },
     [applyInterim, applyStatus, speakAnswer],
   );
@@ -352,7 +367,7 @@ export function useVoiceCall({
       streamRef.current?.reset();
       recordTurnRef.current?.cancel();
       cancelSpeech();
-      void releaseWakeLock(wakeRef.current);
+      void wakeRef.current?.stop();
       wakeRef.current = null;
 
       modeRef.current = nextMode;
@@ -385,14 +400,9 @@ export function useVoiceCall({
       if (nextMode === "stream") ensureStream().start();
       else ensureRecordTurn();
 
-      void acquireWakeLock().then((sentinel) => {
-        if (!sentinel) return;
-        if (!activeRef.current) {
-          void releaseWakeLock(sentinel);
-          return;
-        }
-        wakeRef.current = sentinel;
-      });
+      // Wake Lock держится весь звонок: контроллер сам перевыдаёт блокировку,
+      // если браузер снял её в фоне (visibilitychange / release sentinel).
+      wakeRef.current = createWakeLock();
     },
     [
       applyInterim,
@@ -424,9 +434,8 @@ export function useVoiceCall({
     cancelSpeech();
     applyInterim("");
     applyStatus("idle");
-    const wake = wakeRef.current;
+    void wakeRef.current?.stop();
     wakeRef.current = null;
-    void releaseWakeLock(wake);
   }, [applyInterim, applyStatus, cancelSpeech, stopTick]);
 
   const toggleMute = useCallback(() => {
@@ -492,9 +501,8 @@ export function useVoiceCall({
       streamRef.current?.stop();
       recordTurnRef.current?.cancel();
       cancelSpeech();
-      const wake = wakeRef.current;
+      void wakeRef.current?.stop();
       wakeRef.current = null;
-      void releaseWakeLock(wake);
     };
   }, [applyStatus, cancelSpeech, stopTick]);
 

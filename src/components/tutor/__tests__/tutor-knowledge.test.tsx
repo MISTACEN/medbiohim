@@ -24,7 +24,12 @@ const kn = vi.hoisted(() => ({
   citationsOf: vi.fn(),
 }));
 
+// Звонок шлёт реплику через транспортный api() напрямую (потолок таймаута —
+// в зоне tutor), а не через aiSendMessage (аудит звонка 10.12).
+const client = vi.hoisted(() => ({ api: vi.fn() }));
+
 vi.mock("@/lib/features-api", () => api);
+vi.mock("@/lib/api/client", () => client);
 vi.mock("@/lib/knowledge", () => kn);
 vi.mock("@/lib/api", () => ({
   listSubjectsCatalog: vi.fn(async () => ({ ok: true, data: { items: [] } })),
@@ -102,6 +107,8 @@ beforeEach(() => {
     data: { conversation: CONV, messages: [{ id: "a1", role: "assistant", content: "Привет", created_at: at }] },
   });
   api.aiSendMessage.mockResolvedValue({ ok: true, data: { conversation: CONV, user_message: ASKED, assistant_message: ANSWER } });
+  // askVoice ходит напрямую через транспортный api().
+  client.api.mockResolvedValue({ ok: true, data: { conversation: CONV, user_message: ASKED, assistant_message: ANSWER } });
 
   kn.searchKnowledge.mockResolvedValue([RESULT]);
   kn.buildContextBlock.mockReturnValue(BLOCK);
@@ -209,7 +216,7 @@ describe("тьютор и материалы сайта", () => {
       query: "Что такое ЦНС?",
       limit: 3,
     });
-    const payload = api.aiSendMessage.mock.calls[0][1] as string;
+    const payload = JSON.parse(client.api.mock.calls[0][1].body).content as string;
     expect(payload).toContain("Материалы сайта");
     expect(payload.endsWith(VOICE_STYLE_SUFFIX)).toBe(true);
     expect(reply).toBe(ANSWER.content + " По лекции «ЦНС · лекция 2».");

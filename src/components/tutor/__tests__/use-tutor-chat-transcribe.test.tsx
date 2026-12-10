@@ -24,7 +24,7 @@ vi.mock("@/lib/api", () => ({ listSubjectsCatalog: vi.fn(async () => ({ ok: true
 vi.mock("@/lib/api/client", () => client);
 vi.mock("@/lib/api/myLectures", () => ({ createMyLecture: vi.fn() }));
 
-import { TRANSCRIBE_LIMIT_B64, useTutorChat } from "../useTutorChat";
+import { AUDIO_TRANSCRIBE_TIMEOUT_MS, TRANSCRIBE_LIMIT_B64, useTutorChat } from "../useTutorChat";
 
 const at = "2026-12-04T10:00:00.000Z";
 const CONV = { id: "c1", title: "ЦНС", provider: "auto", model: null, subject_slug: null, created_at: at, updated_at: at };
@@ -69,6 +69,9 @@ describe("transcribeTurn", () => {
     const [path, options] = client.api.mock.calls[0];
     expect(path).toBe("/ai/transcribe");
     expect(options.method).toBe("POST");
+    // Аудио-распознавание не ждём дольше 45 с (аудит звонка 10.12).
+    expect(options.timeoutMs).toBe(AUDIO_TRANSCRIBE_TIMEOUT_MS);
+    expect(AUDIO_TRANSCRIBE_TIMEOUT_MS).toBeLessThanOrEqual(45000);
     expect(JSON.parse(options.body)).toEqual({
       audio_base64: "QUJD",
       mime: "audio/webm",

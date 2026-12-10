@@ -19,6 +19,13 @@ export const MAX_RESTARTS = 5;
 /** audio-capture сразу после TTS — обычно гонка за микрофон, а не поломка. */
 export const AUDIO_CAPTURE_RETRY_MS = 300;
 export const MAX_AUDIO_CAPTURE_RETRIES = 1;
+/** Сеть распознавания мигнула (network): повтор с паузой, прежде чем сдаться. */
+export const NETWORK_RETRY_MS = 1500;
+export const MAX_NETWORK_RETRIES = 3;
+export const NETWORK_RETRY_MESSAGE =
+  "Проблемы с распознаванием речи — проверьте соединение, пробую снова…";
+export const NETWORK_FATAL_MESSAGE =
+  "Соединение с распознаванием речи пропало. Проверьте интернет и нажмите «Повторить».";
 
 export const MIC_DENIED_MESSAGE =
   "Доступ к микрофону запрещён. Разрешите его в настройках браузера и нажмите «Повторить».";
@@ -63,6 +70,7 @@ export function createStreamRecognition(deps: StreamRecognitionDeps): StreamReco
   let restartTimer: ReturnType<typeof setTimeout> | null = null;
   let restarts = 0;
   let audioCaptureRetries = 0;
+  let networkRetries = 0;
   /** Текст, уже отправленный по паузе: его же финальный результат не шлём второй раз. */
   let pendingSent = "";
   let interim = "";
@@ -140,6 +148,11 @@ export function createStreamRecognition(deps: StreamRecognitionDeps): StreamReco
     if (!deps.isActive()) return;
     restarts = 0;
     audioCaptureRetries = 0;
+    // Сеть восстановилась — снимаем плашку «пробую снова» и обнуляем счётчик.
+    if (networkRetries > 0) {
+      networkRetries = 0;
+      deps.setError(null);
+    }
 
     let finalText = "";
     let interimText = "";
@@ -209,7 +222,22 @@ export function createStreamRecognition(deps: StreamRecognitionDeps): StreamReco
       return;
     }
     if (code === "network") {
-      deps.setError("Проблемы с распознаванием речи — проверьте соединение.");
+      // Сеть у службы распознавания — не отказ микрофона и не конец звонка:
+      // повторяем сессию с паузой, пока не исчерпаем попытки.
+      if (networkRetries < MAX_NETWORK_RETRIES) {
+        networkRetries += 1;
+        deps.setError(NETWORK_RETRY_MESSAGE);
+        clearRestart();
+        release();
+        restartTimer = setTimeout(() => {
+          restartTimer = null;
+          start();
+        }, NETWORK_RETRY_MS);
+        return;
+      }
+      // Попытки исчерпаны. Повтор через серверную запись тут не поможет — она
+      // тоже требует сети, — поэтому отдаём понятную ошибку с «Повторить».
+      deps.onFatal(NETWORK_FATAL_MESSAGE);
       return;
     }
     deps.setError("Не удалось распознать речь — попробуйте ещё раз.");
@@ -282,6 +310,7 @@ export function createStreamRecognition(deps: StreamRecognitionDeps): StreamReco
     paused = false;
     restarts = 0;
     audioCaptureRetries = 0;
+    networkRetries = 0;
   };
 
   return { start, stop, pause, resume, reset, isPaused: () => paused };

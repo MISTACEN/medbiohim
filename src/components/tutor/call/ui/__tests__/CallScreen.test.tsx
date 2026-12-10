@@ -337,3 +337,21 @@ describe("CallScreen: отказ чата не молчит", () => {
     expect(screen.queryByTestId("call-notice")).toBeNull();
   });
 });
+
+describe("CallScreen: озвучка недоступна", () => {
+  // Аудит звонка 10.12: без синтеза ответ виден текстом в ленте, но экран
+  // обязан назвать причину тишины — иначе студент ждёт голос, которого нет.
+  it("показывает ответ тьютора текстом и плашку про озвучку", () => {
+    const turns = [turn("1", "assistant", "ЦНС — это головной и спинной мозг.")];
+    renderScreen(makeCall({
+      status: "listening",
+      error: "Озвучка недоступна — ответ показан текстом.",
+      turns,
+    }));
+
+    expect(screen.getByText("ЦНС — это головной и спинной мозг.")).toBeInTheDocument();
+    expect(screen.getByTestId("call-notice")).toHaveTextContent(/озвучк/i);
+    // Плашка не подменяет ленту и кнопки звонка.
+    expect(screen.getByTestId("call-feed")).toBeTruthy();
+  });
+});

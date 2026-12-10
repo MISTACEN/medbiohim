@@ -163,13 +163,25 @@ export function removeMediaDevices() {
 
 export function installWakeLock() {
   const release = vi.fn(async () => {});
-  const sentinel = { released: false, release };
-  const request = vi.fn(async () => sentinel);
+  // Браузер выдаёт новый sentinel на каждый запрос: после перевыдачи прежний
+  // объект не должен считаться «тем же держащимся» lock.
+  let latest = { released: false, release };
+  const request = vi.fn(async () => {
+    latest = { released: false, release };
+    return latest;
+  });
   Object.defineProperty(navigator, "wakeLock", {
     configurable: true,
     value: { request },
   });
-  return { request, release, sentinel };
+  return {
+    request,
+    release,
+    /** Последний выданный sentinel — тест помечает его `released` вручную. */
+    get sentinel() {
+      return latest;
+    },
+  };
 }
 
 export function removeWakeLock() {

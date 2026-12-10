@@ -15,6 +15,15 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#4f46e5",
     lang: "ru",
     categories: ["education", "medical"],
+    // Скриншоты для расширенной установки (Chrome/Android, десктопная
+    // диалоговая установка): реальные мобильные экраны 1080×1920, снятые с
+    // прода через CDP (Page.captureScreenshot, 540×960 @dpr 2, гостевой вход —
+    // без личных данных). Открытые страницы оболочки выглядят как приложение,
+    // поэтому install-промпт показывает интерфейс, а не иконку-заглушку.
+    screenshots: [
+      { src: "/screenshots/about.png", sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "О проекте: что умеет платформа" },
+      { src: "/screenshots/help.png", sizes: "1080x1920", type: "image/png", form_factor: "narrow", label: "Помощь и разделы подготовки" },
+    ],
     // Быстрые действия в меню долгого нажатия на иконку приложения: самое
     // частое у студента — тесты, учёба и расписание. Без них установленная
     // PWA ощущается как браузерная закладка.

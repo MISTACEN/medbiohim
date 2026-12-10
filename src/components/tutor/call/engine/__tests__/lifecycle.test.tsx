@@ -81,6 +81,47 @@ describe("wake lock", () => {
     act(() => result.current.stop());
     expect(result.current.status).toBe("idle");
   });
+
+  // Аудит звонка 10.12: браузер снимает sentinel в фоне, а раньше блокировка
+  // больше не бралась — длинный звонок досматривали на погасшем экране.
+  it("перевыдаётся, когда браузер снял блокировку, а вкладка снова видима", async () => {
+    const wake = installWakeLock();
+    const { result } = setup();
+    act(() => result.current.start());
+    await flush();
+    expect(wake.request).toHaveBeenCalledTimes(1);
+
+    // Браузер снял sentinel в фоне; студент вернулся во вкладку.
+    wake.sentinel.released = true;
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      await Promise.resolve();
+    });
+    await flush();
+
+    expect(wake.request).toHaveBeenCalledTimes(2);
+    // Блокировка при возврате снова держится — повтор не нужен.
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      await Promise.resolve();
+    });
+    await flush();
+    expect(wake.request).toHaveBeenCalledTimes(2);
+  });
+
+  it("после ответа возвращает блокировку, если браузер её потерял", async () => {
+    const wake = installWakeLock();
+    const { result } = setup();
+    act(() => result.current.start());
+    await flush();
+    expect(wake.request).toHaveBeenCalledTimes(1);
+
+    wake.sentinel.released = true;
+    act(() => FakeRecognition.instances.at(-1)?.emit([{ text: "вопрос", final: true }]));
+    await flush();
+
+    expect(wake.request).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("разрешение на микрофон", () => {

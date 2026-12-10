@@ -943,14 +943,22 @@ a:active,
   .test-question-card:nth-child(n+4) { animation-delay: 90ms; }
 }
 
+/* Настройка ОС «уменьшить движение» — не вкус, а доступность (WCAG 2.3.3).
+   Гасим и длительность, и задержку: постинговые задержки списков
+   (`animation-delay` в @media max-width: 640px) держали карточку в `from`
+   (opacity: 0) ещё 90 мс — при уменьшенном движении контент обязан появляться
+   сразу. `animation-duration: .01ms` вместо `none` сохранён нарочно: элементы
+   с JS-обработчиком `animationend` не должны залипнуть. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
@@ -961,6 +969,11 @@ html {
   text-size-adjust: 100%;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: none;
+  /* `overscroll-behavior-y: contain` на корне глушит pull-to-refresh и
+     «резинку» в установленной PWA (Chrome/Android, iOS), не создавая
+     скролл-контейнер: sticky продолжает работать, в отличие от `overflow`
+     (см. ниже про overflow-x: clip). */
+  overscroll-behavior-y: contain;
 }
 body {
   min-height: 100vh;
@@ -973,6 +986,23 @@ body {
      контейнер (мобильный аудит 09.12, проверено замером в браузере). */
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Приложение, а не страница сайта: на жестовых устройствах системную полосу
+   прокрутки не показываем, чтобы установленная PWA не выглядела как вкладка
+   браузера. Скрываем через `scrollbar-width`/`::-webkit-scrollbar`, а НЕ через
+   `overflow: hidden` — `overflow` сделал бы body скролл-контейнером и убил
+   `position: sticky` у липкого CTA (мобильный аудит 09.12). На устройствах с
+   мышью полоса остаётся: это ещё и подсказка о прокрутке. */
+@media (pointer: coarse) {
+  html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
 }
 *, *::before, *::after {
   box-sizing: border-box;

@@ -96,6 +96,8 @@ beforeEach(() => {
     data: { conversation: CONV, messages: [{ id: "a1", role: "assistant", content: "Привет", created_at: at }] },
   });
   api.aiSendMessage.mockResolvedValue({ ok: true, data: { conversation: CONV, user_message: ASKED, assistant_message: ANSWER } });
+  // askVoice и transcribeTurn ходят напрямую через транспортный api().
+  client.api.mockResolvedValue({ ok: true, data: { conversation: CONV, user_message: ASKED, assistant_message: ANSWER } });
 });
 
 async function openCall() {
@@ -124,10 +126,12 @@ describe("Звонок в тьюторе", () => {
       reply = await voice.onUtterance!("Что такое ЦНС?");
     });
 
-    // Стиль разговора — суффиксом к реплике, тот же чат и режим.
-    expect(api.aiSendMessage).toHaveBeenCalledTimes(1);
-    expect(api.aiSendMessage.mock.calls[0][0]).toBe("c1");
-    expect(api.aiSendMessage.mock.calls[0][1]).toContain("Что такое ЦНС?");
+    // Стиль разговора — суффиксом к реплике, тот же чат и режим; потолок звонка.
+    expect(client.api).toHaveBeenCalledTimes(1);
+    const [path, options] = client.api.mock.calls[0];
+    expect(path).toBe("/ai/conversations/c1/messages");
+    expect(options.method).toBe("POST");
+    expect(JSON.parse(options.body).content).toContain("Что такое ЦНС?");
     expect(reply).toBe(ANSWER.content);
 
     // И сказанное, и ответ остались в истории переписки под экраном звонка.
