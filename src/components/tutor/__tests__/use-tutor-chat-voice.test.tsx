@@ -91,16 +91,16 @@ describe("askVoice", () => {
     expect(result.current.messages.map((m) => m.id)).toEqual(["a1", "u2", "a2"]);
   });
 
-  it("на ошибке убирает локальную реплику и возвращает текст для озвучки", async () => {
+  it("на ошибке убирает локальную реплику и отклоняет promise — движок звонка покажет отказ, а не озвучит его", async () => {
     api.aiSendMessage.mockResolvedValue({ ok: false, error: { code: "AI_DAILY_LIMIT", message: "Лимит на сегодня" } });
     const { result } = await booted();
 
-    let reply = "";
+    let failure: unknown = null;
     await act(async () => {
-      reply = await result.current.askVoice("Что такое ЦНС?");
+      await result.current.askVoice("Что такое ЦНС?").catch((err) => { failure = err; });
     });
 
-    expect(reply).toMatch(/Не получилось ответить/);
+    expect(String(failure)).toMatch(/Лимит/);
     expect(result.current.messages.map((m) => m.id)).toEqual(["a1"]);
     expect(result.current.error).toContain("Лимит");
   });
