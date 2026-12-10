@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <GlobalLoadingBar />
-      <div className="hidden lg:block">
+      <div className="hidden md:block">
         <Sidebar />
       </div>
 
@@ -85,7 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className="md:pl-64">
         <FallbackBanner />
         <TopBar onMenuClick={() => setMobileOpen(true)} />
         {/* pb — ровно высота меню + 24px: последняя кнопка страницы остаётся над
@@ -94,7 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main
           id="main"
           data-app-main="nav-safe"
-          className="min-h-[calc(100dvh-4rem)] px-3 pb-[calc(var(--bottom-nav-safe)+24px)] pt-3 sm:px-6 sm:pb-[calc(var(--bottom-nav-safe)+24px)] sm:pt-6 lg:p-8"
+          className="min-h-[calc(100dvh-4rem)] px-3 pb-[calc(var(--bottom-nav-safe)+24px)] pt-3 sm:px-6 sm:pb-[calc(var(--bottom-nav-safe)+24px)] sm:pt-6 md:p-8"
         >
           <Breadcrumbs />
           {children}
