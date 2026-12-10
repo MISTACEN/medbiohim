@@ -30,7 +30,7 @@ export function RunHeader({ page }: { page: PreparationController }) {
           type="button"
           onClick={() => void exit()}
           title="Прогресс сохранится, тест останется незавершённым"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] text-slate-500 transition hover:border-indigo-300 hover:text-indigo-700"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] text-slate-500 transition hover:border-indigo-300 hover:text-indigo-700"
           aria-label="Сохранить и выйти"
         >
           <LogOut className="h-4 w-4" />
@@ -81,7 +81,7 @@ export function RunHeader({ page }: { page: PreparationController }) {
             type="button"
             onClick={() => void finish(score.answeredCount < questions.length)}
             disabled={loading}
-            className="inline-flex min-h-9 items-center rounded-xl border border-indigo-300 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-800 disabled:opacity-60 sm:px-3"
+            className="inline-flex min-h-11 items-center rounded-xl border border-indigo-300 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-800 disabled:opacity-60 sm:px-3"
           >
             {score.answeredCount < questions.length ? "Завершить" : "Сдать"}
           </button>

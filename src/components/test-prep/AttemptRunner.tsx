@@ -9,6 +9,7 @@ import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { VoiceAnswerButton } from "@/components/site-focus/VoiceAnswerButton";
 import { AttemptFinished } from "./AttemptFinished";
+import { useQuestionAnchor } from "./question-anchor";
 import { QuestionMedia } from "./QuestionMedia";
 import { SafeCtaBar } from "./SafeCtaBar";
 import styles from "./attempt-safe-area.module.css";
@@ -26,6 +27,10 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
     chosenText, correctText, subjectSlug,
     busy, toggle, answer, finish,
   } = page;
+
+  // Новый вопрос — его начало под липкой шапкой, а не середина карточки
+  // (замер 390×844: после «Следующий» страница оставалась на scrollY 392).
+  useQuestionAnchor(q?.id);
 
   if (loading) return <div className="p-8 text-center text-sm text-slate-500"><Loader2 className="inline h-4 w-4 animate-spin" /> Запуск тестирования…</div>;
   if (error) return <div className="mx-auto max-w-md p-8"><div className="card p-6 text-center"><h1 className="page-title">Не удалось начать</h1><p className="mt-2 text-sm text-[var(--status-critical-fg)]">{error}</p><Link href="/tests" className="btn-secondary mt-4 inline-flex">К тестам</Link></div></div>;
@@ -46,7 +51,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
         <p className="page-subtitle">Вопрос {idx + 1} из {questions.length} · отвечено {answeredCount} · результат уйдёт преподавателю</p>
         <div className="mt-2 h-2 rounded bg-slate-100"><div className="h-2 rounded bg-indigo-500" style={{ width: ((idx + 1) / questions.length) * 100 + "%" }} /></div>
       </header>
-      <div className="card space-y-4 p-5">
+      <div className="card space-y-4 p-5" data-question-anchor="">
         <ChemRichText text={q.text} className="text-lg font-semibold" />
         <QuestionMedia media={(q as { media?: Parameters<typeof QuestionMedia>[0]["media"] }).media} />
         {/* Пометка о нескольких верных: без неё студент выбирает наугад и
@@ -98,7 +103,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
         )}
         <SafeCtaBar>
           {!checked[q.id] ? (
-            <button type="button" disabled={busy || !(answers[q.id] || "").trim()} onClick={() => void answer()} className="btn-primary inline-flex items-center gap-1.5">
+            <button type="button" disabled={busy || !(answers[q.id] || "").trim()} onClick={() => void answer()} className="btn-primary inline-flex min-h-11 items-center justify-center gap-1.5">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Проверить ответ
             </button>
           ) : (
@@ -110,12 +115,12 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
                   Ответ сохранён · результат после завершения
                 </span>
               ) : null}
-              <button type="button" onClick={() => { if (idx < questions.length - 1) setIdx(idx + 1); else void finish(); }} className="btn-secondary">
+              <button type="button" onClick={() => { if (idx < questions.length - 1) setIdx(idx + 1); else void finish(); }} className="btn-secondary inline-flex min-h-11 items-center justify-center">
                 {idx < questions.length - 1 ? "Следующий" : "Завершить тестирование"}
               </button>
             </>
           )}
-          <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="rounded-xl border px-4 py-2 text-sm disabled:opacity-50">Назад</button>
+          <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm disabled:opacity-50">Назад</button>
         </SafeCtaBar>
         {/* Голосом — с этого же вопроса банка. В попытке эталон скрыт до сдачи,
             поэтому в звонок уходят только тексты вопросов: поле answer не

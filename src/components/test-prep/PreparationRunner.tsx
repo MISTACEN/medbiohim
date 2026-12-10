@@ -24,6 +24,7 @@ import { useTestHotkeys } from "@/components/test-prep/useTestHotkeys";
 import { useTestLayout } from "@/components/test-prep/useTestLayout";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import { questionView } from "@/components/test-prep/view";
+import { useQuestionAnchor } from "@/components/test-prep/question-anchor";
 import styles from "@/components/test-prep/attempt-safe-area.module.css";
 
 export function PreparationRunner({ page }: { page: PreparationController }) {
@@ -47,6 +48,9 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
   useEffect(() => {
     setExplanationOpen(true);
   }, [currentId]);
+  // Начало нового вопроса — под шапкой, а не середина карточки: замер
+  // 390×844 показал scrollY 392 и строку «Вопрос 3 из 10» под шапкой (8–68 px).
+  useQuestionAnchor(currentId);
   const canExplain = experience === "prepare" && !!currentId && Boolean(checked[currentId]) && Boolean(q?.explanation);
 
   // Цифры — только у вопроса с выбором варианта: в открытом, cloze и
@@ -136,7 +140,7 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
           <button
             type="button"
             onClick={() => page.next()}
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] py-2.5 text-sm font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] py-2.5 text-sm font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
           >
             Пропустить и перейти дальше
           </button>

@@ -29,22 +29,26 @@ export function ClozeAnswer({ page, view }: { page: PreparationController; view:
                   nextParts[blank] = e.target.value;
                   setAnswers((a) => ({ ...a, [q.id]: nextParts.join(";") }));
                 }}
-                className="flex-1 rounded-xl border p-2.5 text-sm outline-none focus:border-indigo-400"
+                className="flex-1 min-h-11 rounded-xl border p-2.5 text-sm outline-none focus:border-indigo-400"
                 placeholder={"Ответ " + (blank + 1)}
               />
             </div>
           );
         })}
       </div>
-      <SafeCtaBar active={!checked[q.id]}>
-        <button
-          disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}
-          onClick={() => void answer(answers[q.id] || "")}
-          className="btn-primary"
-        >
-          {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить ответ" : "Сохранить ответ"}
-        </button>
-      </SafeCtaBar>
+      {/* После проверки ряд не нужен: главное действие — «Следующий» в
+          QuestionCard (замер 390×844: мёртвая кнопка 40 px оставалась в потоке). */}
+      {!checked[q.id] && (
+        <SafeCtaBar active>
+          <button
+            disabled={isChecking || !(answers[q.id] || "").trim()}
+            onClick={() => void answer(answers[q.id] || "")}
+            className="btn-primary inline-flex min-h-11 items-center justify-center"
+          >
+            {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить ответ" : "Сохранить ответ"}
+          </button>
+        </SafeCtaBar>
+      )}
     </>
   );
 }
@@ -81,7 +85,7 @@ export function MatchAnswer({ page, view }: { page: PreparationController; view:
                     setAnswers((a) => ({ ...a, [q.id]: JSON.stringify(next) }));
                   } catch {}
                 }}
-                className="min-w-48 rounded-xl border p-2 text-sm"
+                className="min-h-11 min-w-48 rounded-xl border p-2 text-sm"
               >
                 <option value="">— выберите —</option>
                 {matchRights.map((right) => (
@@ -92,15 +96,17 @@ export function MatchAnswer({ page, view }: { page: PreparationController; view:
           );
         })}
       </div>
-      <SafeCtaBar active={!checked[q.id]}>
-        <button
-          disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim() || answers[q.id] === "[]"}
-          onClick={() => void answer(answers[q.id] || "")}
-          className="btn-primary"
-        >
-          {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить соответствие" : "Сохранить ответ"}
-        </button>
-      </SafeCtaBar>
+      {!checked[q.id] && (
+        <SafeCtaBar active>
+          <button
+            disabled={isChecking || !(answers[q.id] || "").trim() || answers[q.id] === "[]"}
+            onClick={() => void answer(answers[q.id] || "")}
+            className="btn-primary inline-flex min-h-11 items-center justify-center"
+          >
+            {isChecking ? "Проверяем…" : experience === "prepare" ? "Проверить соответствие" : "Сохранить ответ"}
+          </button>
+        </SafeCtaBar>
+      )}
     </>
   );
 }
@@ -127,21 +133,23 @@ export function OpenAnswer({ page, view }: { page: PreparationController; view: 
           эталон и попросим отметить, совпало ли по смыслу.
         </p>
       ) : null}
-      <SafeCtaBar active={!checked[q.id]}>
-        <button
-          disabled={!!checked[q.id] || isChecking || !(answers[q.id] || "").trim()}
-          onClick={() => void answer(answers[q.id] || "")}
-          className="btn-primary"
-        >
-          {isChecking
-            ? "Проверяем…"
-            : experience !== "prepare"
-              ? "Сохранить ответ"
-              : extended
-                ? "Сохранить и сверить с эталоном"
-                : "Проверить ответ"}
-        </button>
-      </SafeCtaBar>
+      {!checked[q.id] && (
+        <SafeCtaBar active>
+          <button
+            disabled={isChecking || !(answers[q.id] || "").trim()}
+            onClick={() => void answer(answers[q.id] || "")}
+            className="btn-primary inline-flex min-h-11 items-center justify-center"
+          >
+            {isChecking
+              ? "Проверяем…"
+              : experience !== "prepare"
+                ? "Сохранить ответ"
+                : extended
+                  ? "Сохранить и сверить с эталоном"
+                  : "Проверить ответ"}
+          </button>
+        </SafeCtaBar>
+      )}
     </>
   );
 }

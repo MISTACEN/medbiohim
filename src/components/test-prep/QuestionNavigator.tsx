@@ -58,7 +58,7 @@ export function QuestionNavigator({
       <div
         role="group"
         aria-label="Номера вопросов"
-        className="grid max-h-56 grid-cols-8 gap-1 overflow-y-auto pr-1 sm:grid-cols-10 lg:max-h-none lg:grid-cols-12"
+        className="grid max-h-56 grid-cols-6 gap-1 overflow-y-auto pr-1 sm:grid-cols-10 lg:max-h-none lg:grid-cols-12"
       >
         {questions.map((item, index) => {
           const tone = tones[index];
@@ -81,7 +81,7 @@ export function QuestionNavigator({
               data-tone={tone}
               data-marked={markedItem ? "1" : undefined}
               className={
-                "flex aspect-square min-h-8 items-center justify-center rounded-md text-[11px] font-bold transition " +
+                "flex min-h-11 items-center justify-center rounded-md text-[11px] font-bold transition " +
                 TONE_CLASS[tone] +
                 (markedItem ? " ring-2 ring-[var(--status-warn-fg)]" : "") +
                 (current ? " outline outline-2 outline-offset-1 outline-indigo-600" : "")
@@ -114,7 +114,7 @@ export function QuestionNavigator({
           type="button"
           onClick={() => setMarked((m) => ({ ...m, [q.id]: !m[q.id] }))}
           className={
-            "ml-auto rounded-lg px-3 py-1.5 text-xs font-bold " +
+            "ml-auto inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-bold " +
             (marked[q.id]
               ? "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
               : "border text-slate-600")

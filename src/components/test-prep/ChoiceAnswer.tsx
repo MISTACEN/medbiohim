@@ -94,33 +94,39 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
           </AnswerOption>
         );
       })}
-      <SafeCtaBar active={!checked[q.id]}>
-        <button
-          type="button"
-          disabled={!!checked[q.id] || isChecking || selectedOptionKeys.length === 0}
-          onClick={() => void answer(JSON.stringify(selectedOptionKeys))}
-          className="btn-primary"
-        >
-          {isChecking
-            ? "Проверяем…"
-            : experience === "prepare"
-              ? isMulti
-                ? "Проверить выбор"
-                : "Проверить ответ"
-              : isMulti
-                ? "Сохранить выбор"
-                : "Сохранить ответ"}
-        </button>
-        {q.requires_order && selectedOptionKeys.length > 0 && (
+      {/* Пока ответ не проверен — липкий ряд с «Проверить ответ». После проверки
+          ряд исчезает совсем: главное действие переезжает в «Назад / Следующий»
+          (QuestionCard), а мёртвая задизейбленная кнопка «Проверить ответ»
+          оставалась в карточке и занимала 40 px (замер 390×844: 970–1010 px). */}
+      {!checked[q.id] && (
+        <SafeCtaBar active>
           <button
             type="button"
-            onClick={() => selectedOptionKeys.forEach((k) => toggleOption(q, true, k))}
-            className="btn-ghost text-xs"
+            disabled={isChecking || selectedOptionKeys.length === 0}
+            onClick={() => void answer(JSON.stringify(selectedOptionKeys))}
+            className="btn-primary inline-flex min-h-11 items-center justify-center"
           >
-            Сбросить порядок
+            {isChecking
+              ? "Проверяем…"
+              : experience === "prepare"
+                ? isMulti
+                  ? "Проверить выбор"
+                  : "Проверить ответ"
+                : isMulti
+                  ? "Сохранить выбор"
+                  : "Сохранить ответ"}
           </button>
-        )}
-      </SafeCtaBar>
-    </>
+          {q.requires_order && selectedOptionKeys.length > 0 && (
+            <button
+              type="button"
+              onClick={() => selectedOptionKeys.forEach((k) => toggleOption(q, true, k))}
+              className="btn-ghost inline-flex min-h-11 items-center text-xs"
+            >
+              Сбросить порядок
+            </button>
+          )}
+        </SafeCtaBar>
+      )}
+          </>
   );
 }

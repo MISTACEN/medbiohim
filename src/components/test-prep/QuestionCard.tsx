@@ -42,7 +42,7 @@ export function QuestionCard({
     .join("\n");
 
   return (
-    <div className="test-question-card card space-y-4 sm:space-y-5">
+    <div className="test-question-card card space-y-4 sm:space-y-5" data-question-anchor="">
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl bg-indigo-600 px-2 text-sm font-extrabold text-white">
           {view.hideNumbers ? "—" : String(idx + 1).padStart(2, "0")}
@@ -120,7 +120,10 @@ export function QuestionCard({
       {/* После проверки липким становится именно этот ряд: «Следующий» —
           главное действие, и оно не должно оказаться под меню (B-019). */}
       <SafeCtaBar active={!!page.checked[q.id]} className="justify-between gap-2">
-        <button disabled={idx === 0} onClick={() => setIdx((i) => i - 1)} className="rounded-xl border px-4 py-2">
+        {/* min-h-11 = 44 px: замер 390×844 дал 42 px у «Назад» и 40 px у
+            «Следующий» — ниже пальцевой нормы, промах уводил в соседнюю
+            кнопку/меню. */}
+        <button disabled={idx === 0} onClick={() => setIdx((i) => i - 1)} className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2">
           Назад
         </button>
         <div className="flex gap-2">
@@ -128,13 +131,13 @@ export function QuestionCard({
             <button
               disabled={experience === "prepare" && !page.checked[q.id]}
               onClick={() => void next()}
-              className="btn-primary"
+              className="btn-primary inline-flex min-h-11 items-center justify-center"
             >
               Следующий
             </button>
           )}
           {view.isLast && (
-            <button onClick={() => void finish(false)} className="btn-primary">
+            <button onClick={() => void finish(false)} className="btn-primary inline-flex min-h-11 items-center justify-center">
               Завершить тест
             </button>
           )}
