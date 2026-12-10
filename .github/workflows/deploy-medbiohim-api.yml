@@ -73,12 +73,26 @@ jobs:
       # GigaChat (roadmap: выбор модели в тьюторе). Секреты репозитория
       # регистрируются на воркере при каждом деплое — значения не логируются.
       - name: Configure GigaChat secrets on the Worker
+        # Секреты регистрируются, только если значение задано в репозитории:
+        # `wrangler secret put` с пустой строкой отвечает Cloudflare-ошибкой
+        # 10013 и ронял деплой уже ПОСЛЕ успешного `wrangler deploy` (код воркера
+        # при этом был жив). Пустое значение — это «секрет не настроен», а не
+        # повод считать деплой неудачным.
         run: |
-          echo "$GIGACHAT_CREDENTIALS" | npx wrangler secret put GIGACHAT_CREDENTIALS
-          echo "$GIGACHAT_SCOPE" | npx wrangler secret put GIGACHAT_SCOPE
-          echo "$GIGACHAT_MODEL" | npx wrangler secret put GIGACHAT_MODEL
-          echo "$GIGACHAT_FALLBACK_BASE_URL" | npx wrangler secret put GIGACHAT_FALLBACK_BASE_URL
-          echo "$GIGACHAT_RELAY_SECRET" | npx wrangler secret put GIGACHAT_RELAY_SECRET
+          set -euo pipefail
+          put() {
+            local name="$1" value="$2"
+            if [ -z "${value:-}" ]; then
+              echo "::$notice::$name не задан в secrets — пропускаю"
+              return 0
+            fi
+            printf '%s' "$value" | npx wrangler secret put "$name"
+          }
+          put GIGACHAT_CREDENTIALS "$GIGACHAT_CREDENTIALS"
+          put GIGACHAT_SCOPE "$GIGACHAT_SCOPE"
+          put GIGACHAT_MODEL "$GIGACHAT_MODEL"
+          put GIGACHAT_FALLBACK_BASE_URL "$GIGACHAT_FALLBACK_BASE_URL"
+          put GIGACHAT_RELAY_SECRET "$GIGACHAT_RELAY_SECRET"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: a7556b4deb0cc2bad2c6d6b1a7381601
