@@ -64,3 +64,17 @@ workers/api/.wrangler-bundle/
 .stitch/key
 .stitch/auth*.json
 cache/
+
+# Собранный Word-документ методичек: 38 МБ, генерируется `python docs/methodichki/build_docx.py`
+# из markdown-источников, которые и лежат в git. В репозиторий не кладём.
+docs/methodichki/*.docx
+
+# Сканы методичек (111 png, 31 МБ) и собранный docx — источник на диске, в git не нужны.
+# Markdown-источники и скрипт сборки коммитятся.
+docs/methodichki/**/*.png
+docs/methodichki/*.png
+.tmp_chem/
+dups.json
+mb_subject_tests.json
+data/vault-freshness-*.json
+data/vault-graph-*.json

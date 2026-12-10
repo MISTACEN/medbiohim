@@ -6,6 +6,10 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    // У-390: 52 файла подмодулей (химия/предметы) не сканировались, и 12
+    // утилит из них (basis-52, min-w-[420px], [&_svg]:max-h-64, …) просто
+    // отсутствовали в собранном CSS.
+    "./src/modules/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
