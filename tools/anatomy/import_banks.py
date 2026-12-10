@@ -45,6 +45,7 @@ STAMP = "2026-12-10"
 SUBJECT_BY_BANK = {
     "anatomy-": "anatomy",
     "histology-": "histology",
+    "probability-": "probability",
 }
 
 NEW_SUBJECT = {
@@ -185,10 +186,11 @@ def main() -> int:
     ap.add_argument("--bank", help="подстрока имени файла банка")
     ap.add_argument("--limit", type=int, help="не больше N вопросов на банк (для пробной записи)")
     ap.add_argument("--create-subject", action="store_true", help="создать предмет anatomy, если его нет")
+    ap.add_argument("--dir", default=str(BANKS_DIR), help="папка с банками (по умолчанию data/anatomy)")
     ap.add_argument("--report", help="куда записать JSON-отчёт (по умолчанию .tmp/)")
     args = ap.parse_args()
 
-    files = sorted(BANKS_DIR.glob("*.json"))
+    files = sorted(Path(args.dir).glob("*.json"))
     if args.bank:
         files = [f for f in files if args.bank in f.name]
     if not files:

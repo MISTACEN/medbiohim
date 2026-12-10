@@ -1,0 +1,8 @@
+$" $
+`Двуперистая Многоперистая
+т. multipennatus
+
+`Одноперистая
+m. bipennatus
+
+т. unipennatus
