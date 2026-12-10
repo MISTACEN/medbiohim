@@ -1,0 +1,908 @@
+{
+  "version": 1,
+  "routes": {
+    "/": {
+      "page": "src/app/page.tsx",
+      "auth": "user",
+      "maxRequests": 25,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/a11y": {
+      "page": "src/app/a11y/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/about": {
+      "page": "src/app/about/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/academic": {
+      "page": "src/app/academic/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin": {
+      "page": "src/app/admin/page.tsx",
+      "auth": "admin",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/academic": {
+      "page": "src/app/admin/academic/page.tsx",
+      "auth": "admin",
+      "maxRequests": 13,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/access": {
+      "page": "src/app/admin/access/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/ai": {
+      "page": "src/app/admin/ai/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/ai-usage": {
+      "page": "src/app/admin/ai-usage/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/announcements": {
+      "page": "src/app/admin/announcements/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/api-logs": {
+      "page": "src/app/admin/api-logs/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/attestations": {
+      "page": "src/app/admin/attestations/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/audit": {
+      "page": "src/app/admin/audit/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/content-import": {
+      "page": "src/app/admin/content-import/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/content-package": {
+      "page": "src/app/admin/content-package/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/database": {
+      "page": "src/app/admin/database/page.tsx",
+      "auth": "admin",
+      "maxRequests": 12,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/diagnosticum/sets": {
+      "page": "src/app/admin/diagnosticum/sets/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/em-captions": {
+      "page": "src/app/admin/em-captions/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/files": {
+      "page": "src/app/admin/files/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/groups": {
+      "page": "src/app/admin/groups/page.tsx",
+      "auth": "admin",
+      "maxRequests": 10,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/hotspots": {
+      "page": "src/app/admin/hotspots/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/import/bonus": {
+      "page": "src/app/admin/import/bonus/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/lectures": {
+      "page": "src/app/admin/lectures/page.tsx",
+      "auth": "admin",
+      "maxRequests": 23,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/moderation": {
+      "page": "src/app/admin/moderation/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/preparation-guides": {
+      "page": "src/app/admin/preparation-guides/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/preparation-submissions": {
+      "page": "src/app/admin/preparation-submissions/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/problems": {
+      "page": "src/app/admin/problems/page.tsx",
+      "auth": "admin",
+      "maxRequests": 10,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/questions": {
+      "page": "src/app/admin/questions/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/schedule": {
+      "page": "src/app/admin/schedule/page.tsx",
+      "auth": "admin",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/srs-images": {
+      "page": "src/app/admin/srs-images/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/system": {
+      "page": "src/app/admin/system/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/teachers": {
+      "page": "src/app/admin/teachers/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/telegram": {
+      "page": "src/app/admin/telegram/page.tsx",
+      "auth": "admin",
+      "maxRequests": 12,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/test-import": {
+      "page": "src/app/admin/test-import/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/test-questions": {
+      "page": "src/app/admin/test-questions/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/tests": {
+      "page": "src/app/admin/tests/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/tools": {
+      "page": "src/app/admin/tools/page.tsx",
+      "auth": "admin",
+      "maxRequests": 26,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/trainer-cards": {
+      "page": "src/app/admin/trainer-cards/page.tsx",
+      "auth": "admin",
+      "maxRequests": 16,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/users": {
+      "page": "src/app/admin/users/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/workshop": {
+      "page": "src/app/admin/workshop/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/admin/workshop-convert": {
+      "page": "src/app/admin/workshop-convert/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/ai": {
+      "page": "src/app/ai/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/archive": {
+      "page": "src/app/archive/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/assignments": {
+      "page": "src/app/assignments/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/atlas": {
+      "page": "src/app/atlas/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/attestations": {
+      "page": "src/app/attestations/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/auth/callback": {
+      "page": "src/app/auth/callback/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/bookmarks": {
+      "page": "src/app/bookmarks/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/builder": {
+      "page": "src/app/builder/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/calculators": {
+      "page": "src/app/calculators/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/cards": {
+      "page": "src/app/cards/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/changelog": {
+      "page": "src/app/changelog/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/chemistry": {
+      "page": "src/app/chemistry/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/chemistry/balance": {
+      "page": "src/app/chemistry/balance/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/chemistry/elements": {
+      "page": "src/app/chemistry/elements/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/chemistry/lab": {
+      "page": "src/app/chemistry/lab/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/chemistry/practice": {
+      "page": "src/app/chemistry/practice/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/chemistry/tools": {
+      "page": "src/app/chemistry/tools/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/community": {
+      "page": "src/app/community/page.tsx",
+      "auth": "user",
+      "maxRequests": 15,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/constructors": {
+      "page": "src/app/constructors/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/curriculum": {
+      "page": "src/app/curriculum/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/embryology": {
+      "page": "src/app/embryology/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/english": {
+      "page": "src/app/english/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/extension": {
+      "page": "src/app/extension/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/group": {
+      "page": "src/app/group/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/help": {
+      "page": "src/app/help/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/history": {
+      "page": "src/app/history/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/homework": {
+      "page": "src/app/homework/page.tsx",
+      "auth": "user",
+      "maxRequests": 12,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/invite/[token]": {
+      "page": "src/app/invite/[token]/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/journal": {
+      "page": "src/app/journal/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/labs": {
+      "page": "src/app/labs/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/labs/simulations": {
+      "page": "src/app/labs/simulations/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/latin": {
+      "page": "src/app/latin/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/lectures": {
+      "page": "src/app/lectures/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/lectures/[id]": {
+      "page": "src/app/lectures/[id]/page.tsx",
+      "auth": "user",
+      "maxRequests": 12,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/lectures/[id]/learn": {
+      "page": "src/app/lectures/[id]/learn/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/library": {
+      "page": "src/app/library/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/login": {
+      "page": "src/app/login/page.tsx",
+      "auth": "user",
+      "maxRequests": 10,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/map": {
+      "page": "src/app/map/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/materials": {
+      "page": "src/app/materials/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/materials/source": {
+      "page": "src/app/materials/source/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/mentor": {
+      "page": "src/app/mentor/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/mentor/lecture/[materialId]": {
+      "page": "src/app/mentor/lecture/[materialId]/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/periodic": {
+      "page": "src/app/periodic/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/physiology/digests": {
+      "page": "src/app/physiology/digests/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/physiology/digests/[topic]": {
+      "page": "src/app/physiology/digests/[topic]/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/practice": {
+      "page": "src/app/practice/page.tsx",
+      "auth": "user",
+      "maxRequests": 17,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/progress": {
+      "page": "src/app/progress/page.tsx",
+      "auth": "user",
+      "maxRequests": 13,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/quality": {
+      "page": "src/app/quality/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/reader": {
+      "page": "src/app/reader/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/register": {
+      "page": "src/app/register/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/schedule": {
+      "page": "src/app/schedule/page.tsx",
+      "auth": "user",
+      "maxRequests": 27,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/search": {
+      "page": "src/app/search/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/settings": {
+      "page": "src/app/settings/page.tsx",
+      "auth": "user",
+      "maxRequests": 13,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/settings/data": {
+      "page": "src/app/settings/data/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/sources": {
+      "page": "src/app/sources/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/status": {
+      "page": "src/app/status/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/study": {
+      "page": "src/app/study/page.tsx",
+      "auth": "user",
+      "maxRequests": 24,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/study/import": {
+      "page": "src/app/study/import/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/subjects": {
+      "page": "src/app/subjects/page.tsx",
+      "auth": "user",
+      "maxRequests": 11,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/subjects/[id]": {
+      "page": "src/app/subjects/[id]/page.tsx",
+      "auth": "user",
+      "maxRequests": 35,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/subjects/[id]/attestations/[slug]": {
+      "page": "src/app/subjects/[id]/attestations/[slug]/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/subjects/[id]/colloquium": {
+      "page": "src/app/subjects/[id]/colloquium/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/subjects/[id]/lesson/[n]": {
+      "page": "src/app/subjects/[id]/lesson/[n]/page.tsx",
+      "auth": "public",
+      "maxRequests": 15,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/subjects/[id]/lessons": {
+      "page": "src/app/subjects/[id]/lessons/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/subjects/[id]/tests": {
+      "page": "src/app/subjects/[id]/tests/page.tsx",
+      "auth": "user",
+      "maxRequests": 12,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/teacher": {
+      "page": "src/app/teacher/page.tsx",
+      "auth": "teacher",
+      "maxRequests": 21,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/teacher/preview/[id]": {
+      "page": "src/app/teacher/preview/[id]/page.tsx",
+      "auth": "teacher",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tech": {
+      "page": "src/app/tech/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tests": {
+      "page": "src/app/tests/page.tsx",
+      "auth": "user",
+      "maxRequests": 24,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tests/attempt/[testId]": {
+      "page": "src/app/tests/attempt/[testId]/page.tsx",
+      "auth": "user",
+      "maxRequests": 11,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tests/bank/[id]": {
+      "page": "src/app/tests/bank/[id]/page.tsx",
+      "auth": "user",
+      "maxRequests": 13,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tests/methodical/[id]": {
+      "page": "src/app/tests/methodical/[id]/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tests/preparation/[id]": {
+      "page": "src/app/tests/preparation/[id]/page.tsx",
+      "auth": "user",
+      "maxRequests": 25,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tests/preparation/[id]/oral": {
+      "page": "src/app/tests/preparation/[id]/oral/page.tsx",
+      "auth": "user",
+      "maxRequests": 11,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tests/retest/[attemptId]": {
+      "page": "src/app/tests/retest/[attemptId]/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tickets": {
+      "page": "src/app/tickets/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tools": {
+      "page": "src/app/tools/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tools/punnett": {
+      "page": "src/app/tools/punnett/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/trainers": {
+      "page": "src/app/trainers/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/trainers/diagnosticum": {
+      "page": "src/app/trainers/diagnosticum/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/trainers/feed": {
+      "page": "src/app/trainers/feed/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/trainers/feed/[subject]": {
+      "page": "src/app/trainers/feed/[subject]/page.tsx",
+      "auth": "user",
+      "maxRequests": 12,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/trainers/feed/histology": {
+      "page": "src/app/trainers/feed/histology/page.tsx",
+      "auth": "user",
+      "maxRequests": 10,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/tutor": {
+      "page": "src/app/tutor/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/university": {
+      "page": "src/app/university/page.tsx",
+      "auth": "user",
+      "maxRequests": 10,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/university/import": {
+      "page": "src/app/university/import/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/university/saved": {
+      "page": "src/app/university/saved/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/workshop": {
+      "page": "src/app/workshop/page.tsx",
+      "auth": "user",
+      "maxRequests": 35,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    }
+  }
+}
