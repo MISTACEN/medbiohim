@@ -78,3 +78,6 @@ dups.json
 mb_subject_tests.json
 data/vault-freshness-*.json
 data/vault-graph-*.json
+
+# Сканы химии, сконвертированные из HEIC (воспроизводимо: tools/ocr/heic_to_jpg.py)
+data/chem-scans/

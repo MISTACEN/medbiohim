@@ -71,7 +71,9 @@ def ocr_one(image: Path, lang: str = "rus+eng") -> tuple[str, float]:
 
 
 def run_subject(slug: str, folder: str, args) -> dict:
-    src = VUZ / folder
+    # --src-folder: любая папка (не только «вуз») — так распознаются, например,
+    # сканы химии с рабочего стола и сконвертированные из HEIC JPEG.
+    src = Path(args.src_folder) if getattr(args, "src_folder", None) else VUZ / folder
     if not src.exists():
         return {"subject": slug, "error": f"нет папки {src}"}
     dst = OUT / slug
@@ -136,6 +138,8 @@ def run_subject(slug: str, folder: str, args) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description="OCR сканов «вуз» (страница целиком)")
     ap.add_argument("--subject", choices=sorted(SUBJECTS), help="один предмет")
+    ap.add_argument("--src-folder", help="распознать произвольную папку (путь целиком)")
+    ap.add_argument("--slug", help="имя набора в data/ocr при --src-folder")
     ap.add_argument("--all", action="store_true", help="все предметы")
     ap.add_argument("--limit", type=int, help="не больше N картинок на предмет (проба)")
     ap.add_argument("--min-chars", type=int, default=40, help="меньше этого — считать пустым (по умолчанию 40)")
@@ -145,8 +149,13 @@ def main() -> int:
 
     if not TESSERACT.exists():
         sys.exit(f"tesseract не найден: {TESSERACT}")
+    if args.src_folder:
+        if not args.slug:
+            sys.exit("вместе с --src-folder нужен --slug")
+        run_subject(args.slug, "", args)
+        return 0
     if not args.subject and not args.all:
-        sys.exit("укажите --subject=<slug> или --all")
+        sys.exit("укажите --subject=<slug>, --all или --src-folder с --slug")
 
     targets = [(args.subject, SUBJECTS[args.subject])] if args.subject else list(SUBJECTS.items())
     for slug, folder in targets:
