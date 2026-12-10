@@ -622,7 +622,7 @@ async function gigachatAttempt(cfg, messages, fetcher, temperature, report, star
   report({ id: "gigachat", outcome: "ok", status: response.status, stage: "chat", ms: Date.now() - started });
   const text = payload?.choices?.[0]?.message?.content;
   if (typeof text !== "string" || !text.trim()) throw new AiChatApiError(502, "AI_EMPTY_RESPONSE", "ИИ-провайдер вернул пустой ответ");
-  return { content: text.trim(), provider: cfg.id, model: String(payload?.model || cfg.model) };
+  return { content: text.trim(), provider: cfg.id, model: String(payload?.model || cfg.model), usage: payload?.usage ?? null };
 }
 
 /**
@@ -766,7 +766,7 @@ async function callAiCompletion(cfg, messages, fetcher, temperature = 0.25, repo
     throw new AiChatApiError(502, "AI_EMPTY_RESPONSE", "ИИ-провайдер вернул пустой ответ");
   }
   report({ id: cfg.id, outcome: "ok", status: response.status, ms: Date.now() - started });
-  return { content: text.trim(), provider: cfg.id, model: String(payload?.model || cfg.model) };
+  return { content: text.trim(), provider: cfg.id, model: String(payload?.model || cfg.model), usage: payload?.usage ?? null };
 }
 
 /**

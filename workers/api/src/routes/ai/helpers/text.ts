@@ -2,7 +2,13 @@
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
-export type ProviderResult = { text: string; provider: string; model: string };
+export type ProviderResult = {
+  text: string;
+  provider: string;
+  model: string;
+  /** Служебные данные вызова: сейчас — `usage` (токены) от провайдера. */
+  metadata?: Record<string, unknown>;
+};
 
 /** Режимы ответа тьютора: «точный» держится на лекциях, «быстрый» — без RAG. */
 

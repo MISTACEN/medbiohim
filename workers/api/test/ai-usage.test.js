@@ -100,6 +100,26 @@ test("обёртка пишет успех с провайдером, модел
   assert.equal(row.latency_ms, 250);
 });
 
+test("metadata результата (usage провайдера) доходит до журнала", async () => {
+  // Расход ИИ считается по ai_call_log.metadata.usage. Если обёртка потеряет
+  // metadata, токены снова не запишутся — и стоимость опять будет неизвестна.
+  const client = fakeClient();
+  await withAiCall(
+    env,
+    { route: "POST /ai/chat", feature: "tutor_chat" },
+    async () => ({
+      provider: "groq",
+      model: "openai/gpt-oss-120b",
+      text: "ответ",
+      metadata: { usage: { prompt_tokens: 700, completion_tokens: 120, total_tokens: 820 } },
+    }),
+    { client },
+  );
+  const row = client.rows[0].row;
+  assert.equal(row.provider, "groq");
+  assert.equal(row.metadata.usage.total_tokens, 820);
+});
+
 test("обёртка пишет ошибку с кодом и пробрасывает её дальше", async () => {
   const client = fakeClient();
   const failure = Object.assign(new Error("all providers down"), { code: "AI_UPSTREAM_UNAVAILABLE" });

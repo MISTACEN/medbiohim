@@ -48,7 +48,10 @@ export async function generate(
     ...(unhealthy?.length ? { unhealthy } : {}),
     ...(images?.length ? { images } : {}),
   });
-  return { text: result.content, provider: result.provider, model: result.model };
+  // usage провайдера (токены) кладём в metadata — с 10.12.2026 по нему считается
+  // расход ИИ; раньше он терялся, и стоимость нельзя было посчитать.
+  const usageMeta = result.usage && typeof result.usage === "object" ? { usage: result.usage } : undefined;
+  return { text: result.content, provider: result.provider, model: result.model, metadata: usageMeta };
 }
 
 /**
