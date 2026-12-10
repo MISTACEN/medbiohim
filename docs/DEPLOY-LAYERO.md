@@ -82,3 +82,16 @@ Smoke проверяет health, публичные subjects и ожидаемы
 ## Отдельно: GigaChat proxy
 
 Мини-приложение `integrations/layero-gigachat` и `GIGACHAT_FALLBACK_BASE_URL` — отдельная интеграция для AI upstream. Её Layero-поддомен не является основным хостом сайта и не заменяет обязательный `medbiohim.layero.app`.
+
+
+## C1. GigaChat proxy — отдельный Layero-сервис
+
+Прокси GigaChat на Layero (`integrations/layero-gigachat`) — отдельное мини-приложение и не является вторым хостом основного сайта.
+
+- Worker использует `GIGACHAT_FALLBACK_BASE_URL` как базовый URL прокси, например `https://medbiohim-gigachat.layero.app/gigachat`.
+- При настроенном fallback Worker сначала обращается к прокси и при его недоступности пробует прямой upstream GigaChat.
+- Мини-приложение использует `NODE_EXTRA_CA_CERTS` с CA НУЦ Минцифры; отключение проверки TLS запрещено на production.
+- Basic credentials принадлежат Worker и пересылаются в запросе; прокси не должен хранить копию ключа.
+- Проверять `GET /health`, OAuth и chat completions отдельно от основного сайта.
+
+Этот AI-proxy не заменяет и не удовлетворяет требование обязательного второго frontend-хоста `https://medbiohim.layero.app`.
