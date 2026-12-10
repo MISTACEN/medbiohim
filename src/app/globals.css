@@ -1192,6 +1192,13 @@ button {
   .page-above-nav {
     padding-bottom: calc(var(--bottom-nav-safe) + 24px);
   }
+  /* Шапка тоже: «Войти» / «Регистрация» — вне main, но палец тот же. */
+  header a[class*="flex"],
+  header a[class*="rounded"],
+  header button {
+    min-height: 44px !important;
+  }
+
   /* Телефон: управляющие элементы не меньше 44 px по высоте.
      Проверка 11.12 на живых страницах: кнопки длительности 40 px, «Скрыть ответы»
      38 px, «Исправить вопрос» 34 px, select 38 px, крошки 24 px — всё это

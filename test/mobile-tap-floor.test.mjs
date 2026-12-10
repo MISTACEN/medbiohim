@@ -26,6 +26,8 @@ test("globals.css держит пол 44 px для управляющих эле
   assert.ok(mediaIndex > 0, "нет мобильного медиа-блока");
   const block = css.slice(mediaIndex);
   for (const selector of [
+    "header button",
+    'header a[class*="rounded"]',
     "main button",
     'main [role="button"]',
     "main select",
