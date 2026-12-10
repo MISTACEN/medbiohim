@@ -17,6 +17,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
 import { getLecture, listLectures } from "@/lib/api/content";
+import { useLectureBody } from "./useLectureBody";
 import { listSubjectsCatalog } from "@/lib/api";
 import { listTests } from "@/lib/api/tests";
 import { getSubjectPlan } from "@/lib/api/subjects";
@@ -236,23 +237,10 @@ export function useTopicPage() {
 
   /**
    * У-377: каталог отдаёт лекцию без тела. Как только известен id лекции занятия,
-   * догружаем текст детальным запросом и подмешиваем в строку списка — иначе
-   * читалка ниже рендерила бы пустую лекцию.
+   * догружаем текст детальным запросом — это делает `useLectureBody` (в отдельном
+   * файле: эффект раздувал контроллер за бюджет).
    */
-  const lectureBodyId = String(lecture?.id || "");
-  const lectureHasBody = Boolean(String(lecture?.body_markdown || "").trim());
-  useEffect(() => {
-    if (!lectureBodyId || lectureHasBody) return;
-    let alive = true;
-    void (getLecture(lectureBodyId) as Promise<any>)
-      .then((result) => {
-        const payload = result?.ok ? result.data?.lecture || result.data : null;
-        if (!alive || !payload) return;
-        setLectures((prev) => prev.map((item) => (String(item.id) === lectureBodyId ? { ...item, ...payload } : item)));
-      })
-      .catch(() => undefined);
-    return () => { alive = false; };
-  }, [lectureBodyId, lectureHasBody]);
+  useLectureBody<LectureRow>(lecture, setLectures);
 
   /**
    * Тест темы — только по явным связям: `test_id` кафедрального плана для этой
