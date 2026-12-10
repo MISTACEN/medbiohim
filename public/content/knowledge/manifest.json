@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10112,
     "shards": 40,
-    "bytes": 14659441,
+    "bytes": 14659487,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 652,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4664,
-      "chars": 3057184
+      "chars": 3057218
     },
     {
       "corpus": "material",
@@ -66,8 +66,8 @@
     {
       "group": "public/content/portals/figures",
       "pattern": "*",
-      "count": 107,
-      "bytes": 2100665,
+      "count": 116,
+      "bytes": 2542681,
       "reason": "изображения: текстового слоя нет (подписи — в JSON портала)"
     },
     {
@@ -640,28 +640,28 @@
       "bytes": 27674
     },
     "public/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json": {
-      "sha256": "d8f5167cbf53126c4e5662b870c85953a89d89f388c598d425d23611807294a1",
-      "bytes": 16160
+      "sha256": "dcd122de56b9195c22604b9df2046f11352ced5789e0123467c269d4b84ad909",
+      "bytes": 16986
     },
     "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json": {
-      "sha256": "ca1c2e8228c5ff2d6dfb807161687099ff8f69e4a6e3ae5bd164d3c19bdad186",
-      "bytes": 6522
+      "sha256": "8b8fa183317f2fb84f08b2da68a082db215de9bbe5ec2cfa758f4ffaef670dc4",
+      "bytes": 7403
     },
     "public/content/portals/mc-chemistry-organic-part2-aminy.json": {
-      "sha256": "ba94a8bff4dcfad6b4ab4df05772146d77c52c2e87ff413fd98f1bfafbce2668",
-      "bytes": 4949
+      "sha256": "0373eaaecea910f0ca6363e932459d7fb6f2c19ecb9cebe51f3c166293606fd2",
+      "bytes": 5610
     },
     "public/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
-      "sha256": "35030cc33efeeb8eede9ea23c6a63a4c5a6d5c06bd1aead9f63f84ef7fd16d02",
-      "bytes": 22266
+      "sha256": "d7c6fd91b6188bc2447d94b595a93e164a45fc44b7bd82d9e5428bc1649f1365",
+      "bytes": 23917
     },
     "public/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json": {
-      "sha256": "8c8e0b0a1819885d215ad9702ad5602839f972fab6adce0d63c55144a2c3bb2f",
-      "bytes": 16001
+      "sha256": "e442b54efc311aadefe0feb387dd4008b648f827e410515ca8321878562b9b3b",
+      "bytes": 16937
     },
     "public/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json": {
-      "sha256": "a5b4c5c81c68c400b4336b7c32004b1eb956a8ce83f467466e9e9c46d17190f2",
-      "bytes": 18414
+      "sha256": "3381e46ea73d8384892100e46d3bbd1033443bc6d16b91fc03702987cfa45f91",
+      "bytes": 19570
     },
     "public/content/portals/mc-histology-cito-embriologiya.json": {
       "sha256": "5d6357feb5935903882810ba2326db30842ca27c5a21beb4cbc7da018932ee41",
@@ -696,8 +696,8 @@
       "bytes": 17173
     },
     "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json": {
-      "sha256": "6bc29585177113360dd7e4e593e644cacbcf373b6a453f218552a8d74cc2fb37",
-      "bytes": 19175
+      "sha256": "7ecc6ccae8f2691240873f9c7c5dffdb5f0b5ee08e4cb589e7d91bc4da6329a7",
+      "bytes": 19222
     },
     "public/content/portals/mc-orgchem-chem-kinetics.json": {
       "sha256": "1f2cc099cfa207e8fc592e90ca835390ab978697b4485eb67d5d1f05e6b95916",
@@ -950,7 +950,7 @@
     },
     "chemistry": {
       "chunks": 2341,
-      "bytes": 3280611,
+      "bytes": 3280657,
       "shards": [
         {
           "id": "lectures",
@@ -991,7 +991,7 @@
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 512895,
+          "bytes": 512941,
           "chunks": 553
         }
       ]
