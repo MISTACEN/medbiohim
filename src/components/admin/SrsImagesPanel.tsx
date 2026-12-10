@@ -129,7 +129,7 @@ export function SrsImagesPanel() {
                         className="group relative flex flex-col items-center rounded-xl border border-[var(--border)] p-2 text-left hover:border-indigo-400 hover:bg-indigo-50/50 transition disabled:opacity-50"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={prep.image_url} alt={prep.name} className="h-20 w-full rounded-lg object-cover bg-slate-100" />
+                        <img loading="lazy" decoding="async" src={prep.image_url} alt={prep.name} className="h-20 w-full rounded-lg object-cover bg-slate-100" />
                         <span className="mt-1.5 text-[11px] font-semibold text-slate-800 line-clamp-2 w-full text-center">
                           {prep.name}
                         </span>

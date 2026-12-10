@@ -219,7 +219,7 @@ export function EmCaptionsBulk() {
               <div className="flex flex-wrap items-start gap-3">
                 {row.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={row.imageUrl} alt={`Снимок: ${row.name}`} className="h-16 w-24 shrink-0 rounded-lg object-cover" />
+                  <img loading="lazy" decoding="async" src={row.imageUrl} alt={`Снимок: ${row.name}`} className="h-16 w-24 shrink-0 rounded-lg object-cover" />
                 ) : (
                   <div className="flex h-16 w-24 shrink-0 flex-col items-center justify-center rounded-lg bg-slate-100 text-[10px] text-slate-400">
                     <ImageOff className="h-4 w-4" aria-hidden="true" />

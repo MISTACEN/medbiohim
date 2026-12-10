@@ -289,7 +289,7 @@ export function CaptionPointsEditor() {
           >
             {imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imageUrl} alt={card?.name || "Снимок препарата"} className="block w-full select-none" draggable={false} />
+              <img loading="lazy" decoding="async" src={imageUrl} alt={card?.name || "Снимок препарата"} className="block w-full select-none" draggable={false} />
             ) : (
               <div className="flex h-52 flex-col items-center justify-center gap-1 text-xs text-[var(--muted)]">
                 <ImageOff className="h-5 w-5" aria-hidden="true" />

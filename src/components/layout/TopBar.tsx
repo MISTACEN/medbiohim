@@ -90,7 +90,7 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
         {user ? <><Link href="/settings" className="ml-1 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full text-xs font-bold text-white" style={{ background: "linear-gradient(135deg,#1e40af,var(--primary-solid))" }} title={user.name || "Профиль"} aria-label="Профиль">
           {avatarUrl
             ? /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
+              <img decoding="async" src={avatarUrl} alt="" className="h-full w-full object-cover" />
             : initials}
         </Link><button type="button" onClick={logout} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 transition hover:opacity-80" style={{ color: "var(--muted)" }} title="Выйти"><LogOut className="h-4 w-4" /></button></> : <Link href="/login" className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-sm" style={{ background: "var(--primary-solid)" }}><LogIn className="h-3.5 w-3.5" /> Войти</Link>}
       </div>

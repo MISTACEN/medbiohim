@@ -18,7 +18,7 @@ export function ItemFile({ itemId, file }: { itemId: string; file: { id: string;
     return (
       <a href={url} target="_blank" rel="noreferrer" className="group relative block overflow-hidden rounded-xl border border-[var(--border)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt={file.name} className="h-36 w-full object-cover transition group-hover:scale-[1.02]" />
+        <img loading="lazy" decoding="async" src={url} alt={file.name} className="h-36 w-full object-cover transition group-hover:scale-[1.02]" />
         <span className="absolute inset-x-0 bottom-0 truncate bg-black/55 px-2 py-1 text-[11px] text-white">{file.name}</span>
       </a>
     );
@@ -75,7 +75,7 @@ export function ItemThumb({ itemId, file }: { itemId: string; file: { id: string
       className="block shrink-0 overflow-hidden rounded-xl border border-[var(--border)] sm:w-28"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={url} alt={file.name} className="h-20 w-full object-cover transition hover:scale-[1.03] sm:h-24" />
+      <img loading="lazy" decoding="async" src={url} alt={file.name} className="h-20 w-full object-cover transition hover:scale-[1.03] sm:h-24" />
     </a>
   );
 }

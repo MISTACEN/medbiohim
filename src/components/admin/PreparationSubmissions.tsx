@@ -166,7 +166,7 @@ export function PreparationSubmissions() {
             <li key={item.id} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
               {item.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- подписанная ссылка без известных размеров
-                <img src={item.image} alt={item.name} className="h-52 w-full bg-slate-50 object-contain" />
+                <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="h-52 w-full bg-slate-50 object-contain" />
               ) : (
                 <div className="flex h-52 items-center justify-center bg-slate-50 text-xs text-[var(--muted)]">Нет снимка</div>
               )}

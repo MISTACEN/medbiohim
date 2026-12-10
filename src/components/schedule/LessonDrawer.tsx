@@ -106,7 +106,7 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
                   const image = String(att.mime_type || "").startsWith("image/");
                   const href = String(att.download_url || "");
                   return image && href
-                    ? <a key={att.file_id || index} href={href} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border" title={att.name || "Фото ДЗ"}><img src={href} alt={att.name || "Фото ДЗ"} className="h-28 w-full object-cover" /></a>
+                    ? <a key={att.file_id || index} href={href} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border" title={att.name || "Фото ДЗ"}><img loading="lazy" decoding="async" src={href} alt={att.name || "Фото ДЗ"} className="h-28 w-full object-cover" /></a>
                     : href
                       ? <a key={att.file_id || index} href={href} target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-xs font-semibold">{att.name || "Файл ДЗ"}</a>
                       : <div key={att.file_id || index} className="rounded-lg border px-3 py-2 text-xs opacity-60">{att.name || "Файл ДЗ"}</div>;

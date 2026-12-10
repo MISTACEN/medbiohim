@@ -93,7 +93,7 @@ export function Breadcrumbs() {
 
   return (
     <nav aria-label="Хлебные крошки" className="mb-3 flex flex-wrap items-center gap-1 text-xs text-slate-500">
-      <Link href="/" className="inline-flex min-h-6 items-center gap-0.5 px-0.5 hover:text-indigo-600">
+      <Link href="/" className="inline-flex min-h-11 px-1 sm:min-h-6 sm:px-0.5 items-center gap-0.5 hover:text-indigo-600">
         <Home className="h-3.5 w-3.5" /> Главная
       </Link>
       {crumbs.map((crumb) => (
@@ -105,7 +105,7 @@ export function Breadcrumbs() {
             </span>
           ) : (
             crumb.href ? (
-              <Link href={crumb.href} className="inline-flex min-h-6 items-center px-0.5 hover:text-indigo-600">
+              <Link href={crumb.href} className="inline-flex min-h-11 px-1 sm:min-h-6 sm:px-0.5 items-center hover:text-indigo-600">
                 {crumb.label || "…"}
               </Link>
             ) : (

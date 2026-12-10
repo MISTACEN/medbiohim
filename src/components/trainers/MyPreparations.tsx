@@ -290,7 +290,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
             <p className="text-xs font-semibold text-indigo-700">Тренировка · {study.index + 1} из {study.queue.length}</p>
             <button type="button" onClick={() => setStudy(null)} className="text-xs font-semibold text-[var(--muted)]">Закрыть</button>
           </div>
-          {current.image ? <img src={current.image} alt={study.open ? current.name : "Свой препарат"} className="mt-3 max-h-[420px] w-full rounded-xl object-contain" /> : <p className="mt-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-sm text-[var(--muted)]">У этой карточки нет фото.</p>}
+          {current.image ? <img loading="lazy" decoding="async" src={current.image} alt={study.open ? current.name : "Свой препарат"} className="mt-3 max-h-[420px] w-full rounded-xl object-contain" /> : <p className="mt-3 rounded-xl border border-dashed border-[var(--border)] p-6 text-sm text-[var(--muted)]">У этой карточки нет фото.</p>}
           {study.open ? (
             <div className="mt-3 space-y-1 text-sm">
               <p className="text-lg font-extrabold">{current.name}</p>
@@ -313,7 +313,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <li key={item.id} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
-              {item.image ? <img src={item.image} alt={item.name} className="h-40 w-full object-cover" /> : <div className="flex h-40 flex-col items-center justify-center gap-1 bg-slate-50 px-2 text-center text-xs text-[var(--muted)]">
+              {item.image ? <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="h-40 w-full object-cover" /> : <div className="flex h-40 flex-col items-center justify-center gap-1 bg-slate-50 px-2 text-center text-xs text-[var(--muted)]">
                     <span>Фото не загружено</span>
                     <span className="text-[10px]">добавьте снимок через «Изменить»</span>
                   </div>}

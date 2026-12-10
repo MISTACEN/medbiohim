@@ -488,7 +488,7 @@ export function TrainerCardEditor() {
                 >
                   {primaryUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={primaryUrl} alt={card.name} className="block w-full" draggable={false} />
+                    <img loading="lazy" decoding="async" src={primaryUrl} alt={card.name} className="block w-full" draggable={false} />
                   ) : (
                     <div className="flex h-40 items-center justify-center text-xs text-slate-400">Изображение недоступно</div>
                   )}
@@ -545,7 +545,7 @@ export function TrainerCardEditor() {
                 <div key={image.id} className="flex items-start gap-2 rounded-xl border border-[var(--border)] p-2">
                   {imageUrls[image.id] ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={imageUrls[image.id] as string} alt={image.caption || card.name} className="h-16 w-24 rounded-lg object-cover" />
+                    <img loading="lazy" decoding="async" src={imageUrls[image.id] as string} alt={image.caption || card.name} className="h-16 w-24 rounded-lg object-cover" />
                   ) : (
                     <div className="flex h-16 w-24 items-center justify-center rounded-lg bg-slate-100 text-[10px] text-slate-400">нет</div>
                   )}

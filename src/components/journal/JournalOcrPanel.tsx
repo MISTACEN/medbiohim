@@ -114,7 +114,7 @@ export function JournalOcrPanel({ initialName = "" }: { initialName?: string }) 
         </div>
         {preview && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="Фото журнала" className="max-h-64 w-auto rounded-xl border object-contain" />
+          <img loading="lazy" decoding="async" src={preview} alt="Фото журнала" className="max-h-64 w-auto rounded-xl border object-contain" />
         )}
         {error && <p className="rounded-xl bg-[var(--status-critical-bg)] p-2 text-sm text-[var(--status-critical-fg)]">{error}</p>}
       </section>

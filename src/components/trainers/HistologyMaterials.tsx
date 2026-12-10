@@ -283,7 +283,7 @@ function DocumentView({ blob, title }: { blob: Blob; title: string }) {
             // The image list comes from a parsed DOCX/HTML document and has no
             // stable dimensions, so next/image's layout model does not fit here.
             // eslint-disable-next-line @next/next/no-img-element
-            return <img key={index} src={src} alt={`Иллюстрация ${index + 1} к материалу «${title}»`} className="mx-auto max-h-[70vh] rounded-xl border object-contain" />;
+            return <img loading="lazy" decoding="async" key={index} src={src} alt={`Иллюстрация ${index + 1} к материалу «${title}»`} className="mx-auto max-h-[70vh] rounded-xl border object-contain" />;
           })}
         </div>
       ) : null}

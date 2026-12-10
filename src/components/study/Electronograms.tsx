@@ -242,7 +242,7 @@ export function ElectronogramPrintSheet({ ems }: { ems: Electronogram[] }) {
         {ems.map((em) => (
           <article key={em.id} className="break-inside-avoid border border-black p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={emSrc(em.file)} alt={em.name} className="h-48 w-full object-contain" />
+            <img loading="lazy" decoding="async" src={emSrc(em.file)} alt={em.name} className="h-48 w-full object-contain" />
             <p className="mt-1 text-sm font-bold">No{em.n}. {em.name}</p>
             <p className="mt-1 text-xs">{em.labels}</p>
           </article>

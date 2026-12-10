@@ -312,7 +312,7 @@ export function StudyTrainer() {
                   <button type="button" onClick={() => { setEmOpen((emOpen + 1) % ems.length); setRevealed(false); }} className="rounded-xl border px-3 py-1.5">→</button>
                 </div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={emImage(ems[emOpen].file)} alt={`Электронограмма №${ems[emOpen].n}`} className="mt-2 w-full rounded-xl border border-[var(--border)] bg-black" />
+                <img loading="lazy" decoding="async" src={emImage(ems[emOpen].file)} alt={`Электронограмма №${ems[emOpen].n}`} className="mt-2 w-full rounded-xl border border-[var(--border)] bg-black" />
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" onClick={reveal} className="btn-primary text-sm">Показать название и подписи</button>
                   <button type="button" onClick={() => markEm(ems[emOpen].id)} className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold">
@@ -595,7 +595,7 @@ function KrEm({ em, rating, onRate, onFinish }: { em: Em | undefined; rating: Ru
     <div className="card p-4">
       <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Электронограмма</p>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={emImage(em.file)} alt="Электронограмма" className="mt-2 w-full rounded-xl border border-[var(--border)] bg-black" />
+      <img loading="lazy" decoding="async" src={emImage(em.file)} alt="Электронограмма" className="mt-2 w-full rounded-xl border border-[var(--border)] bg-black" />
       <button type="button" onClick={() => setOpen(true)} className="btn-primary mt-3 text-sm">Показать название и подписи</button>
       {open && (
         <div className="mt-3 rounded-xl bg-[var(--background)] p-3 text-sm">

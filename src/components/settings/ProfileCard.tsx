@@ -55,7 +55,7 @@ export function ProfileCard({
         >
           {avatarPreview
             ? /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={avatarPreview} alt="Аватар" className="h-full w-full object-cover" />
+              <img loading="lazy" decoding="async" src={avatarPreview} alt="Аватар" className="h-full w-full object-cover" />
             : String(String(fullName || fallbackName || "?").trim().charAt(0) || "?").toUpperCase()}
         </div>
         <div className="min-w-0 space-y-2">

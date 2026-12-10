@@ -379,12 +379,12 @@ body {
   /* Белый текст кнопки держит AA только на более тёмном шаге бренда, поэтому
      градиент идёт от --primary-solid/--accent-solid; hover меняет сам градиент,
      а не opacity (она смешивает и текст, и подложку, роняя контраст). */
-  .btn-primary { @apply rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]; color: var(--on-primary); background: linear-gradient(135deg, var(--primary-solid), var(--accent-solid)); }
-  .btn-secondary { @apply rounded-xl border px-4 py-2.5 text-sm font-semibold transition; border-color: var(--border); color: var(--on-primary-soft); background: var(--card); }
-  .btn-pill { @apply rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition; color: var(--on-primary); background: linear-gradient(135deg, var(--primary-solid), var(--accent-solid)); }
+  .btn-primary { @apply min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]; color: var(--on-primary); background: linear-gradient(135deg, var(--primary-solid), var(--accent-solid)); }
+  .btn-secondary { @apply min-h-11 rounded-xl border px-4 py-2.5 text-sm font-semibold transition; border-color: var(--border); color: var(--on-primary-soft); background: var(--card); }
+  .btn-pill { @apply min-h-11 rounded-full px-5 py-2.5 text-sm font-semibold shadow-sm transition; color: var(--on-primary); background: linear-gradient(135deg, var(--primary-solid), var(--accent-solid)); }
   /* Этап D: опасное действие. Геометрия и поведение — как у .btn-primary,
      меняется только тон (критический статус темы). */
-  .btn-danger { @apply rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]; color: var(--on-primary); background: var(--danger-solid); }
+  .btn-danger { @apply min-h-11 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition active:scale-[0.98]; color: var(--on-primary); background: var(--danger-solid); }
   .hero-banner { @apply relative overflow-hidden rounded-2xl p-6 shadow-sm sm:p-8; background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); box-shadow: var(--glass-shadow); backdrop-filter: blur(16px); }
   .page-title { @apply text-2xl font-bold tracking-tight sm:text-3xl; color: var(--text); }
   .page-subtitle { @apply mt-1 text-sm; color: var(--muted); }
@@ -1192,6 +1192,27 @@ button {
   .page-above-nav {
     padding-bottom: calc(var(--bottom-nav-safe) + 24px);
   }
+  /* Телефон: управляющие элементы не меньше 44 px по высоте.
+     Проверка 11.12 на живых страницах: кнопки длительности 40 px, «Скрыть ответы»
+     38 px, «Исправить вопрос» 34 px, select 38 px, крошки 24 px — всё это
+     промахивается пальцем. Текстовые ссылки внутри абзацев (display: inline) не
+     трогаем: WCAG 2.5.5 их прямо исключает, а растягивание рвёт набор строки. */
+  main button,
+  main [role="button"],
+  main select,
+  main input[type="checkbox"],
+  main input[type="radio"],
+  /* Ссылки-строки и «чипсы»: и flex-раскладка, и rounded-full-кнопки.
+     Текстовые ссылки в абзацах сюда не попадают — у них нет таких классов. */
+  main a[class*="flex"],
+  main a[class*="rounded-full"] {
+    min-height: 44px;
+  }
+  /* Иконка-кнопка без подписи остаётся квадратной, но не меньше 44×44. */
+  main button:has(> svg:only-child) {
+    min-width: 44px;
+  }
+
   /* Ряд главных кнопок липнет НИЖЕ контента, но ВЫШЕ меню. */
   .cta-above-nav {
     position: sticky;
