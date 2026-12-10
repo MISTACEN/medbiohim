@@ -1,0 +1,5061 @@
+{
+ "generated_at": "2026-12-09T09:13:43+00:00",
+ "total": 201,
+ "plan": [
+  {
+   "source_key": "dvgmu-2016-p1-1.1:23",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "2,3-дигидроксибутандиовая кислота",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "третбутилхлорид",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "23",
+      "label": "2,3-дигидроксибутандиовая кислота"
+     },
+     {
+      "key": "24",
+      "label": "трет-бутилхлорид"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:1",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "π, π-",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "р, π-",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "1",
+      "label": "π,π-"
+     },
+     {
+      "key": "2",
+      "label": "p,π-"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:3",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "π, π-",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "р, π-",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "3",
+      "label": "π,π-"
+     },
+     {
+      "key": "4",
+      "label": "p,π-"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:5",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "π, π-",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "р, π-",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "5",
+      "label": "π,π-"
+     },
+     {
+      "key": "6",
+      "label": "p,π-"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:7",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "π, π-",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "р, π-",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "7",
+      "label": "π,π-"
+     },
+     {
+      "key": "8",
+      "label": "p,π-"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:9",
+   "changes": {
+    "answer": "-J?-М"
+   },
+   "before": {
+    "answer": "-I, -M"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:10",
+   "changes": {
+    "answer": "-J"
+   },
+   "before": {
+    "answer": "-I"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:11",
+   "changes": {
+    "answer": "-J"
+   },
+   "before": {
+    "answer": "-I"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:12",
+   "changes": {
+    "answer": "+М"
+   },
+   "before": {
+    "answer": "+M"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:15",
+   "changes": {
+    "answer": "4"
+   },
+   "before": {
+    "answer": "NH₂ и CH₃ (п-толуидин)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:17",
+   "changes": {
+    "answer": "1"
+   },
+   "before": {
+    "answer": "OH и NH₂"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:18",
+   "changes": {
+    "answer": "2"
+   },
+   "before": {
+    "answer": "CN и COOCH₃"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:27",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₃COOH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂ =CH-COOH",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "27",
+      "label": "CH₃-COOH"
+     },
+     {
+      "key": "28",
+      "label": "CH₂=CH-COOH"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:2",
+   "changes": {
+    "answer": "σ-диастереомерия"
+   },
+   "before": {
+    "answer": "σ- диастереомеры"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:5",
+   "changes": {
+    "answer": "σ-диастереомеры"
+   },
+   "before": {
+    "answer": "в ключе напечатано «σ-диастереомеры», по смыслу вопроса — энантиомеры"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:24",
+   "changes": {
+    "answer": "В"
+   },
+   "before": {
+    "answer": "удельное вращение"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:32",
+   "changes": {
+    "answer": "А"
+   },
+   "before": {
+    "answer": "5"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:33",
+   "changes": {
+    "answer": "5"
+   },
+   "before": {
+    "answer": "4"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:35",
+   "changes": {
+    "answer": "4"
+   },
+   "before": {
+    "answer": "1"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:36",
+   "changes": {
+    "answer": "1"
+   },
+   "before": {
+    "answer": "4"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:37",
+   "changes": {
+    "answer": "4"
+   },
+   "before": {
+    "answer": "3"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:38",
+   "changes": {
+    "answer": "3"
+   },
+   "before": {
+    "answer": "4"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:13",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Бренстеда",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Льюиса",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "13",
+      "label": "Бренстеда"
+     },
+     {
+      "key": "14",
+      "label": "Люиса"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:19",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "основание Бренстеда",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "кислота Льюиса",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "19",
+      "label": "основание Бренстеда"
+     },
+     {
+      "key": "20",
+      "label": "кислота Люиса"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:22",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "уксусная кислота",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "хлоруксусная кислота",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "трихлоруксусная кислота",
+      "correct": false
+     }
+    ],
+    "answer": "123"
+   },
+   "before": {
+    "options": [
+     {
+      "key": "1",
+      "label": "трихлоруксусная кислота"
+     },
+     {
+      "key": "2",
+      "label": "уксусная кислота"
+     },
+     {
+      "key": "3",
+      "label": "хлоруксусная кислота"
+     }
+    ],
+    "answer": "231"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:23",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "фенол",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "п-аминофенол",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "нитрофенол",
+      "correct": false
+     }
+    ],
+    "answer": "213"
+   },
+   "before": {
+    "options": [
+     {
+      "key": "1",
+      "label": "нитрофенол"
+     },
+     {
+      "key": "2",
+      "label": "фенол"
+     },
+     {
+      "key": "3",
+      "label": "п-аминофенол"
+     }
+    ],
+    "answer": "321"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:25",
+   "changes": {
+    "answer": "123"
+   },
+   "before": {
+    "answer": "132"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:28",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "анилин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "п-метоксианилин",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "п-нитроанилин",
+      "correct": false
+     }
+    ],
+    "answer": "312"
+   },
+   "before": {
+    "options": [
+     {
+      "key": "1",
+      "label": "п-нитроанилин"
+     },
+     {
+      "key": "2",
+      "label": "анилин"
+     },
+     {
+      "key": "3",
+      "label": "п-метоксианилин"
+     }
+    ],
+    "answer": "123"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:33",
+   "changes": {
+    "answer": "Ионная"
+   },
+   "before": {
+    "answer": "в ключе: «Ионная» (по смыслу вопроса обычно называют водородной)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:35",
+   "changes": {
+    "answer": "C₂H₅OH, CH₃O-CH₃"
+   },
+   "before": {
+    "answer": "C₂H₅OH, CH₃-O-CH₃"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:36",
+   "changes": {
+    "answer": "НОН"
+   },
+   "before": {
+    "answer": "H-O-H"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:50",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "С-Н ароматического кольца",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "аминогруппа",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "метиленовая группа (-CH₂-)",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "фенольный гидроксил",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "спиртовый гидроксил",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "C-H ароматического кольца",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "аминогруппа",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "метиленовая группа (-CH₂-)",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "фенольный гидроксил",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "спиртовый гидроксил",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:1",
+   "changes": {
+    "answer": "ИК-"
+   },
+   "before": {
+    "answer": "ЯМР ¹³C (восстановлено по смыслу, ключ в скане нечёткий)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:2",
+   "changes": {
+    "answer": "ЯМР-"
+   },
+   "before": {
+    "answer": "масс-спектрометрия"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:3",
+   "changes": {
+    "answer": "Масс-спектрометрия"
+   },
+   "before": {
+    "answer": "масс-спектрометрия (по смыслу)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:4",
+   "changes": {
+    "answer": "ИК-"
+   },
+   "before": {
+    "answer": "ПМР (по смыслу, ключ нечёткий)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:5",
+   "changes": {
+    "answer": "ИК-"
+   },
+   "before": {
+    "answer": "ИК-спектроскопия (по смыслу)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:6",
+   "changes": {
+    "answer": "УФ-"
+   },
+   "before": {
+    "answer": "УФ-спектроскопия (по смыслу)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:7",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "УФ-",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "рентгено-структурный",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "7",
+      "label": "УФ-"
+     },
+     {
+      "key": "8",
+      "label": "рентгено- структурный. Источник излучения"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:9",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "ЯМР¹⁷О-",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "ИК",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "9",
+      "label": "ЯМР ¹⁷O-"
+     },
+     {
+      "key": "10",
+      "label": "ИК. Источник излучения"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:25",
+   "changes": {
+    "answer": "Хим. сдвиги протонов"
+   },
+   "before": {
+    "answer": "химические сдвиги протонов"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:28",
+   "changes": {
+    "answer": "Хим. сдвиги ядер ¹³С"
+   },
+   "before": {
+    "answer": "химические сдвиги ядер ¹³C"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:5",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "(CH₃)₃C-CH₂-",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH-CH₂-CH₃ (CH₃ при втором атоме)",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "5",
+      "label": "(CH₃)₃C-CH₂-"
+     },
+     {
+      "key": "6",
+      "label": "CH₃- CH(•)-CH₂-CH₃"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:13",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пропан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "изобутан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "13",
+      "label": "пропан"
+     },
+     {
+      "key": "14",
+      "label": "изобутан. Продукт бромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:15",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "циклопропан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "бутан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "15",
+      "label": "циклопропан"
+     },
+     {
+      "key": "16",
+      "label": "бутан. Продукт бромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:17",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "циклобутан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "изобутан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "17",
+      "label": "циклобутан"
+     },
+     {
+      "key": "18",
+      "label": "изобутан. Продукт бромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:19",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "2-метилбутан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "циклопропан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "19",
+      "label": "2-метилбутан"
+     },
+     {
+      "key": "20",
+      "label": "циклопропан. Продукт бромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:21",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "2-метилпропан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "циклопентан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "21",
+      "label": "2-метилпропан"
+     },
+     {
+      "key": "22",
+      "label": "циклопентан. Продукт бромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:34",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пространственные изомеры",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пространственные",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:35",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пространственные изомеры",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пространственные",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:36",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "пространственные изомеры",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "пространственные",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:37",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пространственные изомеры",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гомологи",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "межклассовые изомеры",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "геометрические изомеры",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "изомеры разветвления цепи",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пространственные",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:48",
+   "changes": {
+    "answer": "(см. рисунок)"
+   },
+   "before": {
+    "answer": "проекция Ньюмена (рисунок в ключе, стр. 115 скана)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:49",
+   "changes": {
+    "answer": "(см. рисунок)"
+   },
+   "before": {
+    "answer": "проекция Ньюмена (рисунок в ключе, стр. 115 скана)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:50",
+   "changes": {
+    "answer": "(см. рисунок)"
+   },
+   "before": {
+    "answer": "проекция Ньюмена (рисунок в ключе, стр. 115 скана) Рисунки к заданиям 9–12, 42–45 темы 3.1 и проекции Ньюмена из ключа к 48–50 (вырезаны из скана)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:7",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "с изолированными связями",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "с сопряженными связями",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "7",
+      "label": "с изолированными связями"
+     },
+     {
+      "key": "8",
+      "label": "с сопряжёнными связями. Структурная"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:9",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-CH₂-CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂=CH-COOH",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "9",
+      "label": "CH₂=CH-CH₂-CH₃"
+     },
+     {
+      "key": "10",
+      "label": "CH₂=CH-COOH. Продукт гидробромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:11",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-OCH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂=CH-COH",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "11",
+      "label": "CH₂=CH-OCH₃"
+     },
+     {
+      "key": "12",
+      "label": "CH₂=CH-COH. Продукт гидробромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:13",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-NO₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂=CH-NH₂",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "13",
+      "label": "CH₂=CH-NO₂"
+     },
+     {
+      "key": "14",
+      "label": "CH₂=CH-NH₂. Продукт гидробромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:15",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂=CH-OCH₃",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "15",
+      "label": "CH₂=CH-CH₃"
+     },
+     {
+      "key": "16",
+      "label": "CH₂=CH-OCH₃. Продукт гидробромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:17",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-COOH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂=CH-OCH₃",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "17",
+      "label": "CH₂=CH-COOH"
+     },
+     {
+      "key": "18",
+      "label": "CH₂=CH-OCH₃. Продукт гидробромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:19",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-COOCH₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂=CH-CO-COOH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₂=CH-CN",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₂=CH-NH₂",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "CH₂=CH-Cl",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-COOCH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₂=CH-CO-COOH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₂=CH-CN",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₂=CH-NH₂",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "CH₂=CH-Cl",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:32",
+   "changes": {
+    "answer": "2"
+   },
+   "before": {
+    "answer": "2 Рисунки к заданиям 26–32 темы 3.2 (вырезаны из скана; варианты 1–5 слева направо)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:42",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "бутин-1 и бутин-2",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "гексен и циклогексан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "42",
+      "label": "бутин-1 и бутин-2"
+     },
+     {
+      "key": "43",
+      "label": "гексен и циклогексан. Реагент"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:44",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "этилен и пропан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "гексин-1 и циклогексен",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "44",
+      "label": "этилен и пропан"
+     },
+     {
+      "key": "45",
+      "label": "гексин-1 и циклогексен. Реагент"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:49",
+   "changes": {
+    "answer": "A<sub>E</sub>"
+   },
+   "before": {
+    "answer": "A_E (электрофильное присоединение)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:7",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "бутадиен-1,3",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "циклобутан",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "циклогесадиен-1,3",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "нафталин",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "циклогексан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "бутадиен-1,3",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "циклобутан",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "циклогексадиен-1,3",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "нафталин",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "циклогексан",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:8",
+   "changes": {
+    "answer": "S<sub>E</sub>"
+   },
+   "before": {
+    "answer": "S_E (электрофильное замещение)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:13",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "природный газ",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "остатки горных пород",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "торф",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "нефть",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "серный колчадан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "природный газ",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "остатки горных пород",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "торф",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "нефть",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "серный колчедан",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:14",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "ацетилен",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "бензол",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "14",
+      "label": "ацетилен"
+     },
+     {
+      "key": "15",
+      "label": "бензол. Гибридизация атомов углерода"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:16",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "диены",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "арены",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "16",
+      "label": "диены"
+     },
+     {
+      "key": "17",
+      "label": "арены. Механизмы наиболее характерных реакций"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:33",
+   "changes": {
+    "answer": "3-формилбензойная кислота"
+   },
+   "before": {
+    "answer": "по ключу напечатано «3-формилбензойная кислота» (по смыслу — 3- формилбензолсульфокислота)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:11",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₃-CH(CH₃)-CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH₂-CH₃",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "11",
+      "label": "CH₃-CH(CH₃)-CH₃ (изобутан)"
+     },
+     {
+      "key": "12",
+      "label": "CH₃-CH₂-CH₃. Основной продукт монохлорирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:15",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=C(CH₃)-CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH₂-CH=CH₂",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "15",
+      "label": "CH₂=C(CH₃)-CH₃"
+     },
+     {
+      "key": "16",
+      "label": "CH₃-CH₂- CH=CH₂. Продукт гидрохлорирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:17",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH₂-C(CH₃)=CH₂",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "17",
+      "label": "CH₂=CH-CH₃"
+     },
+     {
+      "key": "18",
+      "label": "CH₃-CH₂- C(CH₃)=CH₂. Продукт гидрохлорирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:19",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CH-CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-C(CH₃)=CH-CH₃",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "19",
+      "label": "CH₂=CH-CH₃"
+     },
+     {
+      "key": "20",
+      "label": "CH₃- C(CH₃)=CH-CH₃. Продукт гидробромирования"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:33",
+   "changes": {
+    "answer": "A<sub>E</sub>"
+   },
+   "before": {
+    "answer": "A_E"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:34",
+   "changes": {
+    "answer": "A<sub>E</sub>"
+   },
+   "before": {
+    "answer": "A_E"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:35",
+   "changes": {
+    "answer": "E"
+   },
+   "before": {
+    "answer": "в ключе напечатано «Е» (реакция идёт по правилу Зайцева, механизм элиминирования E)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:40",
+   "changes": {
+    "answer": "4"
+   },
+   "before": {
+    "answer": "4 Рисунки к заданиям 36–40 темы 3.4 (вырезаны из скана; варианты 1–5 слева направо)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:43",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "бутен-2",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "2,3-диметилбутен-2",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "бутен1",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "3,3-диметилбутен-1",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "2-метилбутен-1",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "бутен-2",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "2,3-диметилбутен-2",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "бутен-1",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "3,3-диметилбутен-1",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "2- метилбутен-1",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:45",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "толуол+ хлор (hv)→",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "толуол + хлор (AlCl₃)→",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "45",
+      "label": "толуол + хлор (hν)"
+     },
+     {
+      "key": "46",
+      "label": "толуол + хлор (AlCl₃). Продукт реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:47",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пропен+ Cl₂ (hv)→",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "пропен+ Cl₂ (AlCl₃)→",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "47",
+      "label": "пропен + Cl₂ (hν)"
+     },
+     {
+      "key": "48",
+      "label": "пропен + Cl₂ (AlCl₃). Продукт реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:54",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "простых эфиров симм. и несимм. строения R₁-X + R₂ONa(спирт. р-р) → R₁-OR₂",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "спиртов R-X + NaOH(водн. р-р) → R-OH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "сложных эфиров R₁-X + R₂COONa → R₁COOR₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "тиолов R-X + NaSH → R-SH",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "галогеноуглеводородов из солей карбоновых кислот R-COOAg +Br₂ → R-Br +CO₂+ AgBr",
+      "correct": false
+     }
+    ],
+    "answer": "простых эфиров симм. и несимм. строения R₁-X + R₂ONa(спирт. р-р) → R₁-OR₂"
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "простых эфиров симметричного и несимметричного строения R₁-X + R₂ONa(спирт. р-р) → R₁-OR₂",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "спиртов R-X + NaOH(водн. р-р) → R-OH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "сложных эфиров R₁-X + R₂COONa → R₁COOR₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "тиолов R-X + NaSH → R-SH",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "галогеноуглеводородов из солей карбоновых кислот R-COOAg + Br₂ → R-Br + CO₂ + AgBr",
+      "correct": false
+     }
+    ],
+    "answer": "простых эфиров симметричного и несимметричного строения R₁-X + R₂ONa(спирт. р-р) → R₁-OR₂"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:67",
+   "changes": {
+    "answer": "-J"
+   },
+   "before": {
+    "answer": "-I"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:70",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CCl-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃Cl",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₂=CHCl",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "CHCl₃",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "HCOOH",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₂=CCl-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃Cl",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₂=CHCl",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "CHCl₃",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "HCOH",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:71",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пропилхлорид —NaOH спирт→",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "этилбензол + Cl₂ —hv→",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "71",
+      "label": "пропилхлорид + NaOH (спирт.)"
+     },
+     {
+      "key": "72",
+      "label": "этилбензол + Cl₂ (hν). Названия продуктов реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:18",
+   "changes": {
+    "answer": "4"
+   },
+   "before": {
+    "answer": "бутантриол-1,2,3 (в ключе напечатана цифра «4»)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:23",
+   "changes": {
+    "answer": "2-этоксиметилпропан"
+   },
+   "before": {
+    "answer": "2-этокси-2-метилпропан (в ключе: «2-этоксиметилпропан»)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:25",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "(CH₃)CH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH=CH-CH₃",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "C₆H₅-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₂-CH₂-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃-C(CH₃)=CH₂",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "(CH₃)₃CH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH=CH-CH₃",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "C₆H₅-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₂-CH₂-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃- C(CH₃)=CH₂",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:26",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "(CH₃)CH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH=CH-CH₃",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₂-CH₂-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃-CH(CH₃)-O-CH(CH₃)-CH₃",
+      "correct": true
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "(CH₃)₃CH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH=CH-CH₃",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₂-CH₂-CH=CH₂",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃- CH(CH₃)-O-CH(CH₃)-CH₃",
+      "correct": true
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:27",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "(CH₃)COH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH=CH-CH₃",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃-COOH",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₃-CH₂-O-CH₃",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃-CH(CH₃)-O-OC-CH₂-CH₃",
+      "correct": true
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "(CH₃)₃COH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃-CH=CH-CH₃",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃-COOH",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₃-CH₂-O-CH₃",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃-CH(CH₃)- O-OC-CH₂-CH₃",
+      "correct": true
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:45",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Глицерин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Фенол",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "45",
+      "label": "глицерин"
+     },
+     {
+      "key": "46",
+      "label": "фенол. Реагенты для идентификации"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:47",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Этанол",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Фенол",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "47",
+      "label": "этанол"
+     },
+     {
+      "key": "48",
+      "label": "фенол. Реагенты для идентификации"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:49",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Этанол",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Фенол",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "49",
+      "label": "этанол"
+     },
+     {
+      "key": "50",
+      "label": "фенол. Реагенты для идентификации"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:53",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Глицерин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Фенол",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "53",
+      "label": "глицерин"
+     },
+     {
+      "key": "54",
+      "label": "фенол. Реагенты для идентификации"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:59",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "ClCOCH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "C₆H₆",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃OCH₃",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "HOC₂H₅",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "HCON",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "ClCOCH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "C₆H₆",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃OCH₃",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "HOC₂H₅",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "HCOH",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:78",
+   "changes": {
+    "answer": "Пронантриол-1,2,3"
+   },
+   "before": {
+    "answer": "пропантриол-1,2,3 (глицерин)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:1",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "первичный ароматический",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "вторичный алифатический",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "1",
+      "label": "первичный ароматический"
+     },
+     {
+      "key": "2",
+      "label": "вторичный алифатический. Представитель"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:3",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "вторичный жирноароматический",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "первичный алифатический",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "3",
+      "label": "вторичный жирноароматический"
+     },
+     {
+      "key": "4",
+      "label": "первичный алифатический. Представитель"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:5",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "вторичный жирноароматический",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "третичный алифатический",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "5",
+      "label": "вторичный жирноароматический"
+     },
+     {
+      "key": "6",
+      "label": "третичный алифатический. Представитель"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:7",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "NH₂-NH₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "NH₂-CO-NHNH₂",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "7",
+      "label": "NH₂-NH₂"
+     },
+     {
+      "key": "8",
+      "label": "NH₂-CO- NHNH₂. Производное карбонильных соединений"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:9",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "NH₂-OH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "NH₂-CS-NHNH₂",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "9",
+      "label": "NH₂-OH"
+     },
+     {
+      "key": "10",
+      "label": "NH₂-CS- NHNH₂. Производное карбонильных соединений"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:15",
+   "changes": {
+    "answer": "5"
+   },
+   "before": {
+    "answer": "C₆H₅-NH₃⁺Cl⁻"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:16",
+   "changes": {
+    "answer": "3"
+   },
+   "before": {
+    "answer": "C₆H₅-NO₂"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:23",
+   "changes": {
+    "answer": "A<sub>N</sub>E"
+   },
+   "before": {
+    "answer": "A_N-E"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:24",
+   "changes": {
+    "answer": "2"
+   },
+   "before": {
+    "answer": "X = NH"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:26",
+   "changes": {
+    "answer": "5"
+   },
+   "before": {
+    "answer": "X = N-C₆H₅"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:28",
+   "changes": {
+    "answer": "3"
+   },
+   "before": {
+    "answer": "X = N-OH"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:42",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "C₆H₅CHO+C₂H₅NH₂→",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "C₆H₅COCl+C₂H₅NH₂→",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "42",
+      "label": "C₆H₅CHO + C₂H₅NH₂ →"
+     },
+     {
+      "key": "43",
+      "label": "C₆H₅COCl + C₂H₅NH₂ →. Продукты реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:44",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "третичный амин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "вторичный амин",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "44",
+      "label": "третичный амин"
+     },
+     {
+      "key": "45",
+      "label": "вторичный амин. Схема реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:48",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "первичный алифатический амин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "первичный ароматический амин",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "48",
+      "label": "первичный алифатический амин"
+     },
+     {
+      "key": "49",
+      "label": "первичный ароматический амин. Схема реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:5",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "п-метиланилин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "бутанамин-2",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "5",
+      "label": "п-метиланилин"
+     },
+     {
+      "key": "6",
+      "label": "бутанамин-2. Продукт взаимодействия амина с HNO₂"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:9",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "диазосоставляющая",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "азосоставляющая",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "рН среды",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "9",
+      "label": "диазосоставляющая"
+     },
+     {
+      "key": "10",
+      "label": "азосоставляющая"
+     },
+     {
+      "key": "11",
+      "label": "pH среды"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:12",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "диазосоставляющая",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "азосоставляющая",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "рН среды",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "12",
+      "label": "диазосоставляющая"
+     },
+     {
+      "key": "13",
+      "label": "азосоставляющая"
+     },
+     {
+      "key": "14",
+      "label": "pH среды"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:16",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "первичных ароматических аминов с HNO₂ при пониженной температуре",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "первичных ароматических аминов с HNO₃ при пониженной температуре",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "вторичных алифатических аминов с HNO₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "третичных ароматических аминов с HNO₂ при пониженной температуре",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "первичных алифатических аминов с HNO₂ при пониженной температуре",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "первичных ароматических аминов с HNO₂ при пониженной температуре",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "первичных ароматических аминов с HNO₃ при пониженной температуре",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "вторичных алифатических аминов с HNO₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "третичных ароматических аминов с HNO₂ при пониженной температуре",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "первичных алифатических аминов с HNO₂",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:1",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₃CHONCH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃OH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "C₆H₅OH",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "C₆H₅CH₂OH",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "CH₃C₆H₄OH",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₃CHOHCH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃OH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "C₆H₅OH",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "C₆H₅CH₂OH",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "CH₃C₆H₄OH",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:12",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "проба Легаля",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "изонитрильная проба",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "12",
+      "label": "проба Легаля"
+     },
+     {
+      "key": "13",
+      "label": "изонитрильная проба. Исследуемое вещество"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:14",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "карбиламинная проба",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "иодоформная проба",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "14",
+      "label": "карбиламинная проба"
+     },
+     {
+      "key": "15",
+      "label": "иодоформная проба. Исследуемое вещество"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:29",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "1,1,1-трихлорэтан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "2,2-дибромпропан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "29",
+      "label": "1,1,1- трихлорэтан"
+     },
+     {
+      "key": "30",
+      "label": "2,2-дибромпропан. Продукт гидролиза"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:31",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "1,1,-дихлорэтан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "1,1,1-трибромбутан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "31",
+      "label": "1,1-дихлорэтан"
+     },
+     {
+      "key": "32",
+      "label": "1,1,1-трибромбутан. Продукт гидролиза"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:33",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "1,1,1-трихлорпропан",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "2,2-йодпропан",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "33",
+      "label": "1,1,1- трихлорпропан"
+     },
+     {
+      "key": "34",
+      "label": "2,2-йодпропан. Продукт гидролиза"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:35",
+   "changes": {
+    "answer": "A<sub>N</sub>-E"
+   },
+   "before": {
+    "answer": "A_N-E"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:36",
+   "changes": {
+    "answer": "A<sub>N</sub>-E"
+   },
+   "before": {
+    "answer": "A_N-E"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:38",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "H₂C=O и CH₃CH₂CH₂CH₂OH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "HCOOH и CH₃CH₂CH₂COOH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃OH и CH₃CH₂CH₂CH=O",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "CH₃OH и HOCH₂CH₂CH₂CH₂OH",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃OH и CH₃CH₂CH₂CH₂COOH",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "H₂C=O и CH₃CH₂CH₂CH₂OH",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "HCOOH и CH₃CH₂CH₂COOH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃OH и CH₃CH₂CH₂CH=O",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "CH₃OH и HOCH₂CH₂CH₂CH₂OH",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃OH и CH₃CH₂CH₂COOH",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:39",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "ацеталь",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "полуацеталь",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "39",
+      "label": "ацеталь"
+     },
+     {
+      "key": "40",
+      "label": "полуацеталь. Исходные соединения и условия реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:41",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "C₆H₅CH=O и CH₃CH₂NH₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "C₆H₅CH₂NH₂ и CH₃CH=O",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "41",
+      "label": "C₆H₅CH=O и CH₃CH₂NH₂"
+     },
+     {
+      "key": "42",
+      "label": "C₆H₅CH₂NH₂ и CH₃CH=O. Гидролизуемое соединение"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:43",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "гидроксиламин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "гидразин",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "43",
+      "label": "гидроксиламин"
+     },
+     {
+      "key": "44",
+      "label": "гидразин. Производное альдегида"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:45",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₃CH₂CH₂CH₂(OH)CH(C₂H₅)CH=O",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "(CH₃)₂CHCH(OH)C(CH₃)₂CH=O",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "45",
+      "label": "CH₃CH₂CH₂CH(OH)CH(C₂H₅)CH=O"
+     },
+     {
+      "key": "46",
+      "label": "(CH₃)₂CHCH(OH)C(CH₃)₂CH=O. Исходное соединение"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:47",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "изобутиловый спирт",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "бутанон",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "47",
+      "label": "изобутиловый спирт"
+     },
+     {
+      "key": "48",
+      "label": "бутанон. Субстрат и реагенты"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:51",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₃CH₂CH(OC₄H₉)₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃CH₂CH₂CH(SC₄H₉)₂",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "CH₃CH₂CH₂CH(OC₂H₅)₂",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₃CH₂CH₂CH=C(CH₃)CH₂CH=O",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃CH₂CH₂CH=NCH₃",
+      "correct": false
+     }
+    ],
+    "answer": "235"
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "CH₃CH₂CH₂CH(OC₄H₉)₂",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CH₃CH₂CH₂CH(SC₄H₉)₂",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "CH₃CH₂CH₂CH(OC₂H₅)₂",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "CH₃CH₂CH₂CH=C(CH₃)CH₂CH=O",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃CH₂CH₂CH=NCH₃",
+      "correct": true
+     }
+    ],
+    "answer": "CH₃CH₂CH₂CH(SC₄H₉)₂, CH₃CH₂CH₂CH(OC₂H₅)₂, CH₃CH₂CH₂CH=NCH₃"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:52",
+   "changes": {
+    "answer": "245"
+   },
+   "before": {
+    "answer": "CH₃CH₂CH₂CH=O, (CH₃)₂CHCH=O, CH₃COC₂H₅"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:53",
+   "changes": {
+    "answer": "25"
+   },
+   "before": {
+    "answer": "CH₃CH₂CH(OH)CH₂COCH₃, CH₃CH(OH)CH(CH₃)CH=O"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:89",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Метилпропаналь →(C₂H₅OH избыток)",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Пентанон-2 →(PCl₃)",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "89",
+      "label": "метилпропаналь + C₂H₅OH (избыток)"
+     },
+     {
+      "key": "90",
+      "label": "пентанон-2 + PCl₃. Названия продуктов реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:91",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Метаналь →(C₆H₅NH-NH₂)",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Пропанон →(PCl₃)",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "91",
+      "label": "метаналь + C₆H₅NH-NH₂"
+     },
+     {
+      "key": "92",
+      "label": "пропанон + PCl₃. Названия продуктов реакции"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:98",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "метальдегид",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "йодоформ",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "параформ",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "этин",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пропанол",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "метальдегид",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "йодоформ",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "параформ",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "этан",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пропанол",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:17",
+   "changes": {
+    "answer": "4-метилпентановая"
+   },
+   "before": {
+    "answer": "4-метилпентановая кислота"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:19",
+   "changes": {
+    "answer": "ацетат свинца"
+   },
+   "before": {
+    "answer": "пропаноат свинца"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:21",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пропаноилхлорид",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "гидразид пропановой кислоты",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "этоксиэтан",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "соль",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "пропанамид",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пропаноилхлорид",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "гидразид пропионовой кислоты",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "этоксиэтан",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "соль",
+      "correct": true
+     },
+     {
+      "id": "e",
+      "label": "пропанамид",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:22",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пропаноилхлорид",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "гидразид пропановой кислоты",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "этоксиэтан",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "соль",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пропанамид",
+      "correct": true
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пропаноилхлорид",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "гидразид пропионовой кислоты",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "этоксиэтан",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "соль",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "пропанамид",
+      "correct": true
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:27",
+   "changes": {
+    "answer": "CH₃CH(CH₃)COCl"
+   },
+   "before": {
+    "answer": "CH₃-CH(CH₃)- CH₂C(O)Cl"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:28",
+   "changes": {
+    "answer": "HO-CH₂-CH₃"
+   },
+   "before": {
+    "answer": "(CH₃-CO)₂O"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:29",
+   "changes": {
+    "answer": "(CH₃-CO)₂O"
+   },
+   "before": {
+    "answer": "CH₃CO-OCH₂CH₃"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:30",
+   "changes": {
+    "answer": "CH₃CH(CH₃)CH₂C(O)NH-CO-NH₂"
+   },
+   "before": {
+    "answer": "CH₃(CH₂)₃CONH₂"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:32",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "ClCH₂CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CCl₂(NH₂)COOH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "HCOCl",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₃(CH₂)₂COCl",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃COCl",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "ClCH₂CH₃",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "CCl₂(NH₂)COOH",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "HCOCl",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "CH₃(CH₂)₃COCl",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "CH₃COCl",
+      "correct": true
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:50",
+   "changes": {
+    "answer": "ацетон"
+   },
+   "before": {
+    "answer": "этилформиат"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:52",
+   "changes": {
+    "answer": "альдегид"
+   },
+   "before": {
+    "answer": "сложный эфир"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:53",
+   "changes": {
+    "answer": "параформ"
+   },
+   "before": {
+    "answer": "этанамид"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:54",
+   "changes": {
+    "answer": "метилэтаноат"
+   },
+   "before": {
+    "answer": "ацетангидрид"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:56",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "C₁₇H₂₉-COONa",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "C₁₇H₃₁COOK",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "C₁₇H₃₃-COOH",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "(C₁₇H₃₅COO)₂Pb",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "(C₁₇H₃₃-COO)₂Ca",
+      "correct": false
+     }
+    ],
+    "answer": "R-COOK"
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "C₁₇H₂₉-COONa",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "C₁₇H₃₁-COOK",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "C₁₇H₃₃-COOH",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "(C₁₇H₃₅COO)₂Pb",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "(C₁₇H₃₃- COO)₂Ca",
+      "correct": false
+     }
+    ],
+    "answer": "C₁₇H₂₉-COONa"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:57",
+   "changes": {
+    "answer": "R-COONa"
+   },
+   "before": {
+    "answer": "R-COOK"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:58",
+   "changes": {
+    "answer": "(R-COO)₂Pb"
+   },
+   "before": {
+    "answer": "R-COONa"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:59",
+   "changes": {
+    "answer": "1"
+   },
+   "before": {
+    "answer": "(R-COO)₂Pb"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:60",
+   "changes": {
+    "answer": "глицерин + фосфат натрия + мыла + коламин"
+   },
+   "before": {
+    "answer": "глицерин + фосфорная кислота + ВЖК + коламин"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:61",
+   "changes": {
+    "answer": "глицерин + фосфат натрия + мыла + холин"
+   },
+   "before": {
+    "answer": "глицерин + фосфат натрия + мыла + коламин"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:62",
+   "changes": {
+    "answer": "глицерин+фосфат натрия + мыла + холин"
+   },
+   "before": {
+    "answer": "глицерин + фосфорная кислота + ВЖК + коламин"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:21",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "сложноэфирная",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "амидная",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "21",
+      "label": "сложноэфирная"
+     },
+     {
+      "key": "22",
+      "label": "амидная. Представитель"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:27",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "лактид",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "лактон",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "27",
+      "label": "лактид"
+     },
+     {
+      "key": "28",
+      "label": "лактон. Продукт гидролиза"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:31",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "п-нитробензойная",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "п-метоксибензойная",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "бензойная",
+      "correct": false
+     }
+    ],
+    "answer": "231"
+   },
+   "before": {
+    "options": [
+     {
+      "key": "1",
+      "label": "бензойная"
+     },
+     {
+      "key": "2",
+      "label": "п-нитробензойная"
+     },
+     {
+      "key": "3",
+      "label": "п-метоксибензойная"
+     }
+    ],
+    "answer": "312"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:32",
+   "changes": {
+    "answer": "213"
+   },
+   "before": {
+    "answer": "312"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:44",
+   "changes": {
+    "answer": "Вагнер"
+   },
+   "before": {
+    "answer": "Гриньяр"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:48",
+   "changes": {
+    "answer": "оксобутандиовая кислота"
+   },
+   "before": {
+    "answer": "3-оксобутановая кислота"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:74",
+   "changes": {
+    "answer": "этилидрофумарат"
+   },
+   "before": {
+    "answer": "этилгидрофумарат"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:78",
+   "changes": {
+    "answer": "ЩУК"
+   },
+   "before": {
+    "answer": "ЩУК (щавелевоуксусная кислота)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:81",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "кислотное",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "кетонное",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "81",
+      "label": "кислотное"
+     },
+     {
+      "key": "82",
+      "label": "кетонное. Продукты расщепления"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:83",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "кислотное",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "кетонное",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "83",
+      "label": "кислотное"
+     },
+     {
+      "key": "84",
+      "label": "кетонное. Продукты расщепления"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:85",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "кислотное",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "кетонное",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "85",
+      "label": "кислотное"
+     },
+     {
+      "key": "86",
+      "label": "кетонное. Продукты расщепления"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:22",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пирролиден",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "тиофен",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "фуран",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "пиридин",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "имидазол",
+      "correct": true
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пирролидин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "тиофен",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "фуран",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "пиридин",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "имидазол",
+      "correct": true
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:23",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пирролиден",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "тиофен",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "бензимидазол",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "пиридин",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "тетрагидрофуран",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пирролидин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "тиофен",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "бензимидазол",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "пиридин",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "тетрагидрофуран",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:33",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "амидопирин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "фурацилин",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "33",
+      "label": "амидопирин"
+     },
+     {
+      "key": "34",
+      "label": "фурацилин. Гетероцикл, лежащий в основе"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:35",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "антипирин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "фуразолидон",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "35",
+      "label": "антипирин"
+     },
+     {
+      "key": "36",
+      "label": "фуразолидон. Гетероцикл, лежащий в основе"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:37",
+   "changes": {
+    "answer": "Пиразола"
+   },
+   "before": {
+    "answer": "пиразол"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:39",
+   "changes": {
+    "answer": "Пиррол"
+   },
+   "before": {
+    "answer": "пиррол (пирролидин)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:40",
+   "changes": {
+    "answer": "Пиррол"
+   },
+   "before": {
+    "answer": "пиррол (в составе индола)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:3",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пиразин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "пиридин",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "3",
+      "label": "пиразин"
+     },
+     {
+      "key": "4",
+      "label": "пиридазин"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:17",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "основные",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "нуклеофильные",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "17",
+      "label": "основные"
+     },
+     {
+      "key": "18",
+      "label": "нуклеофильные. Реагент, характеризующий свойства"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:19",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "основные",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "нуклеофильные",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "19",
+      "label": "основные"
+     },
+     {
+      "key": "20",
+      "label": "нуклеофильные. Реагент, характеризующий свойства"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:25",
+   "changes": {
+    "answer": "2-гидроксихинолин"
+   },
+   "before": {
+    "answer": "по ключу «2- гидроксихинолин» (в тексте задания — пиридин; по смыслу 2- гидроксипиридин)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:44",
+   "changes": {
+    "answer": "пиридин"
+   },
+   "before": {
+    "answer": "никотиновая (в ключе скана напечатано «пиридин»)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:52",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "барбитал",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "тубазид",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "52",
+      "label": "барбитал"
+     },
+     {
+      "key": "53",
+      "label": "тубазид. Гетероцикл, лежащий в основе"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:54",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "фенобарбитал",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "фтивазид",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "54",
+      "label": "фенобарбитал"
+     },
+     {
+      "key": "55",
+      "label": "фтивазид. Гетероцикл, лежащий в основе"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:6",
+   "changes": {
+    "answer": "Имидазол"
+   },
+   "before": {
+    "answer": "имидазол и пиримидин (в ключе скана читается только «имидазол»)"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:21",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "по атому азота пиридинового кольца",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "по пиридиновому кольцу",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "по атому азота пиперидинового кольца",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "π-основному центру",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "по атомам углерода",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "по атому азота пиридинового кольца",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "по пиридиновому кольцу",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "по атому азота пиперидинового кольца",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "по π-основному центру",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "по атомам углерода",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:22",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "по атому азота пиридинового кольца",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "по атомам углерода",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "по атому азота пирролидинового кольца",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "по пиридиновому кольцу",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "π-основному центру",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "по атому азота пиридинового кольца",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "по атомам углерода",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "по атому азота пирролидинового кольца",
+      "correct": true
+     },
+     {
+      "id": "d",
+      "label": "по пиридиновому кольцу",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "по π- основному центру",
+      "correct": false
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:27",
+   "changes": {
+    "answer": "гипоксантина"
+   },
+   "before": {
+    "answer": "ксантина"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:40",
+   "changes": {
+    "answer": "В"
+   },
+   "before": {
+    "answer": "наличие гетероцикла"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:42",
+   "changes": {
+    "answer": "1,2,4"
+   },
+   "before": {
+    "answer": "амино-иминная"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:44",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "амино-иминная",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "лактам-лактимная",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "кето-енольная",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "азольная",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "цикло-оксо",
+      "correct": false
+     }
+    ],
+    "answer": "лактам-лактимная"
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "амино-иминная",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "лактим-лактамная",
+      "correct": true
+     },
+     {
+      "id": "c",
+      "label": "кето-енольная",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "азольная",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "цикло-оксо",
+      "correct": false
+     }
+    ],
+    "answer": "лактим-лактамная"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:45",
+   "changes": {
+    "answer": "2,3,4,5"
+   },
+   "before": {
+    "answer": "способен к лактим-лактамной таутомерии"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:46",
+   "changes": {
+    "answer": "1,2,3"
+   },
+   "before": {
+    "answer": "β-пиколина"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:47",
+   "changes": {
+    "answer": "1,2,3,4,5"
+   },
+   "before": {
+    "answer": "реакции Вагнера"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:49",
+   "changes": {
+    "answer": "1,3"
+   },
+   "before": {
+    "answer": "амидом натрия"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:50",
+   "changes": {
+    "answer": "1,2,3,5"
+   },
+   "before": {
+    "answer": "содержит пиррольный азот"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:51",
+   "changes": {
+    "answer": "1,2,3,4"
+   },
+   "before": {
+    "answer": "танин"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:52",
+   "changes": {
+    "answer": "1,2,3"
+   },
+   "before": {
+    "answer": "танин"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:54",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "бромная вода",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "йодоводородная кислота при нагревании",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "пикриновая кислота",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "раствора K₂Cr₂O₇",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "танин",
+      "correct": false
+     }
+    ],
+    "answer": "1,2,3,4,5"
+   },
+   "before": {
+    "options": [
+     {
+      "id": "a",
+      "label": "бромная вода",
+      "correct": true
+     },
+     {
+      "id": "b",
+      "label": "йодоводородная кислота при нагревании",
+      "correct": false
+     },
+     {
+      "id": "c",
+      "label": "пикриновая кислота",
+      "correct": false
+     },
+     {
+      "id": "d",
+      "label": "раствор K₂Cr₂O₇",
+      "correct": false
+     },
+     {
+      "id": "e",
+      "label": "танин",
+      "correct": false
+     }
+    ],
+    "answer": "бромная вода"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:55",
+   "changes": {
+    "answer": "1,2,3,4"
+   },
+   "before": {
+    "answer": "простые эфирные связи"
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:60",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "пикриновая кислота",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "HNO₃ +H₂SO₄",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "60",
+      "label": "пикриновая кислота"
+     },
+     {
+      "key": "61",
+      "label": "HNO₃ + H₂SO₄. Реакционный центр теофиллина"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:62",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "основные",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "нуклеофильные",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "62",
+      "label": "основные"
+     },
+     {
+      "key": "63",
+      "label": "нуклеофильные. Реагент, характеризующий свойства"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:64",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "танин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "HNO₃ +H₂SO₄",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "64",
+      "label": "танин"
+     },
+     {
+      "key": "65",
+      "label": "HNO₃ + H₂SO₄. Реакционный центр пурина"
+     }
+    ]
+   }
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:66",
+   "changes": {
+    "options": [
+     {
+      "id": "a",
+      "label": "Теофиллин",
+      "correct": false
+     },
+     {
+      "id": "b",
+      "label": "Теобромин",
+      "correct": false
+     }
+    ]
+   },
+   "before": {
+    "options": [
+     {
+      "key": "66",
+      "label": "теофиллин"
+     },
+     {
+      "key": "67",
+      "label": "теобромин. Заместительная номенклатура"
+     }
+    ]
+   }
+  }
+ ],
+ "skipped": [
+  {
+   "key": "1.3:22",
+   "why": "нет строки в БД"
+  },
+  {
+   "key": "1.3:26",
+   "why": "нет строки в БД"
+  },
+  {
+   "key": "3.12:16",
+   "why": "нет строки в БД"
+  }
+ ]
+}

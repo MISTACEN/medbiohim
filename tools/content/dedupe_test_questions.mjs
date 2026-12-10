@@ -33,7 +33,11 @@ const cs = env.DB_URL.replace(/([?&])sslmode=[^&]*/g, "$1").replace(/[?&]$/, "")
 const client = new pg.Client({ connectionString: cs + (cs.includes("?") ? "&" : "?") + "sslmode=no-verify" });
 await client.connect();
 
-const norm = (t) => String(t || "").toLowerCase().replace(/[^a-zа-яё0-9]+/g, "");
+const norm = (t) => String(t || "")
+  // Подстрочные индексы формул — значимые цифры: без них C₆H₄(CH₃)-OH и
+  // C₆H₄(C₂H₅)-OH превращаются в один и тот же текст и «дедуп» съедает задание.
+  .replace(/[\u2080-\u2089]/g, (ch) => String(ch.charCodeAt(0) - 0x2080))
+  .toLowerCase().replace(/[^a-zа-яё0-9]+/g, "");
 const keyOf = (q) => norm(q.text) + "|" + JSON.stringify(q.media || []) + "|" + String(q.answer || "") + "|" + JSON.stringify(q.options || []);
 
 // Все опубликованные тесты с их вопросами.

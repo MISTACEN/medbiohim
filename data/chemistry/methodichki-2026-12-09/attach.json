@@ -1,0 +1,2360 @@
+{
+ "schema": "chem-methodichki-attach/v1",
+ "generated_at": "2026-12-08T23:01:31+00:00",
+ "figures_dir": "/content/portals/figures/chem-p1",
+ "attach": [
+  {
+   "figure": {
+    "file": "t1.1-p6-q2.webp",
+    "url": "/content/portals/figures/chem-p1/t1.1-p6-q2.webp",
+    "page": 6,
+    "nums": [
+     2
+    ],
+    "width": 1193,
+    "height": 355
+   },
+   "theme": "1.1",
+   "nums": [
+    2
+   ],
+   "label": "Структура к заданию 2",
+   "source_keys": [
+    "dvgmu-2016-p1-1.1:2"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.1-p6-q4.webp",
+    "url": "/content/portals/figures/chem-p1/t1.1-p6-q4.webp",
+    "page": 6,
+    "nums": [
+     4
+    ],
+    "width": 1193,
+    "height": 348
+   },
+   "theme": "1.1",
+   "nums": [
+    4
+   ],
+   "label": "Структура к заданию 4",
+   "source_keys": [
+    "dvgmu-2016-p1-1.1:4"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.1-p6-q5.webp",
+    "url": "/content/portals/figures/chem-p1/t1.1-p6-q5.webp",
+    "page": 6,
+    "nums": [
+     5
+    ],
+    "width": 1193,
+    "height": 424
+   },
+   "theme": "1.1",
+   "nums": [
+    5
+   ],
+   "label": "Структура к заданию 5",
+   "source_keys": [
+    "dvgmu-2016-p1-1.1:5"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.1-p6-q16-17.webp",
+    "url": "/content/portals/figures/chem-p1/t1.1-p6-q16-17.webp",
+    "page": 6,
+    "nums": [
+     16,
+     17
+    ],
+    "width": 1193,
+    "height": 533
+   },
+   "theme": "1.1",
+   "nums": [
+    16
+   ],
+   "label": "Структура к заданию 16",
+   "source_keys": [
+    "dvgmu-2016-p1-1.1:16",
+    "dvgmu-2016-p1-1.1:17"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.1-p7-q25.webp",
+    "url": "/content/portals/figures/chem-p1/t1.1-p7-q25.webp",
+    "page": 7,
+    "nums": [
+     25
+    ],
+    "width": 1193,
+    "height": 1524
+   },
+   "theme": "1.1",
+   "nums": [
+    25,
+    26
+   ],
+   "label": "Структура А к заданию 25-26",
+   "source_keys": [
+    "dvgmu-2016-p1-1.1:25",
+    "dvgmu-2016-p1-1.1:26"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p10-q15.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p10-q15.webp",
+    "page": 10,
+    "nums": [
+     15
+    ],
+    "width": 1193,
+    "height": 502
+   },
+   "theme": "1.2",
+   "nums": [
+    15
+   ],
+   "label": "Варианты к заданию 15",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:15"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p11-q16.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p11-q16.webp",
+    "page": 11,
+    "nums": [
+     16
+    ],
+    "width": 1600,
+    "height": 223
+   },
+   "theme": "1.2",
+   "nums": [
+    16
+   ],
+   "label": "Варианты к заданию 16",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:16"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p10-q17.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p10-q17.webp",
+    "page": 10,
+    "nums": [
+     17
+    ],
+    "width": 1193,
+    "height": 1169
+   },
+   "theme": "1.2",
+   "nums": [
+    17
+   ],
+   "label": "Варианты к заданию 17",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:17"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p11-q18.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p11-q18.webp",
+    "page": 11,
+    "nums": [
+     18
+    ],
+    "width": 1600,
+    "height": 292
+   },
+   "theme": "1.2",
+   "nums": [
+    18
+   ],
+   "label": "Варианты к заданию 18",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:18"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p13-q6.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p13-q6.webp",
+    "page": 13,
+    "nums": [
+     6
+    ],
+    "width": 1113,
+    "height": 771
+   },
+   "theme": "1.3",
+   "nums": [
+    6
+   ],
+   "label": "Структура к заданию 6",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:6"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p14-q18-19.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p14-q18-19.webp",
+    "page": 14,
+    "nums": [
+     18,
+     19
+    ],
+    "width": 1193,
+    "height": 569
+   },
+   "theme": "1.3",
+   "nums": [
+    18,
+    19
+   ],
+   "label": "Варианты Б, В, Г, Д к заданию 18-19",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:18",
+    "dvgmu-2016-p1-1.3:19"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p14-q20-21.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p14-q20-21.webp",
+    "page": 14,
+    "nums": [
+     20,
+     21
+    ],
+    "width": 1193,
+    "height": 454
+   },
+   "theme": "1.3",
+   "nums": [
+    20,
+    21
+   ],
+   "label": "Варианты Б, В, Г, Д к заданию 20-21",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:20",
+    "dvgmu-2016-p1-1.3:21"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p14-q22-23.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p14-q22-23.webp",
+    "page": 14,
+    "nums": [
+     22,
+     23
+    ],
+    "width": 1193,
+    "height": 639
+   },
+   "theme": "1.3",
+   "nums": [
+    22,
+    23
+   ],
+   "label": "Варианты Б, В, Г, Д к заданию 22-23",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:23"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p15-q26-27.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p15-q26-27.webp",
+    "page": 15,
+    "nums": [
+     26,
+     27
+    ],
+    "width": 1193,
+    "height": 293
+   },
+   "theme": "1.3",
+   "nums": [
+    26,
+    27
+   ],
+   "label": "Проекционные формулы Фишера к заданию 26-27",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:27"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p15-q28-29.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p15-q28-29.webp",
+    "page": 15,
+    "nums": [
+     28,
+     29
+    ],
+    "width": 1193,
+    "height": 272
+   },
+   "theme": "1.3",
+   "nums": [
+    28,
+    29
+   ],
+   "label": "Проекционные формулы Фишера к заданию 28-29",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:28",
+    "dvgmu-2016-p1-1.3:29"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p15-q30-31.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p15-q30-31.webp",
+    "page": 15,
+    "nums": [
+     30,
+     31
+    ],
+    "width": 1193,
+    "height": 203
+   },
+   "theme": "1.3",
+   "nums": [
+    30,
+    31
+   ],
+   "label": "Проекционные формулы Фишера к заданию 30-31",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:30",
+    "dvgmu-2016-p1-1.3:31"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p15-q32.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p15-q32.webp",
+    "page": 15,
+    "nums": [
+     32
+    ],
+    "width": 1193,
+    "height": 211
+   },
+   "theme": "1.3",
+   "nums": [
+    32
+   ],
+   "label": "Варианты к заданию 32",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:32"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p15-q33.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p15-q33.webp",
+    "page": 15,
+    "nums": [
+     33
+    ],
+    "width": 1193,
+    "height": 202
+   },
+   "theme": "1.3",
+   "nums": [
+    33
+   ],
+   "label": "Варианты к заданию 33",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:33"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p15-q34.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p15-q34.webp",
+    "page": 15,
+    "nums": [
+     34
+    ],
+    "width": 1193,
+    "height": 165
+   },
+   "theme": "1.3",
+   "nums": [
+    34
+   ],
+   "label": "Варианты к заданию 34",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:34"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p15-q35.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p15-q35.webp",
+    "page": 15,
+    "nums": [
+     35
+    ],
+    "width": 1193,
+    "height": 270
+   },
+   "theme": "1.3",
+   "nums": [
+    35
+   ],
+   "label": "Варианты к заданию 35",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:35"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p16-q36.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p16-q36.webp",
+    "page": 16,
+    "nums": [
+     36
+    ],
+    "width": 1193,
+    "height": 194
+   },
+   "theme": "1.3",
+   "nums": [
+    36
+   ],
+   "label": "Варианты к заданию 36",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:36"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p16-q37.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p16-q37.webp",
+    "page": 16,
+    "nums": [
+     37
+    ],
+    "width": 1193,
+    "height": 194
+   },
+   "theme": "1.3",
+   "nums": [
+    37
+   ],
+   "label": "Варианты к заданию 37",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:37"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p18-q038.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p18-q038.webp",
+    "page": 18,
+    "nums": [
+     38
+    ],
+    "width": 1193,
+    "height": 159
+   },
+   "theme": "1.3",
+   "nums": [
+    38
+   ],
+   "label": "Варианты к заданию 38",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:38"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p18-q039.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p18-q039.webp",
+    "page": 18,
+    "nums": [
+     39
+    ],
+    "width": 1193,
+    "height": 194
+   },
+   "theme": "1.3",
+   "nums": [
+    39
+   ],
+   "label": "Варианты к заданию 39",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:39"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.4-p20-q47-50.webp",
+    "url": "/content/portals/figures/chem-p1/t1.4-p20-q47-50.webp",
+    "page": 20,
+    "nums": [
+     47,
+     50
+    ],
+    "width": 1193,
+    "height": 415
+   },
+   "theme": "1.4",
+   "nums": [
+    47
+   ],
+   "label": "Структура норадреналина",
+   "source_keys": [
+    "dvgmu-2016-p1-1.4:47",
+    "dvgmu-2016-p1-1.4:50"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.4-p20-q48.webp",
+    "url": "/content/portals/figures/chem-p1/t1.4-p20-q48.webp",
+    "page": 20,
+    "nums": [
+     48
+    ],
+    "width": 1193,
+    "height": 310
+   },
+   "theme": "1.4",
+   "nums": [
+    48
+   ],
+   "label": "Структура сульфаниловой кислоты",
+   "source_keys": [
+    "dvgmu-2016-p1-1.4:48"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.4-p20-q49.webp",
+    "url": "/content/portals/figures/chem-p1/t1.4-p20-q49.webp",
+    "page": 20,
+    "nums": [
+     49
+    ],
+    "width": 1193,
+    "height": 929
+   },
+   "theme": "1.4",
+   "nums": [
+    49
+   ],
+   "label": "Структура эфедрина",
+   "source_keys": [
+    "dvgmu-2016-p1-1.4:49"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p27-q9.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p27-q9.webp",
+    "page": 27,
+    "nums": [
+     9
+    ],
+    "width": 1193,
+    "height": 274
+   },
+   "theme": "3.1",
+   "nums": [
+    9
+   ],
+   "label": "Структура к заданию 9",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:9"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p27-q10.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p27-q10.webp",
+    "page": 27,
+    "nums": [
+     10
+    ],
+    "width": 1193,
+    "height": 302
+   },
+   "theme": "3.1",
+   "nums": [
+    10
+   ],
+   "label": "Структура к заданию 10",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:10"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p27-q11.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p27-q11.webp",
+    "page": 27,
+    "nums": [
+     11
+    ],
+    "width": 1193,
+    "height": 289
+   },
+   "theme": "3.1",
+   "nums": [
+    11
+   ],
+   "label": "Структура к заданию 11",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:11"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p27-q12.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p27-q12.webp",
+    "page": 27,
+    "nums": [
+     12
+    ],
+    "width": 1193,
+    "height": 287
+   },
+   "theme": "3.1",
+   "nums": [
+    12
+   ],
+   "label": "Структура к заданию 12",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:12"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p27-q42.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p27-q42.webp",
+    "page": 27,
+    "nums": [
+     42
+    ],
+    "width": 1193,
+    "height": 228
+   },
+   "theme": "3.1",
+   "nums": [
+    42
+   ],
+   "label": "Варианты к заданию 42",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:42"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p27-q43.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p27-q43.webp",
+    "page": 27,
+    "nums": [
+     43
+    ],
+    "width": 1193,
+    "height": 252
+   },
+   "theme": "3.1",
+   "nums": [
+    43
+   ],
+   "label": "Варианты к заданию 43",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:43"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p30-q044.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p30-q044.webp",
+    "page": 30,
+    "nums": [
+     44
+    ],
+    "width": 1193,
+    "height": 193
+   },
+   "theme": "3.1",
+   "nums": [
+    44
+   ],
+   "label": "Варианты к заданию 44",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:44"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p28-q45.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p28-q45.webp",
+    "page": 28,
+    "nums": [
+     45
+    ],
+    "width": 1193,
+    "height": 243
+   },
+   "theme": "3.1",
+   "nums": [
+    45
+   ],
+   "label": "Варианты к заданию 45",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:45"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p32-q26.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p32-q26.webp",
+    "page": 32,
+    "nums": [
+     26
+    ],
+    "width": 1193,
+    "height": 186
+   },
+   "theme": "3.2",
+   "nums": [
+    26
+   ],
+   "label": "Варианты к заданию 26",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:26"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p32-q27.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p32-q27.webp",
+    "page": 32,
+    "nums": [
+     27
+    ],
+    "width": 1193,
+    "height": 199
+   },
+   "theme": "3.2",
+   "nums": [
+    27
+   ],
+   "label": "Варианты к заданию 27",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:27"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p32-q28.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p32-q28.webp",
+    "page": 32,
+    "nums": [
+     28
+    ],
+    "width": 1193,
+    "height": 185
+   },
+   "theme": "3.2",
+   "nums": [
+    28
+   ],
+   "label": "Варианты к заданию 28",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:28"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p32-q29.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p32-q29.webp",
+    "page": 32,
+    "nums": [
+     29
+    ],
+    "width": 1193,
+    "height": 190
+   },
+   "theme": "3.2",
+   "nums": [
+    29
+   ],
+   "label": "Варианты к заданию 29",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:29"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p32-q30.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p32-q30.webp",
+    "page": 32,
+    "nums": [
+     30
+    ],
+    "width": 1193,
+    "height": 186
+   },
+   "theme": "3.2",
+   "nums": [
+    30
+   ],
+   "label": "Варианты к заданию 30",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:30"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p32-q31.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p32-q31.webp",
+    "page": 32,
+    "nums": [
+     31
+    ],
+    "width": 1193,
+    "height": 190
+   },
+   "theme": "3.2",
+   "nums": [
+    31
+   ],
+   "label": "Варианты к заданию 31",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:31"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p32-q32.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p32-q32.webp",
+    "page": 32,
+    "nums": [
+     32
+    ],
+    "width": 1193,
+    "height": 525
+   },
+   "theme": "3.2",
+   "nums": [
+    32
+   ],
+   "label": "Варианты к заданию 32",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:32"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.4-p41-q36.webp",
+    "url": "/content/portals/figures/chem-p1/t3.4-p41-q36.webp",
+    "page": 41,
+    "nums": [
+     36
+    ],
+    "width": 1193,
+    "height": 269
+   },
+   "theme": "3.4",
+   "nums": [
+    36
+   ],
+   "label": "Варианты к заданию 36",
+   "source_keys": [
+    "dvgmu-2016-p1-3.4:36"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.4-p41-q37.webp",
+    "url": "/content/portals/figures/chem-p1/t3.4-p41-q37.webp",
+    "page": 41,
+    "nums": [
+     37
+    ],
+    "width": 1193,
+    "height": 278
+   },
+   "theme": "3.4",
+   "nums": [
+    37
+   ],
+   "label": "Варианты к заданию 37",
+   "source_keys": [
+    "dvgmu-2016-p1-3.4:37"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.4-p41-q38.webp",
+    "url": "/content/portals/figures/chem-p1/t3.4-p41-q38.webp",
+    "page": 41,
+    "nums": [
+     38
+    ],
+    "width": 1193,
+    "height": 249
+   },
+   "theme": "3.4",
+   "nums": [
+    38
+   ],
+   "label": "Варианты к заданию 38",
+   "source_keys": [
+    "dvgmu-2016-p1-3.4:38"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.4-p41-q39.webp",
+    "url": "/content/portals/figures/chem-p1/t3.4-p41-q39.webp",
+    "page": 41,
+    "nums": [
+     39
+    ],
+    "width": 1193,
+    "height": 265
+   },
+   "theme": "3.4",
+   "nums": [
+    39
+   ],
+   "label": "Варианты к заданию 39",
+   "source_keys": [
+    "dvgmu-2016-p1-3.4:39"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.4-p41-q40.webp",
+    "url": "/content/portals/figures/chem-p1/t3.4-p41-q40.webp",
+    "page": 41,
+    "nums": [
+     40
+    ],
+    "width": 1193,
+    "height": 627
+   },
+   "theme": "3.4",
+   "nums": [
+    40
+   ],
+   "label": "Варианты к заданию 40",
+   "source_keys": [
+    "dvgmu-2016-p1-3.4:40"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.6-q15.webp",
+    "url": "/content/portals/figures/chem-p1/t3.6-q15.webp",
+    "page": 0,
+    "nums": [
+     15
+    ],
+    "width": 1600,
+    "height": 269
+   },
+   "theme": "3.6",
+   "nums": [
+    15
+   ],
+   "label": "Варианты к заданию 15",
+   "source_keys": [
+    "dvgmu-2016-p1-3.6:15"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.6-q16.webp",
+    "url": "/content/portals/figures/chem-p1/t3.6-q16.webp",
+    "page": 0,
+    "nums": [
+     16
+    ],
+    "width": 1600,
+    "height": 274
+   },
+   "theme": "3.6",
+   "nums": [
+    16
+   ],
+   "label": "Варианты к заданию 16",
+   "source_keys": [
+    "dvgmu-2016-p1-3.6:16"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.6-q24.webp",
+    "url": "/content/portals/figures/chem-p1/t3.6-q24.webp",
+    "page": 0,
+    "nums": [
+     24
+    ],
+    "width": 1600,
+    "height": 172
+   },
+   "theme": "3.6",
+   "nums": [
+    24
+   ],
+   "label": "Варианты к заданию 24",
+   "source_keys": [
+    "dvgmu-2016-p1-3.6:24"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.6-q26.webp",
+    "url": "/content/portals/figures/chem-p1/t3.6-q26.webp",
+    "page": 0,
+    "nums": [
+     26
+    ],
+    "width": 1600,
+    "height": 158
+   },
+   "theme": "3.6",
+   "nums": [
+    26
+   ],
+   "label": "Варианты к заданию 26",
+   "source_keys": [
+    "dvgmu-2016-p1-3.6:26"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.6-q28.webp",
+    "url": "/content/portals/figures/chem-p1/t3.6-q28.webp",
+    "page": 0,
+    "nums": [
+     28
+    ],
+    "width": 1600,
+    "height": 221
+   },
+   "theme": "3.6",
+   "nums": [
+    28
+   ],
+   "label": "Варианты к заданию 28",
+   "source_keys": [
+    "dvgmu-2016-p1-3.6:28"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p57-q9-10-11.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p57-q9-10-11.webp",
+    "page": 57,
+    "nums": [
+     9,
+     10,
+     11
+    ],
+    "width": 1193,
+    "height": 407
+   },
+   "theme": "3.7",
+   "nums": [
+    9,
+    10,
+    11
+   ],
+   "label": "Азокраситель задания 9-11",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:9",
+    "dvgmu-2016-p1-3.7:10",
+    "dvgmu-2016-p1-3.7:11"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p57-q12-13-14.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p57-q12-13-14.webp",
+    "page": 57,
+    "nums": [
+     12,
+     13,
+     14
+    ],
+    "width": 1193,
+    "height": 332
+   },
+   "theme": "3.7",
+   "nums": [
+    12,
+    13,
+    14
+   ],
+   "label": "Азокраситель задания 12-14",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:12",
+    "dvgmu-2016-p1-3.7:13",
+    "dvgmu-2016-p1-3.7:14"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p57-q22-23.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p57-q22-23.webp",
+    "page": 57,
+    "nums": [
+     22,
+     23
+    ],
+    "width": 1193,
+    "height": 278
+   },
+   "theme": "3.7",
+   "nums": [
+    22,
+    23
+   ],
+   "label": "Азокраситель задания 22-23",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:22",
+    "dvgmu-2016-p1-3.7:23"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p57-q24-25.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p57-q24-25.webp",
+    "page": 57,
+    "nums": [
+     24,
+     25
+    ],
+    "width": 1193,
+    "height": 341
+   },
+   "theme": "3.7",
+   "nums": [
+    24,
+    25
+   ],
+   "label": "Азокраситель задания 24-25",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:24",
+    "dvgmu-2016-p1-3.7:25"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p57-q26-27.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p57-q26-27.webp",
+    "page": 57,
+    "nums": [
+     26,
+     27
+    ],
+    "width": 1193,
+    "height": 300
+   },
+   "theme": "3.7",
+   "nums": [
+    26,
+    27
+   ],
+   "label": "Азокраситель задания 26-27",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:26",
+    "dvgmu-2016-p1-3.7:27"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p58-q28-29.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p58-q28-29.webp",
+    "page": 58,
+    "nums": [
+     28,
+     29
+    ],
+    "width": 1193,
+    "height": 288
+   },
+   "theme": "3.7",
+   "nums": [
+    28,
+    29
+   ],
+   "label": "Азокраситель задания 28-29",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:28",
+    "dvgmu-2016-p1-3.7:29"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p58-q30-31.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p58-q30-31.webp",
+    "page": 58,
+    "nums": [
+     30,
+     31
+    ],
+    "width": 1193,
+    "height": 265
+   },
+   "theme": "3.7",
+   "nums": [
+    30,
+    31
+   ],
+   "label": "Азокраситель задания 30-31",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:30",
+    "dvgmu-2016-p1-3.7:31"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p58-q32-33.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p58-q32-33.webp",
+    "page": 58,
+    "nums": [
+     32,
+     33
+    ],
+    "width": 1193,
+    "height": 333
+   },
+   "theme": "3.7",
+   "nums": [
+    32,
+    33
+   ],
+   "label": "Азокраситель задания 32-33",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:32",
+    "dvgmu-2016-p1-3.7:33"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p58-q34-35.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p58-q34-35.webp",
+    "page": 58,
+    "nums": [
+     34,
+     35
+    ],
+    "width": 1193,
+    "height": 364
+   },
+   "theme": "3.7",
+   "nums": [
+    34,
+    35
+   ],
+   "label": "Азокраситель задания 34-35",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:34",
+    "dvgmu-2016-p1-3.7:35"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p58-q36-37.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p58-q36-37.webp",
+    "page": 58,
+    "nums": [
+     36,
+     37
+    ],
+    "width": 1193,
+    "height": 285
+   },
+   "theme": "3.7",
+   "nums": [
+    36,
+    37
+   ],
+   "label": "Азокраситель задания 36-37",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:36",
+    "dvgmu-2016-p1-3.7:37"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.8-p63-q50.webp",
+    "url": "/content/portals/figures/chem-p1/t3.8-p63-q50.webp",
+    "page": 63,
+    "nums": [
+     50
+    ],
+    "width": 1193,
+    "height": 1654
+   },
+   "theme": "3.8",
+   "nums": [
+    50
+   ],
+   "label": "Варианты к заданию 50",
+   "source_keys": [
+    "dvgmu-2016-p1-3.8:50"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.11-p78-q27-28.webp",
+    "url": "/content/portals/figures/chem-p1/t3.11-p78-q27-28.webp",
+    "page": 78,
+    "nums": [
+     27,
+     28
+    ],
+    "width": 1193,
+    "height": 269
+   },
+   "theme": "3.11",
+   "nums": [
+    27,
+    28
+   ],
+   "label": "Формулы к заданию 27-28",
+   "source_keys": [
+    "dvgmu-2016-p1-3.11:27",
+    "dvgmu-2016-p1-3.11:28"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.11-p78-q29-30.webp",
+    "url": "/content/portals/figures/chem-p1/t3.11-p78-q29-30.webp",
+    "page": 78,
+    "nums": [
+     29,
+     30
+    ],
+    "width": 1193,
+    "height": 406
+   },
+   "theme": "3.11",
+   "nums": [
+    29,
+    30
+   ],
+   "label": "Формулы к заданию 29-30",
+   "source_keys": [
+    "dvgmu-2016-p1-3.11:29",
+    "dvgmu-2016-p1-3.11:30"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p81-q5-6.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p81-q5-6.webp",
+    "page": 81,
+    "nums": [
+     5,
+     6
+    ],
+    "width": 1193,
+    "height": 233
+   },
+   "theme": "3.12",
+   "nums": [
+    5,
+    6
+   ],
+   "label": "Формулы к заданию 5-6",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:5",
+    "dvgmu-2016-p1-3.12:6"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p81-q7-8.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p81-q7-8.webp",
+    "page": 81,
+    "nums": [
+     7,
+     8
+    ],
+    "width": 1193,
+    "height": 231
+   },
+   "theme": "3.12",
+   "nums": [
+    7,
+    8
+   ],
+   "label": "Формулы к заданию 7-8",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:7",
+    "dvgmu-2016-p1-3.12:8"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p81-q9-10.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p81-q9-10.webp",
+    "page": 81,
+    "nums": [
+     9,
+     10
+    ],
+    "width": 1193,
+    "height": 247
+   },
+   "theme": "3.12",
+   "nums": [
+    9,
+    10
+   ],
+   "label": "Формулы к заданию 9-10",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:9",
+    "dvgmu-2016-p1-3.12:10"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p81-q11-12.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p81-q11-12.webp",
+    "page": 81,
+    "nums": [
+     11,
+     12
+    ],
+    "width": 1193,
+    "height": 266
+   },
+   "theme": "3.12",
+   "nums": [
+    11,
+    12
+   ],
+   "label": "Формулы к заданию 11-12",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:11",
+    "dvgmu-2016-p1-3.12:12"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p81-q13.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p81-q13.webp",
+    "page": 81,
+    "nums": [
+     13
+    ],
+    "width": 1193,
+    "height": 361
+   },
+   "theme": "3.12",
+   "nums": [
+    13
+   ],
+   "label": "Витамин В1",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:13"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p81-q14.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p81-q14.webp",
+    "page": 81,
+    "nums": [
+     14
+    ],
+    "width": 1193,
+    "height": 345
+   },
+   "theme": "3.12",
+   "nums": [
+    14
+   ],
+   "label": "Витамин Е",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:14"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p82-q15.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p82-q15.webp",
+    "page": 82,
+    "nums": [
+     15
+    ],
+    "width": 1193,
+    "height": 348
+   },
+   "theme": "3.12",
+   "nums": [
+    15
+   ],
+   "label": "Никотинамид",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:15"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p82-q31.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p82-q31.webp",
+    "page": 82,
+    "nums": [
+     31
+    ],
+    "width": 1193,
+    "height": 243
+   },
+   "theme": "3.12",
+   "nums": [
+    31
+   ],
+   "label": "Варианты к заданию 31",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:31"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p82-q37.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p82-q37.webp",
+    "page": 82,
+    "nums": [
+     37
+    ],
+    "width": 1193,
+    "height": 232
+   },
+   "theme": "3.12",
+   "nums": [
+    37
+   ],
+   "label": "Варианты к заданию 37",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:37"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p82-q41.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p82-q41.webp",
+    "page": 82,
+    "nums": [
+     41
+    ],
+    "width": 1193,
+    "height": 197
+   },
+   "theme": "3.12",
+   "nums": [
+    41
+   ],
+   "label": "Варианты к заданию 41",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:41"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p82-q42.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p82-q42.webp",
+    "page": 82,
+    "nums": [
+     42
+    ],
+    "width": 1193,
+    "height": 261
+   },
+   "theme": "3.12",
+   "nums": [
+    42
+   ],
+   "label": "Варианты к заданию 42",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:42"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p82-q46.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p82-q46.webp",
+    "page": 82,
+    "nums": [
+     46
+    ],
+    "width": 1193,
+    "height": 332
+   },
+   "theme": "3.12",
+   "nums": [
+    46
+   ],
+   "label": "Структура барбитала",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:46"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p83-q47.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p83-q47.webp",
+    "page": 83,
+    "nums": [
+     47
+    ],
+    "width": 1193,
+    "height": 220
+   },
+   "theme": "3.12",
+   "nums": [
+    47
+   ],
+   "label": "Варианты к заданию 47",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:47"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p83-q48.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p83-q48.webp",
+    "page": 83,
+    "nums": [
+     48
+    ],
+    "width": 1193,
+    "height": 267
+   },
+   "theme": "3.12",
+   "nums": [
+    48
+   ],
+   "label": "Структура кордиамина",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:48"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p83-q49.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p83-q49.webp",
+    "page": 83,
+    "nums": [
+     49
+    ],
+    "width": 1193,
+    "height": 325
+   },
+   "theme": "3.12",
+   "nums": [
+    49
+   ],
+   "label": "Структура пиридоксаля",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:49"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p83-q50.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p83-q50.webp",
+    "page": 83,
+    "nums": [
+     50
+    ],
+    "width": 1193,
+    "height": 286
+   },
+   "theme": "3.12",
+   "nums": [
+    50
+   ],
+   "label": "Варианты к заданию 50",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:50"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.12-p83-q51.webp",
+    "url": "/content/portals/figures/chem-p1/t3.12-p83-q51.webp",
+    "page": 83,
+    "nums": [
+     51
+    ],
+    "width": 1193,
+    "height": 384
+   },
+   "theme": "3.12",
+   "nums": [
+    51
+   ],
+   "label": "Варианты к заданию 51",
+   "source_keys": [
+    "dvgmu-2016-p1-3.12:51"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p88-q1.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p88-q1.webp",
+    "page": 88,
+    "nums": [
+     1
+    ],
+    "width": 1193,
+    "height": 242
+   },
+   "theme": "3.13",
+   "nums": [
+    1
+   ],
+   "label": "Варианты к заданию 1",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:1"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p88-q2.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p88-q2.webp",
+    "page": 88,
+    "nums": [
+     2
+    ],
+    "width": 1193,
+    "height": 217
+   },
+   "theme": "3.13",
+   "nums": [
+    2
+   ],
+   "label": "Варианты к заданию 2",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:2"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p88-q3.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p88-q3.webp",
+    "page": 88,
+    "nums": [
+     3
+    ],
+    "width": 1193,
+    "height": 218
+   },
+   "theme": "3.13",
+   "nums": [
+    3
+   ],
+   "label": "Варианты к заданию 3",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:3"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p88-q4.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p88-q4.webp",
+    "page": 88,
+    "nums": [
+     4
+    ],
+    "width": 1193,
+    "height": 234
+   },
+   "theme": "3.13",
+   "nums": [
+    4
+   ],
+   "label": "Варианты к заданию 4",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:4"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p88-q8-9.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p88-q8-9.webp",
+    "page": 88,
+    "nums": [
+     8,
+     9
+    ],
+    "width": 1193,
+    "height": 347
+   },
+   "theme": "3.13",
+   "nums": [
+    8,
+    9
+   ],
+   "label": "Азатиоприн",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:8",
+    "dvgmu-2016-p1-3.13:9"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p88-q10.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p88-q10.webp",
+    "page": 88,
+    "nums": [
+     10
+    ],
+    "width": 1193,
+    "height": 403
+   },
+   "theme": "3.13",
+   "nums": [
+    10
+   ],
+   "label": "Тиамин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:10"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p89-q11.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p89-q11.webp",
+    "page": 89,
+    "nums": [
+     11
+    ],
+    "width": 1193,
+    "height": 319
+   },
+   "theme": "3.13",
+   "nums": [
+    11
+   ],
+   "label": "Фолиевая кислота",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:11"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p89-q12.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p89-q12.webp",
+    "page": 89,
+    "nums": [
+     12
+    ],
+    "width": 1193,
+    "height": 369
+   },
+   "theme": "3.13",
+   "nums": [
+    12
+   ],
+   "label": "Рибофлавин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:12"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p89-q13-14-15-16-17-18.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p89-q13-14-15-16-17-18.webp",
+    "page": 89,
+    "nums": [
+     13,
+     14,
+     15,
+     16,
+     17,
+     18
+    ],
+    "width": 1193,
+    "height": 384
+   },
+   "theme": "3.13",
+   "nums": [
+    13,
+    14
+   ],
+   "label": "Структурные формулы к заданию 13-14",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:13",
+    "dvgmu-2016-p1-3.13:14",
+    "dvgmu-2016-p1-3.13:15",
+    "dvgmu-2016-p1-3.13:16",
+    "dvgmu-2016-p1-3.13:17",
+    "dvgmu-2016-p1-3.13:18"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p89-q21.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p89-q21.webp",
+    "page": 89,
+    "nums": [
+     21
+    ],
+    "width": 1193,
+    "height": 475
+   },
+   "theme": "3.13",
+   "nums": [
+    21
+   ],
+   "label": "Анабазин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:21"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p90-q22-23.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p90-q22-23.webp",
+    "page": 90,
+    "nums": [
+     22,
+     23
+    ],
+    "width": 1193,
+    "height": 362
+   },
+   "theme": "3.13",
+   "nums": [
+    22
+   ],
+   "label": "Никотин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:22",
+    "dvgmu-2016-p1-3.13:23"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p90-q24.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p90-q24.webp",
+    "page": 90,
+    "nums": [
+     24
+    ],
+    "width": 1193,
+    "height": 731
+   },
+   "theme": "3.13",
+   "nums": [
+    24
+   ],
+   "label": "Хинин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:24"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p109-q45.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p109-q45.webp",
+    "page": 109,
+    "nums": [
+     45
+    ],
+    "width": 1000,
+    "height": 628
+   },
+   "theme": "3.13",
+   "nums": [
+    45
+   ],
+   "label": "Аллопуринол",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:45"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p90-q52.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p90-q52.webp",
+    "page": 90,
+    "nums": [
+     52
+    ],
+    "width": 1193,
+    "height": 318
+   },
+   "theme": "3.13",
+   "nums": [
+    52
+   ],
+   "label": "Кониин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:52"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p90-q54.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p90-q54.webp",
+    "page": 90,
+    "nums": [
+     54
+    ],
+    "width": 1193,
+    "height": 192
+   },
+   "theme": "3.13",
+   "nums": [
+    54
+   ],
+   "label": "Хинин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:54"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p91-q55.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p91-q55.webp",
+    "page": 91,
+    "nums": [
+     55
+    ],
+    "width": 1193,
+    "height": 318
+   },
+   "theme": "3.13",
+   "nums": [
+    55
+   ],
+   "label": "Резерпин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:55"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.13-p91-q56.webp",
+    "url": "/content/portals/figures/chem-p1/t3.13-p91-q56.webp",
+    "page": 91,
+    "nums": [
+     56
+    ],
+    "width": 1193,
+    "height": 336
+   },
+   "theme": "3.13",
+   "nums": [
+    56
+   ],
+   "label": "Морфин и хинин",
+   "source_keys": [
+    "dvgmu-2016-p1-3.13:56"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p10-q007.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p10-q007.webp",
+    "page": 10,
+    "nums": [
+     7
+    ],
+    "width": 1400,
+    "height": 326
+   },
+   "theme": "1.2",
+   "nums": [
+    7
+   ],
+   "label": "Рисунок к заданию 7",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:7"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p10-q008.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p10-q008.webp",
+    "page": 10,
+    "nums": [
+     8
+    ],
+    "width": 1400,
+    "height": 346
+   },
+   "theme": "1.2",
+   "nums": [
+    8
+   ],
+   "label": "Рисунок к заданию 8",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:8"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p10-q009.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p10-q009.webp",
+    "page": 10,
+    "nums": [
+     9
+    ],
+    "width": 1400,
+    "height": 389
+   },
+   "theme": "1.2",
+   "nums": [
+    9
+   ],
+   "label": "Рисунок к заданию 9",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:9"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.2-p10-q010.webp",
+    "url": "/content/portals/figures/chem-p1/t1.2-p10-q010.webp",
+    "page": 10,
+    "nums": [
+     10
+    ],
+    "width": 1400,
+    "height": 398
+   },
+   "theme": "1.2",
+   "nums": [
+    10
+   ],
+   "label": "Рисунок к заданию 10",
+   "source_keys": [
+    "dvgmu-2016-p1-1.2:10"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p13-q007.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p13-q007.webp",
+    "page": 13,
+    "nums": [
+     7
+    ],
+    "width": 1193,
+    "height": 246
+   },
+   "theme": "1.3",
+   "nums": [
+    7
+   ],
+   "label": "Рисунок к заданию 7",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:7"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p14-q012.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p14-q012.webp",
+    "page": 14,
+    "nums": [
+     12
+    ],
+    "width": 1193,
+    "height": 312
+   },
+   "theme": "1.3",
+   "nums": [
+    12
+   ],
+   "label": "Рисунок к заданию 12",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:12"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p17-q24.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p17-q24.webp",
+    "page": 17,
+    "nums": [
+     24
+    ],
+    "width": 1193,
+    "height": 161
+   },
+   "theme": "1.3",
+   "nums": [
+    24
+   ],
+   "label": "Рисунок к заданию 24",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:24"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.3-p17-q25.webp",
+    "url": "/content/portals/figures/chem-p1/t1.3-p17-q25.webp",
+    "page": 17,
+    "nums": [
+     25
+    ],
+    "width": 1193,
+    "height": 179
+   },
+   "theme": "1.3",
+   "nums": [
+    25
+   ],
+   "label": "Рисунок к заданию 25",
+   "source_keys": [
+    "dvgmu-2016-p1-1.3:25"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.4-p16-q38.webp",
+    "url": "/content/portals/figures/chem-p1/t1.4-p16-q38.webp",
+    "page": 16,
+    "nums": [
+     38
+    ],
+    "width": 1193,
+    "height": 198
+   },
+   "theme": "1.4",
+   "nums": [
+    38
+   ],
+   "label": "Рисунок к заданию 38",
+   "source_keys": [
+    "dvgmu-2016-p1-1.4:38"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t1.4-p16-q39.webp",
+    "url": "/content/portals/figures/chem-p1/t1.4-p16-q39.webp",
+    "page": 16,
+    "nums": [
+     39
+    ],
+    "width": 1193,
+    "height": 243
+   },
+   "theme": "1.4",
+   "nums": [
+    39
+   ],
+   "label": "Рисунок к заданию 39",
+   "source_keys": [
+    "dvgmu-2016-p1-1.4:39"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p17-q20.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p17-q20.webp",
+    "page": 17,
+    "nums": [
+     20
+    ],
+    "width": 1193,
+    "height": 179
+   },
+   "theme": "3.1",
+   "nums": [
+    20
+   ],
+   "label": "Рисунок к заданию 20",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:20"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.1-p18-q21.webp",
+    "url": "/content/portals/figures/chem-p1/t3.1-p18-q21.webp",
+    "page": 18,
+    "nums": [
+     21
+    ],
+    "width": 1193,
+    "height": 182
+   },
+   "theme": "3.1",
+   "nums": [
+    21
+   ],
+   "label": "Рисунок к заданию 21",
+   "source_keys": [
+    "dvgmu-2016-p1-3.1:21"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.2-p28-q44.webp",
+    "url": "/content/portals/figures/chem-p1/t3.2-p28-q44.webp",
+    "page": 28,
+    "nums": [
+     44
+    ],
+    "width": 1193,
+    "height": 237
+   },
+   "theme": "3.2",
+   "nums": [
+    44
+   ],
+   "label": "Рисунок к заданию 44",
+   "source_keys": [
+    "dvgmu-2016-p1-3.2:44"
+   ]
+  },
+  {
+   "figure": {
+    "file": "t3.7-p59-q42-formulas.webp",
+    "url": "/content/portals/figures/chem-p1/t3.7-p59-q42-formulas.webp",
+    "page": 59,
+    "nums": [
+     42
+    ],
+    "width": 1193,
+    "height": 292
+   },
+   "theme": "3.7",
+   "nums": [
+    42
+   ],
+   "label": "Рисунок к заданию 42",
+   "source_keys": [
+    "dvgmu-2016-p1-3.7:42"
+   ]
+  }
+ ],
+ "to_make": []
+}

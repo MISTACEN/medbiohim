@@ -1,0 +1,2944 @@
+{
+ "generated_at": "2026-12-09T12:13:03+00:00",
+ "counts": {
+  "keys": 1022,
+  "same": 735,
+  "diff": 283,
+  "empty": 0,
+  "missing": 4
+ },
+ "diffs": [
+  {
+   "source_key": "dvgmu-2016-p1-1.1:6",
+   "key": "В",
+   "db": "альдегид | сложный эфир",
+   "type": "matching",
+   "options": [
+    "-аль",
+    "-оат"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:10",
+   "key": "В",
+   "db": "карбокси- | формил-",
+   "type": "matching",
+   "options": [
+    "карбоновые кислоты",
+    "альдегиды"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:12",
+   "key": "Б",
+   "db": "меркапто- | оксо-",
+   "type": "matching",
+   "options": [
+    "тиол",
+    "кетон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:14",
+   "key": "Б",
+   "db": "алкокси- | циано-",
+   "type": "matching",
+   "options": [
+    "простые эфиры",
+    "нитрилы"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:21",
+   "key": "Б",
+   "db": "C₂H₅-O-CH(CH₃)₂ | (CH₃)₂CH-CO-CH(CH₃)₂",
+   "type": "matching",
+   "options": [
+    "2-этоксипропан",
+    "диизопропилкетон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:23",
+   "key": "Г",
+   "db": "COOH-(CHOH)₂-COOH | (CH₃)₃CCl",
+   "type": "matching",
+   "options": [
+    "2,3-дигидроксибутандиовая кислота",
+    "третбутилхлорид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:25",
+   "key": "А",
+   "db": "(структура ниже) | CH₃-C(CH₃)₂-CH₂-OH",
+   "type": "matching",
+   "options": [
+    "3-(3′,4′-дигидроксифенил)пропеновая кислота",
+    "неопентиловый спирт"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:27",
+   "key": "А",
+   "db": "(C₂H₅)₂N-CH(CH₃)-CH₃ | CH₃-O-CH₂-CH(CH₃)-CH₃",
+   "type": "matching",
+   "options": [
+    "N,N-диэтилпропанамин-2",
+    "метилизобутиловый эфир"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:29",
+   "key": "А",
+   "db": "HN(CH₃)-CH(CH₃)-CH₃ | CH₃-CO-CH₂-CH(CH₃)-CH₃",
+   "type": "matching",
+   "options": [
+    "N-метилпропанамин-2",
+    "метилизобутилкетон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:31",
+   "key": "А",
+   "db": "H₃C-CH₂O-CH(CH₃)₂ | (CH₃-CH₂CO)₂O",
+   "type": "matching",
+   "options": [
+    "простой эфир",
+    "ангидрид кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:33",
+   "key": "А",
+   "db": "HOС-СОН | HCONH₂",
+   "type": "matching",
+   "options": [
+    "диальдегид",
+    "амид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:35",
+   "key": "Д",
+   "db": "CH₂(OH)CH₂-NH₂ | CH≡CH",
+   "type": "matching",
+   "options": [
+    "аминоспирт",
+    "алкин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:37",
+   "key": "В",
+   "db": "CH₃-CO-COOH | CH₂=CH-CH=CH₂",
+   "type": "matching",
+   "options": [
+    "оксокислота",
+    "алкадиен"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:39",
+   "key": "В",
+   "db": "CH₃-CH(OH)-CH₂(OH) | CH₃-CH₂COOH",
+   "type": "matching",
+   "options": [
+    "спирт (двухатомный)",
+    "кислота (одноосновная)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.1:41",
+   "key": "Г",
+   "db": "N(CH₃)₃ | НСОН",
+   "type": "matching",
+   "options": [
+    "амин",
+    "альдегид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:1",
+   "key": "Б",
+   "db": "CH₂=CH-COOH | CH₂=CH-OCH₃",
+   "type": "matching",
+   "options": [
+    "π, π-",
+    "р, π-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:3",
+   "key": "В",
+   "db": "CH₃-CO-СОН | CH₃-C=CH-OCH₃",
+   "type": "matching",
+   "options": [
+    "π, π-",
+    "р, π-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:5",
+   "key": "Г",
+   "db": "CH₂=CH-CH=NH | CH=CH-Cl",
+   "type": "matching",
+   "options": [
+    "π, π-",
+    "р, π-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:7",
+   "key": "В",
+   "db": "CH≡CH-СОН | [CH₂=CH-OH]",
+   "type": "matching",
+   "options": [
+    "π, π-",
+    "р, π-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:9",
+   "key": "-J?-М",
+   "db": "-I, -M",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:10",
+   "key": "-J",
+   "db": "-I",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:11",
+   "key": "-J",
+   "db": "-I",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:12",
+   "key": "+М",
+   "db": "+M",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:23",
+   "key": "Г",
+   "db": "-J, +M | –J",
+   "type": "matching",
+   "options": [
+    "C₆H₅–OH",
+    "C₆H₅–CH₂-OH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:25",
+   "key": "Г",
+   "db": "-J, +M | -J",
+   "type": "matching",
+   "options": [
+    "C₆H₅–NH₂",
+    "C₆H₅-CH₂-NH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:27",
+   "key": "А",
+   "db": "-J | -J, -M",
+   "type": "matching",
+   "options": [
+    "CH₃COOH",
+    "CH₂ =CH-COOH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.2:29",
+   "key": "А",
+   "db": "-J | -J, -M",
+   "type": "matching",
+   "options": [
+    "CH₃-C≡N",
+    "CH₂=CH-CN"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:2",
+   "key": "σ-диастереомерия",
+   "db": "σ- диастереомеры",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:20",
+   "key": "Б",
+   "db": "Б | Д",
+   "type": "matching",
+   "options": [
+    "σ-диастереомеры",
+    "π-диастереоизомеры"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:24",
+   "key": "В",
+   "db": "удельное вращение",
+   "type": "mcq",
+   "options": [
+    "температура кипения",
+    "температура плавления",
+    "удельный вес",
+    "показатель преломления",
+    "удельное вращение"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:32",
+   "key": "А",
+   "db": "5",
+   "type": "mcq",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:33",
+   "key": "5",
+   "db": "4",
+   "type": "mcq",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:35",
+   "key": "4",
+   "db": "1",
+   "type": "mcq",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:36",
+   "key": "1",
+   "db": "4",
+   "type": "mcq",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:37",
+   "key": "4",
+   "db": "3",
+   "type": "mcq",
+   "options": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.3:38",
+   "key": "3",
+   "db": "4",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:13",
+   "key": "В",
+   "db": "CH₃Cl | AlCl₃",
+   "type": "matching",
+   "options": [
+    "Бренстеда",
+    "Льюиса"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:15",
+   "key": "Ф",
+   "db": "CH₃SH",
+   "type": "matching",
+   "options": [
+    "NH-",
+    "SH-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:17",
+   "key": "Д",
+   "db": "HCOOH | CH₃NHCH₃",
+   "type": "matching",
+   "options": [
+    "OH-",
+    "NH-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:19",
+   "key": "Д",
+   "db": "C₂H₄ | FeBr₃",
+   "type": "matching",
+   "options": [
+    "основание Бренстеда",
+    "кислота Льюиса"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:21",
+   "key": "123",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "этанол",
+    "этантиол",
+    "этанамин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:22",
+   "key": "123",
+   "db": "231",
+   "type": "mcq",
+   "options": [
+    "трихлоруксусная кислота",
+    "уксусная кислота",
+    "хлоруксусная кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:23",
+   "key": "213",
+   "db": "321",
+   "type": "mcq",
+   "options": [
+    "нитрофенол",
+    "фенол",
+    "п-аминофенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:24",
+   "key": "312",
+   "db": "321",
+   "type": "mcq",
+   "options": [
+    "уксусная кислота",
+    "фенол",
+    "этанол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:25",
+   "key": "123",
+   "db": "132",
+   "type": "mcq",
+   "options": [
+    "фенол",
+    "2,4,6-тринитрофенол (пикриновая кислота)",
+    "п-нитрофенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:26",
+   "key": "321",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "этилен",
+    "ацетилен",
+    "этан"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:27",
+   "key": "123",
+   "db": "231",
+   "type": "mcq",
+   "options": [
+    "этанамин",
+    "этилен",
+    "этанол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:28",
+   "key": "312",
+   "db": "123",
+   "type": "mcq",
+   "options": [
+    "п-нитроанилин",
+    "анилин",
+    "п-метоксианилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:29",
+   "key": "312",
+   "db": "321",
+   "type": "mcq",
+   "options": [
+    "этанамин",
+    "этанол",
+    "фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:30",
+   "key": "312",
+   "db": "231",
+   "type": "mcq",
+   "options": [
+    "диметиламин",
+    "дифениламин",
+    "анилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:31",
+   "key": "321",
+   "db": "213",
+   "type": "mcq",
+   "options": [
+    "анилин",
+    "этанол",
+    "метанамин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:32",
+   "key": "312",
+   "db": "321",
+   "type": "mcq",
+   "options": [
+    "этанол",
+    "диметиловый эфир",
+    "фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:35",
+   "key": "C₂H₅OH, CH₃O-CH₃",
+   "db": "C₂H₅OH, CH₃-O-CH₃",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-1.4:36",
+   "key": "НОН",
+   "db": "H-O-H",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:1",
+   "key": "ИК-",
+   "db": "ЯМР ¹³C (восстановлено по смыслу, ключ в скане нечёткий)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:2",
+   "key": "ЯМР-",
+   "db": "масс-спектрометрия",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:4",
+   "key": "ИК-",
+   "db": "ПМР (по смыслу, ключ нечёткий)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:7",
+   "key": "А",
+   "db": "водородная лампа | рентген-излучение",
+   "type": "matching",
+   "options": [
+    "УФ-",
+    "рентгено-структурный"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:9",
+   "key": "Г",
+   "db": "радиочастотное излучение | раскаленный керамический стержень",
+   "type": "matching",
+   "options": [
+    "ЯМР¹⁷О-",
+    "ИК"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:25",
+   "key": "Хим. сдвиги протонов",
+   "db": "химические сдвиги протонов",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-2.1:28",
+   "key": "Хим. сдвиги ядер ¹³С",
+   "db": "химические сдвиги ядер ¹³C",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:1",
+   "key": "Д",
+   "db": "изопропил | изобутил",
+   "type": "matching",
+   "options": [
+    "CH₃-CH-CH₃ (CH₃ при втором атоме)",
+    "(CH₃)₂CH-CH₂-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:3",
+   "key": "Г",
+   "db": "пропил | третбутил",
+   "type": "matching",
+   "options": [
+    "CH₃-CH₂-CH₂-",
+    "(CH₃)₃C-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:5",
+   "key": "Д",
+   "db": "неопентил | вторбутил",
+   "type": "matching",
+   "options": [
+    "(CH₃)₃C-CH₂-",
+    "CH₃-CH-CH₂-CH₃ (CH₃ при втором атоме)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:7",
+   "key": "Д",
+   "db": "изопропил | бутил",
+   "type": "matching",
+   "options": [
+    "(CH₃)₂CH-",
+    "CH₃-CH₂-CH₂-CH₂-"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:13",
+   "key": "Б",
+   "db": "2-бромпропан | 2-бром-2-метилпропан",
+   "type": "matching",
+   "options": [
+    "пропан",
+    "изобутан"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:15",
+   "key": "В",
+   "db": "1,3-дибромпропан | 2-бромбутан",
+   "type": "matching",
+   "options": [
+    "циклопропан",
+    "бутан"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:21",
+   "key": "Г",
+   "db": "2-бром-2-метилпропан | бромциклопентан",
+   "type": "matching",
+   "options": [
+    "2-метилпропан",
+    "циклопентан"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:48",
+   "key": "(см. рисунок)",
+   "db": "проекция Ньюмена (рисунок в ключе, стр. 115 скана)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:49",
+   "key": "(см. рисунок)",
+   "db": "проекция Ньюмена (рисунок в ключе, стр. 115 скана)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.1:50",
+   "key": "(см. рисунок)",
+   "db": "проекция Ньюмена (рисунок в ключе, стр. 115 скана) Рисунки к заданиям 9–12, 42–45 темы 3.1 и проекции Ньюмена из ключа к 48–50 (вырезаны из скана)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:7",
+   "key": "Б",
+   "db": "CH₂=CH-CH₂-CH₂-CH=CH₂ | CH₂=CH-CH=CH₂",
+   "type": "matching",
+   "options": [
+    "с изолированными связями",
+    "с сопряженными связями"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:9",
+   "key": "Б",
+   "db": "CH₃-CHBr-CH₂-CH₃ | CH₂Br-CH₂-COOH",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-CH₂-CH₃",
+    "CH₂=CH-COOH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:11",
+   "key": "Б",
+   "db": "CH₃-CHBr-OCH₃ | CH₂Br-CH₂-COH",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-OCH₃",
+    "CH₂=CH-COH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:13",
+   "key": "А",
+   "db": "CH₂Br-CH₂-NO₂ | CH₃-CHBr-NH₂",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-NO₂",
+    "CH₂=CH-NH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:15",
+   "key": "Б",
+   "db": "CH₃-CHBr-CH₃ | CH₃-CHBr-OCH₃",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-CH₃",
+    "CH₂=CH-OCH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:17",
+   "key": "А",
+   "db": "CH₂Br-CH₂-COOH | CH₃-CHBr-OCH₃",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-COOH",
+    "CH₂=CH-OCH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:40",
+   "key": "А",
+   "db": "концентрированная серная кислота | хлорид меди (I)",
+   "type": "matching",
+   "options": [
+    "этан и этилен",
+    "этилен и ацетилен"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:44",
+   "key": "А",
+   "db": "конц. серная кислота | хлорид меди (I)",
+   "type": "matching",
+   "options": [
+    "этилен и пропан",
+    "гексин-1 и циклогексен"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.2:49",
+   "key": "A<sub>E</sub>",
+   "db": "A_E (электрофильное присоединение)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:8",
+   "key": "S<sub>E</sub>",
+   "db": "S_E (электрофильное замещение)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:14",
+   "key": "Г",
+   "db": "sp | sp²",
+   "type": "matching",
+   "options": [
+    "ацетилен",
+    "бензол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:16",
+   "key": "А",
+   "db": "электрофильное присоединение | электрофильное замещение",
+   "type": "matching",
+   "options": [
+    "диены",
+    "арены"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:20",
+   "key": "123",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "бензол",
+    "фенол",
+    "нитробензол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:21",
+   "key": "231",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "нитробензол",
+    "анилин",
+    "динитробензол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:22",
+   "key": "231",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "толуол",
+    "анилин",
+    "бензол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:23",
+   "key": "321",
+   "db": "213",
+   "type": "mcq",
+   "options": [
+    "бензол",
+    "бензойная кислота",
+    "фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.3:24",
+   "key": "321",
+   "db": "213",
+   "type": "mcq",
+   "options": [
+    "бензол",
+    "бензальдегид",
+    "анилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:9",
+   "key": "2",
+   "db": "2,2-диметил-3-хлорбутан",
+   "type": "matching",
+   "options": [
+    "CH₃-CH₂-CH₂-CH₃",
+    "CH₃-CH₂-C(CH₃)₂-CH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:11",
+   "key": "А",
+   "db": "2-хлор-2-метилпропан | 2-хлорпропан",
+   "type": "matching",
+   "options": [
+    "CH₃-CH(CH₃)-CH₃",
+    "CH₃-CH₂-CH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:13",
+   "key": "А",
+   "db": "2-хлорбутан | 2-метил-2-хлорбутан",
+   "type": "matching",
+   "options": [
+    "CH₃-CH₂-CH₂-CH₃",
+    "CH₃-CH₂-CH(CH₃)-CH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:15",
+   "key": "А",
+   "db": "2-метил-2-хлорпропан | 2-хлорбутан",
+   "type": "matching",
+   "options": [
+    "CH₂=C(CH₃)-CH₃",
+    "CH₃-CH₂-CH=CH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:17",
+   "key": "Б",
+   "db": "2-хлорпропан | 2-хлор-2-метилбутан",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-CH₃",
+    "CH₃-CH₂-C(CH₃)=CH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:19",
+   "key": "А",
+   "db": "2-хлорпропан | 2-метил-2-хлорбутан",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-CH₃",
+    "CH₃-C(CH₃)=CH-CH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:33",
+   "key": "A<sub>E</sub>",
+   "db": "A_E",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:34",
+   "key": "A<sub>E</sub>",
+   "db": "A_E",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:45",
+   "key": "В",
+   "db": "хлористый бензил | п-хлортолуол",
+   "type": "matching",
+   "options": [
+    "толуол+ хлор (hv)→",
+    "толуол + хлор (AlCl₃)→"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:47",
+   "key": "А",
+   "db": "3-хлорпропен | 1,2-дихлорпропан",
+   "type": "matching",
+   "options": [
+    "пропен+ Cl₂ (hv)→",
+    "пропен+ Cl₂ (AlCl₃)→"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:67",
+   "key": "1",
+   "db": "-I",
+   "type": "mcq",
+   "options": [
+    "-J",
+    "-OCH₃",
+    "-SO₃H",
+    "-NO₂",
+    "-COH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:71",
+   "key": "В",
+   "db": "пропен | 1-хлор-1-фенилэтан",
+   "type": "matching",
+   "options": [
+    "пропилхлорид —NaOH спирт→",
+    "этилбензол + Cl₂ —hv→"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:73",
+   "key": "Б",
+   "db": "бутадиен-1,3 | этанол",
+   "type": "matching",
+   "options": [
+    "2,3-дихлорбутан —NaOH спирт→",
+    "этилхлорид —NaOH водный→"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:75",
+   "key": "Г",
+   "db": "2-метилбутанитрил | этанол",
+   "type": "matching",
+   "options": [
+    "2-хлорбутан + KCN",
+    "этилхлорид + NaOH водный"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:77",
+   "key": "Б",
+   "db": "пропин | 1-хлор-1-фенилэтан",
+   "type": "matching",
+   "options": [
+    "пропиленхлорид —NaOH спирт→",
+    "этилбензол + Cl₂ —FeCl₃→"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.4:79",
+   "key": "Д",
+   "db": "втор-бутилацетат | метилпропанол-2",
+   "type": "matching",
+   "options": [
+    "2-хлорбутан + CH₃COOAg",
+    "трет-бутилхлорид+NaOH водн."
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:1",
+   "key": "А",
+   "db": "CH₃ CH(OH)-CH₂-CH₃ | C₆H₄ (CH₃)OH",
+   "type": "matching",
+   "options": [
+    "Спирт",
+    "Фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:3",
+   "key": "Г",
+   "db": "C₆H₅-CH₂OH | C₆H₅-OH",
+   "type": "matching",
+   "options": [
+    "Ароматический спирт",
+    "Фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:5",
+   "key": "Б",
+   "db": "CH₃-O-CH₂-CH₃ | C₆H₅-OH",
+   "type": "matching",
+   "options": [
+    "Простые эфиры",
+    "Фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:7",
+   "key": "Б",
+   "db": "Простой эфир | Фенол",
+   "type": "matching",
+   "options": [
+    "CH₃-CH₂-O-CH-(CH₃)₂",
+    "C₆H₄(CH₃)-OH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:9",
+   "key": "В",
+   "db": "Енол | Спирт",
+   "type": "matching",
+   "options": [
+    "CH₂=CH-OH",
+    "C₆H₅-CH₂-OH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:11",
+   "key": "А",
+   "db": "Спирт | Простой эфир",
+   "type": "matching",
+   "options": [
+    "CH₃-OH",
+    "C₆H₅-CH₂-O-CH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:13",
+   "key": "А",
+   "db": "Спирт | Фенол",
+   "type": "matching",
+   "options": [
+    "CH₂OH-CH₂OH",
+    "C₆H₄(C₂H₅)-OH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:15",
+   "key": "Г",
+   "db": "C₆H₅-CH₂OH | C₆H₄-(OH)₂",
+   "type": "matching",
+   "options": [
+    "Спирт",
+    "Двухатомный фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:41",
+   "key": "Г",
+   "db": "Пропандиол-1,2 | 1-метоксипропан",
+   "type": "matching",
+   "options": [
+    "Пропиленхлорид →(NaOH водн.)",
+    "Пропилхлорид + CH₃ONa"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:43",
+   "key": "Б",
+   "db": "пропеналь | 1-хлорпропан",
+   "type": "matching",
+   "options": [
+    "Глицерин →(KHSO₄)",
+    "Пропанол →(PCl₃)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:45",
+   "key": "А",
+   "db": "Cu(OH)₂ | FeCl₃",
+   "type": "matching",
+   "options": [
+    "Глицерин",
+    "Фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:47",
+   "key": "Г",
+   "db": "J₂+NaOH | FeCl₃",
+   "type": "matching",
+   "options": [
+    "Этанол",
+    "Фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:49",
+   "key": "Г",
+   "db": "J₂+NaOH | FeCl₃",
+   "type": "matching",
+   "options": [
+    "Этанол",
+    "Фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:51",
+   "key": "Г",
+   "db": "J₂+NaOH | FeCl₃",
+   "type": "matching",
+   "options": [
+    "Метанол",
+    "п-Крезол(п-метилфенол)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:53",
+   "key": "А",
+   "db": "Cu(OH)₂ | FeCl₃",
+   "type": "matching",
+   "options": [
+    "Глицерин",
+    "Фенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:55",
+   "key": "Б",
+   "db": "пропеналь | 1-хлорбутан",
+   "type": "matching",
+   "options": [
+    "Глицерин →(KHSO₄)",
+    "Бутанол →(PCl₃)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.5:78",
+   "key": "Пронантриол-1,2,3",
+   "db": "пропантриол-1,2,3 (глицерин)",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:1",
+   "key": "В",
+   "db": "п-толуидин | метилэтиламин",
+   "type": "matching",
+   "options": [
+    "первичный ароматический",
+    "вторичный алифатический"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:3",
+   "key": "Г",
+   "db": "N-метиланилин | этиламин",
+   "type": "matching",
+   "options": [
+    "вторичный жирноароматический",
+    "первичный алифатический"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:5",
+   "key": "Г",
+   "db": "N-метиланилин | триметиламин",
+   "type": "matching",
+   "options": [
+    "вторичный жирноароматический",
+    "третичный алифатический"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:9",
+   "key": "Д",
+   "db": "оксим | тиосемикарбазон",
+   "type": "matching",
+   "options": [
+    "NH₂-OH",
+    "NH₂-CS-NHNH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:23",
+   "key": "A<sub>N</sub>E",
+   "db": "A_N-E",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:29",
+   "key": "321",
+   "db": "213",
+   "type": "mcq",
+   "options": [
+    "анилин",
+    "п-аминобензойная кислота",
+    "п-аминофенол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:30",
+   "key": "132",
+   "db": "231",
+   "type": "mcq",
+   "options": [
+    "CH₃NH₂",
+    "CH₃CONH₂",
+    "C₆H₅NH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:31",
+   "key": "321",
+   "db": "213",
+   "type": "mcq",
+   "options": [
+    "анилин",
+    "ацетамид",
+    "этанамин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:32",
+   "key": "231",
+   "db": "123",
+   "type": "mcq",
+   "options": [
+    "трифениламин",
+    "дифениламин",
+    "анилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:33",
+   "key": "312",
+   "db": "231",
+   "type": "mcq",
+   "options": [
+    "этанамин",
+    "п-аминобензолсульфокислота",
+    "п- хлоранилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:34",
+   "key": "312",
+   "db": "231",
+   "type": "mcq",
+   "options": [
+    "бутанамин-1",
+    "анилин",
+    "N- метиланилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:42",
+   "key": "Б",
+   "db": "C₆H₅CH=NHC₂H₅+H₂O | C₆H₅CONHC₂H₅+HCl",
+   "type": "matching",
+   "options": [
+    "C₆H₅CHO+C₂H₅NH₂→",
+    "C₆H₅COCl+C₂H₅NH₂→"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:44",
+   "key": "Б",
+   "db": "C₂H₅NHC₂H₅+CH₃Br→ | CH₃CH(CH₃)CH=NC₂H₅+H₂/Ni→",
+   "type": "matching",
+   "options": [
+    "третичный амин",
+    "вторичный амин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:46",
+   "key": "А",
+   "db": "соль диазония | N-нитрозосоединение",
+   "type": "matching",
+   "options": [
+    "анилин",
+    "N-метиланилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.6:48",
+   "key": "В",
+   "db": "(CH₃)₂CHCONH₂+KOBr→ | C₆H₅NO₂+Fe/HCl→",
+   "type": "matching",
+   "options": [
+    "первичный алифатический амин",
+    "первичный ароматический амин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:1",
+   "key": "Г",
+   "db": "С-нитрозосоединение | N-нитрозосоединение",
+   "type": "matching",
+   "options": [
+    "N,N-диметиланилин",
+    "N-метилбутанамин-2"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:3",
+   "key": "Б",
+   "db": "спирт | соль диазония",
+   "type": "matching",
+   "options": [
+    "первичный алифатический амин",
+    "первичный ароматический амин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:5",
+   "key": "А",
+   "db": "соль диазония | спирт",
+   "type": "matching",
+   "options": [
+    "п-метиланилин",
+    "бутанамин-2"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:7",
+   "key": "А",
+   "db": "соль диазония | N-нитрозосоединение",
+   "type": "matching",
+   "options": [
+    "α-нафтиламин",
+    "пропилметиламин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:20",
+   "key": "Б",
+   "db": "C₆H₅-N=N-C₆H₄-OH | [C₆H₄(CH₃)N⁺≡N]Cl⁻",
+   "type": "matching",
+   "options": [
+    "собственно диазосоединение",
+    "соль диазония"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:22",
+   "key": "А",
+   "db": "N,N-диметиланилин | п-аминобензальдегид",
+   "type": "matching",
+   "options": [
+    "азокомпонента",
+    "диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:24",
+   "key": "А",
+   "db": "N,N-диметиланилин | анилин",
+   "type": "matching",
+   "options": [
+    "Азокомпонента",
+    "Диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:26",
+   "key": "Д",
+   "db": "Фенол | П-аминобензойная кислота",
+   "type": "matching",
+   "options": [
+    "азокомпонента",
+    "диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:28",
+   "key": "А",
+   "db": "N,N-диметиланилин | Сульфаниловая кислота",
+   "type": "matching",
+   "options": [
+    "азокомпонента",
+    "диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:30",
+   "key": "А",
+   "db": "N,N-диметиланилин | п-пропиланилин",
+   "type": "matching",
+   "options": [
+    "азокомпонента",
+    "диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:32",
+   "key": "А",
+   "db": "N,N-диметиланилин | п-толуидин",
+   "type": "matching",
+   "options": [
+    "азокомпонента",
+    "диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:34",
+   "key": "Д",
+   "db": "о-крезол | п-изопропиланилин",
+   "type": "matching",
+   "options": [
+    "азокомпонента",
+    "диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.7:36",
+   "key": "А",
+   "db": "N,N-диметиланилин | п-аминофенол",
+   "type": "matching",
+   "options": [
+    "азокомпонента",
+    "диазокомпонента"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:3",
+   "key": "В",
+   "db": "2,4-диметилпентанон-3 | 2-метилбутаналь",
+   "type": "matching",
+   "options": [
+    "CH₃CH(CH₃)-CO-CH(CH₃)CH₃",
+    "CH₃CH₂CH(CH₃)CHO"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:5",
+   "key": "Г",
+   "db": "2,3-диметилбутаналь | 3-метилбутанон-2",
+   "type": "matching",
+   "options": [
+    "CH₃CH(CH₃)CH(CH₃)CHO",
+    "CH₃CH(CH₃)C(O)CH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:12",
+   "key": "В",
+   "db": "ацетон | анилин",
+   "type": "matching",
+   "options": [
+    "проба Легаля",
+    "изонитрильная проба"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:14",
+   "key": "Г",
+   "db": "анилин | ацетон",
+   "type": "matching",
+   "options": [
+    "карбиламинная проба",
+    "иодоформная проба"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:29",
+   "key": "Г",
+   "db": "уксусная кислота | ацетон",
+   "type": "matching",
+   "options": [
+    "1,1,1-трихлорэтан",
+    "2,2-дибромпропан"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:31",
+   "key": "А",
+   "db": "уксусный альдегид | масляная кислота",
+   "type": "matching",
+   "options": [
+    "1,1,-дихлорэтан",
+    "1,1,1-трибромбутан"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:35",
+   "key": "A<sub>N</sub>-E",
+   "db": "A_N-E",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:36",
+   "key": "A<sub>N</sub>-E",
+   "db": "A_N-E",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:39",
+   "key": "Г",
+   "db": "2CH₃CH₂CH₂OH+CH₃CH=O/H⁺→ | CH₃CH₂CH₂OH+CH₃CH=O/H⁺→",
+   "type": "matching",
+   "options": [
+    "ацеталь",
+    "полуацеталь"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:41",
+   "key": "Г",
+   "db": "C₆H₅CH=NCH₂C₆H₅ | C₆H₅CH₂N=CHCH₃",
+   "type": "matching",
+   "options": [
+    "C₆H₅CH=O и CH₃CH₂NH₂",
+    "C₆H₅CH₂NH₂ и CH₃CH=O"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:43",
+   "key": "В",
+   "db": "CH₃CH=NOH | CH₃CH=NNH₂",
+   "type": "matching",
+   "options": [
+    "гидроксиламин",
+    "гидразин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:45",
+   "key": "Г",
+   "db": "бутаналь | 2-метилпропаналь",
+   "type": "matching",
+   "options": [
+    "CH₃CH₂CH₂CH₂(OH)CH(C₂H₅)CH=O",
+    "(CH₃)₂CHCH(OH)C(CH₃)₂CH=O"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:47",
+   "key": "Б",
+   "db": "(CH₃)₂CHCH=O+NaBH₄ | CH₃CH(OH)CH₂CH₃+K₂Cr₂O₇, H₂SO₄",
+   "type": "matching",
+   "options": [
+    "изобутиловый спирт",
+    "бутанон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:50",
+   "key": "345",
+   "db": "3, 4, 5",
+   "type": "mcq",
+   "options": [
+    "HOCH₂CH(OH)CH(OCH₃)₂",
+    "CH₃-C(OCH₃)₂-CH₂CH₃",
+    "HOCH₂CH(OH)-CH(OCH₃)-OH",
+    "вариант 4 (на рисунке)",
+    "вариант 5 (на рисунке)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:51",
+   "key": "235",
+   "db": "CH₃CH₂CH₂CH(SC₄H₉)₂, CH₃CH₂CH₂CH(OC₂H₅)₂, CH₃CH₂CH₂CH=NCH₃",
+   "type": "mcq",
+   "options": [
+    "CH₃CH₂CH₂CH(OC₄H₉)₂",
+    "CH₃CH₂CH₂CH(SC₄H₉)₂",
+    "CH₃CH₂CH₂CH(OC₂H₅)₂",
+    "CH₃CH₂CH₂CH=C(CH₃)CH₂CH=O",
+    "CH₃CH₂CH₂CH=NCH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:52",
+   "key": "245",
+   "db": "CH₃CH₂CH₂CH=O, (CH₃)₂CHCH=O, CH₃COC₂H₅",
+   "type": "mcq",
+   "options": [
+    "(CH₃)₃C-CH=O",
+    "CH₃CH₂CH₂CH=O",
+    "C₆H₅CH=O",
+    "(CH₃)₂CHCH=O",
+    "CH₃COC₂H₅",
+    "C₆H₅COCH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:53",
+   "key": "25",
+   "db": "CH₃CH₂CH(OH)CH₂COCH₃, CH₃CH(OH)CH(CH₃)CH=O",
+   "type": "mcq",
+   "options": [
+    "HOCH₂CH(OH)CH₂OH",
+    "CH₃CH₂CH(OH)CH₂COCH₃",
+    "CH₃CH(OH)CH₂CH₂CH=O",
+    "CH₃CH(CH₃)CH(OH)CH=O",
+    "CH₃CH(OH)CH(CH₃)CH=O"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:55",
+   "key": "Г",
+   "db": "C₆H₅-COH | CH₃CH₂-CO-CH₂-CH₃",
+   "type": "matching",
+   "options": [
+    "Альдегид",
+    "Кетон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:57",
+   "key": "В",
+   "db": "(CH₃)₂CH-COH | CH₃-COCH₂-CH₃",
+   "type": "matching",
+   "options": [
+    "Изомасляный альдегид",
+    "Бутанон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:59",
+   "key": "В",
+   "db": "CH₃-(CH₂)₂-COH | C₆H₅-COCH₂-CH₃",
+   "type": "matching",
+   "options": [
+    "Альдегид",
+    "Кетон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:61",
+   "key": "Б",
+   "db": "Кетон | Альдегид",
+   "type": "matching",
+   "options": [
+    "C₆H₅-COCH₂-CH₃",
+    "C₂H₅-COH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:63",
+   "key": "Б",
+   "db": "Кетон | Альдегид",
+   "type": "matching",
+   "options": [
+    "C₆H₅-COH",
+    "C₂H₅-CO-CH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:64",
+   "key": "В",
+   "db": "кетон",
+   "type": "mcq",
+   "options": [
+    "спирт",
+    "кетон",
+    "альдегид",
+    "фенол",
+    "кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:65",
+   "key": "Б",
+   "db": "Кетон | Кетон",
+   "type": "matching",
+   "options": [
+    "Метаналь",
+    "Бутанон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:67",
+   "key": "В",
+   "db": "Альдегид | Кетон",
+   "type": "matching",
+   "options": [
+    "Циклопентанкарбальдегид",
+    "Гексанон-2"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:85",
+   "key": "Б",
+   "db": "Циангидрин пропанона | 1,1-дихлорпропан",
+   "type": "matching",
+   "options": [
+    "Ацетон →(HCN+NaOH)",
+    "Пропаналь →(PCl₃)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:89",
+   "key": "А",
+   "db": "1,1-Диэтоксиметилпропан | 2,2-дихлорпентан",
+   "type": "matching",
+   "options": [
+    "Метилпропаналь →(C₂H₅OH избыток)",
+    "Пентанон-2 →(PCl₃)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:91",
+   "key": "В",
+   "db": "Фенилгидразон формальдегида | 2,2-Дихлорпропан",
+   "type": "matching",
+   "options": [
+    "Метаналь →(C₆H₅NH-NH₂)",
+    "Пропанон →(PCl₃)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:93",
+   "key": "В",
+   "db": "Метиленфениламин | 2,2-Дихлорбутан",
+   "type": "matching",
+   "options": [
+    "Метаналь →(C₆H₅NH₂)",
+    "Бутанон →(PCl₃)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.8:95",
+   "key": "В",
+   "db": "Этилиденфениламин | 2,2-дихлор-3-метилбутан",
+   "type": "matching",
+   "options": [
+    "Этаналь →(C₆H₅NH₂)",
+    "Метилбутанон →(PCl₅)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:1",
+   "key": "Г",
+   "db": "C₆H₅-COOH | CH₃CH₂-COO-CH₂-CH₃",
+   "type": "matching",
+   "options": [
+    "Карбоновые кислоты",
+    "Сложные эфиры"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:3",
+   "key": "Д",
+   "db": "C₆H₄(COOH)₂ | CH₃-CH₂-CH₂-COOK",
+   "type": "matching",
+   "options": [
+    "Карбоновые кислоты",
+    "Соли"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:5",
+   "key": "А",
+   "db": "Ангидрид | Сложный эфир",
+   "type": "matching",
+   "options": [
+    "(CH₃CH₂-CO)₂O",
+    "C₂H₅-COOCH₃"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:7",
+   "key": "Г",
+   "db": "Соль | Амид",
+   "type": "matching",
+   "options": [
+    "(CH₃CH₂-CO)₂Pb",
+    "C₂H₅-CONH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:9",
+   "key": "А",
+   "db": "Ангидрид | Уреид",
+   "type": "matching",
+   "options": [
+    "(CH₃-CO)₂O",
+    "C₂H₅-CO-NH-CO-NH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:11",
+   "key": "А",
+   "db": "(CH₃-CO)₂O | CH₃CH₂-COO-(CH₂)₂-CH₃",
+   "type": "matching",
+   "options": [
+    "Ангидриды кислот",
+    "Сложные эфиры"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:13",
+   "key": "А",
+   "db": "HCONH₂ | C₆H₅COONa",
+   "type": "matching",
+   "options": [
+    "Амиды кислот",
+    "Соли"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:15",
+   "key": "Д",
+   "db": "C₆H₅CO-NHCONH₂ | C₂H₅-CONH₂",
+   "type": "matching",
+   "options": [
+    "Гидразид кислоты",
+    "Амид кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:19",
+   "key": "2",
+   "db": "пропаноат свинца",
+   "type": "mcq",
+   "options": [
+    "пропаноат свинца",
+    "ацетат свинца",
+    "этоксиэтан",
+    "2-хлорбутан",
+    "пропанамид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:27",
+   "key": "4",
+   "db": "CH₃-CH(CH₃)- CH₂C(O)Cl",
+   "type": "mcq",
+   "options": [
+    "HO-CH₂CH₃",
+    "CCl₂(NH₂)COOH",
+    "CH₃OH",
+    "CH₃CH(CH₃)COCl",
+    "CH₃-CH(CH₃)- CH₂C(O)Cl"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:28",
+   "key": "1",
+   "db": "(CH₃-CO)₂O",
+   "type": "mcq",
+   "options": [
+    "HO-CH₂-CH₃",
+    "CCl₂(NH₂)COOH",
+    "CH₃OH",
+    "(CH₃-CO)₂O",
+    "CH₃-CH(CH₃)- CH₂C(O)Cl"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:29",
+   "key": "4",
+   "db": "CH₃CO-OCH₂CH₃",
+   "type": "mcq",
+   "options": [
+    "CH₃CO-OCH₂CH₃",
+    "CCl₂(NH₂)COOH",
+    "CH₃OH",
+    "(CH₃-CO)₂O",
+    "CH₃CH(CH₃)CH₂C(O)Cl"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:30",
+   "key": "5",
+   "db": "CH₃(CH₂)₃CONH₂",
+   "type": "mcq",
+   "options": [
+    "HO-CH₂CH₃",
+    "CCl₂(NH₂)COOH",
+    "CH₃OH",
+    "CH₃(CH₂)₃CONH₂",
+    "CH₃CH(CH₃)CH₂C(O)NH-CO-NH₂"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:32",
+   "key": "6",
+   "db": "CH₃COCl",
+   "type": "mcq",
+   "options": [
+    "ClCH₂CH₃",
+    "CCl₂(NH₂)COOH",
+    "HCOCl",
+    "CH₃(CH₂)₃COCl",
+    "CH₃COCl"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:34",
+   "key": "В",
+   "db": "этаноилхлорид",
+   "type": "mcq",
+   "options": [
+    "п-хлорэтилбензол",
+    "формиат аммония",
+    "этин",
+    "хлорэтановая кислота",
+    "этаноилхлорид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:36",
+   "key": "Б",
+   "db": "пропаноилхлорид",
+   "type": "mcq",
+   "options": [
+    "п-хлорэтилбензол",
+    "ацетат аммония",
+    "формиат натрия",
+    "хлорэтановая кислота",
+    "пропаноилхлорид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:38",
+   "key": "Б",
+   "db": "этаноилхлорид",
+   "type": "mcq",
+   "options": [
+    "п-хлорэтилбензол",
+    "метанамид",
+    "формиат натрия",
+    "хлорэтановая кислота",
+    "этаноилхлорид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:40",
+   "key": "Д",
+   "db": "ацетилхлорид",
+   "type": "mcq",
+   "options": [
+    "пропионилхлорид",
+    "метанамид",
+    "ацетилхлорид",
+    "хлорэтановая кислота",
+    "гидразид муравьиной кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:41",
+   "key": "А",
+   "db": "Пропионилхлорид | Формиат натрия",
+   "type": "matching",
+   "options": [
+    "HCOCl →(NH₂-NH₂)",
+    "CH₃-CH₂-COOH →(PCl₃)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:42",
+   "key": "В",
+   "db": "пропионилхлорид",
+   "type": "mcq",
+   "options": [
+    "пропионилхлорид",
+    "метанамид",
+    "формиат натрия",
+    "хлорэтановая кислота",
+    "гидразид муравьиной кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:43",
+   "key": "Д",
+   "db": "этилпропионат | ацетат аммония",
+   "type": "matching",
+   "options": [
+    "HCOOH →(KOH)",
+    "CH₃-CH₂-COOH →(C₂H₅OH,H⁺)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:44",
+   "key": "Б",
+   "db": "этилпропионат",
+   "type": "mcq",
+   "options": [
+    "п-хлорэтилбензол",
+    "ацетат аммония",
+    "формиат калия",
+    "хлорэтановая кислота",
+    "этилпропионат"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:46",
+   "key": "Б",
+   "db": "этилбутират",
+   "type": "mcq",
+   "options": [
+    "п-хлорэтилбензол",
+    "метаноилхлорид",
+    "формиат калия",
+    "хлорэтановая кислота",
+    "этилбутират"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:47",
+   "key": "Д",
+   "db": "пропилпропионат",
+   "type": "matching",
+   "options": [
+    "CH₃COOH →(KOH)",
+    "CH₃-CH₂-COOH →(C₃H₇OH,H⁺)"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:48",
+   "key": "1",
+   "db": "пропилпропионат",
+   "type": "mcq",
+   "options": [
+    "п-хлорэтилбензол",
+    "ацетат калия",
+    "формиат калия",
+    "хлорэтановая кислота",
+    "пропилпропионат"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:50",
+   "key": "5",
+   "db": "этилформиат",
+   "type": "mcq",
+   "options": [
+    "этилформиат",
+    "бутаналь",
+    "формальдегид",
+    "этилен",
+    "ацетон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:52",
+   "key": "4",
+   "db": "сложный эфир",
+   "type": "mcq",
+   "options": [
+    "простой эфир",
+    "кетон",
+    "углеводород",
+    "альдегид",
+    "сложный эфир"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:53",
+   "key": "3",
+   "db": "этанамид",
+   "type": "mcq",
+   "options": [
+    "метилэтаноат",
+    "бутанон",
+    "параформ",
+    "этанамид",
+    "пропанол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:54",
+   "key": "1",
+   "db": "ацетангидрид",
+   "type": "mcq",
+   "options": [
+    "метилэтаноат",
+    "бутанон",
+    "ацетангидрид",
+    "этанамид",
+    "пропанол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:56",
+   "key": "R-COOK",
+   "db": "C₁₇H₂₉-COONa",
+   "type": "mcq",
+   "options": [
+    "C₁₇H₂₉-COONa",
+    "C₁₇H₃₁-COOK",
+    "C₁₇H₃₃-COOH",
+    "(C₁₇H₃₅COO)₂Pb",
+    "(C₁₇H₃₃- COO)₂Ca"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:57",
+   "key": "R-COONa",
+   "db": "R-COOK",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:58",
+   "key": "(R-COO)₂Pb",
+   "db": "R-COONa",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:59",
+   "key": "1",
+   "db": "(R-COO)₂Pb",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:60",
+   "key": "3",
+   "db": "глицерин + фосфорная кислота + ВЖК + коламин",
+   "type": "mcq",
+   "options": [
+    "глицерин + фосфорная кислота + ВЖК + коламин",
+    "фосфатидная кислота + коламин",
+    "глицерин + фосфат натрия + мыла + коламин",
+    "глицерин + фосфат натрия + мыла + холин",
+    "фосфатидная кислота + холин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:61",
+   "key": "5",
+   "db": "глицерин + фосфат натрия + мыла + коламин",
+   "type": "mcq",
+   "options": [
+    "глицерин + фосфорная кислота + ВЖК + коламин",
+    "фосфатидная кислота + холин",
+    "глицерин + фосфат натрия + мыла + коламин",
+    "фосфатидная кислота + коламин",
+    "глицерин + фосфат натрия + мыла + холин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.9:62",
+   "key": "3",
+   "db": "глицерин + фосфорная кислота + ВЖК + коламин",
+   "type": "mcq",
+   "options": [
+    "глицерин + фосфорная кислота + ВЖК + коламин",
+    "фосфатидная кислота + коламин",
+    "глицерин + фосфат натрия + мыла + холин",
+    "глицерин + фосфат натрия + мыла + коламин",
+    "фосфатидная кислота + холин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:1",
+   "key": "А",
+   "db": "пировиноградная | яблочная",
+   "type": "matching",
+   "options": [
+    "CH₃COCOOH",
+    "HOOCCH₂CHOH-COOH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:4",
+   "key": "Б",
+   "db": "метилхлорацетат",
+   "type": "mcq",
+   "options": [
+    "хлороформ",
+    "метилацетат",
+    "метилхлорацетат",
+    "бутанолид",
+    "2-хлорацетилхлорид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:5",
+   "key": "А",
+   "db": "пировиноградная | ацетоуксусная",
+   "type": "matching",
+   "options": [
+    "CH₃COCOOH",
+    "CH₃COCH₂COOH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:9",
+   "key": "Б",
+   "db": "молочная | щавелевоуксусная",
+   "type": "matching",
+   "options": [
+    "CH₃CHOHCOOH",
+    "HOOCCOCH₂COOH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:11",
+   "key": "Б",
+   "db": "ацетоуксусный эфир | малоновый эфир",
+   "type": "matching",
+   "options": [
+    "CH₃COCH₂COOC₂H₅",
+    "C₂H₅OOC-CH₂-COOC₂H₅"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:15",
+   "key": "Б",
+   "db": "диметилформамид | оксим ацетона",
+   "type": "matching",
+   "options": [
+    "HCON(CH₃)₂",
+    "(CH₃)₂C=N-OH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:17",
+   "key": "Г",
+   "db": "пируват | малат",
+   "type": "matching",
+   "options": [
+    "пировиноградная",
+    "яблочная"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:19",
+   "key": "А",
+   "db": "кислая натриевая соль ацетоуксусной кислоты | оксим глиоксиловой кислоты",
+   "type": "matching",
+   "options": [
+    "NaOOC-CO-CH₂-COOH",
+    "HO-N=CH-COOH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:21",
+   "key": "Г",
+   "db": "HCOOCH₃ | CH₃NHCOCH₃",
+   "type": "matching",
+   "options": [
+    "сложноэфирная",
+    "амидная"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:23",
+   "key": "Б",
+   "db": "оксалат | лактат",
+   "type": "matching",
+   "options": [
+    "щавелевая",
+    "молочная"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:25",
+   "key": "В",
+   "db": "цитрат | тартрат",
+   "type": "matching",
+   "options": [
+    "лимонная",
+    "винная"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:27",
+   "key": "А",
+   "db": "α-гидроксикислота | γ-гидроксикислота",
+   "type": "matching",
+   "options": [
+    "лактид",
+    "лактон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:29",
+   "key": "123",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "молочная кислота",
+    "пировиноградная кислота",
+    "пропионовая кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:30",
+   "key": "213",
+   "db": "123",
+   "type": "mcq",
+   "options": [
+    "этанол",
+    "фенол",
+    "молочная кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:31",
+   "key": "231",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "бензойная",
+    "п-нитробензойная",
+    "п-метоксибензойная"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:32",
+   "key": "213",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "бензойная кислота",
+    "салициловая кислота",
+    "п-толуиловая кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:33",
+   "key": "213",
+   "db": "132",
+   "type": "mcq",
+   "options": [
+    "п-метоксибензойная",
+    "п-хлорбензойная кислота",
+    "бензойная кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:34",
+   "key": "312",
+   "db": "123",
+   "type": "mcq",
+   "options": [
+    "3- гидроксибутановая",
+    "2-гидроксипропановая",
+    "гидроксиуксусная"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:44",
+   "key": "5",
+   "db": "Гриньяр",
+   "type": "mcq",
+   "options": [
+    "Кляйзен",
+    "Кекуле",
+    "Гелль-Фольгард-Зелинский",
+    "Гриньяр",
+    "Вагнер"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:48",
+   "key": "3",
+   "db": "3-оксобутановая кислота",
+   "type": "mcq",
+   "options": [
+    "3-гидроксибутановая кислота",
+    "3-оксобутановая кислота",
+    "оксобутандиовая кислота",
+    "1-аминобутанон-2",
+    "2-оксопропановая кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:56",
+   "key": "В",
+   "db": "хлорид железа III | 2,4-ДНФГ",
+   "type": "matching",
+   "options": [
+    "метилсалицилат и ацетилсалициловая кислоты",
+    "пировиноградная и пропионовая кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:58",
+   "key": "А",
+   "db": "хлороформ | 2,4-ДНФГ",
+   "type": "matching",
+   "options": [
+    "п-аминобензойная и ацетилсалициловая кислоты",
+    "ацетоуксусная и малоновая кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:60",
+   "key": "Б",
+   "db": "аммиачный раствор оксида серебра | дихромат калия при нагревании",
+   "type": "matching",
+   "options": [
+    "глиоксалевая и пировиноградная кислоты",
+    "2-бромпропановая и молочная кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:62",
+   "key": "А",
+   "db": "хлороформ + гидроксид натрия | дихромат калия при нагревании",
+   "type": "matching",
+   "options": [
+    "п-аминосалициловая и салициловая кислоты",
+    "молочная и уксусная кислоты"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:74",
+   "key": "этилидрофумарат",
+   "db": "этилгидрофумарат",
+   "type": "open",
+   "options": []
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:81",
+   "key": "Г",
+   "db": "проппановая кислота | 3-метилбутанон-2",
+   "type": "matching",
+   "options": [
+    "кислотное",
+    "кетонное"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:83",
+   "key": "Д",
+   "db": "изомасляная кислота | бутанон",
+   "type": "matching",
+   "options": [
+    "кислотное",
+    "кетонное"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:85",
+   "key": "Г",
+   "db": "масляная кислота | пентанон-3",
+   "type": "matching",
+   "options": [
+    "кислотное",
+    "кетонное"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.10:86",
+   "key": "В",
+   "db": "пентанон-2",
+   "type": "mcq",
+   "options": [
+    "пентанон-2",
+    "ацетон",
+    "пентанон-3",
+    "масляная кислота",
+    "валериановая кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:1",
+   "key": "А",
+   "db": "азол | 1,2-диазол",
+   "type": "matching",
+   "options": [
+    "пиррол",
+    "пиразол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:3",
+   "key": "В",
+   "db": "тиол | 1,3-диазол",
+   "type": "matching",
+   "options": [
+    "тиофен",
+    "имидазол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:5",
+   "key": "Б",
+   "db": "оксол | тиол",
+   "type": "matching",
+   "options": [
+    "фуран",
+    "тиофен"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:7",
+   "key": "231",
+   "db": "132",
+   "type": "mcq",
+   "options": [
+    "пиррол",
+    "диметиламин",
+    "анилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:8",
+   "key": "123",
+   "db": "312",
+   "type": "mcq",
+   "options": [
+    "пиррол",
+    "пирролидин",
+    "тиофен"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:19",
+   "key": "Г",
+   "db": "1,3-диазол | 1,2-диазол",
+   "type": "matching",
+   "options": [
+    "имидазол",
+    "пиразол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:27",
+   "key": "Д",
+   "db": "рисунок: пятичленный гетероцикл с S и N|рисунок: пятичленный гетероцикл с O",
+   "type": "matching",
+   "options": [
+    "тиазол",
+    "фуран"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:29",
+   "key": "А",
+   "db": "рисунок: фуран с альдегидной группой|рисунок: пятичленный гетероцикл с N-H",
+   "type": "matching",
+   "options": [
+    "фурфурол",
+    "пиррол"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:33",
+   "key": "Д",
+   "db": "пиразол | фуран",
+   "type": "matching",
+   "options": [
+    "амидопирин",
+    "фурацилин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.11:35",
+   "key": "Д",
+   "db": "пиразол | фуран",
+   "type": "matching",
+   "options": [
+    "антипирин",
+    "фуразолидон"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:1",
+   "key": "В",
+   "db": "азин | 1,3-диазин",
+   "type": "matching",
+   "options": [
+    "пиридин",
+    "пиримидин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:3",
+   "key": "Б",
+   "db": "1,4-диазин | 1,2-диазин",
+   "type": "matching",
+   "options": [
+    "пиразин",
+    "пиридин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:5",
+   "key": "Г",
+   "db": "пиримидин,",
+   "type": "matching",
+   "options": [
+    "пиримидин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:9",
+   "key": "А",
+   "db": "рисунок: конденсированная система бензол+пиридин с N в положении 2|рисунок: конденсированная система бензол+пиридин, N у места сочленения",
+   "type": "matching",
+   "options": [
+    "изохинолин",
+    "хинолин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:11",
+   "key": "В",
+   "db": "хинуклидин,",
+   "type": "matching",
+   "options": [
+    "хинуклидин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:19",
+   "key": "Д",
+   "db": "2,4,6-тринитрофенол | хлорэтан",
+   "type": "matching",
+   "options": [
+    "основные",
+    "нуклеофильные"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.12:52",
+   "key": "Г",
+   "db": "пиримидин | пиридин",
+   "type": "matching",
+   "options": [
+    "барбитал",
+    "тубазид"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:13",
+   "key": "А",
+   "db": "рисунок: пиридин + N-метилпирролидин|рисунок: хинолин + хинуклидин с метоксигруппой",
+   "type": "matching",
+   "options": [
+    "никотин",
+    "хинин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:19",
+   "key": "А",
+   "db": "1,3,7-триметилксантин | 2,6,8-триоксопурин",
+   "type": "matching",
+   "options": [
+    "кофеин",
+    "мочевая кислота"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:34",
+   "key": "Б",
+   "db": "хлорид железа | хлорид кобальта",
+   "type": "matching",
+   "options": [
+    "кодеин и морфин",
+    "кофеин и теобромин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:37",
+   "key": "Г",
+   "db": "изонитрильная проба",
+   "type": "mcq",
+   "options": [
+    "изонитрильная проба",
+    "мурексидная проба",
+    "проба Бейльштейна",
+    "таллейохинная проба",
+    "йодоформная проба"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:38",
+   "key": "А",
+   "db": "лигниновая проба | таллейохинная проба",
+   "type": "matching",
+   "options": [
+    "папаверин и хинин",
+    "теобромин и кодеин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:39",
+   "key": "Б",
+   "db": "мурексидная проба",
+   "type": "mcq",
+   "options": [
+    "лигниновая проба",
+    "таллейохинная проба",
+    "мурексидная проба",
+    "проба Бейльштейна",
+    "йодоформная проба"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:40",
+   "key": "В",
+   "db": "наличие гетероцикла",
+   "type": "mcq",
+   "options": [
+    "количество углеродных атомов",
+    "наличие гетероцикла",
+    "филогенетический",
+    "строение углеродного скелета",
+    "наличие функциональных групп"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:42",
+   "key": "1,2,4",
+   "db": "амино-иминная",
+   "type": "mcq",
+   "options": [
+    "амино-иминная",
+    "лактам-лактимная",
+    "кето-енольная",
+    "азольная",
+    "цикло-оксо"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:45",
+   "key": "2,3,4,5",
+   "db": "способен к лактим-лактамной таутомерии",
+   "type": "mcq",
+   "options": [
+    "является производным пурина",
+    "способен к лактим-лактамной таутомерии",
+    "содержит три пиридиновых и один пиррольный азот",
+    "проявляет амфотерные свойства",
+    "обладает ароматическим характером"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:46",
+   "key": "1,2,3",
+   "db": "β-пиколина",
+   "type": "mcq",
+   "options": [
+    "β-пиколина",
+    "анабазина",
+    "никотина",
+    "хинолина",
+    "γ-пиколина"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:47",
+   "key": "1,2,3,4,5",
+   "db": "реакции Вагнера",
+   "type": "mcq",
+   "options": [
+    "реакции Вагнера",
+    "раствора K₂Cr₂O₇",
+    "пикриновой кислоты",
+    "раствора хлорида железа",
+    "танина"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:48",
+   "key": "1,2,3,4",
+   "db": "реакции S_E протекают по бензольному кольцу",
+   "type": "mcq",
+   "options": [
+    "реакции S_E протекают по бензольному кольцу",
+    "взаимодействует с HJ при нагревании",
+    "реакции S_N протекают по пиридиновому кольцу",
+    "образует соли по пиридиновому азоту",
+    "реагирует с хлоридом железа"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:49",
+   "key": "1,3",
+   "db": "амидом натрия",
+   "type": "mcq",
+   "options": [
+    "амидом натрия",
+    "диметилсульфатом",
+    "серной кислотой",
+    "ангидридом уксусной кислоты",
+    "йодметаном"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:50",
+   "key": "1,2,3,5",
+   "db": "содержит пиррольный азот",
+   "type": "mcq",
+   "options": [
+    "содержит пиррольный азот",
+    "взаимодействует с танином",
+    "является амфотерным соединением",
+    "реагирует с оксидом серебра",
+    "реагирует с гидрокарбонатом натрия"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:51",
+   "key": "1,2,3,4",
+   "db": "танин",
+   "type": "mcq",
+   "options": [
+    "танин",
+    "пикриновая кислота",
+    "J₂ в BiJ₄",
+    "конц. HNO₃",
+    "NaOH"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:52",
+   "key": "1,2,3",
+   "db": "танин",
+   "type": "mcq",
+   "options": [
+    "танин",
+    "пикриновая кислота",
+    "концентрированная азотная кислота",
+    "ацетилхлоридом",
+    "бромная вода"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:54",
+   "key": "1,2,3,4,5",
+   "db": "бромная вода",
+   "type": "mcq",
+   "options": [
+    "бромная вода",
+    "йодоводородная кислота при нагревании",
+    "пикриновая кислота",
+    "раствор K₂Cr₂O₇",
+    "танин"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:55",
+   "key": "1,2,3,4",
+   "db": "простые эфирные связи",
+   "type": "mcq",
+   "options": [
+    "простые эфирные связи",
+    "сложноэфирные связи",
+    "остаток галловой кислоты",
+    "бензимидазольный фрагмент",
+    "ядро пиперидина"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:60",
+   "key": "А",
+   "db": "пиридиновый азот имидазольного кольца | имидазольное кольцо",
+   "type": "matching",
+   "options": [
+    "пикриновая кислота",
+    "HNO₃ +H₂SO₄"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:62",
+   "key": "Д",
+   "db": "2,4,6-тринитрофенол | хлорэтан",
+   "type": "matching",
+   "options": [
+    "основные",
+    "нуклеофильные"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:64",
+   "key": "А",
+   "db": "пиридиновый азот имидазольного кольца | имидазольное кольцо",
+   "type": "matching",
+   "options": [
+    "танин",
+    "HNO₃ +H₂SO₄"
+   ]
+  },
+  {
+   "source_key": "dvgmu-2016-p1-3.13:66",
+   "key": "В",
+   "db": "1,3-диметилксантин | 3,7-диметилксантин",
+   "type": "matching",
+   "options": [
+    "Теофиллин",
+    "Теобромин"
+   ]
+  }
+ ]
+}
