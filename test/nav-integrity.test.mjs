@@ -24,6 +24,8 @@ async function extractHrefs(file) {
 
 test("каждый пункт навигации ведёт на существующий маршрут приложения", async () => {
   const navFiles = [
+    // Единственный список разделов (У-107/У-108): пункты переехали сюда из Sidebar.
+    "../src/components/layout/nav-config.ts",
     "../src/components/layout/Sidebar.tsx",
     "../src/components/layout/MobileNav.tsx",
     "../src/components/layout/TopBar.tsx",
