@@ -1,0 +1,877 @@
+{
+ "subject": "chemistry-heic",
+ "source": "data\\chem-scans",
+ "updated": "2026-12-10T18:12:14+00:00",
+ "files": {
+  "методичка 2/IMG_7373.jpg": {
+   "text_file": "методичка 2__IMG_7373.txt",
+   "bytes": 898130,
+   "chars": 1520,
+   "words": 169,
+   "seconds": 2.31,
+   "empty": false
+  },
+  "методичка 2/IMG_7374.jpg": {
+   "text_file": "методичка 2__IMG_7374.txt",
+   "bytes": 950267,
+   "chars": 1881,
+   "words": 245,
+   "seconds": 2.7,
+   "empty": false
+  },
+  "методичка 2/IMG_7375.jpg": {
+   "text_file": "методичка 2__IMG_7375.txt",
+   "bytes": 1107836,
+   "chars": 1949,
+   "words": 244,
+   "seconds": 2.71,
+   "empty": false
+  },
+  "методичка 2/IMG_7376.jpg": {
+   "text_file": "методичка 2__IMG_7376.txt",
+   "bytes": 957103,
+   "chars": 1795,
+   "words": 225,
+   "seconds": 2.45,
+   "empty": false
+  },
+  "методичка 2/IMG_7377.jpg": {
+   "text_file": "методичка 2__IMG_7377.txt",
+   "bytes": 993063,
+   "chars": 1619,
+   "words": 205,
+   "seconds": 2.4,
+   "empty": false
+  },
+  "методичка 2/IMG_7378.jpg": {
+   "text_file": "методичка 2__IMG_7378.txt",
+   "bytes": 961843,
+   "chars": 1530,
+   "words": 198,
+   "seconds": 2.19,
+   "empty": false
+  },
+  "методичка 2/IMG_7379.jpg": {
+   "text_file": "методичка 2__IMG_7379.txt",
+   "bytes": 1021481,
+   "chars": 1684,
+   "words": 239,
+   "seconds": 2.46,
+   "empty": false
+  },
+  "методичка 2/IMG_7380.jpg": {
+   "text_file": "методичка 2__IMG_7380.txt",
+   "bytes": 895099,
+   "chars": 1700,
+   "words": 203,
+   "seconds": 2.31,
+   "empty": false
+  },
+  "методичка 2/IMG_7381.jpg": {
+   "text_file": "методичка 2__IMG_7381.txt",
+   "bytes": 968825,
+   "chars": 1372,
+   "words": 163,
+   "seconds": 1.89,
+   "empty": false
+  },
+  "методичка 2/IMG_7382.jpg": {
+   "text_file": "методичка 2__IMG_7382.txt",
+   "bytes": 968487,
+   "chars": 2048,
+   "words": 257,
+   "seconds": 2.4,
+   "empty": false
+  },
+  "методичка 2/IMG_7383.jpg": {
+   "text_file": "методичка 2__IMG_7383.txt",
+   "bytes": 803322,
+   "chars": 851,
+   "words": 140,
+   "seconds": 1.32,
+   "empty": false
+  },
+  "методичка 2/IMG_7384.jpg": {
+   "text_file": "методичка 2__IMG_7384.txt",
+   "bytes": 885180,
+   "chars": 376,
+   "words": 92,
+   "seconds": 0.95,
+   "empty": false
+  },
+  "методичка 2/IMG_7385.jpg": {
+   "text_file": "методичка 2__IMG_7385.txt",
+   "bytes": 814392,
+   "chars": 446,
+   "words": 71,
+   "seconds": 0.81,
+   "empty": false
+  },
+  "методичка 2/IMG_7386.jpg": {
+   "text_file": "методичка 2__IMG_7386.txt",
+   "bytes": 757277,
+   "chars": 78,
+   "words": 11,
+   "seconds": 0.53,
+   "empty": false
+  },
+  "методичка 2/IMG_7387.jpg": {
+   "text_file": "методичка 2__IMG_7387.txt",
+   "bytes": 830479,
+   "chars": 570,
+   "words": 160,
+   "seconds": 1.39,
+   "empty": false
+  },
+  "методичка 2/IMG_7388.jpg": {
+   "text_file": "методичка 2__IMG_7388.txt",
+   "bytes": 626180,
+   "chars": 598,
+   "words": 94,
+   "seconds": 0.88,
+   "empty": false
+  },
+  "методичка 2/IMG_7389.jpg": {
+   "text_file": "методичка 2__IMG_7389.txt",
+   "bytes": 845779,
+   "chars": 1353,
+   "words": 160,
+   "seconds": 1.72,
+   "empty": false
+  },
+  "методичка 2/IMG_7390.jpg": {
+   "text_file": "методичка 2__IMG_7390.txt",
+   "bytes": 860865,
+   "chars": 1454,
+   "words": 174,
+   "seconds": 1.54,
+   "empty": false
+  },
+  "методичка 2/IMG_7391.jpg": {
+   "text_file": "методичка 2__IMG_7391.txt",
+   "bytes": 1002850,
+   "chars": 1791,
+   "words": 238,
+   "seconds": 2.03,
+   "empty": false
+  },
+  "методичка 2/IMG_7392.jpg": {
+   "text_file": "методичка 2__IMG_7392.txt",
+   "bytes": 893759,
+   "chars": 2079,
+   "words": 268,
+   "seconds": 2.08,
+   "empty": false
+  },
+  "методичка 2/IMG_7393.jpg": {
+   "text_file": "методичка 2__IMG_7393.txt",
+   "bytes": 1044566,
+   "chars": 2035,
+   "words": 249,
+   "seconds": 2.07,
+   "empty": false
+  },
+  "методичка 2/IMG_7394.jpg": {
+   "text_file": "методичка 2__IMG_7394.txt",
+   "bytes": 929330,
+   "chars": 1528,
+   "words": 212,
+   "seconds": 1.83,
+   "empty": false
+  },
+  "методичка 2/IMG_7395.jpg": {
+   "text_file": "методичка 2__IMG_7395.txt",
+   "bytes": 1040210,
+   "chars": 1991,
+   "words": 270,
+   "seconds": 2.45,
+   "empty": false
+  },
+  "методичка 2/IMG_7396.jpg": {
+   "text_file": "методичка 2__IMG_7396.txt",
+   "bytes": 905046,
+   "chars": 1374,
+   "words": 185,
+   "seconds": 1.54,
+   "empty": false
+  },
+  "методичка 2/IMG_7397.jpg": {
+   "text_file": "методичка 2__IMG_7397.txt",
+   "bytes": 965753,
+   "chars": 1993,
+   "words": 238,
+   "seconds": 2.44,
+   "empty": false
+  },
+  "методичка 2/IMG_7398.jpg": {
+   "text_file": "методичка 2__IMG_7398.txt",
+   "bytes": 926584,
+   "chars": 937,
+   "words": 125,
+   "seconds": 1.3,
+   "empty": false
+  },
+  "методичка 2/IMG_7399.jpg": {
+   "text_file": "методичка 2__IMG_7399.txt",
+   "bytes": 970848,
+   "chars": 1573,
+   "words": 210,
+   "seconds": 1.96,
+   "empty": false
+  },
+  "методичка 2/IMG_7400.jpg": {
+   "text_file": "методичка 2__IMG_7400.txt",
+   "bytes": 886368,
+   "chars": 1706,
+   "words": 231,
+   "seconds": 1.99,
+   "empty": false
+  },
+  "методичка 2/IMG_7401.jpg": {
+   "text_file": "методичка 2__IMG_7401.txt",
+   "bytes": 855619,
+   "chars": 1952,
+   "words": 258,
+   "seconds": 2.16,
+   "empty": false
+  },
+  "методичка 2/IMG_7402.jpg": {
+   "text_file": "методичка 2__IMG_7402.txt",
+   "bytes": 955979,
+   "chars": 1752,
+   "words": 240,
+   "seconds": 1.9,
+   "empty": false
+  },
+  "методичка 2/IMG_7403.jpg": {
+   "text_file": "методичка 2__IMG_7403.txt",
+   "bytes": 994749,
+   "chars": 2090,
+   "words": 264,
+   "seconds": 2.13,
+   "empty": false
+  },
+  "методичка 2/IMG_7404.jpg": {
+   "text_file": "методичка 2__IMG_7404.txt",
+   "bytes": 933833,
+   "chars": 1338,
+   "words": 176,
+   "seconds": 1.75,
+   "empty": false
+  },
+  "методичка 2/IMG_7405.jpg": {
+   "text_file": "методичка 2__IMG_7405.txt",
+   "bytes": 1017788,
+   "chars": 2032,
+   "words": 243,
+   "seconds": 2.51,
+   "empty": false
+  },
+  "методичка 2/IMG_7406.jpg": {
+   "text_file": "методичка 2__IMG_7406.txt",
+   "bytes": 964690,
+   "chars": 1702,
+   "words": 227,
+   "seconds": 2.08,
+   "empty": false
+  },
+  "методичка 2/IMG_7407.jpg": {
+   "text_file": "методичка 2__IMG_7407.txt",
+   "bytes": 867666,
+   "chars": 1488,
+   "words": 203,
+   "seconds": 1.95,
+   "empty": false
+  },
+  "методичка 2/IMG_7408.jpg": {
+   "text_file": "методичка 2__IMG_7408.txt",
+   "bytes": 911547,
+   "chars": 1104,
+   "words": 178,
+   "seconds": 1.55,
+   "empty": false
+  },
+  "методичка 2/IMG_7409.jpg": {
+   "text_file": "методичка 2__IMG_7409.txt",
+   "bytes": 662379,
+   "chars": 282,
+   "words": 40,
+   "seconds": 0.62,
+   "empty": false
+  },
+  "методичка 2/IMG_7410.jpg": {
+   "text_file": "методичка 2__IMG_7410.txt",
+   "bytes": 963579,
+   "chars": 1497,
+   "words": 209,
+   "seconds": 2.09,
+   "empty": false
+  },
+  "методичка 2/IMG_7411.jpg": {
+   "text_file": "методичка 2__IMG_7411.txt",
+   "bytes": 1023642,
+   "chars": 1916,
+   "words": 241,
+   "seconds": 2.84,
+   "empty": false
+  },
+  "методичка 2/IMG_7412.jpg": {
+   "text_file": "методичка 2__IMG_7412.txt",
+   "bytes": 934216,
+   "chars": 1424,
+   "words": 192,
+   "seconds": 2.19,
+   "empty": false
+  },
+  "методичка 2/IMG_7413.jpg": {
+   "text_file": "методичка 2__IMG_7413.txt",
+   "bytes": 951560,
+   "chars": 1748,
+   "words": 244,
+   "seconds": 2.71,
+   "empty": false
+  },
+  "методичка 2/IMG_7414.jpg": {
+   "text_file": "методичка 2__IMG_7414.txt",
+   "bytes": 891003,
+   "chars": 1328,
+   "words": 176,
+   "seconds": 1.89,
+   "empty": false
+  },
+  "методичка 2/IMG_7415.jpg": {
+   "text_file": "методичка 2__IMG_7415.txt",
+   "bytes": 984994,
+   "chars": 1807,
+   "words": 243,
+   "seconds": 2.42,
+   "empty": false
+  },
+  "методичка 2/IMG_7416.jpg": {
+   "text_file": "методичка 2__IMG_7416.txt",
+   "bytes": 988748,
+   "chars": 2106,
+   "words": 247,
+   "seconds": 2.51,
+   "empty": false
+  },
+  "методичка 2/IMG_7417.jpg": {
+   "text_file": "методичка 2__IMG_7417.txt",
+   "bytes": 1011467,
+   "chars": 1994,
+   "words": 231,
+   "seconds": 2.38,
+   "empty": false
+  },
+  "методичка 2/IMG_7418.jpg": {
+   "text_file": "методичка 2__IMG_7418.txt",
+   "bytes": 1016918,
+   "chars": 1742,
+   "words": 204,
+   "seconds": 2.22,
+   "empty": false
+  },
+  "методичка 2/IMG_7419.jpg": {
+   "text_file": "методичка 2__IMG_7419.txt",
+   "bytes": 1080479,
+   "chars": 1778,
+   "words": 230,
+   "seconds": 2.31,
+   "empty": false
+  },
+  "методичка 2/IMG_7420.jpg": {
+   "text_file": "методичка 2__IMG_7420.txt",
+   "bytes": 916064,
+   "chars": 1717,
+   "words": 241,
+   "seconds": 2.45,
+   "empty": false
+  },
+  "методичка 2/IMG_7421.jpg": {
+   "text_file": "методичка 2__IMG_7421.txt",
+   "bytes": 1105557,
+   "chars": 1808,
+   "words": 241,
+   "seconds": 2.37,
+   "empty": false
+  },
+  "методичка 2/IMG_7422.jpg": {
+   "text_file": "методичка 2__IMG_7422.txt",
+   "bytes": 905540,
+   "chars": 1606,
+   "words": 220,
+   "seconds": 2.14,
+   "empty": false
+  },
+  "методичка 2/IMG_7423.jpg": {
+   "text_file": "методичка 2__IMG_7423.txt",
+   "bytes": 995668,
+   "chars": 1843,
+   "words": 253,
+   "seconds": 2.56,
+   "empty": false
+  },
+  "методичка 2/IMG_7424.jpg": {
+   "text_file": "методичка 2__IMG_7424.txt",
+   "bytes": 964267,
+   "chars": 2081,
+   "words": 302,
+   "seconds": 2.79,
+   "empty": false
+  },
+  "методичка 2/IMG_7425.jpg": {
+   "text_file": "методичка 2__IMG_7425.txt",
+   "bytes": 1112853,
+   "chars": 2118,
+   "words": 265,
+   "seconds": 2.6,
+   "empty": false
+  },
+  "методичка 2/IMG_7426.jpg": {
+   "text_file": "методичка 2__IMG_7426.txt",
+   "bytes": 991135,
+   "chars": 1698,
+   "words": 234,
+   "seconds": 2.21,
+   "empty": false
+  },
+  "методичка 2/IMG_7427.jpg": {
+   "text_file": "методичка 2__IMG_7427.txt",
+   "bytes": 681256,
+   "chars": 653,
+   "words": 91,
+   "seconds": 1.28,
+   "empty": false
+  },
+  "методичка 2/IMG_7428.jpg": {
+   "text_file": "методичка 2__IMG_7428.txt",
+   "bytes": 804473,
+   "chars": 1177,
+   "words": 133,
+   "seconds": 1.8,
+   "empty": false
+  },
+  "методичка 2/IMG_7429.jpg": {
+   "text_file": "методичка 2__IMG_7429.txt",
+   "bytes": 812084,
+   "chars": 839,
+   "words": 108,
+   "seconds": 1.34,
+   "empty": false
+  },
+  "методичка 2/IMG_7430.jpg": {
+   "text_file": "методичка 2__IMG_7430.txt",
+   "bytes": 833866,
+   "chars": 1221,
+   "words": 140,
+   "seconds": 1.87,
+   "empty": false
+  },
+  "методичка 2/IMG_7431.jpg": {
+   "text_file": "методичка 2__IMG_7431.txt",
+   "bytes": 815358,
+   "chars": 890,
+   "words": 106,
+   "seconds": 1.71,
+   "empty": false
+  },
+  "методичка 2/IMG_7432.jpg": {
+   "text_file": "методичка 2__IMG_7432.txt",
+   "bytes": 705884,
+   "chars": 982,
+   "words": 136,
+   "seconds": 1.15,
+   "empty": false
+  },
+  "методичка 2/IMG_7433.jpg": {
+   "text_file": "методичка 2__IMG_7433.txt",
+   "bytes": 933176,
+   "chars": 1191,
+   "words": 185,
+   "seconds": 1.67,
+   "empty": false
+  },
+  "методичка 2/IMG_7434.jpg": {
+   "text_file": "методичка 2__IMG_7434.txt",
+   "bytes": 789050,
+   "chars": 919,
+   "words": 125,
+   "seconds": 1.69,
+   "empty": false
+  },
+  "методичка 2/IMG_7435.jpg": {
+   "text_file": "методичка 2__IMG_7435.txt",
+   "bytes": 828734,
+   "chars": 943,
+   "words": 115,
+   "seconds": 1.64,
+   "empty": false
+  },
+  "методичка 2/IMG_7436.jpg": {
+   "text_file": "методичка 2__IMG_7436.txt",
+   "bytes": 669628,
+   "chars": 788,
+   "words": 117,
+   "seconds": 1.13,
+   "empty": false
+  },
+  "методичка 2/IMG_7437.jpg": {
+   "text_file": "методичка 2__IMG_7437.txt",
+   "bytes": 754489,
+   "chars": 802,
+   "words": 90,
+   "seconds": 1.22,
+   "empty": false
+  },
+  "методичка 2/IMG_7438.jpg": {
+   "text_file": "методичка 2__IMG_7438.txt",
+   "bytes": 672782,
+   "chars": 1069,
+   "words": 130,
+   "seconds": 1.4,
+   "empty": false
+  },
+  "методичка 2/IMG_7439.jpg": {
+   "text_file": "методичка 2__IMG_7439.txt",
+   "bytes": 712467,
+   "chars": 707,
+   "words": 99,
+   "seconds": 1.02,
+   "empty": false
+  },
+  "методичка 2/IMG_7440.jpg": {
+   "text_file": "методичка 2__IMG_7440.txt",
+   "bytes": 733994,
+   "chars": 856,
+   "words": 132,
+   "seconds": 1.2,
+   "empty": false
+  },
+  "методичка 2/IMG_7441.jpg": {
+   "text_file": "методичка 2__IMG_7441.txt",
+   "bytes": 822316,
+   "chars": 1188,
+   "words": 154,
+   "seconds": 1.28,
+   "empty": false
+  },
+  "методичка 2/IMG_7442.jpg": {
+   "text_file": "методичка 2__IMG_7442.txt",
+   "bytes": 702315,
+   "chars": 1111,
+   "words": 172,
+   "seconds": 1.35,
+   "empty": false
+  },
+  "методичка 2/IMG_7443.jpg": {
+   "text_file": "методичка 2__IMG_7443.txt",
+   "bytes": 792434,
+   "chars": 1019,
+   "words": 123,
+   "seconds": 1.29,
+   "empty": false
+  },
+  "методичка 2/IMG_7444.jpg": {
+   "text_file": "методичка 2__IMG_7444.txt",
+   "bytes": 675059,
+   "chars": 858,
+   "words": 142,
+   "seconds": 1.3,
+   "empty": false
+  },
+  "методичка 2/IMG_7445.jpg": {
+   "text_file": "методичка 2__IMG_7445.txt",
+   "bytes": 756788,
+   "chars": 916,
+   "words": 104,
+   "seconds": 1.16,
+   "empty": false
+  },
+  "методичка 2/IMG_7446.jpg": {
+   "text_file": "методичка 2__IMG_7446.txt",
+   "bytes": 778694,
+   "chars": 1261,
+   "words": 196,
+   "seconds": 1.51,
+   "empty": false
+  },
+  "методичка 2/IMG_7447.jpg": {
+   "text_file": "методичка 2__IMG_7447.txt",
+   "bytes": 870102,
+   "chars": 1295,
+   "words": 153,
+   "seconds": 1.56,
+   "empty": false
+  },
+  "методичка 2/IMG_7448.jpg": {
+   "text_file": "методичка 2__IMG_7448.txt",
+   "bytes": 729663,
+   "chars": 1112,
+   "words": 149,
+   "seconds": 1.48,
+   "empty": false
+  },
+  "методичка 2/IMG_7449.jpg": {
+   "text_file": "методичка 2__IMG_7449.txt",
+   "bytes": 882660,
+   "chars": 1049,
+   "words": 129,
+   "seconds": 1.27,
+   "empty": false
+  },
+  "методичка 2/IMG_7450.jpg": {
+   "text_file": "методичка 2__IMG_7450.txt",
+   "bytes": 699122,
+   "chars": 1037,
+   "words": 142,
+   "seconds": 1.22,
+   "empty": false
+  },
+  "методичка 2/IMG_7451.jpg": {
+   "text_file": "методичка 2__IMG_7451.txt",
+   "bytes": 835066,
+   "chars": 985,
+   "words": 112,
+   "seconds": 1.16,
+   "empty": false
+  },
+  "методичка 2/IMG_7452.jpg": {
+   "text_file": "методичка 2__IMG_7452.txt",
+   "bytes": 778240,
+   "chars": 1144,
+   "words": 136,
+   "seconds": 1.36,
+   "empty": false
+  },
+  "методичка 2/IMG_7453.jpg": {
+   "text_file": "методичка 2__IMG_7453.txt",
+   "bytes": 814815,
+   "chars": 793,
+   "words": 125,
+   "seconds": 1.27,
+   "empty": false
+  },
+  "методичка 2/IMG_7454.jpg": {
+   "text_file": "методичка 2__IMG_7454.txt",
+   "bytes": 766661,
+   "chars": 1172,
+   "words": 177,
+   "seconds": 1.44,
+   "empty": false
+  },
+  "методичка 2/IMG_7455.jpg": {
+   "text_file": "методичка 2__IMG_7455.txt",
+   "bytes": 779655,
+   "chars": 768,
+   "words": 94,
+   "seconds": 0.92,
+   "empty": false
+  },
+  "методичка 2/IMG_7456.jpg": {
+   "text_file": "методичка 2__IMG_7456.txt",
+   "bytes": 665716,
+   "chars": 787,
+   "words": 117,
+   "seconds": 1.25,
+   "empty": false
+  },
+  "методичка 2/IMG_7457.jpg": {
+   "text_file": "методичка 2__IMG_7457.txt",
+   "bytes": 809972,
+   "chars": 892,
+   "words": 124,
+   "seconds": 1.38,
+   "empty": false
+  },
+  "методичка 2/IMG_7458.jpg": {
+   "text_file": "методичка 2__IMG_7458.txt",
+   "bytes": 692427,
+   "chars": 831,
+   "words": 109,
+   "seconds": 1.33,
+   "empty": false
+  },
+  "методичка 2/IMG_7459.jpg": {
+   "text_file": "методичка 2__IMG_7459.txt",
+   "bytes": 784625,
+   "chars": 1092,
+   "words": 142,
+   "seconds": 1.34,
+   "empty": false
+  },
+  "методичка 2/IMG_7460.jpg": {
+   "text_file": "методичка 2__IMG_7460.txt",
+   "bytes": 716434,
+   "chars": 905,
+   "words": 116,
+   "seconds": 1.09,
+   "empty": false
+  },
+  "методичка 2/IMG_7461.jpg": {
+   "text_file": "методичка 2__IMG_7461.txt",
+   "bytes": 712899,
+   "chars": 917,
+   "words": 108,
+   "seconds": 1.18,
+   "empty": false
+  },
+  "методичка 2/IMG_7462.jpg": {
+   "text_file": "методичка 2__IMG_7462.txt",
+   "bytes": 757700,
+   "chars": 1058,
+   "words": 134,
+   "seconds": 1.56,
+   "empty": false
+  },
+  "методичка 2/IMG_7463.jpg": {
+   "text_file": "методичка 2__IMG_7463.txt",
+   "bytes": 867935,
+   "chars": 1340,
+   "words": 182,
+   "seconds": 1.85,
+   "empty": false
+  },
+  "методичка 2/IMG_7464.jpg": {
+   "text_file": "методичка 2__IMG_7464.txt",
+   "bytes": 818005,
+   "chars": 1180,
+   "words": 178,
+   "seconds": 1.35,
+   "empty": false
+  },
+  "методичка 2/IMG_7465.jpg": {
+   "text_file": "методичка 2__IMG_7465.txt",
+   "bytes": 806122,
+   "chars": 962,
+   "words": 128,
+   "seconds": 1.58,
+   "empty": false
+  },
+  "методичка 2/IMG_7466.jpg": {
+   "text_file": "методичка 2__IMG_7466.txt",
+   "bytes": 752720,
+   "chars": 922,
+   "words": 140,
+   "seconds": 1.05,
+   "empty": false
+  },
+  "методичка 2/IMG_7467.jpg": {
+   "text_file": "методичка 2__IMG_7467.txt",
+   "bytes": 647265,
+   "chars": 798,
+   "words": 111,
+   "seconds": 1.03,
+   "empty": false
+  },
+  "методичка 2/IMG_7468.jpg": {
+   "text_file": "методичка 2__IMG_7468.txt",
+   "bytes": 732717,
+   "chars": 915,
+   "words": 128,
+   "seconds": 1.13,
+   "empty": false
+  },
+  "методичка 2/IMG_7469.jpg": {
+   "text_file": "методичка 2__IMG_7469.txt",
+   "bytes": 799158,
+   "chars": 1119,
+   "words": 157,
+   "seconds": 1.39,
+   "empty": false
+  },
+  "методичка 2/IMG_7470.jpg": {
+   "text_file": "методичка 2__IMG_7470.txt",
+   "bytes": 800757,
+   "chars": 1180,
+   "words": 177,
+   "seconds": 1.38,
+   "empty": false
+  },
+  "методичка 2/IMG_7471.jpg": {
+   "text_file": "методичка 2__IMG_7471.txt",
+   "bytes": 742184,
+   "chars": 1050,
+   "words": 159,
+   "seconds": 1.22,
+   "empty": false
+  },
+  "методичка 2/IMG_7472.jpg": {
+   "text_file": "методичка 2__IMG_7472.txt",
+   "bytes": 632567,
+   "chars": 872,
+   "words": 129,
+   "seconds": 1.07,
+   "empty": false
+  },
+  "методичка 2/IMG_7473.jpg": {
+   "text_file": "методичка 2__IMG_7473.txt",
+   "bytes": 710501,
+   "chars": 836,
+   "words": 110,
+   "seconds": 1.09,
+   "empty": false
+  },
+  "методичка 2/IMG_7474.jpg": {
+   "text_file": "методичка 2__IMG_7474.txt",
+   "bytes": 758815,
+   "chars": 1002,
+   "words": 164,
+   "seconds": 1.55,
+   "empty": false
+  },
+  "методичка 2/IMG_7475.jpg": {
+   "text_file": "методичка 2__IMG_7475.txt",
+   "bytes": 777168,
+   "chars": 1190,
+   "words": 198,
+   "seconds": 1.58,
+   "empty": false
+  },
+  "методичка 2/IMG_7476.jpg": {
+   "text_file": "методичка 2__IMG_7476.txt",
+   "bytes": 781147,
+   "chars": 947,
+   "words": 150,
+   "seconds": 1.61,
+   "empty": false
+  },
+  "методичка 2/IMG_7477.jpg": {
+   "text_file": "методичка 2__IMG_7477.txt",
+   "bytes": 758019,
+   "chars": 1009,
+   "words": 145,
+   "seconds": 1.24,
+   "empty": false
+  },
+  "методичка 2/IMG_7478.jpg": {
+   "text_file": "методичка 2__IMG_7478.txt",
+   "bytes": 756702,
+   "chars": 914,
+   "words": 151,
+   "seconds": 1.14,
+   "empty": false
+  },
+  "методичка 2/IMG_7479.jpg": {
+   "text_file": "методичка 2__IMG_7479.txt",
+   "bytes": 719260,
+   "chars": 866,
+   "words": 111,
+   "seconds": 1.23,
+   "empty": false
+  },
+  "методичка 2/IMG_7480.jpg": {
+   "text_file": "методичка 2__IMG_7480.txt",
+   "bytes": 661001,
+   "chars": 435,
+   "words": 54,
+   "seconds": 0.8,
+   "empty": false
+  }
+ },
+ "stats": {
+  "images": 108,
+  "with_text": 108,
+  "empty": 0,
+  "errors": 0
+ }
+}
