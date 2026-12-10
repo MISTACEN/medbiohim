@@ -8,12 +8,15 @@
 2. В начале зафиксируй `git rev-parse HEAD`, `git status --short`, `git log -1 --oneline`; проверь чистоту рабочей копии и точный base commit.
 3. Сверь затрагиваемые пути с текущим деревом `main`. Датированные документы (`docs/CURRENT-STATE-*`, аудиты, roadmap) — снимки на дату, а не гарантия текущего состояния.
 4. Наличие кода не доказывает, что он задеплоен или принят на production.
+5. Для актуального снимка смотри [docs/CURRENT-STATE-2026-12-10.md](docs/CURRENT-STATE-2026-12-10.md), для мобильных наблюдений — [docs/MOBILE-QA-2026-12-10.md](docs/MOBILE-QA-2026-12-10.md); затем обязательно проверь более свежие commits.
 
 ## Контекст проекта
 
 MEDBIOHIM — личный некоммерческий студенческий проект «от студентов для студентов», а не официальный сайт университета. Приоритет — самостоятельная подготовка студентов; ДЗ могут добавляться студентами вручную и через разрешённые интеграции.
 
-Каноническая цепочка: Browser/PWA → Next.js на Vercel → same-origin `/api/v1/*` → Next.js proxy `src/app/api/v1/[...path]/route.ts` → Cloudflare Worker `medbiohim-api` (Hono) → Supabase / Upstash / файловый storage. `medbiohim-api-shadow` — compatibility fallback только для HTTP 501; `medbiohim-telegram` — отдельный Worker бота. PHP/SpaceWeb и `integrations/cloudflare-api/` — legacy, не считать production API.
+**Обязательные полноценные хосты:** https://medbiohim.vercel.app и https://medbiohim.layero.app. Layero не является необязательным зеркалом. Оба адреса должны получать актуальную версию и независимо проходить smoke/E2E; проверка только одного хоста не закрывает релиз. Cookies и сессии разных доменов проверяются независимо.
+
+Каноническая цепочка: Browser/PWA → Next.js (Vercel или Layero) → same-origin `/api/v1/*` → Next.js proxy `src/app/api/v1/[...path]/route.ts` → Cloudflare Worker `medbiohim-api` (Hono) → Supabase / Upstash / файловый storage. `medbiohim-api-shadow` — compatibility fallback только для HTTP 501; `medbiohim-telegram` — отдельный Worker бота. PHP/SpaceWeb и `integrations/cloudflare-api/` — legacy, не считать production API.
 
 ## Роли и обязательные документы
 
@@ -38,14 +41,16 @@ MEDBIOHIM — личный некоммерческий студенческий
 ## Безопасность и границы изменений
 
 - Не читай, не выводи и не коммить реальные `.env`, токены, service-role keys, пароли, приватные URL с секретами или персональные данные. Используй `.env.example` и синтетические fixtures.
-- Не выполняй production SQL, миграции, массовые импорты/удаления, загрузки в storage, изменение secrets, DNS, Worker/Vercel deployment или destructive-команды без отдельного явного разрешения.
+- Не выполняй production SQL, миграции, массовые импорты/удаления, загрузки в storage, изменение secrets, DNS, Worker/Vercel/Layero deployment или destructive-команды без отдельного явного разрешения.
 - Supabase — canonical source of truth; Redis — cache/ephemeral state. SQL-файл не доказывает, что миграция применена.
 - RLS и серверная авторизация обязательны. Скрытие кнопки во frontend не является проверкой доступа.
 - Не меняй прикладной код, БД или инфраструктуру в задаче, ограниченной документацией.
 
 ## Проверки и отчёт
 
-Используй реальные scripts из `package.json` и `workers/api/package.json`; не выдумывай команды. Для frontend доступны `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Для Worker — `cd workers/api && npm run check`. Запускай релевантные проверки с установленными зависимостями и безопасным окружением.
+Используй реальные scripts из `package.json` и `workers/api/package.json`; не выдумывай команды. Для frontend доступны `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`. Для Worker — `cd workers/api && npm run check`.
+
+Для release acceptance запусти smoke отдельно на обоих адресах (`node tools/ops/smoke.mjs --base=https://medbiohim.vercel.app` и `node tools/ops/smoke.mjs --base=https://medbiohim.layero.app`), затем проверь auth, основные пользовательские сценарии и мобильный E2E на каждом. Запиши результат раздельно. Запускай релевантные проверки с установленными зависимостями и безопасным окружением.
 
 В отчёте укажи base commit, изменённые пути, точные команды и результаты, что не проверено, риски и patch. Не называй работу завершённой, если изменения не интегрированы и не проверены.
 
