@@ -47,6 +47,7 @@ SUBJECT_BY_BANK = {
     "histology-": "histology",
     "probability-": "probability",
     "english-": "english",
+    "latin-": "latin",
 }
 
 NEW_SUBJECT = {
@@ -71,6 +72,7 @@ BANK_TITLES = {
     "histology-federal-testy-stom": "Федеральные тесты — стоматология",
     "histology-obshaya-gistologiya-2003": "Общая гистология (2003)",
     "english-vuz-phrases": "Профессиональная лексика — английский",
+    "latin-clinical-terms": "Клинические термины — латынь",
 }
 
 
