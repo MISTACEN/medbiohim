@@ -47,14 +47,8 @@ export const VOICE_STYLE_SUFFIX =
 /** Лимит записи на сервере: 1,5 МБ base64 за одну реплику звонка. */
 export const TRANSCRIBE_LIMIT_B64 = 1_500_000;
 
-/**
- * Потолки ожидания в звонке. Аудио-распознавание обязано вернуть результат не
- * позже 45 с, ответ тьютора — не позже 60 с (аудит звонка 09.12). Оба значения
- * держим НИЖЕ таймаута Next-прокси (45 с), чтобы клиент получал свой понятный
- * русский текст ошибки, а не гонку с 502 прокси.
- */
-export const AUDIO_TRANSCRIBE_TIMEOUT_MS = 40000;
-export const CALL_CHAT_TIMEOUT_MS = 55000;
+import { AUDIO_TRANSCRIBE_TIMEOUT_MS, CALL_CHAT_TIMEOUT_MS, sendCallMessage } from "./call/engine/voiceChat";
+export { AUDIO_TRANSCRIBE_TIMEOUT_MS, CALL_CHAT_TIMEOUT_MS };
 
 /** Суффикс стиля нужен только модели — в истории переписки его не показываем. */
 export function stripVoiceStyle(content: string): string {
@@ -347,23 +341,7 @@ export function useTutorChat() {
     // В звонке тот же поиск, но в контекст идёт только 3 фрагмента: ответ
     // читают вслух, длинный список источников на слух бесполезен.
     const materials=await lookupSiteMaterials(q,{subject:resolveSubject(ctx.subjectSlug),section:sectionFromLocation(),limit:VOICE_MATERIALS_LIMIT});
-    // Тот же маршрут, что у aiSendMessage, но с потолком звонка: ответ здесь
-    // читают вслух, и держать интерфейс без ответа дольше 60 с нельзя
-    // (аудит звонка 10.12). Прямой вызов оставляет таймаут в зоне звонка.
-    const r=await api<{conversation:AiConversation;user_message:AiMessage;assistant_message:AiMessage}>(
-      `/ai/conversations/${encodeURIComponent(conversationId)}/messages`,
-      {
-        method:"POST",
-        body:JSON.stringify({
-          content:q+wrapMaterialsPrompt(materials.prompt)+VOICE_STYLE_SUFFIX,
-          provider:ctx.provider,
-          subject_slug:ctx.subjectSlug||undefined,
-          mode:ctx.mode,
-          model:ctx.provider!=="auto"&&ctx.provider!=="custom"&&ctx.model?ctx.model:undefined,
-        }),
-        timeoutMs:CALL_CHAT_TIMEOUT_MS,
-      },
-    );
+    const r=await sendCallMessage(conversationId,q+wrapMaterialsPrompt(materials.prompt)+VOICE_STYLE_SUFFIX,ctx);
     if(!r.ok){
           setMessages(m=>m.filter(x=>x.id!==localId));
           const reason=describeApiError(r.error);

@@ -74,7 +74,7 @@
       "group": "public/content/portals",
       "pattern": "mc-index.json, ticket-banks/index.json",
       "count": 2,
-      "bytes": 20919,
+      "bytes": 25445,
       "reason": "оглавление банков (id и названия) — ссылки, а не текст"
     }
   ],
