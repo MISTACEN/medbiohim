@@ -29,43 +29,23 @@ tests.get("/", requireAuth, async (c) => {
   }
   try {
     if (subjectSlug) {
-      // У предмета бывает несколько строк на один slug (по семестрам), и пустая
-      // строка перекрывала наполненную: студент 2-го семестра видел английский
-      // без единого теста, хотя тесты лежат в строке 1-го семестра. Поэтому
-      // берём не первую строку, а ту, где тестов больше.
-      let subjectQuery = db
-        .from("subjects")
-        .select("id,course_number,semester,tests(count)")
-        .eq("slug", subjectSlug)
-        .eq("is_active", true);
+      // Пустая строка того же слага раньше прятала наполненную: студент 2-го
+      // семестра видел «Иностранный язык» без тестов, хотя 47 вопросов лежат в
+      // строке 1-го семестра. Поэтому семестр НЕ фильтруем в запросе — он только
+      // влияет на порядок строк, а пустые дубли вычищены в данных (одна активная
+      // строка на slug). Курс фильтруем: он и правда разделяет предметы.
+      let subjectQuery = db.from("subjects").select("id").eq("slug", subjectSlug).eq("is_active", true);
       if (course > 0) subjectQuery = subjectQuery.eq("course_number", course);
-      if (semester > 0) subjectQuery = subjectQuery.eq("semester", semester);
       const { data: subjects, error: subjectError } = await subjectQuery
-        .order("course_number", { ascending: true }).order("semester", { ascending: true }).limit(10);
+        .order("course_number", { ascending: true }).order("semester", { ascending: true }).limit(1);
       if (subjectError) {
         const { body, status } = fail("DB_UNAVAILABLE", "Предметы тестов недоступны", 503, rid);
         return c.json(body, status as 503);
       }
       // An unresolved subject slug must never turn a scoped query into an all-tests query.
       // Форма этого ответа закреплена контрактным тестом (supabase-contract.test.js).
-      const rows = Array.isArray(subjects) ? subjects : [];
-      if (!rows.length) return c.json(ok({ items: [] }, rid));
-      const testCount = (row: any) => {
-        const embed = row?.tests;
-        const first = Array.isArray(embed) ? embed[0] : embed;
-        const value = Number(first?.count ?? 0);
-        return Number.isFinite(value) ? value : 0;
-      };
-      // Сначала честно уважаем семестр из запроса, но если в этой строке нет ни
-      // одного теста — берём строку с тестами. Иначе студент 2-го семестра видел
-      // английский/латынь пустыми, хотя контент лежит в строке 1-го семестра.
-      const bySemester = semester > 0
-        ? rows.find((row: any) => Number(row?.semester) === semester) || rows[0]
-        : rows[0];
-      const best = testCount(bySemester) > 0
-        ? bySemester
-        : rows.reduce((acc: any, row: any) => (testCount(row) > testCount(acc) ? row : acc), rows[0]);
-      subjectId = String(best.id);
+      if (!subjects?.[0]?.id) return c.json(ok({ items: [] }, rid));
+      subjectId = String(subjects[0].id);
     }
     const catalog = await loadTestsCatalogCached(db, subjectId);
     const scopedIds = catalog.tests.map((item: any) => String(item.subject_id || "")).filter(Boolean);
