@@ -1,0 +1,49 @@
+{
+  "generated": "2026-12-10",
+  "root": "C:\\Users\\MISTACEN\\Desktop\\вуз",
+  "subjects": {
+    "math-stats": {
+      "files": 18,
+      "useful": 17,
+      "chars_total": 136233,
+      "quiz_files": [
+        {
+          "file": "05_Физика и математика/Тесты/тест1 Элементы теории вероятностей.docx",
+          "n_questions": 27,
+          "format": "at_hash (@ = верный, # = дистрактор)"
+        }
+      ],
+      "errors": [],
+      "empty": [],
+      "unreadable": []
+    },
+    "physics": {
+      "files": 20,
+      "useful": 20,
+      "chars_total": 312927,
+      "quiz_files": [],
+      "errors": [],
+      "empty": [],
+      "unreadable": []
+    },
+    "informatics": {
+      "files": 47,
+      "useful": 39,
+      "chars_total": 242472,
+      "quiz_files": [
+        {
+          "file": "09_Информатика/Прочее/1.3 Данные.ppt",
+          "n_questions": 4,
+          "format": "generic (а)б)в) — верный вариант не помечен)"
+        }
+      ],
+      "errors": [],
+      "empty": [
+        "09_Информатика/Лекции и презентации/Презентация Microsoft PowerPoint.pptx",
+        "09_Информатика/Прочее/информатика.pptx"
+      ],
+      "unreadable": []
+    }
+  },
+  "files_scanned": 85
+}

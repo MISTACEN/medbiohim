@@ -1,0 +1,638 @@
+{
+ "schema": "medbiohim.anatomy.question-bank/v1",
+ "source": "Вопросы по миологии.docx — 105 вопросов с единственным верным ответом, дистракторов нет",
+ "count": 105,
+ "items": [
+  {
+   "n": 1,
+   "question": "Медиальной стенкой четырёхстороннего отверстия служит",
+   "answer": "длинная головка трёхглавой м.",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 2,
+   "question": "Нижней границей подколенной ямки служит м.",
+   "answer": "головка икроножной м.",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 3,
+   "question": "Широчайшая м. спины прикрепляется к",
+   "answer": "гребню малого бугорка плечевой кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 4,
+   "question": "Глубокую гусиную лапку образует сухожилие мышцы",
+   "answer": "полуперепончатой",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 5,
+   "question": "Из мышц бедра разгибает ногу в тазобедренном суставе мышца",
+   "answer": "большая приводящая",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 6,
+   "question": "Наружная запирательная мышца прикрепляется к",
+   "answer": "вертельной ямке",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 7,
+   "question": "Верхняя стенка пахового канала образована",
+   "answer": "нижними краями внутренней косой и поперечной мышц живота",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 8,
+   "question": "Скелетные мышцы развиваются из",
+   "answer": "мезодермы сомитов",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 9,
+   "question": "Медиальную стенку бедренного кольца и бедренного канала образует",
+   "answer": "лакунарная связка",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 10,
+   "question": "Подвздошно-поясничная мышца прикрепляется к",
+   "answer": "малому вертелу",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 11,
+   "question": "Положение глубокого кольца пахового канала на задней стенке живота соответствует",
+   "answer": "латеральной паховой ямке",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 12,
+   "question": "Надостная мышца прикрепляется к",
+   "answer": "большому бугорку плечевой кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 13,
+   "question": "Медиальной стенкой бедренного треугольника служит",
+   "answer": "длинная приводящая м.",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 14,
+   "question": "Надгрудинное межапоневротическое пространство ограничено фасцией",
+   "answer": "глубоким листком собственной фасции",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 15,
+   "question": "Портняжная мышца начинается на",
+   "answer": "верхней передней ости подвздошной кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 16,
+   "question": "Из мышц голени укрепляет поперечный свод стопы",
+   "answer": "длинная малоберцовая мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 17,
+   "question": "Большая грудная мышца прикрепляется к",
+   "answer": "гребню большого бугорка",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 18,
+   "question": "В нижнем углу бедренного треугольника располагается вход в канал",
+   "answer": "приводящий канал",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 19,
+   "question": "Сгибает бедро мышца",
+   "answer": "подвздошно-поясничная",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 20,
+   "question": "Мышечную и сосудистую лакуны разделяет",
+   "answer": "подвздошно-гребенчатая дуга",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 21,
+   "question": "Средняя лестничная мышца прикрепляется к",
+   "answer": "на 1ом ребре",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 22,
+   "question": "Длинная головка трёхглавой мышцы плеча начинается",
+   "answer": "на подсуставном бугорке лопатки",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 23,
+   "question": "Через большое седалищное отверстие проходит м.",
+   "answer": "грушевидная м.",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 24,
+   "question": "Поверхностный сгибатель пальцев прикрепляется к",
+   "answer": "средним фалангам 2-5 пальцев",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 25,
+   "question": "В пятом костно-фиброзном канале проходит сухожилие мышцы",
+   "answer": "разгибателя мизинца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 26,
+   "question": "Паховая связка образуется",
+   "answer": "апоневрозом наружной косой мышцы живота",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 27,
+   "question": "Короткая головка двуглавой мышцы плеча начинается",
+   "answer": "на клювовидном отростке лопатки",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 28,
+   "question": "Передняя зубчатая мышца прикрепляется к",
+   "answer": "медиальному краю и нижнему углу лопатки",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 29,
+   "question": "Функция внутренних межрёберных мышц",
+   "answer": "опускают рёбра",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 30,
+   "question": "Короткая малоберцовая мышца прикрепляется к",
+   "answer": "основанию 5 плюсневой кости и кубовидной кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 31,
+   "question": "Грудино-ключично-сосцевидная мышца при двустороннем сокращении",
+   "answer": "запрокидывает голову назад",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 32,
+   "question": "Большая круглая мышца прикрепляется на плечевой кости к",
+   "answer": "гребню малого бугорка",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 33,
+   "question": "Нижнее брюшко лопаточно-подъязычной мышцы прикрепляется к",
+   "answer": "вырезке лопатки",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 34,
+   "question": "Из мышц голени укрепляют продольный свод стопы мышцы",
+   "answer": "передняя большеберцовая",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 35,
+   "question": "Верхней стенкой трёхстороннего отверстия служит",
+   "answer": "нижний край малой круглой мышцы",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 36,
+   "question": "Задняя стенка пахового канала образована",
+   "answer": "поперечной фасцией и брюшиной",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 37,
+   "question": "Из медиальной группы мышц бедра сгибают голень в коленном суставе",
+   "answer": "тонкая мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 38,
+   "question": "Верхней стенкой четырёхстороннего отв. служит",
+   "answer": "нижним краем подлопаточной мышцы",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 39,
+   "question": "Нижней стенкой трёхстороннего отверстия служит",
+   "answer": "большая круглая мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 40,
+   "question": "Латеральная крыловидная мышца при одностороннем сокращении",
+   "answer": "смещает челюсть в противоположную сторону",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 41,
+   "question": "Нижней стенкой четырёхстороннего отверстия служит",
+   "answer": "большая круглая мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 42,
+   "question": "Заднюю стенку бедренного кольца и бедренного канала образует",
+   "answer": "гребенчатая связка",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 43,
+   "question": "Верхнюю границу сонного треугольника образует мышца",
+   "answer": "задняя брюшко двубрюшной мышцы",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 44,
+   "question": "Латеральной стенкой четырёхстороннего отверстия служит",
+   "answer": "хирургическая шейка плечевой кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 45,
+   "question": "Трапециевидная мышца начинается от",
+   "answer": "остистых отростков позвонков",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 46,
+   "question": "Количество межкостных мышц на кисти",
+   "answer": "7",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 47,
+   "question": "Канал лучевого нерва или плече-мышечный канал ограничен",
+   "answer": "плечевой костью и трёхглавой мышцей",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 48,
+   "question": "Треугольник Пирогова является частью треугольника шеи",
+   "answer": "поднижнечелюстного треугольника",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 49,
+   "question": "Заднее брюшко двубрюшной мышцы начинается от",
+   "answer": "сосцевидного отростка",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 50,
+   "question": "Функция наружных межрёберных мышц",
+   "answer": "поднимают рёбра",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 51,
+   "question": "Количество костно-фиброзных каналов на тыле запястья",
+   "answer": "6",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 52,
+   "question": "Нижней границей ключично-грудинного треугольника служит",
+   "answer": "верхний край малой грудной мышцы",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 53,
+   "question": "Длинная малоберцовая мышца прикрепляется",
+   "answer": "основание 1-2 плюсневых костей и медиальной клиновидной кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 54,
+   "question": "Функция плечелучевой мышцы",
+   "answer": "сгибает руку в локтевом суставе и пронирует предплечье",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 55,
+   "question": "Глубокий сгибатель пальцев прикрепляется к",
+   "answer": "дистальным фалангам 2-5 пальцев",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 56,
+   "question": "К медиальному тракту глубоких мышц спины относится",
+   "answer": "поперечно-остистые мышцы",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 57,
+   "question": "Задней стенкой голено-подколенного канала служит",
+   "answer": "камбаловидная мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 58,
+   "question": "Медиальной стенкой приводящего кнала служит",
+   "answer": "большая приводящая мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 59,
+   "question": "Функция большой грудной мышцы",
+   "answer": "приведение руки к туловищу и пронация",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 60,
+   "question": "Длинная головка двуглавой мышцы плеча начинается",
+   "answer": "на надсуставном бугорке лопатки",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 61,
+   "question": "Передняя граница язычного треугольника образована",
+   "answer": "челюстно-подъязычной мышцей",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 62,
+   "question": "Трёхсторонее и четырёхсторонне отверстие отделяются друг от друга",
+   "answer": "сухожилием длинной головки трёхглавой мышцы плеча",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 63,
+   "question": "Медиальная крыловидная мышца начинается от",
+   "answer": "крыловидной ямки",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 64,
+   "question": "Малая круглая мышца прикрепляется на плечевой кости",
+   "answer": "к большому бугорку",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 65,
+   "question": "Латеральная прямая мышца головы начинается от",
+   "answer": "поперечного отростка атланта",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 66,
+   "question": "Верхнемедиальной границей подколенной ямки служит мышца",
+   "answer": "полуперепончатая мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 67,
+   "question": "Плечевая мышца прикрепляется к",
+   "answer": "бугристости локтевой кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 68,
+   "question": "Латеральную стенку бедренного кольца и бедренного канала образует",
+   "answer": "бедренная вена",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 69,
+   "question": "Наружным отверстием бедренного канала является",
+   "answer": "подколенная щель",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 70,
+   "question": "Верхнелатеральной границей подколенной ямки служит мышца",
+   "answer": "двуглавая мышца бедра",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 71,
+   "question": "Место прикрепления длинного сгибателя пальцев стопы",
+   "answer": "дистальные фаланги 2-5 пальцев",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 72,
+   "question": "Грудинно-щитовидная мышца прикрепляется на щитовидном хряще к",
+   "answer": "косой линии",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 73,
+   "question": "Подостная мышца прикрепляется к",
+   "answer": "большому бугорку плечевой кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 74,
+   "question": "Переднюю стенку бедренного кольца и бедренного канала образует",
+   "answer": "паховая связка",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 75,
+   "question": "Нижней границей подгрудного треугольника служит",
+   "answer": "нижний край большой грудной мышцы",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 76,
+   "question": "Сухожильный шов на шее образован мышцей",
+   "answer": "челюстно-подъязычной",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 77,
+   "question": "Височная мышца прикрепляется к",
+   "answer": "венечному отростку",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 78,
+   "question": "Малая круглая мышца прикрепляется к",
+   "answer": "клювовидному отростку лопатки",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 79,
+   "question": "Функция широчайшей мышцы спины",
+   "answer": "приводит руки к туловищу и пронирует плечо",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 80,
+   "question": "Мышца, приводящая большой палец, начинается от",
+   "answer": "третьей пястной кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 81,
+   "question": "Короткий разгибатель большого пальца прикрепляется к",
+   "answer": "Проксимальной фаланге большого пальца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 82,
+   "question": "Из мышц шеи производными 2ой (подъязычной) висцеральной дуги является мышца",
+   "answer": "шилоподъязычня мышца и брюшко двубрюшной мышцы",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 83,
+   "question": "Треугольник Пирогова на шее иначе называется",
+   "answer": "язычный треугольник",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 84,
+   "question": "Под удерживателем сухожилий сгибателей на голени проходит мышца",
+   "answer": "Задняя большеберцовая",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 85,
+   "question": "Через большое седалищное отверстие проходит",
+   "answer": "грушевидная мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 86,
+   "question": "Фасция Пирогова это",
+   "answer": "апоневроз двуглавой мышцы плеча",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 87,
+   "question": "Медиальную стенку подмышечной впадины ограничивает",
+   "answer": "передняя зубчатая мышца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 88,
+   "question": "Прямая мышца бедра начинается от",
+   "answer": "нижней передней подвздошной ости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 89,
+   "question": "Из мышц шеи производным 1ой (нижнечелюстной) висцеральной дуги являются мышцы",
+   "answer": "челюстно-подъязычная и переднее брюшко двубрюшной",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 90,
+   "question": "Синергистом дельтовидной мышцы в отведении плеча служит мышца",
+   "answer": "надостная",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 91,
+   "question": "Полуперепончатая мышца прикрепляется к",
+   "answer": "медиальному мыщелку большеберцовой кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 92,
+   "question": "К передней группе мышц голени относится",
+   "answer": "м. длинный разгибатель пальцев",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 93,
+   "question": "Жевательные мышцы развиваются из",
+   "answer": "мезодермы 1ой жаберной дуги",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 94,
+   "question": "Мимические мышцы развиваются из",
+   "answer": "мезодермы 2ой жаберной дуги",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 95,
+   "question": "Мышца поднимающая лопатку начинается",
+   "answer": "поперечные отростки шейных позвонков",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 96,
+   "question": "В приведении 2-5 пальцев кисти к среднему пальцу учавтсвуют мышцы",
+   "answer": "ладонные межкостные",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 97,
+   "question": "Трёхглавая мышца прикрепляется к",
+   "answer": "локтевому отростку",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 98,
+   "question": "Через мышечную лакуну проходит мышца",
+   "answer": "подвздошно-поясничная",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 99,
+   "question": "Париетальный и висцеральный листки на шее имеет",
+   "answer": "внутренняя фасция",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 100,
+   "question": "Синовиальное влагалище сухожилия длинного сгибателя большого пальца",
+   "answer": "дистальной фаланги",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 101,
+   "question": "Лучевой сгибатель запястья прикрепляется",
+   "answer": "Основано 2ой пястной кости",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 102,
+   "question": "Общее синовиальное влагалище мышц сгибателей кисти достигает дистальной фаланги у пальца",
+   "answer": "мизинца",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 103,
+   "question": "Задние верхняя зубчатая мышца",
+   "answer": "поднимает ребра",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 104,
+   "question": "В сухожильном центре диафрагмы располагается отверстие",
+   "answer": "нижней полой вены",
+   "answer_status": "answer_without_distractors"
+  },
+  {
+   "n": 105,
+   "question": "С передним сообщается пространство",
+   "answer": "предвисциральное",
+   "answer_status": "answer_without_distractors"
+  }
+ ],
+ "skipped": []
+}
