@@ -253,8 +253,11 @@ export function PreparationModePicker({ page }: { page: PreparationController })
         )}
       </details>
 
-      {/* Липкая панель запуска: на телефоне кнопка всегда под рукой. */}
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border)] bg-[var(--card)]/95 px-3 py-2 backdrop-blur sm:static sm:rounded-2xl sm:border sm:px-4 sm:py-3">
+      {/* Липкая панель запуска: на телефоне кнопка всегда под рукой.
+          bottom — НАД нижним меню (--bottom-nav-safe), иначе «Начать» уезжает
+          под навигацию (z-50) и нажать её невозможно: на 390×844 кнопка лежала
+          в 792–836, а меню занимает 773–844. */}
+      <div className="fixed inset-x-0 bottom-[var(--bottom-nav-safe)] z-40 border-t border-[var(--border)] bg-[var(--card)]/95 px-3 py-2 backdrop-blur sm:static sm:rounded-2xl sm:border sm:px-4 sm:py-3">
         <div className="mx-auto flex max-w-4xl items-center gap-2">
           <div className="min-w-0 flex-1 text-xs text-[var(--muted)]">
             <span className="block truncate font-bold text-slate-900">

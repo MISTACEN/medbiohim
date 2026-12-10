@@ -63,12 +63,12 @@ export function TrainerCardPicker({ page }: { page: TrainerFeedPageState }) {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-white/10 bg-slate-950/90 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-[var(--bottom-nav-safe)] z-40 border-t border-white/10 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="text-sm text-white/70">Выбрано: <b className="text-white">{pickedCount}</b></div>
           <div className="flex gap-2">
-            <button type="button" onClick={startAll} className="rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 hover:bg-white/10">Все подряд ({allCards.length})</button>
-            <button type="button" disabled={pickedCount === 0} onClick={startPicked} className="rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-40">Начать ({pickedCount})</button>
+            <button type="button" onClick={startAll} className="min-h-11 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white/85 hover:bg-white/10">Все подряд ({allCards.length})</button>
+            <button type="button" disabled={pickedCount === 0} onClick={startPicked} className="min-h-11 rounded-xl bg-indigo-500 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-40">Начать ({pickedCount})</button>
           </div>
         </div>
       </div>
