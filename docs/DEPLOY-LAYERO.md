@@ -1,77 +1,84 @@
-# Резервный контур Layero
+# Деплой и обязательный второй хост Layero
 
-Layero ([layero.ru](https://layero.ru)) — российский хостинг Next.js (SSR,
-RU-серверы, Free-тариф `*.layero.app`). В архитектуре MEDBIOHIM — резервный
-контур на случай недоступности Cloudflare (API) и/или Vercel (сайт).
-Основной путь остаётся: Vercel → `/api/v1` прокси → Cloudflare Worker `medbiohim-api`.
+Layero ([layero.ru](https://layero.ru)) используется в MEDBIOHIM не только как необязательное зеркало: с 10.12.2026 владелец установил обязательное требование полноценной работы на двух адресах.
 
-## C1. Прокси GigaChat на Layero
+## Обязательные адреса
 
-Прямой вызов GigaChat идёт с воркера Cloudflare к `sberbank` (OAuth на
-`ngw.devices.sberbank.ru:9443`, чат на `gigachat.devices.sberbank.ru`). Если
-Cloudflare не может достучаться до Сбера (сеть, сертификаты), воркер повторяет
-тот же вызов через прокси на Layero.
+1. Vercel: https://medbiohim.vercel.app
+2. Layero: https://medbiohim.layero.app
 
-**Подключение (воркер):**
+Оба адреса должны предоставлять одну актуальную платформу: совместимую версию frontend, один согласованный backend/API, одинаковую модель аккаунтов/данных и основные пользовательские сценарии. Нельзя считать задачу завершённой, если работает только один адрес или Layero отстаёт по версии.
 
-- **Порядок:** при заданном URL воркер сначала идёт в прокси и только при его
-  недоступности — напрямую в Сбер (прямой путь из Cloudflare падает на TLS НУЦ).
-- env `GIGACHAT_FALLBACK_BASE_URL` — базовый URL прокси, например
-  `https://medbiohim-gigachat.layero.app/gigachat`. Задаётся в wrangler
-  (`wrangler secret put GIGACHAT_FALLBACK_BASE_URL` или `wrangler.jsonc` vars).
-- Кандидат gigachat в `getAiCompletionCandidates` получает `fallback_base`;
-  `callGigaChatCompletion` делает один повтор по `AI_UPSTREAM_UNAVAILABLE`
-  (429 и ошибки настроек не ретраятся).
+## Архитектурное разделение
 
-**Реализация прокси.** Отдельное мини-приложение
-[`integrations/layero-gigachat`](../integrations/layero-gigachat/README.md)
-(Next.js App Router, свой `package.json` и `package-lock.json`). В основном
-приложении маршрутов `src/app/gigachat/*` нет: они дублировали мини-приложение и
-ходили в Сбер с `rejectUnauthorized: false`. Прокси проверяет цепочку по CA НУЦ
-Минцифры из `integrations/layero-gigachat/certs/russiantrustedca.pem`
-(`NODE_EXTRA_CA_CERTS`); отключение проверки — только `GIGACHAT_TLS_INSECURE=1`
-для локальной отладки, на проде запрещено.
+- Vercel и Layero — два Next.js хоста.
+- Канонический API по-прежнему: same-origin `/api/v1/*` → Next.js proxy → Cloudflare Worker `medbiohim-api`.
+- Supabase остаётся общей БД/Auth и источником истины.
+- Upstash Redis остаётся кэшем/временным состоянием.
+- `medbiohim-api-shadow` не становится основным API из-за наличия второго frontend-хоста.
+- `medbiohim-telegram` — отдельный Worker; его расписание и webhooks не переносятся в Layero автоматически.
 
-**Контракт прокси (маршруты мини-приложения на Layero):**
+## Конфигурация Layero
 
-| Эндпоинт | Назначение | Запрос |
-|---|---|---|
-| `POST {BASE}/oauth` | OAuth GigaChat: прокси пересылает в `ngw.devices.sberbank.ru:9443/api/v2/oauth` | те же заголовки (Basic, RqUID) и form-тело `scope=…`; ответ — `{access_token}` |
-| `POST {BASE}/chat/completions` | чат: пересылает в `gigachat.devices.sberbank.ru/api/v1/chat/completions` | `Authorization: Bearer <access_token>` + JSON тела; ответ — как у GigaChat |
+Для Layero-приложения должны быть настроены все публичные runtime/build переменные, необходимые основному Next.js приложению. Их точный перечень сверять с `.env.example`, кодом чтения env и настройками проекта. Не копировать в frontend секреты Cloudflare Worker, Supabase service role, Telegram или AI provider credentials.
 
-Прокси не хранит ключи — Basic-заголовок приходит от воркера, который и так
-владеет `GIGACHAT_CREDENTIALS`. Без `GIGACHAT_FALLBACK_BASE_URL` резервный путь
-просто не активируется (поведение и тайминги основного канала не меняются).
+Особенно проверить:
+- `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_ANON_KEY`;
+- `NEXT_PUBLIC_* ` URL/feature flags, если они используются в сборке;
+- origin/proxy конфигурацию API, чтобы Layero не вызывал случайно несуществующий локальный маршрут или старый PHP API;
+- настройки auth redirect/callback, разрешённые для обоих доменов;
+- cookie domain, SameSite, Secure и callback return URL;
+- публичный fallback/mirror URL не должен принудительно отправлять пользователя с одного обязательного хоста на другой.
 
-## C2. Зеркало сайта на Layero
+Секреты backend задаются только в соответствующем Worker/серверном окружении. Не помещать секреты в `NEXT_PUBLIC_*`.
 
-1. Аккаунт Layero → создать приложение из этого же Git-репозитория
-   (`npx layero@latest deploy` или привязка репозитория в кабинете).
-2. Env приложения: те же публичные переменные, что у Vercel-проекта
-   (`NEXT_PUBLIC_*`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`); **без** секретов
-   воркера (они не нужны фронту).
-3. Next.js SSR на Layero работает с тем же Supabase — он доступен из RU.
-4. Лимиты Free: serverless-функции, нет cron и ботов — Telegram-воркер и
-   расписание остаются на Cloudflare.
-5. Полученный домен (`*.layero.app`) — в `NEXT_PUBLIC_FALLBACK_MIRROR_URL`
-   Vercel-проекта: баннер резервного канала будет вести на него.
-6. Обновление зеркала: пере-деплой при значимых релизах (можно вручную);
-   зеркало необязательно держать синхронным до минуты.
+## OAuth, cookies и сессии
 
-## C3. Баннер резервного канала
+Проверить отдельно на обоих доменах:
+1. регистрация email/password;
+2. подтверждение email и callback возврата на исходный домен;
+3. вход/выход;
+4. восстановление пароля;
+5. Google OAuth, если включён;
+6. сохранение сессии после обновления и новой вкладки;
+7. отсутствие перенаправления на домен, который пользователь не выбирал.
 
-`src/components/layout/FallbackBanner.tsx` (в AppShell): 3 сетевых сбоя подряд
-по `/api/v1` (счётчик в `src/lib/api/client.ts`, события
-`mbh:api-channel-down` / `mbh:api-channel-up`) → липкий баннер со ссылкой на
-зеркало. Отмена и таймаут запроса не считаются «нет связи». Успешный ответ
-любого статуса поднимает баннер. Без `NEXT_PUBLIC_FALLBACK_MIRROR_URL` баннер
-не показывается вовсе.
+Cookies двух разных доменов не являются общей cookie-областью. Поэтому не ожидать, что сессия автоматически переносится между Vercel и Layero. Требование — корректная независимая сессия на каждом хосте с общей учётной записью через Supabase Auth.
 
-## Чек-лист внедрения (когда появится аккаунт Layero)
+## Обязательная матрица smoke/E2E
 
-1. [ ] Приложение Layero из репозитория, env из п. 2.
-2. [ ] Мини-приложение `integrations/layero-gigachat` задеплоено; `GET /health` отвечает, CA НУЦ задан через `NODE_EXTRA_CA_CERTS`.
-3. [ ] Проверка прокси: curl oauth + чат с тестовыми кредами.
-4. [ ] `GIGACHAT_FALLBACK_BASE_URL` в wrangler vars воркера → `npm run deploy`.
-5. [ ] `NEXT_PUBLIC_FALLBACK_MIRROR_URL` в Vercel → редеплой фронта.
-6. [ ] Живой тест C3: выключить сеть/заблокировать воркер → баннер, восстановление → исчезает.
+Минимальная smoke-команда из `docs/OPS-2026-12-08.md`:
+
+```bash
+node tools/ops/smoke.mjs --base=https://medbiohim.vercel.app
+node tools/ops/smoke.mjs --base=https://medbiohim.layero.app
+```
+
+Smoke проверяет health, публичные subjects и ожидаемые auth gates. Он не заменяет полный E2E.
+
+Для каждого адреса дополнительно проверить:
+- главная и основные страницы;
+- регистрация/login/logout/reset;
+- предметы и открытие банка;
+- каждый режим теста;
+- сохранение, обновление и возобновление прогресса;
+- вопросы без вариантов и без эталона;
+- диагностикум;
+- химические формулы и изображения;
+- права student/teacher/admin;
+- upload/download/preview файлов;
+- PWA и Service Worker;
+- iPhone Safari: sticky CTA, нижняя навигация, safe areas, клавиатура, прокрутка.
+
+**Критерий приёмки:** оба домена проходят одинаковые обязательные сценарии на одной согласованной версии. Провал одного домена оставляет релиз неполностью принятым.
+
+## Статус доказательств на 10.12.2026
+
+- Требование двух полноценных хостов утверждено владельцем.
+- Репозиторий содержит документирование Layero и конфигурационные/деплойные материалы.
+- Доступный аудит не подтверждает полный live E2E на `medbiohim.layero.app` и не подтверждает синхронность production-версий обоих доменов.
+- Следовательно, нельзя писать «оба хоста проверены/работают» до фактического прогона и сохранения отчёта.
+
+## Отдельно: GigaChat proxy
+
+Мини-приложение `integrations/layero-gigachat` и `GIGACHAT_FALLBACK_BASE_URL` — отдельная интеграция для AI upstream. Её Layero-поддомен не является основным хостом сайта и не заменяет обязательный `medbiohim.layero.app`.
