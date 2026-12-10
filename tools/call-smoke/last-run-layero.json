@@ -1,0 +1,20 @@
+{
+  "base": "https://medbiohim.layero.app",
+  "at": "2026-12-10T12:29:53.365Z",
+  "steps": [
+    {
+      "step": "вход /auth/login",
+      "code": 503,
+      "ms": 11258,
+      "verdict": "{\"error\":\"backend_starting\",\"message\":\"Приложение не ответило — возможно, ещё запускается. Повторите запрос через пару секунд.\",\"retry_after…",
+      "ok_for_call": false
+    }
+  ],
+  "broken": [
+    {
+      "step": "вход /auth/login",
+      "code": 503,
+      "verdict": "{\"error\":\"backend_starting\",\"message\":\"Приложение не ответило — возможно, ещё запускается. Повторите запрос через пару секунд.\",\"retry_after…"
+    }
+  ]
+}

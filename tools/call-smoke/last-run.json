@@ -1,0 +1,115 @@
+{
+  "base": "https://medbiohim.vercel.app",
+  "at": "2026-12-10T12:37:50.773Z",
+  "steps": [
+    {
+      "step": "вход /auth/login",
+      "code": 200,
+      "ms": 1521,
+      "verdict": "сессия выдана, токен 863 симв. (не печатается)",
+      "ok_for_call": true
+    },
+    {
+      "step": "провайдеры /ai/providers",
+      "code": 200,
+      "ms": 1842,
+      "verdict": "default=groq; настроены: groq→openai/gpt-oss-120b, gigachat→GigaChat-2-Max, mistral→mistral-small-latest",
+      "ok_for_call": true,
+      "detail": [
+        "groq→openai/gpt-oss-120b",
+        "gigachat→GigaChat-2-Max",
+        "mistral→mistral-small-latest"
+      ]
+    },
+    {
+      "step": "беседа POST /ai/conversations",
+      "code": 201,
+      "ms": 668,
+      "verdict": "id=9fd41139…; provider=groq; mode-поле сервер принял",
+      "ok_for_call": true
+    },
+    {
+      "step": "ход текстом (mode=precise)",
+      "code": 200,
+      "ms": 3968,
+      "verdict": "**Центральная нервная система (ЦНС) — совокупность головного и спинного мозга, обеспечивающая интеграцию, коор… [кириллица 100%]",
+      "ok_for_call": true,
+      "detail": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b"
+      }
+    },
+    {
+      "step": "ход звонка (тот же маршрут + стиль)",
+      "code": 200,
+      "ms": 2747,
+      "verdict": "Центральная нервная система (ЦНС) — это головной и спинной мозг, которые интегрируют и координируют все функци… [предложений 3, кириллица 100%]",
+      "ok_for_call": true,
+      "detail": {
+        "provider": "groq",
+        "model": "openai/gpt-oss-120b"
+      }
+    },
+    {
+      "step": "распознавание (WAV 0,5 с, синус)",
+      "code": 200,
+      "ms": 910,
+      "verdict": "text=«Субтитры сделал DimaTorzok»; за 910 мс",
+      "ok_for_call": true,
+      "detail": {
+        "base64_length": 21392,
+        "wav_bytes": 16044
+      }
+    },
+    {
+      "step": "пустое аудио",
+      "code": 400,
+      "ms": 428,
+      "verdict": "400 VALIDATION: Пустое аудио: запишите реплику заново.",
+      "ok_for_call": true
+    },
+    {
+      "step": "обрезанное аудио (только заголовок)",
+      "code": 502,
+      "ms": 505,
+      "verdict": "502 TRANSCRIBE_FAILED: Не удалось распознать реплику. Попробуйте ещё раз.",
+      "ok_for_call": true
+    },
+    {
+      "step": "битый base64",
+      "code": 400,
+      "ms": 521,
+      "verdict": "400 VALIDATION: Аудио повреждено: запишите реплику заново.",
+      "ok_for_call": true
+    },
+    {
+      "step": "без duration_ms",
+      "code": 400,
+      "ms": 428,
+      "verdict": "400 VALIDATION: Не передана длительность реплики.",
+      "ok_for_call": true
+    },
+    {
+      "step": "длительность > 30 с",
+      "code": 400,
+      "ms": 407,
+      "verdict": "400 DURATION_TOO_LONG: Реплика длиннее 30 секунд. Скажите короче — или отправьте запись как конспект из аудио.",
+      "ok_for_call": true
+    },
+    {
+      "step": "диагностика /ai/diagnostics",
+      "code": 200,
+      "ms": 3299,
+      "verdict": "проверено провайдеров: 3",
+      "ok_for_call": true
+    },
+    {
+      "step": "удаление беседы (уборка)",
+      "code": 200,
+      "ms": 452,
+      "verdict": "200 удалена",
+      "ok_for_call": true
+    }
+  ],
+  "broken": []
+}
