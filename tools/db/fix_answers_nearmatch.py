@@ -97,6 +97,7 @@ def main() -> int:
             select q.id, s.slug, q.text, btrim(q.answer), q.options, coalesce(q.source_key, '')
             from public.questions q join public.subjects s on s.id = q.subject_id
             where s.slug = any(%s) and q.type = 'mcq'
+              and q.answer_status = 'known'   -- уже исключённые не трогаем: прогон идемпотентен
               and q.answer is not null and btrim(q.answer) <> ''
               and not exists (select 1 from jsonb_array_elements(q.options) o
                               where btrim(coalesce(o->>'label', o#>>'{}')) = btrim(q.answer))
