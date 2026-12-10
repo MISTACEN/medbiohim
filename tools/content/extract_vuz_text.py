@@ -53,7 +53,10 @@ def _unescape(raw: str) -> str:
     txt = txt.replace("\x0b", "\n").replace("\r", "\n")
     txt = _CTRL.sub("", txt)
     txt = _WS.sub(" ", txt)
-    return txt.strip()
+    # НЕ strip: пробельный прогон между словами — часть текста. Иначе склейка
+    # "".join(runs) даёт «Healthprotection» и «Завоеватьдовериепациента»
+    # (нашлось 10.12 на латыни/английском). Обрезка — после склейки абзаца.
+    return txt
 
 
 def _is_url(line: str) -> bool:
@@ -95,7 +98,7 @@ def extract_docx_paragraphs(path: str) -> list[str]:
         runs = _W_T.findall(chunk)
         if not runs:
             continue
-        text = "".join(_unescape(r) for r in runs)
+        text = _WS.sub(" ", "".join(_unescape(r) for r in runs)).strip()
         if text:
             lines.append(text)
     # docx tables discharge their cells as separate </w:p> chunks already
@@ -126,7 +129,7 @@ def _block_lines(block: str) -> list[str]:
         runs = _A_T.findall(para)
         if not runs:
             continue
-        text = "".join(_unescape(r) for r in runs)
+        text = _WS.sub(" ", "".join(_unescape(r) for r in runs)).strip()
         if text:
             lines.append(text)
     if not lines:  # paragraphs not wrapped in <a:p> (rare) – fall back
