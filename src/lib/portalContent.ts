@@ -139,6 +139,64 @@ export function legacyPortalConfig(slug?: string | null): LegacyPortalConfig | n
   return (slug && LEGACY_PORTALS[slug]) || null;
 }
 
+/**
+ * Предметы с опубликованными тестами в БД — единственный вход в сильный
+ * движок тестов (`/subjects/<slug>/tests`, `src/components/test-prep/**`):
+ * один вопрос на экране, мгновенный вердикт и разбор ошибок. Карточка
+ * предмета показывает переход отдельным заметным блоком только у них,
+ * вместо того чтобы оставлять студента в легаси-ленте (все вопросы одной
+ * простыней, «Проверить» только после ответа на всё).
+ *
+ * Факт (read-only SELECT по прод-БД 2026-12-10: `tests.is_published = true`,
+ * `questions.is_published = true and questions.archived_at is null`):
+ *   chemistry_organic_physical — 43 банка / 1841 вопрос,
+ *   physiology — 72 / 3306,
+ *   histology — 42 / 1174,
+ *   biology — 2 / 428.
+ * У `math` и `математический_анализ` в БД ровно один опубликованный банк
+ * `full:legacy_qbs:*` — тот же посевной плейсхолдер, что и у физики, истории
+ * и неорганики (там он вообще не опубликован). Тематических тестов по ним
+ * нет, поэтому в список они не входят и остаются на легаси-ленте: иначе у
+ * математики было бы ровно два входа в разные ленты — то, что мы убираем.
+ * Если по math/математический_анализ появится импорт контента — добавить их
+ * сюда и убрать из LEGACY_TEST_FEEDS.
+ */
+export const SUBJECTS_WITH_DB_TESTS: Record<string, number> = {
+  chemistry_organic_physical: 43,
+  organic_chemistry: 43,
+  physiology: 72,
+  histology: 42,
+  biology: 2,
+};
+
+/** Сколько банков лежит в сильном движке (`null` — у предмета их нет). */
+export function publishedDbTestCount(slug?: string | null): number | null {
+  if (!slug) return null;
+  const count = SUBJECTS_WITH_DB_TESTS[slug];
+  return typeof count === "number" ? count : null;
+}
+
+/**
+ * Предметы, где легаси-лента MC-тестов остаётся входом в тесты: банков в БД
+ * нет (физика, математика, история) либо в JSON лежит контент, которого в БД
+ * нет (самопроверки физхимии `physchem-selfcheck-1..5` у органической и
+ * физической химии — 150 вопросов к занятиям). У биологии и гистологии
+ * JSON-лента не нужна: их банки целиком живут в БД (проверено 2026-12-10,
+ * ни одного id из `mc-index.json` в таблице `tests` нет).
+ */
+export const LEGACY_TEST_FEEDS: Record<string, true> = {
+  chemistry_organic_physical: true,
+  organic_chemistry: true,
+  physics: true,
+  math: true,
+  history: true,
+};
+
+/** Показывать ли легаси-ленту MC-тестов на карточке предмета. */
+export function legacyTestFeedAvailable(slug?: string | null): boolean {
+  return Boolean(slug && LEGACY_TEST_FEEDS[slug] === true);
+}
+
 import { fetchContentJson } from "./content-json";
 
 const cache = new Map<string, unknown>();
@@ -182,6 +240,9 @@ export type PortalTicketItem = {
   topic?: string;
   subject?: string;
   options?: string[];
+  /** Есть ли эталон в банке. Приходит с сервера: у студента текст эталона
+   *  скрыт до ответа, но факт его наличия нужен, чтобы не писать «без эталона». */
+  has_answer?: boolean;
 };
 export type PortalTicketBank = { subject_slug: string; subject: string; count: number; items: PortalTicketItem[] };
 export type PortalTicketBankIndex = { banks: { subject_slug: string; subject: string; count: number }[] };
