@@ -8,57 +8,22 @@ import Link from "next/link";
 import { SiteFeedbackButton } from "./SiteFeedbackButton";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Home, Calendar, ClipboardList, BookOpen, Users, Settings, LayoutDashboard, HelpCircle, Shield, Search, Landmark, Wrench, Layers, Sparkles, Bookmark, MoreHorizontal, ChevronDown, Info } from "lucide-react";
+import { ClipboardList, Shield, Search, MoreHorizontal, ChevronDown } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { canEnterAdminConsole, canUseTeacherWorkspace } from "@/shared/permissions";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
+import {
+  PRIMARY_NAV,
+  MORE_NAV,
+  ACCOUNT_NAV,
+  filterByAccess,
+  filterByQuery,
+  type SiteNavItem,
+} from "./nav-config";
 
-// C8 (TECH-AUDIT-PLAN §5.7, чеклист #52-54): 5 плоских пунктов + «Ещё».
-// Главная — ежедневный вход; расписание, предметы, прогресс, сообщество —
-// частые разделы; остальное собрано в раскрывающийся «Ещё».
-// moduleKey — раздел из реестра Access Control: без выданного доступа пункт
-// скрывается, а сервер не отдаёт данные раздела даже при прямом URL.
-const navItems = [
-  { href: "/", label: "Главная", icon: Home },
-  { href: "/schedule", label: "Расписание", icon: Calendar, moduleKey: "schedule" },
-  { href: "/subjects", label: "Предметы", icon: BookOpen, moduleKey: "subjects" },
-  { href: "/study", label: "Учёба", icon: Sparkles },
-  { href: "/community", label: "Сообщество", icon: Users, moduleKey: "community" },
-];
-
-const moreItems = [
-  { href: "/search", label: "Поиск", icon: Search, moduleKey: "search" },
-  { href: "/library", label: "Библиотека", icon: BookOpen, moduleKey: "library" },
-  // PdfMentor — документный движок; без пункта страница /mentor была недостижима.
-  { href: "/mentor", label: "PdfMentor", icon: BookOpen },
-  { href: "/university", label: "Вуз и ЕИОС", icon: Landmark, moduleKey: "university" },
-  // Атлас, калькуляторы и тьютор объединены в хаб /tools (старые маршруты
-  // редиректят с сохранением параметров).
-  { href: "/tools", label: "Инструменты", icon: Wrench },
-  { href: "/workshop", label: "Мастерская", icon: Layers, moduleKey: "workshop" },
-  { href: "/attestations", label: "Аттестации", icon: ClipboardList, moduleKey: "attestations" },
-];
-
-const bottomItems: Array<{
-  href: string;
-  label: string;
-  icon: typeof Settings;
-  adminOnly?: boolean;
-  starostaOnly?: boolean;
-  teacherOnly?: boolean;
-  moduleKey?: string;
-}> = [
-  { href: "/teacher", label: "Кабинет преподавателя", icon: ClipboardList, teacherOnly: true },
-  { href: "/group", label: "Кабинет старосты", icon: Users, starostaOnly: true, moduleKey: "group" },
-  { href: "/settings", label: "Настройки", icon: Settings },
-  { href: "/changelog", label: "Что нового", icon: Sparkles },
-  { href: "/bookmarks", label: "Закладки", icon: Bookmark },
-  { href: "/help", label: "Помощь", icon: HelpCircle },
-  { href: "/about", label: "О проекте", icon: Info },
-  { href: "/tech", label: "Как устроен сайт", icon: Layers },
-  { href: "/admin", label: "Админ", icon: LayoutDashboard, adminOnly: true },
-];
+// C8 (TECH-AUDIT-PLAN §5.7, чеклист #52-54): 4 главных пункта + «Ещё» с поиском.
+// Список пунктов общий с MobileNav (nav-config.ts), чтобы навигации не расходились.
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -69,12 +34,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   // Директива владельца: учитель работает только в кабинете — студенческие
   // разделы из меню убираем полностью, «Главной» для него становится /teacher.
   const teacherWorkspace = user?.role === "teacher";
-  const byAccess = <T extends { moduleKey?: string }>(items: readonly T[]): T[] =>
-    keys ? items.filter((item) => !item.moduleKey || keys.has(item.moduleKey)) : [...items];
-  const visibleNavItems = teacherWorkspace
+  const visibleNavItems: SiteNavItem[] = teacherWorkspace
     ? [{ href: "/teacher", label: "Кабинет преподавателя", icon: ClipboardList }]
-    : byAccess(navItems);
-  const visibleMoreItems = teacherWorkspace ? [] : byAccess(moreItems);
+    : filterByAccess(PRIMARY_NAV, keys);
+  const visibleMoreItems = teacherWorkspace ? [] : filterByAccess(MORE_NAV, keys);
   const displayName = user?.name || "Гость";
   const roleLabel =
     user?.role === "teacher"
@@ -96,10 +59,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const showTeacher = canUseTeacherWorkspace([user?.role]);
 
   // C8: «Ещё» раскрыто по умолчанию, если активен один из его разделов.
-  const moreActive = moreItems.some((item) =>
+  const moreActive = MORE_NAV.some((item) =>
     item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
   );
   const [moreOpen, setMoreOpen] = useState(moreActive);
+  // Поиск внутри «Ещё» — тот же приём, что в мобильном листе (У-107/108).
+  const [moreQuery, setMoreQuery] = useState("");
+  const shownMoreItems = filterByQuery(visibleMoreItems, moreQuery);
 
   return (
     <aside className="app-sidebar fixed left-0 top-0 z-40 flex h-[100dvh] w-64 flex-col overflow-hidden shadow-xl">
@@ -164,7 +130,19 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           </button>
           {moreOpen && (
             <ul className="mt-1 space-y-1">
-              {visibleMoreItems.map((item) => {
+              <li className="px-1 pb-1">
+                <label className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1.5">
+                  <Search className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                  <input
+                    className="w-full bg-transparent text-xs outline-none placeholder:opacity-60"
+                    placeholder="Поиск раздела"
+                    value={moreQuery}
+                    onChange={(event) => setMoreQuery(event.target.value)}
+                    aria-label="Поиск раздела в меню"
+                  />
+                </label>
+              </li>
+              {shownMoreItems.map((item) => {
                 const active =
                   item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 const Icon = item.icon;
@@ -199,7 +177,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="shrink-0 border-t border-white/10 px-3 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <ul className="space-y-1">
-          {bottomItems
+          {ACCOUNT_NAV
             .filter((item) => !item.adminOnly || showAdmin)
             .filter((item) => !item.starostaOnly || user?.groupRole === "starosta")
             .filter((item) => !item.teacherOnly || showTeacher)

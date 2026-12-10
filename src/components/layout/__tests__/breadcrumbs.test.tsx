@@ -33,4 +33,11 @@ describe("Breadcrumbs", () => {
     expect(screen.queryByText(/b62756f9/)).not.toBeInTheDocument();
     expect(screen.getByText("Тесты")).toBeInTheDocument();
   });
+
+  it("сегмент preparation подписан по-русски, а не техническим слагом (У-316)", () => {
+    pathname.value = "/tests/preparation/b62756f9-9b32-48e3-9254-9e05615c6885";
+    render(<Breadcrumbs />);
+    expect(screen.getByText("Подготовка")).toBeInTheDocument();
+    expect(screen.queryByText("preparation")).not.toBeInTheDocument();
+  });
 });
