@@ -240,7 +240,11 @@ test("subject content routes resolve duplicate slugs by semester and return test
   assert.ok(plansSource.includes('c.req.query("semester")'));
   assert.ok(plansSource.includes('weeks,'));
   assert.ok(testsSource.includes('c.req.query("subject_slug")'));
-  assert.ok(testsSource.includes('subjectId = String(subjects[0].id)'));
+  // Дубли слага решаются по семестру, а пустая строка уступает строке с тестами
+  // (11.12: студент 2-го семестра видел английский без единого теста).
+  assert.ok(testsSource.includes('subjectId = String(best.id)'));
+  assert.ok(testsSource.includes('Number(row?.semester) === semester'));
+  assert.ok(testsSource.includes('testCount(bySemester) > 0'));
   assert.ok(testsSource.includes('questions_count: counts.get(String(item.id)) || 0'));
   assert.ok(testsSource.includes("subject_slug: subjectSlug || subject?.slug || null"));
   assert.ok(testsSource.includes('course_number: course || subject?.course_number || null'));
@@ -280,7 +284,8 @@ test("test details preserve the PHP envelope and keep answer keys out of normal 
   assert.ok(testsSource.includes("async function accessibleSubjectIds"));
   assert.ok(testsSource.includes("Этот тест недоступен для вашей специальности"));
   assert.ok(testsSource.includes("subject_name: subject?.name || \"\""));
-  assert.ok(testsSource.includes("if (!subjects?.[0]?.id) return c.json(ok({ items: [] }, rid))"));
+  // Неразрешённый слаг не должен превращать запрос в выдачу всех тестов.
+  assert.ok(testsSource.includes("if (!rows.length) return c.json(ok({ items: [] }, rid))"));
   assert.ok(testPreparationPageSource.includes("Array.isArray(d.data.questions) ? d.data.questions : []"));
   assert.ok(apiClientSource.includes('new URLSearchParams({ view: "bank" })') || apiClientSource.includes('new URLSearchParams({view:"bank"})'));
 });
