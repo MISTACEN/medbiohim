@@ -90,6 +90,13 @@ export function AnswerVerdict({
             <div className="mt-1 text-xs font-semibold">Самопроверка: вердикт поставлен вами, автоматической проверки не было.</div>
           ) : null}
           {serverGrading?.grading_feedback ? <div className="mt-1 text-sm">{String(serverGrading.grading_feedback)}</div> : null}
+          {Number.isFinite(Number(serverGrading?.correctPairs ?? serverGrading?.correct_pairs)) &&
+          Number.isFinite(Number(serverGrading?.totalPairs ?? serverGrading?.total_pairs)) &&
+          Number(serverGrading?.totalPairs ?? serverGrading?.total_pairs) > 0 ? (
+            <div className="mt-1 text-sm font-semibold">
+              Верно {Number(serverGrading?.correctPairs ?? serverGrading?.correct_pairs)} из {Number(serverGrading?.totalPairs ?? serverGrading?.total_pairs)} пар
+            </div>
+          ) : null}
           {reference ? (
             <div className="mt-1 text-sm">
               <span className="font-semibold">Правильный ответ: </span>

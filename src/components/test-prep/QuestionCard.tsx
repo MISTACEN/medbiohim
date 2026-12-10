@@ -9,7 +9,8 @@ import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { optionLabel } from "@/components/test-prep/useAttemptRunner";
 import { AnswerVerdict } from "@/components/test-prep/AnswerVerdict";
 import { ChoiceAnswer } from "@/components/test-prep/ChoiceAnswer";
-import { ClozeAnswer, MatchAnswer, OpenAnswer } from "@/components/test-prep/OtherAnswers";
+import { MatchingAnswer } from "@/components/test-prep/MatchingAnswer";
+import { ClozeAnswer, OpenAnswer } from "@/components/test-prep/OtherAnswers";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 import { SafeCtaBar } from "@/components/test-prep/SafeCtaBar";
 import { MissingFigureNotice } from "@/components/test-prep/MissingFigureNotice";
@@ -93,7 +94,7 @@ export function QuestionCard({
       {view.isCloze ? (
         <ClozeAnswer page={page} view={view} />
       ) : view.isMatch ? (
-        <MatchAnswer page={page} view={view} />
+        <MatchingAnswer page={page} view={view} />
       ) : view.isOpen ? (
         <OpenAnswer page={page} view={view} />
       ) : (

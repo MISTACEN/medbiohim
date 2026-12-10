@@ -9,6 +9,7 @@ import { createServiceClient } from "../../lib/supabase";
 
 import type { TestsRouter } from "./types";
 import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
+import { matchRightChoices } from "./matching-payload";
 
 export function registerBankRoutes(tests: TestsRouter) {
 tests.get("/preview/:id", requireAuth, async (c) => {
@@ -203,6 +204,9 @@ tests.get("/:id", requireAuth, async (c) => {
         answer: q.answer,
         options: q.options,
       }, { extractTextOptions: true });
+      // Правая колонка соответствий: только сами значения, перемешанные
+      // детерминированно по id вопроса, — порядок не выдаёт пары.
+      const matchRight = matchRightChoices(normalized.type, q.id, normalized.answer);
       const item: Record<string, unknown> = {
         id: q.id,
         subject_id: q.subject_id,
@@ -222,6 +226,7 @@ tests.get("/:id", requireAuth, async (c) => {
         multi: isMultiAnswerQuestion(normalized.type, normalized.allow_multiple),
         requires_order: normalized.order_indexes.length > 0,
         has_answer: Boolean(String(normalized.answer || "").trim()),
+        ...(matchRight ? { match_right: matchRight } : {}),
         difficulty: q.difficulty ?? null,
         // Рисунки к вопросу: в банке они рендерятся компонентом QuestionMedia,
         // но без этого поля до клиента не доезжают вовсе. Повторы по url
