@@ -292,7 +292,7 @@ export function ExplainWithAi({
             type="button"
             onClick={explain}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--primary)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-50"
           >
             {busy && !answered ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />}
             {clarify ? "Не понял вопрос — спросить ИИ" : review ? "Разобрать · ИИ" : "Объяснить · ИИ"}
@@ -307,7 +307,7 @@ export function ExplainWithAi({
             type="button"
             onClick={() => { void explainFull(); }}
             disabled={fullBusy}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold text-[var(--foreground)] transition hover:border-[var(--primary)] hover:text-[var(--primary)] disabled:opacity-50"
           >
             {fullBusy ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <BookOpen aria-hidden="true" className="h-3.5 w-3.5" />}
             Полный разбор

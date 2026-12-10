@@ -431,7 +431,7 @@ export function TestsHub({
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Найти тему, банк или источник…"
-              className="min-h-11 w-full rounded-xl border border-[var(--input-border)] bg-[var(--card)] py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500"
+              className="min-h-11 w-full rounded-xl border border-[var(--input-border)] bg-[var(--card)] py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
             />
           </div>
           <div className="flex items-center gap-1 rounded-xl bg-slate-50 p-1">

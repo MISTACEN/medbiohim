@@ -22,6 +22,10 @@ function TestsPageInner() {
   if (page.authLoading) {
     return (
       <div className="space-y-5">
+        {/* QA-09: у /tests не было h1 — первый экран (ожидание сессии) отдавал
+            только скелетоны. Заголовок нужен скринридеру и краулеру, который не
+            дождётся гидрации. */}
+        <h1 className="sr-only">Тесты и банки вопросов</h1>
         <SkeletonCard height={56} />
         <SkeletonCard />
       </div>
@@ -30,13 +34,17 @@ function TestsPageInner() {
 
   if (!hasToken()) {
     return (
-      <EmptyState
-        icon={ClipboardCheck}
-        title="Войдите, чтобы проходить тесты"
-        description="Банки вопросов, генератор вариантов и история попыток доступны после входа в аккаунт."
-        action="Войти"
-        actionHref="/login"
-      />
+      <div className="mx-auto w-full max-w-6xl space-y-4">
+        {/* QA-09: гость видел только карточку «Войдите» без заголовка страницы. */}
+        <h1 className="page-title">Тесты и банки вопросов</h1>
+        <EmptyState
+          icon={ClipboardCheck}
+          title="Войдите, чтобы проходить тесты"
+          description="Банки вопросов, генератор вариантов и история попыток доступны после входа в аккаунт."
+          action="Войти"
+          actionHref="/login"
+        />
+      </div>
     );
   }
 

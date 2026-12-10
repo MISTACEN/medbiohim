@@ -129,7 +129,7 @@ export function OralExamTrainer({ questions, subjectTitle }: { questions: OralQu
               {evaluating ? "Экзаменатор слушает…" : "Сдать ответ на оценку"}
             </button>
             {transcript ? (
-              <button type="button" onClick={() => { setTranscript(""); setInterim(""); }} className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm font-semibold">
+              <button type="button"              onClick={() => { setTranscript(""); setInterim(""); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm font-semibold">
                 <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" /> Заново
               </button>
             ) : null}
