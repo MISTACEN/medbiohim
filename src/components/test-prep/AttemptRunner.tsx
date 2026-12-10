@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ListChecks, Loader2 } from "lucide-react";
 
 import { AnswerOption } from "@/components/questions/AnswerOption";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { VoiceAnswerButton } from "@/components/site-focus/VoiceAnswerButton";
 import { AttemptFinished } from "./AttemptFinished";

@@ -1,7 +1,7 @@
 "use client";
 
 /** Нетекстовые ветки ответа: пропуски, соответствия и развёрнутый текст. */
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { ChemAnswerInput } from "@/components/test-prep/ChemAnswerInput";
 import { optionKey, optionLabel } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";

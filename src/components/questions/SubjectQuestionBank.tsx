@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Archive, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, MessageSquare, Search, Sparkles } from "lucide-react";
 import { listQuestionTopics, listQuestions } from "@/lib/api";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import QuestionComments from "@/components/questions/QuestionComments";
 import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
@@ -145,7 +145,8 @@ function ArchiveBankView({ bank }: { bank: PortalTicketBank }) {
                       <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">{typeLabel(item.type)}</span>
                     )}
                     {item.topic && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{String(item.topic)}</span>}
-                    {!answer && <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">без эталона</span>}
+                    {!answer && !item.has_answer && <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">без эталона</span>}
+                    {!answer && item.has_answer && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">эталон откроется после ответа</span>}
                   </div>
                   <div className="mt-2 text-sm font-semibold leading-6 text-slate-900">
                     <ChemRichText text={String(item.text || "Вопрос")} />

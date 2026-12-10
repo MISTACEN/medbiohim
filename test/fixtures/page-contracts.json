@@ -330,6 +330,20 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/biology/cases": {
+      "page": "src/app/biology/cases/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/biology/cases/[slug]": {
+      "page": "src/app/biology/cases/[slug]/page.tsx",
+      "auth": "public",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
     "/bookmarks": {
       "page": "src/app/bookmarks/page.tsx",
       "auth": "user",

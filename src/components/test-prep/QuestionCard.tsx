@@ -3,7 +3,7 @@
 /** Карточка текущего вопроса: текст, ввод по типу, вердикт и переходы. */
 import { ListChecks } from "lucide-react";
 
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { QuestionReport } from "@/components/QuestionReport";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { optionLabel } from "@/components/test-prep/useAttemptRunner";

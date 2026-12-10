@@ -17,7 +17,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
 
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { getRetest, startRetest, type RetestPayload, type RetestQuestion } from "@/lib/api/tests";
 import { describeApiError } from "@/lib/errors";
 import { pluralRu } from "@/lib/plural";

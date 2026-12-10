@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { questionTypeLabelFull } from "@/lib/question-types";
 
 import { optionKey, optionLabel } from "./model";

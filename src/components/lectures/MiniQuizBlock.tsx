@@ -11,7 +11,7 @@ import { checkLectureMiniQuizAnswer, getLectureMiniQuizQuestions } from "@/lib/a
 import { describeApiError } from "@/lib/errors";
 import { markLectureQuizSolved, readLectureProgress } from "@/lib/lectureProgress";
 import { AnswerOption } from "@/components/questions/AnswerOption";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 
 type MiniQuizSpec = { subjectId?: string; title?: string; questionIds?: string[] };
 type MiniQuizQuestion = {
@@ -90,6 +90,10 @@ function MiniQuizBlock({ raw, lectureId }: { raw: string; lectureId?: string }) 
           setScore((value) => value + 1);
           if (lectureId) markLectureQuizSolved(lectureId, question.id);
         }
+      } else if (r.data?.answer_hidden) {
+        // Во время контрольной/экзамена сервер намеренно не отдаёт разбор:
+        // это не «эталона нет», и нельзя пугать студента ложным сообщением.
+        setError("Разбор откроется после завершения попытки.");
       } else setError("Для этого вопроса в банке нет эталонного ответа.");
     } else setError(describeApiError(r.error));
     setBusy(false);

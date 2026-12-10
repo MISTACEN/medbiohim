@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useState } from "react";
 import { HelpCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import {
   createMyQuestion,
   deleteMyQuestion,

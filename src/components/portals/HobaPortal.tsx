@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { BookOpen, ChevronDown, ClipboardList, FlaskConical, Loader2, PencilRuler, Search } from "lucide-react";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import {
   loadHobaExtra,
   loadHobaPractical,

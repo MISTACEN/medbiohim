@@ -3,7 +3,7 @@
 /** Один вопрос билета: варианты, эталон в режиме практики. */
 import { Eye } from "lucide-react";
 import { type BankQuestion } from "@/lib/api";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { displayOptionEntries } from "@/components/questions/optionOrder";
 

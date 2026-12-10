@@ -1,6 +1,6 @@
 "use client";
 
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { displayOptionEntries } from "@/components/questions/optionOrder";
 import { gradeQuestion, questionTypeLabelFull } from "@/lib/question-types";

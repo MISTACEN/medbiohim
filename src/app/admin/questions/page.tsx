@@ -11,7 +11,7 @@ import {
 } from "@/lib/api";
 import { useTickets } from "./useTickets";
 import { DataTable, useConfirm, type DataTableColumn } from "@/components/ui";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { describeApiError } from "@/lib/errors";
 
 const SUBJECTS = [

@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { FlaskConical, ListChecks, Search } from "lucide-react";
 
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import type { TestsCatalogController } from "./useTestsCatalog";

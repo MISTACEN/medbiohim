@@ -2,7 +2,7 @@
 
 /** Вердикт по ответу: верно/частично/ошибка, эталон и пояснение кафедры. */
 import { Loader2 } from "lucide-react";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { RichChemText } from "@/components/chemistry/RichChemText";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { answerDisplay, optionLabel } from "@/components/test-prep/answers";

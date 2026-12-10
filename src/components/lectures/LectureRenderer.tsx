@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChemicalFigure, ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemicalFigure, ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { parseChemSpec } from "@/lib/chemistry/parseChemSpec";
 import { chemicalFormulaInHtml } from "@/lib/chemistry/formula";
 import { escapeHtml } from "@/lib/html-escape";
@@ -11,14 +11,14 @@ export { mdToHtml } from "@/lib/lectures/markdown";
 import { mdToHtml } from "@/lib/lectures/markdown";
 import { getTrainerFeedCard, getTrainerImageUrl } from "@/lib/api";
 import { ImageLightbox } from "@/components/media/ImageLightbox";
-import { LeukocyteDifferentialTrainer } from "@/components/lectures/LeukocyteDifferentialTrainer";
 import { MiniQuizBlock } from "@/components/lectures/MiniQuizBlock";
-import { ExamModePanel } from "@/components/lectures/ExamModePanel";
 import { OpenAnswerPractice } from "@/components/lectures/OpenAnswerPractice";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { describeApiError } from "@/lib/errors";
 import { markLectureQuizSolved, readLectureProgress, readBlockProgress, setBaseDone, toggleSectionRead, toggleAlgoStep, LECTURE_PROGRESS_EVENT } from "@/lib/lectureProgress";
 import { splitLectureBlocks } from "@/lib/lectureProgress";
+// У-382: тяжёлые блоки грузятся по требованию (ленивые обёртки — отдельный модуль).
+import { ExamModePanel, LeukocyteDifferentialTrainer } from "@/components/lectures/lazy-blocks";
 
 type KatexApi = { render: (tex: string, el: HTMLElement, opts: object) => void };
 type MermaidApi = { initialize: (opts: object) => void; run: (opts: object) => Promise<void> };

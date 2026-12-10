@@ -23,7 +23,7 @@ import {
   RotateCcw,
   ShieldCheck,
 } from "lucide-react";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { readDocxText } from "@/lib/documents/docx";
 import { parseTestDocument, type ParsedQuestion, type ParsedTest } from "@/lib/tests/parseTestDocument";
 import { createMyQuestion } from "@/lib/api/myQuestions";

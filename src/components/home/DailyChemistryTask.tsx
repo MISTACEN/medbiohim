@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, FlaskConical, Loader2, RefreshCw } from "lucide-react";
 import { getRandomChemistryTask, type ChemistryRandomItem } from "@/lib/api/tests";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 
 export function DailyChemistryTask() {
   const [item, setItem] = useState<ChemistryRandomItem | null>(null);

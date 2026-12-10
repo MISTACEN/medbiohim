@@ -16,7 +16,7 @@
 import { useMemo } from "react";
 
 import { mdToHtml } from "@/lib/lectures/markdown";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { EffectChip } from "@/components/chemistry/EffectChips";
 import { AiStructureCards } from "@/components/ai/AiStructureCards";
 import { effectByKey, effectSigns, splitEffectTokens } from "@/lib/chemistry/effects";

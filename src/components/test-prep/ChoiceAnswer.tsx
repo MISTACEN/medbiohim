@@ -1,7 +1,7 @@
 "use client";
 
 /** Закрытый вопрос: варианты ответа, порядок и кнопка проверки. */
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { optionLabel, type QuestionOption } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";

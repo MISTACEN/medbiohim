@@ -15,7 +15,7 @@
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { displayOptionEntries } from "@/components/questions/optionOrder";
 import { pluralRu } from "@/lib/plural";

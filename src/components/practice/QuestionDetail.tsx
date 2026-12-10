@@ -14,7 +14,7 @@ import { QuestionReport } from "@/components/QuestionReport";
 import type { BankQuestion } from "@/lib/api";
 import { questionTypeLabel } from "@/lib/question-types";
 import { subjectDisplayName } from "@/lib/subjectSlug";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 
 import {
   correctOptionIndexes,

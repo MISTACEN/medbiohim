@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, ListChecks, Loader2, Search } from "lucide-react";
 import { listExamQuestions } from "@/lib/api";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import ExamAnswersDownload from "@/components/subjects/ExamAnswersDownload";
 import { describeApiError } from "@/lib/errors";
 

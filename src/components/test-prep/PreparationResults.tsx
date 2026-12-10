@@ -9,7 +9,7 @@
  */
 import { useState } from "react";
 
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { recordDrillProgress } from "@/lib/api";
 import { answerCorrect, answerDisplay, etalonDisplay } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";

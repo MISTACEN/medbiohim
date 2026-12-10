@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { ChemAnswerInput } from "@/components/test-prep/ChemAnswerInput";
-import { ChemRichText } from "@/modules/subjects/submodules/chemistry";
+import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { RichChemText } from "@/components/chemistry/RichChemText";
 import type { Attestation, AttestationItem, AttestationType } from "@/types/attestations";
 import { ATTESTATION_TYPE_LABELS } from "@/types/attestations";
