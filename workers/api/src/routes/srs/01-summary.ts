@@ -1,5 +1,6 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
+import { createServiceClient } from "../../lib/supabase";
 
 import { UUID, subjectNames, loadCards, summarize, countNewQuestions } from "./shared";
 
@@ -74,10 +75,16 @@ srs.post("/ensure", requireAuth, async (c) => {
     // Постранично, пока не наберём нужное: `limit(2000)` отдавал 1000 строк,
     // и после покрытия первых 1000 вопросов «Добавить ещё» упиралось в стену
     // (P-184). Каждая страница берётся с `range()`, порядок стабильный.
+    // QA-15: карточке нужен `back` = эталон вопроса, а роль `authenticated`
+    // после колоночных грантов (20261209120000) его не читает — берём сервисный
+    // клиент. Безопасно: фильтры is_published/archived_at явные, а `back`
+    // уходит только в собственную SRS-карточку пользователя (сторона для
+    // самопроверки), не в общий банк вопросов.
+    const questionsDb = createServiceClient(c.env) ?? supabase;
     const PAGE = 1000;
     const rows: Record<string, unknown>[] = [];
     for (let from = 0; rows.length < count; from += PAGE) {
-      let query = supabase
+      let query = questionsDb
         .from("questions")
         .select("id,text,answer,subject_id,media")
         .eq("is_published", true)

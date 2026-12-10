@@ -65,13 +65,21 @@ export default function TopicPage() {
               Отдельная страница →
             </Link>
           </div>
-          <LectureView
-            lecture={lecture as any}
-            lectureId={lecture.id}
-            lessonNumber={Number.isFinite(week) ? week : null}
-            backHref={`/subjects/${encodeURIComponent(slug)}?tab=lectures`}
-            backLabel="Все лекции"
-          />
+          {/* У-377: тело лекции приходит отдельным запросом — до его прихода
+              показываем загрузку, а не пустую читалку. */}
+          {String(lecture.body_markdown || "").trim() ? (
+            <LectureView
+              lecture={lecture as any}
+              lectureId={lecture.id}
+              lessonNumber={Number.isFinite(week) ? week : null}
+              backHref={`/subjects/${encodeURIComponent(slug)}?tab=lectures`}
+              backLabel="Все лекции"
+            />
+          ) : (
+            <p role="status" aria-live="polite" className="text-sm text-[var(--muted)]">
+              Открываю текст лекции…
+            </p>
+          )}
         </section>
       )}
 

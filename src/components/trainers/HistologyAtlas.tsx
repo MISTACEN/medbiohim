@@ -242,7 +242,7 @@ export function HistologyAtlas({
             {showAtlasLink && !compact ? (
               <Link
                 href="/atlas"
-                className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300"
+                className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300"
               >
                 <Maximize2 className="h-3.5 w-3.5" /> Отдельная страница
               </Link>
@@ -291,7 +291,7 @@ export function HistologyAtlas({
                     setLesson("");
                   }}
                   className={
-                    "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition sm:text-sm " +
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition sm:text-sm " +
                     (active
                       ? "border-indigo-600 bg-indigo-600 text-white"
                       : "border-[var(--border)] bg-white text-slate-700 hover:border-indigo-300")
@@ -312,7 +312,7 @@ export function HistologyAtlas({
                 type="button"
                 onClick={() => setLesson("")}
                 className={
-                  "shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold " +
+                  "inline-flex min-h-11 shrink-0 items-center rounded-xl border px-3 py-1.5 text-xs font-semibold " +
                   (!lesson ? "border-indigo-500 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-slate-600")
                 }
               >
@@ -324,7 +324,7 @@ export function HistologyAtlas({
                   type="button"
                   onClick={() => setLesson(lesson === group.lesson ? "" : group.lesson)}
                   className={
-                    "shrink-0 rounded-xl border px-3 py-1.5 text-xs font-semibold " +
+                    "inline-flex min-h-11 shrink-0 items-center rounded-xl border px-3 py-1.5 text-xs font-semibold " +
                     (lesson === group.lesson
                       ? "border-indigo-500 bg-indigo-50 text-indigo-800"
                       : "border-[var(--border)] bg-white text-slate-600 hover:border-indigo-300")
@@ -418,7 +418,7 @@ export function HistologyAtlas({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
                 >
                   Сбросить
                 </button>
@@ -430,7 +430,7 @@ export function HistologyAtlas({
                 id="atlas-sort"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as AtlasSort)}
-                className="min-h-9 rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                className="min-h-11 rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold text-slate-700"
               >
                 <option value="plan">По плану занятий</option>
                 <option value="name-asc">По названию: А—Я</option>

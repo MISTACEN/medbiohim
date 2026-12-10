@@ -222,7 +222,7 @@ export function PacksPanel() {
     return (
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onClick={() => setSessionPack(null)} className="text-sm font-semibold text-[var(--muted)]">← К пакам</button>
+          <button type="button" onClick={() => setSessionPack(null)} className="inline-flex min-h-11 items-center text-sm font-semibold text-[var(--muted)]">← К пакам</button>
           <span className="text-xs text-[var(--muted)]">
             {card ? `${idx + 1} / ${queue.length}` : `Сессия завершена · ответов: ${answered}`}
           </span>
@@ -342,7 +342,7 @@ export function PacksPanel() {
                 />
                 <div className="flex gap-1">
                   <label
-                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:text-[var(--primary)]"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:text-[var(--primary)]"
                     title="Добавить фото к ответу"
                   >
                     {photoBusy === index ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <ImagePlus aria-hidden="true" className="h-4 w-4" />}
@@ -362,7 +362,7 @@ export function PacksPanel() {
                     type="button"
                     onClick={() => setDraftItems((current) => current.filter((_, i) => i !== index))}
                     disabled={draftItems.length === 1}
-                    className="h-10 w-10 rounded-lg p-2 text-slate-400 hover:text-red-600 disabled:opacity-30"
+                    className="h-11 w-11 rounded-lg p-2 text-slate-500 hover:text-red-600 disabled:opacity-30"
                     aria-label={"Удалить карточку " + (index + 1) + (item.front.trim() ? ": " + item.front.trim().slice(0, 48) : "")}
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -388,7 +388,7 @@ export function PacksPanel() {
             <button type="button" onClick={() => void savePack(false)} disabled={saveBusy || !draftValid} className="btn-primary inline-flex items-center gap-2 disabled:opacity-40">
               {saveBusy ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <Layers aria-hidden="true" className="h-4 w-4" />} Сохранить пак
             </button>
-            <button type="button" onClick={() => void savePack(true)} disabled={saveBusy || !draftValid} className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold">
+            <button type="button" onClick={() => void savePack(true)} disabled={saveBusy || !draftValid} className="min-h-11 rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold">
               Сохранить и выложить в мастерскую
             </button>
           </div>
@@ -426,7 +426,7 @@ export function PacksPanel() {
                   >
                     {pack.is_published ? "Снять" : "Выложить"}
                   </button>
-                  <button type="button" onClick={() => void removePack(pack)} className="rounded-lg p-2 text-slate-400 hover:text-red-600" aria-label={"Удалить пак: " + pack.title}>
+                  <button type="button" onClick={() => void removePack(pack)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-slate-500 hover:text-red-600" aria-label={"Удалить пак: " + pack.title}>
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>

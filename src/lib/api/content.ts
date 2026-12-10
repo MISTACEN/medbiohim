@@ -56,7 +56,9 @@ export async function getLessonPlan(params: Record<string, unknown> = {}): Promi
 export async function listQuestions(params: Record<string, unknown> = {}): Promise<any> {
   const q = new URLSearchParams();
   Object.entries(params).forEach(([k, v]) => { if (v != null && v !== "") q.set(k, String(v)); });
-  if (!q.has("include_answer")) q.set("include_answer", "1");
+  // Флаг — только для teacher/admin (сервер отдаёт эталон по роли). Студенческий
+  // запрос эталон не получает, поэтому клиенту нечего «включать» по умолчанию.
+  if (!q.has("include_answer")) q.set("include_answer", "0");
   return api(endpoints.content.questions(q.toString())) as any;
 }
 export async function listQuestionSubjects(): Promise<any> { return api(endpoints.content.questionsSubjects()) as any; }

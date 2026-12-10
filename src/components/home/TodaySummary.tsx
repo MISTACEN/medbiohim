@@ -17,7 +17,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, ChevronRight, ClipboardList, Clock, MapPin } from "lucide-react";
-import { getSubjectPlan, type AcademicEvent, type DashboardHomework, type ScheduleEntry } from "@/lib/api";
+import { getSubjectPlansBulk, type AcademicEvent, type DashboardHomework, type ScheduleEntry } from "@/lib/api";
 import type { SubjectCard } from "@/lib/guards";
 import { lessonStartMinutes, nowParts } from "@/lib/now-parts";
 import { homeworkPrepStatus, PREP_STATUS_LABELS } from "@/lib/learning/statuses";
@@ -161,36 +161,36 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
     let active = true;
     const controller = new AbortController();
     setThemesLoading(true);
-    Promise.all(
-      Array.from(unique.values()).map(async (target) => {
-        try {
-          const res = await getSubjectPlan(
-            target.slug,
-            target.course,
-            target.semester,
-            { signal: controller.signal }
-          );
-          if (!res?.ok) return [target.id, null] as const;
-          const planData = (res.data?.plan ?? res.data ?? {}) as Record<string, unknown>;
+    // У-387: один bulk-запрос вместо N `/subject-plans/:slug` (главная: −3 запроса).
+    void getSubjectPlansBulk(
+      Array.from(unique.values()).map((target) => ({
+        slug: target.slug,
+        course: target.course,
+        semester: target.semester,
+      })),
+      { signal: controller.signal },
+    )
+      .then((result: any) => {
+        if (!active) return;
+        const bySlug = new Map<string, any>();
+        if (result?.ok) {
+          for (const item of result.data?.items || []) bySlug.set(String(item?.slug || "").toLowerCase(), item);
+        }
+        const entries = Array.from(unique.values()).map((target) => {
+          const item = bySlug.get(String(target.slug || "").toLowerCase());
+          const planData = (item?.plan ?? {}) as Record<string, unknown>;
           const rawWeeks = Array.isArray(planData.weeks)
             ? planData.weeks
             : Array.isArray(planData.items)
               ? planData.items
               : [];
           const weeks = rawWeeks
-            .map((item: unknown, index: number) => normalizeWeek(item, index))
+            .map((row: unknown, index: number) => normalizeWeek(row, index))
             .filter((w: PlanWeek | null): w is PlanWeek => w !== null);
           // Неделя плана, совпадающая с целевой датой (date хранится как YYYY-MM-DD…).
           const week = weeks.find((w: PlanWeek) => w.date && w.date === date) || null;
           return [target.id, week] as const;
-        } catch {
-          // Отмена или сбой сети — темы по этому предмету просто не будет.
-          return [target.id, null] as const;
-        }
-      })
-    )
-      .then((entries) => {
-        if (!active) return;
+        });
         setThemes(Object.fromEntries(entries));
         setThemesLoading(false);
       })

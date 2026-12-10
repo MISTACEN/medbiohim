@@ -90,6 +90,8 @@ test("§D9 страницы не возвращают ручные cancelled-ф�
       assert.doesNotMatch(source, /useApiRequest|useState|fetch\(/, `${page}: редирект не должен грузить данные`);
       continue;
     }
-    assert.match(source, /useApiRequest/, `${page}: загрузка должна идти через useApiRequest`);
+    // useApiResource — тот же контракт отмены (in-flight map внутри хука),
+    // просто с ключом кэша; useApiRequest остаётся допустимым.
+    assert.match(source, /useApiRequest|useApiResource/, `${page}: загрузка должна идти через useApiRequest/useApiResource`);
   }
 });

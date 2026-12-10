@@ -10,13 +10,13 @@
  * теста среди двадцати.
  *
  * Источники: статический план кафедры (public/content/<slug>/plan-*.json) для
- * названия и даты занятия, API лекций (body_markdown приходит в списке) и
- * API тестов предмета. Ничего не выдумываем: если лекции или теста по теме
- * нет, страница честно об этом пишет.
+ * названия и даты занятия, каталог API лекций (без тела — У-377) и детальный
+ * GET /lectures/:id за текстом, API тестов предмета. Ничего не выдумываем:
+ * если лекции или теста по теме нет, страница честно об этом пишет.
  */
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "next/navigation";
-import { listLectures } from "@/lib/api/content";
+import { getLecture, listLectures } from "@/lib/api/content";
 import { listSubjectsCatalog } from "@/lib/api";
 import { listTests } from "@/lib/api/tests";
 import { getSubjectPlan } from "@/lib/api/subjects";
@@ -87,9 +87,9 @@ export function useTopicPage() {
       );
       const testSlugs = slug === "organic_chemistry" ? [slug, "chemistry_organic_physical"] : [slug];
       const [lectureRes, ...testResults] = await Promise.all([
-        // no-store: иначе после правки лекций страница до минуты показывала
-        // список из sessionStorage и теряла новые поля.
-        listLectures(slug || undefined, { cache: "no-store" }),
+        // У-381: каталог лекций кэшируется (сервер + apiCached) и переиспользуется
+        // между вкладками. no-store заставлял заново тянуть 1,4 МБ на каждый переход.
+        listLectures(slug || undefined),
         ...(subjectIds.length
           ? subjectIds.map((id) => listTests(id))
           : testSlugs.map((value) => listTests(undefined, undefined, value || undefined))),
@@ -235,6 +235,26 @@ export function useTopicPage() {
   }, [isControlWeek, lectures, planLecture, topicTitle, week, weekLectureId]);
 
   /**
+   * У-377: каталог отдаёт лекцию без тела. Как только известен id лекции занятия,
+   * догружаем текст детальным запросом и подмешиваем в строку списка — иначе
+   * читалка ниже рендерила бы пустую лекцию.
+   */
+  const lectureBodyId = String(lecture?.id || "");
+  const lectureHasBody = Boolean(String(lecture?.body_markdown || "").trim());
+  useEffect(() => {
+    if (!lectureBodyId || lectureHasBody) return;
+    let alive = true;
+    void (getLecture(lectureBodyId) as Promise<any>)
+      .then((result) => {
+        const payload = result?.ok ? result.data?.lecture || result.data : null;
+        if (!alive || !payload) return;
+        setLectures((prev) => prev.map((item) => (String(item.id) === lectureBodyId ? { ...item, ...payload } : item)));
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [lectureBodyId, lectureHasBody]);
+
+  /**
    * Тест темы — только по явным связям: `test_id` кафедрального плана для этой
    * лекции (или номера занятия), затем связь по теме в БД, затем объявленная
    * карта классов соединений. Поиск по словам убран: он подмешивал к занятию
@@ -270,7 +290,7 @@ export function useTopicPage() {
       lectures: lectures
         .map((item) => {
           const haystack = `${item.title || ""} ${item.topic || ""} ${item.summary || ""}`.toLowerCase();
-          const snippet = haystack.includes(term) ? "" : textSnippet(item.body_markdown, term) || "";
+          const snippet = haystack.includes(term) ? "" : textSnippet(item.excerpt || item.body_markdown, term) || "";
           if (!haystack.includes(term) && !snippet) return null;
           return { item, snippet };
         })

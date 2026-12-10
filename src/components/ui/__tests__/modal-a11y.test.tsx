@@ -144,9 +144,19 @@ describe("Modal: фокус и Tab-ловушка", () => {
     expect(backdrop.getAttribute("data-motion")).toBe("none");
   });
 
-  it("затемнение размывает фон, а не только меняет прозрачность (B-226)", () => {
+  it("затемнение размывает фон, а не только меняет прозрачность (B-226/У-206)", () => {
     openDialog();
     // В тёмных темах bg-black/40 даёт 1.05:1 — размытие отделяет карточку.
     expect(screen.getByRole("dialog").parentElement?.className).toContain("backdrop-blur-sm");
+  });
+
+  it("связывает aria-describedby с описанием (У-203)", () => {
+    render(
+      <Modal open onClose={() => {}} labelledBy="t" describedBy="d">
+        <h2 id="t">Заголовок</h2>
+        <p id="d">Описание</p>
+      </Modal>,
+    );
+    expect(screen.getByRole("dialog").getAttribute("aria-describedby")).toBe("d");
   });
 });

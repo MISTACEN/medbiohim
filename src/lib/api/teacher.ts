@@ -2,7 +2,7 @@
  * Кабинет преподавателя: область, работы на проверку и назначения.
  * Права проверяет Worker; здесь только типы и запросы.
  */
-import { api } from "./client";
+import { api, fetchBlob } from "./client";
 import { endpoints } from "../endpoints";
 import { downloadBlob } from "../download";
 
@@ -288,14 +288,12 @@ export function testAssignmentAnalytics(id: string) {
 
 /** Ведомость назначения как CSV-файл (скачивание через blob). */
 export async function downloadAssignmentCsv(id: string, fileName: string) {
-  const { getAccessToken } = await import("@/lib/auth/session");
-  const token = getAccessToken();
-  const result = await fetch(endpoints.teacher.testAssignmentExport(id), {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-  });
+  // У-396: CSV — поток, а не JSON: общий fetchBlob сам добавляет /api/v1,
+  // Bearer, таймаут и refresh по 401. Раньше путь уходил без префикса прокси
+  // (запрос 404) и с одним лишь заголовком Authorization.
+  const result = await fetchBlob(endpoints.teacher.testAssignmentExport(id));
   if (!result.ok) throw new Error("Не удалось скачать ведомость");
-  const blob = await result.blob();
-  downloadBlob(blob, fileName);
+  downloadBlob(result.blob, fileName);
 }
 
 /** Предпросмотр теста: вопросы с эталонами. Попытка на сервере не создаётся. */

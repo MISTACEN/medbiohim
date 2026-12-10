@@ -4,7 +4,7 @@
 import { useMemo, useState } from "react";
 import { listLectures, type LectureListItem } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
-import { useApiRequest } from "@/hooks/useApiRequest";
+import { useApiResource } from "@/hooks/useApiResource";
 import { useLectureProgress } from "@/hooks/useLectureProgress";
 import { lectureSolvedCount, lectureTaskTotal } from "@/lib/lectureProgress";
 import { compareRu } from "@/lib/collation";
@@ -16,12 +16,18 @@ export function useLecturesPage() {
   const [subject, setSubject] = useState("");
   const progress = useLectureProgress();
 
-  // D9: единый слой отмены вместо ручного cancelled-флага.
-  const { data, loading, error } = useApiRequest<LectureListItem[]>(async () => {
-    const r = await listLectures(subject || undefined);
-    if (!r.ok) throw new Error(describeApiError(r.error) || "Не удалось загрузить лекции");
-    return r.data.items || [];
-  }, [subject]);
+  // У-391: каталог лекций — общий ресурс по ключу. Вкладка «Занятия» и раздел
+  // «Практикум» просят один и тот же список, поэтому второй экран получает его
+  // из стора без сети, а после правки контента хватает invalidate по префиксу.
+  const { data, loading, error } = useApiResource<LectureListItem[]>({
+    key: `lectures:catalog:${subject || "all"}`,
+    fetcher: async (signal) => {
+      const r = await listLectures(subject || undefined, { signal });
+      if (!r.ok) throw new Error(describeApiError(r.error) || "Не удалось загрузить лекции");
+      return r.data.items || [];
+    },
+    staleTime: 60_000,
+  });
   const items = useMemo(() => (data ?? []) as LectureRow[], [data]);
 
   const filtered = useMemo(() => {
@@ -52,7 +58,7 @@ export function useLecturesPage() {
       const subjectKey = resolveLectureSubjectKey(lessons[0] ?? {});
       const rows = new Map<string, { lesson: LectureRow; total: number; solved: number }>();
       for (const lesson of lessons) {
-        const total = lectureTaskTotal(lesson.body_markdown);
+        const total = Number(lesson.task_total) || lectureTaskTotal(lesson.body_markdown);
         rows.set(lesson.id, {
           lesson,
           total,

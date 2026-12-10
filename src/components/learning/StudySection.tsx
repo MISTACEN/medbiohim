@@ -377,10 +377,10 @@ export function StudySection() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/study#assignments" className="inline-flex items-center gap-1.5 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold">
+            <Link href="/study#assignments" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold">
               <ClipboardList className="h-4 w-4" /> Отработки
             </Link>
-            <Link href="/study#plan" className="inline-flex items-center gap-1.5 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold">
+            <Link href="/study#plan" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border bg-[var(--card)] px-3 py-2 text-sm font-semibold">
               <CalendarDays className="h-4 w-4" /> Учебный план
             </Link>
             <button

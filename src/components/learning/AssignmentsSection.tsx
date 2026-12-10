@@ -330,25 +330,27 @@ export function AssignmentsSection() {
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
             placeholder="Предмет"
-            className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400"
+            aria-label="Предмет"
+            className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
           />
           <input
             value={topic}
             onChange={(event) => setTopic(event.target.value)}
             placeholder="Тема / занятие"
-            className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400"
+            aria-label="Тема / занятие"
+            className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
           />
           <input
             type="date"
             value={dueDate}
             onChange={(event) => setDueDate(event.target.value)}
-            className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400"
+            className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
             aria-label="Срок"
           />
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as MyAssignmentStatus)}
-            className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400"
+            className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
             aria-label="Статус"
           >
             {STATUSES.map((entry) => (
@@ -360,7 +362,8 @@ export function AssignmentsSection() {
               value={grade}
               onChange={(event) => setGrade(event.target.value)}
               placeholder="Оценка"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400"
+              aria-label="Оценка"
+              className="w-full min-h-11 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
             />
             <button
               type="button"
@@ -378,7 +381,7 @@ export function AssignmentsSection() {
       <section className="card p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h2 className="text-sm font-semibold">Импорт из журнала (CSV)</h2>
-          <Link href="/journal" className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+          <Link href="/journal" className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
             Фото журнала → только моя строка
           </Link>
         </div>
@@ -504,7 +507,7 @@ export function AssignmentsSection() {
                     onChange={(event) => void patch(item, { status: event.target.value as MyAssignmentStatus })}
                     disabled={busyId === item.id}
                     aria-label={`Статус: ${item.topic}`}
-                    className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-xs font-semibold outline-none"
+                    className="min-h-11 rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-1.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
                   >
                     {STATUSES.map((entry) => (
                       <option key={entry.id} value={entry.id}>{entry.label}</option>

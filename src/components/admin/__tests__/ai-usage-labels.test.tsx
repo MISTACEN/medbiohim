@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { MODEL_LABELS, PROVIDER_LABELS, SplitTable, prettyModelKey } from "../AiUsageTable";
+import { FEATURE_LABELS, MODEL_LABELS, PROVIDER_LABELS, SplitTable, prettyModelKey } from "../AiUsageTable";
 
 const row = (key: string) => ({
   key,
@@ -39,5 +39,15 @@ describe("ИИ-расход: подписи вместо технических 
   it("неизвестная модель не остаётся сырым @cf-ключом", () => {
     expect(prettyModelKey("@cf/meta/some-new-model")).toBe("meta/some new model");
     expect(prettyModelKey("@cf/meta/llama-3.2-3b-instruct")).toBe("Cloudflare Llama 3.2 3B");
+  });
+
+  it("функции воркера tests_open/practice_open и unknown подписаны (B-036)", () => {
+    render(<SplitTable title="По функциям" rows={[row("tests_open"), row("practice_open")]} labels={FEATURE_LABELS} />);
+    expect(screen.getByText("Проверка открытого ответа в тесте")).toBeInTheDocument();
+    expect(screen.getByText("Проверка открытого ответа в практикуме")).toBeInTheDocument();
+
+    render(<SplitTable title="По провайдерам" rows={[row("unknown")]} labels={PROVIDER_LABELS} />);
+    expect(screen.getByText("Не определён")).toBeInTheDocument();
+    expect(screen.queryByText("unknown")).not.toBeInTheDocument();
   });
 });

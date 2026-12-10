@@ -9,15 +9,22 @@
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-export async function attachQuestionMedia(db: any, questions: unknown): Promise<void> {
+/**
+ * `reader` — клиент, которым читается `questions`. Студенческие маршруты
+ * передают сюда сервисный клиент: после колоночных грантов (20261209120000)
+ * роль `authenticated` не видит строку вопроса целиком. Безопасно, потому что
+ * выбираются только `id,media` по id из уже выданного (проверенного) payload;
+ * сервисный клиент не расширяет набор полей и не отдаёт эталон.
+ */
+export async function attachQuestionMedia(db: any, questions: unknown, reader: any = db): Promise<void> {
   const list = Array.isArray(questions) ? (questions as Array<Record<string, unknown>>) : [];
-  if (!list.length || !db) return;
+  if (!list.length || !reader) return;
   const ids = Array.from(
     new Set(list.map((q) => String(q?.id ?? "")).filter((id) => UUID.test(id))),
   );
   if (!ids.length) return;
   try {
-    const { data, error } = await db.from("questions").select("id,media").in("id", ids);
+    const { data, error } = await reader.from("questions").select("id,media").in("id", ids);
     if (error || !Array.isArray(data)) return;
     const byId = new Map<string, unknown[]>(
       data.map((row: any) => [String(row.id), Array.isArray(row.media) ? row.media : []]),

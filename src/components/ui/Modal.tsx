@@ -16,9 +16,11 @@
  * `useDialogA11y` (B-222): раньше окно открывалось с фокусом на `document.body`,
  * а Tab уходил в страницу под затемнением.
  *
- * B-226: в тёмных темах `bg-black/40` почти не отделяет карточку от страницы
- * (1.05:1 — оба цвета близки к чёрному), поэтому к затемнению добавлен
+ * B-226/У-206: в тёмных темах `bg-black/40` почти не отделяет карточку от
+ * страницы (1.05:1 — оба цвета близки к чёрному), поэтому к затемнению добавлен
  * `backdrop-blur-sm`: размытие фона не зависит от прозрачности оверлея.
+ * Затемнение — один токен `MODAL_BACKDROP`, одинаковый в светлой и тёмной теме
+ * (см. ниже): раньше он дублировался в ветках `sheet`/обычной и мог разъехаться.
  *
  * Затемнение помечено `data-motion="none"`: `main > *` анимирует fade-up
  * (`transform`), а transform на прямом ребёнке `<main>` превращает
@@ -48,6 +50,15 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   // Ширина приходит из className: нижние шторки задают свой max-w-*.
   none: "",
 };
+
+/**
+ * У-206: затемнение — один токен для обеих тем (светлая и тёмная).
+ * `backdrop-blur-sm` отделяет карточку в тёмной теме, где `bg-black/40` даёт
+ * 1.05:1 (оба цвета близки к чёрному). Прозрачность и blur одинаковы в обеих
+ * темах, поэтому контраст карточки к фону не «разъезжается» по темам.
+ * Чтобы сделать затемнение темнее без blur — правится только здесь.
+ */
+const MODAL_BACKDROP = "bg-black/40 backdrop-blur-sm";
 
 type Props = {
   open: boolean;
@@ -99,8 +110,8 @@ export function Modal({
       data-motion="none"
       className={
         (sheet
-          ? "fixed inset-0 flex items-end justify-center bg-black/40 backdrop-blur-sm p-0 sm:grid sm:place-items-center sm:p-4 "
-          : "fixed inset-0 grid place-items-center bg-black/40 backdrop-blur-sm p-4 ") + LEVEL_CLASSES[level]
+          ? `fixed inset-0 flex items-end justify-center ${MODAL_BACKDROP} p-0 sm:grid sm:place-items-center sm:p-4 `
+          : `fixed inset-0 grid place-items-center ${MODAL_BACKDROP} p-4 `) + LEVEL_CLASSES[level]
       }
       onClick={closeOnBackdrop ? onClose : undefined}
     >

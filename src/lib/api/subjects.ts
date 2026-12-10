@@ -52,7 +52,54 @@ export async function getSubjectPlan(slug: string, course?: number | null, semes
   if (semester != null) q.set("semester", String(semester));
   return apiCached(endpoints.subjects.subjectPlan(clean, q.toString() || undefined), options) as any;
 }
-export async function listSubjectsCatalog(..._args: any[]): Promise<any> { const options = _args[0] as RequestInit | undefined; return apiCached(endpoints.subjects.catalog(), options) as any; }
+
+/**
+ * У-387: планы нескольких предметов одним запросом (главная: вместо N вызовов
+ * одиночного эндпоинта плана). Курс и семестр едут с каждым слагом, потому что у
+ * предметов дня они могут различаться. Ответ — `items: [{ slug, plan, ... }]`.
+ */
+export async function getSubjectPlansBulk(
+  targets: Array<{ slug?: string | null; course?: number | null; semester?: number | null }>,
+  options: RequestInit = {},
+): Promise<any> {
+  const specs = [...new Set(
+    targets
+      .filter((target) => String(target?.slug || "").trim())
+      .map((target) => {
+        const slug = String(target.slug).trim().toLowerCase();
+        if (target.course == null && target.semester == null) return slug;
+        return `${slug}:${target.course ?? ""}:${target.semester ?? ""}`;
+      }),
+  )].slice(0, 8);
+  if (!specs.length) return { ok: true as const, data: { items: [] }, requestId: "client" };
+  return apiCached(endpoints.subjects.subjectPlansBulk(specs), options) as any;
+}
+/**
+ * Каталог предметов для селектов и подсказок.
+ *
+ * У-388: каталог предметов и общий список предметов отдавали почти одно и то же,
+ * поэтому главная и каталог делали два запроса за одним списком. Каталог теперь
+ * производная от общего списка — один запрос на страницу, плюс он попадает в
+ * общий `apiCached` и in-flight склейку. Форма ответа сохранена: `items` с
+ * `name`/`slug` и добавленными `title`/`course`.
+ */
+export async function listSubjectsCatalog(..._args: any[]): Promise<any> {
+  const options = (_args[0] as RequestInit | undefined) ?? {};
+  const result: any = await listSubjects(undefined, undefined, options);
+  if (!result?.ok) return result;
+  const items = Array.isArray(result.data?.items) ? result.data.items : [];
+  return {
+    ...result,
+    data: {
+      ...result.data,
+      items: items.map((item: any) => ({
+        ...item,
+        title: item.short_name || item.name || "",
+        course: item.course_number ?? null,
+      })),
+    },
+  };
+}
 export async function createGroup(payload: Record<string, unknown>): Promise<any> { return api(endpoints.subjects.groups(), { method: "POST", body: JSON.stringify(payload) }) as any; }
 export async function createSubject(payload: Record<string, unknown>): Promise<any> { return api(endpoints.subjects.list(), { method: "POST", body: JSON.stringify(payload) }) as any; }
 export async function updateGroup(id: string, payload: Record<string, unknown>): Promise<any> { return api(endpoints.subjects.groupDetail(id), { method: "PATCH", body: JSON.stringify(payload) }) as any; }

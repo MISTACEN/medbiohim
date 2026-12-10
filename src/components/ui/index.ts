@@ -11,7 +11,26 @@
  */
 export { Badge, BADGE_TONES, badgeClasses, type BadgeTone } from "./Badge";
 export { Button, ButtonLink, buttonClasses, type ButtonLinkProps, type ButtonProps, type ButtonSize, type ButtonStyleOptions, type ButtonVariant } from "./Button";
-export { useConfirm, type ConfirmOptions } from "./ConfirmDialog";
+export { useConfirm, type ConfirmOptions, type ConfirmUndoOptions } from "./ConfirmDialog";
+/**
+ * У-201 / У-205: как принимать в работу.
+ *
+ * Необратимое — только после подтверждения:
+ *   const { confirm, dialog } = useConfirm();
+ *   if (await confirm({ title: "Удалить лекцию?", destructive: true })) await deleteLecture(id);
+ *   // в разметке {dialog}
+ *
+ * Обратимое — сразу + окно отмены на 10 с:
+ *   const { undo, dialog, toast } = useConfirm();
+ *   await deleteLecture(id);
+ *   undo({ message: "Лекция удалена", onUndo: () => restoreLecture(id) });
+ *   // в разметке {dialog}{toast}
+ *
+ * Единая обратная связь «спиннер → успех/ошибка → что дальше»:
+ *   const { status, run, reset } = useActionFeedback();
+ *   <ActionFeedback status={status} message="Сохраняю…" nextLabel="Повторить" onNext={reset} />
+ */
+export { ActionFeedback, useActionFeedback, type ActionFeedbackProps, type ActionFeedbackStatus } from "./ActionFeedback";
 export { DataTable, type DataTableColumn } from "./DataTable";
 export { EmptyState } from "./EmptyState";
 export { InlineQuiz, type InlineQuizQuestion } from "./InlineQuiz";

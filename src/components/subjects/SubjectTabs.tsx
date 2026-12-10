@@ -70,6 +70,19 @@ export function SubjectTabs({
     };
   }, [measure, nav.length]);
 
+  // B-158: активная вкладка должна быть видна сразу — на 390 px ряд шире
+  // экрана, и «Экзамен · Аттестации»/«Прогресс» оставались за краем. Скроллим
+  // сам контейнер (scrollIntoView дёргал бы и страницу по вертикали).
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const node = typeof document !== "undefined" ? document.getElementById(subjectTabId(active)) : null;
+    if (!(node instanceof HTMLElement)) return;
+    const centered = node.offsetLeft - (el.clientWidth - node.clientWidth) / 2;
+    el.scrollLeft = Math.max(0, centered);
+    measure();
+  }, [active, measure]);
+
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = nextTabIndex(index, event.key, nav.length);
     if (next == null) return; // Tab/Enter/Space остаются браузеру

@@ -17,6 +17,7 @@ export const PROVIDER_LABELS: Record<string, string> = {
   gemini: "Google Gemini",
   google: "Google Gemini",
   ocr: "OCR-провайдер",
+  unknown: "Не определён",
 };
 
 export const MODEL_LABELS: Record<string, string> = {
@@ -99,4 +100,9 @@ export const FEATURE_LABELS: Record<string, string> = {
   telegram_sort: "Сортировка Telegram",
   diagnostics: "Диагностика провайдеров",
   diagnosticum_text: "Проверка свободного ответа",
+  // B-036: эти две функции воркер пишет давно, а подписи не было — в таблице
+  // висели сырые `tests_open` / `practice_open`.
+  tests_open: "Проверка открытого ответа в тесте",
+  practice_open: "Проверка открытого ответа в практикуме",
+  unknown: "Не определено",
 };

@@ -35,7 +35,9 @@ export function useApiRequest<T>(
   const enabled = options.enabled ?? true;
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  // A-03/У-392: при `enabled: false` грузить нечего — `loading: true` превращал
+  // ожидание авторизации в вечный скелетон. Скелетон только у реального запроса.
+  const [loading, setLoading] = useState(enabled);
   const [attempt, setAttempt] = useState(0);
 
   // Свежий fetcher держим в ref: замыкание пересоздаётся каждым рендером,

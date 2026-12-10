@@ -71,6 +71,37 @@ plans.get("/subjects-catalog", requireAuth, async (c) => {
 plans.get("/subject-plans", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
+  // У-387: главная просила три `/subject-plans/:slug` подряд (по одному на
+  // предмет дня). `?slugs=a,b,c` отдаёт те же планы одним ответом: клиент
+  // делает один запрос вместо N, логика плана не дублируется.
+  const slugsParam = c.req.query("slugs");
+  if (slugsParam) {
+    // Формат токена: `slug`, `slug:course` или `slug:course:semester` — курс и
+    // семестр у предметов дня могут различаться, поэтому они едут с каждым.
+    const specs = [...new Set(String(slugsParam).split(",").map((s) => s.trim().toLowerCase()).filter(Boolean))].slice(0, 8);
+    if (!specs.length) {
+      const { body, status } = fail("VALIDATION_ERROR", "slugs пуст", 422, rid);
+      return c.json(body, status as 422);
+    }
+    const positive = (value: string | undefined): number | null => {
+      const number = Number(value);
+      return value && Number.isInteger(number) && number > 0 ? number : null;
+    };
+    const items = await Promise.all(specs.map(async (spec) => {
+      const [slug, courseRaw, semesterRaw] = spec.split(":");
+      try {
+        const response = await resolveSubjectPlan(c, slug, positive(courseRaw), positive(semesterRaw));
+        const payload = (await response.json()) as { ok?: boolean; data?: { plan?: unknown; available?: boolean; source?: string }; error?: { code?: string } };
+        if (response.status === 200 && payload?.ok !== false) {
+          return { slug, available: Boolean(payload?.data?.available), plan: payload?.data?.plan ?? null, source: payload?.data?.source ?? null };
+        }
+        return { slug, available: false, plan: null, error: payload?.error?.code || `HTTP_${response.status}` };
+      } catch {
+        return { slug, available: false, plan: null, error: "DB_UNAVAILABLE" };
+      }
+    }));
+    return c.json(ok({ items }, rid));
+  }
   try {
     const { data, error } = await supabase
       .from("curriculum_items")
@@ -104,10 +135,14 @@ plans.get("/subject-plans", requireAuth, async (c) => {
   }
 });
 
-plans.get("/subject-plans/:slug", requireAuth, async (c) => {
+/**
+ * План одного предмета. Вынесено из обработчика, чтобы bulk-запрос (`?slugs=`)
+ * переиспользовал ту же цепочку (site_content → RPC → curriculum_items), а не
+ * вторую копию. Возвращает готовый JSON-ответ воркера.
+ */
+async function resolveSubjectPlan(c: any, slug: string, courseOverride?: number | null, semesterOverride?: number | null): Promise<Response> {
   const rid = requestId();
   const supabase = c.get("supabase");
-  const slug = String(c.req.param("slug") || "").trim().toLowerCase();
   // Планы кафедры из site_content (subject_plan:<slug>): правка в БД
   // применяется без деплоя статики, поэтому список слагов — только те, для
   // которых в site_content есть размеченный план.
@@ -127,8 +162,8 @@ plans.get("/subject-plans/:slug", requireAuth, async (c) => {
     const number = Number(value);
     return Number.isInteger(number) && number > 0 && number <= max ? number : Number.NaN;
   };
-  const requestedCourse = parseOptionalNumber(c.req.query("course"), 8);
-  const requestedSemester = parseOptionalNumber(c.req.query("semester"), 16);
+  const requestedCourse = courseOverride != null ? courseOverride : parseOptionalNumber(c.req.query("course"), 8);
+  const requestedSemester = semesterOverride != null ? semesterOverride : parseOptionalNumber(c.req.query("semester"), 16);
   if (Number.isNaN(requestedCourse) || Number.isNaN(requestedSemester)) {
     const { body, status } = fail("VALIDATION_ERROR", "Invalid course or semester filter", 422, rid);
     return c.json(body, status as 422);
@@ -269,6 +304,11 @@ plans.get("/subject-plans/:slug", requireAuth, async (c) => {
     const { body, status } = fail("DB_UNAVAILABLE", "Учебный план недоступен", 503, rid);
     return c.json(body, status as 503);
   }
+}
+
+plans.get("/subject-plans/:slug", requireAuth, async (c) => {
+  const slug = String(c.req.param("slug") || "").trim().toLowerCase();
+  return resolveSubjectPlan(c, slug);
 });
 
 plans.get("/subject-materials", requireAuth, async (c) => {

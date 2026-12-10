@@ -185,6 +185,10 @@ export async function loadMastery(
   const unansweredInSource = sourceQuestionIds.filter((id) => !answeredAnyInSource.has(id)).length;
 
   // Метаданные вопросов: тема и текст для очереди.
+  // `db` здесь — сервисный клиент (его передают progress-mastery и study-prep):
+  // после колоночных грантов 20261209120000 роль `authenticated` не читает
+  // questions целиком. Набор полей ограничен метаданными (id/topic/subject/
+  // text/type), id берутся только из снимков попыток самого пользователя.
   const questionIds = [...new Set([...sourceQuestionIds, ...windowFacts.keys()])];
   const questionRows = questionIds.length
     ? (await db.from("questions").select("id,topic_id,subject_id,text,type").in("id", questionIds).limit(1000)).data || []

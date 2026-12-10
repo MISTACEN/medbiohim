@@ -24,7 +24,7 @@ export function MaterialCard({ material, onRead }: { material: ApiMaterial; onRe
         {m.subject_name && <span className="badge-primary">{m.subject_name}</span>}
         <span>{typeLabel(m.type)}</span>
       </div>
-      {m.source?.name && <div className="mt-1 line-clamp-1 text-xs text-slate-400">Источник: {m.source.name}</div>}
+      {m.source?.name && <div className="mt-1 line-clamp-1 text-xs text-slate-500">Источник: {m.source.name}</div>}
       {/* Превью вместо полного OCR-текста: `line-clamp-3` прячет вид, но не
           узлы, поэтому под ним оставались все 82 534 символа (B-208). */}
       {previewText(m.content_preview || m.content_html) && (

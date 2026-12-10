@@ -20,6 +20,7 @@ import PracticalCard from "./PracticalCard";
 import StudyItem from "./StudyItem";
 import TestRunner from "./TestRunner";
 import { LectureView } from "@/components/lectures/LectureView";
+import { PracticeLecture, useLectureOpener } from "./practice-lecture";
 import { listLectures } from "@/lib/api";
 import {
   itemText,
@@ -150,7 +151,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
 
   useEffect(() => {
     let alive = true;
-    listLectures("physiology", { cache: "no-store" })
+    listLectures("physiology")
       .then((result) => {
         const payload = result?.ok ? result.data : result;
         const items = payload?.items || payload?.data?.items || [];
@@ -168,6 +169,8 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
     setView(next);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
+
+  const openLecture = useLectureOpener(goTo, setLectures);
 
   const openManual = useCallback(async (slug: string) => {
     setView({ kind: "manual", slug });
@@ -356,13 +359,9 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
     const lecture = lectures.find((item) => String(item.id) === view.lectureId);
     const lectureLesson = manual.lessons.find((item) => item.id === view.lessonId);
     if (lecture && lectureLesson) {
+      // У-377: тело приходит отдельным запросом — PracticeLecture покажет загрузку.
       return (
-        <LectureView
-          lecture={lecture}
-          lectureId={String(lecture.id)}
-          backLabel="К занятию"
-          onBack={() => setView({ kind: "lesson", lessonId: lectureLesson.id })}
-        />
+        <PracticeLecture lecture={lecture} onBack={() => setView({ kind: "lesson", lessonId: lectureLesson.id })} />
       );
     }
   }
@@ -569,12 +568,12 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                   <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">Лекция по теме занятия</p>
                   <p className="mt-1 text-sm font-semibold leading-6 text-slate-900">{lessonLecture.title}</p>
                   <p className="mt-1 text-xs text-slate-500">
-                    {Math.max(1, Math.round(String(lessonLecture.body_markdown || "").length / 1000))} тыс. знаков · мини-тесты для закрепления внутри
+                    {Math.max(1, Math.round((Number(lessonLecture.body_chars) || String(lessonLecture.body_markdown || "").length) / 1000))} тыс. знаков · мини-тесты для закрепления внутри
                   </p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => goTo({ kind: "lecture", lessonId: lesson.id, lectureId: String(lessonLecture.id) })}
+                  onClick={() => void openLecture(lessonLecture, lesson.id)}
                   className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
                 >
                   <BookOpen className="h-4 w-4" /> Читать лекцию

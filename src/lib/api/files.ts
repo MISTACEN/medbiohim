@@ -3,7 +3,7 @@
  * (TECH-AUDIT-PLAN-2026-10-27 §6, D5). Поведение не менялось при выносе
  * из src/lib/api.ts: те же кэши object URL, лимит параллелизма и refresh.
  */
-import { api, API_URL } from "./client";
+import { api, API_URL, fetchBlob } from "./client";
 import { invalidateApiCache } from "./cache";
 import type { ApiResult } from "./types";
 import {
@@ -144,22 +144,13 @@ export async function getTrainerCardImageUrl(cardId: string, imageId: string): P
   const cacheKey = `${String(cardId)}|${String(imageId)}`;
   const cached = trainerCardImageCache.get(cacheKey);
   if (cached) return cached;
-  const token = getAccessToken();
-  try {
-    const res = await fetch(`${API_URL}${endpoints.content.trainerFeedImageItem(String(cardId), String(imageId))}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      cache: "default",
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    if (!blob.size) return null;
-    const url = URL.createObjectURL(blob);
-    trainerCardImageCache.set(cacheKey, url);
-    return url;
-  } catch {
-    return null;
-  }
+  // У-397: транспорт потока — общий fetchBlob (Bearer, таймаут, один refresh),
+  // здесь остаётся только кэш object URL.
+  const result = await fetchBlob(endpoints.content.trainerFeedImageItem(String(cardId), String(imageId)), { cache: "default" });
+  if (!result.ok) return null;
+  const url = URL.createObjectURL(result.blob);
+  trainerCardImageCache.set(cacheKey, url);
+  return url;
 }
 
 export async function retryTrainerImage(id: string, variant?: string): Promise<string | null> {
@@ -198,30 +189,48 @@ export function peekTrainerImageUrl(id: string): string | null {
 export { trainerCardCache, trainerCardInflight };
 
 // --- SA3: аватар ---------------------------------------------------------
-// Загруженный аватар отдаётся только аутентифицированным прокси, поэтому в
-// <img src> его нельзя подставить напрямую: скачиваем блоб с Bearer-токеном
-// и кэшируем object URL на время жизни вкладки (как в тренировочных картинках).
+// У-389: превью 64×64 WebP отдаёт Next-маршрут /api/avatar/<id> (private,
+// immutable). Клиенту больше не нужно качать полный файл в JS и держать object
+// URL: <img src> получает версионированный адрес, а браузер кэширует его
+// надолго. Версия меняется при загрузке/удалении аватара на этом устройстве.
 const avatarCache = new Map<string, string>();
-const avatarInflight = new Map<string, Promise<string | null>>();
+const AVATAR_VERSION_PREFIX = "mbh:avatar-version:";
+
+function avatarVersion(userId: string): string {
+  try { return window.localStorage.getItem(AVATAR_VERSION_PREFIX + userId) || "0"; } catch { return "0"; }
+}
+
+function bumpAvatarVersion(userId?: string) {
+  if (typeof window === "undefined") return;
+  const stamp = String(Date.now());
+  try {
+    if (userId) {
+      window.localStorage.setItem(AVATAR_VERSION_PREFIX + userId, stamp);
+      return;
+    }
+    // Все аватары: прошлись по своим записям версий.
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i) || "";
+      if (key.startsWith(AVATAR_VERSION_PREFIX)) keys.push(key);
+    }
+    for (const key of keys) window.localStorage.setItem(key, stamp);
+  } catch { /* приватный режим: версия останется прежней */ }
+}
 
 /** Сбросить кэш аватара: после загрузки/удаления старая картинка уже неверна. */
 export function forgetAvatar(userId?: string) {
+  bumpAvatarVersion(userId);
   if (!userId) {
-    for (const url of avatarCache.values()) { try { URL.revokeObjectURL(url); } catch {} }
     avatarCache.clear();
-    avatarInflight.clear();
     return;
   }
   const scope = currentUserScope();
   const key = scope === null ? null : `${scope}|${userId}`;
-  if (!key) return;
-  const cached = avatarCache.get(key);
-  if (cached) { try { URL.revokeObjectURL(cached); } catch {} }
-  avatarCache.delete(key);
-  avatarInflight.delete(key);
+  if (key) avatarCache.delete(key);
 }
 
-/** Object URL аватара пользователя или null, если аватара нет/он недоступен. */
+/** URL превью аватара (64×64 WebP) или null, если аватар недоступен. */
 export async function getAvatarUrl(userId: string): Promise<string | null> {
   if (typeof window === "undefined") return null;
   const idKey = String(userId);
@@ -230,41 +239,10 @@ export async function getAvatarUrl(userId: string): Promise<string | null> {
   if (cacheKey) {
     const cached = avatarCache.get(cacheKey);
     if (cached) return cached;
-    const pending = avatarInflight.get(cacheKey);
-    if (pending) return pending;
   }
-  const run = async () => {
-    let token = getAccessToken();
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const bust = attempt === 0 ? "" : `?retry=${attempt}-${Date.now()}`;
-        const res = await fetch(`${API_URL}${endpoints.files.avatarDetail(idKey)}${bust}`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-          cache: "no-store",
-          signal: AbortSignal.timeout(12000),
-        });
-        if (res.status === 401 && attempt === 0) {
-          const refreshed = await refreshAccessToken();
-          if (refreshed) { token = refreshed; continue; }
-        }
-        if (res.ok) {
-          const blob = await res.blob();
-          if (blob.size > 0) {
-            const url = URL.createObjectURL(blob);
-            if (cacheKey && currentUserScope() === userScope) avatarCache.set(cacheKey, url);
-            return url;
-          }
-        }
-        // 404 — аватара просто нет; повторять бессмысленно.
-        if ([400, 401, 403, 404, 422].includes(res.status)) return null;
-      } catch {}
-      if (attempt < 1) await new Promise(resolve => setTimeout(resolve, 200 * (attempt + 1)));
-    }
-    return null;
-  };
-  const promise = run().finally(() => { if (cacheKey) avatarInflight.delete(cacheKey); });
-  if (cacheKey) avatarInflight.set(cacheKey, promise);
-  return promise;
+  const url = endpoints.files.avatarThumb(idKey, avatarVersion(idKey));
+  if (cacheKey && currentUserScope() === userScope) avatarCache.set(cacheKey, url);
+  return url;
 }
 
 /** Загрузить аватар (JPEG/PNG/WebP до 2 МБ). Сервер проверяет тип и размер сам. */
@@ -297,20 +275,16 @@ export async function getMaterialFileUrl(id: string): Promise<string | null> {
     return url;
   };
   try {
-    const negotiate = async (token: string | null) => {
-      const res = await fetch(`${API_URL}${endpoints.content.materialFileUrl(idKey)}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-        cache: "no-store",
-        signal: AbortSignal.timeout(15000),
-      });
-      if (!res.ok) return null;
-      const parsed = await res.json() as { ok?: boolean; data?: { url?: string | null; mode?: string; expires_in?: number } };
-      if (!parsed?.ok) return null;
-      return parsed.data ?? null;
+    // Метаданные файла — обычный JSON-ответ: идём через api(), он сам делает
+    // Bearer, refresh по 401 и запись в журнал (У-396: было fetch руками).
+    const negotiate = async () => {
+      const result = await api<{ url?: string | null; mode?: string; expires_in?: number }>(
+        endpoints.content.materialFileUrl(idKey),
+      );
+      return result.ok ? result.data ?? null : null;
     };
 
-    let token = getAccessToken();
-    let meta = await negotiate(token);
+    const meta = await negotiate();
     if (meta?.url) {
       // B2 presigned URLs and Upstash Blob signedReadUrl links expire.
       // Never cache signed or explicitly expiring URLs: reopen through the API
@@ -319,89 +293,26 @@ export async function getMaterialFileUrl(id: string): Promise<string | null> {
       return cacheForCurrentUser(meta.url);
     }
 
-    if (!meta) {
-      const access = await refreshAccessToken();
-      if (access) {
-        token = access;
-        meta = await negotiate(access);
-        if (meta?.url) {
-          // Apply the same expiry rule after refreshing the access token.
-          if (meta.mode === "presigned" || meta.mode === "upstash-blob" || Number(meta.expires_in) > 0) return meta.url;
-          return cacheForCurrentUser(meta.url);
-        }
-      }
-    }
-
     // Legacy Histology files are private/authenticated binary responses.
     // Fetch them with Bearer and expose only a local blob URL to the viewer.
-    const res = await fetch(`${API_URL}${endpoints.content.materialFile(idKey)}`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
-      cache: "no-store",
-      signal: AbortSignal.timeout(30000),
-    });
-    if (res.status === 401) {
-      const access = await refreshAccessToken();
-      if (access) {
-        const retry = await fetch(`${API_URL}${endpoints.content.materialFile(idKey)}`, {
-          headers: { Authorization: `Bearer ${access}` },
-          cache: "no-store",
-          signal: AbortSignal.timeout(30000),
-        });
-        if (!retry.ok) return null;
-        const blob = await retry.blob();
-        if (blob.size === 0) return null;
-        return cacheForCurrentUser(URL.createObjectURL(blob));
-      }
-    }
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    if (blob.size === 0) return null;
-    return cacheForCurrentUser(URL.createObjectURL(blob));
+    const stream = await fetchBlob(endpoints.content.materialFile(idKey), { timeoutMs: 30_000 });
+    if (!stream.ok) return null;
+    return cacheForCurrentUser(URL.createObjectURL(stream.blob));
   } catch { return null; }
 }
 
 export async function fetchHistologySourceFile(path: string): Promise<Blob | null> {
   if (typeof window === "undefined") return null;
   const key = String(path);
-
-  const requestFile = async (token: string | null) => {
-    return fetch(
-      API_URL + endpoints.content.histologySourceFile() + "?path=" + encodeURIComponent(key),
-      { headers: token ? { Authorization: "Bearer " + token } : {}, cache: "no-store", signal: AbortSignal.timeout(30000) }
-    );
-  };
-
-  let token = getAccessToken();
-  try {
-    let res = await requestFile(token);
-    if (res.status === 401) {
-      const access = await refreshAccessToken();
-      if (access) {
-        token = access;
-        res = await requestFile(access);
-      }
-    }
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    return blob.size ? blob : null;
-  } catch { return null; }
+  const target = endpoints.content.histologySourceFile() + "?path=" + encodeURIComponent(key);
+  const result = await fetchBlob(target, { timeoutMs: 30_000 });
+  return result.ok ? result.blob : null;
 }
 
 export async function fetchMaterialFile(id: string): Promise<Blob | null> {
   if (typeof window === "undefined") return null;
-  const token = getAccessToken();
-  try {
-    let res = await fetch(`${API_URL}${endpoints.content.materialFile(id)}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, cache: "no-store", signal: AbortSignal.timeout(30000) });
-    if (res.status === 401) {
-      const refreshed = await refreshAccessToken();
-      if (refreshed) {
-        res = await fetch(`${API_URL}${endpoints.content.materialFile(id)}`, { headers: { Authorization: `Bearer ${refreshed}` }, cache: "no-store", signal: AbortSignal.timeout(30000) });
-      }
-    }
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    return blob.size ? blob : null;
-  } catch { return null; }
+  const result = await fetchBlob(endpoints.content.materialFile(id), { timeoutMs: 30_000 });
+  return result.ok ? result.blob : null;
 }
 
 export async function uploadFile(file: File, groupId?: string, specialtySlug?: string, scope?: "card") {

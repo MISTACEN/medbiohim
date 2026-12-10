@@ -98,7 +98,9 @@ describe("useApiRequest: отмена", () => {
     );
 
     expect(fetcher).not.toHaveBeenCalled();
-    expect(result.current.loading).toBe(true);
+    // A-03/У-392: `enabled: false` означает «грузить нечего», а не «грузим»:
+    // loading=false, иначе ожидание авторизации показывало вечный скелетон.
+    expect(result.current.loading).toBe(false);
 
     rerender({ enabled: true });
 

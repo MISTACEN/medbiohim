@@ -49,6 +49,9 @@ export const endpoints = {
     gradebook: (id: string): string => `/subjects/${enc(id)}/gradebook`,
     catalog: (): string => "/subjects-catalog",
     subjectPlan: (slug: string, query?: string): string => withQuery(`/subject-plans/${enc(slug)}`, query),
+    /** У-387: несколько планов одним ответом — главная вместо N запросов. */
+    subjectPlansBulk: (slugs: string[], query?: string): string =>
+      withQuery("/subject-plans", [`slugs=${encodeURIComponent(slugs.join(","))}`, query].filter(Boolean).join("&")),
     pyramid: (topicId: string): string => `/topics/${enc(topicId)}/pyramid`,
     topicProgress: (topicId: string): string => `/topics/${enc(topicId)}/progress`,
     curriculum: (): string => "/curriculum",
@@ -245,6 +248,12 @@ export const endpoints = {
     fileDownload: (id: string): string => `/files/${enc(id)}/download`,
     avatar: (): string => "/storage/avatar",
     avatarDetail: (userId: string): string => `/storage/avatar/${enc(userId)}`,
+    /**
+     * У-389: превью аватара 64×64 WebP отдаёт Next-маршрут (не воркер):
+     * private, immutable, `v` меняется при загрузке/удалении аватара.
+     */
+    avatarThumb: (userId: string, version?: string): string =>
+      `/api/avatar/${enc(userId)}${version ? `?v=${enc(version)}` : ""}`,
   },
 
   /** Проверка сданных работ (кабинет преподавателя и старосты). */
@@ -522,6 +531,7 @@ export const cacheableGetPrefixes: readonly string[] = [
   "/subjects/",
   "/subjects-catalog",
   "/subject-plans/",
+  "/subject-plans?",
   "/tests",
   "/tests?",
   "/materials",

@@ -2,43 +2,13 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import {
-  normalizeQuestion,
-  publicOptions,
-} from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { createServiceClient } from "../lib/supabase";
+import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
 import { decideQuestionAnswerReveal, questionInOpenAttempt } from "./question-answer-gate";
+import { mayIncludeQuestionAnswer, publicQuestionRow, miniQuizCheckResult } from "../lib/question-answer-output.ts";
 
 const questions = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
-function publicQuestionRow(row: any, includeAnswer: boolean) {
-  const { options: rawOptions, ...safe } = row || {};
-  const base = {
-    ...safe,
-    stem: String(row?.text || ""),
-    has_answer: Boolean(String(row?.answer ?? "").trim()),
-  };
-  if (!includeAnswer) return { ...base, answer: undefined };
-  const normalized = normalizeQuestion({
-    type: row?.type,
-    text: row?.text,
-    answer: row?.answer,
-    options: rawOptions,
-  }, { extractTextOptions: true });
-  return {
-    ...base,
-    stem: normalized.text,
-    text: normalized.text,
-    answer: normalized.answer || null,
-    answer_display: normalized.answer_display || "",
-    options: publicOptions(normalized, true),
-    is_closed: normalized.is_closed,
-    allow_multiple: normalized.allow_multiple,
-    requires_order: normalized.order_indexes.length > 0,
-    correct_keys: normalized.correct_keys,
-    has_answer: Boolean(String(normalized.answer || "").trim()),
-  };
-}
 
 questions.get("/", requireAuth, async (c) => {
   const rid = requestId();
@@ -49,6 +19,13 @@ questions.get("/", requireAuth, async (c) => {
   const offset = Math.min(Math.max(Number(c.req.query("offset") || 0), 0), 100000);
   const searchTerm = String(c.req.query("q") || "").trim().slice(0, 160);
   const kind = String(c.req.query("kind") || "").trim();
+  // QA-15: вопросы читаем сервисным клиентом. Миграция 20261209120000 отзывает
+  // у роли `authenticated` SELECT на answer/options/explanation, поэтому прямой
+  // PostgREST эталон больше не отдаёт, а воркеру он нужен для has_answer и для
+  // ролевого показа. RLS обойдён — значит фильтры is_published/archived_at
+  // задаём явно, а эталон уходит в ответ только через publicQuestionRow.
+  const readDb = createServiceClient(c.env) ?? supabase;
+  const includeAnswer = c.req.query("include_answer") === "1" && await mayIncludeQuestionAnswer(supabase, c.get("user").id);
   try {
     let subjectId = explicitSubjectId && UUID.test(explicitSubjectId) ? explicitSubjectId : subject && UUID.test(subject) ? subject : "";
     if (explicitSubjectId && !UUID.test(explicitSubjectId)) {
@@ -64,8 +41,7 @@ questions.get("/", requireAuth, async (c) => {
       if (!subjectIds.length) return c.json(ok({ items: [], total: 0, limit, offset }, rid));
       subjectId = subjectIds.length === 1 ? subjectIds[0] : "";
       if (subjectIds.length > 1) {
-        const includeAnswer = c.req.query("include_answer") === "1";
-        let q = supabase.from("questions").select("id,text,answer,options,subject_id,type,difficulty,is_published,source_item_id", { count: "exact" }).eq("is_published", true).is("archived_at", null).in("subject_id", subjectIds).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+        let q = readDb.from("questions").select("id,text,answer,options,subject_id,type,difficulty,is_published,source_item_id", { count: "exact" }).eq("is_published", true).is("archived_at", null).in("subject_id", subjectIds).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
         if (searchTerm) q = q.ilike("text", `%${searchTerm}%`);
         if (kind) q = q.eq("type", kind);
         const { data, error, count } = await q;
@@ -73,7 +49,7 @@ questions.get("/", requireAuth, async (c) => {
         return c.json(ok({ items: (data || []).map((row: any) => publicQuestionRow(row, includeAnswer)), total: count || 0, limit, offset }, rid));
       }
     }
-    let q = supabase.from("questions").select("id,text,answer,options,subject_id,module_id,topic_id,type,difficulty,is_published,source_item_id", { count: "exact" }).eq("is_published", true).is("archived_at", null).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
+    let q = readDb.from("questions").select("id,text,answer,options,subject_id,module_id,topic_id,type,difficulty,is_published,source_item_id", { count: "exact" }).eq("is_published", true).is("archived_at", null).order("created_at", { ascending: false }).range(offset, offset + limit - 1);
     if (subjectId) q = q.eq("subject_id", subjectId);
     if (searchTerm) q = q.ilike("text", `%${searchTerm}%`);
     if (kind) q = q.eq("type", kind);
@@ -103,7 +79,6 @@ questions.get("/", requireAuth, async (c) => {
       const { data: moduleRows } = await supabase.from("modules").select("id,title").in("id", moduleIds).limit(500);
       for (const row of moduleRows || []) moduleTitles.set(String((row as any).id), String((row as any).title || ""));
     }
-    const includeAnswer = c.req.query("include_answer") === "1";
     return c.json(ok({ items: rows.map((row: any) => ({
       ...publicQuestionRow(row, includeAnswer),
       topic: topicTitles.get(String(row.topic_id || "")) || "",
@@ -147,6 +122,10 @@ async function countByColumn(
 questions.get("/topics", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
+  // Счётчики по опубликованным вопросам — тоже чтение questions: сервисный
+  // клиент, потому что `authenticated` больше не видит строку целиком
+  // (колоночные гранты миграции 20261209120000). Фильтры заданы явно.
+  const readDb = createServiceClient(c.env) ?? supabase;
   const subjectId = String(c.req.query("subject_id") || "").trim();
   if (!UUID.test(subjectId)) {
     const { body, status } = fail("VALIDATION_ERROR", "Некорректный ID предмета", 422, rid);
@@ -174,8 +153,8 @@ questions.get("/topics", requireAuth, async (c) => {
     // Читаем все страницы, а не только первые 1000: иначе темы за срезом
     // получают count 0 и клиент выкидывает их из фильтра (P-185).
     const counts = topicIds.length
-      ? await countByColumn(supabase, "topic_id", (from, to) =>
-          supabase.from("questions").select("topic_id")
+      ? await countByColumn(readDb, "topic_id", (from, to) =>
+          readDb.from("questions").select("topic_id")
             .eq("subject_id", subjectId).eq("is_published", true).is("archived_at", null)
             .order("id", { ascending: true }).range(from, to))
       : new Map<string, number>();
@@ -197,11 +176,14 @@ questions.get("/topics", requireAuth, async (c) => {
 questions.get("/subjects", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
+  // Список предметов считается по опубликованным вопросам: см. комментарий в
+  // GET /questions — чтение идёт сервисным клиентом с явным is_published.
+  const readDb = createServiceClient(c.env) ?? supabase;
   try {
     // Та же причина: при 6314 опубликованных вопросах срез в 1000 терял
     // предметы, все вопросы которых лежат дальше по порядку.
-    const bySubject = await countByColumn(supabase, "subject_id", (from, to) =>
-      supabase.from("questions").select("subject_id")
+    const bySubject = await countByColumn(readDb, "subject_id", (from, to) =>
+      readDb.from("questions").select("subject_id")
         .eq("is_published", true).is("archived_at", null)
         .order("id", { ascending: true }).range(from, to));
     const ids = [...bySubject.keys()];
@@ -219,6 +201,10 @@ questions.get("/subjects", requireAuth, async (c) => {
 questions.get("/mini-quiz", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
+  // Вопросы мини-квиза — студенческие: читаем сервисным клиентом (после
+  // колоночных грантов `authenticated` не видит answer/explanation), фильтры
+  // is_published/archived_at заданы явно, эталон в выборку не входит вовсе.
+  const readDb = createServiceClient(c.env) ?? supabase;
   const subjectId = String(c.req.query("subject_id") || "").trim();
   const idsRaw = String(c.req.query("ids") || c.req.query("question_ids") || "").trim();
   const ids = idsRaw.split(",").map((s) => s.trim()).filter((id) => UUID.test(id)).slice(0, 20);
@@ -232,7 +218,7 @@ questions.get("/mini-quiz", requireAuth, async (c) => {
     // вопросы другого subject). POST /mini-quiz/check уже резолвит по ID без
     // subject-фильтра — GET приведён к тому же контракту: отдаём только
     // существующие, опубликованные и не архивированные вопросы.
-    const { data, error } = await supabase.from("questions").select("id,text,options,type,subject_id,is_published,source_item_id").in("id", ids).eq("is_published", true).is("archived_at", null).limit(20);
+    const { data, error } = await readDb.from("questions").select("id,text,options,type,subject_id,is_published,source_item_id").in("id", ids).eq("is_published", true).is("archived_at", null).limit(20);
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Mini-quiz unavailable", 503, rid);
       return c.json(body, status as 503);
@@ -266,6 +252,10 @@ questions.get("/mini-quiz", requireAuth, async (c) => {
 questions.post("/mini-quiz/check", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
+  // Проверка ответа обязана видеть эталон — значит сервисный клиент. Наружу
+  // ключи уходят только через miniQuizCheckResult: до сдачи попытки он отдаёт
+  // is_correct: null + answer_hidden.
+  const readDb = createServiceClient(c.env) ?? supabase;
   let body: any = {};
   try { body = await c.req.json(); } catch {}
   const questionId = String(body.question_id || "").trim();
@@ -277,7 +267,7 @@ questions.post("/mini-quiz/check", requireAuth, async (c) => {
     return c.json(b, status as 422);
   }
   try {
-    const { data, error } = await supabase.from("questions").select("id,type,text,answer,options,is_published").eq("id", questionId).eq("is_published", true).maybeSingle();
+    const { data, error } = await readDb.from("questions").select("id,type,text,answer,options,is_published").eq("id", questionId).eq("is_published", true).maybeSingle();
     if (error || !data) {
       const { body: b, status } = fail("NOT_FOUND", "Question not found", 404, rid);
       return c.json(b, status as 404);
@@ -293,12 +283,10 @@ questions.post("/mini-quiz/check", requireAuth, async (c) => {
     const isCorrect = correctSorted.length
       ? selectedSorted.length === correctSorted.length && selectedSorted.every((v, i) => v === correctSorted[i])
       : null;
-    return c.json(ok({
-      is_correct: isCorrect,
-      correct_indexes: correctSorted,
-      correct_keys: normalized.correct_keys,
-      answer_display: normalized.answer_display,
-    }, rid));
+    const revealAnswers = decideQuestionAnswerReveal(
+      await questionInOpenAttempt(c.get("supabase"), c.get("user").id, questionId),
+    );
+    return c.json(ok(miniQuizCheckResult(isCorrect, correctSorted, normalized, revealAnswers), rid));
   } catch {
     const { body: b, status } = fail("DB_UNAVAILABLE", "Check failed", 503, rid);
     return c.json(b, status as 503);
@@ -313,7 +301,12 @@ questions.get("/:id", requireAuth, async (c) => {
     return c.json(body, status as 422);
   }
   try {
-    const { data, error } = await c.get("supabase").from("questions")
+    // Колоночные гранты миграции 20261209120000 закрывают answer/options для
+    // `authenticated`, поэтому карточку читаем сервисным клиентом. Эталон в
+    // ответе остаётся под гейтом B-242 (decideQuestionAnswerReveal) ниже, а
+    // фильтры is_published/archived_at заданы явно.
+    const readDb = createServiceClient(c.env) ?? c.get("supabase");
+    const { data, error } = await readDb.from("questions")
       .select("id,text,answer,options,type,difficulty,subject_id,module_id,topic_id,is_published,archived_at,topics(title),subjects(name,slug)")
       .eq("id", id).eq("is_published", true).is("archived_at", null).maybeSingle();
     if (error) throw error;

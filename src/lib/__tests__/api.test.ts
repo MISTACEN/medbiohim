@@ -466,17 +466,13 @@ describe("api(): склейка одинаковых GET (B-179/B-203)", () => {
 
   it("отмена одного участника не отнимает ответ у второго", async () => {
     const controller = new AbortController();
+    let release: (value: unknown) => void = () => {};
+    let fetchStarted = false;
     fetchMock.mockImplementation(
-      (_url: string, init: RequestInit) =>
-        new Promise((resolve, reject) => {
-          const signal = init.signal as AbortSignal;
-          signal.addEventListener(
-            "abort",
-            () => reject(new DOMException("Aborted", "AbortError")),
-            { once: true }
-          );
-          // Второй запрос (после отмены первого) отвечает успехом.
-          if (fetchMock.mock.calls.length > 1) resolve(success({ items: [] }));
+      () =>
+        new Promise((resolve) => {
+          fetchStarted = true;
+          release = resolve;
         })
     );
 
@@ -484,11 +480,20 @@ describe("api(): склейка одинаковых GET (B-179/B-203)", () => {
     const survivor = api("/progress");
     controller.abort();
 
-    const [abortedResult, survivorResult] = await Promise.all([aborted, survivor]);
-
+    // У-395/A-21: отмена считается по подписчикам. Ушедший участник получает
+    // ABORTED, общий запрос остаётся живым, а второй участник не запускает
+    // второй fetch — он ждёт тот же ответ.
+    const abortedResult = await aborted;
     if (abortedResult.ok) throw new Error("unreachable");
     expect(abortedResult.error.code).toBe("ABORTED");
+
+    for (let i = 0; i < 10 && !fetchStarted; i += 1) await Promise.resolve();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    release(success({ items: [] }));
+    const survivorResult = await survivor;
     expect(survivorResult.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

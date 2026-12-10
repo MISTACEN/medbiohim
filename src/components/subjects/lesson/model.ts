@@ -5,7 +5,12 @@ export type LectureRow = {
   title?: string;
   topic?: string;
   summary?: string;
+  /** Тело приходит только из GET /lectures/:id (У-377); в списке — excerpt. */
   body_markdown?: string | null;
+  excerpt?: string;
+  body_chars?: number;
+  task_total?: number;
+  has_body?: boolean;
   subject_slug?: string;
 };
 

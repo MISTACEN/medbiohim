@@ -1,6 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { attachQuestionMedia } from "../../lib/question-media";
+import { createServiceClient } from "../../lib/supabase";
 import { gradeMatchAnswer, isMatchQuestionType } from "../../lib/match-grading";
 import { UUID, invalid, rpcResult } from "./shared";
 import { assignmentGate } from "./assignment-gate";
@@ -89,7 +90,7 @@ async function startAttempt(c: any, rid: string, testId: string) {
     if (Array.isArray((data as any)?.data?.questions)) {
       (data as any).data.questions = await applyAnswerStatusPolicy(db, (data as any).data.questions, mode);
     }
-    await attachQuestionMedia(db, (data as any)?.questions);
+    await attachQuestionMedia(db, (data as any)?.questions, createServiceClient(c.env));
     return rpcResult(c, rid, data, error, "Не удалось начать тест", "attempt");
   } catch {
     const { body, status } = fail("ATTEMPT_START_UNAVAILABLE", "Не удалось начать тест", 503, rid);

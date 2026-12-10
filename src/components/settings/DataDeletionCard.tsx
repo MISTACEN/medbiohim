@@ -109,7 +109,7 @@ export function DataDeletionCard({ page }: { page: DataAccountState }) {
                 rows={3}
                 maxLength={1000}
                 placeholder="Поможет нам понять, что улучшить. Ни на что не влияет."
-                className="w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none"
+                className="w-full rounded-xl border border-[var(--border)] bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
               />
               <span className="block text-xs text-[var(--muted)]">{reason.length} / 1000</span>
             </label>

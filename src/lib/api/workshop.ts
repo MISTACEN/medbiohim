@@ -1,9 +1,8 @@
 /**
  * Мастерская (Workshop): публикация студенческих материалов, версии и модерация.
  */
-import { api, API_URL } from "./client";
+import { api, fetchBlob } from "./client";
 import { endpoints } from "../endpoints";
-import { getAccessToken, refreshAccessToken } from "@/lib/auth/session";
 
 export type WorkshopItemFile = { id: string; file_id?: string | null; name: string; mime: string; size: number; position: number };
 export type WorkshopQuestion = { id: string; text: string; topic?: string | null; position: number };
@@ -136,27 +135,12 @@ export async function getWorkshopFileUrl(itemId: string, fileId: string): Promis
   const key = `${itemId}|${fileId}`;
   const cached = workshopFileCache.get(key);
   if (cached) return cached;
-  const request = async (token: string | null) => fetch(`${API_URL}${endpoints.workshop.itemFile(itemId, fileId)}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-    cache: "no-store",
-    signal: AbortSignal.timeout(20000),
-  });
-  try {
-    let token = getAccessToken();
-    let response = await request(token);
-    if (response.status === 401) {
-      const refreshed = await refreshAccessToken();
-      if (refreshed) { token = refreshed; response = await request(token); }
-    }
-    if (!response.ok) return null;
-    const blob = await response.blob();
-    if (!blob.size) return null;
-    const url = URL.createObjectURL(blob);
-    workshopFileCache.set(key, url);
-    return url;
-  } catch {
-    return null;
-  }
+  // У-397: транспорт потока — общий fetchBlob (Bearer, таймаут, один refresh).
+  const result = await fetchBlob(endpoints.workshop.itemFile(itemId, fileId), { timeoutMs: 20_000 });
+  if (!result.ok) return null;
+  const url = URL.createObjectURL(result.blob);
+  workshopFileCache.set(key, url);
+  return url;
 }
 
 export function forgetWorkshopFile(itemId: string, fileId: string): void {
