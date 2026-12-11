@@ -7,6 +7,7 @@ import { RichChemText } from "@/components/chemistry/RichChemText";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { answerDisplay, optionLabel } from "@/components/test-prep/answers";
 import { SelfCheck, type SelfAssessment } from "@/components/test-prep/SelfCheck";
+import { MatchBreakdown } from "@/components/test-prep/MatchBreakdown";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
 
@@ -96,6 +97,13 @@ export function AnswerVerdict({
             <div className="mt-1 text-sm font-semibold">
               Верно {Number(serverGrading?.correctPairs ?? serverGrading?.correct_pairs)} из {Number(serverGrading?.totalPairs ?? serverGrading?.total_pairs)} пар
             </div>
+          ) : null}
+          {view.isMatch && reference ? (
+            <MatchBreakdown
+              reference={reference}
+              given={answers[q.id] || ""}
+              leftLabels={view.options.map((option) => optionLabel(option))}
+            />
           ) : null}
           {reference ? (
             <div className="mt-1 text-sm">
