@@ -80,8 +80,24 @@ export function questionView(args: {
   // `side:"right"`. Для строк вопроса и списка выбора они не годятся, поэтому
   // делим здесь, один раз, и дальше работаем как раньше.
   const allOptions: QuestionOption[] = Array.isArray(q.options) ? q.options : [];
+  // Сервер в сценарии прохождения отдаёт варианты без пометки `side` (её
+  // срезает нормализация), поэтому колонки разделяем вторым способом: левыми
+  // считаем те варианты, чьих подписей нет среди правых значений
+  // `match_right`. Проверено на «Оргхимия 3.8»: в попытке приходило 7 строк
+  // вместо двух (11.12).
+  const rightLabels = new Set(
+    (Array.isArray((q as any).match_right) ? ((q as any).match_right as unknown[]) : [])
+      .map((part) => String(part ?? "").trim())
+      .filter(Boolean),
+  );
   const options: QuestionOption[] = isMatch
-    ? allOptions.filter((option: any) => String(option?.side ?? "") !== "right")
+    ? (() => {
+        const bySide = allOptions.filter((option: any) => String(option?.side ?? "") !== "right");
+        const hasRightsBySide = allOptions.some((option: any) => String(option?.side ?? "") === "right");
+        if (hasRightsBySide || rightLabels.size < 2) return bySide;
+        const lefts = allOptions.filter((option: any) => !rightLabels.has(String((option as any)?.label ?? "").trim()));
+        return lefts.length >= 2 && lefts.length < allOptions.length ? lefts : bySide;
+      })()
     : allOptions;
   // Показ вариантов перемешан (детерминированно для вопроса); ключи — из
   // исходного порядка, поэтому сохранённые ответы и грейдинг не меняются.

@@ -99,4 +99,34 @@ describe("MatchingAnswer", () => {
     const pairList = within(wrapper as HTMLElement).getByTestId("matching-selected-pairs");
     expect(pairList.className).not.toMatch(/whitespace-nowrap/);
   });
+  it("в попытке без пометки side левыми остаются только строки, которых нет в match_right", () => {
+    // Сервер в подготовке отдаёт варианты без `side`, а правые значения — в
+    // `match_right`. Раньше левыми считались все 7 строк, и студент видел
+    // «карбиламинная проба, глицерин, ацетон…» вместо двух проб (11.12).
+    const attempt = {
+      id: "q-attempt",
+      type: "matching",
+      text: "Качественная реакция → Исследуемое вещество",
+      is_closed: true,
+      options: [
+        { key: "1", label: "карбиламинная проба" },
+        { key: "2", label: "иодоформная проба" },
+        { key: "А", label: "глицерин" },
+        { key: "Б", label: "фенол" },
+        { key: "В", label: "ацетон" },
+        { key: "Г", label: "анилин" },
+        { key: "Д", label: "метанол" },
+      ],
+      match_right: ["глицерин", "фенол", "ацетон", "анилин", "метанол"],
+    };
+    const view = questionView({
+      q: attempt, questions: [attempt], idx: 0, answers: {}, grading: {},
+      checked: {}, checking: {}, experience: "prepare",
+    });
+    expect(view.options.map((option: any) => String(option?.label ?? option))).toEqual([
+      "карбиламинная проба",
+      "иодоформная проба",
+    ]);
+    expect(view.matchRights).toHaveLength(5);
+  });
 });
