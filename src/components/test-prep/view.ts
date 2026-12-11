@@ -74,7 +74,15 @@ export function questionView(args: {
   experience: Experience;
 }): QuestionView {
   const { q, questions, idx, answers, grading, checked, checking, experience } = args;
-  const options: QuestionOption[] = Array.isArray(q.options) ? q.options : [];
+  // Соответствие: варианты — левые части, ответ — правые в том же порядке.
+  const isMatch = q.type === "match" || q.type === "matching";
+  // У соответствий из методички в `options` лежит ОБЕ колонки: правые помечены
+  // `side:"right"`. Для строк вопроса и списка выбора они не годятся, поэтому
+  // делим здесь, один раз, и дальше работаем как раньше.
+  const allOptions: QuestionOption[] = Array.isArray(q.options) ? q.options : [];
+  const options: QuestionOption[] = isMatch
+    ? allOptions.filter((option: any) => String(option?.side ?? "") !== "right")
+    : allOptions;
   // Показ вариантов перемешан (детерминированно для вопроса); ключи — из
   // исходного порядка, поэтому сохранённые ответы и грейдинг не меняются.
   const displayEntries = displayOptionEntries(q, options, optionKey);
@@ -87,8 +95,6 @@ export function questionView(args: {
   const clozeBlanks = isCloze
     ? String(q.answer || serverGrading?.answer_display || "").split("|").map((part) => part.trim()).filter(Boolean).length || 1
     : 0;
-  // Соответствие: варианты — левые части, ответ — правые в том же порядке.
-  const isMatch = q.type === "match" || q.type === "matching";
   // Сервер присылает правые части заранее (match_rights): без них до проверки
   // нечего выбирать в списках. Старый путь — разбор эталона — оставлен как fallback.
   const serverRights: string[] = Array.isArray((q as any).match_right)
@@ -96,15 +102,23 @@ export function questionView(args: {
     : Array.isArray((q as any).match_rights)
       ? ((q as any).match_rights as unknown[]).map((part) => String(part ?? ""))
       : [];
+  const bookRights = isMatch
+    ? allOptions
+        .filter((option: any) => String(option?.side ?? "") === "right")
+        .map((option: any) => String(option?.label ?? "").trim())
+        .filter(Boolean)
+    : [];
   const matchRights = isMatch
-    ? (serverRights.length
-        ? [...new Set(serverRights.map((part: string) => part.trim()).filter(Boolean))]
-        : [...new Set(
-            String(q.answer || serverGrading?.answer_display || "")
-              .split("|")
-              .map((part) => part.trim())
-              .filter(Boolean),
-          )])
+    ? (bookRights.length
+        ? [...new Set(bookRights)]
+        : serverRights.length
+          ? [...new Set(serverRights.map((part: string) => part.trim()).filter(Boolean))]
+          : [...new Set(
+              String(q.answer || serverGrading?.answer_display || "")
+                .split("|")
+                .map((part) => part.trim())
+                .filter(Boolean),
+            )])
     : [];
   // is_closed приходит с сервера; старые ответы API без него разбираем по типу.
   // Если закрытый вопрос остался без вариантов, даём текстовое поле, чтобы

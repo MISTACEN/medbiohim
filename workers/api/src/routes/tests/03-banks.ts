@@ -10,6 +10,7 @@ import { createServiceClient } from "../../lib/supabase";
 import type { TestsRouter } from "./types";
 import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 import { matchRightChoices } from "./matching-payload";
+import { isMatchQuestionType } from "../../lib/match-grading";
 
 export function registerBankRoutes(tests: TestsRouter) {
 tests.get("/preview/:id", requireAuth, async (c) => {
@@ -206,7 +207,7 @@ tests.get("/:id", requireAuth, async (c) => {
       }, { extractTextOptions: true });
       // Правая колонка соответствий: только сами значения, перемешанные
       // детерминированно по id вопроса, — порядок не выдаёт пары.
-      const matchRight = matchRightChoices(normalized.type, q.id, normalized.answer);
+      const matchRight = matchRightChoices(normalized.type, q.id, normalized.answer, q.options);
       const item: Record<string, unknown> = {
         id: q.id,
         subject_id: q.subject_id,
@@ -218,7 +219,14 @@ tests.get("/:id", requireAuth, async (c) => {
         body: normalized.text,
         is_closed: normalized.is_closed,
         closed: normalized.is_closed,
-        options: publicOptions(normalized, revealAnswers),
+        // Для соответствий варианты — только левая колонка: правые приходят
+        // отдельным списком `match_right`, иначе они рисовались бы как строки.
+        options: publicOptions(
+          isMatchQuestionType(normalized.type)
+            ? { ...normalized, options: normalized.options.filter((option: any) => String(option?.side ?? "") !== "right") }
+            : normalized,
+          revealAnswers,
+        ),
         option_count: normalized.options.length,
         allow_multiple: normalized.allow_multiple,
         // Признак множественного выбора вместо флага correct: раннер рисует

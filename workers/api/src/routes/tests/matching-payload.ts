@@ -21,17 +21,32 @@ function nextRandom(state: { value: number }): number {
  * Right-hand choices are derived from the reference answer, but are safe to
  * expose before grading because they contain only the available match labels.
  * The seeded shuffle prevents the choices from revealing left-to-right pairing.
+ *
+ * Если у вопроса есть полная правая колонка из книги (`options` с
+ * `side:"right"`), список берётся из неё: иначе студент видел только верные
+ * значения и «угадать» было нечего.
  */
-export function matchRightChoices(type: unknown, questionId: unknown, answer: unknown): string[] | undefined {
+export function matchRightChoices(
+  type: unknown,
+  questionId: unknown,
+  answer: unknown,
+  options?: unknown,
+): string[] | undefined {
   if (!isMatchQuestionType(type)) return undefined;
-  const values = splitMatchParts(answer).map((value) => value.trim()).filter(Boolean);
+  const fromOptions = Array.isArray(options)
+    ? (options as any[])
+        .filter((option) => option && typeof option === "object" && String(option.side ?? "") === "right")
+        .map((option) => String(option.label ?? "").trim())
+        .filter(Boolean)
+    : [];
+  const source = fromOptions.length > 1 ? fromOptions : splitMatchParts(answer).map((value) => value.trim()).filter(Boolean);
+  const values = [...new Set(source)];
   const state = { value: hashSeed(String(questionId ?? "")) || 0x9e3779b9 };
   for (let index = values.length - 1; index > 0; index -= 1) {
     const swapIndex = Math.floor(nextRandom(state) * (index + 1));
     [values[index], values[swapIndex]] = [values[swapIndex], values[index]];
   }
-  const sourceOrder = splitMatchParts(answer).map((part) => part.trim()).filter(Boolean);
-  if (values.length > 1 && values.every((value, index) => value === sourceOrder[index])) {
+  if (values.length > 1 && values.every((value, index) => value === source[index])) {
     values.push(values.shift()!);
   }
   return values;
