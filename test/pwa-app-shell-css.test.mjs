@@ -19,7 +19,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const css = await readFile(path.join(ROOT, "src/app/globals.css"), "utf8");
+// Якоря ниже содержат «\n». На Windows git выкладывает файл с CRLF, и сверка
+// текста падала не из-за CSS, а из-за переводов строк (локально — падало,
+// в CI на Linux — проходило). Поэтому сравниваем нормализованный текст.
+const css = (await readFile(path.join(ROOT, "src/app/globals.css"), "utf8")).replace(/\r\n/g, "\n");
 
 /**
  * Тело правила по якорю (селектор + начало содержимого). Якорь обязан быть
