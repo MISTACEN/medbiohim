@@ -43,6 +43,10 @@ def material_type(kind: str) -> str:
 
 def to_html(text: str) -> str:
     """Абзацы → <p>, нумерованные пункты → <h3> (по ним работает поиск по разделам)."""
+    # PDF-обвязка иногда отдаёт NUL и прочие управляющие байты — Postgres такое
+    # в text не принимает и весь пакет падал на одном файле.
+    text = text.replace("\x00", "").replace("\x0c", "\n")
+    text = "".join(ch for ch in text if ch == "\n" or ch == "\t" or ord(ch) >= 32)
     blocks: list[str] = []
     for raw in text.split("\n"):
         line = raw.strip()
