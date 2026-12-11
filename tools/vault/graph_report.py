@@ -20,6 +20,15 @@ stems: dict[str, list[Path]] = defaultdict(list)
 for p in files:
     stems[p.stem].append(p)
 
+# Вложения: Obsidian разрешает `![[картинка.png]]` по имени файла в любом месте
+# vault, а не рядом с заметкой. Без этого такие ссылки попадали в «битые»
+# (7 штук в аудите вёрстки, 11.12.2026), хотя файлы лежат в `06 Аудиты/.../shots`.
+attachments = {
+    p.stem
+    for p in VAULT.rglob("*")
+    if p.is_file() and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".pdf"}
+}
+
 blocks: dict[str, int] = defaultdict(int)
 for p in files:
     blocks[p.relative_to(VAULT).parts[0]] += 1
@@ -40,7 +49,7 @@ for p in files:
             continue
         key = Path(target).stem if ("/" in target or "\\" in target) else target
         total_links += 1
-        if key in stems:
+        if key in stems or key in attachments or Path(key).stem in attachments:
             incoming[key] += 1
         else:
             broken[key].append(str(p.relative_to(VAULT)))
