@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -26,6 +27,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SUBJECTS = ("physiology", "chemistry_organic_physical", "histology", "biology")
 PATTERN = re.compile(r"(?:верный|правильный)\s*ответ\s*:?\s*([\d\s,;]+)\)?", re.I)
 DIGITS = re.compile(r"\d")
+
+
+def core(value: str) -> str:
+    v = unicodedata.normalize("NFKC", value or "").lower().replace("ё", "е")
+    return re.sub(r"[^0-9a-zа-я]+", "", v)
 
 
 def load_env() -> dict[str, str]:
@@ -55,9 +61,24 @@ def main() -> int:
         for slug, qid, text, options, answer in cur.fetchall():
             m = PATTERN.search(answer)
             if not m:
-                stats[f"{slug}: не похоже на перечень номеров"] += 1
-                continue
-            indices = sorted({int(d) for d in DIGITS.findall(m.group(1))})
+                # Второй класс: ответ — перечень значений, и все они есть среди
+                # вариантов (гистология: «полное, равномерное, синхронное»).
+                labels = [(o.get("label", "") if isinstance(o, dict) else str(o)) or "" for o in options or []]
+                parts = [part.strip() for part in re.split(r"[,;]", answer) if part.strip()]
+                found = []
+                for part in parts:
+                    hit = [index for index, label in enumerate(labels, start=1) if core(label) == core(part)]
+                    if len(hit) != 1:
+                        found = []
+                        break
+                    found.append(hit[0])
+                if len(found) >= 2:
+                    indices = sorted(set(found))
+                else:
+                    stats[f"{slug}: не похоже на перечень"] += 1
+                    continue
+            else:
+                indices = sorted({int(d) for d in DIGITS.findall(m.group(1))})
             labels = [(o.get("label", "") if isinstance(o, dict) else str(o)) or "" for o in options or []]
             if len(indices) < 2:
                 stats[f"{slug}: один номер — не этот проход"] += 1
