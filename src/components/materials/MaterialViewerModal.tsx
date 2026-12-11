@@ -19,6 +19,11 @@ const TITLE_ID = "material-viewer-title";
 
 export function MaterialViewerModal({ material, onClose }: { material: ApiMaterial; onClose: () => void }) {
   const active = material;
+  // Атласы и учебники из библиотеки лежат прямо в Storage: в `files` строки нет,
+  // ссылка живёт в `external_url`. Без этого зритель писал «Оригинал не
+  // приложен» при наличии 40-мегабайтного PDF (11.12).
+  const external = typeof active.external_url === "string" && /^https?:/i.test(active.external_url) ? active.external_url : null;
+  const originalUrl = active.source?.download_url || external;
   return (
     <Modal
       open
@@ -42,9 +47,9 @@ export function MaterialViewerModal({ material, onClose }: { material: ApiMateri
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-slate-50 px-5 py-4">
         {/* Внутренний путь не печатаем: только формат оригинала (B-122, B-212). */}
-        <span className="text-xs text-slate-500">{sourceFormat(active.source) ? `Оригинал: .${sourceFormat(active.source)}` : "Оригинал не приложен"}</span>
+        <span className="text-xs text-slate-500">{sourceFormat(active.source) ? `Оригинал: .${sourceFormat(active.source)}` : external ? "Оригинал: PDF в библиотеке" : "Оригинал не приложен"}</span>
         <div className="flex gap-2">
-          {active.source?.download_url ? <a href={active.source.download_url} target="_blank" rel="noreferrer" className="btn-pill inline-flex items-center gap-2 text-sm"><ExternalLink className="h-4 w-4" /> Открыть оригинал</a> : null}
+          {originalUrl ? <a href={originalUrl} target="_blank" rel="noreferrer" className="btn-pill inline-flex items-center gap-2 text-sm"><ExternalLink className="h-4 w-4" /> Открыть оригинал</a> : null}
           <button type="button" className="btn-primary text-sm" onClick={onClose}>Закрыть</button>
         </div>
       </footer>
