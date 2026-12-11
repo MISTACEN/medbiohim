@@ -5,7 +5,7 @@ import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { logActivity } from "../lib/activity";
 import { attachQuestionMedia } from "../lib/question-media";
 import { createServiceClient } from "../lib/supabase";
-import { prepareMatchingQuestion } from "./tests/matching-payload";
+import { hydrateMatchingColumns } from "./tests/matching-payload";
 import { aiDailyQuota, logAiQuotaRejection, withAiCall } from "../lib/ai-usage";
 import { aiGradeOpenAnswer, PARTIAL_MIN_SCORE } from "./tests/open-answer-ai";
 // Reuse the archived, already hardened Supabase/RLS preparation implementation while
@@ -104,7 +104,7 @@ preparation.post("/:id/preparation/start", requireAuth, async (c) => {
       if (deadline) result.data.session.deadline_at = deadline;
     }
     await attachQuestionMedia(c.get("supabase"), result?.data?.questions, createServiceClient(c.env));
-    if (Array.isArray(result?.data?.questions)) result.data.questions = result.data.questions.map((q: any) => prepareMatchingQuestion(q));
+    await hydrateMatchingColumns(c.get("supabase"), result?.data?.questions);
     return respond(c, rid, result, "Не удалось начать подготовку");
   } catch (error) {
     console.error("MEDBIOHIM_PREPARATION_START_ROUTE", String(error));
@@ -127,7 +127,7 @@ preparation.get("/preparation/:id", requireAuth, async (c) => {
       if (deadline) result.data.session.deadline_at = deadline;
     }
     await attachQuestionMedia(c.get("supabase"), result?.data?.questions, createServiceClient(c.env));
-    if (Array.isArray(result?.data?.questions)) result.data.questions = result.data.questions.map((q: any) => prepareMatchingQuestion(q));
+    await hydrateMatchingColumns(c.get("supabase"), result?.data?.questions);
     return respond(c, rid, result, "Подготовка временно недоступна");
   } catch {
     const { body, status } = fail("PREPARATION_UNAVAILABLE", "Подготовка временно недоступна", 503, rid);
@@ -254,7 +254,7 @@ preparation.post("/preparation/:id/finish", requireAuth, async (c) => {
     const deadline = await loadDeadline(c.get("supabase"), id);
     const result = await finishSupabasePreparation(c.req.raw.clone(), c.env, id);
     await attachQuestionMedia(c.get("supabase"), result?.data?.questions, createServiceClient(c.env));
-    if (Array.isArray(result?.data?.questions)) result.data.questions = result.data.questions.map((q: any) => prepareMatchingQuestion(q));
+    await hydrateMatchingColumns(c.get("supabase"), result?.data?.questions);
     if (result?.ok && result.data && deadline && isExpired(deadline)) {
       result.data.time_exceeded = true;
       result.data.deadline_at = deadline;

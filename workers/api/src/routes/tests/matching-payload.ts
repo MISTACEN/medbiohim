@@ -70,3 +70,40 @@ export function prepareMatchingQuestion<T extends Record<string, any>>(question:
     matchRightChoices(question.type, question.id, question.answer, rights);
   return { ...question, options: lefts, ...(matchRight ? { match_right: matchRight } : {}) } as T;
 }
+
+/**
+ * Достаёт из базы настоящие `options` и делит их на колонки.
+ *
+ * RPC подготовки собирает вопросы так, что обе колонки соответствий схлопываются
+ * в один список, а `match_right` остаётся только с верными значениями. Клиент по
+ * таким данным не может понять, где левые строки: в «Оргхимия 3.8» вместо двух
+ * проб приходило пять, а выбрать можно было только из двух верных (11.12).
+ *
+ * Поэтому для вопросов-соответствий опции берём напрямую из `questions` и
+ * раскладываем по `side`. Лишний запрос — только по matching-вопросам сессии.
+ */
+export async function hydrateMatchingColumns(
+  supabase: any,
+  questions: any[] | undefined | null,
+): Promise<void> {
+  if (!Array.isArray(questions) || !questions.length) return;
+  const matching = questions.filter((q) => q && isMatchQuestionType(q.type) && q.id);
+  if (!matching.length) return;
+  const ids = matching.map((q) => String(q.id));
+  try {
+    const { data } = await supabase.from("questions").select("id, options, answer").in("id", ids);
+    const rows = Array.isArray(data) ? data : [];
+    const byId = new Map(rows.map((row: any) => [String(row.id), row]));
+    for (const question of matching) {
+      const row: any = byId.get(String(question.id));
+      const raw = Array.isArray(row?.options) ? (row.options as any[]) : [];
+      const rights = raw.filter((option) => option && typeof option === "object" && String(option.side ?? "") === "right");
+      if (!rights.length) continue;
+      const lefts = raw.filter((option) => !(option && typeof option === "object" && String(option.side ?? "") === "right"));
+      question.options = lefts;
+      question.match_right = matchRightChoices(question.type, question.id, row?.answer ?? question.answer, rights);
+    }
+  } catch (error) {
+    console.error("[matching:hydrate]", String(error));
+  }
+}
