@@ -13,6 +13,9 @@ export function useMaterialsPage() {
   const initialSubjectSlug = searchParams.get("subject_slug") || "";
   // Ссылка из поиска ведёт сразу к нужному материалу: заполняем и фильтр.
   const initialQuery = searchParams.get("q") || "";
+  // ?fresh=1 — режим проверки: список читается из базы в обход кэша воркера.
+  // Иначе правка названия материала доезжает до страницы через TTL (11.12).
+  const initialFresh = searchParams.get("fresh") === "1";
   const [items, setItems] = useState<ApiMaterial[]>([]);
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState(initialQuery);
@@ -25,7 +28,11 @@ export function useMaterialsPage() {
     setLoading(true);
     setNote(null);
     setNoteIsError(false);
-    const r = await listMaterials({ subjectSlug: initialSubjectSlug || undefined, q: query || undefined });
+    const r = await listMaterials({
+      subjectSlug: initialSubjectSlug || undefined,
+      q: query || undefined,
+      ...(initialFresh ? { fresh: 1 } : {}),
+    });
     if (r.ok) setItems(r.data.items || []);
     else {
       setNote(describeApiError(r.error));
