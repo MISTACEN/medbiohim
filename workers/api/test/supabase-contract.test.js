@@ -275,11 +275,10 @@ test("test details preserve the PHP envelope and keep answer keys out of normal 
   // ANSWER-FLAGS-LEAK-2026-12-05: эталон отдаётся только когда разбор разрешён
   // (bank-вид без незавершённой попытки и без открытого назначения), а не по
   // одному лишь query-параметру `view=bank`.
-  // Теперь options собираются через отдельное выражение: у соответствий из
-  // методички в options лежат обе колонки, и правые части (`side:"right"`)
-  // не должны попасть в строки вопроса (11.12).
-  assert.ok(testsSource.includes("options: publicOptions("));
-  assert.ok(testsSource.includes('String(option?.side ?? "") !== "right"'));
+  assert.ok(testsSource.includes("options: publicOptions(normalized, revealAnswers)"));
+  // 11.12: у соответствий из методички в options обе колонки; правые
+  // (`side:"right"`) отделяются ДО нормализации, иначе они попадали в строки.
+  assert.ok(testsSource.includes('String(option?.side ?? "") === "right"'));
   assert.ok(testsSource.includes("const revealAnswers = await mayRevealTestAnswers(db, user.id, id, bankView)"));
   assert.ok(testsSource.includes("if (revealAnswers) {"));
   assert.ok(!testsSource.includes("options: publicOptions(normalized, bankView)"), "флаг correct не должен зависеть от одного query-параметра");

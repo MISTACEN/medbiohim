@@ -108,7 +108,9 @@ export function BankQuestions({ page }: Props) {
                 <div className="mt-3 rounded-xl bg-[var(--status-ok-bg)] p-3 text-sm text-[var(--status-ok-fg)]">
                   <span className="font-semibold">Эталон: </span>
                   <ChemRichText text={reference} asHtml={q.is_closed !== true} className="inline" />
-                  {q.is_closed && !hasStructuredAnswers && (
+                  {/* У соответствий эталон — правая колонка, она и не должна быть
+                      среди левых вариантов: предупреждение здесь было ложным. */}
+                  {q.is_closed && !hasStructuredAnswers && q.type !== "match" && q.type !== "matching" && (
                     <span className="ml-2 text-xs text-[var(--status-warn-fg)]">эталон не сопоставлен с вариантами</span>
                   )}
                   {q.requires_order && <span className="ml-2 text-xs text-[var(--status-ok-fg)]">порядок вариантов</span>}

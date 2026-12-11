@@ -10,7 +10,6 @@ import { createServiceClient } from "../../lib/supabase";
 import type { TestsRouter } from "./types";
 import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 import { matchRightChoices } from "./matching-payload";
-import { isMatchQuestionType } from "../../lib/match-grading";
 
 export function registerBankRoutes(tests: TestsRouter) {
 tests.get("/preview/:id", requireAuth, async (c) => {
@@ -197,17 +196,23 @@ tests.get("/:id", requireAuth, async (c) => {
       const q = Array.isArray(link.question) ? link.question[0] : link.question;
       if (!q || q.is_published !== true || q.archived_at != null) return [];
       const topic = Array.isArray(q.topic) ? q.topic[0] : q.topic;
+      // Соответствия из методички держат в options обе колонки: правая помечена
+      // `side:"right"`. Делим ДО нормализации — она оставляет только key/label и
+      // иначе правые значения попали бы в строки вопроса.
+      const rawOptions: any[] = Array.isArray(q.options) ? (q.options as any[]) : [];
+      const rightOptions = rawOptions.filter((option) => String(option?.side ?? "") === "right");
+      const leftOptions = rightOptions.length ? rawOptions.filter((option) => String(option?.side ?? "") !== "right") : rawOptions;
       // Любой исторический формат (0-based цифра, читаемый эталон, буква,
       // варианты внутри текста) превращаем в одинаковые key/label/correct.
       const normalized = normalizeQuestion({
         type: q.type,
         text: q.text,
         answer: q.answer,
-        options: q.options,
+        options: leftOptions,
       }, { extractTextOptions: true });
-      // Правая колонка соответствий: только сами значения, перемешанные
-      // детерминированно по id вопроса, — порядок не выдаёт пары.
-      const matchRight = matchRightChoices(normalized.type, q.id, normalized.answer, q.options);
+      // Правая колонка соответствий: значения методички (включая неверные),
+      // перемешанные детерминированно по id, — порядок не выдаёт пары.
+      const matchRight = matchRightChoices(normalized.type, q.id, normalized.answer, rightOptions);
       const item: Record<string, unknown> = {
         id: q.id,
         subject_id: q.subject_id,
@@ -219,14 +224,7 @@ tests.get("/:id", requireAuth, async (c) => {
         body: normalized.text,
         is_closed: normalized.is_closed,
         closed: normalized.is_closed,
-        // Для соответствий варианты — только левая колонка: правые приходят
-        // отдельным списком `match_right`, иначе они рисовались бы как строки.
-        options: publicOptions(
-          isMatchQuestionType(normalized.type)
-            ? { ...normalized, options: normalized.options.filter((option: any) => String(option?.side ?? "") !== "right") }
-            : normalized,
-          revealAnswers,
-        ),
+        options: publicOptions(normalized, revealAnswers),
         option_count: normalized.options.length,
         allow_multiple: normalized.allow_multiple,
         // Признак множественного выбора вместо флага correct: раннер рисует
