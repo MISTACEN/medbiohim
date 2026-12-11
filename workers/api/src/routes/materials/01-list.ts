@@ -56,7 +56,11 @@ materials.get("/", requireAuth, async (c) => {
       const items = await attachSource(db, data || [], { list: true });
       return c.json(ok({ items }, rid));
     }
-    const data = await cached("materials:list", { subjectId, type }, async () => {
+    // `?fresh=1` обходит кэш списка: правки материалов в базе иначе доезжают до
+    // страницы только после 5 минут свежести и часа «устаревшего» ответа —
+    // проверять изменения глазами иначе невозможно (11.12).
+    const fresh = c.req.query("fresh") === "1" || c.req.header("x-fresh") === "1";
+    const load = async () => {
       let query = db
         .from("materials")
         .select(
@@ -84,7 +88,10 @@ materials.get("/", requireAuth, async (c) => {
       const { data, error } = await query;
       if (error) throw new Error(error.message || "materials unavailable");
       return attachSource(db, data || [], { list: true });
-    }, { store: getRedis(c.env), waitUntil });
+    };
+    const data = fresh
+      ? await load()
+      : await cached("materials:list", { subjectId, type }, load, { store: getRedis(c.env), waitUntil });
     return c.json(ok({ items: data }, rid));
   } catch (error) {
     console.error("[materials:list]", error);

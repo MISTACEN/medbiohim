@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 JUNK = re.compile(
     r"^(МИНЗДРАВ|Министерство|федеральное государственное|Государственное бюджетное|"
     r"Дальневосточный|Кафедра|1\.\s*Ядро|theoryQuestions|А\. в\.|к\. в\.|А\. К\.|Н\.А\.|"
-    r"МИНИСТЕР|Под редакцией|Государственное образовательное|--- лист|^\()",
+    r"МИНИСТЕР|Под редакцией|Государственное образовательное|--- лист|^\(|"
+    r"^Вопрос\s*\d|^const\s|[?:]\s*$)",
     re.I,
 )
 
@@ -151,7 +152,7 @@ def main() -> None:
                where m.source_key like 'vuz:%'"""
         )
         for material_id, title, source_key, subject in cursor.fetchall():
-            if not JUNK.search(title or ""):
+            if not JUNK.search(title or "") and not (title or "")[:1].islower():
                 continue
             new_title = title_from_key(source_key)
             if not new_title or new_title.lower() == (title or "").lower():
