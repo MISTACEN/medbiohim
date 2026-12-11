@@ -51,3 +51,22 @@ export function matchRightChoices(
   }
   return values;
 }
+
+/**
+ * Готовит вопрос-соответствие к показу в попытке: делит `options` на колонки.
+ *
+ * RPC подготовки отдаёт `options` как в базе — обе колонки вместе, — а клиент
+ * не может их разделить: пометку `side` срезает нормализация. Из-за этого в
+ * «Оргхимия 3.8» вместо двух левых строк интерфейс рисовал пять (11.12).
+ */
+export function prepareMatchingQuestion<T extends Record<string, any>>(question: T): T {
+  if (!question || !isMatchQuestionType(question.type)) return question;
+  const raw = Array.isArray(question.options) ? (question.options as any[]) : [];
+  const rights = raw.filter((option) => option && typeof option === "object" && String(option.side ?? "") === "right");
+  if (!rights.length) return question;
+  const lefts = raw.filter((option) => !(option && typeof option === "object" && String(option.side ?? "") === "right"));
+  const matchRight =
+    (question as any).match_right ??
+    matchRightChoices(question.type, question.id, question.answer, rights);
+  return { ...question, options: lefts, ...(matchRight ? { match_right: matchRight } : {}) } as T;
+}
