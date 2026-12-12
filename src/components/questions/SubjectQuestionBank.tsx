@@ -8,6 +8,7 @@ import QuestionComments from "@/components/questions/QuestionComments";
 import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
 import TopicPractice from "@/components/questions/TopicPractice";
+import { KindFilter, TopicFilter, type TopicGroup } from "@/components/questions/QuestionFilters";
 
 const PAGE_SIZE = 20;
 
@@ -240,7 +241,7 @@ export default function SubjectQuestionBank({
   const [commentsOpen, setCommentsOpen] = useState<Record<string, boolean>>({});
   const [aiCopied, setAiCopied] = useState<Record<string, boolean>>({});
   // Модули (методички) и темы предмета — для фильтра банка по темам.
-  const [topicGroups, setTopicGroups] = useState<Array<{ id: string; title: string; topics: Array<{ id: string; title: string; count: number; solved?: number | null }> }>>([]);
+  const [topicGroups, setTopicGroups] = useState<TopicGroup[]>([]);
   const [topicId, setTopicId] = useState("");
   // Активная тренировка по теме: id темы, для которой открыт тренажёр.
   const [practiceTopic, setPracticeTopic] = useState<string | null>(null);
@@ -412,53 +413,8 @@ export default function SubjectQuestionBank({
       ) : (
         <>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {KINDS.map((option) => {
-              const active = kind === option.value;
-              const count = counts[option.value];
-              return (
-                <button
-                  key={option.value || "all"}
-                  type="button"
-                  onClick={() => setKind(option.value)}
-                  className={
-                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition " +
-                    (active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
-                  }
-                >
-                  {option.label}
-                  {count != null && <span className={active ? "text-indigo-100" : "text-slate-400"}>{count}</span>}
-                </button>
-              );
-            })}
-            {topicGroups.length > 0 && (
-              <select
-                value={topicId}
-                onChange={(event) => setTopicId(event.target.value)}
-                className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 outline-none"
-                aria-label="Фильтр по теме"
-              >
-                <option value="">Все темы</option>
-                {topicGroups.map((group) => (
-                  <optgroup key={group.id} label={group.title}>
-                    {group.topics.map((topic) => (
-                      <option key={topic.id} value={topic.id}>
-                        {topic.title} ({topic.count}
-                        {typeof topic.solved === "number" ? ` · решено ${topic.solved}` : ""})
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            )}
-            {topicId && !practiceTopic && (
-              <button
-                type="button"
-                onClick={() => setPracticeTopic(topicId)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white"
-              >
-                Тренировать тему
-              </button>
-            )}
+            <KindFilter kinds={KINDS} value={kind} counts={counts} onChange={setKind} />
+            <TopicFilter groups={topicGroups} value={topicId} onChange={setTopicId} onPractice={() => setPracticeTopic(topicId)} />
             <label className="ml-auto flex min-w-[12rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 sm:max-w-xs">
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
               <input

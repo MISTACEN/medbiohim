@@ -45,6 +45,7 @@ import examQuestions from "./routes/exam-questions";
 import league from "./routes/league";
 import my from "./routes/my";
 import questions from "./routes/questions";
+import questionsPractice from "./routes/questions-practice";
 import favorites from "./routes/favorites";
 import notes from "./routes/notes";
 import notifications from "./routes/notifications";
@@ -251,6 +252,7 @@ v1.route("/exam-questions", gatedModule("subjects", examQuestions));
 // Лиги/рейтинг (2.10): недельный топ по activity_events, очки пишет service_role.
 v1.route("/league", league);
 v1.route("/my", studentOnly(my));
+v1.route("/questions", gatedModule("subjects", questionsPractice));
 v1.route("/questions", gatedModule("subjects", questions));
 v1.route("/favorites", studentOnly(favorites));
 // Совместимость: старые клиенты и страница закладок зовут /bookmarks.

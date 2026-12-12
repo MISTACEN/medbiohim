@@ -192,8 +192,8 @@ export default function TopicPractice({
           const showWrong = Boolean(verdict) && isPicked && !isRight;
           const className = [
             "flex min-h-[48px] w-full items-start gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition",
-            showRight ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-              : showWrong ? "border-rose-400 bg-rose-50 text-rose-900"
+            showRight ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
+              : showWrong ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
                 : isPicked ? "border-indigo-600 bg-indigo-50 text-indigo-900"
                   : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50",
           ].join(" ");
@@ -220,7 +220,7 @@ export default function TopicPractice({
         </button>
       ) : (
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p className={"flex items-center gap-2 text-sm font-bold " + (verdict.is_correct === true ? "text-emerald-700" : verdict.is_correct === false ? "text-rose-700" : "text-slate-700")}>
+          <p className={"flex items-center gap-2 text-sm font-bold " + (verdict.is_correct === true ? "text-[var(--status-ok-fg)]" : verdict.is_correct === false ? "text-[var(--status-critical-fg)]" : "text-slate-700")}>
             {verdict.is_correct === true ? <CheckCircle2 className="h-4 w-4" /> : verdict.is_correct === false ? <XCircle className="h-4 w-4" /> : null}
             {verdict.is_correct === true ? "Верно" : verdict.is_correct === false ? "Неверно" : "Сверьте с эталоном"}
           </p>

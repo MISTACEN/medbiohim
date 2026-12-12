@@ -1,0 +1,171 @@
+import { Hono } from "hono";
+import type { Env } from "../env";
+import { ok, fail, requestId } from "../lib/response";
+import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { createServiceClient } from "../lib/supabase";
+import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { decideQuestionAnswerReveal, questionInOpenAttempt } from "./question-answer-gate";
+
+/**
+ * Тренировка по теме: отдельный контур банка вопросов.
+ *
+ * Банк (`/questions`) отдаёт эталон сразу — по нему готовятся. Здесь эталона
+ * в разметке нет: вердикт, верный вариант и объяснение приходят только после
+ * ответа, а результат пишется в `user_question_states` — на нём держится и
+ * подпись «решено M» в оглавлении тем, и будущая SRS-очередь.
+ *
+ * Файл отделён от questions.ts по архитектурному бюджету (400 строк).
+ */
+const practice = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+practice.get("/practice", requireAuth, async (c) => {
+  const rid = requestId();
+  const supabase = c.get("supabase");
+  const readDb = createServiceClient(c.env) ?? supabase;
+  const userId = c.get("user").id;
+  const subjectId = String(c.req.query("subject_id") || "").trim();
+  const topicId = String(c.req.query("topic_id") || "").trim();
+  const rawLimit = Number(c.req.query("limit") || 10);
+  const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 10, 1), 30);
+  const mode = String(c.req.query("mode") || "new");
+  if (!UUID.test(subjectId) || !UUID.test(topicId)) {
+    const { body, status } = fail("VALIDATION_ERROR", "subject_id and topic_id required", 422, rid);
+    return c.json(body, status as 422);
+  }
+  try {
+    // «Новые» — те, где студент ещё не отвечал верно: иначе тренировка
+    // выдавала бы те же вопросы, что он уже закрыл.
+    let solvedIds: string[] = [];
+    if (mode !== "all") {
+      const { data: states } = await readDb
+        .from("user_question_states")
+        .select("question_id,status")
+        .eq("user_id", userId)
+        .eq("status", "completed")
+        .limit(1000);
+      solvedIds = ((states || []) as any[]).map((row) => String(row.question_id)).filter((id) => UUID.test(id));
+    }
+    let query = readDb
+      .from("questions")
+      .select("id,text,type,options,topic_id,module_id,subject_id,difficulty")
+      .eq("subject_id", subjectId)
+      .eq("topic_id", topicId)
+      .eq("is_published", true)
+      .is("archived_at", null);
+    if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
+    const { data, error } = await query.order("id", { ascending: true }).limit(limit);
+    if (error) throw error;
+    const items = ((data || []) as any[]).map((row) => {
+      const normalized = normalizeQuestion(
+        { type: row.type, text: row.text, answer: row.answer, options: row.options },
+        { extractTextOptions: true },
+      );
+      return {
+        id: row.id,
+        stem: normalized.text,
+        text: normalized.text,
+        type: normalized.type,
+        difficulty: row.difficulty ?? null,
+        topic_id: row.topic_id,
+        subject_id: row.subject_id,
+        is_closed: normalized.is_closed,
+        allow_multiple: normalized.allow_multiple,
+        requires_order: normalized.order_indexes.length > 0,
+        options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
+      };
+    });
+    return c.json(ok({ items, mode, limit }, rid));
+  } catch (error) {
+    console.error("[questions:practice]", error);
+    const { body, status } = fail("DB_UNAVAILABLE", "Тренировка недоступна", 503, rid);
+    return c.json(body, status as 503);
+  }
+});
+
+practice.post("/answer", requireAuth, async (c) => {
+  const rid = requestId();
+  const supabase = c.get("supabase");
+  const readDb = createServiceClient(c.env) ?? supabase;
+  const userId = c.get("user").id;
+  let payload: any = {};
+  try { payload = await c.req.json(); } catch {}
+  const questionId = String(payload.question_id || "").trim();
+  const selected = Array.isArray(payload.selected_indexes)
+    ? payload.selected_indexes.map((n: any) => Number(n)).filter((n: number) => Number.isInteger(n) && n >= 0).slice(0, 20)
+    : [];
+  const freeText = String(payload.text || "").trim().slice(0, 2000);
+  if (!UUID.test(questionId)) {
+    const { body, status } = fail("VALIDATION_ERROR", "question_id required", 422, rid);
+    return c.json(body, status as 422);
+  }
+  try {
+    const { data, error } = await readDb
+      .from("questions")
+      .select("id,type,text,answer,options,explanation,subject_id,topic_id,is_published")
+      .eq("id", questionId)
+      .eq("is_published", true)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      const { body, status } = fail("NOT_FOUND", "Question not found", 404, rid);
+      return c.json(body, status as 404);
+    }
+    const normalized = normalizeQuestion(
+      { type: (data as any).type, text: (data as any).text, answer: (data as any).answer, options: (data as any).options },
+      { extractTextOptions: true },
+    );
+    const correctSorted = [...normalized.correct_indexes].sort((a, b) => a - b);
+    const selectedSorted = [...selected].sort((a, b) => a - b);
+    const isCorrect = correctSorted.length
+      ? selectedSorted.length === correctSorted.length && selectedSorted.every((v, i) => v === correctSorted[i])
+      : null;
+    // Свободный ответ машина не судит: сохраняем как есть, вердикт — «сам сверь».
+    const answeredText = freeText || publicOptions(normalized, true)
+      .filter((option: any) => selected.includes(Number(option.index)))
+      .map((option: any) => option.label || option.text || "")
+      .join("; ");
+    const revealAnswers = decideQuestionAnswerReveal(
+      await questionInOpenAttempt(supabase, userId, questionId),
+    );
+    // Состояние вопроса: закрыт навсегда только при верном ответе. Неверный —
+    // in_progress, чтобы вопрос вернулся в тренировку и в SRS-очередь.
+    const status = isCorrect === true ? "completed" : "in_progress";
+    const writer = createServiceClient(c.env);
+    if (writer) {
+      const { error: stateError } = await writer
+        .from("user_question_states")
+        .upsert(
+          {
+            user_id: userId,
+            question_id: questionId,
+            status,
+            personal_answer: answeredText || null,
+            last_seen_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id,question_id" },
+        );
+      if (stateError) console.error("[questions:answer:state]", stateError);
+    }
+    return c.json(ok({
+      question_id: questionId,
+      status,
+      is_correct: revealAnswers ? isCorrect : null,
+      ...(revealAnswers
+        ? {
+            correct_indexes: correctSorted,
+            correct_keys: normalized.correct_keys,
+            answer_display: normalized.answer_display || "",
+            explanation: String((data as any).explanation || "") || null,
+          }
+        : { answer_hidden: true }),
+    }, rid));
+  } catch (error) {
+    console.error("[questions:answer]", error);
+    const { body, status } = fail("DB_UNAVAILABLE", "Не удалось проверить ответ", 503, rid);
+    return c.json(body, status as 503);
+  }
+});
+
+
+export default practice;
