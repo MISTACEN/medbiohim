@@ -539,7 +539,7 @@ export default function SubjectQuestionBank({
             </ol>
           )}
 
-          {total > PAGE_SIZE && (
+          {!practiceTopic && total > PAGE_SIZE && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
               <span className="inline-flex flex-wrap items-center gap-2">
                 Вопросы {from}–{to} из {total}
