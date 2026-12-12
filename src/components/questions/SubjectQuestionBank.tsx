@@ -309,7 +309,12 @@ export default function SubjectQuestionBank({
   useEffect(() => {
     if (!subjectId) return;
     if (initialMode === "weak") setPractice({ mode: "weak" });
-    else if (initialTopicId) setPractice({ topicId: initialTopicId, mode: "new" });
+    else if (initialTopicId) {
+      // Тема должна быть выбрана и в фильтре: иначе после закрытия тренировки
+      // селект показывал «Все темы» и терял контекст.
+      setTopicId(initialTopicId);
+      setPractice({ topicId: initialTopicId, mode: "new" });
+    }
   }, [subjectId, initialMode, initialTopicId]);
 
   // Если в основном банке вопросов пусто, сразу показываем архив.
