@@ -483,6 +483,8 @@ export const endpoints = {
   features: {
     search: (query?: string): string => withQuery("/search", query),
     searchSuggest: (query?: string): string => withQuery("/search/suggest", query),
+    references: (query?: string): string => withQuery("/references", query),
+    reference: (id: string): string => `/references/${enc(id)}`,
     calculators: (): string => "/calculators",
     calculatorCompute: (id: string): string => `/calculators/${enc(id)}/compute`,
     srsSummary: (): string => "/srs/summary",

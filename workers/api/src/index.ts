@@ -64,6 +64,7 @@ import accountData from "./routes/export";
 import presence from "./routes/presence";
 import community from "./routes/community";
 import calculators from "./routes/calculators";
+import references from "./routes/references";
 import ai from "./routes/ai";
 import aiConfig from "./routes/ai-config";
 import chemistry from "./routes/chemistry";
@@ -289,6 +290,8 @@ v1.route("/staff", gatedModule("group", staff));
 v1.route("/teacher", teacher);
 v1.route("/access", access);
 v1.route("/calculators", gatedModule("calculators", calculators));
+// Справочник терминов предмета (Ф9-17): открывается из карточки задания.
+v1.route("/references", gatedModule("subjects", references));
 v1.route("/ai", gatedModule("tutor", ai));
 // BYOM: «Своя ИИ-модель» пользователя (шифрованный ключ, OpenAI-compatible/Claude).
 v1.route("/ai/config", gatedModule("tutor", aiConfig));
