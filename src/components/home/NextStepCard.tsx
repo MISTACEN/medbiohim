@@ -63,7 +63,9 @@ export default function NextStepCard() {
 
   const copy = COPY[step.kind];
   const Icon = copy.icon;
-  const topicTitle = step.kind === "marathon"
+  const topicTitle = step.kind === "lab"
+    ? "Лабораторные опыты"
+    : step.kind === "marathon"
     ? step.topics.map((topic) => topic.title).slice(0, 3).join(" · ") || "пройденные с ошибками темы"
     : step.topic?.title || "банк вопросов";
   const subtitle = step.kind === "lab"
