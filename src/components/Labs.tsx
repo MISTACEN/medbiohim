@@ -34,7 +34,8 @@ export default function Labs({ sessionId, subject }: LabsProps) {
   // «доступных работ пока нет».
   const [available, setAvailable] = useState<boolean | null>(null);
   const [active, setActive] = useState<LoadedSession | null>(null);
-  const [currentAnswer, setCurrentAnswer] = useState("");
+  // Ответ у каждого шага свой: общий стейт заливал текст во все карточки сразу.
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +89,7 @@ export default function Labs({ sessionId, subject }: LabsProps) {
     await loadSession(result.data.session.id);
   }
 
-  async function handleSubmitAnswer(checkpointId: string, answerText: string) {
+  async function handleSubmitAnswer(checkpointId: string, answerText: string, kind: "value" | "text") {
     if (!answerText.trim()) return;
     setSubmitting(true);
     setError(null);
@@ -96,7 +97,9 @@ export default function Labs({ sessionId, subject }: LabsProps) {
       method: "POST",
       body: JSON.stringify({
         checkpoint_id: checkpointId,
-        answers: [{ text: answerText.trim() }],
+        // quiz/calculation проверяются по value (эталон — вариант или число),
+        // открытые ответы уходят как text и оцениваются по смыслу.
+        answers: [{ [kind]: answerText.trim() }],
       }),
     });
     setSubmitting(false);
@@ -104,7 +107,7 @@ export default function Labs({ sessionId, subject }: LabsProps) {
       setError(errorMessage(result.error));
       return;
     }
-    setCurrentAnswer("");
+    setAnswers((prev) => ({ ...prev, [checkpointId]: "" }));
     if (active) await loadSession(active.session.id);
   }
 
@@ -125,7 +128,7 @@ export default function Labs({ sessionId, subject }: LabsProps) {
       return;
     }
     setActive(null);
-    setCurrentAnswer("");
+    setAnswers({});
     await loadTemplates();
   }
 
@@ -166,9 +169,9 @@ export default function Labs({ sessionId, subject }: LabsProps) {
               <CheckpointCard
                 key={checkpoint.id}
                 checkpoint={checkpoint}
-                currentAnswer={checkpoint.has_result ? "" : currentAnswer}
-                onAnswerChange={setCurrentAnswer}
-                onSubmit={() => void handleSubmitAnswer(checkpoint.id, currentAnswer)}
+                currentAnswer={answers[checkpoint.id] || ""}
+                onAnswerChange={(value) => setAnswers((prev) => ({ ...prev, [checkpoint.id]: value }))}
+                onSubmit={(kind) => void handleSubmitAnswer(checkpoint.id, answers[checkpoint.id] || "", kind)}
                 disabled={Boolean(checkpoint.has_result) || submitting}
               />
             ))}
@@ -263,17 +266,35 @@ function CheckpointCard({
   checkpoint: Checkpoint;
   currentAnswer: string;
   onAnswerChange: (text: string) => void;
-  onSubmit: () => void;
+  onSubmit: (kind: "value" | "text") => void;
   disabled: boolean;
 }) {
+  // Вид ответа берём из шага: варианты — кнопки, расчёт — число, остальное — текст.
+  const snapshot = (checkpoint.question_snapshot || {}) as {
+    prompt?: string | null;
+    options?: unknown;
+    explain?: string | null;
+  };
+  const options = Array.isArray(snapshot.options) ? snapshot.options.map((option) => String(option)) : [];
+  const isCalculation = checkpoint.checkpoint_type === "calculation";
+  const isChoice = checkpoint.checkpoint_type === "quiz" && options.length > 0;
+  const kind: "value" | "text" = isChoice || isCalculation ? "value" : "text";
+  const verdict = checkpoint.has_result
+    ? checkpoint.is_correct === true
+      ? { label: "Верно", className: "correct" }
+      : checkpoint.is_correct === false
+        ? { label: "Неверно", className: "wrong" }
+        : { label: "На проверке", className: "pending" }
+    : null;
+
   return (
     <div className={`checkpoint-card ${checkpoint.has_result ? "answered" : ""}`}>
       <div className="checkpoint-header">
         <h4>
           {checkpoint.checkpoint_order}. {checkpoint.title}
         </h4>
-        <span className={`status-badge ${checkpoint.grading_status || ""}`}>
-          {checkpoint.grading_status || "Новый"}
+        <span className={`status-badge ${verdict?.className || checkpoint.grading_status || ""}`}>
+          {verdict?.label || checkpoint.grading_status || "Новый"}
         </span>
       </div>
 
@@ -281,14 +302,42 @@ function CheckpointCard({
 
       {!checkpoint.has_result && !disabled && (
         <div className="answer-form">
-          <textarea
-            value={currentAnswer}
-            onChange={(event) => onAnswerChange(event.target.value)}
-            placeholder="Введите ваш ответ здесь..."
-            rows={4}
-            className="answer-textarea"
-          />
-          <button onClick={onSubmit} disabled={!currentAnswer.trim()} className="btn btn-primary">
+          {isChoice ? (
+            <div className="answer-options" role="radiogroup" aria-label={checkpoint.title}>
+              {options.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={currentAnswer === option}
+                  onClick={() => onAnswerChange(option)}
+                  className={`answer-option ${currentAnswer === option ? "selected" : ""}`}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          ) : isCalculation ? (
+            <input
+              type="number"
+              inputMode="decimal"
+              step="any"
+              value={currentAnswer}
+              onChange={(event) => onAnswerChange(event.target.value)}
+              placeholder="Число (можно с запятой)"
+              className="answer-input"
+              aria-label={checkpoint.title}
+            />
+          ) : (
+            <textarea
+              value={currentAnswer}
+              onChange={(event) => onAnswerChange(event.target.value)}
+              placeholder="Введите ваш ответ здесь..."
+              rows={4}
+              className="answer-textarea"
+            />
+          )}
+          <button onClick={() => onSubmit(kind)} disabled={!currentAnswer.trim()} className="btn btn-primary">
             Отправить ответ
           </button>
         </div>
@@ -302,10 +351,16 @@ function CheckpointCard({
               <p>{checkpoint.feedback}</p>
             </div>
           )}
+          {snapshot.explain && (
+            <div className="feedback">
+              <strong>Почему так:</strong>
+              <p>{snapshot.explain}</p>
+            </div>
+          )}
           <div className="score">
             Баллы:{" "}
             <strong>
-              {checkpoint.score ?? "—"} / {checkpoint.max_points}
+              {checkpoint.score ?? "—"} / {checkpoint.max_score ?? checkpoint.max_points}
             </strong>
           </div>
         </div>

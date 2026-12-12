@@ -62,8 +62,10 @@ export interface Checkpoint {
   is_mandatory: boolean;
   has_result?: boolean;
   score?: number;
+  max_score?: number;
+  is_correct?: boolean | null;
   grading_status?: GradingStatus;
-  feedback?: string;
+  feedback?: string | null;
   created_at: string;
 }
 

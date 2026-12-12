@@ -66,6 +66,10 @@ labs.get("/:sessionId", requireAuth, async (c) => {
         ...cp,
         has_result: !!result,
         score: result?.score || null,
+        max_score: result?.max_score || cp.max_points || null,
+        // Вердикт и объяснение нужны карточке: без них студент видел «Проверено» без результата.
+        is_correct: result ? Boolean(result.is_correct) : null,
+        feedback: result?.feedback ?? null,
         grading_status: result?.grading_status || null
       };
     }) || [];
