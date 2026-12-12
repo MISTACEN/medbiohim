@@ -128,6 +128,19 @@ describe("нормализация серверного payload", () => {
     expect(question.orderIndexes).toEqual([0, 2, 1]);
   });
 
+  it("ряд восстанавливается из эталона-цифр без order_indexes", () => {
+    const question = normalizeQuestion({
+      type: "mcq",
+      text: "Укажите ряд в порядке увеличения кислотности",
+      options: ["фенол", "п-аминофенол", "нитрофенол"],
+      answer: "213",
+      is_closed: true,
+    });
+    expect(question.requiresOrder).toBe(true);
+    expect(question.orderIndexes).toEqual([1, 0, 2]);
+    expect(question.answerDisplay).toContain("→");
+  });
+
   it("экзаменационный вид скрывает эталон и признаки правильности", () => {
     const pub = toPublicQuestion(normalizeQuestion(closedPayload));
     expect(pub.options.every((option) => option.correct === undefined)).toBe(true);

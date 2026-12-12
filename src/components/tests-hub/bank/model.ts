@@ -9,6 +9,8 @@ export type BankQuestion = {
   type?: string;
   is_closed?: boolean | null;
   requires_order?: boolean;
+  /** Правая колонка задания на соответствие (приходит с сервера). */
+  match_right?: unknown[];
   topicTitle?: string | null;
   /** Разбор кафедры: у банков второй методички он есть почти у каждого вопроса. */
   explanation?: string | null;

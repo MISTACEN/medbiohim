@@ -163,6 +163,29 @@ test("вопрос на последовательность сохраняет 
   assert.equal(gradeClosedAnswer(question, "123").is_correct, false);
 });
 
+test("ряд из методички: варианты-вещества, ответ цифрами", () => {
+  // Так вопросы лежат в базе после переноса: ключи 1–3, эталон «213».
+  const question = normalizeQuestion({
+    type: "mcq",
+    text: "Укажите ряд соединений в порядке увеличения кислотности",
+    answer: "213",
+    options: [
+      { key: "1", label: "фенол" },
+      { key: "2", label: "п-аминофенол" },
+      { key: "3", label: "нитрофенол" },
+    ],
+  });
+  assert.equal(question.requires_order, true);
+  assert.deepEqual(question.order_indexes, [1, 0, 2]);
+  assert.deepEqual(question.correct_keys, []);
+  assert.match(question.answer_display, /→/);
+  // Попытка присылает ключи через «;», подготовка — JSON-массивом.
+  assert.equal(gradeClosedAnswer(question, "2;1;3").is_correct, true);
+  assert.equal(gradeClosedAnswer(question, JSON.stringify(["2", "1", "3"])).is_correct, true);
+  assert.equal(gradeClosedAnswer(question, "1;2;3").is_correct, false);
+  assert.deepEqual(gradeClosedAnswer(question, "2;1;3").correct_keys, ["2", "1", "3"]);
+});
+
 test("пустой эталон даёт pending, а не «неверно»", () => {
   const question = normalizeQuestion({
     type: "mcq",

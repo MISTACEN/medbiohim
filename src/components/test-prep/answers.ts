@@ -56,7 +56,13 @@ export function selectedKeys(q: any, value: string | undefined): string[] {
     const key = optionKey(option, index);
     lookup.set(key.trim().toLowerCase(), key);
     lookup.set(optionLabel(option).trim().toLowerCase(), key);
-    lookup.set(String(index), key);
+  });
+  // Индекс варианта — только если такого токена ещё нет: у вопросов методичек
+  // ключи и есть цифры «1», «2», «3», и индекс 1 перезаписывал ключ «1» ключом
+  // второго варианта. Из-за этого ответ «2;1;3» превращался в «3;2».
+  options.forEach((option, index) => {
+    const token = String(index);
+    if (!lookup.has(token)) lookup.set(token, optionKey(option, index));
   });
   const result: string[] = [];
   for (const token of parseSelection(value)) {
@@ -71,7 +77,24 @@ export function correctKeys(q: any, grading?: any): string[] {
     return grading.correct_keys.map(String);
   }
   const options: QuestionOption[] = Array.isArray(q?.options) ? q.options : [];
-  return options.flatMap((option, index) => (optionCorrect(option) ? [optionKey(option, index)] : []));
+  const flagged = options.flatMap((option, index) => (optionCorrect(option) ? [optionKey(option, index)] : []));
+  if (flagged.length) return flagged;
+  // Задание «расставьте по порядку»: эталон в базе — ряд цифр («213»),
+  // по цифре на вариант. Порядок массива здесь и есть верный порядок.
+  const answer = String(q?.answer ?? "").trim();
+  if (
+    q?.requires_order &&
+    options.length > 1 &&
+    answer.length === options.length &&
+    /^[1-9][0-9]*$/.test(answer)
+  ) {
+    const keys = answer.split("").map((digit) => {
+      const index = Number(digit) - 1;
+      return index >= 0 && index < options.length ? optionKey(options[index], index) : "";
+    });
+    if (keys.every(Boolean) && new Set(keys).size === keys.length) return keys;
+  }
+  return [];
 }
 
 export function sameSet(a: string[], b: string[]): boolean {
@@ -111,12 +134,14 @@ export function etalonDisplay(q: any, grading?: any): string {
   const options: QuestionOption[] = Array.isArray(q?.options) ? q.options : [];
   const keys = correctKeys(q, grading);
   if (keys.length) {
+    // Порядок показываем стрелкой: «2) фенол → 1) п-аминофенол».
+    const separator = q?.requires_order ? " → " : "; ";
     return keys
       .map((key) => {
         const index = options.findIndex((option, i) => optionKey(option, i) === key);
         return index >= 0 ? `${key}) ${optionLabel(options[index])}` : key;
       })
-      .join("; ");
+      .join(separator);
   }
   return String(q?.answer || "").trim();
 }

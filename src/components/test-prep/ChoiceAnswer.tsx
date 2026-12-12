@@ -15,11 +15,15 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
     displayEntries,
     correctOptionKeys,
     isMulti,
+    isOrdering,
     selectedOptionKeys,
     revealAnswers,
     partial,
     isChecking,
   } = view;
+  // Ряд засчитывается только целиком: пока расставлены не все варианты,
+  // отправлять нечего — иначе проверка ругалась «частично верно».
+  const ready = isOrdering ? selectedOptionKeys.length === options.length : selectedOptionKeys.length > 0;
 
   return (
     <>
@@ -102,19 +106,23 @@ export function ChoiceAnswer({ page, view }: { page: PreparationController; view
         <SafeCtaBar active>
           <button
             type="button"
-            disabled={isChecking || selectedOptionKeys.length === 0}
+            disabled={isChecking || !ready}
             onClick={() => void answer(JSON.stringify(selectedOptionKeys))}
             className="btn-primary inline-flex min-h-11 items-center justify-center"
           >
             {isChecking
               ? "Проверяем…"
-              : experience === "prepare"
-                ? isMulti
-                  ? "Проверить выбор"
-                  : "Проверить ответ"
-                : isMulti
-                  ? "Сохранить выбор"
-                  : "Сохранить ответ"}
+              : isOrdering
+                ? experience === "prepare"
+                  ? "Проверить порядок"
+                  : "Сохранить порядок"
+                : experience === "prepare"
+                  ? isMulti
+                    ? "Проверить выбор"
+                    : "Проверить ответ"
+                  : isMulti
+                    ? "Сохранить выбор"
+                    : "Сохранить ответ"}
           </button>
           {q.requires_order && selectedOptionKeys.length > 0 && (
             <button

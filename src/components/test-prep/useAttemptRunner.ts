@@ -106,7 +106,10 @@ export function useAttemptRunner(testId: string) {
   // Мультивыбор определяем по метаданным вопроса (`multi`, `type`,
   // `allow_multiple`) и по вердикту сервера, если он уже пришёл. Флаги
   // `option.correct` до сдачи не приходят — на них рассчитывать нельзя.
-  const isMulti = isMultiChoiceQuestion(q, q ? grading[q.id] : undefined);
+  // Задание «расставьте по порядку»: вариантов несколько, но верных не один,
+  // а целый ряд — поэтому выбор ведётся как мультивыбор, а ответ уходит как есть.
+  const ordering = q?.requires_order === true;
+  const isMulti = ordering || isMultiChoiceQuestion(q, q ? grading[q.id] : undefined);
 
   function toggle(key: string) {
     if (!q || checked[q.id] || busy) return;
@@ -205,7 +208,7 @@ export function useAttemptRunner(testId: string) {
     loading, error, errorCode, reload, finished, attemptId,
     questions, q, idx, setIdx,
     answers, setAnswers, checked, grading,
-    options, entries, isClosed, isMulti,
+    options, entries, isClosed, isMulti, ordering,
     selectedKeys, gradingRow, answeredCount,
     wrongIds, chosenText, correctText, subjectSlug,
     cardsBusy, cardsNote, makeCards,

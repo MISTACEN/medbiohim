@@ -32,6 +32,7 @@ function verdictHeadline(view: QuestionView): string {
   if (view.unresolved) return "↻ Ответ сохранён; автоматическая проверка по эталону невозможна";
   if (view.correct) return "✓ Ответ засчитан";
   if (view.partial) return "◐ Частично верно: выбрана часть эталонных вариантов";
+  if (view.isOrdering) return "✗ Порядок не совпал с эталоном";
   return "✗ Ответ не засчитан";
 }
 

@@ -52,6 +52,12 @@ export function BankQuestions({ page }: Props) {
         {visibleQuestions.map((q: BankQuestion, i: number) => {
           const originalIndex = questions.findIndex((item) => item.id === q.id);
           const displayNumber = originalIndex >= 0 ? originalIndex + 1 : i + 1;
+          // Соответствие: строки вариантов — левая колонка, правые значения идут
+          // отдельным полем. Без него список выглядел обрезанным (только
+          // «Бренстеда / Льюиса» без Br₂, H₂, AlCl₃).
+          const matchRights = (Array.isArray(q.match_right) ? q.match_right : [])
+            .map((value) => String(value ?? "")).filter(Boolean);
+          const isMatchType = q.type === "match" || q.type === "matching";
           const correctOptions = q.options.filter(correctOf).map(labelOf);
           const hasStructuredAnswers = correctOptions.length > 0;
           const reference = String(q.answer_display || q.answer || "").trim();
@@ -97,6 +103,19 @@ export function BankQuestions({ page }: Props) {
                   );
                 })}
               </div>
+
+              {isMatchType && matchRights.length > 0 && (
+                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Правая колонка</div>
+                  <ul className="mt-1 flex flex-wrap gap-1.5 text-sm">
+                    {matchRights.map((right, ri) => (
+                      <li key={ri} className="rounded-full border border-slate-200 bg-white px-2 py-1">
+                        <span className="font-semibold">{String.fromCharCode(1040 + ri)}.</span> {right}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {q.is_closed && q.options.length === 0 && (
                 <div className="mt-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-sm text-[var(--status-warn-fg)]">

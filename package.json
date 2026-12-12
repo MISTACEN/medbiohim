@@ -45,7 +45,11 @@
     "stitch:install": "node scripts/stitch/install.mjs",
     "stitch:login": "node scripts/stitch/login.mjs",
     "stitch:check": "node scripts/stitch/check.mjs",
-    "stitch:tools": "node scripts/stitch/mcp.mjs tools"
+    "stitch:tools": "node scripts/stitch/mcp.mjs tools",
+    "chem:check-answers": "node tools/chem/check_answers_vs_book.mjs",
+    "chem:fix-ranking": "node tools/chem/fix_ranking_questions.mjs",
+    "chem:import-part2": "node tools/chem/import_part2_tests.mjs",
+    "chem:fix-correct": "node tools/chem/fix_missing_correct.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

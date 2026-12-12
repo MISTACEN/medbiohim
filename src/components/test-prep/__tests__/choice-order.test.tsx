@@ -20,6 +20,7 @@ function build(options: { key: string; label: string }[], requiresOrder: boolean
     displayEntries: options.map((option, index) => ({ option, key: option.key, index })),
     correctOptionKeys: new Set<string>(),
     isMulti: requiresOrder,
+    isOrdering: requiresOrder,
     selectedOptionKeys: selected,
     revealAnswers: false,
     partial: false,
@@ -63,5 +64,17 @@ describe("вопрос на упорядочивание", () => {
     render(<ChoiceAnswer page={page} view={view} />);
     screen.getByText("Сбросить порядок").click();
     expect(calls).toEqual(["2", "3"]);
+  });
+
+  it("кнопка проверки ждёт весь ряд: порядок из двух вариантов не отправить", () => {
+    const { page, view } = build(options, true, ["2", "3"]);
+    const { rerender } = render(<ChoiceAnswer page={page} view={view} />);
+    const partialButton = screen.getByRole("button", { name: "Проверить порядок" }) as HTMLButtonElement;
+    expect(partialButton.disabled).toBe(true);
+
+    const full = build(options, true, ["2", "3", "1"]);
+    rerender(<ChoiceAnswer page={full.page} view={full.view} />);
+    const readyButton = screen.getByRole("button", { name: "Проверить порядок" }) as HTMLButtonElement;
+    expect(readyButton.disabled).toBe(false);
   });
 });

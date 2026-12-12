@@ -141,9 +141,18 @@ export function normalizeQuestion(raw: ServerQuestionLike, settings: NormalizeSe
           : "open";
 
   const answer = raw.answer == null ? "" : String(raw.answer).trim();
-  const requiresOrder = raw.requires_order === true || orderIndexes.length > 0;
+  // Задание «расставьте по порядку»: сервер может не прислать order_indexes, но
+  // эталон-ряд («213») есть — по нему восстанавливаем верный порядок сами.
+  const orderFromAnswer = (() => {
+    if (orderIndexes.length || !/^[1-9][0-9]*$/.test(answer) || answer.length !== options.length) return [];
+    const indexes = answer.split("").map((digit) => Number(digit) - 1);
+    const valid = indexes.every((index) => index >= 0 && index < options.length);
+    return valid && new Set(indexes).size === indexes.length ? indexes : [];
+  })();
+  const effectiveOrder = orderIndexes.length ? orderIndexes : orderFromAnswer;
+  const requiresOrder = raw.requires_order === true || effectiveOrder.length > 0;
   const answerDisplay = reveal
-    ? String(raw.answer_display ?? "").trim() || buildDisplay(options, orderIndexes, correctIndexes, answer)
+    ? String(raw.answer_display ?? "").trim() || buildDisplay(options, effectiveOrder, correctIndexes, answer)
     : "";
 
   const visibleOptions: NormalizedOption[] = reveal
@@ -171,7 +180,7 @@ export function normalizeQuestion(raw: ServerQuestionLike, settings: NormalizeSe
     options: visibleOptions,
     correctKeys: reveal ? correctIndexes.map((index) => options[index]?.key).filter((key): key is string => Boolean(key)) : [],
     correctIndexes: reveal ? correctIndexes : [],
-    orderIndexes: reveal ? orderIndexes : [],
+    orderIndexes: reveal ? effectiveOrder : [],
     requiresOrder,
     allowMultiple: raw.allow_multiple === true || correctIndexes.length > 1,
     resolved,

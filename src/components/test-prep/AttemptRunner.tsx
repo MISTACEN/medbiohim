@@ -22,7 +22,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
     loading, error, finished,
     questions, q, idx, setIdx,
     answers, setAnswers, checked,
-    entries, isClosed, isMulti,
+    entries, isClosed, isMulti, ordering,
     selectedKeys, gradingRow, answeredCount,
     chosenText, correctText, subjectSlug,
     busy, toggle, answer, finish,
@@ -59,8 +59,18 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
         {isClosed && isMulti && !checked[q.id] ? (
           <div className="flex items-start gap-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-xs font-semibold text-[var(--status-warn-fg)]">
             <ListChecks className="mt-0.5 h-4 w-4 shrink-0" />
-            В этом вопросе несколько верных ответов — отметьте все подходящие.
+            {ordering
+              ? "Расставьте варианты по порядку — нажимайте их в нужной последовательности."
+              : "В этом вопросе несколько верных ответов — отметьте все подходящие."}
           </div>
+        ) : null}
+        {ordering && !checked[q.id] && selectedKeys.length > 0 ? (
+          <p className="text-xs text-[var(--muted-foreground)]">
+            Ваш ряд: {selectedKeys.map((key) => {
+              const entry = entries.find((item) => item.key === key);
+              return entry ? optionLabel(entry.option) : key;
+            }).join(" → ")}
+          </p>
         ) : null}
         {isClosed ? (
           <div className="space-y-2">
@@ -85,7 +95,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
                         ? (isCorrect ? "correct" : selected ? "wrong" : "idle")
                         : selected ? "selected" : "idle"
                   }
-                  badge={displayLetter ?? key} badgeVariant="square"
+                  badge={ordering && selected ? selectedKeys.indexOf(key) + 1 : (displayLetter ?? key)} badgeVariant="square"
                   leading={<input type={isMulti ? "checkbox" : "radio"} name={"a-" + q.id} checked={selected} disabled={checked[q.id]} onChange={() => toggle(key)} className="mt-1" />}>
                   <ChemRichText text={label} className="flex-1 space-y-1" />
                 </AnswerOption>

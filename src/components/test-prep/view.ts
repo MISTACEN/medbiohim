@@ -41,6 +41,8 @@ export type QuestionView = {
   correctKeysList: string[];
   correctOptionKeys: Set<string>;
   isMulti: boolean;
+  /** Задание-ряд: ответ — порядок всех вариантов, а не набор верных. */
+  isOrdering: boolean;
   selectedOptionKeys: string[];
   revealAnswers: boolean;
   partial: boolean;
@@ -148,19 +150,23 @@ export function questionView(args: {
     : !q.is_closed || options.length === 0) && !isCloze && !isMatch;
   const correctKeysList = correctKeys(q, serverGrading);
   const correctOptionKeys = new Set(correctKeysList);
-  const isMulti = !isOpen && (isMultiChoiceQuestion(q, serverGrading) || q.requires_order === true);
+  // Ряд — тоже «набираемый» ответ (клики добавляют варианты), но вердикт у
+  // него не «частично верно»: засчитывается только весь порядок целиком.
+  const isOrdering = q.requires_order === true;
+  const isMulti = !isOpen && (isMultiChoiceQuestion(q, serverGrading) || isOrdering);
   const selectedOptionKeys = selectedKeys(q, answers[q.id]);
   // Эталоны и цвета показываем только там, где это обещано режимом:
   // «Подготовка» — сразу, «Решение»/«Экзамен» — только после завершения.
   const revealAnswers = experience === "prepare";
   const scoreRaw = Number(serverGrading?.score);
   const partial =
-    (Number.isFinite(scoreRaw) && scoreRaw > 0 && scoreRaw < 1) ||
-    (revealAnswers &&
-      isMulti &&
-      selectedOptionKeys.length > 0 &&
-      selectedOptionKeys.length < correctKeysList.length &&
-      selectedOptionKeys.every((key) => correctOptionKeys.has(key)));
+    !isOrdering &&
+    ((Number.isFinite(scoreRaw) && scoreRaw > 0 && scoreRaw < 1) ||
+      (revealAnswers &&
+        isMulti &&
+        selectedOptionKeys.length > 0 &&
+        selectedOptionKeys.length < correctKeysList.length &&
+        selectedOptionKeys.every((key) => correctOptionKeys.has(key))));
   // В банке бывает не задан ни один верный вариант (импортированный вопрос без
   // эталона): такой вопрос нельзя показывать как ошибку студента.
   // Но если сервер уже вынес вердикт, ключ был — он просто не отдаётся в
@@ -218,6 +224,7 @@ export function questionView(args: {
     correctKeysList,
     correctOptionKeys,
     isMulti,
+    isOrdering,
     selectedOptionKeys,
     revealAnswers,
     partial,

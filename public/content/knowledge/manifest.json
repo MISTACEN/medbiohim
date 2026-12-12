@@ -628,7 +628,7 @@
       "bytes": 15574
     },
     "public/content/portals/mc-chem3-3-3-monoyadernye-areny.json": {
-      "sha256": "20d698ec88ab2c06516606d666841267b6ef719c9418978d5a5440707d20986b",
+      "sha256": "a35140f5cc6859c359adb07a3ab690bab89f29611b26fc27b51da97931d6d973",
       "bytes": 15292
     },
     "public/content/portals/mc-chem3-3-4-galogenproizvodnye-uglev.json": {
@@ -688,7 +688,7 @@
       "bytes": 14817
     },
     "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json": {
-      "sha256": "75ff8f61f6f15a5a990390575ef1b278dd0b688aec9c33888aa6e3b76ac5bbc4",
+      "sha256": "9ab4f83e555ae7882ad3cb8e0e74b29864c6065ad4e30556d71274be827a6b15",
       "bytes": 15484
     },
     "public/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json": {
@@ -696,7 +696,7 @@
       "bytes": 17173
     },
     "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json": {
-      "sha256": "7ecc6ccae8f2691240873f9c7c5dffdb5f0b5ee08e4cb589e7d91bc4da6329a7",
+      "sha256": "d5f17a294057802a21b2fa792d4124b36cf9a7cded090f3e9a2429f6aee2f2bb",
       "bytes": 19222
     },
     "public/content/portals/mc-orgchem-chem-kinetics.json": {
