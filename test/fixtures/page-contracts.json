@@ -71,6 +71,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/admin/answers": {
+      "page": "src/app/admin/answers/page.tsx",
+      "auth": "admin",
+      "maxRequests": 6,
+      "status": "contract",
+      "note": "редактор типов ответа (Ф9-07): один запрос списка + PUT через admin API"
+    },
     "/admin/api-logs": {
       "page": "src/app/admin/api-logs/page.tsx",
       "auth": "admin",

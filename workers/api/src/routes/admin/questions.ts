@@ -82,7 +82,9 @@ export function registerQuestions(admin: AdminApp) {
     if (!validText(text, 30000)) return error(c, rid, 422, "VALIDATION_ERROR", "Текст вопроса обязателен");
     // Тип — enum question_type в таблице questions: значений "multiple"/"short"
     // там нет, и апдейт падал бы на касте. Проверяем ровно то, что принимает БД.
-    if (!["mcq","open","problem","theory","practical"].includes(type)) {
+    // Тип — enum question_type: держим список ровно как в БД, иначе апдейт
+    // падает на касте. short/long появились в миграциях 2026121323…235000.
+    if (!["mcq","open","problem","theory","practical","matching","short_answer","long_answer"].includes(type)) {
       return error(c, rid, 422, "VALIDATION_ERROR", "Недопустимый тип вопроса для банка: " + type);
     }
     if (type === "mcq" || type === "multiple") {
@@ -93,9 +95,53 @@ export function registerQuestions(admin: AdminApp) {
       if (type === "mcq" && options.filter((option: any) => option.correct).length !== 1) return error(c, rid, 422, "VALIDATION_ERROR", "Для одиночного выбора должен быть один правильный вариант");
     } else if (options != null && !Array.isArray(options)) return error(c, rid, 422, "VALIDATION_ERROR", "options должен быть массивом");
     if (answer.length > 10000) return error(c, rid, 422, "VALIDATION_ERROR", "Ответ/объяснение не должен превышать 10000 символов");
+
+    // Короткий ответ: эталон — строка (цифры/слово), правило сравнения —
+    // answer_pattern {any_order}. Без эталона вопрос бессмысленен: проверять нечего.
+    let answerPattern: Record<string, unknown> | null = null;
+    if (type === "short_answer") {
+      if (!answer.trim()) return error(c, rid, 422, "VALIDATION_ERROR", "Для короткого ответа нужен эталон в поле «ответ»");
+      if (answer.trim().length > 200) return error(c, rid, 422, "VALIDATION_ERROR", "Эталон короткого ответа не должен превышать 200 символов");
+      const anyOrder = input?.answer_pattern?.any_order === true;
+      answerPattern = { any_order: anyOrder };
+    }
+
+    // Развёрнутый ответ: эталон по шагам. Вопрос без шагов опубликовать нельзя —
+    // иначе студент получит «0» без объяснения, а редактор — бессмысленный балл.
+    let solutionSteps: Array<{ text: string; keywords: string[] }> | null = null;
+    if (type === "long_answer") {
+      const rawSteps = input?.solution_steps;
+      if (!Array.isArray(rawSteps) || rawSteps.length < 2 || rawSteps.length > 12) {
+        return error(c, rid, 422, "VALIDATION_ERROR", "Для развёрнутого ответа нужно от 2 до 12 шагов эталона");
+      }
+      const parsed: Array<{ text: string; keywords: string[] }> = [];
+      for (const step of rawSteps) {
+        const text = String(step?.text || "").trim();
+        const keywords = Array.isArray(step?.keywords)
+          ? step.keywords.map((keyword: any) => String(keyword || "").trim()).filter(Boolean).slice(0, 10)
+          : [];
+        if (!text) return error(c, rid, 422, "VALIDATION_ERROR", "У каждого шага должен быть текст");
+        if (text.length > 500) return error(c, rid, 422, "VALIDATION_ERROR", "Текст шага не должен превышать 500 символов");
+        if (!keywords.length) return error(c, rid, 422, "VALIDATION_ERROR", "У каждого шага должен быть хотя бы один признак (по нему считается балл)");
+        parsed.push({ text, keywords });
+      }
+      solutionSteps = parsed;
+      if (input?.is_published === true && solutionSteps.length < 2) {
+        return error(c, rid, 422, "VALIDATION_ERROR", "Вопрос без шагов нельзя опубликовать как развёрнутый");
+      }
+    }
     // updated_at в questions нет (аудит ведётся через content_versions): раньше
     // апдейт с этим полем падал с 42703 и редактор отвечал «Не удалось сохранить вопрос».
-    const patch: Record<string, unknown> = { type, text, answer, options: options || [] };
+    const patch: Record<string, unknown> = {
+      type,
+      text,
+      answer,
+      options: type === "mcq" ? options || [] : [],
+      // Шаблоны не должны переживать смену типа: у mcq из старого long остались
+      // бы шаги, и студент увидел бы «эталон» к вопросу с вариантами.
+      answer_pattern: type === "short_answer" ? answerPattern : null,
+      solution_steps: type === "long_answer" ? solutionSteps : null,
+    };
     if (input?.is_published !== undefined) {
       if (typeof input.is_published !== "boolean") return error(c, rid, 422, "VALIDATION_ERROR", "is_published должен быть булевым значением");
       patch.is_published = input.is_published;
@@ -121,7 +167,7 @@ export function registerQuestions(admin: AdminApp) {
        *  Роль уже проверена gate(CONTENT_MODERATORS), поэтому повторяем операцию
        *  служебным клиентом (та же схема, что у анонсов в admin/shared.ts). */
       const readCurrent = (client: any) => client.from("questions")
-        .select("id,subject_id,module_id,topic_id,type,text,answer,options,difficulty,is_published,source_key,archived_at")
+        .select("id,subject_id,module_id,topic_id,type,text,answer,options,answer_pattern,solution_steps,difficulty,is_published,source_key,archived_at")
         .eq("id", id).maybeSingle();
       let currentResult = await readCurrent(scoped);
       if ((currentResult.error || !currentResult.data) && service) currentResult = await readCurrent(service);
