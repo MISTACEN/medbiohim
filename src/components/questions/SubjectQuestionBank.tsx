@@ -9,6 +9,7 @@ import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
 import TopicPractice from "@/components/questions/TopicPractice";
 import { KindFilter, TopicFilter, type TopicGroup } from "@/components/questions/QuestionFilters";
+import { useTopicPractice } from "@/components/questions/useTopicPractice";
 
 const PAGE_SIZE = 20;
 
@@ -248,9 +249,9 @@ export default function SubjectQuestionBank({
   const [aiCopied, setAiCopied] = useState<Record<string, boolean>>({});
   // Модули (методички) и темы предмета — для фильтра банка по темам.
   const [topicGroups, setTopicGroups] = useState<TopicGroup[]>([]);
-  const [topicId, setTopicId] = useState("");
-  // Активная тренировка: тема (или марафон по провалам — без темы).
-  const [practice, setPractice] = useState<{ topicId?: string; mode: "new" | "weak" } | null>(null);
+  // Тренировка (тема или марафон) и выбранная тема — из хука: он же читает
+  // ?topic=… / ?mode=weak, когда пришли из карточки «Что дальше».
+  const { practice, setPractice, topicId, setTopicId } = useTopicPractice({ subjectId, initialTopicId, initialMode });
   // Счётчик перезагрузок тем: после ответа обновляем «решено M» в оглавлении.
   const [topicsVersion, setTopicsVersion] = useState(0);
 
@@ -304,18 +305,6 @@ export default function SubjectQuestionBank({
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [subjectId, topicsVersion]);
-
-  // «Что дальше» ведёт сюда с ?topic=… / ?mode=weak — открываем сразу.
-  useEffect(() => {
-    if (!subjectId) return;
-    if (initialMode === "weak") setPractice({ mode: "weak" });
-    else if (initialTopicId) {
-      // Тема должна быть выбрана и в фильтре: иначе после закрытия тренировки
-      // селект показывал «Все темы» и терял контекст.
-      setTopicId(initialTopicId);
-      setPractice({ topicId: initialTopicId, mode: "new" });
-    }
-  }, [subjectId, initialMode, initialTopicId]);
 
   // Если в основном банке вопросов пусто, сразу показываем архив.
   useEffect(() => {
