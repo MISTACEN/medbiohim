@@ -42,6 +42,10 @@ export function publicQuestionRow(row: any, includeAnswer: boolean) {
     allow_multiple: normalized.allow_multiple,
     requires_order: normalized.order_indexes.length > 0,
     correct_keys: normalized.correct_keys,
+    // Шаблоны ответа — часть эталона: без них админский редактор показывал
+    // пустые поля и сохранение стирало шаги/признаки.
+    answer_pattern: row?.answer_pattern ?? null,
+    solution_steps: row?.solution_steps ?? null,
     has_answer: Boolean(String(normalized.answer || "").trim()),
   };
 }
