@@ -272,10 +272,17 @@ export default function SubjectQuestionBank({
 
   // Темы грузим один раз на предмет; фильтр по теме работает только при
   // известном subject_id (slug может охватывать несколько предметов).
+  // Сброс выбранной темы — только при смене предмета. Раньше он висел на
+  // эффекте загрузки тем, а тот перезапускается после каждого ответа в
+  // тренировке: выбранный раздел обнулялся на «Все темы» прямо посреди работы.
   useEffect(() => {
-    let cancelled = false;
     setTopicGroups([]);
     setTopicId("");
+    setPracticeTopic(null);
+  }, [subjectId]);
+
+  useEffect(() => {
+    let cancelled = false;
     if (!subjectId) return;
     listQuestionTopics(subjectId).then((result: any) => {
       if (cancelled) return;
