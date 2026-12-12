@@ -213,7 +213,7 @@ export function registerQuestions(admin: AdminApp) {
       }
 
       const update = (client: any) => client.from("questions").update(patch).eq("id", id)
-        .select("id,subject_id,module_id,topic_id,type,text,answer,options,difficulty,is_published,source_key,archived_at").maybeSingle();
+        .select("id,subject_id,module_id,topic_id,type,text,answer,options,answer_pattern,solution_steps,difficulty,is_published,source_key,archived_at").maybeSingle();
       let writeResult = await update(scoped);
       if ((writeResult.error || !writeResult.data) && service) writeResult = await update(service);
       if (writeResult.error) {
