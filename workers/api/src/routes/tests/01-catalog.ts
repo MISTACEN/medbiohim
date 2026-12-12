@@ -1,5 +1,6 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
+import { visibleTestIds } from "./assignment-gate";
 import { paginate, parsePage } from "../../lib/pagination";
 import { UUID, invalid, accessibleSubjectIds, normalizeChemistryItem } from "./shared";
 import { loadTestsCatalogCached } from "./catalog-snapshot";
@@ -50,7 +51,11 @@ tests.get("/", requireAuth, async (c) => {
     const catalog = await loadTestsCatalogCached(db, subjectId);
     const scopedIds = catalog.tests.map((item: any) => String(item.subject_id || "")).filter(Boolean);
     const allowedSubjectIds = await accessibleSubjectIds(db, user.id, scopedIds);
-    const items = catalog.tests.filter((item: any) => !item.subject_id || allowedSubjectIds.has(String(item.subject_id)));
+    const subjectItems = catalog.tests.filter((item: any) => !item.subject_id || allowedSubjectIds.has(String(item.subject_id)));
+    // Ф9-13: тест, выданный другой группе, в каталоге не появляется — иначе
+    // студент видел карточку, а на открытии получал 403.
+    const visibleTests = await visibleTestIds(db, user.id, subjectItems.map((item: any) => String(item.id)));
+    const items = subjectItems.filter((item: any) => visibleTests.has(String(item.id)));
     const counts = catalog.counts;
     const questionSets = catalog.questionSets;
     // Дубли банков: копией считается тест, на ≥90% состоящий из вопросов

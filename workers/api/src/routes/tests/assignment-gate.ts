@@ -64,6 +64,51 @@ async function assignedRows(db: any, userId: string, testId: string): Promise<As
   return rows;
 }
 
+/**
+ * Какие из перечисленных тестов студенту вообще видны (Ф9-13).
+ *
+ * Один проход по `test_assignments` на список, а не запрос на каждый тест:
+ * каталог отдаёт до 60 карточек, и поштучный гейт был бы 60 запросами.
+ * Тест без назначений открыт всем (подготовка), с назначениями — только
+ * своей группе или персональной выдаче.
+ */
+export async function visibleTestIds(db: any, userId: string, testIds: string[]): Promise<Set<string>> {
+  const ids = [...new Set(testIds.filter(Boolean))];
+  const visible = new Set<string>(ids);
+  if (!ids.length) return visible;
+  const { data: assignments, error } = await db
+    .from("test_assignments")
+    .select("id,test_id,group_id")
+    .in("test_id", ids)
+    .limit(2000);
+  if (error) throw error;
+  const rows = (assignments || []) as Array<{ id: string; test_id: string; group_id: string | null }>;
+  if (!rows.length) return visible;
+
+  const { data: memberships } = await db
+    .from("group_memberships").select("group_id")
+    .eq("user_id", userId).eq("is_active", true).limit(200);
+  const myGroups = new Set((memberships || []).map((row: any) => String(row.group_id)));
+  const { data: personal } = await db
+    .from("test_assignment_students").select("assignment_id")
+    .eq("student_id", userId).limit(500);
+  const myPersonal = new Set((personal || []).map((row: any) => String(row.assignment_id)));
+
+  const allowedTests = new Set<string>();
+  const assignedTests = new Set<string>();
+  for (const row of rows) {
+    const testId = String(row.test_id);
+    assignedTests.add(testId);
+    if (myPersonal.has(String(row.id)) || (row.group_id && myGroups.has(String(row.group_id)))) {
+      allowedTests.add(testId);
+    }
+  }
+  for (const testId of assignedTests) {
+    if (!allowedTests.has(testId)) visible.delete(testId);
+  }
+  return visible;
+}
+
 export async function assignmentGate(
   db: any,
   userId: string,
@@ -97,6 +142,34 @@ export async function assignmentGate(
   }
 
   return { ok: true };
+}
+
+/**
+ * Видимость теста для студента по назначениям (Ф9-13).
+ *
+ * Правило: назначений на тест нет — тест открыт всем (самостоятельная
+ * подготовка); назначения есть — тест видит только тот, кому его выдали
+ * (группа или персонально). Остальные получают 403, а не «тест не найден»:
+ * так видно, что работа существует, но выдана другой группе.
+ *
+ * `assignmentGate` этого не покрывал: он проверял только дедлайн и лимит
+ * попыток, поэтому тест, выданный группе B, спокойно открывался группой A.
+ */
+export type AssignmentVisibility = "open" | "allowed" | "denied";
+
+export async function assignmentVisibility(
+  db: any,
+  userId: string,
+  testId: string,
+): Promise<AssignmentVisibility> {
+  const { count, error } = await db
+    .from("test_assignments")
+    .select("id", { count: "exact", head: true })
+    .eq("test_id", testId);
+  if (error) throw error;
+  if (!Number(count || 0)) return "open";
+  const mine = await assignedRows(db, userId, testId);
+  return mine.length ? "allowed" : "denied";
 }
 
 /**

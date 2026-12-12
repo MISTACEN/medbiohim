@@ -284,9 +284,9 @@
     "/admin/variants": {
       "page": "src/app/admin/variants/page.tsx",
       "auth": "admin",
-      "maxRequests": 8,
+      "maxRequests": 12,
       "status": "contract",
-      "note": "сборка вариантов (Ф9-12): предмет, темы, пул из /questions и POST build-variants"
+      "note": "сборка вариантов (Ф9-12): предмет, темы, пул из /questions, build-variants, выдача группе (/teacher/test-assignments) и список групп"
     },
     "/admin/variants/[id]/print": {
       "page": "src/app/admin/variants/[id]/print/page.tsx",

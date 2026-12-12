@@ -10,8 +10,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, Printer, Shuffle } from "lucide-react";
-import { adminBuildTestVariants, listQuestionSubjects, listQuestionTopics, listQuestions } from "@/lib/api";
+import { adminBuildTestVariants, listQuestionSubjects, listQuestionTopics, listQuestions, listGroups } from "@/lib/api";
+import { createTestAssignment } from "@/lib/api/teacher";
 import { describeApiError } from "@/lib/errors";
+import VariantTopicPicker from "@/components/admin/VariantTopicPicker";
+import VariantBuiltList from "@/components/admin/VariantBuiltList";
 
 const SUBJECTS = [
   ["physiology", "Физиология"],
@@ -37,6 +40,8 @@ export default function AdminVariantsPage() {
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [built, setBuilt] = useState<BuiltTest[]>([]);
+  const [classGroups, setClassGroups] = useState<Array<{ id: string; name: string }>>([]);
+  const [assignTo, setAssignTo] = useState<Record<string, string>>({});
 
   // slug → subject_id: темы и пул вопросов привязаны к строке предмета.
   useEffect(() => {
@@ -64,6 +69,23 @@ export default function AdminVariantsPage() {
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [subjectId]);
+
+  useEffect(() => {
+    listGroups().then((result: any) => {
+      if (!result?.ok) return;
+      const items = (result.data?.items || result.data?.groups || []) as Array<{ id: string; name: string }>;
+      setClassGroups(items.filter((group) => group?.id));
+    }).catch(() => {});
+  }, []);
+
+  // Раздача (Ф9-13): назначение на группу; чужой группе тест вернёт 403.
+  async function assign(testId: string) {
+    const groupId = assignTo[testId];
+    if (!groupId) return;
+    const result: any = await createTestAssignment({ test_id: testId, group_ids: [groupId] });
+    if (!result?.ok) { setError(describeApiError(result?.error)); return; }
+    setNote(`Выдано: ${classGroups.find((group) => group.id === groupId)?.name || "группа"}. Студенты этой группы увидят тест, остальные получат 403.`);
+  }
 
   const poolTopics = useMemo(
     () => groups.flatMap((group) => group.topics).filter((topic) => pickedTopics.includes(topic.id)),
@@ -143,19 +165,7 @@ export default function AdminVariantsPage() {
 
       <div className="card p-4">
         <p className="text-sm font-semibold">Темы для пула {pickedTopics.length > 0 && <span className="text-slate-500">· выбрано {pickedTopics.length}</span>}</p>
-        <div className="mt-2 grid max-h-72 gap-1 overflow-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
-          {groups.map((group) => (
-            <div key={group.id} className="rounded-xl border border-[var(--border)] p-2">
-              <p className="mb-1 text-xs font-bold uppercase text-slate-500">{group.title}</p>
-              {group.topics.map((topic) => (
-                <label key={topic.id} className="flex min-h-[36px] items-start gap-2 text-xs">
-                  <input type="checkbox" checked={pickedTopics.includes(topic.id)} onChange={() => toggleTopic(topic.id)} className="mt-0.5" />
-                  <span>{topic.title} <span className="text-slate-400">({topic.count})</span></span>
-                </label>
-              ))}
-            </div>
-          ))}
-        </div>
+        <VariantTopicPicker groups={groups} picked={pickedTopics} onToggle={toggleTopic} />
       </div>
 
       {note && <div className="rounded-xl bg-[var(--status-ok-bg)] px-4 py-3 text-sm text-[var(--status-ok-fg)]">{note}</div>}
@@ -165,21 +175,13 @@ export default function AdminVariantsPage() {
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Shuffle className="h-4 w-4" />} Собрать вариант
       </button>
 
-      {built.length > 0 && (
-        <div className="card p-4" data-testid="built-variants">
-          <p className="text-sm font-semibold">Собранные варианты</p>
-          <ul className="mt-2 space-y-2">
-            {built.map((test) => (
-              <li key={test.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm">
-                <span>{test.title || "Вариант"}{test.variant ? ` · вариант ${test.variant}` : ""}{test.question_count ? ` · ${test.question_count} заданий` : ""} <span className="text-xs text-slate-400">{test.id.slice(0, 8)}</span></span>
-                <Link href={`/admin/variants/${test.id}/print`} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-slate-900 px-3 text-xs font-bold text-white">
-                  <Printer className="h-3.5 w-3.5" /> Печать
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <VariantBuiltList
+        built={built}
+        classGroups={classGroups}
+        assignTo={assignTo}
+        onPick={(testId, groupId) => setAssignTo((prev) => ({ ...prev, [testId]: groupId }))}
+        onAssign={(testId) => void assign(testId)}
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { createServiceClient } from "../../lib/supabase";
 import type { TestsRouter } from "./types";
 import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 import { matchRightChoices } from "./matching-payload";
+import { assignmentVisibility } from "./assignment-gate";
 
 export function registerBankRoutes(tests: TestsRouter) {
 tests.get("/preview/:id", requireAuth, async (c) => {
@@ -176,6 +177,13 @@ tests.get("/:id", requireAuth, async (c) => {
     if (!data) {
       const { body, status } = fail("NOT_FOUND", "Тест не найден или не опубликован", 404, rid);
       return c.json(body, status as 404);
+    }
+    // Ф9-13: тест, выданный другой группе, этой группе недоступен — 403.
+    // Проверяем до темы и эталона, чтобы «доступно» не зависело от состава.
+    const visibility = await assignmentVisibility(readDb, user.id, id);
+    if (visibility === "denied") {
+      const { body, status } = fail("FORBIDDEN", "Тест выдан другой группе", 403);
+      return c.json(body, status as 403);
     }
     if (data.subject_id) {
       const allowed = await accessibleSubjectIds(db, user.id, [String(data.subject_id)]);
