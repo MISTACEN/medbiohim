@@ -30,6 +30,10 @@ const SEGMENT_LABELS: Record<string, string> = {
   practice: "База вопросов",
   // У-316: под /tests/preparation/<id> крошка показывала сырой `preparation`.
   preparation: "Подготовка",
+  // /labs/game: было «labs / game» латиницей — это игровой модуль практикума.
+  labs: "Лабораторные",
+  game: "Игра",
+  simulations: "Симуляции",
   attempt: "Попытка",
   retest: "Пересдача",
   methodical: "Методички",
