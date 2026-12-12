@@ -50,11 +50,25 @@ nextStep.get("/next-step", requireAuth, async (c) => {
   try {
     const { data: profile } = await supabase
       .from("users")
-      .select("course_number,semester")
+      .select("course_number,semester,daily_target")
       .eq("id", user.id)
       .maybeSingle();
     const course = Number(profile?.course_number) || null;
     const semester = Number(profile?.semester) || null;
+
+    // Дневная норма и XP: считает SQL-функция me_today (миграция
+    // 20261213200000). Норма не блокирует учёбу — это только счётчик.
+    const target = Number(profile?.daily_target ?? 12);
+    const { data: todayRows } = await db.rpc("me_today", { p_user: user.id });
+    const today = ((todayRows || []) as any[])[0] || {};
+    const daily = {
+      target: Number.isFinite(target) ? target : 12,
+      answered: Number(today.answered_today) || 0,
+      correct: Number(today.correct_today) || 0,
+      xp_today: Number(today.xp_today) || 0,
+      xp_total: Number(today.xp_total) || 0,
+      done: (Number(today.answered_today) || 0) >= (Number.isFinite(target) ? target : 12),
+    };
 
     // Предмет своего курса и семестра; если профиль пуст — самый наполненный.
     let subjectQuery = db
@@ -75,7 +89,7 @@ nextStep.get("/next-step", requireAuth, async (c) => {
     }
     const subjectRows = (subjects || []) as any[];
     if (!subjectRows.length) {
-      return c.json(ok({ kind: "done", subject: null, topic: null, topics: [], question_count: 0, action_url: null }, rid));
+      return c.json(ok({ kind: "done", subject: null, topic: null, topics: [], question_count: 0, action_url: null, daily }, rid));
     }
 
     // Профиль ответов: 2000 последних — на практике это больше, чем студент
@@ -183,6 +197,7 @@ nextStep.get("/next-step", requireAuth, async (c) => {
         topics: weak,
         question_count: Math.min(MARATHON_SIZE, wrongIds.length),
         action_url: `${base}&mode=weak`,
+        daily,
       }, rid));
     }
 
@@ -194,7 +209,7 @@ nextStep.get("/next-step", requireAuth, async (c) => {
       // Нет тем с вопросами — вести некуда, но «всё закрыто» здесь неправда:
       // возвращаем kind=done только если студент что-то уже закрывал.
       const kind = stateRows.length ? "done" : "done";
-      return c.json(ok({ kind, subject: { id: subjectId, slug: subject.slug, name: subject.name }, topic: null, topics: [], question_count: 0, action_url: base }, rid));
+      return c.json(ok({ kind, subject: { id: subjectId, slug: subject.slug, name: subject.name }, topic: null, topics: [], question_count: 0, action_url: base, daily }, rid));
     }
     return c.json(ok({
       kind: stateRows.length ? "practice" : "start",
@@ -203,6 +218,7 @@ nextStep.get("/next-step", requireAuth, async (c) => {
       topics: [nextTopic],
       question_count: PRACTICE_SIZE,
       action_url: `${base}&topic=${nextTopic.id}`,
+      daily,
     }, rid));
   } catch (error) {
     console.error("[me:next-step]", error);

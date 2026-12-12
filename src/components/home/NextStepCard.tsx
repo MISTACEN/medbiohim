@@ -12,6 +12,8 @@ type NextStep = {
   topics: Array<{ id: string; title: string; wrong?: number }>;
   question_count: number;
   action_url: string | null;
+  /** Дневная норма и XP; норма не блокирует учёбу — только счётчик. */
+  daily?: { target: number; answered: number; correct: number; xp_today: number; xp_total: number; done: boolean };
 };
 
 const COPY: Record<NextStep["kind"], { label: string; title: string; icon: typeof Target }> = {
@@ -80,6 +82,20 @@ export default function NextStepCard() {
           </p>
           <h2 className="mt-1 text-base font-bold text-slate-900 dark:text-slate-100">{topicTitle}</h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-600 dark:text-slate-300">{subtitle}</p>
+          {step.daily && step.daily.target > 0 && (
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300" data-testid="next-step-daily">
+              <span className="font-bold text-slate-800 dark:text-slate-100">
+                {step.daily.done ? "Норма на сегодня выполнена" : `Сегодня ${step.daily.answered} из ${step.daily.target}`}
+              </span>
+              <span className="h-1.5 w-28 overflow-hidden rounded-full bg-white/70 dark:bg-slate-800">
+                <span
+                  className="block h-full rounded-full bg-indigo-600"
+                  style={{ width: `${Math.min(100, Math.round((step.daily.answered / step.daily.target) * 100))}%` }}
+                />
+              </span>
+              <span>+{step.daily.xp_today} XP за сегодня{step.daily.xp_total > step.daily.xp_today ? ` · всего ${step.daily.xp_total}` : ""}</span>
+            </div>
+          )}
         </div>
         {step.action_url && (
           <Link

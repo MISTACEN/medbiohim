@@ -218,6 +218,15 @@ practice.post("/answer", requireAuth, async (c) => {
           { onConflict: "user_id,question_id" },
         );
       if (stateError) console.error("[questions:answer:state]", stateError);
+      // XP: 10 за верный, 2 за попытку. Повтор на тот же вопрос не платит —
+      // уникальный индекс (user_id, kind, ref_id), дубль гасим по коду 23505.
+      const { error: xpError } = await writer.from("xp_events").insert({
+        user_id: userId,
+        kind: isCorrect === true ? "correct" : "answer",
+        points: isCorrect === true ? 10 : 2,
+        ref_id: questionId,
+      });
+      if (xpError && xpError.code !== "23505") console.error("[questions:answer:xp]", xpError);
     }
     return c.json(ok({
       question_id: questionId,

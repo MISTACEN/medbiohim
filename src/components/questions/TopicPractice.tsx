@@ -179,7 +179,7 @@ export default function TopicPractice({
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">{marathon ? "Марафон по провалам" : `Тренировка · ${topicTitle}`}</p>
           <p className="mt-0.5 text-xs text-slate-500">
-            Вопрос {index + 1} из {items.length} · верно {right}
+            {marathon ? `Осталось ${items.length - index}` : `Вопрос ${index + 1} из ${items.length}`} · верно {right}
           </p>
         </div>
         <button type="button" onClick={onClose} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-slate-200 text-slate-500" aria-label="Закрыть тренировку">

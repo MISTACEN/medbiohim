@@ -1,6 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { UUID } from "./shared";
+import { createServiceClient } from "../../lib/supabase";
 
 import type { LabsRouter } from "./types";
 
@@ -66,6 +67,19 @@ labs.post("/:sessionId/finish", requireAuth, async (c) => {
     if (updateError) {
       console.error("[labs:finish]", updateError);
       return c.json(fail("FINISH_FAILED", "Не удалось завершить сессию", 503, rid), 503);
+    }
+
+    // XP за зачтённую лабораторную: 25 баллов, один раз на сессию (ref_id =
+    // id сессии). Дубль гасим по 23505 — уникальный индекс xp_events_ref_once.
+    const writer = createServiceClient(c.env);
+    if (writer) {
+      const { error: xpError } = await writer.from("xp_events").insert({
+        user_id: user.id,
+        kind: "lab",
+        points: 25,
+        ref_id: sessionId,
+      });
+      if (xpError && xpError.code !== "23505") console.error("[labs:finish:xp]", xpError);
     }
 
     // Раньше ответ возвращал объект ДО обновления (status: in_progress) —
