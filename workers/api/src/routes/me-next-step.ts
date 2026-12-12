@@ -31,7 +31,9 @@ async function loadTopicTitles(db: any, ids: string[]): Promise<Map<string, Topi
   const unique = [...new Set(ids.filter(Boolean))].slice(0, 500);
   for (let i = 0; i < unique.length; i += 100) {
     const chunk = unique.slice(i, i + 100);
-    const { data } = await db.from("topics").select("id,title,subject_id").in("id", chunk);
+    // У topics нет subject_id: select с этой колонкой падал, и все темы в
+    // марафоне подписывались заглушкой «Тема».
+    const { data } = await db.from("topics").select("id,title").in("id", chunk);
     for (const row of (data || []) as any[]) {
       map.set(String(row.id), { id: String(row.id), title: String(row.title || "Тема"), subject_id: row.subject_id ?? null });
     }
