@@ -171,7 +171,7 @@ tests.get("/:id", requireAuth, async (c) => {
 
   try {
     const { data, error } = await db.from("tests")
-      .select("id,title,subject_id,module_id,topic_id,time_limit_sec,max_attempts,is_published,created_at,source_key,order_index")
+      .select("id,title,subject_id,module_id,topic_id,time_limit_sec,max_attempts,is_published,created_at,source_key,order_index,variant_number,variant_total")
       .eq("id", id).eq("is_published", true).is("archived_at", null).maybeSingle();
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Тест недоступен", 503, rid);
