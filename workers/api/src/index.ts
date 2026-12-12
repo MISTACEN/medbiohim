@@ -16,6 +16,7 @@ import { fail, requestId } from "./lib/response";
 import health from "./routes/health";
 import auth from "./routes/auth";
 import me from "./routes/me";
+import meNextStep from "./routes/me-next-step";
 import dashboard from "./routes/dashboard";
 import subjects from "./routes/subjects";
 import groups from "./routes/groups";
@@ -210,6 +211,7 @@ v1.post("/files/upload", (c) =>
 );
 
 v1.route("/auth", auth);
+v1.route("/me", gatedModule("subjects", meNextStep));
 v1.route("/me", me);
 v1.route("/dashboard", studentOnly(dashboard));
 v1.route("/subjects", gatedModule("subjects", subjects));

@@ -221,10 +221,16 @@ export default function SubjectQuestionBank({
   subjectId,
   subjectSlug,
   subjectName,
+  initialTopicId,
+  initialMode,
 }: {
   subjectId?: string;
   subjectSlug?: string;
   subjectName?: string;
+  /** Тема из URL (?topic=…): сразу открываем её тренировку. */
+  initialTopicId?: string;
+  /** Марафон по провалам (?mode=weak): панель открывается сама. */
+  initialMode?: "weak";
 }) {
   const [source, setSource] = useState<"bank" | "archive">("bank");
   const [archive, setArchive] = useState<PortalTicketBank | null>(null);
@@ -243,8 +249,8 @@ export default function SubjectQuestionBank({
   // Модули (методички) и темы предмета — для фильтра банка по темам.
   const [topicGroups, setTopicGroups] = useState<TopicGroup[]>([]);
   const [topicId, setTopicId] = useState("");
-  // Активная тренировка по теме: id темы, для которой открыт тренажёр.
-  const [practiceTopic, setPracticeTopic] = useState<string | null>(null);
+  // Активная тренировка: тема (или марафон по провалам — без темы).
+  const [practice, setPractice] = useState<{ topicId?: string; mode: "new" | "weak" } | null>(null);
   // Счётчик перезагрузок тем: после ответа обновляем «решено M» в оглавлении.
   const [topicsVersion, setTopicsVersion] = useState(0);
 
@@ -278,7 +284,7 @@ export default function SubjectQuestionBank({
   useEffect(() => {
     setTopicGroups([]);
     setTopicId("");
-    setPracticeTopic(null);
+    setPractice(null);
   }, [subjectId]);
 
   useEffect(() => {
@@ -298,6 +304,13 @@ export default function SubjectQuestionBank({
     }).catch(() => {});
     return () => { cancelled = true; };
   }, [subjectId, topicsVersion]);
+
+  // «Что дальше» ведёт сюда с ?topic=… / ?mode=weak — открываем сразу.
+  useEffect(() => {
+    if (!subjectId) return;
+    if (initialMode === "weak") setPractice({ mode: "weak" });
+    else if (initialTopicId) setPractice({ topicId: initialTopicId, mode: "new" });
+  }, [subjectId, initialMode, initialTopicId]);
 
   // Если в основном банке вопросов пусто, сразу показываем архив.
   useEffect(() => {
@@ -421,7 +434,7 @@ export default function SubjectQuestionBank({
         <>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <KindFilter kinds={KINDS} value={kind} counts={counts} onChange={setKind} />
-            <TopicFilter groups={topicGroups} value={topicId} onChange={setTopicId} onPractice={() => setPracticeTopic(topicId)} />
+            <TopicFilter groups={topicGroups} value={topicId} onChange={setTopicId} onPractice={() => setPractice({ topicId, mode: "new" })} />
             <label className="ml-auto flex min-w-[12rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 sm:max-w-xs">
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
               <input
@@ -433,21 +446,24 @@ export default function SubjectQuestionBank({
             </label>
           </div>
 
-          {practiceTopic && subjectId && (
+          {practice && subjectId && (
             <TopicPractice
               subjectId={subjectId}
-              topicId={practiceTopic}
+              topicId={practice.topicId}
+              mode={practice.mode}
               topicTitle={
-                topicGroups.flatMap((group) => group.topics).find((topic) => topic.id === practiceTopic)?.title || "тема"
+                practice.mode === "weak"
+                  ? "слабые темы"
+                  : topicGroups.flatMap((group) => group.topics).find((topic) => topic.id === practice.topicId)?.title || "тема"
               }
-              onClose={() => setPracticeTopic(null)}
+              onClose={() => setPractice(null)}
               onProgress={() => setTopicsVersion((value) => value + 1)}
             />
           )}
 
-          {error && !practiceTopic && <div className="mt-4 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]">{error}</div>}
+          {error && !practice && <div className="mt-4 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]">{error}</div>}
 
-          {practiceTopic ? null : loading ? (
+          {practice ? null : loading ? (
             <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Загружаю вопросы…
             </div>
@@ -546,7 +562,7 @@ export default function SubjectQuestionBank({
             </ol>
           )}
 
-          {!practiceTopic && total > PAGE_SIZE && (
+          {!practice && total > PAGE_SIZE && (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
               <span className="inline-flex flex-wrap items-center gap-2">
                 Вопросы {from}–{to} из {total}

@@ -121,7 +121,13 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
 
       {tab === "practice" && (
         <div className="space-y-3">
-          <SubjectQuestionBank subjectId={subject?.id || ""} subjectSlug={slug} subjectName={subject?.name} />
+          <SubjectQuestionBank
+            subjectId={subject?.id || ""}
+            subjectSlug={slug}
+            subjectName={subject?.name}
+            initialTopicId={searchParams.get("topic") || undefined}
+            initialMode={searchParams.get("mode") === "weak" ? "weak" : undefined}
+          />
           <SubjectModules
             slug={slug}
             name={subject?.name}

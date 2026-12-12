@@ -164,6 +164,7 @@ export const endpoints = {
     miniQuizCheck: (): string => "/questions/mini-quiz/check",
     questionPractice: (query?: string): string => withQuery("/questions/practice", query),
     questionAnswer: (): string => "/questions/answer",
+    meNextStep: (): string => "/me/next-step",
     trainersFeed: (query?: string): string => withQuery("/trainers/feed", query),
     trainerFeedCard: (id: string): string => `/trainers/feed/${enc(id)}`,
     // variant («clean»/«full») обязателен в URL и в ключе кэша: иначе после

@@ -29,11 +29,63 @@ practice.get("/practice", requireAuth, async (c) => {
   const rawLimit = Number(c.req.query("limit") || 10);
   const limit = Math.min(Math.max(Number.isFinite(rawLimit) ? rawLimit : 10, 1), 30);
   const mode = String(c.req.query("mode") || "new");
-  if (!UUID.test(subjectId) || !UUID.test(topicId)) {
+  // Марафон («weak») идёт по провалам и теме не принадлежит: там достаточно
+  // subject_id, а вопросы берутся из user_question_states.
+  const weakMode = mode === "weak";
+  if (!UUID.test(subjectId) || (!weakMode && !UUID.test(topicId))) {
     const { body, status } = fail("VALIDATION_ERROR", "subject_id and topic_id required", 422, rid);
     return c.json(body, status as 422);
   }
   try {
+    if (weakMode) {
+      // Марафон: ровно те вопросы, где ответ был неверным. Свежие провалы —
+      // первыми, чтобы повтор шёл по горячим следам.
+      const { data: weakStates } = await readDb
+        .from("user_question_states")
+        .select("question_id,last_seen_at")
+        .eq("user_id", userId)
+        .eq("status", "in_progress")
+        .order("last_seen_at", { ascending: false })
+        .limit(limit);
+      const weakIds = ((weakStates || []) as any[])
+        .map((row) => String(row.question_id))
+        .filter((id) => UUID.test(id));
+      if (!weakIds.length) {
+        return c.json(ok({ items: [], mode, limit }, rid));
+      }
+      const { data: weakRows, error: weakError } = await readDb
+        .from("questions")
+        .select("id,text,type,options,topic_id,module_id,subject_id,difficulty")
+        .in("id", weakIds)
+        .eq("subject_id", subjectId)
+        .eq("is_published", true)
+        .is("archived_at", null);
+      if (weakError) throw weakError;
+      const order = new Map(weakIds.map((id, index) => [id, index]));
+      const weakItems = ((weakRows || []) as any[])
+        .sort((a, b) => (order.get(String(a.id)) ?? 999) - (order.get(String(b.id)) ?? 999))
+        .map((row) => {
+          const normalized = normalizeQuestion(
+            { type: row.type, text: row.text, answer: row.answer, options: row.options },
+            { extractTextOptions: true },
+          );
+          return {
+            id: row.id,
+            stem: normalized.text,
+            text: normalized.text,
+            type: normalized.type,
+            difficulty: row.difficulty ?? null,
+            topic_id: row.topic_id,
+            subject_id: row.subject_id,
+            is_closed: normalized.is_closed,
+            allow_multiple: normalized.allow_multiple,
+            requires_order: normalized.order_indexes.length > 0,
+            options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
+          };
+        });
+      return c.json(ok({ items: weakItems, mode, limit }, rid));
+    }
+
     // «Новые» — те, где студент ещё не отвечал верно: иначе тренировка
     // выдавала бы те же вопросы, что он уже закрыл.
     let solvedIds: string[] = [];

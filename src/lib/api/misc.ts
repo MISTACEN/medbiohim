@@ -277,3 +277,8 @@ export async function openSurface(surface: "journal") {
     body: JSON.stringify({ surface }),
   });
 }
+
+/** «Что дальше»: одна кнопка на главной. Решение считается на сервере. */
+export async function getNextStep() {
+  return api<any>(endpoints.content.meNextStep(), { retryTransient: true });
+}

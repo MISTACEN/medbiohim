@@ -6,6 +6,7 @@ import { ServiceNoticeBanner } from "@/components/ui/ServiceNoticeBanner";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeSignedOut } from "@/components/home/HomeSignedOut";
+import NextStepCard from "@/components/home/NextStepCard";
 import { homeWidgets } from "@/components/home/HomeWidgets";
 import { useHomeDashboard } from "@/components/home/useHomeDashboard";
 import { defaultHomeLayout } from "@/lib/home-layout";
@@ -41,6 +42,8 @@ export default function DashboardPage() {
       )}
 
       <HomeHero page={page} />
+
+      <NextStepCard />
 
       <HomeDashboard
         layout={page.homePrefs.layout}

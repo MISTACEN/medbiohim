@@ -37,15 +37,20 @@ export default function TopicPractice({
   subjectId,
   topicId,
   topicTitle,
+  mode = "new",
   onClose,
   onProgress,
 }: {
   subjectId: string;
-  topicId: string;
+  /** Для марафона по слабым темы нет: вопросы берутся из провалов. */
+  topicId?: string;
   topicTitle: string;
+  mode?: "new" | "weak";
   onClose: () => void;
   onProgress?: () => void;
 }) {
+  const marathon = mode === "weak";
+  const limit = marathon ? 20 : 10;
   const [items, setItems] = useState<PracticeQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -58,11 +63,15 @@ export default function TopicPractice({
   const load = useCallback(async () => {
     setLoading(true); setError(null); setIndex(0); setSelected([]); setVerdict(null); setAnswered([]);
     try {
-      const result = await listTopicPractice({ subject_id: subjectId, topic_id: topicId, limit: 10 });
+      const result = await listTopicPractice({ subject_id: subjectId, topic_id: topicId, limit, mode });
       if (!result?.ok) throw new Error(result?.error?.message || "Не удалось загрузить вопросы темы");
       const list = (result.data?.items || []) as PracticeQuestion[];
       setItems(list);
-      if (!list.length) setError("В этой теме не осталось новых вопросов — все уже решены. Откройте «все вопросы темы» в банке, чтобы повторить.");
+      if (!list.length) {
+        setError(marathon
+          ? "Провалов нет: все вопросы, где вы ошибались, уже закрыты. Зайдите в тему и пройдите новую тренировку."
+          : "В этой теме не осталось новых вопросов — все уже решены. Откройте «все вопросы темы» в банке, чтобы повторить.");
+      }
     } catch (err: any) {
       setItems([]);
       setError(err?.message || "Не удалось загрузить вопросы темы");
@@ -143,7 +152,7 @@ export default function TopicPractice({
     const percent = total ? Math.round((right / total) * 100) : 0;
     return (
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5" data-testid="practice-summary">
-        <h3 className="text-base font-bold text-slate-900">Тренировка по теме «{topicTitle}»</h3>
+        <h3 className="text-base font-bold text-slate-900">{marathon ? "Марафон по слабым темам" : `Тренировка по теме «${topicTitle}»`}</h3>
         <p className="mt-1 text-sm text-slate-500">
           Решено верно <strong className="text-slate-900">{right}</strong> из {total} ({percent}%).
         </p>
@@ -168,7 +177,7 @@ export default function TopicPractice({
     <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" data-testid="topic-practice">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Тренировка · {topicTitle}</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">{marathon ? "Марафон по провалам" : `Тренировка · ${topicTitle}`}</p>
           <p className="mt-0.5 text-xs text-slate-500">
             Вопрос {index + 1} из {items.length} · верно {right}
           </p>

@@ -65,8 +65,15 @@ export async function listQuestionSubjects(): Promise<any> { return api(endpoint
 export async function listQuestionTopics(subjectId: string): Promise<any> { return api(endpoints.content.questionTopics(`subject_id=${encodeURIComponent(subjectId)}`)) as any; }
 export async function getQuestion(id: string): Promise<any> { return api(endpoints.content.question(id)) as any; }
 /** Тренировка по теме: вопросы без эталона (эталон приходит только после ответа). */
-export async function listTopicPractice(params: { subject_id: string; topic_id: string; limit?: number; mode?: "new" | "all" }) {
-  const q = new URLSearchParams({ subject_id: params.subject_id, topic_id: params.topic_id });
+export async function listTopicPractice(params: {
+  subject_id: string;
+  /** Тема; не нужна для марафона по слабым (mode="weak"). */
+  topic_id?: string;
+  limit?: number;
+  mode?: "new" | "all" | "weak";
+}) {
+  const q = new URLSearchParams({ subject_id: params.subject_id });
+  if (params.topic_id) q.set("topic_id", params.topic_id);
   if (params.limit) q.set("limit", String(params.limit));
   if (params.mode) q.set("mode", params.mode);
   return api<any>(endpoints.content.questionPractice(q.toString()));
