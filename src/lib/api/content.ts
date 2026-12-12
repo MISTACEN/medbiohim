@@ -64,6 +64,20 @@ export async function listQuestions(params: Record<string, unknown> = {}): Promi
 export async function listQuestionSubjects(): Promise<any> { return api(endpoints.content.questionsSubjects()) as any; }
 export async function listQuestionTopics(subjectId: string): Promise<any> { return api(endpoints.content.questionTopics(`subject_id=${encodeURIComponent(subjectId)}`)) as any; }
 export async function getQuestion(id: string): Promise<any> { return api(endpoints.content.question(id)) as any; }
+/** Тренировка по теме: вопросы без эталона (эталон приходит только после ответа). */
+export async function listTopicPractice(params: { subject_id: string; topic_id: string; limit?: number; mode?: "new" | "all" }) {
+  const q = new URLSearchParams({ subject_id: params.subject_id, topic_id: params.topic_id });
+  if (params.limit) q.set("limit", String(params.limit));
+  if (params.mode) q.set("mode", params.mode);
+  return api<any>(endpoints.content.questionPractice(q.toString()));
+}
+/** Ответ в тренировке: вердикт + эталон, состояние вопроса пишется на сервере. */
+export async function answerPracticeQuestion(questionId: string, payload: { selected_indexes?: number[]; text?: string }) {
+  return api<any>(endpoints.content.questionAnswer(), {
+    method: "POST",
+    body: JSON.stringify({ question_id: questionId, ...payload }),
+  });
+}
 export async function reportQuestion(questionId: string, category: string, message = ""): Promise<any> { return api(endpoints.content.questionReport(questionId), { method: "POST", body: JSON.stringify({ reason: category, comment: message }) }) as any; }
 export async function listQuestionComments(questionId: string) { return api<any>(endpoints.content.questionComments(questionId)); }
 export async function addQuestionComment(questionId: string, body: string) { return api<any>(endpoints.content.questionComments(questionId), { method: "POST", body: JSON.stringify({ body }) }); }

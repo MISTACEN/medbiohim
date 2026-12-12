@@ -1,0 +1,241 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight, Check, CheckCircle2, Loader2, RotateCcw, X, XCircle } from "lucide-react";
+import { answerPracticeQuestion, listTopicPractice } from "@/lib/api/content";
+
+type PracticeOption = { index: number; label?: string; text?: string; key?: string };
+type PracticeQuestion = {
+  id: string;
+  stem: string;
+  type: string;
+  is_closed?: boolean;
+  allow_multiple?: boolean;
+  requires_order?: boolean;
+  options?: PracticeOption[];
+};
+type Verdict = {
+  status?: "completed" | "in_progress";
+  is_correct: boolean | null;
+  correct_indexes?: number[];
+  correct_keys?: string[];
+  answer_display?: string;
+  explanation?: string | null;
+  answer_hidden?: boolean;
+};
+
+/**
+ * Тренировка по теме: вопросы одной темы без эталона в разметке.
+ *
+ * Зачем отдельно от банка: банк показывает ответ сразу (`include_answer=1`) —
+ * по нему удобно готовиться, но нельзя проверить себя. Здесь ответ приходит
+ * от сервера только после попытки, а верный ответ закрывает вопрос навсегда
+ * (`user_question_states.status='completed'`) — на этом же признаке считается
+ * подпись «N заданий · M решено» в оглавлении тем.
+ */
+export default function TopicPractice({
+  subjectId,
+  topicId,
+  topicTitle,
+  onClose,
+  onProgress,
+}: {
+  subjectId: string;
+  topicId: string;
+  topicTitle: string;
+  onClose: () => void;
+  onProgress?: () => void;
+}) {
+  const [items, setItems] = useState<PracticeQuestion[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [verdict, setVerdict] = useState<Verdict | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [answered, setAnswered] = useState<Array<"right" | "wrong" | "open">>([]);
+
+  const load = useCallback(async () => {
+    setLoading(true); setError(null); setIndex(0); setSelected([]); setVerdict(null); setAnswered([]);
+    try {
+      const result = await listTopicPractice({ subject_id: subjectId, topic_id: topicId, limit: 10 });
+      if (!result?.ok) throw new Error(result?.error?.message || "Не удалось загрузить вопросы темы");
+      const list = (result.data?.items || []) as PracticeQuestion[];
+      setItems(list);
+      if (!list.length) setError("В этой теме не осталось новых вопросов — все уже решены. Откройте «все вопросы темы» в банке, чтобы повторить.");
+    } catch (err: any) {
+      setItems([]);
+      setError(err?.message || "Не удалось загрузить вопросы темы");
+    } finally {
+      setLoading(false);
+    }
+  }, [subjectId, topicId]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const current = items[index] || null;
+  const options = useMemo(() => (current?.options || []).map((option) => ({
+    index: Number(option.index),
+    label: String(option.label || option.text || option.key || `Вариант ${Number(option.index) + 1}`),
+  })), [current]);
+  const isMulti = Boolean(current?.allow_multiple);
+
+  function toggleOption(optionIndex: number) {
+    if (verdict) return;
+    setSelected((prev) => {
+      if (isMulti) return prev.includes(optionIndex) ? prev.filter((v) => v !== optionIndex) : [...prev, optionIndex];
+      return [optionIndex];
+    });
+  }
+
+  async function submit() {
+    if (!current || submitting) return;
+    setSubmitting(true);
+    try {
+      const result = await answerPracticeQuestion(current.id, { selected_indexes: selected });
+      if (!result?.ok) throw new Error(result?.error?.message || "Не удалось проверить ответ");
+      const data = result.data as Verdict;
+      setVerdict(data);
+      setAnswered((prev) => [...prev, data.is_correct === true ? "right" : data.is_correct === false ? "wrong" : "open"]);
+      onProgress?.();
+    } catch (err: any) {
+      setError(err?.message || "Не удалось проверить ответ");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function next() {
+    setVerdict(null);
+    setSelected([]);
+    setIndex((prev) => prev + 1);
+  }
+
+  const finished = !loading && !error && items.length > 0 && index >= items.length;
+  const right = answered.filter((value) => value === "right").length;
+
+  if (loading) {
+    return (
+      <div className="mt-4 flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
+        <Loader2 className="h-4 w-4 animate-spin" /> Собираю тренировку по теме…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="mt-4 rounded-2xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-4 text-sm text-[var(--status-warn-fg)]">
+        <p>{error}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
+            <RotateCcw className="h-4 w-4" /> Попробовать снова
+          </button>
+          <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700">
+            Вернуться к банку
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (finished) {
+    const total = answered.length;
+    const percent = total ? Math.round((right / total) * 100) : 0;
+    return (
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
+        <h3 className="text-base font-bold text-slate-900">Тренировка по теме «{topicTitle}»</h3>
+        <p className="mt-1 text-sm text-slate-500">
+          Решено верно <strong className="text-slate-900">{right}</strong> из {total} ({percent}%).
+        </p>
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full rounded-full bg-indigo-600" style={{ width: `${percent}%` }} />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
+            <RotateCcw className="h-4 w-4" /> Ещё раз
+          </button>
+          <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700">
+            Вернуться к банку
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!current) return null;
+
+  return (
+    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Тренировка · {topicTitle}</p>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Вопрос {index + 1} из {items.length} · верно {right}
+          </p>
+        </div>
+        <button type="button" onClick={onClose} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-slate-200 text-slate-500" aria-label="Закрыть тренировку">
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${(index / items.length) * 100}%` }} />
+      </div>
+
+      <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-900">{current.stem}</p>
+
+      <div className="mt-3 grid gap-2">
+        {options.map((option) => {
+          const isPicked = selected.includes(option.index);
+          const isRight = verdict?.correct_indexes?.includes(option.index) ?? false;
+          const showRight = Boolean(verdict) && isRight;
+          const showWrong = Boolean(verdict) && isPicked && !isRight;
+          const className = [
+            "flex min-h-[48px] w-full items-start gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition",
+            showRight ? "border-emerald-500 bg-emerald-50 text-emerald-900"
+              : showWrong ? "border-rose-400 bg-rose-50 text-rose-900"
+                : isPicked ? "border-indigo-600 bg-indigo-50 text-indigo-900"
+                  : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50",
+          ].join(" ");
+          return (
+            <button key={option.index} type="button" onClick={() => toggleOption(option.index)} className={className} aria-pressed={isPicked}>
+              <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-bold">
+                {String.fromCharCode(65 + option.index)}
+              </span>
+              <span className="min-w-0 flex-1">{option.label}</span>
+              {showRight && <Check className="mt-0.5 h-4 w-4 shrink-0" />}
+            </button>
+          );
+        })}
+      </div>
+
+      {!verdict ? (
+        <button
+          type="button"
+          onClick={() => void submit()}
+          disabled={submitting || selected.length === 0}
+          className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
+        >
+          {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Проверить ответ
+        </button>
+      ) : (
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <p className={"flex items-center gap-2 text-sm font-bold " + (verdict.is_correct === true ? "text-emerald-700" : verdict.is_correct === false ? "text-rose-700" : "text-slate-700")}>
+            {verdict.is_correct === true ? <CheckCircle2 className="h-4 w-4" /> : verdict.is_correct === false ? <XCircle className="h-4 w-4" /> : null}
+            {verdict.is_correct === true ? "Верно" : verdict.is_correct === false ? "Неверно" : "Сверьте с эталоном"}
+          </p>
+          {verdict.answer_display && (
+            <p className="mt-1 text-sm text-slate-700">
+              <span className="font-bold">Эталон:</span> {verdict.answer_display}
+            </p>
+          )}
+          {verdict.explanation && <p className="mt-1 text-sm text-slate-600">{verdict.explanation}</p>}
+          {verdict.answer_hidden && <p className="mt-1 text-sm text-slate-500">Эталон скрыт: идёт контрольная по этому вопросу.</p>}
+          <button type="button" onClick={next} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
+            {index + 1 < items.length ? "Следующий вопрос" : "Итоги"} <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

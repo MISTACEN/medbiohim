@@ -7,6 +7,7 @@ import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import QuestionComments from "@/components/questions/QuestionComments";
 import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
+import TopicPractice from "@/components/questions/TopicPractice";
 
 const PAGE_SIZE = 20;
 
@@ -239,8 +240,12 @@ export default function SubjectQuestionBank({
   const [commentsOpen, setCommentsOpen] = useState<Record<string, boolean>>({});
   const [aiCopied, setAiCopied] = useState<Record<string, boolean>>({});
   // Модули (методички) и темы предмета — для фильтра банка по темам.
-  const [topicGroups, setTopicGroups] = useState<Array<{ id: string; title: string; topics: Array<{ id: string; title: string; count: number }> }>>([]);
+  const [topicGroups, setTopicGroups] = useState<Array<{ id: string; title: string; topics: Array<{ id: string; title: string; count: number; solved?: number | null }> }>>([]);
   const [topicId, setTopicId] = useState("");
+  // Активная тренировка по теме: id темы, для которой открыт тренажёр.
+  const [practiceTopic, setPracticeTopic] = useState<string | null>(null);
+  // Счётчик перезагрузок тем: после ответа обновляем «решено M» в оглавлении.
+  const [topicsVersion, setTopicsVersion] = useState(0);
 
   // Архивный банк грузим один раз на предмет.
   useEffect(() => {
@@ -284,7 +289,7 @@ export default function SubjectQuestionBank({
       }
     }).catch(() => {});
     return () => { cancelled = true; };
-  }, [subjectId]);
+  }, [subjectId, topicsVersion]);
 
   // Если в основном банке вопросов пусто, сразу показываем архив.
   useEffect(() => {
@@ -437,12 +442,22 @@ export default function SubjectQuestionBank({
                   <optgroup key={group.id} label={group.title}>
                     {group.topics.map((topic) => (
                       <option key={topic.id} value={topic.id}>
-                        {topic.title} ({topic.count})
+                        {topic.title} ({topic.count}
+                        {typeof topic.solved === "number" ? ` · решено ${topic.solved}` : ""})
                       </option>
                     ))}
                   </optgroup>
                 ))}
               </select>
+            )}
+            {topicId && !practiceTopic && (
+              <button
+                type="button"
+                onClick={() => setPracticeTopic(topicId)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white"
+              >
+                Тренировать тему
+              </button>
             )}
             <label className="ml-auto flex min-w-[12rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 sm:max-w-xs">
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
@@ -455,9 +470,21 @@ export default function SubjectQuestionBank({
             </label>
           </div>
 
-          {error && <div className="mt-4 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]">{error}</div>}
+          {practiceTopic && subjectId && (
+            <TopicPractice
+              subjectId={subjectId}
+              topicId={practiceTopic}
+              topicTitle={
+                topicGroups.flatMap((group) => group.topics).find((topic) => topic.id === practiceTopic)?.title || "тема"
+              }
+              onClose={() => setPracticeTopic(null)}
+              onProgress={() => setTopicsVersion((value) => value + 1)}
+            />
+          )}
 
-          {loading ? (
+          {error && !practiceTopic && <div className="mt-4 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]">{error}</div>}
+
+          {practiceTopic ? null : loading ? (
             <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Загружаю вопросы…
             </div>
