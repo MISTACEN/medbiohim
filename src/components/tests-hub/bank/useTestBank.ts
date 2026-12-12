@@ -91,6 +91,9 @@ export function useTestBank(params: Promise<{ id: string }>) {
             type: String(q.type || "mcq"),
             is_closed: typeof q.is_closed === "boolean" ? q.is_closed : null,
             requires_order: q.requires_order === true,
+            // Правая колонка соответствий: без переноса поля список показывал
+            // только левые значения (живой прогон 12.12).
+            match_right: Array.isArray(q.match_right) ? (q.match_right as unknown[]) : undefined,
             topicTitle: q.topic_title == null ? null : String(q.topic_title),
             media: Array.isArray(q.media) ? (q.media as BankQuestion["media"]) : [],
             explanation: q.explanation == null ? null : String(q.explanation),
