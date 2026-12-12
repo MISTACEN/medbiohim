@@ -150,23 +150,12 @@ nextStep.get("/next-step", requireAuth, async (c) => {
     const { data: topicRows } = moduleIds.length
       ? await db.from("topics").select("id,title").in("module_id", moduleIds).limit(1000)
       : { data: [] as any[] };
-    const topicIds = ((topicRows || []) as any[]).map((row) => String(row.id));
-    const counts = new Map<string, number>();
-    for (let i = 0; i < topicIds.length; i += 1000) {
-      const chunk = topicIds.slice(i, i + 1000);
-      const { data } = await db
-        .from("questions")
-        .select("topic_id")
-        .eq("subject_id", subjectId)
-        .eq("is_published", true)
-        .is("archived_at", null)
-        .in("topic_id", chunk)
-        .limit(5000);
-      for (const row of (data || []) as any[]) {
-        const key = String(row.topic_id || "");
-        if (key) counts.set(key, (counts.get(key) || 0) + 1);
-      }
-    }
+    // Считаем только закрытые (mcq) вопросы: открытые тренировать нечем, и
+    // «самая крупная тема» по всем вопросам вела в пустую сессию.
+    const { data: closedRows } = await db.rpc("questions_topic_closed_counts", { p_subject: subjectId });
+    const counts = new Map<string, number>(
+      ((closedRows || []) as any[]).map((row) => [String(row.topic_id), Number(row.closed) || 0]),
+    );
     const topicList = ((topicRows || []) as any[])
       .map((row) => ({
         id: String(row.id),

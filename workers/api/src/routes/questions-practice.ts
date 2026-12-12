@@ -64,7 +64,7 @@ practice.get("/practice", requireAuth, async (c) => {
         .eq("subject_id", subjectId)
         .eq("is_published", true)
         .is("archived_at", null)
-        .not("options", "is", null);
+        .eq("type", "mcq");
       if (weakError) throw weakError;
       const order = new Map(weakIds.map((id, index) => [id, index]));
       const weakItems = ((weakRows || []) as any[])
@@ -116,8 +116,9 @@ practice.get("/practice", requireAuth, async (c) => {
       .eq("topic_id", topicId)
       .eq("is_published", true)
       .is("archived_at", null)
-      // Без вариантов ответить нечем: такие вопросы живут только в банке.
-      .not("options", "is", null);
+      // Только одиночный/множественный выбор: у открытых и matching нет
+      // автопроверки в этом контуре.
+      .eq("type", "mcq");
     if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
     const { data, error } = await query.order("id", { ascending: true }).limit(limit * 2);
     if (error) throw error;
