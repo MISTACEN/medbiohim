@@ -46,7 +46,9 @@ practice.get("/practice", requireAuth, async (c) => {
         .eq("user_id", userId)
         .eq("status", "in_progress")
         .order("last_seen_at", { ascending: false })
-        .limit(limit);
+        // Берём с запасом: часть провалов может оказаться открытыми вопросами,
+        // их отбрасываем ниже, и набора всё равно должно хватить.
+        .limit(limit * 3);
       const weakIds = ((weakStates || []) as any[])
         .map((row) => String(row.question_id))
         .filter((id) => UUID.test(id));
@@ -85,7 +87,11 @@ practice.get("/practice", requireAuth, async (c) => {
             requires_order: normalized.order_indexes.length > 0,
             options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
           };
-        });
+        })
+        // Открытый вопрос («options: []», type=open) проверить нечем — в провалы
+        // он попасть не должен, иначе марафон не закрывается никогда.
+        .filter((item) => item.is_closed && item.options.length > 0)
+        .slice(0, limit);
       return c.json(ok({ items: weakItems, mode, limit }, rid));
     }
 
@@ -113,7 +119,7 @@ practice.get("/practice", requireAuth, async (c) => {
       // Без вариантов ответить нечем: такие вопросы живут только в банке.
       .not("options", "is", null);
     if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
-    const { data, error } = await query.order("id", { ascending: true }).limit(limit);
+    const { data, error } = await query.order("id", { ascending: true }).limit(limit * 2);
     if (error) throw error;
     const items = ((data || []) as any[]).map((row) => {
       const normalized = normalizeQuestion(
@@ -133,7 +139,10 @@ practice.get("/practice", requireAuth, async (c) => {
         requires_order: normalized.order_indexes.length > 0,
         options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
       };
-    });
+    })
+      // Открытые вопросы в тренировку не идут: ответить нечем, вердикта не будет.
+      .filter((item) => item.is_closed && item.options.length > 0)
+      .slice(0, limit);
     return c.json(ok({ items, mode, limit }, rid));
   } catch (error) {
     console.error("[questions:practice]", error);
