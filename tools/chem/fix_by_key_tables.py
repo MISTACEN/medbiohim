@@ -48,7 +48,8 @@ def build_keys(blocks: list[dict]) -> dict[str, dict[int, str]]:
                         table[int(number)] = row[index + 1].strip()
             if len(table) > 3:
                 keys.setdefault(theme, {}).update(table)
-            theme = None
+            # тему НЕ сбрасываем: таблица ключей может продолжаться на следующей
+            # странице отдельной таблицей, иначе хвост (№65+) теряется
     return keys
 
 
