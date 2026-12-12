@@ -84,7 +84,7 @@ export default function QuestionCalculator({ text }: { text: string }) {
       {open && (
         <div className="mt-2 rounded-xl border border-indigo-100 bg-indigo-50/40 p-3" data-testid="question-calculator-panel">
           {numbers.length > 0 && (
-            <p className="mb-2 text-[11px] text-slate-500">Числа из условия: {numbers.join(", ")} — подставлены, если подходят по диапазону</p>
+            <p className="mb-2 text-[11px] text-slate-500">Числа из условия: {numbers.join(", ")} — подставлю в поля, если подходят по диапазону</p>
           )}
           <div className="flex flex-wrap items-end gap-2">
             <label className="text-xs">

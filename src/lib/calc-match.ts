@@ -60,7 +60,9 @@ export function pickCalculator(text: string, items: CalculatorItem[]): Calculato
     }
     if (!best || score > best.score) best = { item, score };
   }
-  return best && best.score > 0 ? best.item : null;
+  // Порог 3 = совпадение по синониму. Одного общего слова мало: «масса
+  // циркулирующей крови» давала КЩС из-за слова «крови» в описании ABG.
+  return best && best.score >= 3 ? best.item : null;
 }
 
 /** Числа из условия вместе с единицей, если она написана сразу за числом. */
