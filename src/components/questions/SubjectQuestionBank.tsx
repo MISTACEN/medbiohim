@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Archive, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, MessageSquare, Search, Sparkles } from "lucide-react";
 import { listQuestionTopics, listQuestions } from "@/lib/api";
+import QuestionCalculator from "@/components/questions/QuestionCalculator";
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import QuestionComments from "@/components/questions/QuestionComments";
 import { PageJump } from "@/components/questions/QuestionBankPager";
@@ -538,6 +539,7 @@ export default function SubjectQuestionBank({
                         <Sparkles className="h-3.5 w-3.5" />
                         {aiCopied[id] ? "Вопрос скопирован" : "Спросить ИИ"}
                       </button>
+                      <QuestionCalculator text={String(item.text || item.stem || "")} />
                       <button
                         type="button"
                         onClick={() => setCommentsOpen((c) => ({ ...c, [id]: !c[id] }))}
