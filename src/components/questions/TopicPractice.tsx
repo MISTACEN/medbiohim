@@ -14,7 +14,7 @@ type PracticeQuestion = {
   requires_order?: boolean;
   options?: PracticeOption[];
   /** short — ответ строкой (цифры/слово), choice — варианты. */
-  answer_type?: "short" | "choice";
+  answer_type?: "short" | "long" | "choice";
 };
 type Verdict = {
   status?: "completed" | "in_progress";
@@ -24,6 +24,11 @@ type Verdict = {
   answer_display?: string;
   explanation?: string | null;
   answer_hidden?: boolean;
+  /** Развёрнутый ответ: балл 1 / 0,5 / 0 и чего не хватило. */
+  score?: number | null;
+  max_score?: number | null;
+  missing_steps?: string[];
+  feedback?: string | null;
 };
 
 /**
@@ -93,6 +98,9 @@ export default function TopicPractice({
   })), [current]);
   const isMulti = Boolean(current?.allow_multiple);
   const isShort = current?.answer_type === "short";
+  // Развёрнутый ответ: textarea, балл по шагам эталона.
+  const isLong = current?.answer_type === "long";
+  const needsText = isShort || isLong;
 
   function toggleOption(optionIndex: number) {
     if (verdict) return;
@@ -108,7 +116,7 @@ export default function TopicPractice({
     try {
       const result = await answerPracticeQuestion(
         current.id,
-        isShort ? { text: shortAnswer.trim() } : { selected_indexes: selected },
+        needsText ? { text: shortAnswer.trim() } : { selected_indexes: selected },
       );
       if (!result?.ok) throw new Error(result?.error?.message || "Не удалось проверить ответ");
       const data = result.data as Verdict;
@@ -216,7 +224,19 @@ export default function TopicPractice({
         />
       )}
 
-      <div className={isShort ? "mt-3 hidden gap-2" : "mt-3 grid gap-2"}>
+      {isLong && (
+        <textarea
+          value={shortAnswer}
+          onChange={(event) => setShortAnswer(event.target.value)}
+          rows={5}
+          placeholder="Ответ своими словами: механизм, звенья, что за чем…"
+          className="mt-3 min-h-[120px] w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-indigo-400"
+          data-testid="practice-long-input"
+          aria-label={current.stem}
+        />
+      )}
+
+      <div className={needsText ? "mt-3 hidden gap-2" : "mt-3 grid gap-2"}>
         {options.map((option) => {
           const isPicked = selected.includes(option.index);
           const isRight = verdict?.correct_indexes?.includes(option.index) ?? false;
@@ -245,7 +265,7 @@ export default function TopicPractice({
         <button
           type="button"
           onClick={() => void submit()}
-          disabled={submitting || (isShort ? !shortAnswer.trim() : selected.length === 0)}
+          disabled={submitting || (needsText ? !shortAnswer.trim() : selected.length === 0)}
           className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
           data-testid="practice-check"
         >
@@ -255,10 +275,19 @@ export default function TopicPractice({
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
           <p className={"flex items-center gap-2 text-sm font-bold " + (verdict.is_correct === true ? "text-[var(--status-ok-fg)]" : verdict.is_correct === false ? "text-[var(--status-critical-fg)]" : "text-slate-700")}>
             {verdict.is_correct === true ? <CheckCircle2 className="h-4 w-4" /> : verdict.is_correct === false ? <XCircle className="h-4 w-4" /> : null}
-            {verdict.is_correct === true ? "Верно" : verdict.is_correct === false ? "Неверно" : "Сверьте с эталоном"}
+            {verdict.is_correct === true
+              ? "Верно"
+              : verdict.is_correct === false
+                ? (typeof verdict.score === "number" ? `Частично: ${verdict.score} из ${verdict.max_score ?? 1}` : "Неверно")
+                : "Сверьте с эталоном"}
           </p>
+          {verdict.feedback && (
+            <p className="mt-1 text-sm text-slate-700" data-testid="practice-feedback">
+              <span className="font-bold">Разбор:</span> {verdict.feedback}
+            </p>
+          )}
           {verdict.answer_display && (
-            <p className="mt-1 text-sm text-slate-700">
+            <p className="mt-1 whitespace-pre-line text-sm text-slate-700" data-testid="practice-answer">
               <span className="font-bold">Эталон:</span> {verdict.answer_display}
             </p>
           )}

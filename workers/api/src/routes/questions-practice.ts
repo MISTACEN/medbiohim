@@ -6,6 +6,7 @@ import { createServiceClient } from "../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
 import { decideQuestionAnswerReveal, questionInOpenAttempt } from "./question-answer-gate";
 import { gradeShortAnswer } from "../lib/short-answer.ts";
+import { gradeLongAnswer } from "../lib/long-answer.ts";
 
 /**
  * Тренировка по теме: отдельный контур банка вопросов.
@@ -65,7 +66,7 @@ practice.get("/practice", requireAuth, async (c) => {
         .eq("subject_id", subjectId)
         .eq("is_published", true)
         .is("archived_at", null)
-        .in("type", ["mcq", "short_answer"]);
+        .in("type", ["mcq", "short_answer", "long_answer"]);
       if (weakError) throw weakError;
       const order = new Map(weakIds.map((id, index) => [id, index]));
       const weakItems = ((weakRows || []) as any[])
@@ -87,14 +88,16 @@ practice.get("/practice", requireAuth, async (c) => {
             allow_multiple: normalized.allow_multiple,
             requires_order: normalized.order_indexes.length > 0,
             // short — ответ строкой (Ф9-05); choice — выбор вариантов.
-            answer_type: row.type === "short_answer" ? "short" : "choice",
-            has_answer: Boolean(String(row.answer || "").trim()),
+            answer_type: row.type === "short_answer" ? "short" : row.type === "long_answer" ? "long" : "choice",
+            // У развёрнутого ответа эталон — шаги, а не строка answer.
+            has_answer: Boolean(String(row.answer || "").trim())
+              || (Array.isArray(row.solution_steps) && row.solution_steps.length > 0),
             options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
           };
         })
         // Открытый вопрос («options: []», type=open) проверить нечем — в провалы
         // он попасть не должен, иначе марафон не закрывается никогда.
-        .filter((item) => (item.answer_type === "short" ? item.has_answer : item.is_closed && item.options.length > 0))
+        .filter((item) => item.answer_type === "short" || item.answer_type === "long" ? item.has_answer : item.is_closed && item.options.length > 0)
         .slice(0, limit);
       return c.json(ok({ items: weakItems, mode, limit }, rid));
     }
@@ -122,17 +125,17 @@ practice.get("/practice", requireAuth, async (c) => {
       .is("archived_at", null)
       // Только одиночный/множественный выбор: у открытых и matching нет
       // автопроверки в этом контуре.
-      .in("type", ["mcq", "short_answer"]);
+      .in("type", ["mcq", "short_answer", "long_answer"]);
     if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
     let { data, error } = await query.order("id", { ascending: true }).limit(limit * 2);
     // short_answer — редкий тип и по сортировке по id часто лежит за срезом:
     // добираем его отдельным запросом, иначе тренировка «не видит» такие вопросы.
     const shortQuery: any = readDb
       .from("questions")
-      .select("id,text,type,options,answer,answer_pattern,topic_id,module_id,subject_id,difficulty")
+      .select("id,text,type,options,answer,answer_pattern,solution_steps,topic_id,module_id,subject_id,difficulty")
       .eq("subject_id", subjectId)
       .eq("topic_id", topicId)
-      .eq("type", "short_answer")
+      .in("type", ["short_answer", "long_answer"])
       .eq("is_published", true)
       .is("archived_at", null)
       .limit(limit);
@@ -160,14 +163,16 @@ practice.get("/practice", requireAuth, async (c) => {
         is_closed: normalized.is_closed,
         allow_multiple: normalized.allow_multiple,
         requires_order: normalized.order_indexes.length > 0,
-        answer_type: row.type === "short_answer" ? "short" : "choice",
-        has_answer: Boolean(String(row.answer || "").trim()),
+        answer_type: row.type === "short_answer" ? "short" : row.type === "long_answer" ? "long" : "choice",
+        // У развёрнутого ответа эталон — шаги, а не строка answer.
+            has_answer: Boolean(String(row.answer || "").trim())
+              || (Array.isArray(row.solution_steps) && row.solution_steps.length > 0),
         options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
       };
     })
       // Открытые вопросы в тренировку не идут: ответить нечем, вердикта не будет.
       // Короткий ответ идёт, если у него есть эталон.
-      .filter((item) => (item.answer_type === "short" ? item.has_answer : item.is_closed && item.options.length > 0))
+      .filter((item) => item.answer_type === "short" || item.answer_type === "long" ? item.has_answer : item.is_closed && item.options.length > 0)
       .slice(0, limit);
     return c.json(ok({ items, mode, limit }, rid));
   } catch (error) {
@@ -196,7 +201,7 @@ practice.post("/answer", requireAuth, async (c) => {
   try {
     const { data, error } = await readDb
       .from("questions")
-      .select("id,type,text,answer,options,explanation,answer_pattern,subject_id,topic_id,is_published")
+      .select("id,type,text,answer,options,explanation,answer_pattern,solution_steps,subject_id,topic_id,is_published")
       .eq("id", questionId)
       .eq("is_published", true)
       .maybeSingle();
@@ -216,9 +221,15 @@ practice.post("/answer", requireAuth, async (c) => {
     const short = shortQuestion
       ? gradeShortAnswer(freeText, (data as any).answer, (data as any).answer_pattern)
       : null;
+    // Развёрнутый ответ: балл по шагам эталона (1,0 / 0,5 / 0) и «чего не хватает».
+    const long = (data as any).type === "long_answer"
+      ? gradeLongAnswer(freeText, (data as any).solution_steps)
+      : null;
     const correctSorted = [...normalized.correct_indexes].sort((a, b) => a - b);
     const selectedSorted = [...selected].sort((a, b) => a - b);
-    const isCorrect = short
+    const isCorrect = long
+      ? (long.score === null ? null : long.score === 1)
+      : short
       ? short.is_correct
       : correctSorted.length
         ? selectedSorted.length === correctSorted.length && selectedSorted.every((v, i) => v === correctSorted[i])
@@ -235,7 +246,7 @@ practice.post("/answer", requireAuth, async (c) => {
     // in_progress, чтобы вопрос вернулся в тренировку и в SRS-очередь.
     // Открытый ответ (нет верных индексов) состояние не трогает: машина его не
     // судит, и запись «in_progress» держала бы вопрос в провалах навсегда.
-    const gradable = correctSorted.length > 0 || Boolean(short && short.is_correct !== null);
+    const gradable = correctSorted.length > 0 || Boolean(short && short.is_correct !== null) || Boolean(long && long.score !== null);
     // Закрытый вопрос не «переоткрываем» неверной попыткой: иначе достаточно
     // один раз ткнуть наугад, чтобы «решено» откатилось назад.
     let previousStatus: string | null = null;
@@ -289,8 +300,15 @@ practice.post("/answer", requireAuth, async (c) => {
         ? {
             correct_indexes: correctSorted,
             correct_keys: normalized.correct_keys,
-            answer_display: short ? String((data as any).answer || "") : normalized.answer_display || "",
-            feedback: short ? short.feedback : null,
+            answer_display: short
+              ? String((data as any).answer || "")
+              : long
+                ? ((data as any).solution_steps || []).map((step: any, index: number) => `${index + 1}. ${step.text}`).join("\n")
+                : normalized.answer_display || "",
+            score: long ? long.score : null,
+            max_score: long ? 1 : null,
+            missing_steps: long ? long.missing : [],
+            feedback: long ? long.feedback : short ? short.feedback : null,
             explanation: String((data as any).explanation || "") || null,
           }
         : { answer_hidden: true }),
