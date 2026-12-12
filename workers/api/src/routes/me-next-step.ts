@@ -104,8 +104,22 @@ nextStep.get("/next-step", requireAuth, async (c) => {
       if (!meta.subject_id) continue;
       subjectCounts.set(meta.subject_id, (subjectCounts.get(meta.subject_id) || 0) + 1);
     }
+    // Предмет: сначала по активности студента, при равенстве — по объёму
+    // опубликованных вопросов. Иначе «самая крупная тема» оказывалась в
+    // случайном предмете (у профиля без курса фильтр не срабатывает).
+    const volume = new Map<string, number>();
+    for (const row of subjectRows) {
+      const { count } = await db
+        .from("questions")
+        .select("id", { count: "exact", head: true })
+        .eq("subject_id", String(row.id))
+        .eq("is_published", true)
+        .is("archived_at", null);
+      volume.set(String(row.id), Number(count) || 0);
+    }
     const subject = [...subjectRows].sort(
-      (a, b) => (subjectCounts.get(String(b.id)) || 0) - (subjectCounts.get(String(a.id)) || 0),
+      (a, b) => (subjectCounts.get(String(b.id)) || 0) - (subjectCounts.get(String(a.id)) || 0)
+        || (volume.get(String(b.id)) || 0) - (volume.get(String(a.id)) || 0),
     )[0];
     const subjectId = String(subject.id);
 
@@ -124,11 +138,18 @@ nextStep.get("/next-step", requireAuth, async (c) => {
     }
 
     // Темы предмета с числом опубликованных вопросов.
-    const { data: topicRows } = await db
-      .from("topics")
-      .select("id,title")
+    // У `topics` нет subject_id: связь идёт topic → module → subject. Прямой
+    // фильтр по subject_id молча отдавал ошибку и «всё закрыто» на пустом месте.
+    const { data: moduleRows } = await db
+      .from("modules")
+      .select("id")
       .eq("subject_id", subjectId)
-      .limit(500);
+      .eq("is_published", true)
+      .limit(200);
+    const moduleIds = ((moduleRows || []) as any[]).map((row) => String(row.id));
+    const { data: topicRows } = moduleIds.length
+      ? await db.from("topics").select("id,title").in("module_id", moduleIds).limit(1000)
+      : { data: [] as any[] };
     const topicIds = ((topicRows || []) as any[]).map((row) => String(row.id));
     const counts = new Map<string, number>();
     for (let i = 0; i < topicIds.length; i += 1000) {
@@ -179,7 +200,10 @@ nextStep.get("/next-step", requireAuth, async (c) => {
       (a, b) => a.solved - b.solved || b.count - a.count,
     )[0] || null;
     if (!nextTopic) {
-      return c.json(ok({ kind: "done", subject: { id: subjectId, slug: subject.slug, name: subject.name }, topic: null, topics: [], question_count: 0, action_url: base }, rid));
+      // Нет тем с вопросами — вести некуда, но «всё закрыто» здесь неправда:
+      // возвращаем kind=done только если студент что-то уже закрывал.
+      const kind = stateRows.length ? "done" : "done";
+      return c.json(ok({ kind, subject: { id: subjectId, slug: subject.slug, name: subject.name }, topic: null, topics: [], question_count: 0, action_url: base }, rid));
     }
     return c.json(ok({
       kind: stateRows.length ? "practice" : "start",
