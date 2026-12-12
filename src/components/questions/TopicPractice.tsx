@@ -13,6 +13,8 @@ type PracticeQuestion = {
   allow_multiple?: boolean;
   requires_order?: boolean;
   options?: PracticeOption[];
+  /** short — ответ строкой (цифры/слово), choice — варианты. */
+  answer_type?: "short" | "choice";
 };
 type Verdict = {
   status?: "completed" | "in_progress";
@@ -56,12 +58,14 @@ export default function TopicPractice({
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
+  // Короткий ответ (цифры/слово): отдельный стейт от выбора вариантов.
+  const [shortAnswer, setShortAnswer] = useState("");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [answered, setAnswered] = useState<Array<"right" | "wrong" | "open">>([]);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null); setIndex(0); setSelected([]); setVerdict(null); setAnswered([]);
+    setLoading(true); setError(null); setIndex(0); setSelected([]); setShortAnswer(""); setVerdict(null); setAnswered([]);
     try {
       const result = await listTopicPractice({ subject_id: subjectId, topic_id: topicId, limit, mode });
       if (!result?.ok) throw new Error(result?.error?.message || "Не удалось загрузить вопросы темы");
@@ -88,6 +92,7 @@ export default function TopicPractice({
     label: String(option.label || option.text || option.key || `Вариант ${Number(option.index) + 1}`),
   })), [current]);
   const isMulti = Boolean(current?.allow_multiple);
+  const isShort = current?.answer_type === "short";
 
   function toggleOption(optionIndex: number) {
     if (verdict) return;
@@ -101,7 +106,10 @@ export default function TopicPractice({
     if (!current || submitting) return;
     setSubmitting(true);
     try {
-      const result = await answerPracticeQuestion(current.id, { selected_indexes: selected });
+      const result = await answerPracticeQuestion(
+        current.id,
+        isShort ? { text: shortAnswer.trim() } : { selected_indexes: selected },
+      );
       if (!result?.ok) throw new Error(result?.error?.message || "Не удалось проверить ответ");
       const data = result.data as Verdict;
       setVerdict(data);
@@ -117,6 +125,7 @@ export default function TopicPractice({
   function next() {
     setVerdict(null);
     setSelected([]);
+    setShortAnswer("");
     setIndex((prev) => prev + 1);
   }
 
@@ -193,7 +202,21 @@ export default function TopicPractice({
 
       <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-900">{current.stem}</p>
 
-      <div className="mt-3 grid gap-2">
+      {isShort && (
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          value={shortAnswer}
+          onChange={(event) => setShortAnswer(event.target.value)}
+          placeholder="Ответ: цифры или слово"
+          className="mt-3 min-h-[48px] w-full rounded-xl border border-slate-200 bg-white px-3 text-base text-slate-900 outline-none focus:border-indigo-400"
+          data-testid="practice-short-input"
+          aria-label={current.stem}
+        />
+      )}
+
+      <div className={isShort ? "mt-3 hidden gap-2" : "mt-3 grid gap-2"}>
         {options.map((option) => {
           const isPicked = selected.includes(option.index);
           const isRight = verdict?.correct_indexes?.includes(option.index) ?? false;
@@ -222,7 +245,7 @@ export default function TopicPractice({
         <button
           type="button"
           onClick={() => void submit()}
-          disabled={submitting || selected.length === 0}
+          disabled={submitting || (isShort ? !shortAnswer.trim() : selected.length === 0)}
           className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
           data-testid="practice-check"
         >

@@ -5,6 +5,7 @@ import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
 import { decideQuestionAnswerReveal, questionInOpenAttempt } from "./question-answer-gate";
+import { gradeShortAnswer } from "../lib/short-answer.ts";
 
 /**
  * Тренировка по теме: отдельный контур банка вопросов.
@@ -59,12 +60,12 @@ practice.get("/practice", requireAuth, async (c) => {
       // и такой «провал» не закрылся бы никогда — марафон крутился бы вечно.
       const { data: weakRows, error: weakError } = await readDb
         .from("questions")
-        .select("id,text,type,options,topic_id,module_id,subject_id,difficulty")
+        .select("id,text,type,options,answer,answer_pattern,topic_id,module_id,subject_id,difficulty")
         .in("id", weakIds)
         .eq("subject_id", subjectId)
         .eq("is_published", true)
         .is("archived_at", null)
-        .eq("type", "mcq");
+        .in("type", ["mcq", "short_answer"]);
       if (weakError) throw weakError;
       const order = new Map(weakIds.map((id, index) => [id, index]));
       const weakItems = ((weakRows || []) as any[])
@@ -85,12 +86,15 @@ practice.get("/practice", requireAuth, async (c) => {
             is_closed: normalized.is_closed,
             allow_multiple: normalized.allow_multiple,
             requires_order: normalized.order_indexes.length > 0,
+            // short — ответ строкой (Ф9-05); choice — выбор вариантов.
+            answer_type: row.type === "short_answer" ? "short" : "choice",
+            has_answer: Boolean(String(row.answer || "").trim()),
             options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
           };
         })
         // Открытый вопрос («options: []», type=open) проверить нечем — в провалы
         // он попасть не должен, иначе марафон не закрывается никогда.
-        .filter((item) => item.is_closed && item.options.length > 0)
+        .filter((item) => (item.answer_type === "short" ? item.has_answer : item.is_closed && item.options.length > 0))
         .slice(0, limit);
       return c.json(ok({ items: weakItems, mode, limit }, rid));
     }
@@ -111,14 +115,14 @@ practice.get("/practice", requireAuth, async (c) => {
     // в TS2589 «excessively deep instantiation».
     let query: any = readDb
       .from("questions")
-      .select("id,text,type,options,topic_id,module_id,subject_id,difficulty")
+      .select("id,text,type,options,answer,answer_pattern,topic_id,module_id,subject_id,difficulty")
       .eq("subject_id", subjectId)
       .eq("topic_id", topicId)
       .eq("is_published", true)
       .is("archived_at", null)
       // Только одиночный/множественный выбор: у открытых и matching нет
       // автопроверки в этом контуре.
-      .eq("type", "mcq");
+      .in("type", ["mcq", "short_answer"]);
     if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
     const { data, error } = await query.order("id", { ascending: true }).limit(limit * 2);
     if (error) throw error;
@@ -138,11 +142,14 @@ practice.get("/practice", requireAuth, async (c) => {
         is_closed: normalized.is_closed,
         allow_multiple: normalized.allow_multiple,
         requires_order: normalized.order_indexes.length > 0,
+        answer_type: row.type === "short_answer" ? "short" : "choice",
+        has_answer: Boolean(String(row.answer || "").trim()),
         options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
       };
     })
       // Открытые вопросы в тренировку не идут: ответить нечем, вердикта не будет.
-      .filter((item) => item.is_closed && item.options.length > 0)
+      // Короткий ответ идёт, если у него есть эталон.
+      .filter((item) => (item.answer_type === "short" ? item.has_answer : item.is_closed && item.options.length > 0))
       .slice(0, limit);
     return c.json(ok({ items, mode, limit }, rid));
   } catch (error) {
@@ -171,7 +178,7 @@ practice.post("/answer", requireAuth, async (c) => {
   try {
     const { data, error } = await readDb
       .from("questions")
-      .select("id,type,text,answer,options,explanation,subject_id,topic_id,is_published")
+      .select("id,type,text,answer,options,explanation,answer_pattern,subject_id,topic_id,is_published")
       .eq("id", questionId)
       .eq("is_published", true)
       .maybeSingle();
@@ -184,11 +191,20 @@ practice.post("/answer", requireAuth, async (c) => {
       { type: (data as any).type, text: (data as any).text, answer: (data as any).answer, options: (data as any).options },
       { extractTextOptions: true },
     );
+    // Короткий ответ (Ф9-05) проверяется по строке, а не по ключам вариантов:
+    // тип short_answer или свободный текст при наличии эталона.
+    const shortQuestion = (data as any).type === "short_answer"
+      || (!normalized.correct_indexes.length && freeText && String((data as any).answer || "").trim());
+    const short = shortQuestion
+      ? gradeShortAnswer(freeText, (data as any).answer, (data as any).answer_pattern)
+      : null;
     const correctSorted = [...normalized.correct_indexes].sort((a, b) => a - b);
     const selectedSorted = [...selected].sort((a, b) => a - b);
-    const isCorrect = correctSorted.length
-      ? selectedSorted.length === correctSorted.length && selectedSorted.every((v, i) => v === correctSorted[i])
-      : null;
+    const isCorrect = short
+      ? short.is_correct
+      : correctSorted.length
+        ? selectedSorted.length === correctSorted.length && selectedSorted.every((v, i) => v === correctSorted[i])
+        : null;
     // Свободный ответ машина не судит: сохраняем как есть, вердикт — «сам сверь».
     const answeredText = freeText || publicOptions(normalized, true)
       .filter((option: any) => selected.includes(Number(option.index)))
@@ -201,7 +217,7 @@ practice.post("/answer", requireAuth, async (c) => {
     // in_progress, чтобы вопрос вернулся в тренировку и в SRS-очередь.
     // Открытый ответ (нет верных индексов) состояние не трогает: машина его не
     // судит, и запись «in_progress» держала бы вопрос в провалах навсегда.
-    const gradable = correctSorted.length > 0;
+    const gradable = correctSorted.length > 0 || Boolean(short && short.is_correct !== null);
     const status = !gradable ? "ungraded" : isCorrect === true ? "completed" : "in_progress";
     const writer = gradable ? createServiceClient(c.env) : null;
     if (writer) {
@@ -236,7 +252,8 @@ practice.post("/answer", requireAuth, async (c) => {
         ? {
             correct_indexes: correctSorted,
             correct_keys: normalized.correct_keys,
-            answer_display: normalized.answer_display || "",
+            answer_display: short ? String((data as any).answer || "") : normalized.answer_display || "",
+            feedback: short ? short.feedback : null,
             explanation: String((data as any).explanation || "") || null,
           }
         : { answer_hidden: true }),
