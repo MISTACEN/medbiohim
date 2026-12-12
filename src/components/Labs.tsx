@@ -319,12 +319,15 @@ function CheckpointCard({
             </div>
           ) : isCalculation ? (
             <input
-              type="number"
+              // type="number" в браузере обнуляет «0,098»: запятая — валидный
+              // десятичный разделитель в русской раскладке, поэтому поле
+              // текстовое с цифровой клавиатурой, а запятую нормализует сервер.
+              type="text"
               inputMode="decimal"
-              step="any"
+              autoComplete="off"
               value={currentAnswer}
               onChange={(event) => onAnswerChange(event.target.value)}
-              placeholder="Число (можно с запятой)"
+              placeholder="Число: 25 или 25,4"
               className="answer-input"
               aria-label={checkpoint.title}
             />
