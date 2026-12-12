@@ -138,8 +138,10 @@ practice.get("/practice", requireAuth, async (c) => {
       .limit(limit);
     const { data: shortRows } = await shortQuery;
     if (shortRows?.length) {
-      const seen = new Set(((data || []) as any[]).map((row) => String(row.id)));
-      data = [...(data || []), ...(shortRows as any[]).filter((row) => !seen.has(String(row.id)))] as any;
+      // Короткие ответы — в начале набора: иначе их срезал финальный slice(limit),
+      // и тип годами лежал бы в базе, не попадая ни в одну тренировку.
+      const seen = new Set((shortRows as any[]).map((row) => String(row.id)));
+      data = [...(shortRows as any[]), ...((data || []) as any[]).filter((row) => !seen.has(String(row.id)))] as any;
     }
     if (error) throw error;
     const items = ((data || []) as any[]).map((row) => {
