@@ -142,7 +142,7 @@ export default function TopicPractice({
     const total = answered.length;
     const percent = total ? Math.round((right / total) * 100) : 0;
     return (
-      <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5">
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5" data-testid="practice-summary">
         <h3 className="text-base font-bold text-slate-900">Тренировка по теме «{topicTitle}»</h3>
         <p className="mt-1 text-sm text-slate-500">
           Решено верно <strong className="text-slate-900">{right}</strong> из {total} ({percent}%).
@@ -165,7 +165,7 @@ export default function TopicPractice({
   if (!current) return null;
 
   return (
-    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" data-testid="topic-practice">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">Тренировка · {topicTitle}</p>
@@ -198,7 +198,7 @@ export default function TopicPractice({
                   : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50",
           ].join(" ");
           return (
-            <button key={option.index} type="button" onClick={() => toggleOption(option.index)} className={className} aria-pressed={isPicked}>
+            <button key={option.index} type="button" onClick={() => toggleOption(option.index)} className={className} aria-pressed={isPicked} data-testid={`practice-option-${option.index}`}>
               <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-bold">
                 {String.fromCharCode(65 + option.index)}
               </span>
@@ -215,6 +215,7 @@ export default function TopicPractice({
           onClick={() => void submit()}
           disabled={submitting || selected.length === 0}
           className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
+          data-testid="practice-check"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Проверить ответ
         </button>
@@ -231,7 +232,7 @@ export default function TopicPractice({
           )}
           {verdict.explanation && <p className="mt-1 text-sm text-slate-600">{verdict.explanation}</p>}
           {verdict.answer_hidden && <p className="mt-1 text-sm text-slate-500">Эталон скрыт: идёт контрольная по этому вопросу.</p>}
-          <button type="button" onClick={next} className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
+          <button type="button" onClick={next} data-testid="practice-next" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
             {index + 1 < items.length ? "Следующий вопрос" : "Итоги"} <ArrowRight className="h-4 w-4" />
           </button>
         </div>
