@@ -281,6 +281,20 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/admin/variants": {
+      "page": "src/app/admin/variants/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "contract",
+      "note": "сборка вариантов (Ф9-12): предмет, темы, пул из /questions и POST build-variants"
+    },
+    "/admin/variants/[id]/print": {
+      "page": "src/app/admin/variants/[id]/print/page.tsx",
+      "auth": "admin",
+      "maxRequests": 2,
+      "status": "contract",
+      "note": "лист печати варианта (Ф9-14): один запрос /admin/tests/:id/print"
+    },
     "/admin/workshop": {
       "page": "src/app/admin/workshop/page.tsx",
       "auth": "admin",

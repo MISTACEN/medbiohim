@@ -320,6 +320,7 @@ export const endpoints = {
     dbAuditVersion: (id: string): string => `/admin/db/audit/${enc(id)}`,
     dbAuditRollback: (id: string): string => `/admin/db/audit/${enc(id)}/rollback`,
     buildTestVariants: (): string => "/admin/tests/build-variants",
+    testPrint: (id: string): string => `/admin/tests/${enc(id)}/print`,
     telegramChats: (): string => "/admin/telegram/chats",
     telegramChatBind: (chatId: string | number): string => `/admin/telegram/chats/${enc(String(chatId))}/bind`,
     telegramSetWebhook: (): string => "/admin/telegram/set-webhook",

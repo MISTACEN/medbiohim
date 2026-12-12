@@ -1,6 +1,9 @@
 import { requireAuth } from "../../middleware/auth";
 import { ok, requestId } from "../../lib/response";
 import { CONTENT_MODERATORS, UUID, bodyJson, error, gate, validText, type AdminApp } from "./shared";
+import { createServiceClient } from "../../lib/supabase";
+import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
+import { loadBankQuestionLinks } from "../tests/shared";
 
 /**
  * Атомарная сборка вариантов теста из пула вопросов (RPC).
@@ -35,6 +38,51 @@ export function registerTests(admin: AdminApp) {
     }
     return "Не удалось собрать тесты. Изменения не сохранены.";
   }
+
+  /**
+   * Данные для печати варианта (Ф9-14): тест и его вопросы с эталоном.
+   *
+   * Обычный `GET /tests/:id` печатать нельзя: он требует `is_published` и
+   * скрывает ответы до сдачи. Кафедре нужно напечатать и черновик — лист с
+   * заданиями и отдельным листом ответов. Гейт тот же, что у банка вопросов.
+   */
+  admin.get("/tests/:id/print", requireAuth, async (c) => {
+    const rid = requestId(), db = c.get("supabase"), id = (c.req.param("id") ?? "");
+    if (!await gate(c, CONTENT_MODERATORS)) return;
+    if (!UUID.test(id)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный ID теста");
+    try {
+      const readDb = createServiceClient(c.env) ?? db;
+      const { data: test, error: testError } = await readDb.from("tests")
+        .select("id,title,subject_id,module_id,topic_id,is_published,time_limit_sec")
+        .eq("id", id).maybeSingle();
+      if (testError) return error(c, rid, 503, "DB_UNAVAILABLE", "Тест временно недоступен");
+      if (!test) return error(c, rid, 404, "NOT_FOUND", "Тест не найден");
+      const { rows: links, error: linkError } = await loadBankQuestionLinks(readDb, id);
+      if (linkError) return error(c, rid, 503, "DB_UNAVAILABLE", "Состав теста временно недоступен");
+      const questions = (links || []).flatMap((link: any) => {
+        const q = Array.isArray(link.question) ? link.question[0] : link.question;
+        if (!q || q.is_published !== true || q.archived_at != null) return [];
+        const normalized = normalizeQuestion({
+          type: q.type, text: q.text, answer: q.answer, options: q.options,
+        }, { extractTextOptions: true });
+        const topic = Array.isArray(q.topic) ? q.topic[0] : q.topic;
+        return [{
+          id: q.id,
+          order: Number(link.order_index) || 0,
+          type: q.type,
+          text: normalized.text,
+          options: publicOptions(normalized, true),
+          answer: normalized.answer_display || normalized.answer || "",
+          explanation: String(q.explanation || ""),
+          topic: String(topic?.title || ""),
+        }];
+      }).sort((a: any, b: any) => a.order - b.order);
+      return c.json(ok({ test, questions, count: questions.length }, rid));
+    } catch (dbError) {
+      console.error("[admin:tests:print]", dbError);
+      return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось собрать лист для печати");
+    }
+  });
 
   admin.post("/tests/build-variants", requireAuth, async (c) => {
     const rid = requestId(), db = c.get("supabase"), user = c.get("user"), input = await bodyJson(c);

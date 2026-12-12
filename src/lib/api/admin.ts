@@ -103,6 +103,8 @@ export async function adminDbUpdateByKey(table: string, key: Record<string, unkn
 // Сервер (RPC medbiohim_build_test_variants) создаёт все тесты и ссылки на
 // вопросы в одной транзакции: частичного успеха не бывает.
 export async function adminBuildTestVariants(payload: Record<string, unknown>): Promise<any> { return api(endpoints.admin.buildTestVariants(), { method: "POST", body: JSON.stringify(payload) }) as any; }
+/** Лист для печати: тест и вопросы с эталоном, без требования публикации. */
+export async function adminTestPrint(id: string): Promise<any> { return api(endpoints.admin.testPrint(id)) as any; }
 export async function adminBindTelegramChat(chatId: string | number, groupId: string): Promise<any> { return api(endpoints.admin.telegramChatBind(chatId), { method: "POST", body: JSON.stringify({ group_id: groupId }) }) as any; }
 export async function adminTelegramChats(): Promise<any> { return api(endpoints.admin.telegramChats()) as any; }
 export async function adminTelegramAiStatus(): Promise<any> { return api(endpoints.admin.telegramAiStatus()) as any; }
