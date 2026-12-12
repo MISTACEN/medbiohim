@@ -61,6 +61,10 @@ nextStep.get("/next-step", requireAuth, async (c) => {
     const target = Number(profile?.daily_target ?? 12);
     const { data: todayRows } = await db.rpc("me_today", { p_user: user.id });
     const today = ((todayRows || []) as any[])[0] || {};
+    // Серия дней подряд: считается по дням с ответами, а не по XP — повторный
+    // ответ XP не платит, но день занятий всё равно настоящий.
+    const { data: streakRows } = await db.rpc("me_streak", { p_user: user.id });
+    const streak = ((streakRows || []) as any[])[0] || {};
     const daily = {
       target: Number.isFinite(target) ? target : 12,
       answered: Number(today.answered_today) || 0,
@@ -68,6 +72,8 @@ nextStep.get("/next-step", requireAuth, async (c) => {
       xp_today: Number(today.xp_today) || 0,
       xp_total: Number(today.xp_total) || 0,
       done: (Number(today.answered_today) || 0) >= (Number.isFinite(target) ? target : 12),
+      streak: Number(streak.current_streak) || 0,
+      best_streak: Number(streak.best_streak) || 0,
     };
 
     // Предмет своего курса и семестра; если профиль пуст — самый наполненный.
@@ -181,6 +187,20 @@ nextStep.get("/next-step", requireAuth, async (c) => {
         wrong: wrongByTopic.get(String(row.id)) || 0,
       }))
       .filter((topic) => topic.count > 0);
+
+    // Норма выполнена — предлагаем опыт, а не ещё вопросы: иначе карточка
+    // бесконечно гнала бы студента по провалам, даже когда день уже закрыт.
+    if (daily.done) {
+      return c.json(ok({
+        kind: "lab",
+        subject: { id: subjectId, slug: subject.slug, name: subject.name },
+        topic: null,
+        topics: [],
+        question_count: 0,
+        action_url: "/labs",
+        daily,
+      }, rid));
+    }
 
     const titles = await loadTopicTitles(db, [...wrongByTopic.keys()]);
     const base = `/subjects/${String(subject.slug)}?tab=practice`;

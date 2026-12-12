@@ -2,18 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Dumbbell, Loader2, PlayCircle, Target, Trophy } from "lucide-react";
+import { ArrowRight, Dumbbell, FlaskConical, Loader2, PlayCircle, Target, Trophy } from "lucide-react";
 import { getNextStep } from "@/lib/api/next-step";
 
 type NextStep = {
-  kind: "start" | "marathon" | "practice" | "done";
+  kind: "start" | "marathon" | "practice" | "done" | "lab";
   subject: { id: string; slug: string; name: string } | null;
   topic: { id: string; title: string; count: number; solved: number; wrong: number } | null;
   topics: Array<{ id: string; title: string; wrong?: number }>;
   question_count: number;
   action_url: string | null;
   /** Дневная норма и XP; норма не блокирует учёбу — только счётчик. */
-  daily?: { target: number; answered: number; correct: number; xp_today: number; xp_total: number; done: boolean };
+  daily?: { target: number; answered: number; correct: number; xp_today: number; xp_total: number; done: boolean; streak?: number; best_streak?: number };
 };
 
 const COPY: Record<NextStep["kind"], { label: string; title: string; icon: typeof Target }> = {
@@ -21,6 +21,7 @@ const COPY: Record<NextStep["kind"], { label: string; title: string; icon: typeo
   marathon: { label: "Открыть марафон", title: "Сначала — провалы", icon: Dumbbell },
   practice: { label: "Продолжить", title: "Следующий шаг", icon: Target },
   done: { label: "К банку вопросов", title: "Всё закрыто", icon: Trophy },
+  lab: { label: "Открыть опыты", title: "Норма выполнена", icon: FlaskConical },
 };
 
 /**
@@ -65,7 +66,9 @@ export default function NextStepCard() {
   const topicTitle = step.kind === "marathon"
     ? step.topics.map((topic) => topic.title).slice(0, 3).join(" · ") || "пройденные с ошибками темы"
     : step.topic?.title || "банк вопросов";
-  const subtitle = step.kind === "marathon"
+  const subtitle = step.kind === "lab"
+    ? "На сегодня норму закрыли — можно разобрать опыт в лаборатории или просто отдохнуть."
+    : step.kind === "marathon"
     ? `Вы ошибались в ${step.question_count} заданиях — соберите их в один заход.`
     : step.kind === "start"
       ? `Самая крупная тема предмета «${step.subject?.name || ""}»: ${step.question_count} вопросов без подсказок.`
@@ -94,6 +97,7 @@ export default function NextStepCard() {
                 />
               </span>
               <span>+{step.daily.xp_today} XP за сегодня{step.daily.xp_total > step.daily.xp_today ? ` · всего ${step.daily.xp_total}` : ""}</span>
+              {(step.daily.streak || 0) > 1 && <span data-testid="next-step-streak">серия {step.daily.streak} дн.</span>}
             </div>
           )}
         </div>
