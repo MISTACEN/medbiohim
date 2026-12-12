@@ -53,13 +53,16 @@ practice.get("/practice", requireAuth, async (c) => {
       if (!weakIds.length) {
         return c.json(ok({ items: [], mode, limit }, rid));
       }
+      // Только закрытые вопросы: у открытых нет вариантов, автопроверки нет,
+      // и такой «провал» не закрылся бы никогда — марафон крутился бы вечно.
       const { data: weakRows, error: weakError } = await readDb
         .from("questions")
         .select("id,text,type,options,topic_id,module_id,subject_id,difficulty")
         .in("id", weakIds)
         .eq("subject_id", subjectId)
         .eq("is_published", true)
-        .is("archived_at", null);
+        .is("archived_at", null)
+        .not("options", "is", null);
       if (weakError) throw weakError;
       const order = new Map(weakIds.map((id, index) => [id, index]));
       const weakItems = ((weakRows || []) as any[])
@@ -98,13 +101,17 @@ practice.get("/practice", requireAuth, async (c) => {
         .limit(1000);
       solvedIds = ((states || []) as any[]).map((row) => String(row.question_id)).filter((id) => UUID.test(id));
     }
-    let query = readDb
+    // any: длинная цепочка фильтров на типизированном билдере PostgREST упирается
+    // в TS2589 «excessively deep instantiation».
+    let query: any = readDb
       .from("questions")
       .select("id,text,type,options,topic_id,module_id,subject_id,difficulty")
       .eq("subject_id", subjectId)
       .eq("topic_id", topicId)
       .eq("is_published", true)
-      .is("archived_at", null);
+      .is("archived_at", null)
+      // Без вариантов ответить нечем: такие вопросы живут только в банке.
+      .not("options", "is", null);
     if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
     const { data, error } = await query.order("id", { ascending: true }).limit(limit);
     if (error) throw error;
@@ -182,8 +189,11 @@ practice.post("/answer", requireAuth, async (c) => {
     );
     // Состояние вопроса: закрыт навсегда только при верном ответе. Неверный —
     // in_progress, чтобы вопрос вернулся в тренировку и в SRS-очередь.
-    const status = isCorrect === true ? "completed" : "in_progress";
-    const writer = createServiceClient(c.env);
+    // Открытый ответ (нет верных индексов) состояние не трогает: машина его не
+    // судит, и запись «in_progress» держала бы вопрос в провалах навсегда.
+    const gradable = correctSorted.length > 0;
+    const status = !gradable ? "ungraded" : isCorrect === true ? "completed" : "in_progress";
+    const writer = gradable ? createServiceClient(c.env) : null;
     if (writer) {
       const { error: stateError } = await writer
         .from("user_question_states")
