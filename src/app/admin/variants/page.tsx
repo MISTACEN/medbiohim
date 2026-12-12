@@ -83,7 +83,15 @@ export default function AdminVariantsPage() {
     const groupId = assignTo[testId];
     if (!groupId) return;
     const result: any = await createTestAssignment({ test_id: testId, group_ids: [groupId] });
-    if (!result?.ok) { setError(describeApiError(result?.error)); return; }
+    if (!result?.ok) {
+      // Черновик раздать нельзя: сервер отказывает «не опубликован». Говорим
+      // это словами, иначе выглядит как поломка кнопки.
+      const message = describeApiError(result?.error);
+      setError(/опубликован/i.test(message)
+        ? "Вариант собран как черновик. Чтобы раздать его группе, отметьте «Публиковать сразу» и соберите заново."
+        : message);
+      return;
+    }
     setNote(`Выдано: ${classGroups.find((group) => group.id === groupId)?.name || "группа"}. Студенты этой группы увидят тест, остальные получат 403.`);
   }
 
