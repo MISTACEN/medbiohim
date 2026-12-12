@@ -938,6 +938,13 @@
       "maxRequests": 35,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/labs/game": {
+      "page": "src/app/labs/game/page.tsx",
+      "auth": "public",
+      "maxRequests": 1,
+      "status": "baseline",
+      "note": "игра-модуль: страница только встраивает самостоятельное приложение из public/lab-game, запросов данных не делает"
     }
   }
 }

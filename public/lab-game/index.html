@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1220" />
+    <title>Виртуальная лаборатория · титрование</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="menu" class="screen">
+        <header class="brand">
+          <p class="kicker">MEDBIOHIM · виртуальная лаборатория</p>
+          <h1>Титрование</h1>
+          <p class="lead">Определите концентрацию щёлочи по объёму кислоты. Держите кран пальцем, следите за цветом и не переливайте.</p>
+        </header>
+        <div id="levels" class="levels"></div>
+        <p class="foot">Прогресс хранится на устройстве. Игра работает без интернета.</p>
+      </section>
+
+      <section id="play" class="screen" hidden>
+        <header class="playbar">
+          <button id="back" class="ghost" aria-label="Выйти в меню">←</button>
+          <div class="playbar-title">
+            <p id="level-title">Уровень</p>
+            <p id="level-sub" class="muted">—</p>
+          </div>
+          <div class="timer" id="timer">3:00</div>
+        </header>
+
+        <div class="stage">
+          <canvas id="scene"></canvas>
+          <div class="readout">
+            <div><span class="muted">Отсчёт</span><b id="read">0,00 мл</b></div>
+            <div><span class="muted">pH</span><b id="ph">12,60</b></div>
+            <div><span class="muted">Поток</span><b id="flow">закрыт</b></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="indicator" class="chip">Добавить индикатор</button>
+          <button id="stir" class="chip">Смешать</button>
+          <div class="valves">
+            <button id="drip" class="valve" data-valve="0.14">Капать</button>
+            <button id="jet" class="valve" data-valve="0.62">Струя</button>
+          </div>
+          <button id="finish" class="primary">Точка эквивалентности</button>
+          <p id="hint" class="hint"></p>
+        </div>
+      </section>
+
+      <section id="result" class="screen" hidden>
+        <div class="stars" id="stars">☆☆☆</div>
+        <h2 id="verdict">Результат</h2>
+        <dl class="facts">
+          <div><dt>Ваш отсчёт</dt><dd id="fact-read">—</dd></div>
+          <div><dt>Истинное значение</dt><dd id="fact-true">—</dd></div>
+          <div><dt>Погрешность</dt><dd id="fact-error">—</dd></div>
+          <div><dt>Очки</dt><dd id="fact-points">—</dd></div>
+        </dl>
+        <p id="journal" class="journal" hidden></p>
+        <div class="row">
+          <button id="retry" class="primary">Ещё раз</button>
+          <button id="next" class="chip">Следующий уровень</button>
+          <button id="to-menu" class="ghost">В меню</button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

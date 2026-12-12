@@ -19,6 +19,12 @@ export default function LabsPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
+            href="/labs/game"
+            className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100"
+          >
+            Игра: титрование
+          </Link>
+          <Link
             href="/labs/simulations"
             className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:border-indigo-300"
           >

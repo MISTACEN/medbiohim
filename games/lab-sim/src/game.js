@@ -1,0 +1,218 @@
+/**
+ * Правила игры: уровни, поток из крана, таймер, звёзды.
+ *
+ * Игра — не форма: всё решает время и точность. Кран держат пальцем,
+ * скорость нелинейная, каждая секунда струи стоит опыта, а перетитрование
+ * сразу валит уровень. Отдельно считаем «перемешивание»: без него цвет
+ * запаздывает, и студент видит, зачем в лаборатории крутят колбу.
+ */
+
+import { phAfter, equivalenceVolume, flowPerSecond, roundBurette, gradeTitration } from "./chem.js";
+import { loadSave, saveRun } from "./save.js";
+
+export const LEVELS = [
+  {
+    id: "training",
+    title: "Учебный титр",
+    subtitle: "Аликвота 25 мл — почувствовать кран",
+    cBase: 0.1,
+    vBase: 25,
+    cAcid: 0.1,
+    timeLimit: 150,
+    tolerance: { three: 0.1, two: 0.3, one: 0.6 },
+    hint: "Держите «Капать» — тонкая струйка. Ниже 8 мл до конца переходите только на капли.",
+  },
+  {
+    id: "unknown",
+    title: "Неизвестная щёлочь",
+    subtitle: "Концентрация в паспорте стёрта",
+    cBase: 0.078,
+    vBase: 50,
+    cAcid: 0.1,
+    timeLimit: 210,
+    tolerance: { three: 0.1, two: 0.3, one: 0.6 },
+    hint: "Розовый появился — не спешите: до эквивалента ещё могут быть десятые доли.",
+  },
+  {
+    id: "exam",
+    title: "Зачётная работа",
+    subtitle: "Аликвота 35 мл, допуск 0,05 мл",
+    cBase: 0.124,
+    vBase: 35,
+    cAcid: 0.1,
+    timeLimit: 150,
+    tolerance: { three: 0.05, two: 0.15, one: 0.3 },
+    hint: "Допуск жёсткий: открывать кран «Струёй» после 40 мл нельзя.",
+  },
+];
+
+export class Game {
+  constructor({ onState, onFinish, onSound }) {
+    this.onState = onState || (() => {});
+    this.onFinish = onFinish || (() => {});
+    this.onSound = onSound || (() => {});
+    this.save = loadSave();
+    this.screen = "menu";
+    this.level = null;
+    this.running = false;
+    this.raf = null;
+    this.last = 0;
+    this.reset(null);
+  }
+
+  reset(level) {
+    this.level = level;
+    this.state = {
+      vAcid: 0,
+      valve: 0,
+      ph: level ? phAfter({ cBase: level.cBase, vBase: level.vBase, cAcid: level.cAcid, vAcidMl: 0 }) : 12.6,
+      indicator: null,
+      stir: false,
+      stirUntil: 0,
+      timeLeft: level ? level.timeLimit : 0,
+      started: false,
+      finished: false,
+      drops: 0,
+      overshoot: false,
+    };
+    this.trueMl = level ? equivalenceVolume({ cBase: level.cBase, vBase: level.vBase, cAcid: level.cAcid }) : 0;
+  }
+
+  beginLevel(id) {
+    const level = LEVELS.find((item) => item.id === id);
+    if (!level) return;
+    this.reset(level);
+    this.screen = "play";
+    this.running = true;
+    this.last = performance.now();
+    this.onState(this.snapshot());
+    this.startLoop();
+  }
+
+  snapshot() {
+    return {
+      screen: this.screen,
+      level: this.level,
+      state: { ...this.state },
+      readMl: roundBurette(this.state.vAcid),
+      best: this.save[this.level?.id] || null,
+      levels: LEVELS.map((item) => ({ ...item, best: this.save[item.id] || null })),
+    };
+  }
+
+  /** Кран: 0 — закрыт, 0.14 — капли, 0.62 — струя. */
+  setValve(v) {
+    if (!this.state.started) this.state.started = true;
+    this.state.valve = v;
+  }
+
+  addIndicator() {
+    if (this.state.indicator) return;
+    this.state.indicator = "phenolphthalein";
+    this.onSound("click");
+    this.onState(this.snapshot());
+  }
+
+  stir() {
+    this.state.stirUntil = performance.now() + 1100;
+    this.state.stir = true;
+    this.onSound("stir");
+  }
+
+  /**
+   * Цикл игры: requestAnimationFrame + страховочный таймер.
+   *
+   * В некоторых webview (и в headless-проверке) rAF не вызывается вовсе —
+   * тогда игра «замирает»: кран открыт, а объём не растёт. Таймер на 33 мс
+   * держит физику живой; шаг защищён от двойного вызова по времени.
+   */
+  startLoop() {
+    this.stopLoop();
+    this.last = performance.now();
+    this.raf = requestAnimationFrame((ts) => this.tick(ts));
+    this.interval = setInterval(() => this.tick(performance.now()), 33);
+  }
+
+  stopLoop() {
+    cancelAnimationFrame(this.raf);
+    if (this.interval) clearInterval(this.interval);
+    this.interval = null;
+  }
+
+  tick(ts) {
+    // Два источника кадров и разная частота: шаг считаем по реальному
+    // времени. Иначе в фоновой вкладке (там rAF спит, а таймеры режут до
+    // 1 Гц) один кадр = один шаг, и объём ползёт в 30 раз медленнее.
+    const elapsed = Math.max(0, (ts - this.last) / 1000);
+    if (elapsed < 0.008) return;
+    this.last = ts;
+
+    const STEP = 1 / 30;
+    let remaining = Math.min(elapsed, 2); // больше 2 с за кадр не «догоняем»
+    while (remaining > 0 && this.running) {
+      const dt = Math.min(STEP, remaining);
+      remaining -= dt;
+      this.advance(dt);
+    }
+    if (!this.running) return;
+    this.onState(this.snapshot());
+  }
+
+  /** Один физический шаг: кран, объём, pH, таймер. */
+  advance(dt) {
+    const st = this.state;
+    if (st.valve > 0) {
+      const flow = flowPerSecond(st.valve);
+      const before = st.vAcid;
+      st.vAcid = Math.min(50, st.vAcid + flow * dt);
+      if (st.valve > 0.2 && Math.floor(before * 4) !== Math.floor(st.vAcid * 4)) this.onSound("drip");
+      if (st.vAcid >= 50) return this.finish("Бюретка пуста");
+    }
+    st.ph = phAfter({ cBase: this.level.cBase, vBase: this.level.vBase, cAcid: this.level.cAcid, vAcidMl: st.vAcid });
+    if (st.started) {
+      st.timeLeft = Math.max(0, st.timeLeft - dt);
+      if (st.timeLeft === 0) return this.finish("Время вышло");
+    }
+    if (st.stirUntil && performance.now() > st.stirUntil) { st.stir = false; st.stirUntil = 0; }
+  }
+
+  /** Игрок фиксирует точку эквивалентности. */
+  finish(reason) {
+    if (this.state.finished) return;
+    this.state.finished = true;
+    this.running = false;
+    this.stopLoop();
+
+    const read = roundBurette(this.state.vAcid);
+    const base = gradeTitration({ readMl: read, trueMl: this.trueMl });
+    const tolerance = this.level.tolerance;
+    let stars = base.stars;
+    if (stars === 1 && base.error <= tolerance.one) stars = 1;
+    if (stars === 3 && base.error > tolerance.three) stars = 2;
+    if (stars === 2 && base.error > tolerance.two) stars = 1;
+
+    const noIndicator = !this.state.indicator;
+    const result = {
+      reason: reason || null,
+      readMl: read,
+      trueMl: Number(this.trueMl.toFixed(2)),
+      error: base.error,
+      verdict: noIndicator ? "Без индикатора" : base.verdict,
+      stars: noIndicator ? 0 : stars,
+      timeLeft: Math.round(this.state.timeLeft),
+      points: Math.round((noIndicator ? 0 : stars * 100) + Math.max(0, this.state.timeLeft) * 0.6),
+    };
+    this.screen = "result";
+    if (result.stars > 0) saveRun(this.save, this.level.id, { stars: result.stars, error: result.error, timeLeft: result.timeLeft });
+    this.onSound(result.stars >= 2 ? "win" : "fail");
+    this.onFinish(result, this.snapshot());
+  }
+
+  toMenu() {
+    this.running = false;
+    this.stopLoop();
+    this.screen = "menu";
+    this.reset(null);
+    this.onState(this.snapshot());
+  }
+}
