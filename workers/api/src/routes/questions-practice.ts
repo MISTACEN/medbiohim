@@ -127,7 +127,10 @@ practice.get("/practice", requireAuth, async (c) => {
       // автопроверки в этом контуре.
       .in("type", ["mcq", "short_answer", "long_answer"]);
     if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
-    let { data, error } = await query.order("id", { ascending: true }).limit(limit * 2);
+    // error только читается, а data пересобирается после добора текстовых типов.
+    const page = await query.order("id", { ascending: true }).limit(limit * 2);
+    let data = page.data;
+    const error = page.error;
     // short_answer — редкий тип и по сортировке по id часто лежит за срезом:
     // добираем его отдельным запросом, иначе тренировка «не видит» такие вопросы.
     const shortQuery: any = readDb
