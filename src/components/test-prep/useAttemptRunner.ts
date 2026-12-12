@@ -28,6 +28,15 @@ export const optionLabel = (o: QOption) => (typeof o === "string" ? o : String(o
 const optionKey = (o: QOption, i: number) =>
   typeof o === "string" ? String.fromCharCode(65 + i) : (o?.key != null && String(o.key).trim() ? String(o.key) : String.fromCharCode(65 + i));
 
+/** Что показываем в шапке попытки: вариант, лимит и когда начали. */
+export type TestMeta = {
+  title: string;
+  variantNumber: number | null;
+  variantTotal: number | null;
+  timeLimitSec: number | null;
+  startedAt: string | null;
+};
+
 export type AttemptRunnerController = ReturnType<typeof useAttemptRunner>;
 
 export function useAttemptRunner(testId: string) {
@@ -50,6 +59,8 @@ export function useAttemptRunner(testId: string) {
   const [reloadKey, setReloadKey] = useState(0);
   // Слаг предмета из детали теста — для RAG-разбора ошибки тьютором.
   const [subjectSlug, setSubjectSlug] = useState("");
+  // Ф9-15: «вариант 2 из 3» и лимит времени — часть шапки попытки.
+  const [testMeta, setTestMeta] = useState<TestMeta | null>(null);
 
   useEffect(() => {
     // Отмена — через AbortController: ручной флаг «cancelled» в этом слое
@@ -85,6 +96,14 @@ export function useAttemptRunner(testId: string) {
           setQuestions((t.data?.questions || []).filter((q: any) => q.is_published !== false));
           const slug = t.data?.subject_slug ?? t.data?.subject?.slug ?? t.data?.test?.subject_slug;
           if (typeof slug === "string") setSubjectSlug(slug);
+          const meta = t.data?.test ?? t.data;
+          setTestMeta({
+            title: String(meta?.title || ""),
+            variantNumber: Number(meta?.variant_number) || null,
+            variantTotal: Number(meta?.variant_total) || null,
+            timeLimitSec: Number(meta?.time_limit_sec ?? meta?.duration_sec) || null,
+            startedAt: String(attempt?.started_at || "") || null,
+          });
           setLoading(false);
         }
       } catch (e: unknown) { if (!controller.signal.aborted) { setError(describeApiError(e as any)); setLoading(false); } }
@@ -210,7 +229,7 @@ export function useAttemptRunner(testId: string) {
     answers, setAnswers, checked, grading,
     options, entries, isClosed, isMulti, ordering,
     selectedKeys, gradingRow, answeredCount,
-    wrongIds, chosenText, correctText, subjectSlug,
+    wrongIds, chosenText, correctText, subjectSlug, testMeta,
     cardsBusy, cardsNote, makeCards,
     busy, toggle, answer, finish,
   };

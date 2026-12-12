@@ -25,7 +25,7 @@ tests.get("/preview/:id", requireAuth, async (c) => {
   if (!(await requireTeachingCapability(c, "teacher.content.manage"))) return c.res;
   try {
     const { data, error } = await db.from("tests")
-      .select("id,title,subject_id,module_id,topic_id,time_limit_sec,max_attempts,is_published,created_by,created_at,source_key,order_index,subjects(name,slug)")
+      .select("id,title,subject_id,module_id,topic_id,time_limit_sec,max_attempts,is_published,created_by,created_at,source_key,order_index,variant_number,variant_total,subjects(name,slug)")
       .eq("id", id).is("archived_at", null).maybeSingle();
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Тест недоступен", 503, rid);
@@ -56,6 +56,9 @@ tests.get("/preview/:id", requireAuth, async (c) => {
       time_limit_sec: (data as any).time_limit_sec,
       max_attempts: (data as any).max_attempts,
       is_published: (data as any).is_published,
+      // Ф9-15: номер варианта — часть идентичности теста («вариант 2 из 3»).
+      variant_number: (data as any).variant_number,
+      variant_total: (data as any).variant_total,
     };
     const questions = (links || []).flatMap((link: any) => {
       const q = Array.isArray(link.question) ? link.question[0] : link.question;

@@ -9,6 +9,7 @@ import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { VoiceAnswerButton } from "@/components/site-focus/VoiceAnswerButton";
 import { AttemptFinished } from "./AttemptFinished";
+import { AttemptMetaBar } from "./AttemptMetaBar";
 import { useQuestionAnchor } from "./question-anchor";
 import { QuestionMedia } from "./QuestionMedia";
 import { SafeCtaBar } from "./SafeCtaBar";
@@ -25,7 +26,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
     entries, isClosed, isMulti, ordering,
     selectedKeys, gradingRow, answeredCount,
     chosenText, correctText, subjectSlug,
-    busy, toggle, answer, finish,
+    busy, toggle, answer, finish, testMeta,
   } = page;
 
   // Новый вопрос — его начало под липкой шапкой, а не середина карточки
@@ -49,6 +50,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
       <header>
         <h1 className="page-title">Контролируемое тестирование</h1>
         <p className="page-subtitle">Вопрос {idx + 1} из {questions.length} · отвечено {answeredCount} · результат уйдёт преподавателю</p>
+        <AttemptMetaBar meta={testMeta} onExpire={finish} />
         <div className="mt-2 h-2 rounded bg-slate-100"><div className="h-2 rounded bg-indigo-500" style={{ width: ((idx + 1) / questions.length) * 100 + "%" }} /></div>
       </header>
       <div className="card space-y-4 p-5" data-question-anchor="">
