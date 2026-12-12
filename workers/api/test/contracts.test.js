@@ -382,7 +382,14 @@ test("admin test-question editor covers text, options, answer and type via the s
   // type/text/answer/options заменяются целиком, is_published/difficulty и
   // учебная привязка — опционально. В questions НЕТ updated_at: поле в патче
   // давало 42703 и 503 «Не удалось сохранить вопрос» на каждом сохранении.
-  assert.match(route, /const patch: Record<string, unknown> = \{ type, text, answer, options: options \|\| \[\] \}/);
+  // Патч тип-зависимый: варианты у mcq, шаблоны short/long — в своих полях,
+  // и при смене типа чужие шаблоны обнуляются.
+  assert.match(route, /const patch: Record<string, unknown> = \{[\s\S]{0,220}?options: type === "mcq" \? options \|\| \[\] : \[\]/);
+  assert.match(route, /answer_pattern: type === "short_answer" \? answerPattern : null/);
+  assert.match(route, /solution_steps: type === "long_answer" \? solutionSteps : null/);
+  // Эталон обязателен и для short, и для long — иначе вопрос нечем проверять.
+  assert.match(route, /Для короткого ответа нужен эталон/);
+  assert.match(route, /Вопрос без шагов нельзя опубликовать как развёрнутый/);
   for (const field of ["is_published", "difficulty"]) {
     assert.ok(route.includes("patch." + field), "question-bank PUT drops field: " + field);
   }

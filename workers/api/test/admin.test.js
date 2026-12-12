@@ -64,8 +64,10 @@ test("quick question fix writes through the service client when RLS blocks the u
   assert.match(routes, /version_no: versionNo/);
   // В questions нет updated_at, а тип — enum question_type: поле и валидация
   // должны совпадать со схемой, иначе снова 503 на каждом сохранении.
-  assert.match(routes, /const patch: Record<string, unknown> = \{ type, text, answer, options: options \|\| \[\] \}/);
-  assert.match(routes, /\["mcq","open","problem","theory","practical"\]\.includes\(type\)/);
+  // Патч стал тип-зависимым (Ф9-05/Ф9-06): варианты остаются только у mcq,
+  // шаблоны short/long гасятся при смене типа.
+  assert.match(routes, /const patch: Record<string, unknown> = \{[\s\S]{0,220}?options: type === "mcq" \? options \|\| \[\] : \[\]/);
+  assert.match(routes, /\["mcq","open","problem","theory","practical","matching","short_answer","long_answer"\]\.includes\(type\)/);
 });
 
 test("admin schedule routes mount under /admin so their /schedule paths resolve once", async () => {
