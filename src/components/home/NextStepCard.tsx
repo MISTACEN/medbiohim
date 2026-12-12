@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Dumbbell, Loader2, PlayCircle, Target, Trophy } from "lucide-react";
-import { getNextStep } from "@/lib/api/misc";
+import { getNextStep } from "@/lib/api/next-step";
 
 type NextStep = {
   kind: "start" | "marathon" | "practice" | "done";
