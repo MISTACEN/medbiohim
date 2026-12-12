@@ -4,9 +4,9 @@
     "/": {
       "page": "src/app/page.tsx",
       "auth": "user",
-      "maxRequests": 25,
+      "maxRequests": 27,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "25 при внедрении контрактов + 2 на карточку «Что дальше» (GET /me/next-step и её обработка отказа): сознательное решение, решение о шаге считается на сервере"
     },
     "/a11y": {
       "page": "src/app/a11y/page.tsx",
