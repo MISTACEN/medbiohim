@@ -284,9 +284,12 @@ export default function SubjectQuestionBank({
   // тренировке: выбранный раздел обнулялся на «Все темы» прямо посреди работы.
   useEffect(() => {
     setTopicGroups([]);
-    setTopicId("");
-    setPractice(null);
-  }, [subjectId]);
+    // Тему и тренировку из URL не сбрасываем: этот эффект срабатывает тем же
+    // проходом, что и автозапуск useTopicPractice, — и гасил только что
+    // открытую тренировку (порядок эффектов: хук раньше, сброс позже).
+    if (!initialTopicId) setTopicId("");
+    if (!initialTopicId && initialMode !== "weak") setPractice(null);
+  }, [subjectId, initialTopicId, initialMode]);
 
   useEffect(() => {
     let cancelled = false;
