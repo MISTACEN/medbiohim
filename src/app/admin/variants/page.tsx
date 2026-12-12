@@ -22,7 +22,7 @@ const SUBJECTS = [
 ] as const;
 
 type Group = { id: string; title: string; topics: Array<{ id: string; title: string; count: number }> };
-type BuiltTest = { id: string; title?: string };
+type BuiltTest = { id: string; title?: string; variant?: number; question_count?: number };
 
 export default function AdminVariantsPage() {
   const [slug, setSlug] = useState<string>(SUBJECTS[0][0]);
@@ -98,7 +98,8 @@ export default function AdminVariantsPage() {
         is_published: publish,
       });
       if (!result?.ok) { setError(describeApiError(result?.error)); return; }
-      const created: BuiltTest[] = result.data?.tests || result.data?.items || (Array.isArray(result.data) ? result.data : []);
+      // RPC отвечает { created: [{id,title,variant,question_count}], variants, questions_per_test }.
+      const created: BuiltTest[] = result.data?.created || result.data?.tests || result.data?.items || (Array.isArray(result.data) ? result.data : []);
       setBuilt(created);
       setNote(created.length ? `Собрано вариантов: ${created.length}.` : "Варианты собраны.");
     } catch (err: any) {
@@ -170,7 +171,7 @@ export default function AdminVariantsPage() {
           <ul className="mt-2 space-y-2">
             {built.map((test) => (
               <li key={test.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm">
-                <span>{test.title || "Вариант"} <span className="text-xs text-slate-400">{test.id.slice(0, 8)}</span></span>
+                <span>{test.title || "Вариант"}{test.variant ? ` · вариант ${test.variant}` : ""}{test.question_count ? ` · ${test.question_count} заданий` : ""} <span className="text-xs text-slate-400">{test.id.slice(0, 8)}</span></span>
                 <Link href={`/admin/variants/${test.id}/print`} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-slate-900 px-3 text-xs font-bold text-white">
                   <Printer className="h-3.5 w-3.5" /> Печать
                 </Link>
