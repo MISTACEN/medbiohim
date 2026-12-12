@@ -124,7 +124,23 @@ practice.get("/practice", requireAuth, async (c) => {
       // автопроверки в этом контуре.
       .in("type", ["mcq", "short_answer"]);
     if (solvedIds.length) query = query.not("id", "in", `(${solvedIds.join(",")})`);
-    const { data, error } = await query.order("id", { ascending: true }).limit(limit * 2);
+    let { data, error } = await query.order("id", { ascending: true }).limit(limit * 2);
+    // short_answer — редкий тип и по сортировке по id часто лежит за срезом:
+    // добираем его отдельным запросом, иначе тренировка «не видит» такие вопросы.
+    const shortQuery: any = readDb
+      .from("questions")
+      .select("id,text,type,options,answer,answer_pattern,topic_id,module_id,subject_id,difficulty")
+      .eq("subject_id", subjectId)
+      .eq("topic_id", topicId)
+      .eq("type", "short_answer")
+      .eq("is_published", true)
+      .is("archived_at", null)
+      .limit(limit);
+    const { data: shortRows } = await shortQuery;
+    if (shortRows?.length) {
+      const seen = new Set(((data || []) as any[]).map((row) => String(row.id)));
+      data = [...(data || []), ...(shortRows as any[]).filter((row) => !seen.has(String(row.id)))] as any;
+    }
     if (error) throw error;
     const items = ((data || []) as any[]).map((row) => {
       const normalized = normalizeQuestion(
@@ -218,7 +234,26 @@ practice.post("/answer", requireAuth, async (c) => {
     // Открытый ответ (нет верных индексов) состояние не трогает: машина его не
     // судит, и запись «in_progress» держала бы вопрос в провалах навсегда.
     const gradable = correctSorted.length > 0 || Boolean(short && short.is_correct !== null);
-    const status = !gradable ? "ungraded" : isCorrect === true ? "completed" : "in_progress";
+    // Закрытый вопрос не «переоткрываем» неверной попыткой: иначе достаточно
+    // один раз ткнуть наугад, чтобы «решено» откатилось назад.
+    let previousStatus: string | null = null;
+    if (gradable) {
+      const probe = createServiceClient(c.env);
+      if (probe) {
+        const { data: existing } = await probe
+          .from("user_question_states")
+          .select("status")
+          .eq("user_id", userId)
+          .eq("question_id", questionId)
+          .maybeSingle();
+        previousStatus = existing?.status ?? null;
+      }
+    }
+    const status = !gradable
+      ? "ungraded"
+      : isCorrect === true || previousStatus === "completed"
+        ? "completed"
+        : "in_progress";
     const writer = gradable ? createServiceClient(c.env) : null;
     if (writer) {
       const { error: stateError } = await writer
