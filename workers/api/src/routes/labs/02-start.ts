@@ -1,6 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { UUID, LAB_TYPES, labsQuery } from "./shared";
+import { createServiceClient } from "../../lib/supabase";
 
 import type { LabsRouter } from "./types";
 
@@ -136,10 +137,13 @@ labs.post("/start", requireAuth, async (c) => {
         max_points: Number.isFinite(Number(step.max_points)) ? Number(step.max_points) : 10,
         is_mandatory: true,
       }));
-      const { error: cpError } = await db.from("laboratory_checkpoints").insert(checkpoints);
+      // Контрольные точки создаёт сервер: у студента политики INSERT на этой
+      // таблице нет (и быть не должно), поэтому клиент — сервисный.
+      const writer = createServiceClient(c.env) || db;
+      const { error: cpError } = await writer.from("laboratory_checkpoints").insert(checkpoints);
       if (cpError) {
         console.error("[labs:start:checkpoints]", cpError);
-        await db.from("lab_sessions").delete().eq("id", (data as any).id);
+        await writer.from("lab_sessions").delete().eq("id", (data as any).id);
         return c.json(fail("LAB_START_FAILED", "Не удалось подготовить шаги лабораторной", 503, rid), 503);
       }
     }
