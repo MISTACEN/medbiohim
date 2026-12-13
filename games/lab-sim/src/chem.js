@@ -1,60 +1,53 @@
 /**
- * Химическая модель титрования (сильная кислота / сильное основание).
+ * Химическая модель титрования сильной кислоты раствором сильного основания.
  *
- * Игра намеренно считает не «красиво», а по существу:
- *   n(кислоты) = c(HCl) · V(добавлено)
- *   n(основания) = c(NaOH) · V(аликвота)
- *   pH — по остатку сильного электролита, с поправкой на автопротолиз воды
- *       (иначе у точки эквивалентности получается «pH 7 ровно», чего в
- *       реальной лаборатории не бывает: там 6.9–7.1 из-за ионной силы).
+ * Схема как в лаборатории кафедры (шаблон chem-titration-01): в колбе —
+ * аликвота HCl неизвестной концентрации с фенолфталеином, в бюретке —
+ * NaOH 0,100 М. До эквивалента среда кислая (индикатор бесцветный), после —
+ * щелочная (малиновый). Концентрацию считаем из объёма: c(HCl) = c(NaOH)·V/V_ал.
  *
- * Точка эквивалентности = объём кислоты, при котором n равны.
- * Всё остальное (звёзды, штрафы) — в game.js.
+ * pH выводится из остатка сильного электролита с поправкой на автопротолиз
+ * воды, поэтому в точке эквивалентности он ~7, а не «как нарисовано».
  */
-
 const KW = 1e-14;
 
-/** pH раствора после добавления V_acid мл кислоты. */
-export function phAfter({ cBase, vBase, cAcid, vAcidMl, ph0 = 12.6 }) {
-  if (vAcidMl <= 0) return ph0;
-  const nBase = cBase * (vBase / 1000);            // моль в колбе
-  const nAcid = cAcid * (vAcidMl / 1000);          // моль добавлено
-  const totalL = (vBase + vAcidMl) / 1000;
+/** pH после добавления V_титранта мл к аликвоте. */
+export function phTitration({ cSample, vSample, cTitrant, vTitrantMl, ph0 = 1.0 }) {
+  if (vTitrantMl <= 0) return ph0;
+  const nSample = cSample * (vSample / 1000);     // моль HCl в колбе
+  const nTitrant = cTitrant * (vTitrantMl / 1000); // моль NaOH добавлено
+  const totalL = (vSample + vTitrantMl) / 1000;
 
-  if (nAcid < nBase) {
-    // Щёлочь в избытке: считаем [OH-] по остатку. В самом начале объём
-    // маленький, концентрация падает как n/V — это и даёт плавный ход pH.
-    const cOh = (nBase - nAcid) / totalL;
-    const poh = -Math.log10(cOh);
-    return Math.min(14, 14 - poh);
+  if (nTitrant < nSample) {
+    const cH = (nSample - nTitrant) / totalL;
+    return -Math.log10(Math.max(cH, 1e-7));
   }
-  // Кислота в избытке (или ровно эквивалент): [H+] по остатку, но не ниже
-  // вклада воды — иначе pH улетает в бесконечность на самой точке.
-  const cH = (nAcid - nBase) / totalL;
-  const h = cH > 1e-7 ? cH : Math.sqrt(KW);
-  return -Math.log10(h);
+  const cOh = (nTitrant - nSample) / totalL;
+  const h = cOh > 1e-7 ? KW / cOh : Math.sqrt(KW);
+  return Math.min(14, -Math.log10(h));
 }
 
-/** Объём кислоты до точки эквивалентности, мл. */
-export function equivalenceVolume({ cBase, vBase, cAcid }) {
-  return (cBase * vBase) / cAcid;
+/** Объём титранта до точки эквивалентности, мл. */
+export function equivalenceVolume({ cSample, vSample, cTitrant }) {
+  return (cSample * vSample) / cTitrant;
 }
 
-/**
- * Цвет индикатора. Фенолфталеин: бесцветный до ~8.2, розовый 8.2–10,
- * малиновый выше. Возвращаем RGB-компоненты, чтобы сцена смешивала их с
- * цветом раствора, а не переключала «картинку».
- */
+/** Найденная концентрация аликвоты: c = c_титранта · V_титранта / V_аликвоты. */
+export function concentrationFrom({ cTitrant, vTitrantMl, vSample }) {
+  return (cTitrant * vTitrantMl) / vSample;
+}
+
+/** Цвет фенолфталеина: бесцветный до ~8.2, розовый 8.2–9.6, малиновый выше. */
 export function indicatorColor(ph, indicator = "phenolphthalein") {
   if (indicator !== "phenolphthalein") return { r: 255, g: 255, b: 255, alpha: 0 };
-  const t = (ph - 8.2) / 1.4;               // 0 при 8.2, 1 при 9.6
+  const t = (ph - 8.2) / 1.4;
   const k = Math.max(0, Math.min(1, t));
   return { r: 214, g: 51, b: 132, alpha: k * 0.72 };
 }
 
 /** Смешение цвета раствора с индикатором: прозрачный → розовый → малиновый. */
 export function mixLiquid(ph, indicator) {
-  const base = { r: 226, g: 236, b: 240 };   // бесцветный раствор
+  const base = { r: 226, g: 236, b: 240 };
   const tint = indicatorColor(ph, indicator);
   return {
     r: Math.round(base.r + (tint.r - base.r) * tint.alpha),
@@ -65,32 +58,29 @@ export function mixLiquid(ph, indicator) {
 }
 
 /**
- * Капля из крана: объём в мл за один «тик» при заданном угле крана.
- * Угол 0 — закрыт, 1 — полностью открыт. Скорость нелинейная: у реального
- * крана малые углы дают тонкую струйку, поэтому возводим в квадрат.
+ * Капля из крана: объём в мл за секунду при заданном угле.
+ * У реального крана малые углы дают тонкую струйку, поэтому квадрат.
  */
 export function flowPerSecond(valve) {
   const v = Math.max(0, Math.min(1, valve));
-  return v <= 0.01 ? 0 : 0.35 + v * v * 7.65;   // мл/с: 0.35 … 8 мл/с
+  return v <= 0.01 ? 0 : 0.35 + v * v * 7.65; // мл/с: 0.35 … 8
 }
 
-/** Оценка объёма по делениям бюретки (0.05 мл) — как читает человек. */
+/** Отсчёт по делениям бюретки 0,05 мл (без хвоста вида 24.950000000000003). */
 export function roundBurette(ml) {
-  // Деления 0,05 мл; `toFixed` убирает хвост вида 24.950000000000003,
-  // который иначе уезжает в результат и в сравнение с эталоном.
   return Number((Math.round(ml / 0.05) * 0.05).toFixed(2));
 }
 
-/** Погрешность и звёзды. Возвращает и вердикт словами, и число звёзд. */
+/** Погрешность, звёзды и вердикт. */
 export function gradeTitration({ readMl, trueMl }) {
-  // Погрешность округляем до сотых до сравнения: у 25.1 − 25.0 в double
-  // выходит 0.10000000000000142, и точный результат получал бы 2 звезды.
+  // Погрешность округляем до сотых до сравнения: 25.1 − 25.0 в double даёт
+  // 0.10000000000000142, и точный результат получал бы 2 звезды.
   const error = Math.round(Math.abs(readMl - trueMl) * 100) / 100;
-  const overshoot = readMl - trueMl;
+  const overshoot = Math.round((readMl - trueMl) * 100) / 100;
   let stars = 0;
-  if (error <= 0.10) stars = 3;
-  else if (error <= 0.30) stars = 2;
-  else if (error <= 0.60) stars = 1;
+  if (error <= 0.1) stars = 3;
+  else if (error <= 0.3) stars = 2;
+  else if (error <= 0.6) stars = 1;
   const verdict =
     stars === 0
       ? overshoot > 0 ? "Перетитровано" : "Недотитровано"

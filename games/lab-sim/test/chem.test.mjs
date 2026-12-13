@@ -1,26 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  phAfter, equivalenceVolume, flowPerSecond, roundBurette, gradeTitration, mixLiquid,
+  phTitration, equivalenceVolume, concentrationFrom, flowPerSecond, roundBurette, gradeTitration, mixLiquid,
 } from "../src/chem.js";
 
-const L1 = { cBase: 0.1, vBase: 25, cAcid: 0.1 };
+const L1 = { cSample: 0.1, vSample: 25, cTitrant: 0.1 };
 
 test("точка эквивалентности считается по молям", () => {
   assert.equal(equivalenceVolume(L1), 25);
-  assert.equal(equivalenceVolume({ cBase: 0.078, vBase: 50, cAcid: 0.1 }), 39);
-  assert.equal(equivalenceVolume({ cBase: 0.124, vBase: 35, cAcid: 0.1 }), 43.4);
+  assert.equal(equivalenceVolume({ cSample: 0.078, vSample: 50, cTitrant: 0.1 }), 39);
+  assert.equal(equivalenceVolume({ cSample: 0.124, vSample: 35, cTitrant: 0.1 }), 43.4);
 });
 
-test("pH до эквивалента — щелочная среда, после — кислая", () => {
-  const start = phAfter({ ...L1, vAcidMl: 0 });
-  assert.equal(start, 12.6);                       // исходная щёлочь
-  const half = phAfter({ ...L1, vAcidMl: 12.5 });
-  assert.ok(half > 12 && half < 13, `половина пути должна быть ~12.5, получено ${half}`);
-  const eq = phAfter({ ...L1, vAcidMl: 25 });
+test("pH: кислая среда до эквивалента, щелочная после", () => {
+  assert.equal(phTitration({ ...L1, vTitrantMl: 0 }), 1);       // 0,1 М HCl
+  const half = phTitration({ ...L1, vTitrantMl: 12.5 });
+  assert.ok(half > 1 && half < 2.5, `половина пути ~1.5, получено ${half}`);
+  const eq = phTitration({ ...L1, vTitrantMl: 25 });
   assert.ok(eq > 6.9 && eq < 7.1, `в точке эквивалентности ~7, получено ${eq}`);
-  const over = phAfter({ ...L1, vAcidMl: 27 });
-  assert.ok(over < 3.2, `перетитровано — кислая среда, получено ${over}`);
+  const over = phTitration({ ...L1, vTitrantMl: 27 });
+  assert.ok(over > 10.5, `перетитровано — щелочная среда, получено ${over}`);
+});
+
+test("найденная концентрация = c_титранта · V / V_аликвоты", () => {
+  assert.equal(concentrationFrom({ cTitrant: 0.1, vTitrantMl: 25, vSample: 25 }), 0.1);
+  assert.ok(Math.abs(concentrationFrom({ cTitrant: 0.1, vTitrantMl: 39, vSample: 50 }) - 0.078) < 1e-9);
 });
 
 test("поток из крана: закрыт — ноль, полностью — 8 мл/с", () => {
@@ -48,8 +52,8 @@ test("звёзды: 3 — точность 0,1 мл, дальше хуже, пр
 });
 
 test("цвет индикатора: бесцветный до 8,2, розовый выше", () => {
-  const acid = mixLiquid(7.0, "phenolphthalein");
-  assert.ok(Math.abs(acid.r - acid.g) < 20, "при pH 7 раствор почти бесцветный");
+  const acid = mixLiquid(2.0, "phenolphthalein");
+  assert.ok(Math.abs(acid.r - acid.g) < 20, "в кислой среде бесцветный");
   const base = mixLiquid(10.0, "phenolphthalein");
   assert.ok(base.r > base.g + 40, `при pH 10 розовый преобладает, получено ${JSON.stringify(base)}`);
   const none = mixLiquid(12, null);

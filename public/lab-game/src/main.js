@@ -103,6 +103,10 @@ function renderResult(result, snapshot) {
   $("fact-true").textContent = fmtMl(result.trueMl);
   $("fact-error").textContent = `±${fmtMl(result.error)}`;
   $("fact-points").textContent = String(result.points);
+  // Опыт заканчивается концентрацией, а не объёмом: объём — инструмент, ответ — C(HCl).
+  const asConcentration = (value) => `${Number(value).toFixed(3).replace(".", ",")} М`;
+  $("fact-conc").textContent = asConcentration(result.determined);
+  $("fact-conc-true").textContent = asConcentration(result.trueConcentration);
 
   const sessionId = labSessionFromUrl();
   const journal = $("journal");

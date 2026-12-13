@@ -248,14 +248,14 @@ export class Scene {
   drawLabels(ctx, state) {
     ctx.fillStyle = "rgba(190,215,240,0.75)";
     ctx.font = "bold 11px ui-sans-serif, system-ui, sans-serif";
-    ctx.fillText("HCl 0,100 М", 196, 96);
+    ctx.fillText("NaOH 0,100 М", 196, 96);
     ctx.font = "10px ui-sans-serif, system-ui, sans-serif";
     ctx.fillStyle = "rgba(160,185,210,0.6)";
     ctx.fillText("бюретка", 196, 110);
 
     ctx.fillStyle = "rgba(190,215,240,0.75)";
     ctx.font = "bold 11px ui-sans-serif, system-ui, sans-serif";
-    ctx.fillText("NaOH + индикатор", 222, 420);
+    ctx.fillText("HCl + фенолфталеин", 222, 420);
     ctx.font = "10px ui-sans-serif, system-ui, sans-serif";
     ctx.fillStyle = "rgba(160,185,210,0.6)";
     ctx.fillText(`${(50 + (state.vAcid || 0)).toFixed(1)} мл`, 222, 434);

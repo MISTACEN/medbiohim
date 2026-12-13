@@ -7,28 +7,28 @@
  * запаздывает, и студент видит, зачем в лаборатории крутят колбу.
  */
 
-import { phAfter, equivalenceVolume, flowPerSecond, roundBurette, gradeTitration } from "./chem.js";
+import { phTitration, equivalenceVolume, concentrationFrom, flowPerSecond, roundBurette, gradeTitration } from "./chem.js";
 import { loadSave, saveRun } from "./save.js";
 
 export const LEVELS = [
   {
     id: "training",
     title: "Учебный титр",
-    subtitle: "Аликвота 25 мл — почувствовать кран",
-    cBase: 0.1,
-    vBase: 25,
-    cAcid: 0.1,
+    subtitle: "Аликвота HCl 25 мл — почувствовать кран",
+    cSample: 0.1,
+    vSample: 25,
+    cTitrant: 0.1,
     timeLimit: 150,
     tolerance: { three: 0.1, two: 0.3, one: 0.6 },
     hint: "Держите «Капать» — тонкая струйка. Ниже 8 мл до конца переходите только на капли.",
   },
   {
     id: "unknown",
-    title: "Неизвестная щёлочь",
-    subtitle: "Концентрация в паспорте стёрта",
-    cBase: 0.078,
-    vBase: 50,
-    cAcid: 0.1,
+    title: "Неизвестная кислота",
+    subtitle: "Концентрация HCl в паспорте стёрта",
+    cSample: 0.078,
+    vSample: 50,
+    cTitrant: 0.1,
     timeLimit: 210,
     tolerance: { three: 0.1, two: 0.3, one: 0.6 },
     hint: "Розовый появился — не спешите: до эквивалента ещё могут быть десятые доли.",
@@ -37,9 +37,9 @@ export const LEVELS = [
     id: "exam",
     title: "Зачётная работа",
     subtitle: "Аликвота 35 мл, допуск 0,05 мл",
-    cBase: 0.124,
-    vBase: 35,
-    cAcid: 0.1,
+    cSample: 0.124,
+    vSample: 35,
+    cTitrant: 0.1,
     timeLimit: 150,
     tolerance: { three: 0.05, two: 0.15, one: 0.3 },
     hint: "Допуск жёсткий: открывать кран «Струёй» после 40 мл нельзя.",
@@ -65,7 +65,7 @@ export class Game {
     this.state = {
       vAcid: 0,
       valve: 0,
-      ph: level ? phAfter({ cBase: level.cBase, vBase: level.vBase, cAcid: level.cAcid, vAcidMl: 0 }) : 12.6,
+      ph: level ? phTitration({ cSample: level.cSample, vSample: level.vSample, cTitrant: level.cTitrant, vTitrantMl: 0 }) : 1,
       indicator: null,
       stir: false,
       stirUntil: 0,
@@ -75,7 +75,7 @@ export class Game {
       drops: 0,
       overshoot: false,
     };
-    this.trueMl = level ? equivalenceVolume({ cBase: level.cBase, vBase: level.vBase, cAcid: level.cAcid }) : 0;
+    this.trueMl = level ? equivalenceVolume({ cSample: level.cSample, vSample: level.vSample, cTitrant: level.cTitrant }) : 0;
   }
 
   beginLevel(id) {
@@ -168,7 +168,7 @@ export class Game {
       if (st.valve > 0.2 && Math.floor(before * 4) !== Math.floor(st.vAcid * 4)) this.onSound("drip");
       if (st.vAcid >= 50) return this.finish("Бюретка пуста");
     }
-    st.ph = phAfter({ cBase: this.level.cBase, vBase: this.level.vBase, cAcid: this.level.cAcid, vAcidMl: st.vAcid });
+    st.ph = phTitration({ cSample: this.level.cSample, vSample: this.level.vSample, cTitrant: this.level.cTitrant, vTitrantMl: st.vAcid });
     if (st.started) {
       st.timeLeft = Math.max(0, st.timeLeft - dt);
       if (st.timeLeft === 0) return this.finish("Время вышло");
@@ -191,6 +191,7 @@ export class Game {
     if (stars === 3 && base.error > tolerance.three) stars = 2;
     if (stars === 2 && base.error > tolerance.two) stars = 1;
 
+    const determined = concentrationFrom({ cTitrant: this.level.cTitrant, vTitrantMl: read, vSample: this.level.vSample });
     const noIndicator = !this.state.indicator;
     const result = {
       reason: reason || null,
@@ -199,6 +200,8 @@ export class Game {
       error: base.error,
       verdict: noIndicator ? "Без индикатора" : base.verdict,
       stars: noIndicator ? 0 : stars,
+      determined: Number(determined.toFixed(4)),
+      trueConcentration: this.level.cSample,
       timeLeft: Math.round(this.state.timeLeft),
       points: Math.round((noIndicator ? 0 : stars * 100) + Math.max(0, this.state.timeLeft) * 0.6),
     };
