@@ -18,6 +18,9 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      # Статика (фото препаратов, структуры методичек) тоже едет на прод
+      # только через этот деплой: без public/** картинки оставались локальными.
+      - "public/**"
       - "package.json"
       - ".github/workflows/deploy-vercel-frontend.yml"
 
