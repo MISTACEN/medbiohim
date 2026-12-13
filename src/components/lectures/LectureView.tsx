@@ -131,6 +131,11 @@ export function LectureView({
 
   const closeChem = useCallback(() => {
     writeChemPanelOpen(false);
+    // Прокрутку возвращаем сразу, а не только после размонтирования: в тестах и
+    // на медленном телефоне анимация и таймер обгоняли эффект, и body оставался
+    // с overflow:hidden — страница «залипала» без прокрутки (падение
+    // LectureView.chem-panel в CI 13.12).
+    if (typeof document !== "undefined") document.body.style.overflow = "";
     // Ограничение печати живёт на <html>: если панель закрыли прямо во время
     // печати, его надо снять, иначе следующая печать будет пустой.
     resetPrintScope();
