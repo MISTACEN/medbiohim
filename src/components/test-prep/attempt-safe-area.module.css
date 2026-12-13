@@ -33,6 +33,19 @@
   }
 }
 
+/* Распорка: активный бар уезжает в body порталом, а в карточке остаётся
+   место под него (иначе последний ответ уходит под бар). */
+.ctaBarSpacer {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .ctaBarSpacer {
+    display: block;
+    height: var(--cta-bar-height, 60px);
+  }
+}
+
 .ctaBar {
   display: flex;
   flex-wrap: wrap;
@@ -50,10 +63,12 @@
      (замер: кнопка 738–782, меню с 773; elementFromPoint по нижнему краю
      возвращал NAV). Поэтому бар фиксирован — главное действие всегда над
      меню, при любой прокрутке. */
+  /* Бар живёт в body (портал): фиксируется относительно окна, а не карточки. */
   .ctaBarActive {
     position: fixed;
     left: 0.75rem;
     right: 0.75rem;
+    margin: 0;
     /* Меню — fixed bottom-0 с z-50: бар стоит выше него и ниже по z-index. */
     bottom: var(--bottom-nav-safe, 8px);
     z-index: 40;

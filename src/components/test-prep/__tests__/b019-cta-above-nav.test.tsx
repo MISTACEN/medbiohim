@@ -77,13 +77,17 @@ describe("B-019: CTA не под нижней навигацией", () => {
 
     const cta = screen.getByRole("button", { name: /Проверить ответ/ });
     const bar = cta.closest("[data-cta-bar]");
-    const container = cta.closest("[data-attempt-page]");
 
     expect(bar).not.toBeNull();
     expect(bar?.getAttribute("data-cta-bar")).toBe("sticky");
+    // 13.12: бар уезжает в body порталом — иначе `position: fixed` считается от
+    // карточки с transform и уходит за экран. Значит бар не внутри страницы
+    // попытки, а в body, и рядом с ним должна быть распорка в потоке.
+    expect(bar?.closest("[data-attempt-page]")).toBeNull();
+    expect(bar?.parentElement).toBe(document.body);
+    const container = document.querySelector("[data-attempt-page]");
     expect(container).not.toBeNull();
-    // Ряд действий — потомок страницы попытки, значит наследует её переменные.
-    expect(container?.contains(bar as Node)).toBe(true);
+    expect(container?.querySelector("[aria-hidden='true']")).not.toBeNull();
   });
 
   it("контейнер попытки задаёт безопасный отступ снизу от высоты меню", () => {
