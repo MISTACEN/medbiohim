@@ -3,32 +3,42 @@
 /**
  * Кнопка «Наверх» для длинных списков (банк вопросов, хаб тестов).
  *
- * Почему не по `scroll`-событию: в оболочке прокручивается не окно, и даже
- * `document.scrollingElement.scrollTop` при мобильной эмуляции остаётся 0 —
- * обработчик мог не сработать вовсе (проверено на проде). Наблюдаем за
- * собственным якорем через IntersectionObserver: как только якорь ушёл из
- * вьюпорта, значит список прокручен и кнопка нужна.
+ * Показываем её не по событию прокрутки, а по размеру страницы: если контент
+ * выше трёх экранов, кнопка нужна сразу. Так поведение детерминировано —
+ * в мобильной эмуляции и в тестах ни `scroll`-события, ни IntersectionObserver
+ * не доставляются, а размер страницы измерим всегда.
  *
- * Якорь ставится в начало списка; сама кнопка — `fixed` НАД нижним меню
- * (иначе тап уходит в навигацию, B-124/B-227).
+ * Кнопка `fixed` и стоит НАД нижним меню (иначе тап уходит в навигацию —
+ * история B-124/B-227). Возврат — `scrollIntoView` по якорю, который лежит
+ * в начале списка: прокручивается ровно тот контейнер, который скроллится.
  */
 import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { bottomNavClearance } from "@/lib/bottomNav";
+
+/** Страница считается длинной, если контента больше трёх экранов. */
+const LONG_PAGE_SCREENS = 3;
 
 export function ScrollTopButton() {
   const anchorRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const anchor = anchorRef.current;
-    if (!anchor || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => setVisible(!entries[0]?.isIntersecting),
-      { rootMargin: "-80px 0px 0px 0px", threshold: 0 },
-    );
-    observer.observe(anchor);
-    return () => observer.disconnect();
+    const measure = () => {
+      const height = Math.max(
+        document.documentElement.scrollHeight,
+        document.body.scrollHeight,
+      );
+      setVisible(height > window.innerHeight * LONG_PAGE_SCREENS);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    // Списки догружаются после первого рендера — перемеряем, когда DOM устоялся.
+    const timer = window.setTimeout(measure, 1200);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (
