@@ -15,6 +15,7 @@ import TestsHub from "@/components/tests/TestsHub";
 import { AssignedTests } from "@/components/tests/AssignedTests";
 import { RecommendedTests } from "@/components/tests/RecommendedTests";
 import { PracticeView } from "@/components/practice/PracticeView";
+import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 
 function TestsPageInner() {
   const page = useTestsCatalog();
@@ -64,6 +65,8 @@ function TestsPageInner() {
         {page.view === "chemistry" && <ChemistryBank page={page} />}
 
         {page.view === "history" && <AttemptsHistory page={page} />}
+        {/* Длинные списки (банк химии, хаб тестов) — возврат наверх одним тапом. */}
+        <ScrollTopButton />
       </div>
     </div>
   );

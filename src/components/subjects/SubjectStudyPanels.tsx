@@ -20,6 +20,8 @@ const tabLoading = () => (
   </div>
 );
 const TestsHub = dynamic(() => import("@/components/tests/TestsHub").then((m) => m.TestsHub), { ssr: false, loading: tabLoading });
+import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
+
 const SubjectQuestionBank = dynamic(() => import("@/components/questions/SubjectQuestionBank"), { ssr: false, loading: tabLoading });
 const LecturesTab = dynamic(() => import("@/components/subjects/LecturesTab").then((m) => m.LecturesTab), { ssr: false, loading: tabLoading });
 const MaterialsTab = dynamic(() => import("@/components/subjects/MaterialsTab").then((m) => m.MaterialsTab), { ssr: false, loading: tabLoading });
@@ -128,6 +130,7 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
             initialTopicId={searchParams.get("topic") || undefined}
             initialMode={searchParams.get("mode") === "weak" ? "weak" : undefined}
           />
+          <ScrollTopButton />
           <SubjectModules
             slug={slug}
             name={subject?.name}
