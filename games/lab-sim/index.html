@@ -12,8 +12,8 @@
       <section id="menu" class="screen">
         <header class="brand">
           <p class="kicker">MEDBIOHIM · виртуальная лаборатория</p>
-          <h1>Титрование</h1>
-          <p class="lead">Два опыта: концентрация кислоты по объёму щёлочи и масса карбоната обратным титрованием. Держите кран пальцем, следите за цветом и не переливайте.</p>
+          <h1>Лаборатория</h1>
+          <p class="lead">Титрование (кран, индикатор, допуск) и качественный анализ: пробирка, полка реагентов, признак реакции и вывод о функциональной группе.</p>
         </header>
         <div id="levels" class="levels"></div>
         <p class="foot">Прогресс хранится на устройстве. Игра работает без интернета.</p>
@@ -48,6 +48,47 @@
           </div>
           <button id="finish" class="primary">Точка эквивалентности</button>
           <p id="hint" class="hint"></p>
+        </div>
+      </section>
+
+
+      <section id="qual" class="screen" hidden>
+        <header class="playbar">
+          <button id="qual-back" class="ghost" aria-label="Выйти в меню">←</button>
+          <div class="playbar-title">
+            <p id="qual-title">Качественный анализ</p>
+            <p id="qual-sub" class="muted">—</p>
+          </div>
+          <div class="timer" id="qual-progress">—</div>
+        </header>
+
+        <div class="qual-stage">
+          <div class="tube-wrap">
+            <div class="tube" aria-hidden="true">
+              <div id="qual-liquid" class="tube-liquid"></div>
+            </div>
+            <p id="qual-hint" class="hint">Добавьте реагент — признак подскажет группу.</p>
+          </div>
+          <div class="qual-side">
+            <p class="kicker">Журнал наблюдений</p>
+            <div id="qual-log" class="qual-log" role="log" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <p class="kicker">Полка реагентов</p>
+          <div id="qual-shelf" class="shelf"></div>
+          <p class="kicker">Вывод о функциональной группе</p>
+          <div id="qual-groups" class="shelf"></div>
+        </div>
+
+        <div id="qual-result" class="qual-result" hidden>
+          <div class="stars" id="qual-stars">☆☆☆</div>
+          <h2 id="qual-verdict">Результат</h2>
+          <p class="muted">Очки: <b id="qual-points">0</b></p>
+          <div class="row">
+            <button id="qual-menu" class="ghost">В меню</button>
+          </div>
         </div>
       </section>
 

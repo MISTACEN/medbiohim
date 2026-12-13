@@ -35,4 +35,8 @@ export function playSound(kind) {
   else if (kind === "stir") blip(180, 0.25, "sawtooth", 0.02);
   else if (kind === "win") { [523, 659, 784].forEach((f, i) => setTimeout(() => blip(f, 0.16, "sine", 0.06), i * 110)); }
   else if (kind === "fail") blip(160, 0.3, "sawtooth", 0.05);
+  // Качественный анализ: «есть признак» и «признака нет» звучат по-разному,
+  // чтобы реакция читалась и без взгляда на пробирку.
+  else if (kind === "ok") blip(760, 0.12, "sine", 0.05);
+  else if (kind === "drop") blip(300, 0.08, "triangle", 0.03);
 }

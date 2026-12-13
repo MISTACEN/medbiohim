@@ -10,6 +10,8 @@ import { Game, LEVELS, EXPERIMENTS } from "./game.js";
 import { Scene } from "./scene.js";
 import { playSound } from "./audio.js";
 import { labSessionFromUrl, submitToJournal } from "./submit.js";
+import { QUAL_LEVELS } from "./qual.js";
+import { createQualLab } from "./qual-ui.js";
 
 // Ошибки игры не должны молча убивать цикл: пишем их в window.__labErrors,
 // чтобы их было видно и в консоли, и в проверке на проде.
@@ -22,7 +24,7 @@ window.addEventListener("unhandledrejection", (event) => {
 });
 
 const $ = (id) => document.getElementById(id);
-const screens = { menu: $("menu"), play: $("play"), result: $("result") };
+const screens = { menu: $("menu"), play: $("play"), qual: $("qual"), result: $("result") };
 
 function show(name) {
   for (const [key, node] of Object.entries(screens)) node.hidden = key !== name;
@@ -31,6 +33,25 @@ function show(name) {
 function starsText(n) {
   return "★".repeat(n) + "☆".repeat(Math.max(0, 3 - n));
 }
+
+const qualLab = createQualLab({
+  onFinish: (summary) => {
+    // null — вышли в меню; иначе показываем итог уровня и возвращаем меню.
+    if (!summary) {
+      show("menu");
+      if (lastSnapshot) renderMenu(lastSnapshot);
+      return;
+    }
+    show("qual");
+  },
+  onSound: playSound,
+});
+
+$("qual-back").addEventListener("click", () => qualLab.back());
+$("qual-menu").addEventListener("click", () => {
+  show("menu");
+  if (lastSnapshot) renderMenu(lastSnapshot);
+});
 
 const scene = new Scene($("scene"));
 const game = new Game({
@@ -62,6 +83,22 @@ function renderMenu(snapshot) {
       button.addEventListener("click", () => game.beginLevel(experiment.id, level.id));
       list.appendChild(button);
     }
+  }
+
+  // Качественный анализ: пробирка и полка реагентов (по методичке практикума).
+  const qualHeading = document.createElement("p");
+  qualHeading.className = "kicker";
+  qualHeading.textContent = "Качественный анализ";
+  list.appendChild(qualHeading);
+  for (const level of QUAL_LEVELS) {
+    const button = document.createElement("button");
+    button.className = "level";
+    button.dataset.qualLevel = level.id;
+    button.innerHTML = `
+      <span><h2>${level.title}</h2><p>${level.subtitle}</p></span>
+      <span class="stars">—</span>`;
+    button.addEventListener("click", () => { show("qual"); qualLab.startLevel(level.id); });
+    list.appendChild(button);
   }
 }
 
