@@ -12,6 +12,10 @@ function releaseVersion() {
   }
 }
 const CACHE_NAME = CACHE_PREFIX + releaseVersion();
+// Страницы, которые студент уже открывал: HTML кладём рядом со статикой, чтобы
+// после перезагрузки без сети приложение поднималось, а не показывало заглушку.
+const PAGES_CACHE = CACHE_PREFIX + "pages-" + releaseVersion();
+const MAX_PAGES = 20;
 // Картинки и шрифты не меняются по тому же адресу — их можно отдавать из кэша
 // и обновлять в фоне.
 const IMMUTABLE_EXTENSIONS = /\.(?:woff2?|ttf|otf|svg|png|jpe?g|webp|ico)$/i;
@@ -48,6 +52,19 @@ function offlineResponse() {
 
 function respondGuarded(event, promise) {
   event.respondWith(Promise.resolve(promise).catch(() => offlineResponse()));
+}
+
+/** Держим не больше MAX_PAGES страниц: старые вытесняем по времени ответа. */
+async function trimPages(cache) {
+  try {
+    const keys = await cache.keys();
+    if (keys.length <= MAX_PAGES) return;
+    const dated = await Promise.all(
+      keys.map(async (key) => ({ key, at: (await cache.match(key))?.headers.get("date") || "" })),
+    );
+    dated.sort((a, b) => a.at.localeCompare(b.at));
+    for (const stale of dated.slice(0, keys.length - MAX_PAGES)) await cache.delete(stale.key);
+  } catch {}
 }
 
 self.addEventListener("install", (event) => {
@@ -95,8 +112,19 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     respondGuarded(event, (async () => {
       try {
-        return await fetch(request);
+        const response = await fetch(request);
+        // Кладём HTML только успешной навигации: страницу входа и ошибки
+        // офлайн не отдаём, иначе после обрыва студент упрётся в форму входа.
+        if (response.ok && !url.pathname.includes("login")) {
+          const pages = await caches.open(PAGES_CACHE);
+          await pages.put(request, response.clone()).catch(() => {});
+          await trimPages(pages);
+        }
+        return response;
       } catch {
+        const pages = await caches.open(PAGES_CACHE);
+        const cachedPage = await pages.match(request);
+        if (cachedPage) return cachedPage;
         const cache = await caches.open(CACHE_NAME);
         const fallback = await cache.match("/offline.html");
         return fallback || offlineResponse();

@@ -41,11 +41,18 @@ test("service worker не перехватывает /api и /auth до respondW
 test("service worker для навигации ходит в сеть, а не отдаёт оболочку из кеша", async () => {
   const sw = await read("public/sw.js");
   const navigation = sw.slice(sw.indexOf('request.mode === "navigate"'));
-  assert.match(navigation, /return await fetch\(request\)/);
-  // Оболочка из кеша появляется только в catch (офлайн), а не до сети.
+  // Сеть — первая попытка: страницу из кэша воркер отдаёт только в catch.
+  // Успешный ответ он дополнительно кладёт в кэш страниц (У-112, вторая часть),
+  // но это уже после сети, а не вместо неё.
+  assert.match(navigation, /const response = await fetch\(request\)/);
   const catchAt = navigation.indexOf("catch");
   const fetchAt = navigation.indexOf("await fetch(request)");
   assert.ok(fetchAt > 0 && fetchAt < catchAt, "сеть должна быть первой попыткой");
+  assert.match(navigation, /pages\.match\(request\)/);
+  assert.ok(
+    navigation.indexOf("pages.match(request)") > catchAt,
+    "кэш страниц — только в офлайн-ветке",
+  );
 });
 
 test("refresh зовётся только из src/lib/auth/session.ts", async () => {
