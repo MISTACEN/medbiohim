@@ -48,23 +48,24 @@ export default function VariantPrintPage() {
     return () => { cancelled = true; };
   }, [id]);
 
-  function downloadWord() {
-    // Word открывает HTML с расширением .doc — этого достаточно для кафедры,
-    // настоящий .docx требует отдельной сборки (см. заметку в vault).
+  async function downloadWord() {
+    // Настоящий .docx: Word, LibreOffice и мобильный Word открывают файл без
+    // предупреждений и конвертации (раньше отдавали HTML под .doc).
     const rows = questions.map((q, index) => {
       const options = (q.options || []).map((option, optionIndex) =>
         `${LETTERS[optionIndex]}) ${String(option.label || option.text || "")}`).join("<br/>");
       return `<p><b>${index + 1}.</b> ${q.text}</p>${options ? `<p>${options}</p>` : "<p>Ответ: ______________</p>"}`;
     }).join("");
     const answers = questions.map((q, index) => `<p>${index + 1}. ${q.answer}</p>`).join("");
-    const html = `<html><head><meta charset="utf-8"><title>${test?.title || "Вариант"}</title></head><body>
-      <h2>${test?.title || "Вариант"}</h2>${rows}
-      <div style="page-break-before:always"></div><h3>Ответы</h3>${answers}</body></html>`;
-    const blob = new Blob([html], { type: "application/msword" });
+    const { buildDocxBlob } = await import("@/lib/lectures/docx");
+    const blob = await buildDocxBlob({
+      title: test?.title || "Вариант",
+      html: `${rows}<h3>Ответы</h3>${answers}`,
+    });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${(test?.title || "variant").replace(/[\\/:*?"<>|]+/g, "-")}.doc`;
+    link.download = `${(test?.title || "variant").replace(/[\\/:*?"<>|]+/g, "-")}.docx`;
     link.click();
     URL.revokeObjectURL(url);
   }

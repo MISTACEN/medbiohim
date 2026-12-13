@@ -67,3 +67,16 @@ describe("Word-выгрузка лекции", () => {
     expect(documentXml).toContain("<w:body>");
   });
 });
+
+describe("лист печати варианта", () => {
+  it("нумерация заданий и блок ответов попадают в документ", async () => {
+    const rows = "<p><b>1.</b> Осмоляльность плазмы</p><p>А) 285–295</p><p><b>2.</b> Где синтезируется АДГ</p>";
+    const blob = await buildDocxBlob({ title: "Вариант 7", html: `${rows}<h3>Ответы</h3><p>1. 285–295</p>` });
+    const zip = await JSZip.loadAsync(await blob.arrayBuffer());
+    const xml = await zip.file("word/document.xml")!.async("string");
+    expect(xml).toContain("Вариант 7");
+    expect(xml).toContain("Осмоляльность плазмы");
+    expect(xml).toContain("285–295");
+    expect(xml).toContain('<w:pStyle w:val="Heading3"/>');
+  });
+});
