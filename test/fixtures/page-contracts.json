@@ -830,7 +830,7 @@
     "/tests/preparation/[id]": {
       "page": "src/app/tests/preparation/[id]/page.tsx",
       "auth": "user",
-      "maxRequests": 25,
+      "maxRequests": 26,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },

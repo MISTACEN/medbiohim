@@ -176,7 +176,7 @@ export function useAttemptRunner(testId: string) {
     } else if (result.error?.code === "NETWORK" || result.error?.code === "TIMEOUT") {
       // Связь пропала: ответ не теряем, кладём в очередь и считаем вопрос
       // отвеченным — очередь уйдёт сама, когда браузер сообщит «online».
-      queueAnswer({ attemptId, questionId: q.id, answerText: answerPayload() });
+      queueAnswer({ kind: "attempt", sessionId: attemptId, questionId: q.id, payload: { question_id: q.id, answer_text: answerPayload() } });
       setChecked((c) => ({ ...c, [q.id]: true }));
       setError("Нет связи — ответ сохранён на телефоне и уйдёт, когда сеть вернётся.");
     } else {

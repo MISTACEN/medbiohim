@@ -20,6 +20,7 @@ import {
   startPreparation,
   type PreparationQuestion,
 } from "@/lib/api";
+import { createSaveQueue } from "@/lib/offline-answers";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
@@ -252,17 +253,7 @@ export function usePreparation() {
     return { title, subject };
   }, [id, user?.groupId, subjectParam], { enabled: !authLoading });
 
-  function queueSave(payload: Record<string, unknown>, onError?: (message: string) => void) {
-    const task = saveQueue.current.then(async () => {
-      const r = await savePreparation(session.id, payload);
-      if (!r.ok) {
-        onError?.(describeApiError(r.error));
-      }
-      return r;
-    });
-    saveQueue.current = task.catch(() => undefined);
-    return task;
-  }
+  const queueSave = useMemo(() => createSaveQueue(() => session.id), [session.id]);
 
   function refreshSequentialProgressOptimistic() {
     if (mode !== "sequential") return;
