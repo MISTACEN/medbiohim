@@ -139,7 +139,7 @@ function ToolsPageInner() {
             {/* Фокус приходит из ссылки «Отвечать голосом»: звонок читает его
                 через useSiteFocus(), а без вопросов честно говорит, что делать. */}
             <OralFocusNotice />
-            <TutorWorkspace />
+            <TutorWorkspace initialPrompt={search.get("ask") ?? undefined} />
           </>
         ) : null}
       </div>

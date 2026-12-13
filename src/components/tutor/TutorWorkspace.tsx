@@ -8,7 +8,7 @@
  * Высота рассчитана на MobileNav: на телефоне и планшете внизу висит меню
  * (~4.5rem), без вычета поле ввода уезжало под него.
  */
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Bot, ChevronLeft, Loader2 } from "lucide-react";
 
 import { useTutorChat, type TutorChatView } from "@/components/tutor/useTutorChat";
@@ -94,7 +94,7 @@ function TutorExam({
   return <ExamScreen exam={exam} onClose={onClose} hint={hint} />;
 }
 
-export function TutorWorkspace() {
+export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string } = {}) {
   const chat = useTutorChat();
   const focusState = useSiteFocusContext();
   const focus = useSiteFocus();
@@ -105,6 +105,15 @@ export function TutorWorkspace() {
   useEffect(() => {
     if (examOpen && !chat.callOpen) chat.openCall();
   }, [examOpen, chat]);
+
+  // «Спросить ИИ по теме» из лекции или задания: вопрос подставлен в поле, но
+  // не отправлен — студент может дописать своё, прежде чем отправить.
+  const prefilled = useRef(false);
+  useEffect(() => {
+    if (prefilled.current || !initialPrompt || !chat.conversation) return;
+    prefilled.current = true;
+    if (!chat.input.trim()) chat.setInput(initialPrompt);
+  }, [initialPrompt, chat]);
 
   if (chat.booting)
     return (

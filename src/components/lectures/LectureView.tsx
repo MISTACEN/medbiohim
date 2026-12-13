@@ -4,7 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, ClipboardCheck, ExternalLink, FileDown, FlaskConical, Printer, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ClipboardCheck, ExternalLink, FileDown, FlaskConical, Printer, Sparkles, X } from "lucide-react";
 import type { Lecture } from "@/lib/api";
 import { LectureRenderer } from "@/components/lectures/LectureRenderer";
 import { LectureLearningLinks } from "@/components/lectures/LectureLearningLinks";
@@ -321,6 +321,14 @@ export function LectureView({
                     >
                       <Printer className="h-3.5 w-3.5" /> Скачать PDF
                     </button>
+                    <Link
+                      href={`/tools?tab=tutor&ask=${encodeURIComponent(
+                        `Объясни тему «${lecture.title}»: ключевые понятия, что обычно спрашивают на зачёте и в каких заданиях это встречается.`,
+                      )}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" /> Спросить ИИ по лекции
+                    </Link>
                     {topicHref && (
                       <Link
                         href={topicHref}
