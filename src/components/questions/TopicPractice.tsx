@@ -58,7 +58,18 @@ export default function TopicPractice({
   onProgress?: () => void;
 }) {
   const marathon = mode === "weak";
-  const limit = marathon ? 20 : 10;
+  // Размер сессии: по умолчанию 10, но к зачёту тему нужно прогнать целиком.
+  // Выбор помним на устройстве, чтобы не переключать каждый раз.
+  const SIZE_KEY = "mbh:practice-size";
+  const [size, setSize] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem(SIZE_KEY));
+      return saved === 20 || saved === 30 ? saved : 10;
+    } catch {
+      return 10;
+    }
+  });
+  const limit = marathon ? 20 : size;
   const [items, setItems] = useState<PracticeQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +99,7 @@ export default function TopicPractice({
     } finally {
       setLoading(false);
     }
-  }, [subjectId, topicId]);
+  }, [subjectId, topicId, limit, mode]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -199,6 +210,31 @@ export default function TopicPractice({
           <p className="mt-0.5 text-xs text-slate-500">
             {marathon ? `Осталось ${items.length - index}` : `Вопрос ${index + 1} из ${items.length}`} · верно {right}
           </p>
+          {/* Размер сессии: 10 — на перемене, 30 — к зачёту. Переключение
+              перезапускает набор, потому что вопросы «новые» выдаются сервером. */}
+          {!marathon && (
+            <div className="mt-2 flex items-center gap-1.5" role="group" aria-label="Сколько вопросов в тренировке">
+              <span className="text-[11px] text-slate-500">Вопросов:</span>
+              {[10, 20, 30].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={size === value}
+                  onClick={() => {
+                    if (size === value) return;
+                    setSize(value);
+                    try { localStorage.setItem(SIZE_KEY, String(value)); } catch { /* приватный режим */ }
+                  }}
+                  className={
+                    "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-bold " +
+                    (size === value ? "bg-indigo-600 text-white" : "border border-slate-200 text-slate-600")
+                  }
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <button type="button" onClick={onClose} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-slate-200 text-slate-500" aria-label="Закрыть тренировку">
           <X className="h-4 w-4" />
