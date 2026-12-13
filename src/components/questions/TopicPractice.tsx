@@ -5,6 +5,7 @@ import { ArrowRight, Check, CheckCircle2, Loader2, RotateCcw, X, XCircle } from 
 import { answerPracticeQuestion, listTopicPractice } from "@/lib/api/content";
 import { srsEnsure } from "@/lib/features-api";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
+import { CaseStem, type CaseStemData } from "@/components/questions/CaseStem";
 
 type PracticeOption = { index: number; label?: string; text?: string; key?: string };
 type PracticeQuestion = {
@@ -320,6 +321,8 @@ export default function TopicPractice({
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
         <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${(index / items.length) * 100}%` }} />
       </div>
+
+      <CaseStem data={(current as { case?: CaseStemData }).case} />
 
       <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-900">{current.stem}</p>
 

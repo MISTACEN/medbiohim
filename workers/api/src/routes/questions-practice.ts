@@ -7,6 +7,7 @@ import { normalizeQuestion, publicOptions } from "../../../../integrations/cloud
 import { decideQuestionAnswerReveal, questionInOpenAttempt } from "./question-answer-gate";
 import { gradeShortAnswer } from "../lib/short-answer.ts";
 import { gradeLongAnswer } from "../lib/long-answer.ts";
+import { attachCases, loadCasesForQuestions } from "../lib/cases";
 
 /**
  * Тренировка по теме: отдельный контур банка вопросов.
@@ -102,7 +103,9 @@ practice.get("/practice", requireAuth, async (c) => {
         // он попасть не должен, иначе марафон не закрывается никогда.
         .filter((item) => item.answer_type === "short" || item.answer_type === "long" ? item.has_answer : item.is_closed && item.options.length > 0)
         .slice(0, limit);
-      return c.json(ok({ items: weakItems, mode, limit }, rid));
+      // Условие кейса подкладываем одним запросом на весь набор.
+      const weakCases = await loadCasesForQuestions(readDb, weakItems.map((item) => item.id));
+      return c.json(ok({ items: attachCases(weakItems, weakCases), mode, limit }, rid));
     }
 
     // «Новые» — те, где студент ещё не отвечал верно: иначе тренировка
@@ -181,7 +184,8 @@ practice.get("/practice", requireAuth, async (c) => {
       // Короткий ответ идёт, если у него есть эталон.
       .filter((item) => item.answer_type === "short" || item.answer_type === "long" ? item.has_answer : item.is_closed && item.options.length > 0)
       .slice(0, limit);
-    return c.json(ok({ items, mode, limit }, rid));
+    const cases = await loadCasesForQuestions(readDb, items.map((item) => item.id));
+    return c.json(ok({ items: attachCases(items, cases), mode, limit }, rid));
   } catch (error) {
     console.error("[questions:practice]", error);
     const { body, status } = fail("DB_UNAVAILABLE", "Тренировка недоступна", 503, rid);

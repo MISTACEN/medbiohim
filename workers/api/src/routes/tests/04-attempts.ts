@@ -8,6 +8,7 @@ import { assignmentGate } from "./assignment-gate";
 import { applyAnswerStatusPolicy, normalizeAttemptMode } from "./answer-status";
 
 import type { TestsRouter } from "./types";
+import { attachQuestionCases } from "../../lib/cases";
 
 /**
  * Ф4-02: соответствия проверяются серверно на финише попытки.
@@ -91,6 +92,7 @@ async function startAttempt(c: any, rid: string, testId: string) {
       (data as any).data.questions = await applyAnswerStatusPolicy(db, (data as any).data.questions, mode);
     }
     await attachQuestionMedia(db, (data as any)?.questions, createServiceClient(c.env));
+    await attachQuestionCases(createServiceClient(c.env) as any, (data as any)?.questions);
     return rpcResult(c, rid, data, error, "Не удалось начать тест", "attempt");
   } catch {
     const { body, status } = fail("ATTEMPT_START_UNAVAILABLE", "Не удалось начать тест", 503, rid);

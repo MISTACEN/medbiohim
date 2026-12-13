@@ -13,6 +13,7 @@ import { ChoiceAnswer } from "@/components/test-prep/ChoiceAnswer";
 import { MatchingAnswer } from "@/components/test-prep/MatchingAnswer";
 import { ClozeAnswer, OpenAnswer } from "@/components/test-prep/OtherAnswers";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
+import { CaseStem, type CaseStemData } from "@/components/questions/CaseStem";
 import { SafeCtaBar } from "@/components/test-prep/SafeCtaBar";
 import { MissingFigureNotice } from "@/components/test-prep/MissingFigureNotice";
 import { InlineStructures } from "@/components/chemistry/InlineStructures";
@@ -88,6 +89,7 @@ export function QuestionCard({
           )}
         </div>
       )}
+      <CaseStem data={(q as unknown as { case?: CaseStemData }).case} />
       <ChemRichText text={String(q.text || q.body || "")} className="text-lg font-semibold" />
       <QuestionMedia media={q.media} />
       <MissingFigureNotice text={String(q.text || q.body || "")} hasMedia={Array.isArray(q.media) && q.media.length > 0} />
