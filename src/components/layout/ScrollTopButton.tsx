@@ -1,62 +1,54 @@
 "use client";
 
 /**
- * Кнопка «Наверх» для длинных списков (банк вопросов, хаб тестов, каталог).
+ * Кнопка «Наверх» для длинных списков (банк вопросов, хаб тестов).
  *
- * На телефоне список на 200–900 карточек: долистать до фильтров обратно
- * пальцем — это десятки свайпов. Кнопка появляется после 600 px, стоит НАД
- * нижним меню (иначе тап уходит в навигацию — история B-124/B-227) и
- * прокручивает плавно, но с уважением к `prefers-reduced-motion`.
+ * Почему не по `scroll`-событию: в оболочке прокручивается не окно, и даже
+ * `document.scrollingElement.scrollTop` при мобильной эмуляции остаётся 0 —
+ * обработчик мог не сработать вовсе (проверено на проде). Наблюдаем за
+ * собственным якорем через IntersectionObserver: как только якорь ушёл из
+ * вьюпорта, значит список прокручен и кнопка нужна.
+ *
+ * Якорь ставится в начало списка; сама кнопка — `fixed` НАД нижним меню
+ * (иначе тап уходит в навигацию, B-124/B-227).
  */
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { bottomNavClearance } from "@/lib/bottomNav";
 
-/** В приложении прокручивается не окно, а внутренний контейнер (`main`). */
-function findScroller(target: EventTarget | null): HTMLElement | null {
-  let node = target instanceof HTMLElement ? target : null;
-  while (node && node !== document.body) {
-    if (node.scrollHeight - node.clientHeight > 200) return node;
-    node = node.parentElement;
-  }
-  const main = document.querySelector("main");
-  if (main instanceof HTMLElement && main.scrollHeight - main.clientHeight > 200) return main;
-  return document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null;
-}
-
-export function ScrollTopButton({ threshold = 600 }: { threshold?: number }) {
+export function ScrollTopButton() {
+  const anchorRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
-  const read = useCallback((event?: Event) => {
-    const scroller = findScroller(event?.target ?? null);
-    setVisible(Boolean(scroller && scroller.scrollTop > threshold));
-  }, [threshold]);
-
   useEffect(() => {
-    read();
-    const onScroll = (event: Event) => read(event);
-    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
-    return () => document.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
-  }, [read]);
-
-  if (!visible) return null;
+    const anchor = anchorRef.current;
+    if (!anchor || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => setVisible(!entries[0]?.isIntersecting),
+      { rootMargin: "-80px 0px 0px 0px", threshold: 0 },
+    );
+    observer.observe(anchor);
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <button
-      type="button"
-      aria-label="Наверх"
-      data-testid="scroll-top"
-      onClick={() => {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
-        const scroller = findScroller(document.querySelector("main"));
-        if (scroller) scroller.scrollTo({ top: 0, behavior });
-        window.scrollTo({ top: 0, behavior });
-      }}
-      className="fixed right-3 z-30 grid h-11 w-11 place-items-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-lg active:scale-95"
-      style={{ bottom: `calc(${bottomNavClearance(0)}px + 12px)` }}
-    >
-      <ArrowUp className="h-5 w-5" aria-hidden />
-    </button>
+    <>
+      <div ref={anchorRef} aria-hidden className="h-px w-full" data-testid="scroll-top-anchor" />
+      {visible && (
+        <button
+          type="button"
+          aria-label="Наверх"
+          data-testid="scroll-top"
+          onClick={() => {
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            anchorRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+          }}
+          className="fixed right-3 z-30 grid h-11 w-11 place-items-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-lg active:scale-95"
+          style={{ bottom: `calc(${bottomNavClearance(0)}px + 12px)` }}
+        >
+          <ArrowUp className="h-5 w-5" aria-hidden />
+        </button>
+      )}
+    </>
   );
 }

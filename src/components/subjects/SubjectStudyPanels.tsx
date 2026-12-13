@@ -123,6 +123,7 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
 
       {tab === "practice" && (
         <div className="space-y-3">
+          <ScrollTopButton />
           <SubjectQuestionBank
             subjectId={subject?.id || ""}
             subjectSlug={slug}
@@ -130,7 +131,6 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
             initialTopicId={searchParams.get("topic") || undefined}
             initialMode={searchParams.get("mode") === "weak" ? "weak" : undefined}
           />
-          <ScrollTopButton />
           <SubjectModules
             slug={slug}
             name={subject?.name}

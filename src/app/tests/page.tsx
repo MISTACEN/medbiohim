@@ -55,6 +55,8 @@ function TestsPageInner() {
       <TestsViewNav page={page} />
 
       <div className="space-y-5">
+        {/* Длинные списки (банк химии, хаб тестов): якорь «Наверх» в начале. */}
+        <ScrollTopButton />
         {/* Назначения — первым блоком: это контролируемая работа со сроком. */}
         {page.view === "tests" && <AssignedTests />}
         {page.view === "tests" && <RecommendedTests />}
@@ -65,8 +67,6 @@ function TestsPageInner() {
         {page.view === "chemistry" && <ChemistryBank page={page} />}
 
         {page.view === "history" && <AttemptsHistory page={page} />}
-        {/* Длинные списки (банк химии, хаб тестов) — возврат наверх одним тапом. */}
-        <ScrollTopButton />
       </div>
     </div>
   );
