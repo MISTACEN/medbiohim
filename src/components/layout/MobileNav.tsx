@@ -167,7 +167,7 @@ export function MobileNav() {
                 key={item.href}
                 href={item.href}
                 className={clsx(
-                  "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[9px] font-semibold transition active:scale-95 sm:text-[10px]",
+                  "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold leading-none transition active:scale-95 sm:text-[12px]",
                   active ? "text-[var(--primary)]" : "text-[var(--muted)]"
                 )}
                 aria-current={active ? "page" : undefined}
@@ -194,7 +194,7 @@ export function MobileNav() {
               onClick={() => setMoreOpen(true)}
               aria-expanded={moreOpen}
               aria-haspopup="dialog"
-              className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[9px] font-semibold text-[var(--muted)] transition active:scale-95 sm:text-[10px]"
+              className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-semibold leading-none text-[var(--muted)] transition active:scale-95 sm:text-[12px]"
             >
               <span className="flex h-8 w-11 items-center justify-center rounded-xl">
                 <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={2} />
