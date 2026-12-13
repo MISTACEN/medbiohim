@@ -33,11 +33,14 @@ export function ScrollTopButton() {
     };
     measure();
     window.addEventListener("resize", measure);
-    // Списки догружаются после первого рендера — перемеряем, когда DOM устоялся.
-    const timer = window.setTimeout(measure, 1200);
+    // Списки приходят запросом через несколько секунд после первого рендера:
+    // без ResizeObserver кнопка не появлялась, потому что в момент монтирования
+    // страница была короче трёх экранов.
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    observer?.observe(document.body);
     return () => {
       window.removeEventListener("resize", measure);
-      window.clearTimeout(timer);
+      observer?.disconnect();
     };
   }, []);
 
