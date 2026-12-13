@@ -40,6 +40,14 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
 
   if (!q) return null;
 
+  // Пропущенные ДРУГИЕ вопросы: текущий неотвечен по определению, и переход
+  // на него же был бы кнопкой-обманкой. Ищем первый неотвеченный после
+  // текущего, иначе — самый ранний до него.
+  const unanswered = questions
+    .map((item, i) => (checked[item.id] ? -1 : i))
+    .filter((i) => i >= 0 && i !== idx);
+  const nextUnanswered = unanswered.find((i) => i > idx) ?? unanswered[0] ?? -1;
+
   return (
     // attemptPage: безопасный отступ снизу под меню AppShell (B-019) —
     // считается от той же формулы высоты меню, что и в MobileNav.
@@ -131,6 +139,19 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
                 {idx < questions.length - 1 ? "Следующий" : "Завершить тестирование"}
               </button>
             </>
+          )}
+          {/* Пропущенные вопросы: в тесте на 187 вопросов «отвечено 180» без
+              перехода к пропущенным означает ручной перебор десятков карточек.
+              Ведём к первому неотвеченному после текущего, иначе к первому. */}
+          {unanswered.length > 0 && nextUnanswered !== idx && (
+            <button
+              type="button"
+              onClick={() => setIdx(nextUnanswered)}
+              className="inline-flex min-h-11 items-center rounded-xl border border-[var(--status-warn-border)] px-4 py-2 text-sm font-semibold text-[var(--status-warn-fg)]"
+              data-testid="attempt-jump-unanswered"
+            >
+              К пропущенному ({unanswered.length})
+            </button>
           )}
           <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 text-sm disabled:opacity-50">Назад</button>
         </SafeCtaBar>
