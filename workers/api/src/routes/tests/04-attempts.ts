@@ -170,13 +170,32 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
   // неверно. Фильтр по снимку попытки — источник правды остаётся на сервере,
   // клиент не может подсунуть чужие вопросы: их просто нет в snapshot.
   let onlyIds: string[] = [];
+  let onlyWrong = false;
   try {
     const body: any = await c.req.json();
     if (Array.isArray(body?.question_ids)) {
       onlyIds = body.question_ids.filter((value: unknown) => typeof value === "string" && UUID.test(value)).slice(0, 200);
     }
+    // Контрольная не показывает вердикты клиенту, поэтому «карточки по
+    // ошибкам» собирает сервер: id берутся из test_answers самой попытки.
+    onlyWrong = body?.only_wrong === true;
   } catch {
     // Пустое тело — обычный режим (все вопросы попытки).
+  }
+  if (onlyWrong && !onlyIds.length) {
+    const { data: wrongRows, error: wrongError } = await db
+      .from("test_answers")
+      .select("question_id,is_correct")
+      .eq("attempt_id", id);
+    if (wrongError) throw wrongError;
+    onlyIds = (wrongRows || [])
+      .filter((row: any) => row?.is_correct === false)
+      .map((row: any) => String(row.question_id))
+      .filter((value: string) => UUID.test(value));
+    if (!onlyIds.length) {
+      const { body, status } = fail("NO_MISTAKES", "В этой попытке нет ошибок для повторения", 422, rid);
+      return c.json(body, status as 422);
+    }
   }
   try {
     const { data: attempt, error } = await db

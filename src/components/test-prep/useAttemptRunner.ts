@@ -184,13 +184,13 @@ export function useAttemptRunner(testId: string) {
     }
   }
 
-  async function makeCards(questionIds?: string[]) {
+  async function makeCards(questionIds?: string[], onlyWrong = false) {
     if (!attemptId || cardsBusy) return;
     setCardsBusy(true);
-    const response = await createCardsFromAttempt(attemptId, questionIds);
+    const response = await createCardsFromAttempt(attemptId, questionIds, onlyWrong);
     setCardsBusy(false);
     if (response.ok) {
-      const pack = questionIds?.length ? "Из ошибок" : "Из теста";
+      const pack = questionIds?.length || onlyWrong ? "Из ошибок" : "Из теста";
       setCardsNote(`Готово: ${response.data.card_count} карточек в паке «${pack}» — открыть в /cards`);
     } else setCardsNote(describeApiError(response.error));
   }

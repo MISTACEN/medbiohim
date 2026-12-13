@@ -140,10 +140,13 @@ export async function getRandomChemistryTask(exclude: string[] = [], options: Re
   );
 }
 
-export async function createCardsFromAttempt(attemptId: string, questionIds?: string[]) {
+export async function createCardsFromAttempt(attemptId: string, questionIds?: string[], onlyWrong = false) {
+  // В контрольной клиент не знает, какие ответы неверные (вердикты скрыты до
+  // сдачи), поэтому «карточки по ошибкам» просим у сервера флагом.
+  const body = questionIds?.length ? { question_ids: questionIds } : onlyWrong ? { only_wrong: true } : {};
   return api<{ pack_id: string; card_count: number }>(endpoints.tests.attemptCards(attemptId), {
     method: "POST",
-    body: JSON.stringify(questionIds?.length ? { question_ids: questionIds } : {}),
+    body: JSON.stringify(body),
   });
 }
 

@@ -8,6 +8,9 @@ import type { AttemptRunnerController } from "./useAttemptRunner";
 /** Экран завершённой попытки: процент, карточки из теста и из ошибок. */
 export function AttemptFinished({ page }: { page: AttemptRunnerController }) {
   const { finished, questions, cardsBusy, cardsNote, makeCards, wrongIds, attemptId } = page;
+  // Счёт известен всегда: если меньше 100 % — ошибки есть, даже когда список
+  // id на клиенте пуст (контрольная скрывает вердикты).
+  const hasMistakes = Number(finished?.percent ?? 0) < 100;
 
   return (
     <main className="mx-auto max-w-md p-8"><div className="card p-6 text-center">
@@ -24,6 +27,17 @@ export function AttemptFinished({ page }: { page: AttemptRunnerController }) {
             onClick={() => void makeCards(wrongIds)}
           >
             Карточки по ошибкам ({wrongIds.length})
+          </button>
+        ) : hasMistakes ? (
+          // Контрольная: клиент не знает, какие вопросы неверные — их соберёт
+          // сервер по ответам самой попытки.
+          <button
+            type="button"
+            className="btn-secondary inline-flex items-center gap-2"
+            disabled={cardsBusy}
+            onClick={() => void makeCards(undefined, true)}
+          >
+            Карточки по ошибкам
           </button>
         ) : null}
         <button
