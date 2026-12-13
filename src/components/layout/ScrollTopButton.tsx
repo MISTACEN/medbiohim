@@ -8,19 +8,36 @@
  * нижним меню (иначе тап уходит в навигацию — история B-124/B-227) и
  * прокручивает плавно, но с уважением к `prefers-reduced-motion`.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
 import { bottomNavClearance } from "@/lib/bottomNav";
+
+/** В приложении прокручивается не окно, а внутренний контейнер (`main`). */
+function findScroller(target: EventTarget | null): HTMLElement | null {
+  let node = target instanceof HTMLElement ? target : null;
+  while (node && node !== document.body) {
+    if (node.scrollHeight - node.clientHeight > 200) return node;
+    node = node.parentElement;
+  }
+  const main = document.querySelector("main");
+  if (main instanceof HTMLElement && main.scrollHeight - main.clientHeight > 200) return main;
+  return document.scrollingElement instanceof HTMLElement ? document.scrollingElement : null;
+}
 
 export function ScrollTopButton({ threshold = 600 }: { threshold?: number }) {
   const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > threshold);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+  const read = useCallback((event?: Event) => {
+    const scroller = findScroller(event?.target ?? null);
+    setVisible(Boolean(scroller && scroller.scrollTop > threshold));
   }, [threshold]);
+
+  useEffect(() => {
+    read();
+    const onScroll = (event: Event) => read(event);
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
+  }, [read]);
 
   if (!visible) return null;
 
@@ -31,7 +48,10 @@ export function ScrollTopButton({ threshold = 600 }: { threshold?: number }) {
       data-testid="scroll-top"
       onClick={() => {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+        const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+        const scroller = findScroller(document.querySelector("main"));
+        if (scroller) scroller.scrollTo({ top: 0, behavior });
+        window.scrollTo({ top: 0, behavior });
       }}
       className="fixed right-3 z-30 grid h-11 w-11 place-items-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-lg active:scale-95"
       style={{ bottom: `calc(${bottomNavClearance(0)}px + 12px)` }}
