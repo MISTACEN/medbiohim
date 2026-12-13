@@ -5,6 +5,7 @@ import { Archive, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, MessageSquare
 import { listQuestionTopics, listQuestions } from "@/lib/api";
 import QuestionTools from "@/components/questions/QuestionTools";
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
+import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 import QuestionComments from "@/components/questions/QuestionComments";
 import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
@@ -492,6 +493,8 @@ export default function SubjectQuestionBank({
                       <div className="mt-2 text-sm font-semibold leading-6 text-slate-900">
                         <ChemRichText text={String(item.text || item.stem || "Вопрос")} />
                       </div>
+                      {/* B-280: без фото вопрос «Какой препарат изображён» нерешаем. */}
+                      {Array.isArray(item.media) && item.media.length > 0 && <QuestionMedia media={item.media} className="mt-3" />}
                       {options.length > 0 && (
                         <ul className="mt-3 grid gap-1.5 text-sm text-slate-700">
                           {options.map((option: any, optionIndex: number) => {
@@ -529,10 +532,7 @@ export default function SubjectQuestionBank({
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          void askAi(String(item.text || item.stem || "Вопрос"), Array.isArray(item.options) ? item.options.map(optionText) : undefined);
-                          setAiCopied((c) => ({ ...c, [id]: true }));
-                        }}
+                        onClick={() => { void askAi(String(item.text || item.stem || "Вопрос"), Array.isArray(item.options) ? item.options.map(optionText) : undefined); setAiCopied((c) => ({ ...c, [id]: true })); }}
                         className="mt-3 ml-1.5 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
                         title="Скопируем вопрос и откроем DeepSeek — ответ получите в своём чате"
                       >
