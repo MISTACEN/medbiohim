@@ -83,6 +83,36 @@ export function TopicFilter({
           </optgroup>
         ))}
       </select>
+      {selected && typeof selected.solved === "number" && selected.count > 0 && (
+        // Ф9-04: полоска mastery прямо у выбранной темы — «42 из 128» видно
+        // без перехода на отдельную страницу прогресса. Цвет по доле: зелёный
+        // от 70%, жёлтый от 30%, иначе нейтральный. solved === null значит
+        // «посчитать не смогли» — тогда полоски нет, а не «0 из 128».
+        <div className="flex w-full items-center gap-2 sm:w-auto sm:min-w-[220px]">
+          <div
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--status-neutral-bg)]"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={selected.count}
+            aria-valuenow={Math.min(selected.solved, selected.count)}
+            aria-label={`Решено ${selected.solved} из ${selected.count}`}
+          >
+            <div
+              className={`h-full rounded-full ${
+                selected.solved / selected.count >= 0.7
+                  ? "bg-[var(--status-ok-fg)]"
+                  : selected.solved / selected.count >= 0.3
+                    ? "bg-[var(--status-warn-fg)]"
+                    : "bg-[var(--status-neutral-fg)]"
+              }`}
+              style={{ width: `${Math.min(100, Math.round((selected.solved / selected.count) * 100))}%` }}
+            />
+          </div>
+          <span className="whitespace-nowrap text-xs font-medium text-slate-600">
+            {selected.solved} из {selected.count}
+          </span>
+        </div>
+      )}
       {selected && (
         <button
           type="button"
