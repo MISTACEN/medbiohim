@@ -734,6 +734,14 @@ html[data-theme="aero-glass"] .text-slate-500 {
   main { width: 100%; max-width: 100vw; overflow-x: clip; }
 }
 
+/* Телефон в ландшафте шире 640 px, но палец тот же: правило «16 px» должно
+   зависеть от типа указателя, а не только от ширины (иначе iOS зумит). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea { font-size: 16px !important; }
+}
+
 @media (max-width: 640px) {
   .mobile-scroll-x { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .mobile-scroll-x::-webkit-scrollbar { display: none; }

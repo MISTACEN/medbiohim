@@ -117,7 +117,7 @@ export function LeagueCard({ data, loading }: { data: StudyLeague | null; loadin
       )}
 
       <details className="mt-3">
-        <summary className="cursor-pointer text-xs font-semibold text-[var(--muted)]">Как начисляются очки</summary>
+        <summary className="flex min-h-[44px] cursor-pointer items-center text-xs font-semibold text-[var(--muted)]">Как начисляются очки</summary>
         <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[var(--muted)]">
           {Object.entries(my.breakdown || {}).map(([kind, points]) => (
             <span key={kind}>{KIND_LABELS[kind] || kind}: <b className="text-[var(--text)]">+{points}</b></span>

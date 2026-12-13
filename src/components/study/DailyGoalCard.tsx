@@ -162,7 +162,7 @@ export function DailyGoalCard({
                 disabled={saving !== null}
                 aria-pressed={active}
                 className={
-                  "inline-flex h-7 min-w-[38px] items-center justify-center rounded-full px-2 text-xs font-semibold transition disabled:opacity-60 " +
+                  "inline-flex h-9 min-w-[44px] items-center justify-center rounded-full px-2 text-xs font-semibold transition disabled:opacity-60 " +
                   (active
                     ? "bg-[var(--primary)] text-[var(--on-primary)]"
                     : "bg-[var(--primary-soft)] text-[var(--primary)] hover:bg-[var(--primary)]/15")

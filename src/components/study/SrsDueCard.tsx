@@ -21,7 +21,7 @@ export function SrsDueCard({ summary, loading }: { summary: SrsSummary | null; l
         <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold">
           <Layers className="h-4 w-4 text-[var(--primary)]" /> Карточки к повторению
         </h2>
-        <Link href="/cards" className="text-xs font-semibold text-[var(--primary)]">Открыть деку →</Link>
+        <Link href="/cards" className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--primary)]">Открыть деку →</Link>
       </div>
       {loading ? (
         <div className="mt-3 grid grid-cols-3 gap-2" aria-hidden>

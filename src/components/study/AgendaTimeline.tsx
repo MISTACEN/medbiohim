@@ -287,7 +287,7 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
                 ))}
               </div>
               <p className="mt-2 text-right">
-                <Link href="/schedule" className="text-xs font-semibold text-[var(--primary)] hover:underline">
+                <Link href="/schedule" className="inline-flex min-h-[44px] items-center justify-end text-xs font-semibold text-[var(--primary)] hover:underline">
                   Полное расписание →
                 </Link>
               </p>
