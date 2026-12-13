@@ -9,7 +9,7 @@ import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 import QuestionComments from "@/components/questions/QuestionComments";
 import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
-import TopicPractice from "@/components/questions/TopicPractice";
+import { PracticeOverlay } from "@/components/questions/PracticeOverlay";
 import { KindFilter, TopicFilter, type TopicGroup } from "@/components/questions/QuestionFilters";
 import { useTopicPractice } from "@/components/questions/useTopicPractice";
 
@@ -446,7 +446,7 @@ export default function SubjectQuestionBank({
           </div>
 
           {practice && subjectId && (
-            <TopicPractice
+            <PracticeOverlay
               subjectId={subjectId}
               topicId={practice.topicId}
               mode={practice.mode}
