@@ -61,7 +61,7 @@ practice.get("/practice", requireAuth, async (c) => {
       // и такой «провал» не закрылся бы никогда — марафон крутился бы вечно.
       const { data: weakRows, error: weakError } = await readDb
         .from("questions")
-        .select("id,text,type,options,answer,answer_pattern,topic_id,module_id,subject_id,difficulty")
+        .select("id,text,type,options,answer,answer_pattern,solution_steps,media,topic_id,module_id,subject_id,difficulty")
         .in("id", weakIds)
         .eq("subject_id", subjectId)
         .eq("is_published", true)
@@ -92,6 +92,9 @@ practice.get("/practice", requireAuth, async (c) => {
             // У развёрнутого ответа эталон — шаги, а не строка answer.
             has_answer: Boolean(String(row.answer || "").trim())
               || (Array.isArray(row.solution_steps) && row.solution_steps.length > 0),
+            // Рисунок к вопросу (структура, электронограмма): без него
+            // вопрос «что изображено» в тренировке нерешаем.
+            media: Array.isArray(row.media) ? row.media : [],
             options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
           };
         })
@@ -118,7 +121,7 @@ practice.get("/practice", requireAuth, async (c) => {
     // в TS2589 «excessively deep instantiation».
     let query: any = readDb
       .from("questions")
-      .select("id,text,type,options,answer,answer_pattern,topic_id,module_id,subject_id,difficulty")
+      .select("id,text,type,options,answer,answer_pattern,solution_steps,media,topic_id,module_id,subject_id,difficulty")
       .eq("subject_id", subjectId)
       .eq("topic_id", topicId)
       .eq("is_published", true)
@@ -135,7 +138,7 @@ practice.get("/practice", requireAuth, async (c) => {
     // добираем его отдельным запросом, иначе тренировка «не видит» такие вопросы.
     const shortQuery: any = readDb
       .from("questions")
-      .select("id,text,type,options,answer,answer_pattern,solution_steps,topic_id,module_id,subject_id,difficulty")
+      .select("id,text,type,options,answer,answer_pattern,solution_steps,media,topic_id,module_id,subject_id,difficulty")
       .eq("subject_id", subjectId)
       .eq("topic_id", topicId)
       .in("type", ["short_answer", "long_answer"])
@@ -170,6 +173,7 @@ practice.get("/practice", requireAuth, async (c) => {
         // У развёрнутого ответа эталон — шаги, а не строка answer.
             has_answer: Boolean(String(row.answer || "").trim())
               || (Array.isArray(row.solution_steps) && row.solution_steps.length > 0),
+        media: Array.isArray(row.media) ? row.media : [],
         options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
       };
     })

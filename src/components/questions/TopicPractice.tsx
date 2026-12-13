@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CheckCircle2, Loader2, RotateCcw, X, XCircle } from "lucide-react";
 import { answerPracticeQuestion, listTopicPractice } from "@/lib/api/content";
+import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 
 type PracticeOption = { index: number; label?: string; text?: string; key?: string };
 type PracticeQuestion = {
@@ -209,6 +210,10 @@ export default function TopicPractice({
       </div>
 
       <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-900">{current.stem}</p>
+
+      {/* Структура или электронограмма к вопросу: в химии без рисунка вопрос
+          «что изображено» нерешаем, а банк этот рисунок уже показывал. */}
+      <QuestionMedia media={(current as { media?: { url?: string }[] }).media} className="mt-3 space-y-2" />
 
       {isShort && (
         <input
