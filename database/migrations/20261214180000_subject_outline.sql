@@ -38,6 +38,15 @@ as $$
      where tr.user_id = p_user_id
        and ta.is_correct is true
   ),
+  -- Практика (тренажёр по теме) пишет не ответы, а состояние вопроса:
+  -- user_question_states.status = 'completed'. Без этого источникa шапка
+  -- показывала «решено 4», хотя в теме «Кровь» уже был верный ответ.
+  solved_states as (
+    select distinct s.question_id::text as question_id
+      from public.user_question_states s
+     where s.user_id = p_user_id
+       and s.status = 'completed'
+  ),
   solved_tests as (
     select distinct tans.question_id::text as question_id
       from public.test_answers tans
@@ -55,6 +64,8 @@ as $$
     least(
       (select count(*)::int from (
          select question_id from solved_training
+         union
+         select question_id from solved_states
          union
          select question_id from solved_tests
        ) solved_all),
