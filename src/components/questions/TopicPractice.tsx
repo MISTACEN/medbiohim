@@ -57,7 +57,10 @@ export default function TopicPractice({
   onClose: () => void;
   onProgress?: () => void;
 }) {
-  const marathon = mode === "weak";
+  // Режим текущей сессии: «Разобрать ошибки» после тренировки переключает её
+  // на марафон по провалам — сервер сам выберет вопросы, где был неверный ответ.
+  const [activeMode, setActiveMode] = useState<"new" | "weak">(mode);
+  const marathon = activeMode === "weak";
   // Размер сессии: по умолчанию 10, но к зачёту тему нужно прогнать целиком.
   // Выбор помним на устройстве, чтобы не переключать каждый раз.
   const SIZE_KEY = "mbh:practice-size";
@@ -80,11 +83,14 @@ export default function TopicPractice({
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [answered, setAnswered] = useState<Array<"right" | "wrong" | "open">>([]);
+  // Журнал: какие именно вопросы закрыты и с каким вердиктом. Нужен, чтобы
+  // после серии показать промахи списком, а не только «верно 3 из 10».
+  const [log, setLog] = useState<Array<{ id: string; text: string; status: "right" | "wrong" | "open" }>>([]);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null); setIndex(0); setSelected([]); setShortAnswer(""); setVerdict(null); setAnswered([]);
+    setLoading(true); setError(null); setIndex(0); setSelected([]); setShortAnswer(""); setVerdict(null); setAnswered([]); setLog([]);
     try {
-      const result = await listTopicPractice({ subject_id: subjectId, topic_id: topicId, limit, mode });
+      const result = await listTopicPractice({ subject_id: subjectId, topic_id: topicId, limit, mode: activeMode });
       if (!result?.ok) throw new Error(result?.error?.message || "Не удалось загрузить вопросы темы");
       const list = (result.data?.items || []) as PracticeQuestion[];
       setItems(list);
@@ -99,7 +105,7 @@ export default function TopicPractice({
     } finally {
       setLoading(false);
     }
-  }, [subjectId, topicId, limit, mode]);
+  }, [subjectId, topicId, limit, activeMode]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -145,7 +151,9 @@ export default function TopicPractice({
       if (!result?.ok) throw new Error(result?.error?.message || "Не удалось проверить ответ");
       const data = result.data as Verdict;
       setVerdict(data);
-      setAnswered((prev) => [...prev, data.is_correct === true ? "right" : data.is_correct === false ? "wrong" : "open"]);
+      const status: "right" | "wrong" | "open" = data.is_correct === true ? "right" : data.is_correct === false ? "wrong" : "open";
+      setAnswered((prev) => [...prev, status]);
+      setLog((prev) => [...prev, { id: current.id, text: String(current.stem || "").slice(0, 160), status }]);
       onProgress?.();
     } catch (err: any) {
       setError(err?.message || "Не удалось проверить ответ");
@@ -189,6 +197,7 @@ export default function TopicPractice({
   }
 
   if (finished) {
+    const wrongLog = log.filter((entry) => entry.status === "wrong");
     const total = answered.length;
     const percent = total ? Math.round((right / total) * 100) : 0;
     return (
@@ -200,6 +209,34 @@ export default function TopicPractice({
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
           <div className="h-full rounded-full bg-indigo-600" style={{ width: `${percent}%` }} />
         </div>
+        {wrongLog.length > 0 && (
+          // Итог серии — не только цифра: сразу видно, где ошибся, и одна
+          // кнопка уводит в марафон по этим провалам (сервер их и отбирает).
+          <div className="mt-4 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-[var(--status-warn-fg)]">
+              Где ошибся: {wrongLog.length}
+            </p>
+            <ul className="mt-2 space-y-1 text-xs text-[var(--status-warn-fg)]">
+              {wrongLog.slice(0, 5).map((entry) => (
+                <li key={entry.id} className="line-clamp-2">
+                  · {entry.text}
+                  {entry.text.length >= 160 ? "…" : ""}
+                </li>
+              ))}
+            </ul>
+            {wrongLog.length > 5 && (
+              <p className="mt-1 text-[11px] text-[var(--status-warn-fg)]">и ещё {wrongLog.length - 5}</p>
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveMode("weak")}
+              className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--status-warn-border)] bg-[var(--card)] px-4 text-xs font-bold text-[var(--status-warn-fg)]"
+              data-testid="practice-drill-wrong"
+            >
+              <RotateCcw className="h-4 w-4" /> Разобрать ошибки ({wrongLog.length})
+            </button>
+          </div>
+        )}
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
             <RotateCcw className="h-4 w-4" /> Ещё раз
