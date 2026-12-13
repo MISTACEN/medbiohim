@@ -218,8 +218,11 @@ export default function TopicPractice({
       {isShort && (
         <input
           type="text"
-          inputMode="numeric"
+          // Не numeric: короткий ответ бывает словом («пентан», «12,5 %»),
+          // а цифровая клавиатура на телефоне не даёт ввести буквы вовсе.
+          inputMode="text"
           autoComplete="off"
+          autoCapitalize="off"
           value={shortAnswer}
           onChange={(event) => setShortAnswer(event.target.value)}
           placeholder="Ответ: цифры или слово"
