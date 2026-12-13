@@ -285,7 +285,8 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
   } catch (createError) {
     console.error("[tests:attempt-cards]", createError);
     const { body, status } = fail("CARDS_CREATE_FAILED", "Не удалось собрать карточки", 503, rid);
-    return c.json(body, status as 503);
+    // ВРЕМЕННО: причина в теле ответа, чтобы найти сбой на проде без доступа к логам.
+    return c.json({ ...body, detail: String((createError as any)?.message ?? createError).slice(0, 300) }, status as 503);
   }
 });
 
