@@ -34,6 +34,11 @@ const eslintConfig = [
       "**/.wrangler/**",
       // Extension build config is CommonJS and has its own toolchain.
       "browser-extension/**",
+      // Игра-лаборатория — отдельное приложение со своим рантаймом: main.js
+      // Electron — CommonJS по требованию платформы, а public/lab-game — его
+      // же копия для сайта (статика, не часть Next-сборки).
+      "games/lab-sim/desktop/**",
+      "public/lab-game/**",
       // Historical source snippets kept as reference material for retired CI workflows.
       "scripts/p0/**",
       // Local scratch directories: downloads, dumps and screenshots, not source.
