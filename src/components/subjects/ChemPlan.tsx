@@ -143,7 +143,7 @@ export default function ChemPlan({
                       ведём на аттестации предмета, чтобы ссылка не была пустой. */}
                   <Link
                     href={c.prepHref || (slug ? `/subjects/${encodeURIComponent(slug)}?tab=exam` : "/subjects")}
-                    className="font-bold text-indigo-600 hover:text-indigo-500"
+                    className="inline-flex min-h-[44px] items-center font-bold text-indigo-600 hover:text-indigo-500"
                   >
                     Подготовка на сайте →
                   </Link>

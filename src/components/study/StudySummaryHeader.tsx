@@ -34,12 +34,12 @@ function StatTile({
   const body = (
     <>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">{label}</span>
-        {href ? <span className="text-[11px] font-semibold text-[var(--primary)]">{actionLabel ?? "открыть"} →</span> : null}
+        <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">{label}</span>
+        {href ? <span className="text-[12px] font-semibold text-[var(--primary)]">{actionLabel ?? "открыть"} →</span> : null}
       </div>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
         <span className="text-2xl font-extrabold leading-none tabular-nums tracking-tight">{value}</span>
-        {hint ? <span className="text-[11px] font-semibold text-[var(--muted)]">{hint}</span> : null}
+        {hint ? <span className="text-[12px] font-semibold text-[var(--muted)]">{hint}</span> : null}
       </div>
       <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-[var(--primary-soft)]">
         <div
@@ -79,7 +79,7 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
         className="pointer-events-none absolute -right-24 -top-28 h-64 w-64 rounded-full bg-gradient-to-br from-indigo-200/50 via-violet-200/40 to-transparent blur-2xl dark:from-indigo-500/15 dark:via-violet-500/10"
       />
       <div className="relative">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.1em] text-[var(--primary)]">
           <GraduationCap className="h-3.5 w-3.5" /> Учёба
         </p>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-[28px]">План дня, отработки и сводка прогресса</h1>

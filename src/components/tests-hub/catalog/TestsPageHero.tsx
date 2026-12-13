@@ -27,7 +27,7 @@ export function TestsPageHero({ page }: { page: TestsCatalogController }) {
     <header className="overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 shadow-sm sm:rounded-3xl">
       <div className="grid gap-3 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-5">
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-indigo-600 sm:text-[11px]">Раздел тестов</p>
+          <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-indigo-600">Раздел тестов</p>
           <h1 className="mt-1 text-xl font-extrabold leading-tight text-slate-950 sm:text-3xl">
             Тесты и банки вопросов
           </h1>

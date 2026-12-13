@@ -432,7 +432,7 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                 <li key={str(event as Record<string, unknown>, "id") || String(i)}>
                   <Link
                     href={`/subjects/${encodeURIComponent(subject.id)}?tab=plan`}
-                    className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-1 py-1.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 motion-reduce:transition-none"
+                    className="flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-2 py-2.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 motion-reduce:transition-none"
                   >
                     <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">
                       {kindLabel}
