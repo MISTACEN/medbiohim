@@ -50,7 +50,7 @@ export function AttemptMetaBar({ meta, onExpire }: { meta: TestMeta | null; onEx
       {left != null && (
         <span
           className={
-            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold " +
+            "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-bold tabular-nums " +
             (left <= 60 ? "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]" : "bg-slate-100 text-slate-700")
           }
           data-testid="attempt-countdown"
