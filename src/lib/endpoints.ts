@@ -46,6 +46,8 @@ export const endpoints = {
     list: (query?: string): string => withQuery("/subjects", query),
     detail: (id: string): string => `/subjects/${enc(id)}`,
     planProgress: (id: string): string => `/subjects/${enc(id)}/plan-progress`,
+    /** Ф9-04: «всего заданий · решено» для шапки предмета. */
+    outline: (id: string): string => `/subjects/${enc(id)}/outline`,
     gradebook: (id: string): string => `/subjects/${enc(id)}/gradebook`,
     catalog: (): string => "/subjects-catalog",
     subjectPlan: (slug: string, query?: string): string => withQuery(`/subject-plans/${enc(slug)}`, query),
