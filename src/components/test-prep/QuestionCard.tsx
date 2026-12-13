@@ -3,6 +3,7 @@
 /** Карточка текущего вопроса: текст, ввод по типу, вердикт и переходы. */
 import { ListChecks } from "lucide-react";
 
+import { useSwipeNav } from "@/lib/useSwipeNav";
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { QuestionReport } from "@/components/QuestionReport";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
@@ -42,8 +43,22 @@ export function QuestionCard({
     .filter(Boolean)
     .join("\n");
 
+  // Свайп по карточке: влево — следующий вопрос, вправо — предыдущий (У-111).
+  // Жест не мешает ни прокрутке, ни тапам по вариантам — см. useSwipeNav.
+  const swipe = useSwipeNav({
+    onNext: next,
+    onPrev: () => setIdx((i) => i - 1),
+    canNext: () => idx + 1 < questions.length,
+    canPrev: () => idx > 0,
+  });
+
   return (
-    <div className="test-question-card card space-y-4 sm:space-y-5" data-question-anchor="">
+    <div
+      className="test-question-card card space-y-4 sm:space-y-5"
+      data-question-anchor=""
+      onTouchStart={swipe.onTouchStart}
+      onTouchEnd={swipe.onTouchEnd}
+    >
       <div className="flex flex-wrap items-center gap-3">
         <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl bg-indigo-600 px-2 text-sm font-extrabold text-white">
           {view.hideNumbers ? "—" : String(idx + 1).padStart(2, "0")}

@@ -162,7 +162,12 @@ export function StudySummaryHeader({ hub }: { hub: StudyHubView }) {
             <span className="inline-flex items-center gap-1"><Loader2 className="h-3.5 w-3.5 animate-spin" /> обновляем</span>
           ) : null}
           {!hub.loggedIn && !hub.authLoading ? (
-            <Link href="/login" className="font-semibold text-[var(--primary)]">Войти, чтобы вести отработки</Link>
+            <Link
+              href="/login"
+              className="inline-flex min-h-11 items-center font-semibold text-[var(--primary)] underline-offset-4 hover:underline"
+            >
+              Войти, чтобы вести отработки
+            </Link>
           ) : null}
         </div>
         {hub.progressError ? (
