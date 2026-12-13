@@ -1,5 +1,7 @@
 "use client";
 
+import { FileDown } from "lucide-react";
+
 import type { ApiTest } from "@/lib/api";
 import type { BankContext } from "./model";
 
@@ -20,10 +22,13 @@ type Props = {
   test: ApiTest;
   questionCount: number;
   context: BankContext;
+  /** Скачать вариант в Word: задания без ответов + лист ответов. */
+  onExport?: () => void;
+  exporting?: boolean;
 };
 
 /** Шапка банка: название теста и контекст занятия из deep-ссылки. */
-export function BankHeader({ test, questionCount, context }: Props) {
+export function BankHeader({ test, questionCount, context, onExport, exporting }: Props) {
   const source = sourceLabel((test as { source_key?: unknown }).source_key);
   return (
     <section className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 p-6 shadow-sm">
@@ -32,6 +37,17 @@ export function BankHeader({ test, questionCount, context }: Props) {
       <p className="mt-2 text-sm text-slate-600">
         {questionCount} вопросов. Здесь можно изучить весь банк с ответами или выбрать режим прохождения.
       </p>
+      {onExport && (
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={exporting}
+          data-testid="bank-export-word"
+          className="mt-3 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 text-xs font-semibold text-slate-700 disabled:opacity-50"
+        >
+          <FileDown className="h-3.5 w-3.5" /> {exporting ? "Собираю…" : "Скачать Word (вариант + лист ответов)"}
+        </button>
+      )}
       {(context.subject || context.module || context.topic || source) && (
         <div className="mt-3 flex flex-wrap gap-2 text-xs">
           {context.subject && (

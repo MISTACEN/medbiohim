@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 
 import { hasToken } from "@/lib/api";
+import { downloadVariantWord } from "@/lib/tests/variant-export";
 import { BankHeader } from "@/components/tests-hub/bank/BankHeader";
 import { BankModes } from "@/components/tests-hub/bank/BankModes";
 import { BankQuestions } from "@/components/tests-hub/bank/BankQuestions";
@@ -13,6 +14,21 @@ import { RouteFailure, describeRouteFailure } from "@/components/tests/RouteFail
 
 function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
   const bank = useTestBank(params);
+  const [exporting, setExporting] = useState(false);
+  async function exportVariant() {
+    if (!test) return;
+    setExporting(true);
+    try {
+      await downloadVariantWord({
+        title: String(test.title || "Вариант"),
+        subject: context.subject ?? null,
+        topic: context.topic ?? null,
+        questions,
+      });
+    } finally {
+      setExporting(false);
+    }
+  }
   const {
     loading, error, test, questions, progress, context,
     completedCorrect, answered, total, percent,
@@ -46,7 +62,7 @@ function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
         <ArrowLeft aria-hidden="true" className="h-4 w-4" /> К тестам
       </Link>
 
-      <BankHeader test={test} questionCount={questions.length} context={context} />
+      <BankHeader test={test} questionCount={questions.length} context={context} onExport={() => void exportVariant()} exporting={exporting} />
 
       <BankModes
         modeLinks={bank.modeLinks}
