@@ -246,7 +246,12 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
       subjectSlug = subject?.slug ? String(subject.slug) : null;
     }
 
-    const { data: pack, error: packError } = await db
+    // Пакет пишет сервер: у роли `authenticated` нет SELECT-политики на
+    // card_packs, и `.select("id")` после insert возвращал ошибку — маршрут
+    // отвечал 503 «Не удалось собрать карточки» при любом тесте.
+    // Владелец всё равно берётся из проверенного пользователя.
+    const writeDb = createServiceClient(c.env) ?? db;
+    const { data: pack, error: packError } = await writeDb
       .from("card_packs")
       .insert({
         owner_id: c.get("user").id,
@@ -265,7 +270,7 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
 
     const rows = items.map((item, index) => ({ pack_id: pack.id, front: item.front, back: item.back, order_index: index }));
     for (let i = 0; i < rows.length; i += 25) {
-      const { error: itemsError } = await db.from("card_pack_items").insert(rows.slice(i, i + 25));
+      const { error: itemsError } = await writeDb.from("card_pack_items").insert(rows.slice(i, i + 25));
       if (itemsError) throw itemsError;
     }
     return c.json(ok({ pack_id: pack.id, card_count: items.length }, rid), 201);
