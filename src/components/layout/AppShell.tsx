@@ -6,6 +6,7 @@ import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { MobileNav } from "./MobileNav";
+import { OfflineAnswersBadge } from "./OfflineAnswersBadge";
 import { hasToken, presenceHeartbeat } from "@/lib/api";
 import { GlobalLoadingBar } from "@/components/ui/GlobalLoadingBar";
 import { FallbackBanner } from "@/components/layout/FallbackBanner";
@@ -99,6 +100,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Breadcrumbs />
           {children}
         </main>
+        <OfflineAnswersBadge />
         {!mobileOpen && <MobileNav />}
       </div>
     </div>

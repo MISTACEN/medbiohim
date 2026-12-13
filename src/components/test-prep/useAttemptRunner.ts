@@ -15,6 +15,7 @@ import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { createCardsFromAttempt } from "@/lib/api/tests";
+import { queueAnswer } from "@/lib/offline-answers";
 
 type QOption = string | { key?: unknown; label?: unknown };
 /**
@@ -172,6 +173,12 @@ export function useAttemptRunner(testId: string) {
     if (result.ok) {
       setChecked((c) => ({ ...c, [q.id]: true }));
       if (result.data?.answer?.is_correct != null) setGrading((g) => ({ ...g, [q.id]: result.data.answer }));
+    } else if (result.error?.code === "NETWORK" || result.error?.code === "TIMEOUT") {
+      // Связь пропала: ответ не теряем, кладём в очередь и считаем вопрос
+      // отвеченным — очередь уйдёт сама, когда браузер сообщит «online».
+      queueAnswer({ attemptId, questionId: q.id, answerText: answerPayload() });
+      setChecked((c) => ({ ...c, [q.id]: true }));
+      setError("Нет связи — ответ сохранён на телефоне и уйдёт, когда сеть вернётся.");
     } else {
       setError(describeApiError(result.error));
     }
