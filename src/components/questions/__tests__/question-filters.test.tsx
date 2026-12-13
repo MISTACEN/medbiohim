@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 
 import { TopicFilter } from "@/components/questions/QuestionFilters";
 
@@ -59,5 +59,52 @@ describe("TopicFilter: полоска mastery", () => {
     const { onChange } = renderFilter("");
     fireEvent.change(screen.getByLabelText("Фильтр по теме"), { target: { value: "t1" } });
     expect(onChange).toHaveBeenCalledWith("t1");
+  });
+});
+
+describe("TopicFilter: поиск и недавние", () => {
+  const many = [
+    {
+      id: "m1",
+      title: "Модуль 1",
+      topics: [
+        { id: "t1", title: "Кровь", count: 79, solved: 0 },
+        { id: "t2", title: "Эпителий", count: 20, solved: 0 },
+        { id: "t3", title: "Кроветворение", count: 12, solved: 0 },
+      ],
+    },
+    { id: "m2", title: "Модуль 2", topics: [{ id: "t4", title: "Нервная ткань", count: 8, solved: 0 }] },
+  ];
+
+  function setupRound() {
+    localStorage.clear();
+    const onChange = vi.fn();
+    render(<TopicFilter groups={many} value="" onChange={onChange} onPractice={() => {}} />);
+    return { onChange };
+  }
+
+  it("поиск сужает список тем до совпадений", () => {
+    setupRound();
+    const select = screen.getByLabelText("Фильтр по теме") as HTMLSelectElement;
+    expect(select.querySelectorAll("option").length).toBe(5); // «Все темы» + 4 темы
+
+    fireEvent.change(screen.getByLabelText("Поиск по темам"), { target: { value: "кров" } });
+    const narrowed = screen.getByLabelText("Фильтр по теме") as HTMLSelectElement;
+    const titles = [...narrowed.querySelectorAll("option")].map((option) => option.textContent || "");
+    expect(titles.some((text) => text.includes("Кровь"))).toBe(true);
+    expect(titles.some((text) => text.includes("Кроветворение"))).toBe(true);
+    expect(titles.some((text) => text.includes("Эпителий"))).toBe(false);
+  });
+
+  it("выбранная тема попадает в «недавние» и переживает повторный выбор", () => {
+    const { onChange } = setupRound();
+    const select = screen.getByLabelText("Фильтр по теме");
+    fireEvent.change(select, { target: { value: "t2" } });
+    expect(onChange).toHaveBeenCalledWith("t2");
+
+    const recentBlock = screen.getByLabelText("Недавние темы");
+    expect(within(recentBlock).getByText("Эпителий")).toBeTruthy();
+    const stored = JSON.parse(localStorage.getItem("mbh:recent-topics") || "[]");
+    expect(stored[0]).toEqual({ id: "t2", title: "Эпителий" });
   });
 });

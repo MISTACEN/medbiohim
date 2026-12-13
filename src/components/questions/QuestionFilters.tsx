@@ -1,6 +1,7 @@
 "use client";
 
-import { Play } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Play, Search } from "lucide-react";
 
 export type TopicGroup = {
   id: string;
@@ -61,18 +62,71 @@ export function TopicFilter({
   onChange: (value: string) => void;
   onPractice: () => void;
 }) {
+  const RECENT_KEY = "mbh:recent-topics";
+  const [query, setQuery] = useState("");
+  // Недавние темы: в предмете бывает 39 тем, и на телефоне нативный список без
+  // поиска превращается в листание. Помним три последние — к ним возвращаются
+  // чаще всего.
+  const [recent, setRecent] = useState<Array<{ id: string; title: string }>>(() => {
+    try {
+      const raw = localStorage.getItem(RECENT_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list.filter((item) => item && item.id && item.title).slice(0, 3) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const allTopics = groups.flatMap((group) => group.topics);
+  const selected = allTopics.find((topic) => topic.id === value);
+
+  // Поиск по теме и модулю: вводишь «кров», остаётся одна-две строки.
+  const needle = query.trim().toLowerCase();
+  const visibleGroups = useMemo(() => {
+    if (!needle) return groups;
+    return groups
+      .map((group) => ({
+        ...group,
+        topics: group.topics.filter(
+          (topic) =>
+            topic.title.toLowerCase().includes(needle) || group.title.toLowerCase().includes(needle),
+        ),
+      }))
+      .filter((group) => group.topics.length > 0);
+  }, [groups, needle]);
+  const found = visibleGroups.reduce((sum, group) => sum + group.topics.length, 0);
+
+  function pick(id: string) {
+    onChange(id);
+    if (!id) return;
+    const topic = allTopics.find((item) => item.id === id);
+    if (!topic) return;
+    const next = [{ id, title: topic.title }, ...recent.filter((item) => item.id !== id)].slice(0, 3);
+    setRecent(next);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch { /* приватный режим */ }
+  }
+
   if (!groups.length) return null;
-  const selected = groups.flatMap((group) => group.topics).find((topic) => topic.id === value);
   return (
     <>
+      <label className="flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs text-slate-600">
+        <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Найти тему"
+          aria-label="Поиск по темам"
+          className="min-h-[44px] w-28 bg-transparent text-xs outline-none sm:w-36"
+        />
+      </label>
       <select
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => pick(event.target.value)}
         className="min-h-[36px] rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 outline-none"
         aria-label="Фильтр по теме"
       >
-        <option value="">Все темы</option>
-        {groups.map((group) => (
+        <option value="">{needle ? `Темы: ${found}` : "Все темы"}</option>
+        {visibleGroups.map((group) => (
           <optgroup key={group.id} label={group.title}>
             {group.topics.map((topic) => (
               <option key={topic.id} value={topic.id}>
@@ -83,6 +137,24 @@ export function TopicFilter({
           </optgroup>
         ))}
       </select>
+      {!needle && recent.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5" aria-label="Недавние темы">
+          {recent.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => pick(item.id)}
+              className={
+                "inline-flex min-h-[36px] max-w-[11rem] items-center truncate rounded-full px-2.5 text-[11px] font-semibold " +
+                (value === item.id ? "bg-indigo-600 text-white" : "border border-slate-200 text-slate-600")
+              }
+              title={item.title}
+            >
+              <span className="truncate">{item.title}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {selected && typeof selected.solved === "number" && selected.count > 0 && (
         // Ф9-04: полоска mastery прямо у выбранной темы — «42 из 128» видно
         // без перехода на отдельную страницу прогресса. Цвет по доле: зелёный
