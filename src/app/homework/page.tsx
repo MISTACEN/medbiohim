@@ -43,7 +43,7 @@ export default function HomeworkPage() {
             Домашние задания группы: сроки, сдача ответов и оценки преподавателя.
           </p>
         </div>
-        <Link href="/schedule" className="text-sm font-semibold text-indigo-600 hover:underline">
+        <Link href="/schedule" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-indigo-600 hover:underline">
           Открыть в расписании →
         </Link>
       </header>

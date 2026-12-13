@@ -47,7 +47,7 @@ export function BookmarksFavorites({ page }: { page: BookmarksPageState }) {
       <div className="mt-6 rounded-2xl border border-dashed p-8 text-center text-sm" style={{ borderColor: "var(--border)", color: "var(--muted)" }}>
         <Star className="mx-auto mb-2 h-6 w-6 text-slate-300" />
         Пока ничего не отмечено. Звёздочка «в избранное» есть у вопросов в{" "}
-        <Link href="/practice" className="font-semibold text-indigo-600">базе вопросов</Link>.
+        <Link href="/practice" className="inline-flex min-h-[44px] items-center font-semibold text-indigo-600">базе вопросов</Link>.
       </div>
     );
   }

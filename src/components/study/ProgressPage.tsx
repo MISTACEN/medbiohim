@@ -62,7 +62,7 @@ function toneFor(value: number | null | undefined): string {
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">{label}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">{label}</p>
       <p className="mt-1 text-2xl font-extrabold tabular-nums text-[var(--text)]">{value}</p>
       {hint ? <p className="mt-1 text-xs text-[var(--muted)]">{hint}</p> : null}
     </div>
@@ -149,7 +149,7 @@ export function ProgressPage() {
             Точность тестов и тренажёра, посещаемость и темы, которые проседают. План дня и отработки — на «Учёбе».
           </p>
         </div>
-        <div className="flex flex-col items-end gap-1 text-[11px] text-[var(--muted)]">
+        <div className="flex flex-col items-end gap-1 text-[12px] text-[var(--muted)]">
           <span data-testid="progress-built">собрано в {fmtBuildTime(builtAt)}</span>
           <button
             type="button"
@@ -212,7 +212,7 @@ export function ProgressPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Link
                       href={`/subjects/${subject.slug || subject.subject_id}`}
-                      className="font-semibold text-[var(--text)] hover:text-[var(--primary)]"
+                      className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--text)] hover:text-[var(--primary)]"
                     >
                       {subject.name || "Предмет без названия"}
                     </Link>
