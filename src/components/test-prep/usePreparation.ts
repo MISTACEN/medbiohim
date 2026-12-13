@@ -253,7 +253,7 @@ export function usePreparation() {
     return { title, subject };
   }, [id, user?.groupId, subjectParam], { enabled: !authLoading });
 
-  const queueSave = useMemo(() => createSaveQueue(() => session.id), [session.id]);
+  const queueSave = useMemo(() => createSaveQueue(() => session?.id ?? ""), [session?.id]);
 
   function refreshSequentialProgressOptimistic() {
     if (mode !== "sequential") return;
