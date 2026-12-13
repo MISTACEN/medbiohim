@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CheckCircle2, Loader2, RotateCcw, X, XCircle } from "lucide-react";
 import { answerPracticeQuestion, listTopicPractice } from "@/lib/api/content";
+import { srsEnsure } from "@/lib/features-api";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 
 type PracticeOption = { index: number; label?: string; text?: string; key?: string };
@@ -86,6 +87,8 @@ export default function TopicPractice({
   // Журнал: какие именно вопросы закрыты и с каким вердиктом. Нужен, чтобы
   // после серии показать промахи списком, а не только «верно 3 из 10».
   const [log, setLog] = useState<Array<{ id: string; text: string; status: "right" | "wrong" | "open" }>>([]);
+  const [cardsBusy, setCardsBusy] = useState(false);
+  const [cardsNote, setCardsNote] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(null); setIndex(0); setSelected([]); setShortAnswer(""); setVerdict(null); setAnswered([]); setLog([]);
@@ -235,6 +238,30 @@ export default function TopicPractice({
             >
               <RotateCcw className="h-4 w-4" /> Разобрать ошибки ({wrongLog.length})
             </button>
+            {/* Карточки ровно по промахам: у практики нет попытки, поэтому
+                передаём вопросы списком в /srs/ensure. Повторять их потом
+                удобнее по SRS, чем заново проходить тему. */}
+            <button
+              type="button"
+              disabled={cardsBusy}
+              onClick={async () => {
+                if (cardsBusy) return;
+                setCardsBusy(true);
+                setCardsNote(null);
+                const res = await srsEnsure(wrongLog.length, subjectId, undefined, wrongLog.map((entry) => entry.id));
+                setCardsBusy(false);
+                setCardsNote(
+                  res.ok
+                    ? `Готово: ${res.data.added} карточек — открыть в /cards`
+                    : "Не удалось создать карточки",
+                );
+              }}
+              className="ml-2 mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700"
+              data-testid="practice-cards-from-wrong"
+            >
+              {cardsBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Карточки по ошибкам
+            </button>
+            {cardsNote && <p className="mt-2 text-xs font-semibold text-[var(--status-ok-fg)]">{cardsNote}</p>}
           </div>
         )}
         <div className="mt-4 flex flex-wrap gap-2">

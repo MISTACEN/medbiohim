@@ -4,6 +4,15 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 const listTopicPractice = vi.fn();
 const answerPracticeQuestion = vi.fn();
 
+const srsEnsure = vi.fn();
+
+vi.mock("@/lib/features-api", () => ({
+  srsEnsure: (...args: unknown[]) => srsEnsure(...args),
+  srsSummary: vi.fn(),
+  srsDue: vi.fn(),
+  srsReview: vi.fn(),
+}));
+
 vi.mock("@/lib/api/content", () => ({
   listTopicPractice: (...args: unknown[]) => listTopicPractice(...args),
   answerPracticeQuestion: (...args: unknown[]) => answerPracticeQuestion(...args),
@@ -48,6 +57,8 @@ const questions = [
 beforeEach(() => {
   listTopicPractice.mockReset();
   answerPracticeQuestion.mockReset();
+  srsEnsure.mockReset();
+  srsEnsure.mockResolvedValue({ ok: true, data: { added: 2, total: 12 } });
   localStorage.clear();
   listTopicPractice.mockResolvedValue({ ok: true, data: { items: questions } });
   answerPracticeQuestion.mockResolvedValue({ ok: true, data: { is_correct: false, correct_indexes: [1] } });
@@ -98,5 +109,21 @@ describe("TopicPractice: итог серии", () => {
 
     await screen.findByTestId("practice-summary");
     expect(screen.queryByTestId("practice-drill-wrong")).toBeNull();
+  });
+});
+
+describe("TopicPractice: карточки из промахов", () => {
+  it("создаёт карточки ровно по вопросам с ошибками", async () => {
+    render(<TopicPractice subjectId="s1" topicId="t1" topicTitle="Кровь" onClose={() => {}} />);
+    await answerBoth();
+
+    const cards = await screen.findByTestId("practice-cards-from-wrong");
+    fireEvent.click(cards);
+
+    await waitFor(() => expect(srsEnsure).toHaveBeenCalled());
+    const call = srsEnsure.mock.calls.at(-1);
+    expect(call?.[1]).toBe("s1");
+    expect(call?.[3]).toEqual(["q1", "q2"]);
+    expect(await screen.findByText(/Готово: 2 карточек/)).toBeTruthy();
   });
 });

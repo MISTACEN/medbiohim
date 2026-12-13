@@ -54,6 +54,47 @@ srs.post("/ensure", requireAuth, async (c) => {
       cards.filter((row) => row.source_type === "question" && row.source_id).map((row) => String(row.source_id)),
     );
 
+    // Карточки ровно по присланным вопросам (промахи тренировки): без этого
+    // «сделать карточки из ошибок» умел только тест — у практики нет попытки,
+    // к которой привязан пакет.
+    const requestedIds = Array.isArray(payload?.question_ids)
+      ? [...new Set((payload.question_ids as unknown[]).map((id) => String(id)).filter((id) => UUID.test(id)))].slice(0, 30)
+      : [];
+    if (requestedIds.length) {
+      const questionsDb = createServiceClient(c.env) ?? supabase;
+      const { data: rows, error: rowsError } = await questionsDb
+        .from("questions")
+        .select("id,text,answer,subject_id,media")
+        .in("id", requestedIds)
+        .eq("is_published", true)
+        .is("archived_at", null);
+      if (rowsError) throw rowsError;
+      const fresh = (rows || []).filter((row: any) => !covered.has(String(row.id)));
+      if (!fresh.length) return c.json(ok({ added: 0, total: cards.length }, rid));
+      const subjectSlugsById = new Map<string, string>();
+      const { data: subjectRows } = await supabase.from("subjects").select("id,slug").limit(500);
+      for (const row of subjectRows || []) subjectSlugsById.set(String((row as any).id || ""), String((row as any).slug || ""));
+      const { error: insertError } = await supabase.from("srs_cards").insert(
+        fresh.map((question: any) => ({
+          user_id: user.id,
+          source_type: "question",
+          source_id: String(question.id),
+          front: String(question.text || ""),
+          back: String(question.answer || ""),
+          subject_id: question.subject_id || null,
+          subject_slug: subjectSlugsById.get(String(question.subject_id || "")) || subjectSlug || null,
+          topic: null,
+          image_url: questionImageUrl(question.media),
+          ease: 2.5,
+          interval: 0,
+          reps: 0,
+          due_at: new Date().toISOString(),
+        })),
+      );
+      if (insertError) throw insertError;
+      return c.json(ok({ added: fresh.length, total: cards.length + fresh.length }, rid));
+    }
+
     let scopedSubjectId = UUID.test(subjectId) ? subjectId : "";
     if (!scopedSubjectId && subjectSlug) {
       const { data: subjects, error: subjectError } = await supabase

@@ -156,10 +156,16 @@ export type SrsSummary = {
 export async function srsSummary() {
   return api<SrsSummary>("/srs/summary");
 }
-export async function srsEnsure(count = 20, subject_id?: string, subject_slug?: string) {
+export async function srsEnsure(
+  count = 20,
+  subject_id?: string,
+  subject_slug?: string,
+  /** Конкретные вопросы: карточки ровно по ним (например, по промахам тренировки). */
+  question_ids?: string[],
+) {
   return api<{ added: number; total: number }>("/srs/ensure", {
     method: "POST",
-    body: JSON.stringify({ count, subject_id, subject_slug }),
+    body: JSON.stringify({ count, subject_id, subject_slug, question_ids }),
   });
 }
 export type SrsHardStats = { count: number; total: number };
