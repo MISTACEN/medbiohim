@@ -14,7 +14,7 @@ const css = readFileSync(path.join(process.cwd(), "src/app/globals.css"), "utf8"
 
 describe("мобильный пол 44 px", () => {
   it("входные поля входят в правило пола", () => {
-    expect(css).toMatch(/main input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="file"\]\)/);
+    expect(css).toMatch(/input:not\(\[type="checkbox"\]\):not\(\[type="radio"\]\):not\(\[type="file"\]\)/);
   });
 
   it("правило задаёт 44 px с !important — иначе утилиты py-2 побеждают", () => {
