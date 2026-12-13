@@ -60,8 +60,18 @@ export function ScrollTopButton({ always = false }: { always?: boolean }) {
           aria-label="Наверх"
           data-testid="scroll-top"
           onClick={() => {
+            const anchor = anchorRef.current;
+            if (!anchor) return;
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            anchorRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+            const before = window.scrollY;
+            anchor.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+            // Если браузер не проигрывает плавную прокрутку (или её отменили
+            // касанием), страница останется на месте — тогда прыгаем сразу.
+            window.setTimeout(() => {
+              if (Math.abs(window.scrollY - before) < 4) {
+                anchor.scrollIntoView({ behavior: "auto", block: "start" });
+              }
+            }, 400);
           }}
           className="fixed right-3 z-30 grid h-11 w-11 place-items-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-lg active:scale-95"
           style={{ bottom: `calc(${bottomNavClearance(0)}px + 12px)` }}
