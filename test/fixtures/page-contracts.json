@@ -945,6 +945,13 @@
       "maxRequests": 1,
       "status": "baseline",
       "note": "игра-модуль: страница только встраивает самостоятельное приложение из public/lab-game, запросов данных не делает"
+    },
+    "/own-quiz": {
+      "page": "src/app/own-quiz/page.tsx",
+      "auth": "user",
+      "maxRequests": 2,
+      "status": "baseline",
+      "note": "свой конспект → тест: список моих тестов при загрузке + генерация по кнопке"
     }
   }
 }

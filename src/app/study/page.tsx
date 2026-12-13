@@ -27,7 +27,7 @@
  * отдельная страница (Ф6-03), здесь только короткий переход к ней.
  */
 import Link from "next/link";
-import { ArrowRight, FileText, Loader2, LogIn } from "lucide-react";
+import { FileText, Loader2, LogIn } from "lucide-react";
 
 import { AgendaTimeline } from "@/components/study/AgendaTimeline";
 import { BadgeCollection } from "@/components/study/BadgeCollection";
@@ -35,6 +35,7 @@ import { DailyCard } from "@/components/study/DailyCard";
 import { DailyGoalCard } from "@/components/study/DailyGoalCard";
 import { DailyQuests } from "@/components/study/DailyQuests";
 import { HashScroll } from "@/components/study/HashScroll";
+import { StudyShortcuts } from "@/components/study/StudyShortcuts";
 import { LazyBelowFold } from "@/components/study/LazyBelowFold";
 import { LeagueCard } from "@/components/study/LeagueCard";
 import { PrepChecklist } from "@/components/study/PrepChecklist";
@@ -161,20 +162,7 @@ export default function StudyPage() {
           <section id="progress" className="scroll-mt-24">
             {/* Ф6-03: подробный прогресс живёт на /progress. Здесь — только
                 короткий переход, чтобы /study и /progress не дублировали расчёт. */}
-            <Link
-              href="/progress"
-              className="flex flex-col gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition hover:border-[var(--primary)]/50 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <span className="min-w-0">
-                <span className="block font-bold">Прогресс по предметам и темам</span>
-                <span className="mt-0.5 block text-sm text-[var(--muted)]">
-                  Точность тестов и тренажёра, посещаемость, темы к повторению — на отдельной странице
-                </span>
-              </span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[var(--primary)]">
-                Открыть прогресс <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
+            <StudyShortcuts />
           </section>
 
           <LazyBelowFold id="assignments" label="Отработки" minHeight={380}>

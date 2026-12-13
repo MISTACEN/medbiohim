@@ -1,0 +1,163 @@
+/**
+ * «Свой документ → тест» (идея из разбора Квизли).
+ *
+ * Студент приносит конспект (текст, вставленный или извлечённый из PDF на
+ * клиенте) и получает 5–10 вопросов с эталоном. Генерация — на Workers AI:
+ * ключей не нужно, воркер уже держит биндинг `AI`; Groq оставлен как
+ * переопределение через AI_JSON_PROVIDER на случай, если модель в биндинге
+ * начнёт отдавать прозу.
+ *
+ * Правило то же, что у card-packs: вопросы только по присланному тексту.
+ * Иначе студент получает тест «по общим знаниям» и не может проверить себя
+ * по своему конспекту.
+ */
+import { Hono } from "hono";
+import type { Env } from "../env";
+import { fail, ok, requestId } from "../lib/response";
+import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { aiDailyQuota, aiQuotaMessage, logAiQuotaRejection } from "../lib/ai-usage";
+import { createServiceClient } from "../lib/supabase";
+// @ts-expect-error The integration module is plain JavaScript without type declarations.
+import { generateAiCompletion } from "../../../../integrations/cloudflare-api/src/ai-chat.js";
+
+const studyQuiz = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
+studyQuiz.use("*", requireAuth);
+
+const MAX_TEXT = 12000;
+const MAX_QUESTIONS = 10;
+
+import { parseQuizJson, type QuizQuestion } from "./own-quiz-parse";
+function quizPrompt(text: string, count: number): string {
+  return [
+    "Ты готовишь тест по конспекту студента.",
+    "СТРОГОЕ ПРАВИЛО: каждый вопрос и верный ответ должны опираться ДОСЛОВНО на приведённый текст.",
+    "Ничего не добавляй из общих знаний. Если в тексте мало фактов — сделай меньше вопросов.",
+    `Сделай ${count} вопросов с одним верным ответом и 3–4 неверными вариантами.`,
+    "Формат — строго JSON без markdown-обёртки:",
+    '{"questions":[{"text":"вопрос","options":[{"label":"вариант","correct":false},…],"explanation":"фраза из текста, где ответ"}]}',
+    "Ровно один correct:true в каждом вопросе. Варианты короткие, как в тестах кафедры.",
+    "",
+    "=== ТЕКСТ КОНСПЕКТА ===",
+    text,
+  ].join("\n");
+}
+
+studyQuiz.post("/", async (c) => {
+  const rid = requestId();
+  const db = c.get("supabase");
+  const user = c.get("user");
+  let input: { text?: string; title?: string; count?: number } = {};
+  try {
+    input = await c.req.json();
+  } catch {
+    const { body, status } = fail("VALIDATION_ERROR", "Некорректный JSON", 400, rid);
+    return c.json(body, status as 400);
+  }
+
+  const text = String(input?.text || "").replace(/\s+\n/g, "\n").trim();
+  if (text.length < 300) {
+    const { body, status } = fail("VALIDATION_ERROR", "Нужен текст конспекта — хотя бы 300 символов", 422, rid);
+    return c.json(body, status as 422);
+  }
+  const sourceText = text.slice(0, MAX_TEXT);
+  const count = Math.min(MAX_QUESTIONS, Math.max(3, Number(input?.count) || 5));
+  const title = String(input?.title || "").trim().slice(0, 120) || sourceText.split("\n")[0].slice(0, 80) || "Мой конспект";
+
+  const quota = await aiDailyQuota(c.env, "card_pack", user.id);
+  if (!quota.allowed) {
+    await logAiQuotaRejection(c.env, { route: "POST /own-quiz", feature: "card_pack", userId: user.id, requestId: rid });
+    const { body, status } = fail("AI_DAILY_LIMIT", aiQuotaMessage(quota, "card_pack"), 429, rid);
+    return c.json(body, status as 429);
+  }
+
+  // Workers AI не требует ключей; AI_JSON_PROVIDER позволяет переключить
+  // провайдера, если модель отдаёт прозу вместо JSON.
+  const provider = String((c.env as any).AI_JSON_PROVIDER || "cloudflare").trim() || "cloudflare";
+  let questions: QuizQuestion[] = [];
+  let model = "";
+  try {
+    const first = await generateAiCompletion(
+      c.env,
+      [{ role: "user", content: quizPrompt(sourceText, count) }],
+      provider,
+      fetch,
+      { temperature: 0.1 },
+    );
+    model = String((first as any)?.model || "");
+    questions = parseQuizJson(String((first as any)?.content || ""));
+    if (!questions.length) {
+      const retry = await generateAiCompletion(
+        c.env,
+        [
+          { role: "user", content: quizPrompt(sourceText, count).slice(0, 8000) },
+          { role: "assistant", content: String((first as any)?.content || "").slice(0, 3000) },
+          { role: "user", content: 'Верни ТОЛЬКО валидный JSON вида {"questions":[{"text":"…","options":[{"label":"…","correct":true},…]}]}.' },
+        ],
+        provider,
+        fetch,
+        { temperature: 0 },
+      );
+      questions = parseQuizJson(String((retry as any)?.content || ""));
+    }
+  } catch (error) {
+    console.error("[own-quiz:generate]", error);
+  }
+
+  if (!questions.length) {
+    const { body, status } = fail("AI_BAD_OUTPUT", "Не удалось собрать вопросы — попробуйте другой фрагмент", 502, rid);
+    return c.json(body, status as 502);
+  }
+
+  // Пишем служебным клиентом: у студента нет INSERT-политики на эту таблицу
+  // по замыслу (RLS = только чтение своих), а генерация — серверная операция.
+  const writer = createServiceClient(c.env) ?? db;
+  const { data, error } = await writer
+    .from("own_quizzes")
+    .insert({ user_id: user.id, title, source_chars: sourceText.length, questions })
+    .select("id,title,source_chars,questions,created_at")
+    .single();
+  if (error) {
+    console.error("[own-quiz:insert]", error);
+    const { body, status } = fail("DB_UNAVAILABLE", "Не удалось сохранить тест", 503, rid);
+    return c.json(body, status as 503);
+  }
+
+  return c.json(ok({ quiz: data, model, questions: questions.length }, rid), 201);
+});
+
+studyQuiz.get("/", async (c) => {
+  const rid = requestId();
+  const db = c.get("supabase");
+  const { data, error } = await db
+    .from("own_quizzes")
+    .select("id,title,source_chars,created_at,questions")
+    .order("created_at", { ascending: false })
+    .limit(20);
+  if (error) {
+    const { body, status } = fail("DB_UNAVAILABLE", "Не удалось прочитать ваши тесты", 503, rid);
+    return c.json(body, status as 503);
+  }
+  const items = (data || []).map((row: any) => ({ ...row, count: Array.isArray(row.questions) ? row.questions.length : 0, questions: undefined }));
+  return c.json(ok({ items, count: items.length }, rid));
+});
+
+studyQuiz.get("/:id", async (c) => {
+  const rid = requestId();
+  const db = c.get("supabase");
+  const { data, error } = await db
+    .from("own_quizzes")
+    .select("id,title,questions,created_at")
+    .eq("id", c.req.param("id"))
+    .maybeSingle();
+  if (error) {
+    const { body, status } = fail("DB_UNAVAILABLE", "Не удалось прочитать тест", 503, rid);
+    return c.json(body, status as 503);
+  }
+  if (!data) {
+    const { body, status } = fail("NOT_FOUND", "Тест не найден", 404, rid);
+    return c.json(body, status as 404);
+  }
+  return c.json(ok(data, rid));
+});
+
+export default studyQuiz;

@@ -65,6 +65,7 @@ import presence from "./routes/presence";
 import community from "./routes/community";
 import calculators from "./routes/calculators";
 import references from "./routes/references";
+import ownQuiz from "./routes/own-quiz";
 import ai from "./routes/ai";
 import aiConfig from "./routes/ai-config";
 import chemistry from "./routes/chemistry";
@@ -290,6 +291,8 @@ v1.route("/staff", gatedModule("group", staff));
 v1.route("/teacher", teacher);
 v1.route("/access", access);
 v1.route("/calculators", gatedModule("calculators", calculators));
+// «Свой документ → тест»: генерация вопросов по конспекту студента.
+v1.route("/own-quiz", gatedModule("subjects", ownQuiz));
 // Справочник терминов предмета (Ф9-17): открывается из карточки задания.
 v1.route("/references", gatedModule("subjects", references));
 v1.route("/ai", gatedModule("tutor", ai));

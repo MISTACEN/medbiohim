@@ -483,6 +483,9 @@ export const endpoints = {
   features: {
     search: (query?: string): string => withQuery("/search", query),
     searchSuggest: (query?: string): string => withQuery("/search/suggest", query),
+    ownQuizList: (): string => "/own-quiz",
+    ownQuizCreate: (): string => "/own-quiz",
+    ownQuiz: (id: string): string => `/own-quiz/${enc(id)}`,
     references: (query?: string): string => withQuery("/references", query),
     reference: (id: string): string => `/references/${enc(id)}`,
     calculators: (): string => "/calculators",
