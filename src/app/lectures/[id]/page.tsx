@@ -3,12 +3,14 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
+import { useCallback, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { getLecture, type Lecture } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { fetchStaticPlan, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
 import { normalizeStaticPlan } from "@/lib/subject-plan-next";
+import { readLecture, saveLecture, savedAtLabel } from "@/lib/offline-lecture";
 
 // Сам текст лекции — это рендерер блоков, химические фигуры, тренажёры и режим
 // экзамена; панель «ИИ-действия» тянет pptxgenjs и подкаст. Обе части грузим
@@ -26,12 +28,32 @@ export default function LectureViewPage() {
   const params = useParams();
   const id = String(params?.id || "");
 
-  const { data: lec, error, loading } = useApiRequest<Lecture | null>(async () => {
+  // Снимок лекции на устройстве: читаем без сети (У-112).
+  const [offlineSavedAt, setOfflineSavedAt] = useState<number | null>(null);
+
+  const loadLecture = useCallback(async () => {
     const r = await getLecture(id);
-    if (!r.ok) throw new Error(describeApiError(r.error) || "Не найдено");
+    if (!r.ok) {
+      const code = (r.error as { code?: string } | undefined)?.code;
+      const cached = readLecture(id);
+      if (cached && (code === "NETWORK" || code === "TIMEOUT")) {
+        setOfflineSavedAt(cached.savedAt);
+        return cached.lecture as Lecture;
+      }
+      throw new Error(describeApiError(r.error) || "Не найдено");
+    }
     // API отдаёт лекцию плоско (поля в data), но старые сборки — в data.lecture.
-    return r.data?.lecture || r.data || null;
-  }, [id], { enabled: Boolean(id) });
+    const data = (r.data?.lecture || r.data || null) as Lecture | null;
+    if (data) {
+      saveLecture(id, data);
+      setOfflineSavedAt(null);
+    }
+    return data;
+  }, [id]);
+
+  const { data: lec, error, loading } = useApiRequest<Lecture | null>(loadLecture, [id], {
+    enabled: Boolean(id),
+  });
 
   // Номер занятия ищем в кафедральном плане по lecture_id: API лекции не отдаёт
   // поле topic, поэтому без этого ссылка «Лекция + тест по теме» не рисуется.
@@ -71,6 +93,14 @@ export default function LectureViewPage() {
           Конспект с пропусками →
         </Link>
       </div>
+      {offlineSavedAt && (
+        <div
+          className="mb-3 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-xs text-[var(--status-warn-fg)]"
+          data-testid="offline-lecture-banner"
+        >
+          Нет связи — показана копия с устройства от {savedAtLabel(offlineSavedAt)}. Свежая версия подтянется, когда появится сеть.
+        </div>
+      )}
       <LectureView
         lecture={lec}
         lectureId={id}
