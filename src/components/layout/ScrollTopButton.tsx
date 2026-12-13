@@ -63,15 +63,14 @@ export function ScrollTopButton({ always = false }: { always?: boolean }) {
             const anchor = anchorRef.current;
             if (!anchor) return;
             const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            const before = window.scrollY;
-            anchor.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-            // Если браузер не проигрывает плавную прокрутку (или её отменили
-            // касанием), страница останется на месте — тогда прыгаем сразу.
+            const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+            // Возврат — в самое начало страницы, а не к началу списка: фильтры
+            // и заголовок стоят выше. Если окно не прокручивается (оболочка
+            // скроллит внутренний контейнер), падаем на якорь.
+            window.scrollTo({ top: 0, behavior });
             window.setTimeout(() => {
-              if (Math.abs(window.scrollY - before) < 4) {
-                anchor.scrollIntoView({ behavior: "auto", block: "start" });
-              }
-            }, 400);
+              if (window.scrollY > 8) anchor.scrollIntoView({ behavior: "auto", block: "start" });
+            }, 450);
           }}
           className="fixed right-3 z-30 grid h-11 w-11 place-items-center rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] shadow-lg active:scale-95"
           style={{ bottom: `calc(${bottomNavClearance(0)}px + 12px)` }}
