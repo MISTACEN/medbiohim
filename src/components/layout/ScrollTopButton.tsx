@@ -33,14 +33,19 @@ export function ScrollTopButton() {
     };
     measure();
     window.addEventListener("resize", measure);
-    // Списки приходят запросом через несколько секунд после первого рендера:
-    // без ResizeObserver кнопка не появлялась, потому что в момент монтирования
-    // страница была короче трёх экранов.
-    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
-    observer?.observe(document.body);
+    // Списки приходят запросом через несколько секунд после первого рендера.
+    // Ни `ResizeObserver`, ни IntersectionObserver в мобильной эмуляции не
+    // доставляют колбэки, поэтому перемеряем по таймеру: дешёво (одна очитка
+    // раз в секунду) и работает везде. Когда кнопка показалась — опрос
+    // прекращается.
+    const timer = window.setInterval(() => {
+      measure();
+      const height = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      if (height > window.innerHeight * LONG_PAGE_SCREENS) window.clearInterval(timer);
+    }, 1000);
     return () => {
       window.removeEventListener("resize", measure);
-      observer?.disconnect();
+      window.clearInterval(timer);
     };
   }, []);
 
