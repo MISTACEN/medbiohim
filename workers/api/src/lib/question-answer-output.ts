@@ -32,6 +32,8 @@ export function publicQuestionRow(row: any, includeAnswer: boolean) {
   // Поля приходят не во всех выборках (ветка с несколькими subject их не читает).
   if (row?.module_id !== undefined) base.module_id = row.module_id;
   if (row?.topic_id !== undefined) base.topic_id = row.topic_id;
+  // Картинка вопроса (B-280): без неё фото-вопросы нерешаемы.
+  if (row?.media !== undefined) base.media = row.media;
   if (!includeAnswer) return base;
   return {
     ...base,
