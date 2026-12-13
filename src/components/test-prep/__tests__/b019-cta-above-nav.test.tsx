@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AttemptRunner } from "@/components/test-prep/AttemptRunner";
 import type { AttemptRunnerController } from "@/components/test-prep/useAttemptRunner";
@@ -72,6 +72,21 @@ function page(overrides: Partial<Record<string, unknown>> = {}) {
 }
 
 describe("B-019: CTA не под нижней навигацией", () => {
+  // 13.12: портал включается только на телефоне (`matchMedia`), на ПК бар
+  // остаётся в карточке. jsdom matchMedia нет — подставляем телефон.
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      onchange: null,
+      dispatchEvent: () => false,
+    }));
+  });
+  afterEach(() => vi.unstubAllGlobals());
   it("«Проверить ответ» лежит в липком ряду внутри защищённого контейнера", () => {
     render(<AttemptRunner page={page()} />);
 
