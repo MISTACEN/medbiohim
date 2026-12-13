@@ -13,6 +13,7 @@
  * в начале списка: прокручивается ровно тот контейнер, который скроллится.
  */
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUp } from "lucide-react";
 import { bottomNavClearance } from "@/lib/bottomNav";
 
@@ -53,7 +54,7 @@ export function ScrollTopButton({ always = false }: { always?: boolean }) {
   return (
     <>
       <div ref={anchorRef} aria-hidden className="h-px w-full" data-testid="scroll-top-anchor" />
-      {visible && (
+      {visible && typeof document !== "undefined" && createPortal(
         <button
           type="button"
           aria-label="Наверх"
@@ -66,7 +67,8 @@ export function ScrollTopButton({ always = false }: { always?: boolean }) {
           style={{ bottom: `calc(${bottomNavClearance(0)}px + 12px)` }}
         >
           <ArrowUp className="h-5 w-5" aria-hidden />
-        </button>
+        </button>,
+        document.body,
       )}
     </>
   );
