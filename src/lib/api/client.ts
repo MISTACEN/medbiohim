@@ -60,10 +60,17 @@ function normalizeApiResult<T>(parsed: unknown, status: number): ApiResult<T> {
       ? raw
       : String((fromObject?.message as string) || (body.message as string) || "");
 
-  const error: { code: string; message: string; details?: unknown } = {
-    code,
-    message: friendlyApiError({ code, message: rawMessage }, status),
+  // Хостинг может ответить «приложение ещё поднимается» (Layero: X-Layero-Screen,
+  // тело {error:"backend_starting", retry_after:2}, статус 503). Это не отказ
+  // сервиса, а холодный старт: код отдельный, чтобы интерфейс предложил повтор.
+  const retryAfter = Number((body.retry_after as number) || 0) || 0;
+  const starting = status === 503 && (String(body.error || "") === "backend_starting" || retryAfter > 0);
+  const finalCode = starting ? "BACKEND_STARTING" : code;
+  const error: { code: string; message: string; details?: unknown; retryAfter?: number } = {
+    code: finalCode,
+    message: friendlyApiError({ code: finalCode, message: rawMessage }, status),
   };
+  if (starting && retryAfter > 0) error.retryAfter = retryAfter;
   if (fromObject && "details" in fromObject) error.details = fromObject.details;
   return {
     ok: false,

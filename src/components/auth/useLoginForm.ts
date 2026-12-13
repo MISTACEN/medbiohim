@@ -147,7 +147,17 @@ export function useLoginForm() {
     setLoading(true);
     try {
       clearTokens();
-      const res = await login(email.trim(), password);
+      let res = await login(email.trim(), password);
+      // Холодный старт хостинга (Layero отдаёт backend_starting + retry_after):
+      // одна автоповторная попытка через указанную паузу вместо тупиковой
+      // ошибки «внешний сервис не ответил» — иначе студент видит отказ там,
+      // где сервер просто поднимается.
+      if (!res.ok && res.error.code === "BACKEND_STARTING") {
+        const wait = Math.min(4, Math.max(1, Number((res.error as { retryAfter?: number }).retryAfter) || 2));
+        setInfo("Сервер просыпается — повторяю вход…");
+        await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+        res = await login(email.trim(), password);
+      }
       if (!res.ok) {
         setError(mapLoginError(res.error.code, describeApiError(res.error)));
         return;

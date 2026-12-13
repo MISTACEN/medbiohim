@@ -51,7 +51,7 @@ export default function LectureViewPage() {
     return data;
   }, [id]);
 
-  const { data: lec, error, loading } = useApiRequest<Lecture | null>(loadLecture, [id], {
+  const { data: lec, error, loading, reload } = useApiRequest<Lecture | null>(loadLecture, [id], {
     enabled: Boolean(id),
   });
 
@@ -75,7 +75,18 @@ export default function LectureViewPage() {
         <Link href="/lectures" className="inline-flex items-center gap-2 text-sm text-[var(--primary)]">
           <ArrowLeft className="h-4 w-4" /> К списку
         </Link>
-        <div className="card p-6 text-sm text-[var(--status-critical-fg)]">{error || "Лекция не найдена"}</div>
+        <div className="card space-y-3 p-6 text-sm text-[var(--status-critical-fg)]">
+          <p>{error || "Лекция не найдена"}</p>
+          {/* «Повторить» рядом с ошибкой: без него единственный выход — уход со
+              страницы и повторный вход, а на телефоне это два лишних шага. */}
+          <button
+            type="button"
+            onClick={() => void reload()}
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border)] px-4 font-semibold text-[var(--foreground)]"
+          >
+            Повторить
+          </button>
+        </div>
       </div>
     );
   }

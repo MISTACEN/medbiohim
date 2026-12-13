@@ -12,6 +12,7 @@ import { playSound } from "./audio.js";
 import { labSessionFromUrl, submitToJournal } from "./submit.js";
 import { QUAL_LEVELS } from "./qual.js";
 import { createQualLab } from "./qual-ui.js";
+import { loadSave, saveRun } from "./save.js";
 
 // Ошибки игры не должны молча убивать цикл: пишем их в window.__labErrors,
 // чтобы их было видно и в консоли, и в проверке на проде.
@@ -36,12 +37,15 @@ function starsText(n) {
 
 const qualLab = createQualLab({
   onFinish: (summary) => {
-    // null — вышли в меню; иначе показываем итог уровня и возвращаем меню.
+    // null — вышли в меню; иначе запоминаем лучший результат уровня (как у
+    // титрования) и показываем звёзды в меню.
     if (!summary) {
       show("menu");
       if (lastSnapshot) renderMenu(lastSnapshot);
       return;
     }
+    const store = loadSave();
+    saveRun(store, `qual:${summary.level}`, { stars: summary.stars, points: summary.points, error: -summary.points });
     show("qual");
   },
   onSound: playSound,
@@ -90,13 +94,15 @@ function renderMenu(snapshot) {
   qualHeading.className = "kicker";
   qualHeading.textContent = "Качественный анализ";
   list.appendChild(qualHeading);
+  const qualStore = loadSave();
   for (const level of QUAL_LEVELS) {
+    const best = qualStore[`qual:${level.id}`];
     const button = document.createElement("button");
     button.className = "level";
     button.dataset.qualLevel = level.id;
     button.innerHTML = `
       <span><h2>${level.title}</h2><p>${level.subtitle}</p></span>
-      <span class="stars">—</span>`;
+      <span class="stars">${best ? starsText(best.stars) : "—"}</span>`;
     button.addEventListener("click", () => { show("qual"); qualLab.startLevel(level.id); });
     list.appendChild(button);
   }

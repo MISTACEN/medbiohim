@@ -44,6 +44,8 @@ export function OfflineAnswersBadge() {
       type="button"
       onClick={() => void flushAnswers().then((sent) => setCount(queuedAnswers().length))}
       data-testid="offline-answers"
+      role="status"
+      aria-live="polite"
       className="fixed left-3 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 text-xs font-semibold text-[var(--status-warn-fg)] shadow-lg"
       style={{ bottom: `calc(${bottomNavClearance(0)}px + 12px)` }}
       title="Ответы сохранены на устройстве и уйдут при восстановлении связи"

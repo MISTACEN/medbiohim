@@ -113,6 +113,21 @@ describe("api(): успешные ответы", () => {
 });
 
 describe("api(): ошибки API", () => {
+  it("503 backend_starting с retry_after — это холодный старт, а не отказ", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ error: "backend_starting", message: "Приложение не ответило", retry_after: 2 }, 503)
+    );
+
+    const result = await api("/auth/login", { method: "POST", body: "{}" });
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.code).toBe("BACKEND_STARTING");
+      expect((result.error as { retryAfter?: number }).retryAfter).toBe(2);
+      expect(result.error.message).toContain("просыпается");
+    }
+  });
+
   it("204 без тела превращает в BAD_RESPONSE с русским текстом и requestId из заголовка", async () => {
     fetchMock.mockResolvedValue(
       fakeResponse("", 204, { "x-request-id": "req-204" })
