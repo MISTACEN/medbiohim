@@ -70,7 +70,7 @@ export default function AuthCallbackPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <div className="flex min-h-dvh items-center justify-center bg-background px-4">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] p-8 text-center shadow-sm">
         <h1 className="text-xl font-bold text-[var(--text)]">
           {status === "working" ? "Вход" : status === "ok" ? "Готово" : "Ошибка"}

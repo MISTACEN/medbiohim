@@ -357,7 +357,13 @@ html[data-density="compact"] :is(th, td) {
   padding-block: var(--cell-py);
 }
 
-html { scroll-behavior: smooth; background-color: var(--background); }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--background);
+  /* Липкая шапка 64 px: без отступа переход по #якорю (например, к вопросу
+     в практике) останавливается под шапкой, и заголовок вопроса не виден. */
+  scroll-padding-top: calc(64px + 8px + env(safe-area-inset-top));
+}
 html[data-theme="classic-light"] { color-scheme: light; }
 html[data-theme="classic-dark"],
 html[data-theme="midnight"] { color-scheme: dark; }
@@ -731,7 +737,12 @@ html[data-theme="aero-glass"] .text-slate-500 {
 @media (max-width: 640px) {
   .mobile-scroll-x { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .mobile-scroll-x::-webkit-scrollbar { display: none; }
-  input, select, textarea { font-size: 16px; }
+  /* iOS Safari зумит страницу, когда шрифт поля меньше 16px. Утилиты
+     Tailwind (.text-sm) перебивали это правило — отсюда !important и явный
+     список типов: чекбоксы и слайдеры не трогаем. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]),
+  select,
+  textarea { font-size: 16px !important; }
 }
 
 

@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (!mounted) {
-    return <div className="min-h-screen bg-background" aria-hidden="true" />;
+    return <div className="min-h-dvh bg-background" aria-hidden="true" />;
   }
   const bare = pathname === "/login" || pathname === "/register";
 
@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <GlobalLoadingBar />
       <div className="hidden md:block">
         <Sidebar />

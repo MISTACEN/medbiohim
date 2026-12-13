@@ -11,7 +11,7 @@ function LoginPageInner() {
 
   return (
     <div
-      className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-10"
+      className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 py-10"
       style={{ background: "linear-gradient(180deg, #f0f7f4 0%, #f8fafc 55%, #eef2ff 100%)" }}
     >
       <div className="relative w-full max-w-lg space-y-4">
@@ -35,7 +35,7 @@ function LoginPageInner() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen" />}>
+    <Suspense fallback={<div className="min-h-dvh" />}>
       <LoginPageInner />
     </Suspense>
   );
