@@ -6,11 +6,17 @@
  * не поднимая воркер целиком.
  */
 export type QuizOption = { label: string; correct: boolean };
-export type QuizQuestion = { text: string; options: QuizOption[]; explanation?: string };
+export type QuizQuestion = {
+  text: string;
+  options: QuizOption[];
+  explanation?: string;
+  /** Открытый вопрос: эталон, по которому студент сверяет свой ответ. */
+  reference?: string;
+};
 
 const MAX_QUESTIONS = 10;
 
-export function parseQuizJson(raw: string): QuizQuestion[] {
+export function parseQuizJson(raw: string, options_: { allowOpen?: boolean } = {}): QuizQuestion[] {
   const text = String(raw || "");
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const candidate = fenced ? fenced[1] : text;
@@ -38,6 +44,14 @@ export function parseQuizJson(raw: string): QuizQuestion[] {
       const correct = option.correct === true || Number(option.correct) === 1 || index === correctIndex;
       return { label, correct };
     }).filter((option) => option.label);
+    const reference = String(item.reference || item.etalon || item.answer || "").trim();
+    // Открытый вопрос: эталон вместо вариантов (идея Квизли — «ответь своими
+    // словами, сверься с эталоном»). Годится, если эталон содержательный.
+    if (options_.allowOpen && options.length < 2 && reference.length >= 20) {
+      if (questionText.length < 8) continue;
+      result.push({ text: questionText, options: [], reference, explanation: item.explanation || undefined });
+      continue;
+    }
     // Годится только вопрос с одним верным ответом и хотя бы двумя вариантами.
     const correctCount = options.filter((option) => option.correct).length;
     if (questionText.length < 8 || options.length < 2 || correctCount !== 1) continue;

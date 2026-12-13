@@ -27,6 +27,24 @@ const MAX_TEXT = 12000;
 const MAX_QUESTIONS = 10;
 
 import { parseQuizJson, type QuizQuestion } from "./own-quiz-parse";
+function openPrompt(text: string, count: number): string {
+  return [
+    "Ты готовишь тест по конспекту студента.",
+    "СТРОГОЕ ПРАВИЛО: каждый вопрос и эталон должны опираться ДОСЛОВНО на приведённый текст.",
+    "Ничего не добавляй из общих знаний. Если в тексте мало фактов — сделай меньше вопросов.",
+    `Сделай ${count} открытых вопросов: студент отвечает своими словами.`,
+    "К каждому вопросу дай эталон — 2–4 предложения из текста, по которым можно сверить ответ.",
+    "Формат — строго JSON без markdown-обёртки:",
+    '{"questions":[{"text":"вопрос","reference":"эталон из текста","explanation":"где это в тексте"}]}',
+    "Вопросы только утвердительные: без «НЕ», «какой из … не», «что не относится».",
+    "Спрашивай только содержание: определения, механизмы, функции, классификации. Не спрашивай про даты, номера пунктов, названия файлов и оформление.",
+    "Пиши по-русски, без английских слов.",
+    "",
+    "=== ТЕКСТ КОНСПЕКТА ===",
+    text,
+  ].join("\n");
+}
+
 function quizPrompt(text: string, count: number): string {
   return [
     "Ты готовишь тест по конспекту студента.",
@@ -49,7 +67,7 @@ studyQuiz.post("/", async (c) => {
   const rid = requestId();
   const db = c.get("supabase");
   const user = c.get("user");
-  let input: { text?: string; title?: string; count?: number } = {};
+  let input: { text?: string; title?: string; count?: number; kind?: string } = {};
   try {
     input = await c.req.json();
   } catch {
@@ -64,6 +82,9 @@ studyQuiz.post("/", async (c) => {
   }
   const sourceText = text.slice(0, MAX_TEXT);
   const count = Math.min(MAX_QUESTIONS, Math.max(3, Number(input?.count) || 5));
+  // Квизли-паритет: закрытые варианты, открытые вопросы с эталоном или смесь.
+  const kindRaw = String(input?.kind || "closed").trim().toLowerCase();
+  const kind = kindRaw === "open" || kindRaw === "mixed" ? kindRaw : "closed";
   const title = String(input?.title || "").trim().slice(0, 120) || sourceText.split("\n")[0].slice(0, 80) || "Мой конспект";
 
   const quota = await aiDailyQuota(c.env, "card_pack", user.id);
@@ -77,31 +98,37 @@ studyQuiz.post("/", async (c) => {
   // реализован (кандидаты собираются по API-ключам), и запрос с ним молча
   // возвращал пустой ответ. AI_JSON_PROVIDER переопределяет выбор.
   const provider = String((c.env as any).AI_JSON_PROVIDER || "groq").trim() || "groq";
+  const allowOpen = kind !== "closed";
   let questions: QuizQuestion[] = [];
   let model = "";
   try {
     const first = await generateAiCompletion(
       c.env,
-      [{ role: "user", content: quizPrompt(sourceText, count) }],
+      [{ role: "user", content: (kind === "open" ? openPrompt : quizPrompt)(sourceText, count) }],
       provider,
       fetch,
       { temperature: 0.1 },
     );
     model = String((first as any)?.model || "");
-    questions = parseQuizJson(String((first as any)?.content || ""));
+    questions = parseQuizJson(String((first as any)?.content || ""), { allowOpen });
     if (!questions.length) {
       const retry = await generateAiCompletion(
         c.env,
         [
-          { role: "user", content: quizPrompt(sourceText, count).slice(0, 8000) },
+          { role: "user", content: (kind === "open" ? openPrompt : quizPrompt)(sourceText, count).slice(0, 8000) },
           { role: "assistant", content: String((first as any)?.content || "").slice(0, 3000) },
-          { role: "user", content: 'Верни ТОЛЬКО валидный JSON вида {"questions":[{"text":"…","options":[{"label":"…","correct":true},…]}]}.' },
+          {
+            role: "user",
+            content: kind === "open"
+              ? 'Верни ТОЛЬКО валидный JSON вида {"questions":[{"text":"…","reference":"эталон из текста"}]}.'
+              : 'Верни ТОЛЬКО валидный JSON вида {"questions":[{"text":"…","options":[{"label":"…","correct":true},…]}]}.',
+          },
         ],
         provider,
         fetch,
         { temperature: 0 },
       );
-      questions = parseQuizJson(String((retry as any)?.content || ""));
+      questions = parseQuizJson(String((retry as any)?.content || ""), { allowOpen });
     }
   } catch (error) {
     console.error("[own-quiz:generate]", error);

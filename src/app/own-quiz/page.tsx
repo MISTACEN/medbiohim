@@ -16,6 +16,7 @@ import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { extractPdfText } from "@/lib/pdf-text";
+import { QuizKindSelect, type QuizKind } from "@/components/own-quiz/QuizKindSelect";
 
 type QuizSummary = { id: string; title: string; count: number; created_at: string };
 
@@ -23,6 +24,8 @@ export default function OwnQuizPage() {
   const [text, setText] = useState("");
   const [title, setTitle] = useState("");
   const [count, setCount] = useState(5);
+  // Квизли-паритет: закрытые варианты, открытые вопросы с эталоном или смесь.
+  const [kind, setKind] = useState<QuizKind>("closed");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [quiz, setQuiz] = useState<OwnQuiz | null>(null);
@@ -82,7 +85,7 @@ export default function OwnQuizPage() {
     setBusy(true);
     const result: any = await api(endpoints.features.ownQuizCreate(), {
       method: "POST",
-      body: JSON.stringify({ text, title, count }),
+      body: JSON.stringify({ text, title, count, kind }),
     });
     setBusy(false);
     if (!result?.ok) {
@@ -109,7 +112,12 @@ export default function OwnQuizPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">Тест по конспекту</p>
           <h1 className="text-lg font-extrabold">{quiz.title}</h1>
         </div>
-        <OwnQuizRunner quiz={quiz} onRestart={() => setQuiz(null)} />
+        <OwnQuizRunner
+          quiz={quiz}
+          onRestart={() => setQuiz(null)}
+          onRegenerate={() => void generate()}
+          regenerating={busy}
+        />
       </div>
     );
   }
@@ -136,6 +144,7 @@ export default function OwnQuizPage() {
               {[3, 5, 7, 10].map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
           </label>
+          <QuizKindSelect value={kind} onChange={setKind} />
         </div>
         <input
           value={title}

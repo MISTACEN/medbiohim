@@ -46,3 +46,19 @@ test("мусор вместо JSON не падает", () => {
   assert.deepEqual(parseQuizJson("извините, не могу"), []);
   assert.deepEqual(parseQuizJson(""), []);
 });
+
+test("открытый вопрос с эталоном принимается только с allowOpen", () => {
+  const raw = JSON.stringify({
+    questions: [{ text: "Как работает сурфактант?", reference: "Снижает поверхностное натяжение альвеол и не даёт им спадаться." }],
+  });
+  assert.equal(parseQuizJson(raw).length, 0, "без allowOpen открытые отбрасываются");
+  const open = parseQuizJson(raw, { allowOpen: true });
+  assert.equal(open.length, 1);
+  assert.equal(open[0].options.length, 0);
+  assert.match(open[0].reference, /поверхностное натяжение/);
+});
+
+test("открытый вопрос с коротким эталоном отбрасывается", () => {
+  const raw = JSON.stringify({ questions: [{ text: "Как работает сурфактант?", reference: "коротко" }] });
+  assert.equal(parseQuizJson(raw, { allowOpen: true }).length, 0);
+});
