@@ -163,6 +163,8 @@ export const endpoints = {
     miniQuiz: (): string => "/questions/mini-quiz",
     miniQuizCheck: (): string => "/questions/mini-quiz/check",
     questionPractice: (query?: string): string => withQuery("/questions/practice", query),
+    // «Задача до объяснения» (Brilliant): вопросы-крючки темы, без эталона.
+    questionHooks: (query?: string): string => withQuery("/questions/hooks", query),
     questionAnswer: (): string => "/questions/answer",
     meNextStep: (): string => "/me/next-step",
     trainersFeed: (query?: string): string => withQuery("/trainers/feed", query),

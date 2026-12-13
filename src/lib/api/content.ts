@@ -154,3 +154,10 @@ export async function saveCaptionPoints(
     body: JSON.stringify({ points }),
   });
 }
+
+
+/** «Задача до объяснения»: вопросы-крючки темы (без эталона). */
+export async function listTopicHooks(topicId: string) {
+  const q = new URLSearchParams({ topic_id: topicId });
+  return api<any>(endpoints.content.questionHooks(q.toString()));
+}

@@ -6,6 +6,7 @@ import { answerPracticeQuestion, listTopicPractice } from "@/lib/api/content";
 import { srsEnsure } from "@/lib/features-api";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 import { CaseStem, type CaseStemData } from "@/components/questions/CaseStem";
+import { HookQuestions } from "@/components/questions/HookQuestions";
 
 type PracticeOption = { index: number; label?: string; text?: string; key?: string };
 type PracticeQuestion = {
@@ -321,6 +322,9 @@ export default function TopicPractice({
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
         <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${(index / items.length) * 100}%` }} />
       </div>
+
+      {/* Крючок есть только у темы: в марафоне по провалам его нет. */}
+      <HookQuestions topicId={topicId ?? ""} topicTitle={topicTitle} />
 
       <CaseStem data={(current as { case?: CaseStemData }).case} />
 

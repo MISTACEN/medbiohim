@@ -193,6 +193,50 @@ practice.get("/practice", requireAuth, async (c) => {
   }
 });
 
+/**
+ * «Задача до объяснения» (Brilliant): вопросы-крючки темы, без эталона.
+ * Отдельный маршрут, а не флаг в обычной выдаче: тренировка не должна
+ * подмешивать их в серию, у них другая цель — зацепить до чтения материала.
+ */
+practice.get("/hooks", requireAuth, async (c) => {
+  const rid = requestId();
+  const supabase = c.get("supabase");
+  const readDb = createServiceClient(c.env) ?? supabase;
+  const topicId = String(c.req.query("topic_id") || "").trim();
+  if (!UUID.test(topicId)) {
+    const { body, status } = fail("VALIDATION_ERROR", "topic_id required", 422, rid);
+    return c.json(body, status as 422);
+  }
+  try {
+    const { data, error } = await readDb
+      .from("questions")
+      .select("id,type,text,options,media")
+      .eq("topic_id", topicId)
+      .eq("is_hook", true)
+      .eq("is_published", true)
+      .limit(3);
+    if (error) throw error;
+    const items = ((data || []) as any[]).map((row) => {
+      const normalized = normalizeQuestion(
+        { type: row.type, text: row.text, options: row.options },
+        { extractTextOptions: true },
+      );
+      return {
+        id: row.id,
+        text: normalized.text,
+        type: normalized.type,
+        media: Array.isArray(row.media) ? row.media : [],
+        options: publicOptions(normalized, false).map((option, index) => ({ ...option, index })),
+      };
+    }).filter((item) => item.options.length > 0);
+    return c.json(ok({ items, topic_id: topicId }, rid));
+  } catch (error) {
+    console.error("[questions:hooks]", error);
+    const { body, status } = fail("DB_UNAVAILABLE", "Задачи недоступны", 503, rid);
+    return c.json(body, status as 503);
+  }
+});
+
 practice.post("/answer", requireAuth, async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
