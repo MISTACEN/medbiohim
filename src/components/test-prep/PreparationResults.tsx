@@ -44,7 +44,7 @@ export function PreparationResults({ page }: { page: PreparationController }) {
         <h1 className="page-title">Тест завершён — ответы зафиксированы</h1>
         {meta?.title && <p className="mt-1 text-sm font-semibold text-slate-700">{meta.title}</p>}
         <p className="page-subtitle">
-          Правильно {stats.stats?.correct ?? 0} из {stats.stats?.total ?? 0} · {stats.stats?.percent ?? 0}%.
+          Верно {stats.stats?.correct ?? 0} из {stats.stats?.total ?? 0} · {stats.stats?.percent ?? 0}%.
           {stats.stats?.self_assessed ? ` Из них самопроверка: ${stats.stats.self_assessed}.` : ""}
           {stats.stats?.unresolved ? ` Проверка не завершена: ${stats.stats.unresolved}.` : ""}
           Изменить ответы больше нельзя, ниже — разбор.

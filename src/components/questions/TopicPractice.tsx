@@ -207,7 +207,7 @@ export default function TopicPractice({
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5" data-testid="practice-summary">
         <h3 className="text-base font-bold text-slate-900">{marathon ? "Марафон по слабым темам" : `Тренировка по теме «${topicTitle}»`}</h3>
         <p className="mt-1 text-sm text-slate-500">
-          Решено верно <strong className="text-slate-900">{right}</strong> из {total} ({percent}%).
+          Верно <strong className="text-slate-900">{right}</strong> из {total} · {percent}%.
         </p>
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
           <div className="h-full rounded-full bg-indigo-600" style={{ width: `${percent}%` }} />
