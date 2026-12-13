@@ -70,9 +70,10 @@ studyQuiz.post("/", async (c) => {
     return c.json(body, status as 429);
   }
 
-  // Workers AI не требует ключей; AI_JSON_PROVIDER позволяет переключить
-  // провайдера, если модель отдаёт прозу вместо JSON.
-  const provider = String((c.env as any).AI_JSON_PROVIDER || "cloudflare").trim() || "cloudflare";
+  // Провайдер тот же, что у card-packs: «cloudflare» в этом модуле не
+  // реализован (кандидаты собираются по API-ключам), и запрос с ним молча
+  // возвращал пустой ответ. AI_JSON_PROVIDER переопределяет выбор.
+  const provider = String((c.env as any).AI_JSON_PROVIDER || "groq").trim() || "groq";
   let questions: QuizQuestion[] = [];
   let model = "";
   try {
