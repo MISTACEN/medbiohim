@@ -259,7 +259,7 @@ export function ProgressPage() {
                 <span className="rounded-full bg-[var(--status-critical-bg)] px-2 py-0.5 text-xs font-semibold tabular-nums text-[var(--status-critical-fg)]">
                   {pctLabel(item.accuracy)}
                 </span>
-                <Link href={`/subjects/${item.slug || item.subject_id}`} className="font-medium text-[var(--primary)] hover:underline">
+                <Link href={`/subjects/${item.slug || item.subject_id}`} className="inline-flex min-h-[44px] items-center font-medium text-[var(--primary)] hover:underline">
                   {item.name || "Предмет без названия"}
                 </Link>
                 <span className="text-xs text-[var(--muted)]">по {item.source}</span>
