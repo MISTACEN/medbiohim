@@ -4,6 +4,7 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { logActivity } from "../lib/activity";
 import { attachQuestionMedia } from "../lib/question-media";
+import { attachQuestionCases } from "../lib/cases";
 import { createServiceClient } from "../lib/supabase";
 import { hydrateMatchingColumns } from "./tests/matching-payload";
 import { aiDailyQuota, logAiQuotaRejection, withAiCall } from "../lib/ai-usage";
@@ -104,6 +105,7 @@ preparation.post("/:id/preparation/start", requireAuth, async (c) => {
       if (deadline) result.data.session.deadline_at = deadline;
     }
     await attachQuestionMedia(c.get("supabase"), result?.data?.questions, createServiceClient(c.env));
+    await attachQuestionCases(createServiceClient(c.env) as any, result?.data?.questions);
     await hydrateMatchingColumns(c.get("supabase"), result?.data?.questions);
     return respond(c, rid, result, "Не удалось начать подготовку");
   } catch (error) {
@@ -127,6 +129,7 @@ preparation.get("/preparation/:id", requireAuth, async (c) => {
       if (deadline) result.data.session.deadline_at = deadline;
     }
     await attachQuestionMedia(c.get("supabase"), result?.data?.questions, createServiceClient(c.env));
+    await attachQuestionCases(createServiceClient(c.env) as any, result?.data?.questions);
     await hydrateMatchingColumns(c.get("supabase"), result?.data?.questions);
     return respond(c, rid, result, "Подготовка временно недоступна");
   } catch {
@@ -254,6 +257,7 @@ preparation.post("/preparation/:id/finish", requireAuth, async (c) => {
     const deadline = await loadDeadline(c.get("supabase"), id);
     const result = await finishSupabasePreparation(c.req.raw.clone(), c.env, id);
     await attachQuestionMedia(c.get("supabase"), result?.data?.questions, createServiceClient(c.env));
+    await attachQuestionCases(createServiceClient(c.env) as any, result?.data?.questions);
     await hydrateMatchingColumns(c.get("supabase"), result?.data?.questions);
     if (result?.ok && result.data && deadline && isExpired(deadline)) {
       result.data.time_exceeded = true;
