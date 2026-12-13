@@ -323,12 +323,12 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                         Сейчас
                       </span>
                     ) : isNext ? (
-                      <span className="rounded-full border border-indigo-200 px-2 py-0.5 text-[11px] font-semibold text-indigo-600 dark:border-indigo-500/50 dark:text-indigo-400">
+                      <span className="rounded-full border border-indigo-200 px-2 py-0.5 text-[12px] font-semibold text-indigo-600 dark:border-indigo-500/50 dark:text-indigo-400">
                         Следующая
                       </span>
                     ) : null}
                     {type ? (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-700/60 dark:text-slate-300">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600 dark:bg-slate-700/60 dark:text-slate-300">
                         {type}
                       </span>
                     ) : null}
@@ -336,7 +336,7 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                   {lessonHref ? (
                     <Link
                       href={lessonHref}
-                      className="mt-1 block break-words text-sm font-semibold text-slate-900 hover:text-indigo-700 dark:text-slate-100 dark:hover:text-indigo-400 motion-reduce:transition-none"
+                      className="mt-1 flex min-h-[44px] items-center break-words text-sm font-semibold text-slate-900 hover:text-indigo-700 dark:text-slate-100 dark:hover:text-indigo-400 motion-reduce:transition-none"
                     >
                       {title}
                     </Link>
