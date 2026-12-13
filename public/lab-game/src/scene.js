@@ -255,10 +255,10 @@ export class Scene {
 
     ctx.fillStyle = "rgba(190,215,240,0.75)";
     ctx.font = "bold 11px ui-sans-serif, system-ui, sans-serif";
-    ctx.fillText("HCl + фенолфталеин", 222, 420);
+    ctx.fillText(state.mode === "back" ? "CaCO3 + HCl (изб.)" : "HCl + фенолфталеин", 222, 420);
     ctx.font = "10px ui-sans-serif, system-ui, sans-serif";
     ctx.fillStyle = "rgba(160,185,210,0.6)";
-    ctx.fillText(`${(50 + (state.vAcid || 0)).toFixed(1)} мл`, 222, 434);
+    ctx.fillText(`${((state.mode === "back" ? 50 + 25 : 50) + (state.vAcid || 0)).toFixed(1)} мл`, 222, 434);
 
     // Тонкая рамка pH-«датчика» — игра честно показывает кислотность.
     const tint = indicatorColor(state.ph, state.indicator);

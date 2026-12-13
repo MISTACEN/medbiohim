@@ -6,7 +6,7 @@
  * позже упаковать это же ядро в приложение (Tauri/Electron для Steam)
  * без переписывания.
  */
-import { Game, LEVELS } from "./game.js";
+import { Game, LEVELS, EXPERIMENTS } from "./game.js";
 import { Scene } from "./scene.js";
 import { playSound } from "./audio.js";
 import { labSessionFromUrl, submitToJournal } from "./submit.js";
@@ -45,15 +45,23 @@ let lastSnapshot = null;
 function renderMenu(snapshot) {
   const list = $("levels");
   list.innerHTML = "";
-  for (const level of snapshot.levels) {
-    const button = document.createElement("button");
-    button.className = "level";
-    button.dataset.level = level.id;
-    button.innerHTML = `
-      <span><h2>${level.title}</h2><p>${level.subtitle}</p></span>
-      <span class="stars">${level.best ? starsText(level.best.stars) : "—"}</span>`;
-    button.addEventListener("click", () => game.beginLevel(level.id));
-    list.appendChild(button);
+  // Два опыта на одном движке: прямое и обратное титрование.
+  for (const experiment of snapshot.experiments || [{ id: "direct", title: "Титрование", levels: snapshot.levels }]) {
+    const heading = document.createElement("p");
+    heading.className = "kicker";
+    heading.textContent = experiment.title;
+    list.appendChild(heading);
+    for (const level of experiment.levels || []) {
+      const button = document.createElement("button");
+      button.className = "level";
+      button.dataset.level = level.id;
+      button.dataset.experiment = experiment.id;
+      button.innerHTML = `
+        <span><h2>${level.title}</h2><p>${level.subtitle}</p></span>
+        <span class="stars">${level.best ? starsText(level.best.stars) : "—"}</span>`;
+      button.addEventListener("click", () => game.beginLevel(experiment.id, level.id));
+      list.appendChild(button);
+    }
   }
 }
 
@@ -80,14 +88,21 @@ function renderState(snapshot) {
     $("ph").textContent = snapshot.state.ph.toFixed(2);
     const flow = snapshot.state.valve > 0.3 ? "струя" : snapshot.state.valve > 0 ? "капли" : "закрыт";
     $("flow").textContent = flow;
+    const mode = snapshot.state.mode || "direct";
+    const acid = $("add-acid");
+    acid.hidden = mode !== "back";
+    acid.disabled = Boolean(snapshot.state.acidAdded);
+    acid.textContent = snapshot.state.acidAdded ? "Кислота внесена" : "Добавить HCl 25,00 мл";
     const indicator = $("indicator");
     indicator.textContent = snapshot.state.indicator ? "Индикатор добавлен" : "Добавить индикатор";
     indicator.classList.toggle("on", Boolean(snapshot.state.indicator));
     indicator.disabled = Boolean(snapshot.state.indicator);
-    $("finish").disabled = !snapshot.state.indicator;
-    $("hint").textContent = snapshot.state.indicator
-      ? level.hint
-      : "Сначала добавьте фенолфталеин — без индикатора точку не поймать.";
+    $("finish").disabled = !snapshot.state.indicator || !snapshot.state.acidAdded;
+    $("hint").textContent = !snapshot.state.acidAdded
+      ? "Сначала внесите избыток HCl (25,00 мл) — иначе титровать нечего."
+      : snapshot.state.indicator
+        ? level.hint
+        : "Добавьте фенолфталеин — без индикатора точку не поймать.";
   }
 }
 
@@ -104,9 +119,14 @@ function renderResult(result, snapshot) {
   $("fact-error").textContent = `±${fmtMl(result.error)}`;
   $("fact-points").textContent = String(result.points);
   // Опыт заканчивается концентрацией, а не объёмом: объём — инструмент, ответ — C(HCl).
-  const asConcentration = (value) => `${Number(value).toFixed(3).replace(".", ",")} М`;
-  $("fact-conc").textContent = asConcentration(result.determined);
-  $("fact-conc-true").textContent = asConcentration(result.trueConcentration);
+  const isBack = result.mode === "back";
+  const shown = (value) => isBack
+    ? `${Number(value).toFixed(1).replace(".", ",")} мг`
+    : `${Number(value).toFixed(3).replace(".", ",")} М`;
+  $("fact-conc").closest("div").firstElementChild.textContent = isBack ? "Ваша масса CaCO3" : "Ваша C(HCl)";
+  $("fact-conc-true").closest("div").firstElementChild.textContent = isBack ? "Истинная масса" : "Истинная C(HCl)";
+  $("fact-conc").textContent = shown(result.determined);
+  $("fact-conc-true").textContent = shown(result.trueConcentration);
 
   const sessionId = labSessionFromUrl();
   const journal = $("journal");
@@ -127,9 +147,11 @@ function renderResult(result, snapshot) {
     });
   }
 
-  const index = LEVELS.findIndex((level) => level.id === snapshot.level.id);
-  $("next").hidden = index < 0 || index >= LEVELS.length - 1;
-  $("next").onclick = () => game.beginLevel(LEVELS[Math.min(LEVELS.length - 1, index + 1)].id);
+  const experiment = (snapshot.experiments || []).find((exp) => (exp.levels || []).some((level) => level.id === snapshot.level.id));
+  const levels = experiment?.levels || LEVELS;
+  const index = levels.findIndex((level) => level.id === snapshot.level.id);
+  $("next").hidden = index < 0 || index >= levels.length - 1;
+  $("next").onclick = () => game.beginLevel(experiment?.id || "direct", levels[Math.min(levels.length - 1, index + 1)].id);
 }
 
 /* Кран: держим палец — течёт, отпускаем — закрывается. */
@@ -150,6 +172,7 @@ for (const button of document.querySelectorAll(".valve")) {
   button.addEventListener("pointerleave", close);
 }
 
+$("add-acid").addEventListener("click", () => game.addAcid());
 $("indicator").addEventListener("click", () => game.addIndicator());
 $("stir").addEventListener("click", () => game.stir());
 $("finish").addEventListener("click", () => game.finish(null));
@@ -195,4 +218,4 @@ requestAnimationFrame(frame);
 
 // Для проверки из консоли и автотестов: состояние игры доступно, но не
 // подменяет правила — тесты играют теми же кнопками, что и человек.
-window.__labSim = { game, scene, LEVELS };
+window.__labSim = { game, scene, LEVELS, EXPERIMENTS };

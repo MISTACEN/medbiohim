@@ -87,3 +87,42 @@ export function gradeTitration({ readMl, trueMl }) {
       : stars === 3 ? "Точное титрование" : stars === 2 ? "Хороший результат" : "Грубое титрование";
   return { error: Number(error.toFixed(2)), overshoot: Number(overshoot.toFixed(2)), stars, verdict };
 }
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Обратное титрование (второй опыт): карбонат кальция.
+ *
+ * К навеске CaCO3 добавляют заведомый избыток HCl (25,00 мл, 0,100 М):
+ *   CaCO3 + 2 HCl → CaCl2 + CO2 + H2O
+ * Остаток кислоты оттитровывают NaOH 0,100 М. Тогда
+ *   n(CaCO3) = (n(HCl) − n(NaOH)) / 2,
+ *   m(CaCO3) = n · M(CaCO3).
+ * Это тот случай, когда объём титранта НЕ равен содержанию: чем больше
+ * карбоната, тем меньше уходит щёлочи — на этом и держится опыт.
+ * ──────────────────────────────────────────────────────────────────────── */
+export const M_CACO3 = 100.0869;
+
+/** Объём NaOH до эквивалента, мл (по массе карбоната). */
+export function backEquivalence({ cAcid, vAcidMl, carbonateMg, cTitrant }) {
+  const nAcid = (cAcid * vAcidMl) / 1000;
+  const nConsumed = (2 * carbonateMg) / 1000 / M_CACO3;
+  return ((nAcid - nConsumed) / cTitrant) * 1000;
+}
+
+/** Масса карбоната по объёму щёлочи, мг. */
+export function carbonateMassMg({ cAcid, vAcidMl, cTitrant, vTitrantMl }) {
+  const nAcid = (cAcid * vAcidMl) / 1000;
+  const nBase = (cTitrant * vTitrantMl) / 1000;
+  return Math.max(0, ((nAcid - nBase) / 2) * M_CACO3 * 1000);
+}
+
+/** pH в колбе при обратном титровании: остаток кислоты → скачок. */
+export function backTitrationPh({ cAcid, vAcidMl, carbonateMg, cTitrant, vTitrantMl, vLiquidMl = 50 }) {
+  const nAcid = (cAcid * vAcidMl) / 1000 - (2 * carbonateMg) / 1000 / M_CACO3;
+  const nBase = (cTitrant * vTitrantMl) / 1000;
+  const totalL = (vLiquidMl + vAcidMl + vTitrantMl) / 1000;
+  if (nBase <= 0) return nAcid > 0 ? -Math.log10(Math.max(nAcid / totalL, 1e-7)) : 7;
+  if (nBase < nAcid) return -Math.log10(Math.max((nAcid - nBase) / totalL, 1e-7));
+  const cOh = (nBase - nAcid) / totalL;
+  const h = cOh > 1e-7 ? KW / cOh : Math.sqrt(KW);
+  return Math.min(14, -Math.log10(h));
+}

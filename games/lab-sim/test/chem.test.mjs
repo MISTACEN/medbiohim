@@ -59,3 +59,28 @@ test("цвет индикатора: бесцветный до 8,2, розовы
   const none = mixLiquid(12, null);
   assert.ok(Math.abs(none.r - none.g) < 20, "без индикатора цвет не меняется");
 });
+
+/* Обратное титрование: CaCO3 + избыток HCl, остаток — NaOH. */
+import { backEquivalence, carbonateMassMg, backTitrationPh } from "../src/chem.js";
+
+const BACK = { cAcid: 0.1, vAcidMl: 25, carbonateMg: 50, cTitrant: 0.1 };
+
+test("обратное титрование: объём щёлочи обратен содержанию", () => {
+  // 50 мг CaCO3 = 0,4996 ммоль, на них уходит 0,999 ммоль HCl из 2,5 ммоль,
+  // остаток 1,501 ммоль нейтрализуется 15,01 мл NaOH 0,1 М.
+  const v50 = backEquivalence(BACK);
+  assert.ok(Math.abs(v50 - 15.01) < 0.05, `ожидалось ~15,01 мл, получено ${v50}`);
+  const v80 = backEquivalence({ ...BACK, carbonateMg: 80 });
+  assert.ok(v80 < v50, "больше карбоната — меньше щёлочи");
+  assert.ok(Math.abs(carbonateMassMg({ cAcid: 0.1, vAcidMl: 25, cTitrant: 0.1, vTitrantMl: v50 }) - 50) < 0.5);
+});
+
+test("обратное титрование: pH кислый до эквивалента, щелочной после", () => {
+  const start = backTitrationPh({ ...BACK, vTitrantMl: 0 });
+  // Остаток 1,5 ммоль в 75 мл = 0,02 М HCl → pH 1,7 (не 1,0 — объём уже большой).
+  assert.ok(start > 1.4 && start < 2.0, `остаток кислоты — pH ~1,7, получено ${start}`);
+  const eq = backTitrationPh({ ...BACK, vTitrantMl: backEquivalence(BACK) });
+  assert.ok(eq > 6.5 && eq < 7.5, `в эквиваленте ~7, получено ${eq}`);
+  const over = backTitrationPh({ ...BACK, vTitrantMl: backEquivalence(BACK) + 2 });
+  assert.ok(over > 9.5, `после эквивалента щелочная среда, получено ${over}`);
+});

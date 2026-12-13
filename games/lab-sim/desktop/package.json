@@ -1,0 +1,17 @@
+{
+  "name": "medbiohim-lab-titration",
+  "productName": "MEDBIOHIM Виртуальная лаборатория",
+  "version": "0.1.0",
+  "description": "Виртуальная лаборатория: прямое и обратное титрование",
+  "main": "main.js",
+  "author": "MEDBIOHIM",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-packager . \"MEDBIOHIM-Лаборатория\" --platform=win32 --arch=x64 --out=dist --overwrite"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
