@@ -9,12 +9,9 @@
  * действия. Режимы переехали внутрь панели (SubjectModeNav), у шапки остался
  * один ряд вкладок.
  */
-import { useCallback } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { api } from "@/lib/api/client";
-import { endpoints } from "@/lib/endpoints";
-import { useApiRequest } from "@/hooks/useApiRequest";
+
 import { semester } from "@/components/subjects/tabs-config";
 import { SubjectTabs } from "@/components/subjects/SubjectTabs";
 import type { SubjectController } from "@/components/subjects/useSubjectPage";
@@ -22,15 +19,9 @@ import type { SubjectController } from "@/components/subjects/useSubjectPage";
 export function SubjectHeader({ page }: { page: SubjectController }) {
   const { subject, course, sem, gradebook, nav, group, openGroup } = page;
 
-  // Ф9-04: счётчики банка считает SQL-функция (6 000+ вопросов — не для воркера).
-  // Пока идёт запрос, строки нет: пустая плашка «0 из 0» выглядела бы как баг.
-  const loadOutline = useCallback(async () => {
-    if (!subject?.id) return null;
-    const res = await api<{ total: number; solved: number }>(endpoints.subjects.outline(subject.id));
-    // Без счётчиков шапка живёт как раньше: это украшение, а не условие входа.
-    return res.ok ? res.data : null;
-  }, [subject?.id]);
-  const { data: outline } = useApiRequest<{ total: number; solved: number } | null>(loadOutline, [subject?.id], { enabled: Boolean(subject?.id) });
+  // Ф9-04: счётчики банка приходят в самом ответе предмета (`outline`) — так
+  // страница не тратит лишний запрос из своего бюджета.
+  const outline = (subject as { outline?: { total: number; solved: number } | null } | null)?.outline ?? null;
 
   return (
     <>

@@ -111,48 +111,6 @@ subjects.get("/:id/gradebook", requireAuth, async (c) => {
   }, rid));
 });
 
-/**
- * Ф9-04: «сколько заданий в предмете и сколько уже решено».
- *
- * Считает SQL-функция: в банке 6 000+ вопросов, и тащить их в воркер, чтобы
- * посчитать пересечение с ответами студента, — это десятки тысяч строк на
- * каждый заход. Функция отдаёт две цифры: всего и разных решённых верно.
- */
-subjects.get("/:id/outline", requireAuth, async (c) => {
-  const rid = requestId();
-  const user = c.get("user");
-  const raw = String(c.req.param("id") ?? "");
-  const db = c.get("supabase");
-  const query = UUID.test(raw)
-    ? db.from("subjects").select("id").eq("id", raw).limit(1)
-    : db.from("subjects").select("id").in("slug", slugVariants(raw)).eq("is_active", true).limit(1);
-  const { data: rows, error: subjectError } = await query;
-  if (subjectError) {
-    const { body, status } = fail("OUTLINE_UNAVAILABLE", "Не удалось прочитать предмет", 503, rid);
-    return c.json(body, status as 503);
-  }
-  const subjectId = rows?.[0]?.id;
-  if (!subjectId) {
-    const { body, status } = fail("NOT_FOUND", "Предмет не найден", 404, rid);
-    return c.json(body, status as 404);
-  }
-  const { data, error } = await db.rpc("medbiohim_subject_outline", {
-    p_subject_id: subjectId,
-    p_user_id: user.id,
-  });
-  if (error) {
-    console.error("[subjects:outline]", error.message);
-    const { body, status } = fail("OUTLINE_UNAVAILABLE", "Счётчики предмета временно недоступны", 503, rid);
-    return c.json(body, status as 503);
-  }
-  const row = Array.isArray(data) ? data[0] : data;
-  return c.json(ok({
-    subject_id: subjectId,
-    total: Number(row?.total ?? 0),
-    solved: Number(row?.solved ?? 0),
-  }, rid));
-});
-
 subjects.get("/:id", requireAuth, async (c) => {
   const rid = requestId(); const db = c.get("supabase"); const user = c.get("user");
   const id = String(c.req.param("id") ?? "");
@@ -190,7 +148,23 @@ subjects.get("/:id", requireAuth, async (c) => {
     }
   }
   if (!data) { const { body, status } = fail("NOT_FOUND", "Not found", 404, rid); return c.json(body, status as 404); }
-  return c.json(ok(data, rid));
+  // Ф9-04: «N заданий · решено M» — в том же ответе. Отдельный запрос упирался
+  // в бюджет страницы (/subjects/[id]: 36 > 35), а студенту нужны две цифры.
+  // Считает SQL-функция: 6 000+ вопросов не тянутся в воркер.
+  let outline: { total: number; solved: number } | null = null;
+  try {
+    const { data: counts, error: outlineError } = await db.rpc("medbiohim_subject_outline", {
+      p_subject_id: (data as any).id,
+      p_user_id: user.id,
+    });
+    if (!outlineError) {
+      const row = Array.isArray(counts) ? counts[0] : counts;
+      outline = { total: Number(row?.total ?? 0), solved: Number(row?.solved ?? 0) };
+    }
+  } catch (outlineFailure) {
+    console.error("[subjects:outline]", outlineFailure instanceof Error ? outlineFailure.message : String(outlineFailure));
+  }
+  return c.json(ok({ ...data, outline }, rid));
 });
 
 /**
