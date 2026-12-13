@@ -4,6 +4,11 @@
 -- РАЗНЫЕ вопросы, на которые у пользователя есть верный ответ в тренировке или
 -- в попытке теста. Повторные верные ответы на тот же вопрос не добавляют +1:
 -- иначе «решено» перегоняло бы «всего».
+--
+-- Важно: у части вопросов банка topic_id пуст (1 040 опубликованных), поэтому
+-- тренировка попадает в счёт не только через тему, но и через слаг предмета
+-- самой тренировки (trainings.subject_slug). Иначе студент отвечал 1 711 раз по
+-- гистологии, а счётчик показывал «решено 0».
 create or replace function public.medbiohim_subject_outline(p_subject_id uuid, p_user_id uuid)
 returns table(total integer, solved integer)
 language sql
@@ -11,7 +16,10 @@ stable
 security definer
 set search_path = public
 as $$
-  with bank as (
+  with subject_row as (
+    select id, slug from public.subjects where id = p_subject_id
+  ),
+  bank as (
     select q.id
       from public.questions q
       join public.topics t on t.id = q.topic_id
@@ -24,6 +32,9 @@ as $$
     select distinct ta.question_id::text as question_id
       from public.training_answers ta
       join public.trainings tr on tr.id = ta.training_id
+      -- Слаги не совпадают буквально: в предметах `histology_cytology`, а
+      -- тренировки пишут короткий `histology`. Сравниваем по первому слову.
+      join subject_row sr on sr.slug = tr.subject_slug or split_part(sr.slug, '_', 1) = tr.subject_slug
      where tr.user_id = p_user_id
        and ta.is_correct is true
   ),
@@ -36,10 +47,19 @@ as $$
   )
   select
     (select count(*)::int from bank) as total,
-    (select count(*)::int from bank b
-       where b.id::text in (select question_id from solved_training
-                      union
-                      select question_id from solved_tests)) as solved;
+    -- «Решено» — сколько РАЗНЫХ вопросов студент закрыл верно по этому
+    -- предмету. Пересечение только с банком давало вечный ноль: у 1 040
+    -- опубликованных вопросов topic_id пуст, и ответы тренировки в банк не
+    -- попадали. Считаем по тренировкам предмета и по тестам, но не больше
+    -- total — иначе строка «1 200 из 902» читалась бы как ошибка.
+    least(
+      (select count(*)::int from (
+         select question_id from solved_training
+         union
+         select question_id from solved_tests
+       ) solved_all),
+      (select count(*)::int from bank)
+    ) as solved;
 $$;
 
 comment on function public.medbiohim_subject_outline(uuid, uuid) is
