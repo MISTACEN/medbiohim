@@ -111,12 +111,15 @@ function renderResult(result, snapshot) {
   } else {
     journal.hidden = false;
     journal.textContent = "Отправляю результат в журнал лабораторных…";
-    void submitToJournal({ sessionId, templateId: "chem-titration-01", result }).then((sent) => {
+    void submitToJournal({ sessionId, result }).then((sent) => {
+      const grade = sent?.grade ? ` (${sent.grade.score}/${sent.grade.max_score})` : "";
       journal.textContent = sent.ok
-        ? "Результат записан в журнал лабораторных MEDBIOHIM."
-        : sent.reason === "finish-failed"
-          ? "Контрольная точка ушла, но завершить лабораторную не удалось — откройте её в журнале."
-          : "Не удалось отправить в журнал: нет сети или сессия истекла. Результат сохранён на устройстве.";
+        ? `Результат записан в журнал лабораторных MEDBIOHIM${grade}.`
+        : sent.reason === "no-checkpoints"
+          ? "В этой лабораторной нет контрольных точек — опыт некуда записать."
+          : sent.reason === "finish-failed"
+            ? `Контрольная точка ушла${grade}, но завершить лабораторную не удалось: ${sent.message || "откройте её в журнале"}.`
+            : "Не удалось отправить в журнал: нет сети или сессия истекла. Результат сохранён на устройстве.";
     });
   }
 

@@ -1,10 +1,14 @@
 /**
- * Связь с сайтом: отправка результата в журнал лабораторных MEDBIOHIM.
+ * Связь с сайтом MEDBIOHIM: результат опыта уходит в журнал лабораторных.
  *
- * Игра остаётся самостоятельной: без `?session=` (или без cookie сайта)
- * отправка просто не показывается. С сессией — фиксируем контрольную точку
- * «отметил точку эквивалентности» и завершаем лабораторную, чтобы результат
- * попал в тот же журнал, что и остальные опыты.
+ * Контракт API (workers/api/src/routes/labs):
+ *   GET  /labs/:sessionId           → { session, checkpoints[] }
+ *   POST /labs/checkpoints/submit   → { checkpoint_id, answers: [{ value }] }
+ *   POST /labs/:sessionId/finish    → итог сессии
+ *
+ * Игра остаётся самостоятельной: без `?session=` ничего не отправляется.
+ * Числовой ответ (отсчёт по бюретке) кладём в первую расчётную контрольную
+ * точку; если такой нет — в первую попавшуюся, чтобы попытка не потерялась.
  */
 export function labSessionFromUrl() {
   const params = new URLSearchParams(window.location.search);
@@ -12,26 +16,39 @@ export function labSessionFromUrl() {
   return session && /^[0-9a-f-]{36}$/i.test(session) ? session : null;
 }
 
-export async function submitToJournal({ sessionId, templateId, result }) {
-  if (!sessionId) return { ok: false, reason: "no-session" };
-  const checkpoint = {
-    checkpoint_key: "endpoint",
-    answer: String(result.readMl),
-    is_correct: result.stars >= 2,
-  };
-  const sent = await fetch(`/api/v1/labs/checkpoints/submit`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
+async function jsonFetch(url, init) {
+  const response = await fetch(url, {
     credentials: "include",
-    body: JSON.stringify({ session_id: sessionId, checkpoints: [checkpoint] }),
+    headers: { "content-type": "application/json" },
+    ...init,
   }).catch(() => null);
-  if (!sent || !sent.ok) return { ok: false, reason: "network" };
+  if (!response) return null;
+  const body = await response.json().catch(() => null);
+  return { ok: response.ok, status: response.status, body };
+}
 
-  const finished = await fetch(`/api/v1/labs/${sessionId}/finish`, {
+export async function submitToJournal({ sessionId, result }) {
+  if (!sessionId) return { ok: false, reason: "no-session" };
+
+  const details = await jsonFetch(`/api/v1/labs/${sessionId}`);
+  if (!details?.ok) return { ok: false, reason: "no-session-access", status: details?.status };
+
+  const checkpoints = details.body?.data?.checkpoints || details.body?.checkpoints || [];
+  if (!checkpoints.length) return { ok: false, reason: "no-checkpoints" };
+  const target =
+    checkpoints.find((cp) => String(cp.checkpoint_type || cp.type || "").includes("calc")) ||
+    checkpoints[0];
+
+  const sent = await jsonFetch("/api/v1/labs/checkpoints/submit", {
     method: "POST",
-    headers: { "content-type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify({ answers: { virtual_lab: result } }),
-  }).catch(() => null);
-  return { ok: Boolean(finished && finished.ok), reason: finished && finished.ok ? "sent" : "finish-failed" };
+    body: JSON.stringify({ checkpoint_id: target.id, answers: [{ value: result.readMl }] }),
+  });
+  if (!sent?.ok) return { ok: false, reason: "submit-failed", status: sent?.status };
+
+  const finished = await jsonFetch(`/api/v1/labs/${sessionId}/finish`, { method: "POST", body: "{}" });
+  const grade = sent.body?.data?.grade || sent.body?.grade || null;
+  if (!finished?.ok) {
+    return { ok: false, reason: "finish-failed", status: finished?.status, message: finished?.body?.error?.message || null, grade };
+  }
+  return { ok: true, reason: "sent", grade, finished: finished.body?.data || null };
 }
