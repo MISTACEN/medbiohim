@@ -27,6 +27,15 @@ async function jsonFetch(url, init) {
   return { ok: response.ok, status: response.status, body };
 }
 
+/**
+ * Отправка результата опыта в контрольные точки сессии.
+ *
+ * В шаблоне chem-titration-01 расчётных точек две: «Объём в точке
+ * эквивалентности» (эталон 25 мл) и «C(HCl)» (эталон 0,1 М). Игра знает оба
+ * числа, поэтому отвечает в каждую по смыслу — по величине эталона:
+ * меньше единицы — концентрация, иначе объём. Контрольные вопросы (quiz)
+ * не трогаем: их решает не игра, а студент в журнале.
+ */
 export async function submitToJournal({ sessionId, result }) {
   if (!sessionId) return { ok: false, reason: "no-session" };
 
@@ -34,21 +43,30 @@ export async function submitToJournal({ sessionId, result }) {
   if (!details?.ok) return { ok: false, reason: "no-session-access", status: details?.status };
 
   const checkpoints = details.body?.data?.checkpoints || details.body?.checkpoints || [];
-  if (!checkpoints.length) return { ok: false, reason: "no-checkpoints" };
-  const target =
-    checkpoints.find((cp) => String(cp.checkpoint_type || cp.type || "").includes("calc")) ||
-    checkpoints[0];
-
-  const sent = await jsonFetch("/api/v1/labs/checkpoints/submit", {
-    method: "POST",
-    body: JSON.stringify({ checkpoint_id: target.id, answers: [{ value: result.readMl }] }),
+  const numeric = checkpoints.filter((cp) => {
+    const schema = cp.expected_answer_schema || cp.schema || {};
+    return typeof schema.answer === "number";
   });
-  if (!sent?.ok) return { ok: false, reason: "submit-failed", status: sent?.status };
+  if (!numeric.length) return { ok: false, reason: "no-checkpoints" };
+
+  let score = 0, max = 0;
+  for (const cp of numeric) {
+    const schema = cp.expected_answer_schema || cp.schema || {};
+    // Эталон < 1 — это концентрация (моль/л), иначе объём (мл).
+    const value = Number(schema.answer) < 1 ? result.determined : result.readMl;
+    const sent = await jsonFetch("/api/v1/labs/checkpoints/submit", {
+      method: "POST",
+      body: JSON.stringify({ checkpoint_id: cp.id, answers: [{ value }] }),
+    });
+    if (!sent?.ok) return { ok: false, reason: "submit-failed", status: sent?.status, checkpoint: cp.id };
+    const grade = sent.body?.data?.grade || sent.body?.grade || sent.body?.data;
+    score += Number(grade?.score || 0);
+    max += Number(grade?.max_score || cp.max_points || 0);
+  }
 
   const finished = await jsonFetch(`/api/v1/labs/${sessionId}/finish`, { method: "POST", body: "{}" });
-  const grade = sent.body?.data?.grade || sent.body?.grade || null;
   if (!finished?.ok) {
-    return { ok: false, reason: "finish-failed", status: finished?.status, message: finished?.body?.error?.message || null, grade };
+    return { ok: false, reason: "finish-failed", status: finished?.status, message: finished?.body?.error?.message || null, score, max };
   }
-  return { ok: true, reason: "sent", grade, finished: finished.body?.data || null };
+  return { ok: true, reason: "sent", grade: { score, max_score: max }, finished: finished.body?.data || null };
 }
