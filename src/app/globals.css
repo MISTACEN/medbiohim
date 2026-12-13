@@ -1230,6 +1230,11 @@ button {
   main button,
   main [role="button"],
   main select,
+  /* Поля ввода: 13.12 замер дал 38 px у строки поиска на /tests и /settings
+     (класс py-2 = 32 px + границы). Палец по такому полю промахивается, а
+     поиск — первое, что трогают на телефоне. Тип «файл» не трогаем: у него
+     своя высота от браузера. */
+  main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
   main input[type="checkbox"],
   main input[type="radio"],
   /* Ссылки-строки и «чипсы»: и flex-раскладка, и rounded-full-кнопки.
