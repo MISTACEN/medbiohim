@@ -108,3 +108,35 @@ describe("TopicFilter: поиск и недавние", () => {
     expect(stored[0]).toEqual({ id: "t2", title: "Эпителий" });
   });
 });
+
+describe("TopicFilter: «Продолжить»", () => {
+  const groups = [
+    { id: "m1", title: "Модуль 1", topics: [{ id: "t9", title: "Кровь", count: 10, solved: 1 }] },
+  ];
+
+  it("кнопка возвращает в последнюю тренировку темы", () => {
+    localStorage.clear();
+    localStorage.setItem(
+      "mbh:practice-resume",
+      JSON.stringify({ topicId: "t9", topicTitle: "Кровь", size: 10, at: Date.now() }),
+    );
+    const onChange = vi.fn();
+    const onPractice = vi.fn();
+    render(<TopicFilter groups={groups} value="" onChange={onChange} onPractice={onPractice} />);
+
+    const resume = screen.getByTestId("practice-resume");
+    fireEvent.click(resume);
+    expect(onChange).toHaveBeenCalledWith("t9");
+    expect(onPractice).toHaveBeenCalledWith("t9");
+  });
+
+  it("старая запись (неделя) не предлагается", () => {
+    localStorage.clear();
+    localStorage.setItem(
+      "mbh:practice-resume",
+      JSON.stringify({ topicId: "t9", topicTitle: "Кровь", size: 10, at: Date.now() - 8 * 864e5 }),
+    );
+    render(<TopicFilter groups={groups} value="" onChange={() => {}} onPractice={() => {}} />);
+    expect(screen.queryByTestId("practice-resume")).toBeNull();
+  });
+});

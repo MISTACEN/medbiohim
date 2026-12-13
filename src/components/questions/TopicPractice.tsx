@@ -103,6 +103,18 @@ export default function TopicPractice({
 
   useEffect(() => { void load(); }, [load]);
 
+  // Запоминаем открытую тренировку (тема + размер), чтобы в банке была кнопка
+  // «Продолжить». Марафон не запоминаем: он не про конкретную тему.
+  useEffect(() => {
+    if (marathon || !topicId) return;
+    try {
+      localStorage.setItem(
+        "mbh:practice-resume",
+        JSON.stringify({ topicId, topicTitle, size, at: Date.now() }),
+      );
+    } catch { /* приватный режим */ }
+  }, [marathon, topicId, topicTitle, size]);
+
   const current = items[index] || null;
   const options = useMemo(() => (current?.options || []).map((option) => ({
     index: Number(option.index),

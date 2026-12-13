@@ -60,7 +60,7 @@ export function TopicFilter({
   groups: TopicGroup[];
   value: string;
   onChange: (value: string) => void;
-  onPractice: () => void;
+  onPractice: (topicId?: string) => void;
 }) {
   const RECENT_KEY = "mbh:recent-topics";
   const [query, setQuery] = useState("");
@@ -96,6 +96,25 @@ export function TopicFilter({
   }, [groups, needle]);
   const found = visibleGroups.reduce((sum, group) => sum + group.topics.length, 0);
 
+  // «Продолжить» — последняя открытая тренировка этого предмета. Хранится на
+  // устройстве (mbh:practice-resume), потому что после звонка или закрытия
+  // браузера искать тему заново в списке из 39 — это лишние шаги.
+  const RESUME_KEY = "mbh:practice-resume";
+  const resume = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(RESUME_KEY);
+      const entry = raw ? JSON.parse(raw) : null;
+      if (!entry || !entry.topicId) return null;
+      const topic = allTopics.find((item) => item.id === entry.topicId);
+      if (!topic) return null;
+      const age = Date.now() - Number(entry.at || 0);
+      if (!Number.isFinite(age) || age > 7 * 864e5) return null;
+      return { ...entry, title: topic.title } as { topicId: string; title: string; at: number };
+    } catch {
+      return null;
+    }
+  }, [allTopics]);
+
   function pick(id: string) {
     onChange(id);
     if (!id) return;
@@ -109,6 +128,21 @@ export function TopicFilter({
   if (!groups.length) return null;
   return (
     <>
+      {resume && !needle && (
+        <button
+          type="button"
+          onClick={() => {
+            onChange(resume.topicId);
+            onPractice(resume.topicId);
+          }}
+          data-testid="practice-resume"
+          className="inline-flex min-h-[36px] max-w-[14rem] items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700"
+          title={resume.title}
+        >
+          <Play className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Продолжить: {resume.title}</span>
+        </button>
+      )}
       <label className="flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs text-slate-600">
         <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
         <input
@@ -188,7 +222,7 @@ export function TopicFilter({
       {selected && (
         <button
           type="button"
-          onClick={onPractice}
+          onClick={() => onPractice()}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white"
         >
           <Play className="h-3.5 w-3.5" /> Тренировать тему

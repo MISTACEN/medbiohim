@@ -433,7 +433,7 @@ export default function SubjectQuestionBank({
         <>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <KindFilter kinds={KINDS} value={kind} counts={counts} onChange={setKind} />
-            <TopicFilter groups={topicGroups} value={topicId} onChange={setTopicId} onPractice={() => setPractice({ topicId, mode: "new" })} />
+            <TopicFilter groups={topicGroups} value={topicId} onChange={setTopicId} onPractice={(id) => setPractice({ topicId: id ?? topicId, mode: "new" })} />
             <label className="ml-auto flex min-w-[12rem] flex-1 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 sm:max-w-xs">
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
               <input
