@@ -56,7 +56,7 @@ function TestsPageInner() {
 
       <div className="space-y-5">
         {/* Длинные списки (банк химии, хаб тестов): якорь «Наверх» в начале. */}
-        <ScrollTopButton />
+        <ScrollTopButton always />
         {/* Назначения — первым блоком: это контролируемая работа со сроком. */}
         {page.view === "tests" && <AssignedTests />}
         {page.view === "tests" && <RecommendedTests />}

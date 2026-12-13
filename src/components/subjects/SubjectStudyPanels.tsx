@@ -123,7 +123,7 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
 
       {tab === "practice" && (
         <div className="space-y-3">
-          <ScrollTopButton />
+          <ScrollTopButton always />
           <SubjectQuestionBank
             subjectId={subject?.id || ""}
             subjectSlug={slug}

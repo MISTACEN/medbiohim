@@ -19,11 +19,12 @@ import { bottomNavClearance } from "@/lib/bottomNav";
 /** Страница считается длинной, если контента больше трёх экранов. */
 const LONG_PAGE_SCREENS = 3;
 
-export function ScrollTopButton() {
+export function ScrollTopButton({ always = false }: { always?: boolean }) {
   const anchorRef = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(always);
 
   useEffect(() => {
+    if (always) return;
     const measure = () => {
       const height = Math.max(
         document.documentElement.scrollHeight,
@@ -47,7 +48,7 @@ export function ScrollTopButton() {
       window.removeEventListener("resize", measure);
       window.clearInterval(timer);
     };
-  }, []);
+  }, [always]);
 
   return (
     <>
