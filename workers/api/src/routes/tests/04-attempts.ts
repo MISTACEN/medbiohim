@@ -198,7 +198,12 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
     }
   }
   try {
-    const { data: attempt, error } = await db
+    // Читаем сервисным клиентом: у роли `authenticated` нет доступа к
+    // test_attempts, из-за чего роут отвечал 503 «permission denied for table
+    // test_attempts» на любой попытке. Фильтр по user_id остаётся — чужую
+    // попытку так же не отдадим.
+    const readDb = createServiceClient(c.env) ?? db;
+    const { data: attempt, error } = await readDb
       .from("test_attempts")
       .select("id,test_id,status,question_snapshot")
       .eq("id", id).eq("user_id", c.get("user").id)
