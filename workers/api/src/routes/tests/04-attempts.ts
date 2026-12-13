@@ -200,7 +200,7 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
   try {
     const { data: attempt, error } = await db
       .from("test_attempts")
-      .select("id,test_id,status,question_snapshot,tests(title,subject_id)")
+      .select("id,test_id,status,question_snapshot")
       .eq("id", id).eq("user_id", c.get("user").id)
       .maybeSingle();
     if (error) throw error;
@@ -238,8 +238,16 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
       return c.json(body, status as 422);
     }
 
-    const testTitle = String((attempt as any)?.tests?.title || "Тест").slice(0, 150);
-    const subjectId = String((attempt as any)?.tests?.subject_id || "");
+    // Тест читаем отдельным запросом: встроенный embed `tests(...)` на этой
+    // связи PostgREST не разрешал (несколько FK), и роут отвечал 503 на любом
+    // тесте — в базе из-за этого был ровно один пакет.
+    const { data: testRow } = await db
+      .from("tests")
+      .select("title,subject_id")
+      .eq("id", String((attempt as any)?.test_id || ""))
+      .maybeSingle();
+    const testTitle = String((testRow as any)?.title || "Тест").slice(0, 150);
+    const subjectId = String((testRow as any)?.subject_id || "");
     let subjectSlug: string | null = null;
     if (subjectId && UUID.test(subjectId)) {
       const { data: subject } = await db.from("subjects").select("slug").eq("id", subjectId).limit(1).maybeSingle();
