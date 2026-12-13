@@ -304,7 +304,7 @@ export function LectureView({
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => downloadLectureWord(lecture as any)}
+                      onClick={() => void downloadLectureWord(lecture as any)}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700"
                     >
                       <FileDown className="h-3.5 w-3.5" /> Скачать Word

@@ -182,11 +182,19 @@ export function buildLectureHtml(lecture: LectureLike): string {
   );
 }
 
-export function downloadLectureWord(lecture: LectureLike): void {
+/**
+ * «Скачать Word» — настоящий .docx (У-113). Раньше отдавали HTML с mime
+ * `application/msword`: Word открывал его с предупреждением, а мобильный —
+ * как веб-страницу. Сборка OOXML идёт в браузере (jszip тянется по клику).
+ */
+export async function downloadLectureWord(lecture: LectureLike): Promise<void> {
   if (typeof window === "undefined") return;
-  const html = buildLectureHtml(lecture);
-  const blob = new Blob(["\ufeff", html], { type: "application/msword;charset=utf-8" });
-  downloadBlob(blob, safeFileName(lectureTitle(lecture)) + ".doc");
+  const { buildDocxBlob } = await import("./docx");
+  const blob = await buildDocxBlob({
+    title: lectureTitle(lecture),
+    html: lectureMarkdownToHtml(String((lecture as { body_markdown?: string }).body_markdown || "")),
+  });
+  downloadBlob(blob, safeFileName(lectureTitle(lecture)) + ".docx");
 }
 
 /** PDF — через системную печать: «Сохранить как PDF» без потери кириллицы. */
