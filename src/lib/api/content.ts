@@ -161,3 +161,10 @@ export async function listTopicHooks(topicId: string) {
   const q = new URLSearchParams({ topic_id: topicId });
   return api<any>(endpoints.content.questionHooks(q.toString()));
 }
+
+
+/** Уровни уверенности по теме: узнавание / воспроизведение / применение. */
+export async function listTopicConfidence(topicId: string) {
+  const q = new URLSearchParams({ topic_id: topicId });
+  return api<any>(endpoints.content.questionConfidence(q.toString()));
+}

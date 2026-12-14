@@ -47,6 +47,7 @@ import league from "./routes/league";
 import my from "./routes/my";
 import questions from "./routes/questions";
 import questionsPractice from "./routes/questions-practice";
+import questionsConfidence from "./routes/questions-confidence";
 import favorites from "./routes/favorites";
 import notes from "./routes/notes";
 import notifications from "./routes/notifications";
@@ -257,6 +258,7 @@ v1.route("/exam-questions", gatedModule("subjects", examQuestions));
 v1.route("/league", league);
 v1.route("/my", studentOnly(my));
 v1.route("/questions", gatedModule("subjects", questionsPractice));
+v1.route("/questions", gatedModule("subjects", questionsConfidence));
 v1.route("/questions", gatedModule("subjects", questions));
 v1.route("/favorites", studentOnly(favorites));
 // Совместимость: старые клиенты и страница закладок зовут /bookmarks.

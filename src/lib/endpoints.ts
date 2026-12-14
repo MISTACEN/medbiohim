@@ -165,6 +165,8 @@ export const endpoints = {
     questionPractice: (query?: string): string => withQuery("/questions/practice", query),
     // «Задача до объяснения» (Brilliant): вопросы-крючки темы, без эталона.
     questionHooks: (query?: string): string => withQuery("/questions/hooks", query),
+    // Уровни уверенности по теме (Том II): узнавание / воспроизведение / применение.
+    questionConfidence: (query?: string): string => withQuery("/questions/confidence", query),
     questionAnswer: (): string => "/questions/answer",
     meNextStep: (): string => "/me/next-step",
     trainersFeed: (query?: string): string => withQuery("/trainers/feed", query),

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, CheckCircle2, Loader2, RotateCcw, X, XCircle } from "lucide-react";
-import { answerPracticeQuestion, listTopicPractice } from "@/lib/api/content";
+import { answerPracticeQuestion, listTopicConfidence, listTopicPractice } from "@/lib/api/content";
 import { srsEnsure } from "@/lib/features-api";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 import { CaseStem, type CaseStemData } from "@/components/questions/CaseStem";
@@ -126,6 +126,28 @@ export default function TopicPractice({
       );
     } catch { /* приватный режим */ }
   }, [marathon, topicId, topicTitle, size]);
+
+  // Уровни уверенности по теме (Том II): три ступени вместо одной оценки.
+  // Запрос один на тему, только чтение; на подбор вопросов пока не влияет.
+  const [levels, setLevels] = useState<{ recognition: number; reproduction: number; application: number; solved: number } | null>(null);
+  useEffect(() => {
+    if (!topicId) { setLevels(null); return; }
+    let alive = true;
+    void (async () => {
+      try {
+        const result: any = await listTopicConfidence(topicId);
+        if (!alive || !result?.ok) return;
+        const d = result.data || {};
+        setLevels({
+          recognition: Number(d.recognition ?? 0),
+          reproduction: Number(d.reproduction ?? 0),
+          application: Number(d.application ?? 0),
+          solved: Number(d.solved ?? 0),
+        });
+      } catch { /* уровни — необязательный слой */ }
+    })();
+    return () => { alive = false; };
+  }, [topicId]);
 
   const current = items[index] || null;
   const options = useMemo(() => (current?.options || []).map((option) => ({
@@ -289,6 +311,16 @@ export default function TopicPractice({
           <p className="mt-0.5 text-xs text-[var(--muted)]">
             {marathon ? `Осталось ${items.length - index}` : `Вопрос ${index + 1} из ${items.length}`} · верно {right}
           </p>
+          {/* Три ступени вместо одной оценки (Том II): узнавание → воспроизведение →
+              применение. Показываем только когда есть что показывать. */}
+          {!marathon && levels && levels.solved > 0 && (
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]" data-testid="confidence-levels">
+              <span className="chip">узнавание {levels.recognition}</span>
+              <span className="chip">воспроизведение {levels.reproduction}</span>
+              <span className="chip">применение {levels.application}</span>
+              <span>из {levels.solved} решённых</span>
+            </p>
+          )}
           {/* Размер сессии: 10 — на перемене, 30 — к зачёту. Переключение
               перезапускает набор, потому что вопросы «новые» выдаются сервером. */}
           {!marathon && (
