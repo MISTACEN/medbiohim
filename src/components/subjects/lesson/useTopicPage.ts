@@ -301,7 +301,7 @@ export function useTopicPage() {
     planNote,
     sessionDate,
     topicTitle,
-    topicId: (practice as any)?.topicId || (planLecture as any)?.topicId || "",
+    topicId: (practice as any)?.topicId || (planLecture as any)?.topicId || (topicTests as any[])?.[0]?.topic_id || "",
     isControlWeek,
     searched,
     hasSearchHits,
