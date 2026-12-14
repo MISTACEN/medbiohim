@@ -15,7 +15,7 @@ export default function AdminAttestationsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-900">
+        <Link href="/admin" className="inline-flex min-h-[44px] items-center inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-900">
           <ArrowLeft className="h-4 w-4" /> В центр управления
         </Link>
         <button

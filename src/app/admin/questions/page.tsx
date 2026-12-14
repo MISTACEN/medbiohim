@@ -105,7 +105,7 @@ export default function AdminQuestionsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link href="/admin" className="text-sm text-primary">← CMS</Link>
+          <Link href="/admin" className="inline-flex min-h-[44px] items-center text-sm text-primary">← CMS</Link>
           <div className="mt-2 flex items-center gap-2"><Ticket className="h-6 w-6" style={{ color: "var(--primary)" }} /><h1 className="page-title">Экзаменационные билеты</h1></div>
           <p className="page-subtitle">Общий банк билетов · хранится в базе и сразу виден студентам</p>
         </div>

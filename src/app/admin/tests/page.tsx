@@ -27,8 +27,8 @@ export default function AdminTestsPage() {
     <main className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <Link href="/admin" className="text-sm text-indigo-600">← Админ</Link>
-          <Link href="/admin/test-questions" className="ml-4 text-sm text-indigo-600">
+          <Link href="/admin" className="inline-flex min-h-[44px] items-center text-sm text-indigo-600">← Админ</Link>
+          <Link href="/admin/test-questions" className="ml-4 inline-flex min-h-[44px] items-center text-sm text-indigo-600">
             Вопросы тестов →
           </Link>
           <h1 className="mt-1 page-title">Тесты → предметы → темы</h1>

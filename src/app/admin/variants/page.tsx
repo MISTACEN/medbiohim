@@ -146,7 +146,7 @@ export default function AdminVariantsPage() {
           <h1 className="page-title">Собрать вариант</h1>
           <p className="page-subtitle">Предмет → темы → количество. Перемешивает сервер, лист печати — рядом.</p>
         </div>
-        <Link href="/admin" className="text-indigo-600">← Админка</Link>
+        <Link href="/admin" className="inline-flex min-h-[44px] items-center text-indigo-600">← Админка</Link>
       </header>
 
       <div className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">

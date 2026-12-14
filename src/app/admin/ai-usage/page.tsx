@@ -82,7 +82,7 @@ export default function AdminAiUsagePage() {
     <main className="mx-auto max-w-[1200px] space-y-5 p-4 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/admin" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
+          <Link href="/admin" className="inline-flex min-h-[44px] items-center inline-flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
             <ArrowLeft className="h-4 w-4" /> В админ-панель
           </Link>
           <h1 className="mt-2 inline-flex items-center gap-2 text-2xl font-extrabold">

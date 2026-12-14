@@ -23,7 +23,7 @@ export default function AdminDatabasePage() {
     <main className="mx-auto max-w-[1800px] space-y-4 p-4 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/admin" className="text-sm font-semibold text-indigo-600 hover:underline">← Админ-панель</Link>
+          <Link href="/admin" className="inline-flex min-h-[44px] items-center text-sm font-semibold text-indigo-600 hover:underline">← Админ-панель</Link>
           <h1 className="mt-1 page-title">SQL базы данных</h1>
           <p className="page-subtitle">
             Подключение, настройка, схема, редактирование строк и SQL прямо из админ-панели.

@@ -62,7 +62,7 @@ export default function AdminAnswersPage() {
           <h1 className="page-title">Типы ответа в банке</h1>
           <p className="page-subtitle">Короткий ответ (строка цифр) и развёрнутый (эталон по шагам)</p>
         </div>
-        <Link href="/admin" className="text-indigo-600">← Админка</Link>
+        <Link href="/admin" className="inline-flex min-h-[44px] items-center text-indigo-600">← Админка</Link>
       </header>
 
       <div className="card flex flex-wrap items-center gap-3 p-4">

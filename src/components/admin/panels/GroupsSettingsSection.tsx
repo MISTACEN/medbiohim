@@ -20,9 +20,9 @@ export function GroupsSettingsSection({
   onToggleArchive: (active: boolean) => void;
 }) {
   return (
-    <section className="card space-y-3 p-4">
+    <section className="card min-w-0 space-y-3 p-4">
       <h2 className="font-bold">Настройки группы</h2>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="text-xs font-semibold text-slate-500">Название
           <input value={form.name} onChange={(e) => onForm((f) => ({ ...f, name: e.target.value }))} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
         </label>
