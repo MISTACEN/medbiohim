@@ -31,7 +31,12 @@ export function registerReviewRoutes(tests: TestsRouter) {
     const id = (c.req.param("id") ?? "").trim();
     if (!UUID.test(id)) return invalid(c, rid, "Некорректный ID попытки");
     try {
-      const { data: attempt, error: attemptError } = await db
+      // Колоночные гранты (20261209120000) закрывают `question_snapshot` для
+      // `authenticated`, поэтому снимок читаем сервисным клиентом. Владение
+      // проверяется фильтром в самом запросе `.eq("user_id", …)`, а не после
+      // выборки: чужая попытка не выберется вовсе.
+      const readDb = createServiceClient(c.env) ?? db;
+      const { data: attempt, error: attemptError } = await readDb
         .from("test_attempts")
         .select("id,test_id,status,score,max_score,percent,started_at,finished_at,question_snapshot")
         .eq("id", id)
@@ -55,10 +60,8 @@ export function registerReviewRoutes(tests: TestsRouter) {
         return c.json(body, status as 409);
       }
 
-      // Состав и эталон читаем сервисным клиентом: колоночные гранты закрывают
-      // answer/options/explanation для `authenticated`. Право на показ уже
-      // проверено выше — попытка своя и завершена.
-      const readDb = createServiceClient(c.env) ?? db;
+      // Состав и эталон читает тот же сервисный клиент, что и снимок: колоночные
+      // гранты закрывают answer/options/explanation для `authenticated`.
       const { rows: links, error: linkError } = await loadBankQuestionLinks(readDb, String(attempt.test_id));
       if (linkError) {
         const { body, status } = fail("DB_UNAVAILABLE", "Состав попытки временно недоступен", 503, rid);
