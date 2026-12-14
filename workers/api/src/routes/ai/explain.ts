@@ -24,7 +24,7 @@ import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
 import { rateLimit } from "../../lib/redis";
-import { aiDailyQuota, aiQuotaMessage, logAiQuotaRejection } from "../../lib/ai-usage";
+import { aiDailyQuota, aiQuotaMessage, logAiCall, logAiQuotaRejection } from "../../lib/ai-usage";
 import { trackedGeneration } from "./helpers";
 import {
   explainCacheKey,
@@ -66,6 +66,7 @@ ai.post("/explain", requireAuth, async (c) => {
 
   // 1. Готовое объяснение: читаем и отдаём, модель не зовём.
   //    Колонка — `payload` (key/payload/updated_at), как у разбора в breakdown.ts.
+  const readStarted = Date.now();
   try {
     const cachedRow = await db
       .from("site_content")
@@ -77,6 +78,20 @@ ai.post("/explain", requireAuth, async (c) => {
       ? { ...(cachedRow.data as any).payload, updated_at: (cachedRow.data as any).updated_at }
       : null;
     if (isFreshExplain(record)) {
+      // Попадание пишем в журнал как отдельного «провайдера»: генерации не
+      // было, но экономия должна быть видна в /admin, иначе кэш не отличить
+      // от «модель не понадобилась». provider='cache' — это и есть экономия.
+      await logAiCall(c.env, {
+        route: "POST /ai/explain",
+        feature: "explain",
+        provider: "cache",
+        model: "explain-cache",
+        latencyMs: Math.max(0, Date.now() - readStarted),
+        outcome: "ok",
+        userId: user.id,
+        requestId: rid,
+        metadata: { cache_hit: true, question_id: questionId },
+      });
       return c.json(ok({ text: String(record?.text || ""), cached: true, key }, rid));
     }
   } catch (readError) {

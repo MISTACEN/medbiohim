@@ -17,6 +17,8 @@ export const PROVIDER_LABELS: Record<string, string> = {
   gemini: "Google Gemini",
   google: "Google Gemini",
   ocr: "OCR-провайдер",
+  /** У-772: не провайдер, а попадание в кэш — столько запросов к модели не ушло. */
+  cache: "Кэш (без вызова модели)",
   unknown: "Не определён",
 };
 
