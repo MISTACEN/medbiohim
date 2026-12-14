@@ -1,11 +1,11 @@
 {
   "version": 1,
   "budget": 300,
-  "note": "Существующие превышения зафиксированы по факту; расти им нельзя, новые контроллеры обязаны уложиться в budget. 10.12: useVoiceCall 524→532 и useSubjectPage 564→567 подняты осознанно — это дописанные обработчики (сбой синтеза речи и пустой ответ модели в звонке; возврат tests в контроллер предмета для блока тестов), выносить их некуда без потери читаемости. 10.12: useTopicPage 309→316 — страница темы получила догрузку тела лекции (У-377) и кэш каталога (У-381); эффект вынесен в useLectureBody, остальное — новые поля контроллера. 14.12: usePreparation 563→554 — очередь сохранений вынесена в createSaveQueue (офлайн-ответы, У-110). 14.12: useSearchPage 336→345 — частичная выдача поиска (У-755): состояние partial и его сбросы; разбор ответа вынесен в parsePartial (model.ts).",
+  "note": "Существующие превышения зафиксированы по факту; расти им нельзя, новые контроллеры обязаны уложиться в budget.",
   "budgets": {
     "src/components/tutor/call/oral/useOralExam.ts": 584,
     "src/components/subjects/useSubjectPage.ts": 567,
-    "src/components/test-prep/usePreparation.ts": 554,
+    "src/components/test-prep/usePreparation.ts": 544,
     "src/components/tutor/call/engine/useVoiceCall.ts": 532,
     "src/components/schedule/useSchedulePage.ts": 506,
     "src/components/settings/useSettingsData.ts": 477,

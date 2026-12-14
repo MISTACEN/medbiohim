@@ -104,23 +104,6 @@ export function usePreparation() {
           : "prepare"
   );
 
-  /**
-   * У-818: сколько вопросов банка ждёт повтора — «только мои ошибки».
-   * Источник тот же, что у фильтра в банке (bank-progress: последний вердикт
-   * на вопрос), поэтому числа на двух экранах совпадают.
-   */
-  const [mistakeCount, setMistakeCount] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    void getBankProgress(String(id), user?.groupId)
-      .then((result) => {
-        if (!alive || !result.ok) return;
-        setMistakeCount(Math.max(0, Number((result.data as { wrong?: number })?.wrong ?? 0)));
-      })
-      .catch(() => undefined);
-    return () => { alive = false; };
-  }, [id, user?.groupId]);
-
   async function begin(m: PreparationMode, n?: number, count?: number | "all", scope?: "bank", only?: "wrong") {
     setMode(m);
     setLoading(true);
@@ -131,19 +114,9 @@ export function usePreparation() {
     const range = Number.isFinite(rawFrom) && Number.isFinite(rawTo) && rawFrom >= 1 && rawTo >= rawFrom
       ? { from: rawFrom, to: rawTo }
       : null;
-    const started = () => startPreparation(
-      id,
-      m,
-      m === "count" ? (n ?? limit) : undefined,
-      user?.groupId,
-      experience,
-      m === "sequential" ? range : null,
-      count,
-      scope,
-      topicKeys,
-      undefined,
-      only,
-    );
+    // У-818: `only` последним аргументом — сервер оставит только мои ошибки.
+    const started = () => startPreparation(id, m, m === "count" ? (n ?? limit) : undefined, user?.groupId,
+      experience, m === "sequential" ? range : null, count, scope, topicKeys, undefined, only);
     let s = await started();
     // B-023: у студента уже есть незавершённая сессия в другом режиме (например,
     // «подготовка», а он открыл контрольную). Раньше сервер молча отдавал её и
@@ -151,10 +124,7 @@ export function usePreparation() {
     // сам переключится на её mode/experience: прогресс не теряется, режим не
     // подменяется незаметно.
     if (!s.ok && s.error?.code === "SESSION_MODE_CONFLICT") {
-      s = await startPreparation(
-        id, m,
-        m === "count" ? (n ?? limit) : undefined,
-        user?.groupId, experience,
+      s = await startPreparation(id, m, m === "count" ? (n ?? limit) : undefined, user?.groupId, experience,
         m === "sequential" ? range : null,
         count, scope, topicKeys,
         { resumeExisting: true },
@@ -563,7 +533,6 @@ export function usePreparation() {
     finish,
     exit,
     startExperience,
-    mistakeCount,
     toggleOption,
     retryGrading,
     selfAssess,

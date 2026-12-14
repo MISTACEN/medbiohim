@@ -24,6 +24,7 @@ import {
 
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { InlineBank } from "@/components/test-prep/InlineBank";
+import { useMistakeCount } from "@/components/test-prep/useMistakeCount";
 import type { Experience } from "@/components/test-prep/view";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 
@@ -69,11 +70,12 @@ const OPTIONS: Option[] = [
 const COUNTS = [10, 20, 50];
 
 export function PreparationModePicker({ page }: { page: PreparationController }) {
-  const { loading, error, meta, limit, setLimit, startExperience, id, returnHref, mistakeCount } = page;
+  const { loading, error, meta, limit, setLimit, startExperience, id, returnHref } = page;
   const [experience, setExperience] = useState<Experience>("prepare");
   const [wholeBank, setWholeBank] = useState(false);
   /** У-818: прогон только по вопросам, где мой последний ответ неверен. */
   const [onlyMistakes, setOnlyMistakes] = useState(false);
+  const mistakeCount = useMistakeCount(String(id), page.user?.groupId ?? null);
   // Банк грузится только после раскрытия: пока он не нужен, экран запуска
   // не тянет список из сотен вопросов.
   const [bankOpen, setBankOpen] = useState(false);
@@ -277,7 +279,7 @@ export function PreparationModePicker({ page }: { page: PreparationController })
                 type="button"
                 aria-pressed={onlyMistakes}
                 onClick={() => setOnlyMistakes((value) => !value)}
-                className={`mt-1 inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                className={`mt-1 inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-[11px] font-semibold ${
                   onlyMistakes
                     ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
                     : "border-[var(--border)] text-[var(--muted)]"
