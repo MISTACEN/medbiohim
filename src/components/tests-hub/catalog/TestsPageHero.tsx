@@ -24,7 +24,7 @@ export function TestsPageHero({ page }: { page: TestsCatalogController }) {
   ).length;
 
   return (
-    <header className="overflow-hidden rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-violet-50 shadow-sm sm:rounded-2xl">
+    <header className="overflow-hidden rounded-2xl border border-[var(--border)] shadow-sm" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--primary-soft) 70%, var(--card)), var(--card) 55%, color-mix(in srgb, var(--accent) 8%, var(--card)))" }}>
       <div className="grid gap-3 p-4 sm:p-6 lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-5">
         <div className="min-w-0">
           <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[var(--primary)]">Раздел тестов</p>
@@ -37,25 +37,22 @@ export function TestsPageHero({ page }: { page: TestsCatalogController }) {
           </p>
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px] sm:mt-4 sm:gap-2 sm:text-xs">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-semibold text-[var(--muted)] shadow-sm sm:px-3 sm:py-1.5">
+            <span className="chip gap-1.5 bg-white shadow-sm px-2.5 py-1 sm:px-3 sm:py-1.5">
               <ClipboardCheck className="h-3.5 w-3.5 text-[var(--primary)]" />
               Попыток: {attempts.length}
             </span>
             {finished > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-semibold text-[var(--muted)] shadow-sm sm:px-3 sm:py-1.5">
+              <span className="chip gap-1.5 bg-white shadow-sm px-2.5 py-1 sm:px-3 sm:py-1.5">
                 <History className="h-3.5 w-3.5 text-[var(--status-ok-fg)]" />
                 Завершено: {finished}
               </span>
             )}
             {chemistryTotal > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-semibold text-[var(--muted)] shadow-sm sm:px-3 sm:py-1.5">
-                <FlaskConical className="h-3.5 w-3.5 text-sky-600" />
+              <span className="chip gap-1.5 bg-white shadow-sm px-2.5 py-1 sm:px-3 sm:py-1.5">
+                <FlaskConical className="h-3.5 w-3.5 text-[var(--primary)]" />
                 Химия: {chemistryTotal}
               </span>
             )}
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--status-warn-bg)] px-2.5 py-1 font-semibold text-[var(--status-warn-fg)] sm:px-3 sm:py-1.5">
-              несколько ответов помечены
-            </span>
           </div>
         </div>
 

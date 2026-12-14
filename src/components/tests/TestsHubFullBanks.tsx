@@ -41,15 +41,15 @@ export function TestsHubFullBanks({
   if (fullTests.length === 0) return null;
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-indigo-200 bg-indigo-50/40 shadow-sm">
+    <section className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--primary-soft)] shadow-sm">
       <header className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-4">
         <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-wide text-indigo-600 sm:text-xs">Полные тесты</div>
-          <h2 className="mt-0.5 truncate text-sm font-extrabold text-slate-950 sm:text-base">
+          <div className="meta-label">Полные тесты</div>
+          <h2 className="section-title mt-0.5 truncate">
             Все вопросы методичек одним заходом
           </h2>
         </div>
-        <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-200">
+        <span className="chip bg-[var(--card)] ring-1 ring-[var(--border)]">
           {fullManuals.length + (fullMega ? 1 : 0)} шт.
         </span>
       </header>

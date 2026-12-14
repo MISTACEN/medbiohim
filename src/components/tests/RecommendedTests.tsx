@@ -39,7 +39,7 @@ export function RecommendedTests() {
   return (
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold">
+        <h2 className="section-title inline-flex items-center gap-1.5">
           <Sparkles aria-hidden="true" className="h-4 w-4 text-[var(--primary)]" /> Практика: для вас
         </h2>
         <span className="text-xs text-[var(--muted)]">по вашим слабым темам</span>
