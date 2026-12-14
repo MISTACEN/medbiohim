@@ -64,7 +64,21 @@ tests.get("/:id/bank-progress", requireAuth, async (c) => {
     const answered = latest.size;
     const total = questionIds.length;
     const correct = [...latest.values()].filter((result: any) => result.is_correct === true).length;
-    return c.json(ok({ total, answered, correct, remaining: Math.max(0, total - answered), completed: answered >= total }, rid));
+    // У-767: «только мои ошибки» — отдаём id вопросов, где последний ответ
+    // неверный. Считаем на сервере: клиент не должен сам решать, что считать
+    // ошибкой (перепроверки и повторные ответы обновляют вердикт).
+    const wrongIds = [...latest.entries()]
+      .filter(([, result]) => result.is_correct === false)
+      .map(([questionId]) => questionId);
+    return c.json(ok({
+      total,
+      answered,
+      correct,
+      wrong: wrongIds.length,
+      wrong_ids: wrongIds,
+      remaining: Math.max(0, total - answered),
+      completed: answered >= total,
+    }, rid));
   } catch (error) {
     console.error("[tests:bank-progress]", error);
     const { body, status } = fail("DB_UNAVAILABLE", "Прогресс банка временно недоступен", 503, rid);

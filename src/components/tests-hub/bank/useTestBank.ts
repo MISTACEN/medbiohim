@@ -20,11 +20,13 @@ import { useApiRequest } from "@/hooks/useApiRequest";
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
   correctOf,
+  filterBankQuestions,
   isAdminResponse,
   labelOf,
   type BankContext,
   type BankQuestion,
   type EditDraft,
+  type MistakeFilter,
 } from "./model";
 
 export type TestBankController = ReturnType<typeof useTestBank>;
@@ -34,6 +36,8 @@ export function useTestBank(params: Promise<{ id: string }>) {
   const { user, loading: authLoading } = useAuth();
   const [showAnswers, setShowAnswers] = useState(true);
   const [topicFilter, setTopicFilter] = useState("all");
+  /** У-767: список «только мои ошибки» — переключатель поверх фильтра тем. */
+  const [mistakeFilter, setMistakeFilter] = useState<MistakeFilter>("all");
   const [questionEdits, setQuestionEdits] = useState<Record<string, Partial<BankQuestion>>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<EditDraft | null>(null);
@@ -123,7 +127,16 @@ export function useTestBank(params: Promise<{ id: string }>) {
   const percent = total ? Math.round((answered / total) * 100) : 0;
 
   const topicOptions = useMemo(() => Array.from(new Set(questions.map((q) => q.topicTitle).filter(Boolean))) as string[], [questions]);
-  const visibleQuestions = useMemo(() => topicFilter === "all" ? questions : questions.filter((q) => q.topicTitle === topicFilter), [questions, topicFilter]);
+  /** id вопросов, где мой последний ответ неверен (считает сервер). */
+  const wrongIds = useMemo(() => {
+    const raw = (progress as { wrong_ids?: unknown } | null)?.wrong_ids;
+    return Array.isArray(raw) ? raw.map(String) : [];
+  }, [progress]);
+  const wrongCount = Number((progress as { wrong?: number } | null)?.wrong ?? wrongIds.length);
+  const visibleQuestions = useMemo(
+    () => filterBankQuestions(questions, { topic: topicFilter, mistake: mistakeFilter, wrongIds }),
+    [questions, topicFilter, mistakeFilter, wrongIds],
+  );
 
   const modeLinks = useMemo(() => {
     const suffix = context.subject ? `&subject=${encodeURIComponent(context.subject)}` : "";
@@ -229,6 +242,10 @@ export function useTestBank(params: Promise<{ id: string }>) {
     setShowAnswers,
     topicFilter,
     setTopicFilter,
+    mistakeFilter,
+    setMistakeFilter,
+    wrongCount,
+    wrongIds,
     topicOptions,
     visibleQuestions,
     modeLinks,

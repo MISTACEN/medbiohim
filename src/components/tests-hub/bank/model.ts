@@ -23,6 +23,29 @@ export type EditDraft = { text: string; answer: string; options: EditOption[] };
 
 export type BankContext = { subject: string; module: string; topic: string; mode: string; count: number };
 
+/** Режим списка вопросов: все или только те, где мой последний ответ неверен. */
+export type MistakeFilter = "all" | "wrong";
+
+/**
+ * Видимые вопросы банка (У-767).
+ *
+ * Фильтры складываются: тема ∧ «только мои ошибки». Список «моих ошибок»
+ * приходит с сервера (`bank_progress.wrong_ids`) — там вердикт по последнему
+ * ответу, включая перепроверки; клиент его только фильтрует.
+ */
+export function filterBankQuestions(
+  questions: BankQuestion[],
+  options: { topic?: string | null; mistake?: MistakeFilter; wrongIds?: Iterable<string> | null },
+): BankQuestion[] {
+  const topic = options.topic && options.topic !== "all" ? options.topic : null;
+  const wrong = options.mistake === "wrong" ? new Set(Array.from(options.wrongIds ?? []).map(String)) : null;
+  return questions.filter((question) => {
+    if (topic && question.topicTitle !== topic) return false;
+    if (wrong && !wrong.has(String(question.id))) return false;
+    return true;
+  });
+}
+
 export type ModeLinks = {
   practice: string;
   solve: string;

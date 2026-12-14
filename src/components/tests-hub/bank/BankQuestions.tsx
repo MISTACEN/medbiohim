@@ -19,6 +19,7 @@ export function BankQuestions({ page }: Props) {
   const {
     questions, visibleQuestions, isAdmin, topicOptions,
     topicFilter, setTopicFilter, showAnswers, setShowAnswers,
+    mistakeFilter, setMistakeFilter, wrongCount,
     editingId, openEditor, closeEditor,
     draft, setDraft, saveMessage, saving,
     updateDraftOption, addDraftOption, removeDraftOption, saveQuestion,
@@ -45,7 +46,26 @@ export function BankQuestions({ page }: Props) {
             {topicOptions.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
           </select>
         </label>
-        <div className="text-xs text-[var(--muted)]">Показывается {visibleQuestions.length} из {questions.length} вопросов</div>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* У-767: «только мои ошибки» — те вопросы, где мой последний ответ
+              неверен. Список приходит с сервера, поэтому перепроверки и
+              повторные ответы учитываются. */}
+          {wrongCount > 0 ? (
+            <button
+              type="button"
+              aria-pressed={mistakeFilter === "wrong"}
+              onClick={() => setMistakeFilter(mistakeFilter === "wrong" ? "all" : "wrong")}
+              className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                mistakeFilter === "wrong"
+                  ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
+                  : "border-[var(--border)] text-[var(--muted)]"
+              }`}
+            >
+              Только мои ошибки ({wrongCount})
+            </button>
+          ) : null}
+          <div className="text-xs text-[var(--muted)]">Показывается {visibleQuestions.length} из {questions.length} вопросов</div>
+        </div>
       </div>
 
       <div className="mt-5 space-y-3">
