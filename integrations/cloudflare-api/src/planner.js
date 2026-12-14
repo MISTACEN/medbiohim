@@ -1069,6 +1069,28 @@ async function rowsByIds(c, table, ids, params = {}, options = {}) {
   return out;
 }
 
+/**
+ * Id вопросов из набора, где последний ответ студента неверен (У-818).
+ *
+ * Строки приходят по убыванию `answered_at`, поэтому первая встреченная строка
+ * по вопросу — самая свежая: повторный ответ с верным результатом снимает
+ * вопрос с повтора, и это правильно.
+ */
+export function wrongQuestionIds(rows, allowedIds) {
+  const allowed = new Set((allowedIds || []).map(String));
+  const latest = new Map();
+  for (const row of rows || []) {
+    const id = String(row?.question_id || "");
+    if (!id || latest.has(id)) continue;
+    latest.set(id, row?.is_correct);
+  }
+  const wrong = new Set();
+  for (const [id, isCorrect] of latest) {
+    if (isCorrect === false && allowed.has(id)) wrong.add(id);
+  }
+  return wrong;
+}
+
 export async function startSupabasePreparation(request, env, testId, input = {}, fetcher = fetch) {
   const c = await client(request, env, fetcher);
   if (!c.ok) return c;
@@ -1167,6 +1189,23 @@ export async function startSupabasePreparation(request, env, testId, input = {},
       ids = ids.slice(rangeFrom - 1, rangeTo);
     }
     if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет опубликованных вопросов");
+    // У-818: «только мои ошибки» — набор ограничиваем вопросами, где мой
+    // последний вердикт неверен. Источник тот же, что у bank-progress
+    // (test_preparation_results): повторный ответ обновляет вердикт, поэтому
+    // «моя ошибка» — это последний ответ, а не любая неудача в истории.
+    if (String(body.only || "") === "wrong") {
+      const verdictRows = await rowsAll(c, "test_preparation_results", {
+        select: "question_id,is_correct,answered_at",
+        test_id: "eq." + testId,
+        user_id: "eq." + String(c.identity.id),
+        answered_at: "not.is.null",
+        order: "answered_at.desc",
+        limit: "5000",
+      });
+      const wrong = wrongQuestionIds(verdictRows, ids);
+      ids = ids.filter((id) => wrong.has(id));
+      if (!ids.length) return fail(422, "NO_MISTAKES", "В этом банке у вас нет ошибок — повторять нечего");
+    }
     // Вопросы читаем чанками по id: у большого банка in.(...) не влезает в URL,
     // а одна страница PostgREST ограничена 1000 строками (db-max-rows).
     const questions = await rowsByIds(c, "questions", ids, { select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation,created_at,answer_status", is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });

@@ -178,11 +178,14 @@ export async function startPreparation(
   scope?: "bank",
   topics?: string[],
   flags?: { resumeExisting?: boolean; switchExperience?: boolean },
+  /** У-818: «только мои ошибки» — сервер сам оставит вопросы с неверным последним ответом. */
+  only?: "wrong",
 ): Promise<any> {
   return api(endpoints.tests.preparationStart(testId), {
     method: "POST",
     body: JSON.stringify({
       mode,
+      only,
       count,
       question_limit: questionLimit,
       group_id: groupId,

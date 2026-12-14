@@ -53,6 +53,8 @@ beforeEach(() => {
     },
   });
   api.getTest.mockResolvedValue({ ok: false, error: { code: "NOT_FOUND", message: "нет" } });
+  // У-818: экран запуска спрашивает у банка, сколько вопросов ждёт повтора.
+  api.getBankProgress.mockResolvedValue({ ok: true, data: { total: 3, answered: 1, correct: 0, wrong: 1, wrong_ids: ["q1"] } });
 });
 
 afterEach(() => {

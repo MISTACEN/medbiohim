@@ -104,7 +104,24 @@ export function usePreparation() {
           : "prepare"
   );
 
-  async function begin(m: PreparationMode, n?: number, count?: number | "all", scope?: "bank") {
+  /**
+   * У-818: сколько вопросов банка ждёт повтора — «только мои ошибки».
+   * Источник тот же, что у фильтра в банке (bank-progress: последний вердикт
+   * на вопрос), поэтому числа на двух экранах совпадают.
+   */
+  const [mistakeCount, setMistakeCount] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    void getBankProgress(String(id), user?.groupId)
+      .then((result) => {
+        if (!alive || !result.ok) return;
+        setMistakeCount(Math.max(0, Number((result.data as { wrong?: number })?.wrong ?? 0)));
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [id, user?.groupId]);
+
+  async function begin(m: PreparationMode, n?: number, count?: number | "all", scope?: "bank", only?: "wrong") {
     setMode(m);
     setLoading(true);
     setError("");
@@ -124,6 +141,8 @@ export function usePreparation() {
       count,
       scope,
       topicKeys,
+      undefined,
+      only,
     );
     let s = await started();
     // B-023: у студента уже есть незавершённая сессия в другом режиме (например,
@@ -139,6 +158,7 @@ export function usePreparation() {
         m === "sequential" ? range : null,
         count, scope, topicKeys,
         { resumeExisting: true },
+        only,
       );
     }
     if (!s.ok) {
@@ -451,9 +471,9 @@ export function usePreparation() {
     router.push(returnHref || "/tests");
   }
 
-  function startExperience(nextExperience: Experience, startMode: PreparationMode = "count") {
+  function startExperience(nextExperience: Experience, startMode: PreparationMode = "count", only?: "wrong") {
     setExperience(nextExperience);
-    void begin(startMode, startMode === "count" ? limit : undefined);
+    void begin(startMode, startMode === "count" ? limit : undefined, undefined, undefined, only);
   }
 
   function toggleOption(item: { id: string; options?: unknown }, isMulti: boolean, key: string) {
@@ -543,6 +563,7 @@ export function usePreparation() {
     finish,
     exit,
     startExperience,
+    mistakeCount,
     toggleOption,
     retryGrading,
     selfAssess,

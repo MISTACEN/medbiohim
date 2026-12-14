@@ -69,15 +69,17 @@ const OPTIONS: Option[] = [
 const COUNTS = [10, 20, 50];
 
 export function PreparationModePicker({ page }: { page: PreparationController }) {
-  const { loading, error, meta, limit, setLimit, startExperience, id, returnHref } = page;
+  const { loading, error, meta, limit, setLimit, startExperience, id, returnHref, mistakeCount } = page;
   const [experience, setExperience] = useState<Experience>("prepare");
   const [wholeBank, setWholeBank] = useState(false);
+  /** У-818: прогон только по вопросам, где мой последний ответ неверен. */
+  const [onlyMistakes, setOnlyMistakes] = useState(false);
   // Банк грузится только после раскрытия: пока он не нужен, экран запуска
   // не тянет список из сотен вопросов.
   const [bankOpen, setBankOpen] = useState(false);
 
   const selected = OPTIONS.find((option) => option.id === experience) || OPTIONS[0];
-  const startLabel = wholeBank ? "Весь банк подряд" : `Начать · ${limit}`;
+  const startLabel = onlyMistakes ? `Повторить ошибки · ${mistakeCount}` : wholeBank ? "Весь банк подряд" : `Начать · ${limit}`;
 
   return (
     <div className="mx-auto max-w-4xl space-y-4 pb-28 sm:space-y-5">
@@ -261,16 +263,34 @@ export function PreparationModePicker({ page }: { page: PreparationController })
         <div className="mx-auto flex max-w-4xl items-center gap-2">
           <div className="min-w-0 flex-1 text-xs text-[var(--muted)]">
             <span className="block truncate font-bold text-[var(--text)]">
-              {wholeBank ? "Весь банк подряд" : selected.title}
+              {onlyMistakes ? `Только мои ошибки · ${mistakeCount}` : wholeBank ? "Весь банк подряд" : selected.title}
             </span>
             <span className="block truncate">
-              {wholeBank ? "вопросы по порядку" : `${limit} вопросов · ${selected.short}`}
+              {onlyMistakes
+                ? "вопросы, где последний ответ неверен"
+                : wholeBank ? "вопросы по порядку" : `${limit} вопросов · ${selected.short}`}
             </span>
+            {/* У-818: повтор только по своим ошибкам. Счётчик серверный — тот же,
+                что у фильтра в банке. Нет ошибок — кнопки нет, запуск не нужен. */}
+            {mistakeCount > 0 ? (
+              <button
+                type="button"
+                aria-pressed={onlyMistakes}
+                onClick={() => setOnlyMistakes((value) => !value)}
+                className={`mt-1 inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-semibold ${
+                  onlyMistakes
+                    ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
+                    : "border-[var(--border)] text-[var(--muted)]"
+                }`}
+              >
+                Только мои ошибки ({mistakeCount})
+              </button>
+            ) : null}
           </div>
           <button
             type="button"
             disabled={loading}
-            onClick={() => startExperience(experience, wholeBank ? "sequential" : "count")}
+            onClick={() => startExperience(experience, wholeBank ? "sequential" : "count", onlyMistakes ? "wrong" : undefined)}
             className="btn-primary inline-flex min-h-11 shrink-0 items-center gap-2 px-4 text-sm disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
