@@ -34,6 +34,9 @@ export function publicQuestionRow(row: any, includeAnswer: boolean) {
   if (row?.topic_id !== undefined) base.topic_id = row.topic_id;
   // Картинка вопроса (B-280): без неё фото-вопросы нерешаемы.
   if (row?.media !== undefined) base.media = row.media;
+  // Источник вопроса (B-276): «составлено по лекции» должно быть видно студенту,
+  // а не только в реестре — иначе пометка живёт в базе и никому не помогает.
+  if (row?.provenance_source !== undefined) base.provenance_source = row.provenance_source;
   if (!includeAnswer) return base;
   return {
     ...base,

@@ -106,6 +106,9 @@ export function QuestionList({
                       {typeLabel && (
                         <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">{typeLabel}</span>
                       )}
+                      {typeof item.provenance_source === "string" && item.provenance_source.startsWith("Составлено") && (
+                        <span className="chip" title={item.provenance_source}>Источник: лекция</span>
+                      )}
                       {item.has_answer ? (
                         <span className="rounded-full bg-[var(--status-ok-bg)] px-2 py-0.5 font-semibold text-[var(--status-ok-fg)]">Ответ есть</span>
                       ) : (
