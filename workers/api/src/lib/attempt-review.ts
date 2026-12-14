@@ -44,6 +44,23 @@ export type ReviewAnswerRow = {
   grading_feedback?: string | null;
 };
 
+/**
+ * Ответ студента в читаемом виде.
+ *
+ * Раннер отправлял на сервер ключ варианта (`А`, `b`, `3`), а не подпись: в
+ * старых попытках `answer_text` — это ключ. В разборе студент должен видеть тот
+ * же текст, что был на экране, поэтому ключ подменяем на подпись варианта.
+ * Мультивыбор приходит через запятую — раскрываем каждую часть.
+ */
+export function displayAnswer(raw: string | null, options: Array<{ key: string; label: string }>): string | null {
+  const text = String(raw ?? "").trim();
+  if (!text) return null;
+  const byKey = new Map(options.map((option) => [String(option.key).trim().toLowerCase(), option.label]));
+  const parts = text.split(/[,;|]/).map((part) => part.trim()).filter(Boolean);
+  const mapped = parts.map((part) => byKey.get(part.toLowerCase()) ?? part);
+  return mapped.join(", ");
+}
+
 export type ReviewQuestion = Record<string, unknown> & {
   id: string;
   is_correct: boolean | null;
@@ -86,6 +103,7 @@ export function buildReviewQuestions(
     }, { extractTextOptions: true });
     const matchRight = matchRightChoices(normalized.type, q.id, normalized.answer, rightOptions);
     const row = answerByQuestion.get(qid);
+    const options = publicOptions(normalized, true) as Array<{ key: string; label: string; correct?: boolean }>;
 
     out.push({
       id: q.id,
@@ -93,7 +111,7 @@ export function buildReviewQuestions(
       text: normalized.text,
       body: normalized.text,
       is_closed: normalized.is_closed,
-      options: publicOptions(normalized, true),
+      options,
       option_count: normalized.options.length,
       multi: normalized.order_indexes.length > 0 ? false : normalized.allow_multiple,
       requires_order: normalized.order_indexes.length > 0,
@@ -104,7 +122,7 @@ export function buildReviewQuestions(
       explanation: q.explanation == null ? null : String(q.explanation),
       media: uniqueMedia(q.media as MediaLike[] | null),
       ...(matchRight ? { match_right: matchRight } : {}),
-      user_answer: row?.answer_text ?? null,
+      user_answer: displayAnswer(row?.answer_text ?? null, options),
       is_correct: row?.is_correct ?? null,
       score: row?.score ?? null,
       grading_feedback: row?.grading_feedback ?? null,

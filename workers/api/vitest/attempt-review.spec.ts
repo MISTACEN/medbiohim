@@ -60,7 +60,7 @@ describe("buildReviewQuestions", () => {
       [Q1],
     );
     expect(q.answer).toBe("2");
-    expect(q.user_answer).toBe("a");
+    expect(q.user_answer).toBe("неверный");
     expect(q.is_correct).toBe(false);
     expect(q.options.some((o: any) => o.correct === true)).toBe(true);
     expect(q.explanation).toBe("потому что так");
@@ -96,6 +96,24 @@ describe("buildReviewQuestions", () => {
   test("вопрос без эталона не получает выдуманный ответ", () => {
     const [q] = buildReviewQuestions([link(Q1, { answer: "", options: [] })], [], [Q1]);
     expect(q.answer).toBeNull();
+  });
+
+  test("ответ студента показывается подписью, а не ключом варианта", () => {
+    const [q] = buildReviewQuestions(
+      [link(Q1)],
+      [{ question_id: Q1, answer_text: "a", is_correct: false }],
+      [Q1],
+    );
+    expect(q.user_answer).toBe("неверный");
+  });
+
+  test("мультивыбор раскрывается по всем ключам, неизвестное значение остаётся как есть", () => {
+    const [q] = buildReviewQuestions(
+      [link(Q1)],
+      [{ question_id: Q1, answer_text: "a, b, ЧУЖОЕ", is_correct: false }],
+      [Q1],
+    );
+    expect(q.user_answer).toBe("неверный, верный, ЧУЖОЕ");
   });
 
   test("соответствия отдают правую колонку в match_right", () => {
