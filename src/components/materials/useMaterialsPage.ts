@@ -33,14 +33,7 @@ export function useMaterialsPage() {
       q: query || undefined,
       ...(initialFresh ? { fresh: 1 } : {}),
     });
-    if (r.ok) {
-      const list = r.data.items || [];
-      setItems(list);
-      // Глубокая ссылка из графа: /materials?open=<id> сразу открывает материал.
-      const wanted = searchParams.get("open");
-      const hit = wanted ? list.find((m: ApiMaterial) => String(m.id) === wanted) : null;
-      if (hit) setActive(hit);
-    }
+    if (r.ok) setItems(r.data.items || []);
     else {
       setNote(describeApiError(r.error));
       setNoteIsError(true);
@@ -55,6 +48,16 @@ export function useMaterialsPage() {
     void load(initialQuery);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSubjectSlug, initialQuery]);
+
+  // Глубокая ссылка из графа: /materials?open=<id>. Отдельный эффект, потому что
+  // при переходе внутри приложения страница не перемонтируется и load() не зовётся.
+  useEffect(() => {
+    const wanted = searchParams.get("open");
+    if (!wanted || items.length === 0) return;
+    const hit = items.find((m) => String(m.id) === wanted);
+    if (hit && String(active?.id || "") !== wanted) setActive(hit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items, searchParams]);
 
   const visible = items.filter((m) => filter === "all" || String(m.subject_name || "") === filter);
   const subjectNames = Array.from(new Set(items.map((m) => String(m.subject_name || "")).filter(Boolean))).sort(compareRu);
