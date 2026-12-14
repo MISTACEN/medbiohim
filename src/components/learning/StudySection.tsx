@@ -31,7 +31,7 @@ import {
 } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { aiChat } from "@/lib/features-api";
-import { useStudySources } from "@/lib/study/study-data";
+import { useStudyData } from "@/components/study/study-data-context";
 import {
   HISTOLOGY_PROGRAM,
   KR_DATE_DEFAULT,
@@ -163,7 +163,8 @@ export function StudySection() {
 
   // Ф6-01: ДЗ читаются из общего снимка /study, а не отдельным запросом:
   // хаб, «Отработки» и этот блок видят один и тот же ответ /assignments.
-  const shared = useStudySources({ enabled: mounted && !authLoading && Boolean(user) });
+  // У-212: снимок приходит от хаба страницы, а не собственным запросом.
+  const shared = useStudyData({ enabled: mounted && !authLoading && Boolean(user) });
   const assignments = useMemo<MyAssignment[]>(
     () => shared.assignments.map((item) => (statusOverrides[item.id] ? { ...item, status: statusOverrides[item.id] } : item)),
     [shared.assignments, statusOverrides],

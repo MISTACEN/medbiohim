@@ -5,6 +5,7 @@ import { KR_DATE_DEFAULT, progressOf, HISTOLOGY_PROGRAM } from "@/lib/study/prog
 import { useStudentAgenda } from "@/lib/study/agenda";
 import type { AgendaItem } from "@/lib/study/agenda";
 import { useStudyProgress } from "@/lib/study/study-data";
+import type { StudySources } from "@/lib/study/study-data";
 import { resetTodayPlanCache } from "@/lib/study/plan-cache";
 
 import { DONE_KEY, KR_KEY, daysBetween, isoTodayLocal, readJson } from "./study-hub-model";
@@ -41,8 +42,10 @@ export function useStudyHub() {
   const {
     agenda,
     academic,
+    planner,
     assignments,
     loading: agendaLoading,
+    error: agendaError,
     fetchedAt,
     refresh: refreshAgenda,
   } = useStudentAgenda({ enabled: ready });
@@ -107,6 +110,22 @@ export function useStudyHub() {
   const daysLeft = krDate && today ? daysBetween(krDate, today) : 0;
   const loading = agendaLoading || progress.loading;
 
+  // У-212: снимок уходит секциям через StudyDataProvider — они получают те же
+  // academic/planner/assignments, по которым шапка считает «Долги». Один
+  // объект на рендер, иначе контекст дёргал бы секции на каждое изменение.
+  const sources: StudySources = useMemo(
+    () => ({
+      academic,
+      planner,
+      assignments,
+      loading: agendaLoading,
+      error: agendaError,
+      fetchedAt,
+      refresh: refreshAgenda,
+    }),
+    [academic, planner, assignments, agendaLoading, agendaError, fetchedAt, refreshAgenda],
+  );
+
   return {
     session, ready, authLoading: session.status === "loading", loggedIn, loading,
     progress: payload, progressLoading: progress.loading, progressError: progress.error,
@@ -114,6 +133,8 @@ export function useStudyHub() {
     dataFetchedAt: Math.max(fetchedAt, progress.fetchedAt),
     krDate, daysLeft, today,
     agenda, agendaLoading, academic, assignments,
+    /** Снимок учебных источников для секций страницы (У-212). */
+    sources,
     aside,
     prepTarget, setPrepTarget, planTarget, setPlanTarget,
     studyProgress, academicDebts, assignmentDebts, totalDebts,

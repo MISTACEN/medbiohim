@@ -54,6 +54,7 @@ import {
   StudyAssistantLazy,
   StudySectionLazy,
 } from "@/components/study/lazy-sections";
+import { StudyDataProvider } from "@/components/study/study-data-context";
 import { useStudyHub } from "@/components/study/useStudyHub";
 
 /** Заглушка вместо защищённых разделов: пока сессия проверяется или её нет. */
@@ -85,6 +86,7 @@ export default function StudyPage() {
   const { aside } = hub;
 
   return (
+    <StudyDataProvider value={hub.sources}>
     <div className="mx-auto max-w-[1320px] space-y-5">
       <HashScroll ready={hub.ready} />
       <StudySummaryHeader hub={hub} />
@@ -176,5 +178,6 @@ export default function StudyPage() {
       {hub.prepTarget ? <PrepChecklist item={hub.prepTarget} onClose={() => hub.setPrepTarget(null)} /> : null}
       {hub.planTarget ? <PrepPlan item={hub.planTarget} onClose={() => hub.setPlanTarget(null)} /> : null}
     </div>
+    </StudyDataProvider>
   );
 }

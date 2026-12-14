@@ -14,7 +14,7 @@ import { SkeletonCards } from "@/components/ui/Skeleton";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { describeApiError } from "@/lib/errors";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useStudySources } from "@/lib/study/study-data";
+import { useStudyData } from "@/components/study/study-data-context";
 
 /**
  * Личный трекер отработок. Это «мои» данные, а не ведомость: сервер хранит
@@ -152,7 +152,8 @@ export function AssignmentsSection() {
   // Ф6-01: трекер отработок читает общий снимок /study. Инициальный запрос
   // здесь больше не уходит — он уже сделан хабом (или будет, если секцию
   // открыли по якорю раньше); после записи трекер просто обновляет снимок.
-  const shared = useStudySources({ enabled: !authLoading && Boolean(user) });
+  // У-212: снимок приходит от хаба страницы, а не собственным запросом.
+  const shared = useStudyData({ enabled: !authLoading && Boolean(user) });
   const refreshShared = shared.refresh;
 
   const load = useCallback(async () => {

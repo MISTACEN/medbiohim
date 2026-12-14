@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Calendar, CheckCircle2, Clock3, RefreshCw, RotateCw, Sparkles, TriangleAlert } from "lucide-react";
 import { generateAcademicAiPlan, syncAcademicState, type AcademicState } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
-import { useStudySources } from "@/lib/study/study-data";
+import { useStudyData } from "@/components/study/study-data-context";
 import { useStudySession } from "@/components/study/useStudySession";
 import GlobalNextSession from "@/components/subjects/GlobalNextSession";
 
@@ -36,7 +36,8 @@ export function AcademicSection() {
   // Ф6-01: академическое состояние приходит из общего снимка /study — того же,
   // что рисует «Долги» в шапке. Отдельного запроса здесь больше нет.
   const studySession = useStudySession();
-  const shared = useStudySources({ enabled: studySession.ready });
+  // У-212: снимок приходит от хаба страницы, а не собственным запросом.
+  const shared = useStudyData({ enabled: studySession.ready });
   const refreshShared = shared.refresh;
   const [snapshot, setSnapshot] = useState<AcademicState | null>(null);
   const [planItems,setPlanItems]=useState<any[]>([]);
