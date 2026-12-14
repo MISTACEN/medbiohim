@@ -33,7 +33,14 @@ export function useMaterialsPage() {
       q: query || undefined,
       ...(initialFresh ? { fresh: 1 } : {}),
     });
-    if (r.ok) setItems(r.data.items || []);
+    if (r.ok) {
+      const list = r.data.items || [];
+      setItems(list);
+      // Глубокая ссылка из графа: /materials?open=<id> сразу открывает материал.
+      const wanted = searchParams.get("open");
+      const hit = wanted ? list.find((m: ApiMaterial) => String(m.id) === wanted) : null;
+      if (hit) setActive(hit);
+    }
     else {
       setNote(describeApiError(r.error));
       setNoteIsError(true);

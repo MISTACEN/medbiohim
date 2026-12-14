@@ -30,7 +30,7 @@ async function hydrateLinks(db: any, items: any[]) {
   const href = (type: string, id: string) => {
     switch (type) {
       case "test": return `/tests/preparation/${id}`;
-      case "material": return "/materials";
+      case "material": return `/materials?open=${id}`;
       case "topic": return `/tests?view=questions&topic=${id}`;
       case "case": return `/tests?view=questions&case=${id}`;
       case "question": return `/tests?view=questions&id=${id}`;
