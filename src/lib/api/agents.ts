@@ -1,0 +1,52 @@
+import { api } from "@/lib/api";
+import { endpoints } from "../endpoints";
+
+export type AgentPassport = {
+  id: string;
+  name: string;
+  purpose: string;
+  model: string | null;
+  allowed_data: string[];
+  allowed_actions: string[];
+  is_active: boolean;
+  created_at: string;
+};
+
+export type AgentDraft = {
+  name: string;
+  purpose: string;
+  allowed_data: string[];
+  allowed_actions: string[];
+  model?: string | null;
+};
+
+export const AGENT_DATA_CHOICES = [
+  { key: "own_answers", label: "Мои ответы и ошибки" },
+  { key: "topic_materials", label: "Материалы темы" },
+  { key: "schedule", label: "Расписание и дедлайны" },
+] as const;
+
+export const AGENT_ACTION_CHOICES = [
+  { key: "explain", label: "Объяснять" },
+  { key: "ask", label: "Задавать вопросы" },
+  { key: "remind", label: "Напоминать" },
+] as const;
+
+/** Список паспортов агента — только свои (RLS на сервере). */
+export async function listAgents(): Promise<AgentPassport[]> {
+  const result: any = await api<any>(endpoints.agents.list());
+  const items = result?.ok ? result.data?.items ?? [] : [];
+  return Array.isArray(items) ? items : [];
+}
+
+export async function createAgent(draft: AgentDraft) {
+  return api<any>(endpoints.agents.list(), { method: "POST", body: JSON.stringify(draft) });
+}
+
+export async function updateAgent(id: string, patch: Partial<AgentDraft> & { is_active?: boolean }) {
+  return api<any>(endpoints.agents.item(id), { method: "PATCH", body: JSON.stringify(patch) });
+}
+
+export async function deleteAgent(id: string) {
+  return api<any>(endpoints.agents.item(id), { method: "DELETE" });
+}

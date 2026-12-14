@@ -19,6 +19,7 @@ import { TestLayoutCard } from "@/components/settings/TestLayoutCard";
 import { ThemesSection } from "@/components/settings/ThemesSection";
 import { useSettingsData } from "@/components/settings/useSettingsData";
 import { SettingsAnchors } from "@/components/settings/SettingsAnchors";
+import { AgentsCard } from "@/components/settings/AgentsCard";
 
 function SettingsPageInner() {
   const settings = useSettingsData();
@@ -126,6 +127,8 @@ function SettingsPageInner() {
         onCancelWait={() => settings.onCancelTelegramWait()}
         onCheckStatus={() => void settings.checkTelegramStatus()}
       />
+
+      <AgentsCard />
 
       <NotificationsCard />
 </section>

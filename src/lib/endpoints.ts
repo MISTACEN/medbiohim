@@ -123,6 +123,12 @@ export const endpoints = {
   },
 
   /** Контент: материалы, лекции, вопросы, тренажёры, гистология, аттестации. */
+  /** Паспорта ИИ-агентов (Том IV): только свои, RLS на сервере. */
+  agents: {
+    list: (): string => "/agents",
+    item: (id: string): string => `/agents/${enc(id)}`,
+  },
+
   content: {
     materials: (query?: string): string => withQuery("/materials", query),
     material: (id: string): string => `/materials/${enc(id)}`,

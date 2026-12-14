@@ -690,9 +690,9 @@
     "/settings": {
       "page": "src/app/settings/page.tsx",
       "auth": "user",
-      "maxRequests": 13,
+      "maxRequests": 15,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline 13 → 15 (14.12): карточка «Мои ИИ-агенты» в «Сервисах» делает запрос списка паспортов при открытии страницы и ещё один после создания/удаления; агенты грузятся только здесь, поэтому бюджет локальный"
     },
     "/settings/data": {
       "page": "src/app/settings/data/page.tsx",
