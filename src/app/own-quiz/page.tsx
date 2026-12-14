@@ -140,7 +140,7 @@ export default function OwnQuizPage() {
           </button>
           <label className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border px-3 text-sm">
             Вопросов
-            <select value={count} onChange={(event) => setCount(Number(event.target.value))} className="rounded-lg border px-2 py-1">
+            <select value={count} onChange={(event) => setCount(Number(event.target.value))} className="rounded-xl border px-2 py-1">
               {[3, 5, 7, 10].map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
           </label>

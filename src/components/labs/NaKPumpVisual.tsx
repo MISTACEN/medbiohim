@@ -131,7 +131,7 @@ export function NaKPumpVisual({ steps }: Props) {
             setExamMode((v) => !v);
             setExamAnswer(null);
           }}
-          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--primary-soft)]"
+          className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--primary-soft)]"
           aria-pressed={examMode}
         >
           {examMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -260,7 +260,7 @@ export function NaKPumpVisual({ steps }: Props) {
         <button
           type="button"
           onClick={() => goTo(step - 1)}
-          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
+          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
           aria-label="Предыдущий этап"
         >
           <ChevronLeft className="h-4 w-4" /> Назад
@@ -268,7 +268,7 @@ export function NaKPumpVisual({ steps }: Props) {
         <button
           type="button"
           onClick={() => setPlaying((v) => !v)}
-          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white"
+          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white"
           aria-pressed={playing}
         >
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -277,7 +277,7 @@ export function NaKPumpVisual({ steps }: Props) {
         <button
           type="button"
           onClick={() => goTo(step + 1)}
-          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
+          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
           aria-label="Следующий этап"
         >
           Далее <ChevronRight className="h-4 w-4" />
@@ -285,7 +285,7 @@ export function NaKPumpVisual({ steps }: Props) {
         <button
           type="button"
           onClick={() => goTo(0)}
-          className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs hover:bg-[var(--primary-soft)]"
+          className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs hover:bg-[var(--primary-soft)]"
           aria-label="К началу цикла"
         >
           <RotateCcw className="h-4 w-4" />
@@ -306,7 +306,7 @@ export function NaKPumpVisual({ steps }: Props) {
               type="button"
               onClick={() => setSpeedIndex(index)}
               className={[
-                "rounded-lg border px-2 py-1 text-xs font-semibold",
+                "rounded-xl border px-2 py-1 text-xs font-semibold",
                 index === speedIndex
                   ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
                   : "border-[var(--border)] hover:border-[var(--primary)]",

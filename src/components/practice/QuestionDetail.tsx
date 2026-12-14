@@ -116,14 +116,14 @@ export function QuestionDetail({
             value={note}
             onChange={(event) => onNote(event.target.value)}
             rows={3}
-            className="w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm"
             placeholder="Что нужно запомнить по этому вопросу…"
           />
           <button
             type="button"
             disabled={noteSaving}
             onClick={onSaveNote}
-            className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
             {noteSaving ? "Сохранение…" : "Сохранить заметку"}

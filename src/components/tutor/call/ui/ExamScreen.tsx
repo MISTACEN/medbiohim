@@ -124,7 +124,7 @@ export function ExamScreen({ exam, onClose, title = "Экзаменатор", hi
         aria-describedby={hint ? hintId : undefined}
         tabIndex={-1}
         data-testid="exam-screen"
-        className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-contain bg-[var(--background)] focus:outline-none sm:h-[min(88dvh,44rem)] sm:max-h-[min(92dvh,44rem)] sm:w-[min(34rem,100%)] sm:rounded-3xl sm:border sm:border-[var(--border)] sm:bg-[var(--card)] sm:shadow-2xl"
+        className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-contain bg-[var(--background)] focus:outline-none sm:h-[min(88dvh,44rem)] sm:max-h-[min(92dvh,44rem)] sm:w-[min(34rem,100%)] sm:rounded-2xl sm:border sm:border-[var(--border)] sm:bg-[var(--card)] sm:shadow-2xl"
       >
         <div className="flex h-full min-h-0 flex-col pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] [@media(max-height:520px)]:pb-[max(0.5rem,env(safe-area-inset-bottom))] [@media(max-height:520px)]:pt-[max(0.5rem,env(safe-area-inset-top))] sm:pb-4 sm:pt-4">
           {children}

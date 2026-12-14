@@ -63,7 +63,7 @@ export default function ReferenceTab({
             aria-label={`Открыть ответ ${question.id}: ${question.question}`}
             className="flex min-h-11 w-full items-start gap-3 p-4 text-left"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-sm font-extrabold text-[var(--text)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-sm font-extrabold text-[var(--text)]">
               {question.id}
             </span>
             <span className="min-w-0 flex-1">

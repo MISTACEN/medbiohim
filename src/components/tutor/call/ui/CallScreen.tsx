@@ -186,7 +186,7 @@ export function CallScreen({ call, title, hint, onClose }: CallScreenProps) {
         aria-labelledby={titleId}
         aria-describedby={!unsupported && hint ? hintId : undefined}
         tabIndex={-1}
-        className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-contain bg-[var(--background)] focus:outline-none sm:h-[min(88dvh,44rem)] sm:max-h-[min(92dvh,44rem)] sm:w-[min(34rem,100%)] sm:rounded-3xl sm:border sm:border-[var(--border)] sm:bg-[var(--card)] sm:shadow-2xl"
+        className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-contain bg-[var(--background)] focus:outline-none sm:h-[min(88dvh,44rem)] sm:max-h-[min(92dvh,44rem)] sm:w-[min(34rem,100%)] sm:rounded-2xl sm:border sm:border-[var(--border)] sm:bg-[var(--card)] sm:shadow-2xl"
       >
         {/* safe-area сверху и снизу: на iPhone кнопки не уезжают под чёлку и
             домашний индикатор. В ландшафте отступы меньше — высота в дефиците. */}

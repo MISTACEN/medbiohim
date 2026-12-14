@@ -188,7 +188,7 @@ export default function BloodPreparationTrainer() {
       </div>
 
       {showAlgorithm ? (
-        <section className="rounded-3xl border border-indigo-100 bg-indigo-50/70 p-4 sm:p-5">
+        <section className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-sm font-extrabold text-indigo-950">Экспресс-алгоритм определения</div>
@@ -216,7 +216,7 @@ export default function BloodPreparationTrainer() {
         </button>
       )}
 
-      <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
         <div className="border-b border-[var(--border)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
             <span>Препарат {index + 1} из {CARDS.length}</span>

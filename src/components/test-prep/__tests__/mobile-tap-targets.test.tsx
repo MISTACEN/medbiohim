@@ -122,7 +122,7 @@ describe("44 px: шапка прохождения и переходы", () => {
   it("«Сохранить и выйти» и «Завершить/Сдать» в шапке", () => {
     const source = readSource(DIR, "RunHeader.tsx");
     expect(source).toContain("inline-flex h-11 w-11");
-    expect(source).toMatch(/min-h-11 items-center rounded-xl border border-indigo-300/);
+    expect(source).toMatch(/min-h-11 items-center rounded-xl border border-\[var\(--primary\)\]/);
   });
 
   it("экран контрольной попытки: те же 44 px и якорь вопроса", () => {

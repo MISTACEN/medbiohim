@@ -432,7 +432,7 @@ export function ConjugationListPanel({ className }: { className?: string }) {
                   <code className="break-all font-mono text-xs">{smiles}</code>
                   {card?.status === "ready" && <VerdictChip verdict={card.verdict} />}
                 </div>
-                <div className="mt-2 flex min-h-[130px] items-center justify-center rounded-lg bg-white p-1">
+                <div className="mt-2 flex min-h-[130px] items-center justify-center rounded-xl bg-white p-1">
                   {card?.status === "ready" && card.svg ? (
                     <div className="w-full [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: card.svg }} />
                   ) : card?.status === "ready" ? (

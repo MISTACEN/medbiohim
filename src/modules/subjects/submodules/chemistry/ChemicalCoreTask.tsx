@@ -208,7 +208,7 @@ export function ChemicalCoreTask({
               type="button"
               onClick={checkFormula}
               disabled={disabled || !formula.trim()}
-              className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+              className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               Проверить формулу
             </button>
@@ -240,7 +240,7 @@ export function ChemicalCoreTask({
               type="button"
               onClick={checkStructure}
               disabled={disabled || !drawnFormula}
-              className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+              className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               Проверить строение
             </button>
@@ -248,7 +248,7 @@ export function ChemicalCoreTask({
               type="button"
               onClick={resetStructure}
               disabled={disabled}
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
             >
               <Eraser className="h-3.5 w-3.5" /> Очистить рисунок
             </button>
@@ -275,7 +275,7 @@ export function ChemicalCoreTask({
             inputMode="decimal"
             placeholder={`Ответ, ${question.answer.unit}`}
             aria-label="Числовой ответ"
-            className="w-44 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-sm"
+            className="w-44 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-sm"
           />
           <span className="text-xs text-slate-500">{question.answer.unit}</span>
         </label>

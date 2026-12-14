@@ -145,7 +145,7 @@ export function PracticeFilters({
           <button
             type="button"
             onClick={onReset}
-            className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
+            className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
           >
             Сбросить
           </button>

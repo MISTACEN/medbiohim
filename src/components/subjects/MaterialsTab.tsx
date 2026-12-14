@@ -71,7 +71,7 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
           <summary className="cursor-pointer text-lg font-bold">
             Эмбриология: этапы развития
           </summary>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Десять стадий от гаметогенеза до плацентации: срок, механизм и термины, плюс режим
             определения стадии по описанию.
           </p>
@@ -97,7 +97,7 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
   return (
     <section className="card p-5">
       <h2 className="text-lg font-bold">Материалы</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-[var(--muted)]">
         {topicFilter
           ? visibleMaterials.length
             ? `${visibleMaterials.length} материалов по теме «${topicName}» — читаются прямо здесь, оригинал доступен отдельно.`
@@ -110,19 +110,19 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
       </p>
       {topicFilter && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--primary)]">
             <Link2 className="h-3.5 w-3.5" aria-hidden /> Фильтр по теме «{topicName}»
           </span>
           <Link
             href={allMaterialsHref()}
-            className="rounded-xl border px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+            className="rounded-xl border px-3 py-1.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--background)]"
             style={{ background: "var(--card)", borderColor: "var(--border)" }}
           >
             Все материалы
           </Link>
           <Link
             href={planTopicHref(topicFilter)}
-            className="text-xs font-semibold text-indigo-600 hover:underline"
+            className="text-xs font-semibold text-[var(--primary)] hover:underline"
           >
             ← К теме в плане
           </Link>
@@ -136,14 +136,14 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
               href={file.href}
               target="_blank"
               rel="noreferrer"
-              className="flex gap-3 rounded-xl border bg-slate-50 p-4 transition hover:border-indigo-300 hover:bg-white"
+              className="flex gap-3 rounded-xl border bg-[var(--background)] p-4 transition hover:border-[var(--primary)] hover:bg-white"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                 <FolderOpen className="h-5 w-5" />
               </span>
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug">{file.title}</span>
-                <span className="mt-1 block text-xs text-slate-500">{file.type}</span>
+                <span className="mt-1 block text-xs text-[var(--muted)]">{file.type}</span>
               </span>
             </a>
           ))}
@@ -162,21 +162,21 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
             const topicId = String(m.topic_id || "").trim();
             const topicTitle = String(m.topic_title || "").trim();
             return (
-              <article key={m.id} className="rounded-xl border bg-slate-50 p-4">
+              <article key={m.id} className="rounded-xl border bg-[var(--background)] p-4">
                 <div className="font-semibold leading-snug">{m.title}</div>
-                <div className="mt-1 text-xs text-slate-500">
+                <div className="mt-1 text-xs text-[var(--muted)]">
                   {materialTypeLabel(m.type)}
                   {fileName ? " · " + fileName : ""}
                 </div>
                 {topicId ? (
                   <Link
                     href={planTopicHref(topicId)}
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+                    className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline"
                   >
                     <Link2 className="h-3.5 w-3.5" aria-hidden /> {topicTitle ? `Тема: ${topicTitle}` : "Тема плана"}
                   </Link>
                 ) : null}
-                {preview && <p className="mt-2 line-clamp-2 text-sm text-slate-600">{preview}</p>}
+                {preview && <p className="mt-2 line-clamp-2 text-sm text-[var(--muted)]">{preview}</p>}
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -193,7 +193,7 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
                       rel="noreferrer"
                       title={fileName || undefined}
                       aria-label={`${originalLinkLabel(m.source)}${fileName ? ` «${fileName}»` : ` — ${m.title}`}`}
-                      className="inline-flex items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      className="inline-flex items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--background)]"
                     >
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden /> {originalLinkLabel(m.source)}
                     </a>
@@ -210,7 +210,7 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
           <button
             type="button"
             onClick={() => onSelectTab("tests")}
-            className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:border-indigo-300"
+            className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--primary)] hover:border-[var(--primary)]"
             style={{ background: "var(--card)", borderColor: "var(--border)" }}
           >
             Перейти к тестам

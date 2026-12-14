@@ -226,7 +226,7 @@ export default function IcalImportCard() {
                   <button
                     type="button"
                     onClick={() => void remove(item.id)}
-                    className="shrink-0 rounded-lg p-1.5 text-xs opacity-60 hover:opacity-100"
+                    className="shrink-0 rounded-xl p-1.5 text-xs opacity-60 hover:opacity-100"
                     aria-label="Удалить событие"
                     disabled={busy}
                   >

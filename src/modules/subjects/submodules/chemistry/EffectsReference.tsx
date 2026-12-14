@@ -41,7 +41,7 @@ function EffectBadge({ sign, strength }: { sign: string; strength?: string }) {
   return (
     <span
       className={
-        "inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-xs font-bold " +
+        "inline-flex items-center gap-1 rounded-xl border px-2 py-0.5 text-xs font-bold " +
         (EFFECT_STYLES[sign] || "border-[var(--border)] text-slate-700")
       }
     >
@@ -63,12 +63,12 @@ function EntryCard({ entry }: { entry: EffectEntry }) {
         {entry.inductive ? <EffectBadge sign={entry.inductive} strength={entry.inductiveStrength} /> : null}
         {entry.mesomeric ? <EffectBadge sign={entry.mesomeric} strength={entry.mesomericStrength} /> : null}
         {entry.orientation ? (
-          <span className="inline-flex items-center rounded-lg border border-[var(--border)] px-2 py-0.5 text-xs font-semibold text-slate-700">
+          <span className="inline-flex items-center rounded-xl border border-[var(--border)] px-2 py-0.5 text-xs font-semibold text-slate-700">
             ориентант {entry.orientation === "I" ? "I рода · орто/пара" : "II рода · мета"}
           </span>
         ) : null}
         {entry.reactivity ? (
-          <span className="inline-flex items-center rounded-lg border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted)]">
+          <span className="inline-flex items-center rounded-xl border border-[var(--border)] px-2 py-0.5 text-xs text-[var(--muted)]">
             {REACTIVITY_LABELS[entry.reactivity]}
           </span>
         ) : null}
@@ -97,7 +97,7 @@ export function EffectsReference({ className }: { className?: string }) {
         {EFFECT_THEORY.map((card) => (
           <article key={card.id} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
             <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-indigo-50 px-2 py-0.5 text-xs font-extrabold text-indigo-700">
+              <span className="rounded-xl bg-indigo-50 px-2 py-0.5 text-xs font-extrabold text-indigo-700">
                 {card.badge}
               </span>
               <h3 className="text-sm font-bold text-slate-900">{card.title}</h3>

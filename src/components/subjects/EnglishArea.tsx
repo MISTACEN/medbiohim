@@ -12,10 +12,10 @@ export function EnglishArea() {
     <section className="card space-y-3 p-4 sm:p-5">
       <div>
         <h2 className="text-lg font-bold">Топики и лексика</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Конспекты для подготовки к парам и зачёту: письмо, профессия, ДВГМУ, врач-биохимик.
           Тренажёр рецептов и термины — во вкладке «Рецепты» предмета{" "}
-          <Link href="/subjects/latin?tab=latin" className="font-semibold text-indigo-600 hover:underline">
+          <Link href="/subjects/latin?tab=latin" className="font-semibold text-[var(--primary)] hover:underline">
             латыни
           </Link>
           .

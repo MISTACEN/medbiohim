@@ -10,7 +10,7 @@ export function QuizKindSelect({ value, onChange }: { value: QuizKind; onChange:
       <select
         value={value}
         onChange={(event) => onChange(event.target.value as QuizKind)}
-        className="rounded-lg border px-2 py-1"
+        className="rounded-xl border px-2 py-1"
         data-testid="own-quiz-kind"
       >
         <option value="closed">варианты</option>

@@ -128,7 +128,7 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
           <button
             type="button"
             onClick={reloadList}
-            className="rounded-lg border border-[var(--status-critical-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"
+            className="rounded-xl border border-[var(--status-critical-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"
           >
             Повторить
           </button>
@@ -143,7 +143,7 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
           <button
             type="button"
             onClick={reloadSubjects}
-            className="rounded-lg border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)]"
+            className="rounded-xl border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)]"
           >
             Повторить
           </button>

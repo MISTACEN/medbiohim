@@ -5,7 +5,7 @@
  *
  * Один `role="tablist"` был скопирован трижды с разным видом и без клавиатуры:
  * закладки (крупные пилюли `rounded-xl px-4 py-2`), химическая лаборатория
- * (`rounded-lg border px-3 py-2`) и разделы предмета (своя `<nav>` с прокруткой).
+ * (`rounded-xl border px-3 py-2`) и разделы предмета (своя `<nav>` с прокруткой).
  * Здесь два первых вида — варианты одного компонента; разметка и `aria-*`
  * те же, что были, поэтому переключение не меняет картинку.
  *
@@ -52,7 +52,7 @@ const ITEM_CLASSES: Record<TabVariant, { base: string; active: string; idle: str
     idle: "border text-slate-600",
   },
   outline: {
-    base: "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm",
+    base: "inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-sm",
     active: "border-indigo-600 bg-indigo-600 font-semibold text-white",
     idle: "border-[var(--border)] hover:border-indigo-300",
   },

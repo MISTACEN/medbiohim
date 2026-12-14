@@ -64,9 +64,9 @@ export function GroupMembersPanel({ gm }: { gm: GroupManageView }) {
                   <span className="text-[11px] text-slate-500">{member.role_in_group === "starosta" ? "староста" : member.email || "студент"} · курс {member.course_number ?? "—"}{frozen ? " (заморожен)" : ""}</span>
                 </div>
                 <label htmlFor={subgroupId} className="sr-only">Подгруппа: {member.name}</label>
-                <input id={subgroupId} value={gm.subgroups[member.user_id] ?? ""} onChange={(event) => gm.setSubgroups((current) => ({ ...current, [member.user_id]: event.target.value }))} placeholder="Подгруппа" className="w-28 rounded-lg border border-[var(--border)] px-2 py-1 text-xs" />
-                <button type="button" onClick={() => void gm.saveSubgroup(member.user_id)} disabled={gm.busy === member.user_id} aria-label={`Сохранить подгруппу: ${member.name}`} className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold">Сохранить</button>
-                <button type="button" onClick={() => void gm.toggleCourseFreeze(member)} disabled={gm.courseBusy === member.user_id} aria-label={`${freezeLabel}: ${member.name}`} title="Академотпуск или второгодничество: курс перестанет пересчитываться 1 сентября" className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold disabled:opacity-50">{gm.courseBusy === member.user_id ? "…" : freezeLabel}</button>
+                <input id={subgroupId} value={gm.subgroups[member.user_id] ?? ""} onChange={(event) => gm.setSubgroups((current) => ({ ...current, [member.user_id]: event.target.value }))} placeholder="Подгруппа" className="w-28 rounded-xl border border-[var(--border)] px-2 py-1 text-xs" />
+                <button type="button" onClick={() => void gm.saveSubgroup(member.user_id)} disabled={gm.busy === member.user_id} aria-label={`Сохранить подгруппу: ${member.name}`} className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold">Сохранить</button>
+                <button type="button" onClick={() => void gm.toggleCourseFreeze(member)} disabled={gm.courseBusy === member.user_id} aria-label={`${freezeLabel}: ${member.name}`} title="Академотпуск или второгодничество: курс перестанет пересчитываться 1 сентября" className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold disabled:opacity-50">{gm.courseBusy === member.user_id ? "…" : freezeLabel}</button>
               </div>
             );
           })}
@@ -90,8 +90,8 @@ export function GroupJoinRequestsPanel({ gm }: { gm: GroupManageView }) {
                 <b className="block truncate">{join.name}</b>
                 <span className="text-[11px] text-slate-500">{join.message || "без комментария"}</span>
               </div>
-              <button type="button" onClick={() => void gm.reviewJoin(join.id, true)} disabled={gm.busy === join.id} aria-label={`Принять заявку: ${join.name}`} className="rounded-lg bg-[var(--status-ok-fg)] px-2 py-1 text-xs font-semibold text-[var(--status-solid-ink)]">Принять</button>
-              <button type="button" onClick={() => void gm.reviewJoin(join.id, false)} disabled={gm.busy === join.id} aria-label={`Отклонить заявку: ${join.name}`} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold"><X className="h-3 w-3" />Отклонить</button>
+              <button type="button" onClick={() => void gm.reviewJoin(join.id, true)} disabled={gm.busy === join.id} aria-label={`Принять заявку: ${join.name}`} className="rounded-xl bg-[var(--status-ok-fg)] px-2 py-1 text-xs font-semibold text-[var(--status-solid-ink)]">Принять</button>
+              <button type="button" onClick={() => void gm.reviewJoin(join.id, false)} disabled={gm.busy === join.id} aria-label={`Отклонить заявку: ${join.name}`} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold"><X className="h-3 w-3" />Отклонить</button>
             </div>
           ))}
         </div>
@@ -111,7 +111,7 @@ export function GroupWorkshopPanel({ gm }: { gm: GroupManageView }) {
           {items.map((item: any) => (
             <div key={item.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] p-2 text-sm">
               <div className="min-w-0 flex-1"><b className="block truncate">{item.title}</b><span className="text-[11px] text-slate-500">{item.kind} · {item.status}</span></div>
-              <button type="button" onClick={() => void gm.curateWorkshop(item.id, item.status !== "hidden")} disabled={gm.busy === item.id} aria-label={`${item.status === "hidden" ? "Показать" : "Скрыть"} материал: ${item.title}`} className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold">{item.status === "hidden" ? "Показать" : "Скрыть"}</button>
+              <button type="button" onClick={() => void gm.curateWorkshop(item.id, item.status !== "hidden")} disabled={gm.busy === item.id} aria-label={`${item.status === "hidden" ? "Показать" : "Скрыть"} материал: ${item.title}`} className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold">{item.status === "hidden" ? "Показать" : "Скрыть"}</button>
             </div>
           ))}
         </div>
@@ -135,10 +135,10 @@ export function GroupHomeworkPanel({ gm }: { gm: GroupManageView }) {
             return (
               <div key={homework.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] p-2 text-sm">
                 <label htmlFor={titleId} className="sr-only">Название ДЗ: {homework.title || "без названия"}</label>
-                <input id={titleId} value={draft?.title ?? ""} onChange={(event) => gm.setHomeworkDrafts((current) => ({ ...current, [homework.id]: { ...(current[homework.id] || { due: "" }), title: event.target.value } }))} className="min-w-[180px] flex-1 rounded-lg border border-[var(--border)] px-2 py-1" />
+                <input id={titleId} value={draft?.title ?? ""} onChange={(event) => gm.setHomeworkDrafts((current) => ({ ...current, [homework.id]: { ...(current[homework.id] || { due: "" }), title: event.target.value } }))} className="min-w-[180px] flex-1 rounded-xl border border-[var(--border)] px-2 py-1" />
                 <label htmlFor={dueId} className="sr-only">Срок сдачи ДЗ: {homework.title || "без названия"}</label>
-                <input id={dueId} type="date" value={draft?.due ?? ""} onChange={(event) => gm.setHomeworkDrafts((current) => ({ ...current, [homework.id]: { ...(current[homework.id] || { title: "" }), due: event.target.value } }))} className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs" />
-                <button type="button" onClick={() => void gm.saveHomework(homework.id)} disabled={gm.busy === homework.id} aria-label={`Сохранить ДЗ: ${homework.title || "без названия"}`} className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold">Сохранить</button>
+                <input id={dueId} type="date" value={draft?.due ?? ""} onChange={(event) => gm.setHomeworkDrafts((current) => ({ ...current, [homework.id]: { ...(current[homework.id] || { title: "" }), due: event.target.value } }))} className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs" />
+                <button type="button" onClick={() => void gm.saveHomework(homework.id)} disabled={gm.busy === homework.id} aria-label={`Сохранить ДЗ: ${homework.title || "без названия"}`} className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold">Сохранить</button>
               </div>
             );
           })}

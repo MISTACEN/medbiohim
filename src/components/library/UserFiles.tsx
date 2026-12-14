@@ -118,7 +118,7 @@ function Reader({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--primary)]"
+              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--primary)]"
             >
               <Download className="h-3.5 w-3.5" /> Скачать
             </a>
@@ -127,7 +127,7 @@ function Reader({
             type="button"
             onClick={onClose}
             aria-label="Закрыть читатель"
-            className="rounded-lg border border-[var(--border)] p-1.5 hover:bg-[var(--primary-soft)]"
+            className="rounded-xl border border-[var(--border)] p-1.5 hover:bg-[var(--primary-soft)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -193,20 +193,20 @@ function Reader({
               value={bookmarkLabel}
               onChange={(event) => setBookmarkLabel(event.target.value)}
               placeholder="Название темы"
-              className="min-w-0 flex-1 rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-1.5 text-sm outline-none focus:border-[var(--primary)]"
+              className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-transparent px-2.5 py-1.5 text-sm outline-none focus:border-[var(--primary)]"
             />
             <input
               value={bookmarkPosition}
               onChange={(event) => setBookmarkPosition(event.target.value)}
               placeholder="стр."
               aria-label="Страница закладки"
-              className="w-16 rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm outline-none focus:border-[var(--primary)]"
+              className="w-16 rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm outline-none focus:border-[var(--primary)]"
             />
             <button
               type="button"
               onClick={addBookmark}
               disabled={!bookmarkLabel.trim()}
-              className="rounded-lg bg-[var(--primary)] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+              className="rounded-xl bg-[var(--primary)] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
             >
               Добавить
             </button>
@@ -253,7 +253,7 @@ function Reader({
         <button
           type="button"
           onClick={() => onPatch({ notes })}
-          className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--primary)]"
+          className="mt-1.5 inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--primary)]"
         >
           <Check className="h-3.5 w-3.5" /> Сохранить заметку
         </button>
@@ -362,7 +362,7 @@ export default function UserFiles() {
             accept={ACCEPT}
             disabled={uploading || !user}
             onChange={(event) => void handleUpload(event.target.files?.[0] ?? null)}
-            className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--primary)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white disabled:opacity-50"
+            className="block w-full text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-[var(--primary)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white disabled:opacity-50"
           />
           <p className="text-[11px] leading-5 text-[var(--muted)]">
             PDF, DOC/DOCX, TXT или изображение до 12 МБ. Файл хранится в аккаунте и доступен только вам.
@@ -383,7 +383,7 @@ export default function UserFiles() {
               id="library-subject"
               value={subjectSlug}
               onChange={(event) => setSubjectSlug(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-sm outline-none focus:border-[var(--primary)]"
+              className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-2.5 py-2 text-sm outline-none focus:border-[var(--primary)]"
             >
               {SUBJECT_OPTIONS.map((option) => (
                 <option key={option.slug || "none"} value={option.slug}>{option.label}</option>
@@ -400,7 +400,7 @@ export default function UserFiles() {
               value={collectionDraft}
               onChange={(event) => setCollectionDraft(event.target.value)}
               placeholder="Например, к зачёту"
-              className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-sm outline-none focus:border-[var(--primary)]"
+              className="mt-1 w-full rounded-xl border border-[var(--border)] bg-transparent px-2.5 py-2 text-sm outline-none focus:border-[var(--primary)]"
             />
             <datalist id="library-collections">
               {collections.map((name) => <option key={name} value={name} />)}
@@ -447,7 +447,7 @@ export default function UserFiles() {
               value={collection}
               onChange={(event) => setCollection(event.target.value)}
               aria-label="Фильтр по коллекции"
-              className="rounded-lg border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs"
+              className="rounded-xl border border-[var(--border)] bg-transparent px-2.5 py-2 text-xs"
             >
               <option value="">Все коллекции</option>
               {collections.map((name) => <option key={name} value={name}>{name}</option>)}
@@ -490,7 +490,7 @@ export default function UserFiles() {
                       <button
                         type="button"
                         onClick={() => setOpenId(openId === file.id ? null : file.id)}
-                        className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--primary)]"
+                        className="rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold hover:border-[var(--primary)]"
                       >
                         {openId === file.id ? "Свернуть" : "Читать"}
                       </button>
@@ -498,7 +498,7 @@ export default function UserFiles() {
                         type="button"
                         onClick={() => handleRemove(file)}
                         aria-label={`Убрать ${file.name} из библиотеки`}
-                        className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-red-300 hover:text-red-600"
+                        className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-red-300 hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

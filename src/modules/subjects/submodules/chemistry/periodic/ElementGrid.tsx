@@ -61,7 +61,7 @@ export function ElementGrid({ controller }: { controller: PeriodicTableControlle
             <div
               key={`f-block-placeholder-${placeholder.period}`}
               aria-hidden="true"
-              className="flex flex-col items-center justify-center rounded-lg border border-dashed text-center text-[9px] leading-tight"
+              className="flex flex-col items-center justify-center rounded-xl border border-dashed text-center text-[9px] leading-tight"
               style={{
                 gridRow: placeholder.period + 1,
                 gridColumn: 4,

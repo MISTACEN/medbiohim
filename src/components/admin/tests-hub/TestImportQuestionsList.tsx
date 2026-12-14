@@ -26,7 +26,7 @@ export function TestImportQuestionsList({ page }: { page: TestImportController }
       {previewExpanded && (
         <div className="space-y-4">
           {attestation.stages?.[0]?.items.map((item, itemIdx) => (
-            <div key={item.id} className="space-y-2 rounded-lg bg-slate-50 p-3">
+            <div key={item.id} className="space-y-2 rounded-xl bg-slate-50 p-3">
               <textarea
                 className={inputClass}
                 rows={2}

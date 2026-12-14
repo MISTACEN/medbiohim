@@ -74,7 +74,7 @@ export default function QuestionCalculator({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => void toggle()}
-        className="mt-3 ml-1.5 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-indigo-300 hover:bg-indigo-50"
+        className="mt-3 ml-1.5 inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]"
         data-testid="question-calculator"
       >
         <Calculator className="h-3.5 w-3.5" />
@@ -82,13 +82,13 @@ export default function QuestionCalculator({ text }: { text: string }) {
       </button>
 
       {open && (
-        <div className="mt-2 rounded-xl border border-indigo-100 bg-indigo-50/40 p-3" data-testid="question-calculator-panel">
+        <div className="mt-2 rounded-xl border border-indigo-100 bg-[var(--primary-soft)]/40 p-3" data-testid="question-calculator-panel">
           {numbers.length > 0 && (
-            <p className="mb-2 text-[11px] text-slate-500">Числа из условия: {numbers.join(", ")} — подставлю в поля, если подходят по диапазону</p>
+            <p className="mb-2 text-[11px] text-[var(--muted)]">Числа из условия: {numbers.join(", ")} — подставлю в поля, если подходят по диапазону</p>
           )}
           <div className="flex flex-wrap items-end gap-2">
             <label className="text-xs">
-              <span className="mb-1 block text-slate-500">Калькулятор</span>
+              <span className="mb-1 block text-[var(--muted)]">Калькулятор</span>
               <select
                 value={chosen}
                 onChange={(event) => choose(event.target.value)}
@@ -100,7 +100,7 @@ export default function QuestionCalculator({ text }: { text: string }) {
             </label>
             {(current?.fields || []).map((field) => (
               <label key={field.key} className="text-xs">
-                <span className="mb-1 block text-slate-500">{field.label}</span>
+                <span className="mb-1 block text-[var(--muted)]">{field.label}</span>
                 <input
                   type="number"
                   inputMode="decimal"

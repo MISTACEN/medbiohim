@@ -180,7 +180,7 @@ export default function TopicPractice({
 
   if (loading) {
     return (
-      <div className="mt-4 flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">
+      <div className="mt-4 flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--background)] px-4 py-6 text-sm text-[var(--muted)]">
         <Loader2 className="h-4 w-4 animate-spin" /> Собираю тренировку по теме…
       </div>
     );
@@ -191,10 +191,10 @@ export default function TopicPractice({
       <div className="mt-4 rounded-2xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-4 text-sm text-[var(--status-warn-fg)]">
         <p>{error}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
+          <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--primary-solid)] px-4 text-xs font-bold text-white">
             <RotateCcw className="h-4 w-4" /> Попробовать снова
           </button>
-          <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700">
+          <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--border)] bg-white px-4 text-xs font-bold text-[var(--muted)]">
             Вернуться к банку
           </button>
         </div>
@@ -207,13 +207,13 @@ export default function TopicPractice({
     const total = answered.length;
     const percent = total ? Math.round((right / total) * 100) : 0;
     return (
-      <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-5" data-testid="practice-summary">
-        <h3 className="text-base font-bold text-slate-900">{marathon ? "Марафон по слабым темам" : `Тренировка по теме «${topicTitle}»`}</h3>
-        <p className="mt-1 text-sm text-slate-500">
-          Верно <strong className="text-slate-900">{right}</strong> из {total} · {percent}%.
+      <div className="mt-4 rounded-2xl border border-[var(--border)] bg-white p-5" data-testid="practice-summary">
+        <h3 className="text-base font-bold text-[var(--text)]">{marathon ? "Марафон по слабым темам" : `Тренировка по теме «${topicTitle}»`}</h3>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          Верно <strong className="text-[var(--text)]">{right}</strong> из {total} · {percent}%.
         </p>
-        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-          <div className="h-full rounded-full bg-indigo-600" style={{ width: `${percent}%` }} />
+        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--background)]">
+          <div className="h-full rounded-full bg-[var(--primary-solid)]" style={{ width: `${percent}%` }} />
         </div>
         {wrongLog.length > 0 && (
           // Итог серии — не только цифра: сразу видно, где ошибся, и одна
@@ -259,7 +259,7 @@ export default function TopicPractice({
                     : "Не удалось создать карточки",
                 );
               }}
-              className="ml-2 mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700"
+              className="ml-2 mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border)] bg-white px-4 text-xs font-bold text-[var(--muted)]"
               data-testid="practice-cards-from-wrong"
             >
               {cardsBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Карточки по ошибкам
@@ -268,10 +268,10 @@ export default function TopicPractice({
           </div>
         )}
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
+          <button type="button" onClick={() => void load()} className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--primary-solid)] px-4 text-xs font-bold text-white">
             <RotateCcw className="h-4 w-4" /> Ещё раз
           </button>
-          <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-full border border-slate-300 bg-white px-4 text-xs font-bold text-slate-700">
+          <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-full border border-[var(--border)] bg-white px-4 text-xs font-bold text-[var(--muted)]">
             Вернуться к банку
           </button>
         </div>
@@ -282,18 +282,18 @@ export default function TopicPractice({
   if (!current) return null;
 
   return (
-    <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" data-testid="topic-practice">
+    <div className="mt-4 rounded-2xl border border-[var(--border)] bg-white p-4 sm:p-5" data-testid="topic-practice">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">{marathon ? "Марафон по провалам" : `Тренировка · ${topicTitle}`}</p>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">{marathon ? "Марафон по провалам" : `Тренировка · ${topicTitle}`}</p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
             {marathon ? `Осталось ${items.length - index}` : `Вопрос ${index + 1} из ${items.length}`} · верно {right}
           </p>
           {/* Размер сессии: 10 — на перемене, 30 — к зачёту. Переключение
               перезапускает набор, потому что вопросы «новые» выдаются сервером. */}
           {!marathon && (
             <div className="mt-2 flex items-center gap-1.5" role="group" aria-label="Сколько вопросов в тренировке">
-              <span className="text-[11px] text-slate-500">Вопросов:</span>
+              <span className="text-[11px] text-[var(--muted)]">Вопросов:</span>
               {[10, 20, 30].map((value) => (
                 <button
                   key={value}
@@ -306,7 +306,7 @@ export default function TopicPractice({
                   }}
                   className={
                     "inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 text-xs font-bold " +
-                    (size === value ? "bg-indigo-600 text-white" : "border border-slate-200 text-slate-600")
+                    (size === value ? "bg-[var(--primary-solid)] text-white" : "border border-[var(--border)] text-[var(--muted)]")
                   }
                 >
                   {value}
@@ -315,13 +315,13 @@ export default function TopicPractice({
             </div>
           )}
         </div>
-        <button type="button" onClick={onClose} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-slate-200 text-slate-500" aria-label="Закрыть тренировку">
+        <button type="button" onClick={onClose} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted)]" aria-label="Закрыть тренировку">
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-        <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${(index / items.length) * 100}%` }} />
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[var(--background)]">
+        <div className="h-full rounded-full bg-[var(--primary-solid)] transition-all" style={{ width: `${(index / items.length) * 100}%` }} />
       </div>
 
       {/* Крючок есть только у темы: в марафоне по провалам его нет. */}
@@ -329,7 +329,7 @@ export default function TopicPractice({
 
       <CaseStem data={(current as { case?: CaseStemData }).case} />
 
-      <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-slate-900">{current.stem}</p>
+      <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-[var(--text)]">{current.stem}</p>
 
       {/* Структура или электронограмма к вопросу: в химии без рисунка вопрос
           «что изображено» нерешаем, а банк этот рисунок уже показывал. */}
@@ -351,7 +351,7 @@ export default function TopicPractice({
           value={shortAnswer}
           onChange={(event) => setShortAnswer(event.target.value)}
           placeholder="Ответ: цифры или слово"
-          className="mt-3 min-h-[48px] w-full rounded-xl border border-slate-200 bg-white px-3 text-base text-slate-900 outline-none focus:border-indigo-400"
+          className="mt-3 min-h-[48px] w-full rounded-xl border border-[var(--border)] bg-white px-3 text-base text-[var(--text)] outline-none focus:border-indigo-400"
           data-testid="practice-short-input"
           aria-label={current.stem}
         />
@@ -363,7 +363,7 @@ export default function TopicPractice({
           onChange={(event) => setShortAnswer(event.target.value)}
           rows={5}
           placeholder="Ответ своими словами: механизм, звенья, что за чем…"
-          className="mt-3 min-h-[120px] w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-indigo-400"
+          className="mt-3 min-h-[120px] w-full resize-y rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-base text-[var(--text)] outline-none focus:border-indigo-400"
           data-testid="practice-long-input"
           aria-label={current.stem}
         />
@@ -379,8 +379,8 @@ export default function TopicPractice({
             "flex min-h-[48px] w-full items-start gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition",
             showRight ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
               : showWrong ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
-                : isPicked ? "border-indigo-600 bg-indigo-50 text-indigo-900"
-                  : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50",
+                : isPicked ? "border-indigo-600 bg-[var(--primary-soft)] text-indigo-900"
+                  : "border-[var(--border)] bg-white text-[var(--text)] hover:bg-[var(--background)]",
           ].join(" ");
           return (
             <button key={option.index} type="button" onClick={() => toggleOption(option.index)} className={className} aria-pressed={isPicked} data-testid={`practice-option-${option.index}`}>
@@ -399,14 +399,14 @@ export default function TopicPractice({
           type="button"
           onClick={() => void submit()}
           disabled={submitting || (needsText ? !shortAnswer.trim() : selected.length === 0)}
-          className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
+          className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 text-sm font-bold text-white disabled:opacity-50 sm:w-auto"
           data-testid="practice-check"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Проверить ответ
         </button>
       ) : (
-        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-          <p className={"flex items-center gap-2 text-sm font-bold " + (verdict.is_correct === true ? "text-[var(--status-ok-fg)]" : verdict.is_correct === false ? "text-[var(--status-critical-fg)]" : "text-slate-700")}>
+        <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+          <p className={"flex items-center gap-2 text-sm font-bold " + (verdict.is_correct === true ? "text-[var(--status-ok-fg)]" : verdict.is_correct === false ? "text-[var(--status-critical-fg)]" : "text-[var(--muted)]")}>
             {verdict.is_correct === true ? <CheckCircle2 className="h-4 w-4" /> : verdict.is_correct === false ? <XCircle className="h-4 w-4" /> : null}
             {verdict.is_correct === true
               ? "Верно"
@@ -415,18 +415,18 @@ export default function TopicPractice({
                 : "Сверьте с эталоном"}
           </p>
           {verdict.feedback && (
-            <p className="mt-1 text-sm text-slate-700" data-testid="practice-feedback">
+            <p className="mt-1 text-sm text-[var(--muted)]" data-testid="practice-feedback">
               <span className="font-bold">Разбор:</span> {verdict.feedback}
             </p>
           )}
           {verdict.answer_display && (
-            <p className="mt-1 whitespace-pre-line text-sm text-slate-700" data-testid="practice-answer">
+            <p className="mt-1 whitespace-pre-line text-sm text-[var(--muted)]" data-testid="practice-answer">
               <span className="font-bold">Эталон:</span> {verdict.answer_display}
             </p>
           )}
-          {verdict.explanation && <p className="mt-1 text-sm text-slate-600">{verdict.explanation}</p>}
-          {verdict.answer_hidden && <p className="mt-1 text-sm text-slate-500">Эталон скрыт: идёт контрольная по этому вопросу.</p>}
-          <button type="button" onClick={next} data-testid="practice-next" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white">
+          {verdict.explanation && <p className="mt-1 text-sm text-[var(--muted)]">{verdict.explanation}</p>}
+          {verdict.answer_hidden && <p className="mt-1 text-sm text-[var(--muted)]">Эталон скрыт: идёт контрольная по этому вопросу.</p>}
+          <button type="button" onClick={next} data-testid="practice-next" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--primary-solid)] px-4 text-xs font-bold text-white">
             {index + 1 < items.length ? "Следующий вопрос" : "Итоги"} <ArrowRight className="h-4 w-4" />
           </button>
         </div>

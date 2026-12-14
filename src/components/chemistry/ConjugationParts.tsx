@@ -112,7 +112,7 @@ export function StructureFigure({
         <span className={`inline-block h-2.5 w-2.5 rounded-full ${swatch}`} aria-hidden />
         {caption}
       </figcaption>
-      <div className="mt-1 flex min-h-[180px] items-center justify-center rounded-lg bg-white p-1">
+      <div className="mt-1 flex min-h-[180px] items-center justify-center rounded-xl bg-white p-1">
         <div
           role="img"
           aria-label={`Структура: ${caption}`}
@@ -280,7 +280,7 @@ export function OrbitalLegend() {
       </div>
 
       <div className="mt-2 grid gap-2 sm:grid-cols-3">
-        <div className="rounded-lg border border-[var(--border)] p-2">
+        <div className="rounded-xl border border-[var(--border)] p-2">
           <svg viewBox="0 0 200 118" role="img" aria-label="σ-перекрытие: орбитали лоб в лоб" className="h-auto w-full">
             <circle cx="46" cy="52" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
             <circle cx="154" cy="52" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
@@ -294,7 +294,7 @@ export function OrbitalLegend() {
           <p className="mt-1 text-[11px] text-[var(--muted)]">Стрелка — ось σ-связи. Вращение свободное, сопряжения нет.</p>
         </div>
 
-        <div className="rounded-lg border border-[var(--border)] p-2">
+        <div className="rounded-xl border border-[var(--border)] p-2">
           <svg viewBox="0 0 200 118" role="img" aria-label="π-перекрытие: p-орбитали бок о бок" className="h-auto w-full">
             <circle cx="72" cy="52" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
             <circle cx="128" cy="52" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
@@ -309,7 +309,7 @@ export function OrbitalLegend() {
           <p className="mt-1 text-[11px] text-[var(--muted)]">Стрелка — боковое перекрывание p-орбиталей двойной связи.</p>
         </div>
 
-        <div className="rounded-lg border border-[var(--border)] p-2">
+        <div className="rounded-xl border border-[var(--border)] p-2">
           <svg viewBox="0 0 200 118" role="img" aria-label="p-орбиталь гетероатома с неподелённой парой" className="h-auto w-full">
             <circle cx="44" cy="52" r="12" fill="var(--card)" stroke="var(--text)" strokeWidth="1.5" />
             <ellipse cx="98" cy="52" rx="24" ry="19" fill="var(--status-info-fg)" opacity="0.3" stroke="var(--status-info-fg)" strokeWidth="1.5" />

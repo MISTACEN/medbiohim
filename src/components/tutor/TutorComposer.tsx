@@ -11,7 +11,7 @@ import type { TutorChatView } from "./useTutorChat";
 export function TutorComposer({ chat }: { chat: TutorChatView }) {
   return (
     <div className="border-t border-[var(--border)] p-3 sm:p-4">
-      {chat.error&&<div className="mb-2 rounded-lg bg-[var(--status-critical-bg)] px-3 py-2 text-sm text-[var(--status-critical-fg)]">{chat.error}</div>}
+      {chat.error&&<div className="mb-2 rounded-xl bg-[var(--status-critical-bg)] px-3 py-2 text-sm text-[var(--status-critical-fg)]">{chat.error}</div>}
       {chat.attachFile&&(
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1 font-semibold text-[var(--primary)]">
@@ -26,7 +26,7 @@ export function TutorComposer({ chat }: { chat: TutorChatView }) {
         <div className="mb-2 flex flex-wrap gap-2">
           {chat.images.map((img,i)=>(
             <div key={i} className="relative">
-              <img loading="lazy" decoding="async" src={img} alt={"фото "+(i+1)} className="h-16 w-16 rounded-lg border border-[var(--border)] object-cover"/>
+              <img loading="lazy" decoding="async" src={img} alt={"фото "+(i+1)} className="h-16 w-16 rounded-xl border border-[var(--border)] object-cover"/>
               <button type="button" onClick={()=>chat.setImages((cur)=>cur.filter((_,j)=>j!==i))} className="absolute -right-1.5 -top-1.5 rounded-full bg-[var(--status-critical-fg)] p-0.5 text-[var(--status-solid-ink)]" aria-label="Убрать фото"><X className="h-3 w-3"/></button>
             </div>
           ))}

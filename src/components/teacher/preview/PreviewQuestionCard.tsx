@@ -106,14 +106,14 @@ export function PreviewQuestionCard({ view }: { view: TeacherPreviewView }) {
               <button
                 type="button"
                 onClick={() => view.setOpenVerdicts((v) => ({ ...v, [q.id]: "correct" }))}
-                className="rounded-lg border border-[var(--status-ok-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-ok-fg)]"
+                className="rounded-xl border border-[var(--status-ok-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-ok-fg)]"
               >
                 Я оцениваю ответ как верный
               </button>
               <button
                 type="button"
                 onClick={() => view.setOpenVerdicts((v) => ({ ...v, [q.id]: "wrong" }))}
-                className="rounded-lg border border-[var(--status-critical-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"
+                className="rounded-xl border border-[var(--status-critical-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"
               >
                 Как неверный
               </button>

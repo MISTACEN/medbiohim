@@ -82,7 +82,7 @@ export function SiteFeedbackButton() {
               <h2 className="flex items-center gap-2 text-lg font-bold">
                 <Flag className="h-5 w-5" style={{ color: "var(--status-warn-fg)" }} /> Жалоба на ошибку на сайте
               </h2>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-1 hover:bg-slate-100" aria-label="Закрыть">
+              <button type="button" onClick={() => setOpen(false)} className="rounded-xl p-1 hover:bg-[var(--background)]" aria-label="Закрыть">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -113,7 +113,7 @@ export function SiteFeedbackButton() {
               maxLength={2000}
               autoFocus
             />
-            {result && <div className="text-sm text-indigo-700">{result}</div>}
+            {result && <div className="text-sm text-[var(--primary)]">{result}</div>}
             <button
               type="button"
               disabled={busy || !message.trim()}

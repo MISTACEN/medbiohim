@@ -190,7 +190,7 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
               setQuery("");
               inputRef.current?.focus();
             }}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-xl p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-3.5 w-3.5" />
           </button>

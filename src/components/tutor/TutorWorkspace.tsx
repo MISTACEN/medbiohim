@@ -169,7 +169,7 @@ export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string } = {
               <button
                 type="button"
                 onClick={() => chat.setMobileList(true)}
-                className="rounded-lg p-2 hover:bg-[var(--background)] lg:hidden"
+                className="rounded-xl p-2 hover:bg-[var(--background)] lg:hidden"
                 aria-label="К списку чатов"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -199,7 +199,7 @@ export function TutorWorkspace({ initialPrompt }: { initialPrompt?: string } = {
                         : "Быстрее, без поиска по лекциям"
                     }
                     className={
-                      "rounded-lg px-2.5 py-1.5 font-semibold transition " +
+                      "rounded-xl px-2.5 py-1.5 font-semibold transition " +
                       (chat.mode === value ? "bg-[var(--primary)] text-white" : "text-[var(--muted)] hover:text-[var(--primary)]")
                     }
                   >

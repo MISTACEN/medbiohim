@@ -52,7 +52,7 @@ export function PunnettTrainer() {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -121,7 +121,7 @@ export function PunnettTrainer() {
         </div>
       ) : (
         <>
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
             <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">
               Шаг 1. Гаметы родителей
             </h3>
@@ -154,7 +154,7 @@ export function PunnettTrainer() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
             <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">
               Шаг 2. Решётка Пеннета
             </h3>
@@ -201,7 +201,7 @@ export function PunnettTrainer() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
               <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-500">
                 <Sigma className="h-4 w-4" /> Шаг 3а. Расщепление по генотипам
               </h3>
@@ -219,7 +219,7 @@ export function PunnettTrainer() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+            <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
               <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-slate-500">
                 <Sigma className="h-4 w-4" /> Шаг 3б. Расщепление по фенотипам
               </h3>

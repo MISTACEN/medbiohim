@@ -37,11 +37,11 @@ export function TeachersTestsSection({
         value={testFilter}
         onChange={(event) => onTestFilter(event.target.value)}
         placeholder="Поиск теста по названию…"
-        className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm md:max-w-md"
+        className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm md:max-w-md"
         style={{ borderColor: "var(--border)" }}
       />
       <div
-        className="max-h-72 space-y-1 overflow-y-auto rounded-lg border p-2"
+        className="max-h-72 space-y-1 overflow-y-auto rounded-xl border p-2"
         style={{ borderColor: "var(--border)" }}
       >
         {visibleTests.slice(0, 200).map((test) => (
@@ -65,7 +65,7 @@ export function TeachersTestsSection({
               disabled={busy}
               onChange={(event) => onSetOwner(test, event.target.value)}
               aria-label={`Автор теста «${test.title}»`}
-              className="max-w-[190px] rounded-lg border bg-transparent px-2 py-1 text-xs"
+              className="max-w-[190px] rounded-xl border bg-transparent px-2 py-1 text-xs"
               style={{ borderColor: "var(--border)" }}
             >
               <option value="">— без автора —</option>

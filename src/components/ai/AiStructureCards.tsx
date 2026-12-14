@@ -62,7 +62,7 @@ export function AiStructureCards({ tokens, className }: { tokens: AiStructureTok
           {tokens.map((token, index) => {
             const item = rendered[index];
             return (
-              <figure key={token.smiles} className="rounded-lg border border-[var(--border)] p-2">
+              <figure key={token.smiles} className="rounded-xl border border-[var(--border)] p-2">
                 <figcaption className="mb-1 text-[11px] leading-snug text-[var(--muted-foreground)]">
                   {token.label || token.smiles}
                 </figcaption>

@@ -96,7 +96,7 @@ export function TestQuestionModal({ page, draft }: Props) {
                       role={draft.type === "mcq" ? "radio" : "checkbox"}
                       aria-checked={option.correct}
                       aria-label={"Пометить вариант " + (index + 1) + " правильным"}
-                      className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border text-sm font-bold transition " + (option.correct ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-slate-200 bg-white text-slate-400 hover:bg-slate-50")}
+                      className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm font-bold transition " + (option.correct ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-slate-200 bg-white text-slate-400 hover:bg-slate-50")}
                       onClick={() => updateOption(index, { correct: !option.correct })}
                     >
                       <Check className="h-4 w-4" />
@@ -112,7 +112,7 @@ export function TestQuestionModal({ page, draft }: Props) {
                   <button
                     type="button"
                     aria-label={"Удалить вариант " + (index + 1)}
-                    className="rounded-lg bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)]"
+                    className="rounded-xl bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)]"
                     onClick={() => removeOption(index)}
                   >
                     <Trash2 className="h-4 w-4" />

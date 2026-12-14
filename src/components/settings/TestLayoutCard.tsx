@@ -30,15 +30,15 @@ export function TestLayoutCard({ trainerLayout, onSelect }: TestLayoutCardProps)
               <div className="mb-3 rounded-xl border bg-white p-2">
                 {id === "sidebar" && (
                   <div className="grid grid-cols-[28%_1fr] gap-2">
-                    <div className="space-y-1 rounded-lg bg-slate-100 p-2"><span className="block h-2 rounded bg-indigo-300" /><span className="block h-2 rounded bg-[var(--status-ok-fg)]" /><span className="block h-2 rounded bg-slate-300" /><span className="block h-2 rounded bg-slate-300" /></div>
-                    <div className="space-y-2"><span className="block h-3 w-1/2 rounded bg-slate-200" /><span className="block h-14 rounded-lg bg-slate-100" /><span className="block h-3 rounded bg-slate-200" /></div>
+                    <div className="space-y-1 rounded-xl bg-slate-100 p-2"><span className="block h-2 rounded bg-indigo-300" /><span className="block h-2 rounded bg-[var(--status-ok-fg)]" /><span className="block h-2 rounded bg-slate-300" /><span className="block h-2 rounded bg-slate-300" /></div>
+                    <div className="space-y-2"><span className="block h-3 w-1/2 rounded bg-slate-200" /><span className="block h-14 rounded-xl bg-slate-100" /><span className="block h-3 rounded bg-slate-200" /></div>
                   </div>
                 )}
                 {id === "list" && (
-                  <div className="space-y-1.5"><span className="block h-8 rounded-lg bg-slate-100" /><span className="block h-8 rounded-lg bg-slate-100" /><span className="block h-8 rounded-lg bg-slate-100" /></div>
+                  <div className="space-y-1.5"><span className="block h-8 rounded-xl bg-slate-100" /><span className="block h-8 rounded-xl bg-slate-100" /><span className="block h-8 rounded-xl bg-slate-100" /></div>
                 )}
                 {id === "top" && (
-                  <div className="space-y-2"><div className="flex gap-1"><span className="h-3 w-3 rounded-full bg-indigo-400" /><span className="h-3 w-3 rounded-full bg-slate-300" /><span className="h-3 w-3 rounded-full bg-slate-300" /><span className="h-3 w-3 rounded-full bg-slate-300" /></div><span className="block h-16 rounded-lg bg-slate-100" /></div>
+                  <div className="space-y-2"><div className="flex gap-1"><span className="h-3 w-3 rounded-full bg-indigo-400" /><span className="h-3 w-3 rounded-full bg-slate-300" /><span className="h-3 w-3 rounded-full bg-slate-300" /><span className="h-3 w-3 rounded-full bg-slate-300" /></div><span className="block h-16 rounded-xl bg-slate-100" /></div>
                 )}
               </div>
               <div className="font-semibold">{label}</div>

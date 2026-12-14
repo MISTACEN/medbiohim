@@ -190,7 +190,7 @@ export function PracticeRunner() {
             <select
               value={String(difficulty)}
               onChange={(event) => { const value = event.target.value; setDifficulty(value === "mixed" ? "mixed" : Number(value) as PracticeDifficulty); resetResults(); }}
-              className="rounded-lg border border-[var(--border)] bg-white px-2 py-1.5"
+              className="rounded-xl border border-[var(--border)] bg-white px-2 py-1.5"
             >
               {DIFFICULTIES.map((level) => (
                 <option key={String(level)} value={String(level)}>
@@ -204,7 +204,7 @@ export function PracticeRunner() {
             <select
               value={count}
               onChange={(event) => { setCount(Number(event.target.value)); resetResults(); }}
-              className="rounded-lg border border-[var(--border)] bg-white px-2 py-1.5"
+              className="rounded-xl border border-[var(--border)] bg-white px-2 py-1.5"
             >
               {[3, 6, 10, 15].map((value) => <option key={value} value={value}>{value}</option>)}
             </select>
@@ -226,10 +226,10 @@ export function PracticeRunner() {
           проверено {answered}, верно {correct}
         </p>
         <div className="flex gap-2 print:hidden">
-          <button type="button" onClick={checkAll} className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">
+          <button type="button" onClick={checkAll} className="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">
             Проверить заполненные
           </button>
-          <button type="button" onClick={resetResults} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold">
+          <button type="button" onClick={resetResults} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold">
             <RotateCcw className="h-3.5 w-3.5" /> Сбросить ответы
           </button>
         </div>
@@ -268,12 +268,12 @@ export function PracticeRunner() {
                       inputMode="decimal"
                       placeholder={`Ответ, ${question.answer.unit}`}
                       aria-label={`Ответ на задачу ${index + 1}`}
-                      className="w-44 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-sm"
+                      className="w-44 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-sm"
                     />
                   </label>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={() => checkOne(question.id)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold">
+                  <button type="button" onClick={() => checkOne(question.id)} className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold">
                     Проверить
                   </button>
                   <button

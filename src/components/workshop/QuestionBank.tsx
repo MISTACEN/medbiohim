@@ -331,10 +331,10 @@ export default function QuestionBank() {
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <button type="button" onClick={() => startEdit(item)} className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold">
+                    <button type="button" onClick={() => startEdit(item)} className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold">
                       Изменить
                     </button>
-                    <button type="button" onClick={() => void remove(item.id)} className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-[var(--status-critical-fg)]">
+                    <button type="button" onClick={() => void remove(item.id)} className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs text-[var(--status-critical-fg)]">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>

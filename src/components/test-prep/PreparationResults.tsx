@@ -39,10 +39,10 @@ export function PreparationResults({ page }: { page: PreparationController }) {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-        {meta?.subject && <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">{meta.subject}</p>}
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-4">
+        {meta?.subject && <p className="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">{meta.subject}</p>}
         <h1 className="page-title">Тест завершён — ответы зафиксированы</h1>
-        {meta?.title && <p className="mt-1 text-sm font-semibold text-slate-700">{meta.title}</p>}
+        {meta?.title && <p className="mt-1 text-sm font-semibold text-[var(--muted)]">{meta.title}</p>}
         <p className="page-subtitle">
           Верно {stats.stats?.correct ?? 0} из {stats.stats?.total ?? 0} · {stats.stats?.percent ?? 0}%.
           {stats.stats?.self_assessed ? ` Из них самопроверка: ${stats.stats.self_assessed}.` : ""}
@@ -84,7 +84,7 @@ export function PreparationResults({ page }: { page: PreparationController }) {
         </button>
       </div>
       {weakIds.length > 0 && !fullPass ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-[var(--muted)]">
           Отработка рассчитана на полный проход: короткий срез даёт меньше слабых вопросов,
           и серия из трёх верных подряд по ним набирается быстрее.
         </p>
@@ -120,14 +120,14 @@ export function PreparationResults({ page }: { page: PreparationController }) {
                   : ok
                     ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/50"
                     : missed
-                      ? "border-slate-200 bg-white"
+                      ? "border-[var(--border)] bg-white"
                       : "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]/40")
               }
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
                 <span>Вопрос {i + 1}</span>
                 {selfCheck ? (
-                  <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-indigo-700">
+                  <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">
                     самопроверка
                   </span>
                 ) : null}
@@ -135,11 +135,11 @@ export function PreparationResults({ page }: { page: PreparationController }) {
               <ChemRichText text={String(qq.text || qq.body || "")} className="mt-1 font-medium" />
               <div className="mt-3 space-y-1">
                 <div>
-                  <span className="text-slate-500">Ваш ответ: </span>
-                  {user || <span className="italic text-slate-400">нет ответа</span>}
+                  <span className="text-[var(--muted)]">Ваш ответ: </span>
+                  {user || <span className="italic text-[var(--muted)]">нет ответа</span>}
                 </div>
                 <div>
-                  <span className="text-slate-500">Правильный ответ: </span>
+                  <span className="text-[var(--muted)]">Правильный ответ: </span>
                   <div className="font-semibold text-[var(--status-ok-fg)]"><ChemRichText text={etalon || "—"} asHtml={qq.is_closed !== true} className="inline" /></div>
                 </div>
                 {selfPending ? (
@@ -148,13 +148,13 @@ export function PreparationResults({ page }: { page: PreparationController }) {
                   </div>
                 ) : null}
                 {selfCheck && verdict?.is_correct != null ? (
-                  <div className="text-slate-600">
+                  <div className="text-[var(--muted)]">
                     Ваш выбор: {verdict.is_correct ? "совпало по смыслу" : "не совпало"} (самопроверка).
                   </div>
                 ) : null}
                 {qq.explanation ? (
-                  <div className="mt-2 rounded-lg bg-white/70 p-3">
-                    <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Пояснение кафедры</div>
+                  <div className="mt-2 rounded-xl bg-white/70 p-3">
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Пояснение кафедры</div>
                     <ChemRichText text={String(qq.explanation)} className="mt-1 space-y-1" />
                   </div>
                 ) : null}

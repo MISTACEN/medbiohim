@@ -85,7 +85,7 @@ export function GroupInvites({ groupId }: { groupId: string }) {
         {items.map((invite) => {
           const active = !invite.revoked_at && (!invite.expires_at || Date.parse(invite.expires_at) > Date.now());
           return (
-            <div key={invite.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-50 p-2 text-xs">
+            <div key={invite.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-2 text-xs">
               <span className={"rounded-full px-2 py-0.5 font-semibold " + (active ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-slate-200 text-slate-500")}>
                 {active ? "активна" : "отозвана"}
               </span>
@@ -94,13 +94,13 @@ export function GroupInvites({ groupId }: { groupId: string }) {
               <button
                 type="button"
                 onClick={() => void navigator.clipboard.writeText(inviteUrl(invite.token))}
-                className="rounded-lg border px-2 py-1 font-semibold"
+                className="rounded-xl border px-2 py-1 font-semibold"
                 title="Скопировать ссылку"
               >
                 <Copy className="h-3.5 w-3.5" />
               </button>
               {active && (
-                <button type="button" onClick={() => void revoke(invite.id)} className="rounded-lg border px-2 py-1 font-semibold" title="Отозвать">
+                <button type="button" onClick={() => void revoke(invite.id)} className="rounded-xl border px-2 py-1 font-semibold" title="Отозвать">
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}

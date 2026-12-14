@@ -247,13 +247,13 @@ export function CaptionPointsEditor() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Поиск карточки: препарат или орган"
               aria-label="Поиск карточки"
-              className="w-full max-w-xs rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm text-[var(--text)]"
+              className="w-full max-w-xs rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm text-[var(--text)]"
             />
             <select
               value={cardId}
               onChange={(event) => void openCard(event.target.value)}
               aria-label="Карточка препарата"
-              className="w-full max-w-sm rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm text-[var(--text)]"
+              className="w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm text-[var(--text)]"
             >
               <option value="">— выберите карточку —</option>
               {visibleCards.map((item) => (
@@ -268,14 +268,14 @@ export function CaptionPointsEditor() {
               type="button"
               onClick={() => void openCard(cardId)}
               disabled={!cardId || busy}
-              className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--primary-soft)] disabled:opacity-50"
+              className="rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-[var(--primary-soft)] disabled:opacity-50"
             >
               <RotateCcw className="mr-1 inline h-3.5 w-3.5" /> Перечитать с сервера
             </button>
           </div>
 
           {!migrated ? (
-            <p className="rounded-lg border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2 py-1 text-xs text-[var(--status-warn-fg)]">
+            <p className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2 py-1 text-xs text-[var(--status-warn-fg)]">
               Таблица подписей ещё не создана: примените миграцию
               20261207170000_diagnosticum_caption_points.sql. Пока читается пустой список.
             </p>
@@ -365,7 +365,7 @@ export function CaptionPointsEditor() {
               <div
                 key={point.id || `${index}-row`}
                 className={
-                  "flex items-start gap-1 rounded-lg border px-2 py-1 " +
+                  "flex items-start gap-1 rounded-xl border px-2 py-1 " +
                   (activeIndex === index ? "border-[var(--primary)] bg-[var(--primary-soft)]" : "border-[var(--border)]")
                 }
               >
@@ -378,7 +378,7 @@ export function CaptionPointsEditor() {
                     maxLength={TEXT_LIMIT}
                     aria-label={`Текст подписи ${index + 1}`}
                     placeholder="Что это на снимке"
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--text)]"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--text)]"
                   />
                   <p className="mt-0.5 text-[10px] text-[var(--muted)]">
                     x {point.x.toFixed(4)} · y {point.y.toFixed(4)}
@@ -395,7 +395,7 @@ export function CaptionPointsEditor() {
               </div>
             ))}
             {!points.length ? (
-              <p className="rounded-lg border border-dashed border-[var(--border)] px-2 py-3 text-xs text-[var(--muted)]">
+              <p className="rounded-xl border border-dashed border-[var(--border)] px-2 py-3 text-xs text-[var(--muted)]">
                 Подписей нет. Кликните по снимку, чтобы поставить первую.
               </p>
             ) : null}

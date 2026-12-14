@@ -49,7 +49,7 @@ export function TeachersSubjectsSection({
           <select
             value={subjectTeacherId}
             onChange={(event) => onLoadSubjects(event.target.value)}
-            className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm"
+            className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm"
             style={{ borderColor: "var(--border)" }}
           >
             <option value="">— выберите —</option>
@@ -67,7 +67,7 @@ export function TeachersSubjectsSection({
             onChange={(event) => onSubjectFilter(event.target.value)}
             disabled={!subjectTeacherId}
             placeholder="Например: физиология"
-            className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm"
+            className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm"
             style={{ borderColor: "var(--border)" }}
           />
         </label>
@@ -89,7 +89,7 @@ export function TeachersSubjectsSection({
 
       {subjectCatalog.length ? (
         <div
-          className="max-h-64 space-y-1 overflow-y-auto rounded-lg border p-2"
+          className="max-h-64 space-y-1 overflow-y-auto rounded-xl border p-2"
           style={{ borderColor: "var(--border)" }}
         >
           {visibleSubjects.map((subject) => (

@@ -39,11 +39,11 @@ export function KindFilter({
             onClick={() => onChange(option.value)}
             className={
               "inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition " +
-              (active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50")
+              (active ? "border-indigo-600 bg-[var(--primary-solid)] text-white" : "border-[var(--border)] bg-white text-[var(--muted)] hover:bg-[var(--background)]")
             }
           >
             {option.label}
-            {count != null && <span className={active ? "text-indigo-100" : "text-slate-400"}>{count}</span>}
+            {count != null && <span className={active ? "text-indigo-100" : "text-[var(--muted)]"}>{count}</span>}
           </button>
         );
       })}
@@ -136,15 +136,15 @@ export function TopicFilter({
             onPractice(resume.topicId);
           }}
           data-testid="practice-resume"
-          className="inline-flex min-h-[36px] max-w-[14rem] items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 text-xs font-bold text-indigo-700"
+          className="inline-flex min-h-[36px] max-w-[14rem] items-center gap-1.5 rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-3 text-xs font-bold text-[var(--primary)]"
           title={resume.title}
         >
           <Play className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">Продолжить: {resume.title}</span>
         </button>
       )}
-      <label className="flex min-h-[36px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs text-slate-600">
-        <Search className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+      <label className="flex min-h-[36px] items-center gap-1.5 rounded-full border border-[var(--border)] bg-white px-3 text-xs text-[var(--muted)]">
+        <Search className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" />
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -156,7 +156,7 @@ export function TopicFilter({
       <select
         value={value}
         onChange={(event) => pick(event.target.value)}
-        className="min-h-[36px] rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600 outline-none"
+        className="min-h-[36px] rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--muted)] outline-none"
         aria-label="Фильтр по теме"
       >
         <option value="">{needle ? `Темы: ${found}` : "Все темы"}</option>
@@ -180,7 +180,7 @@ export function TopicFilter({
               onClick={() => pick(item.id)}
               className={
                 "inline-flex min-h-[36px] max-w-[11rem] items-center truncate rounded-full px-2.5 text-[11px] font-semibold " +
-                (value === item.id ? "bg-indigo-600 text-white" : "border border-slate-200 text-slate-600")
+                (value === item.id ? "bg-[var(--primary-solid)] text-white" : "border border-[var(--border)] text-[var(--muted)]")
               }
               title={item.title}
             >
@@ -214,7 +214,7 @@ export function TopicFilter({
               style={{ width: `${Math.min(100, Math.round((selected.solved / selected.count) * 100))}%` }}
             />
           </div>
-          <span className="whitespace-nowrap text-xs font-medium text-slate-600">
+          <span className="whitespace-nowrap text-xs font-medium text-[var(--muted)]">
             {selected.solved} из {selected.count}
           </span>
         </div>
@@ -223,7 +223,7 @@ export function TopicFilter({
         <button
           type="button"
           onClick={() => onPractice()}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-indigo-600 px-4 text-xs font-bold text-white"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-[var(--primary-solid)] px-4 text-xs font-bold text-white"
         >
           <Play className="h-3.5 w-3.5" /> Тренировать тему
         </button>

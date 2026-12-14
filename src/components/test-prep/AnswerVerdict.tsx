@@ -75,7 +75,7 @@ export function AnswerVerdict({
   return (
     <>
       {isChecking && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm font-semibold text-indigo-900">
+        <div className="rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)] p-4 text-sm font-semibold text-indigo-900">
           <span className="inline-flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
             Проверяем ответ…
@@ -134,7 +134,7 @@ export function AnswerVerdict({
             />
           ) : null}
           {unresolved && !view.selfCheck ? (
-            <button type="button" disabled={loading} onClick={() => void retryGrading(q.id)} className="mt-2 rounded-lg border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)] disabled:opacity-50">
+            <button type="button" disabled={loading} onClick={() => void retryGrading(q.id)} className="mt-2 rounded-xl border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)] disabled:opacity-50">
               Повторить проверку
             </button>
           ) : null}

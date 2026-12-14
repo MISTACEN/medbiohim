@@ -55,7 +55,7 @@ function MaterialDocument({ material }: { material: any }) {
         <a href={url} target="_blank" rel="noreferrer" className="btn-pill inline-flex items-center gap-2 text-sm">
           <ExternalLink className="h-4 w-4" aria-hidden /> {originalLinkLabel(material.source)}
         </a>
-        <p className="text-xs text-slate-500">Файл «{name}» открывается отдельно. Ниже — распознанная копия текста.</p>
+        <p className="text-xs text-[var(--muted)]">Файл «{name}» открывается отдельно. Ниже — распознанная копия текста.</p>
         {text}
       </div>
     );
@@ -64,7 +64,7 @@ function MaterialDocument({ material }: { material: any }) {
   if (material.external_url) {
     return <iframe src={material.external_url} title={material.title} className="h-full min-h-[60vh] w-full rounded-xl border" />;
   }
-  return <div className="rounded-2xl bg-slate-50 p-8 text-sm text-slate-500">У этого материала пока нет файла и преобразованного текста.</div>;
+  return <div className="rounded-2xl bg-[var(--background)] p-8 text-sm text-[var(--muted)]">У этого материала пока нет файла и преобразованного текста.</div>;
 }
 
 export function MaterialReader({ page }: { page: SubjectController }) {
@@ -84,27 +84,27 @@ export function MaterialReader({ page }: { page: SubjectController }) {
       size="5xl"
       card={false}
       labelledBy={TITLE_ID}
-      className="flex h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+      className="flex h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
     >
       <header className="flex items-start justify-between gap-4 border-b px-5 py-4">
         <div>
           <div className="text-xs font-semibold uppercase tracking-wide text-indigo-500">{subject?.name} · {materialTypeLabel(activeMaterial.type)}</div>
-          <h2 id={TITLE_ID} className="mt-1 text-xl font-extrabold text-slate-900">{activeMaterial.title}</h2>
-          {activeMaterial.source?.name && <div className="mt-1 text-xs text-slate-500">Исходный файл: {activeMaterial.source.name}</div>}
+          <h2 id={TITLE_ID} className="mt-1 text-xl font-extrabold text-[var(--text)]">{activeMaterial.title}</h2>
+          {activeMaterial.source?.name && <div className="mt-1 text-xs text-[var(--muted)]">Исходный файл: {activeMaterial.source.name}</div>}
           {topicId ? (
             <Link
               href={planTopicHref(subjectId, topicId)}
-              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"
+              className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline"
             >
               <Link2 className="h-3.5 w-3.5" aria-hidden /> {topicTitle ? `Тема плана: ${topicTitle}` : "Тема плана"}
             </Link>
           ) : null}
         </div>
-        <button type="button" className="rounded-xl p-2 hover:bg-slate-100" onClick={close} aria-label="Закрыть"><X className="h-5 w-5" /></button>
+        <button type="button" className="rounded-xl p-2 hover:bg-[var(--background)]" onClick={close} aria-label="Закрыть"><X className="h-5 w-5" /></button>
       </header>
       <div className="min-h-0 flex-1 overflow-auto p-5">
         {materialLoading ? (
-          <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-2xl bg-slate-50 p-8 text-sm text-slate-600">
+          <div role="status" aria-live="polite" className="flex items-center gap-2 rounded-2xl bg-[var(--background)] p-8 text-sm text-[var(--muted)]">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Открываю материал…
           </div>
         ) : materialError ? (
@@ -115,9 +115,9 @@ export function MaterialReader({ page }: { page: SubjectController }) {
           <MaterialDocument material={activeMaterial} />
         )}
       </div>
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-slate-50 px-5 py-4">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-[var(--background)] px-5 py-4">
         {/* Внутренний путь файла студенту не показываем: только формат (B-122, B-212). */}
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-[var(--muted)]">
           {sourceFormat(activeMaterial.source) ? `Оригинал: .${sourceFormat(activeMaterial.source)}` : "Оригинал не приложен"}
         </span>
         <div className="flex gap-2">

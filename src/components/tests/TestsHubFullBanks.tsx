@@ -119,7 +119,7 @@ export function TestsHubFullBanks({
                   </div>
                   {sections.length > 0 && (
                     <details className="group mt-2">
-                      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-lg px-1 text-xs font-bold text-indigo-700 marker:hidden">
+                      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-xl px-1 text-xs font-bold text-indigo-700 marker:hidden">
                         <span className="transition group-open:rotate-90">▸</span>
                         По разделам
                       </summary>
@@ -133,7 +133,7 @@ export function TestsHubFullBanks({
                             return candidate.questionCount === section.count && new RegExp(`^Раздел ${sectionIndex + 1}\\.`).test(candidate.title);
                           });
                           return (
-                            <div key={section.title} className="rounded-lg border border-[var(--border)] bg-slate-50/50 p-2">
+                            <div key={section.title} className="rounded-xl border border-[var(--border)] bg-slate-50/50 p-2">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0 text-xs font-semibold leading-snug text-slate-700">
                                   {section.title}

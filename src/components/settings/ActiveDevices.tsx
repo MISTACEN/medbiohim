@@ -88,7 +88,7 @@ export function ActiveDevices({
                       }
                     }}
                     disabled={busy === session.session_id}
-                    className="min-h-11 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold disabled:opacity-60"
+                    className="min-h-11 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold disabled:opacity-60"
                   >
                     {busy === session.session_id ? "Завершаем…" : "Завершить"}
                   </button>

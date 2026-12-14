@@ -210,7 +210,7 @@ export function TodayPlan({
                 key={row.key}
                 className="flex flex-wrap items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 text-sm transition hover:border-[var(--primary)]/40"
               >
-                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[var(--primary-soft)] text-[11px] font-bold tabular-nums text-[var(--primary)]">
+                <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-xl bg-[var(--primary-soft)] text-[11px] font-bold tabular-nums text-[var(--primary)]">
                   {row.kind === "fallback" ? <ClipboardCheck className="h-3.5 w-3.5" /> : index + 1}
                 </span>
                 <span className="min-w-0 flex-1">

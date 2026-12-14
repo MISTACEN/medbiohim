@@ -515,7 +515,7 @@ export default function HistologyMaterials() {
           <button
             type="button"
             onClick={() => setShowAll((value) => !value)}
-            className="shrink-0 rounded-lg border border-indigo-200 !bg-white px-3 py-1.5 font-semibold text-indigo-700"
+            className="shrink-0 rounded-xl border border-indigo-200 !bg-white px-3 py-1.5 font-semibold text-indigo-700"
           >
             {showAll ? "Только 3 семестр" : "Весь курс"}
           </button>
@@ -610,7 +610,7 @@ export default function HistologyMaterials() {
         )
       ) : active ? (
         <div className="fixed inset-0 z-[70] bg-slate-950/70 p-3 backdrop-blur-sm sm:p-5" onMouseDown={() => setActive(null)}>
-          <div className="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-3xl !bg-slate-100 shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
+          <div className="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-2xl !bg-slate-100 shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
             <header className="flex items-start justify-between gap-3 border-b !bg-white px-4 py-4 sm:px-5">
               <div className="min-w-0">
                 <div className="text-xs font-semibold uppercase tracking-wide text-indigo-500">

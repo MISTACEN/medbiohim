@@ -44,7 +44,7 @@ export function Confetti({
       {pieces.map((p) => (
         <span
           key={p.id}
-          className="confetti-piece absolute top-0 h-2.5 w-2.5 rounded-sm"
+          className="confetti-piece absolute top-0 h-2.5 w-2.5 rounded-xl"
           style={{
             left: `${p.left}%`,
             background: p.color,

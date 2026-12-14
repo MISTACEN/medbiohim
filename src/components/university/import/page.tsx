@@ -90,7 +90,7 @@ export default function UniversityImportPage() {
           <h2 className="font-bold text-[var(--status-critical-fg)]">Ошибки API ({errors.length})</h2>
           <div className="mt-3 max-h-64 space-y-2 overflow-auto">
             {errors.map((error, index) => (
-              <div key={`${error.sheet}-${error.row}-${index}`} className="rounded-lg bg-[var(--status-critical-bg)] p-2 text-xs text-[var(--status-critical-fg)]">
+              <div key={`${error.sheet}-${error.row}-${index}`} className="rounded-xl bg-[var(--status-critical-bg)] p-2 text-xs text-[var(--status-critical-fg)]">
                 {error.sheet}, строка {error.row}: {error.error}
               </div>
             ))}

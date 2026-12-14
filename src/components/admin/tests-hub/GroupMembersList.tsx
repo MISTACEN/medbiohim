@@ -32,7 +32,7 @@ export function GroupMembersList({ id, list, membersBusy, activeGroups, onMove, 
           </div>
           <div className="flex items-center gap-2">
             <select
-              className="rounded-lg border bg-white px-2 py-1 text-xs"
+              className="rounded-xl border bg-white px-2 py-1 text-xs"
               value=""
               onChange={async (e) => {
                 const target = e.target.value;
@@ -45,7 +45,7 @@ export function GroupMembersList({ id, list, membersBusy, activeGroups, onMove, 
                 <option key={other.id} value={String(other.id)}>{other.name || other.code}</option>
               ))}
             </select>
-            <button type="button" className="inline-flex items-center gap-1 rounded-lg border bg-white px-2 py-1 text-xs text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" aria-label={`Убрать ${m.name || m.email || "студента"} из группы`} onClick={() => void onRemove(m)}><UserMinus className="h-3.5 w-3.5" aria-hidden="true" />Убрать</button>
+            <button type="button" className="inline-flex items-center gap-1 rounded-xl border bg-white px-2 py-1 text-xs text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" aria-label={`Убрать ${m.name || m.email || "студента"} из группы`} onClick={() => void onRemove(m)}><UserMinus className="h-3.5 w-3.5" aria-hidden="true" />Убрать</button>
           </div>
         </div>
       ))}
@@ -55,9 +55,9 @@ export function GroupMembersList({ id, list, membersBusy, activeGroups, onMove, 
           value={addEmail[id] || ""}
           onChange={(e) => setAddEmail((prev) => ({ ...prev, [id]: e.target.value }))}
           placeholder="email студента"
-          className="min-w-0 flex-1 rounded-lg border px-2 py-1 text-xs"
+          className="min-w-0 flex-1 rounded-xl border px-2 py-1 text-xs"
         />
-        <button className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-2 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+        <button className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-2 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
           <UserPlus className="h-3.5 w-3.5" />Добавить
         </button>
       </form>

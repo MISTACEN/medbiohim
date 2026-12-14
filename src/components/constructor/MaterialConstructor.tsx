@@ -144,7 +144,7 @@ function BlockEditor({ block, onChange, onRemove }: {
   onChange: (next: Block) => void;
   onRemove: () => void;
 }) {
-  const inputClass = "w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm";
+  const inputClass = "w-full rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm";
   const kindLabel: Record<Block["kind"], string> = {
     heading: "Заголовок", text: "Текст", formula: "Формула (LaTeX)", table: "Таблица",
     card: "Карточка терминов", step: "Шаг разбора", exercise: "Упражнение",
@@ -159,7 +159,7 @@ function BlockEditor({ block, onChange, onRemove }: {
         <select
           value={block.level ?? ""}
           onChange={(e) => update({ level: (e.target.value || null) as PyramidLevel | null })}
-          className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs"
+          className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs"
           aria-label="Уровень пирамиды знаний"
         >
           <option value="">Без уровня</option>
@@ -167,7 +167,7 @@ function BlockEditor({ block, onChange, onRemove }: {
           <option value="core">Основной материал</option>
           <option value="advanced">Углубление — Применение</option>
         </select>
-        <button type="button" onClick={onRemove} className="ml-auto rounded-lg border border-[var(--border)] p-1 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" aria-label="Удалить блок">
+        <button type="button" onClick={onRemove} className="ml-auto rounded-xl border border-[var(--border)] p-1 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" aria-label="Удалить блок">
           <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
@@ -395,7 +395,7 @@ export function MaterialConstructor() {
                     {draft.subjectName || "без предмета"} · {draft.blocks.length} блоков · {new Date(draft.updatedAt).toLocaleString("ru-RU")}
                   </span>
                 </button>
-                <button type="button" onClick={() => removeDraft(draft.id)} className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" aria-label={`Удалить черновик ${draft.title}`}>
+                <button type="button" onClick={() => removeDraft(draft.id)} className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" aria-label={`Удалить черновик ${draft.title}`}>
                   <Trash2 className="h-4 w-4" />
                 </button>
               </li>
@@ -412,22 +412,22 @@ export function MaterialConstructor() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => setActiveId(null)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
+        <button type="button" onClick={() => setActiveId(null)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
           <ChevronDown className="h-4 w-4 rotate-90" /> К списку черновиков
         </button>
-        <button type="button" onClick={() => setPreview((v) => !v)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]" aria-pressed={preview}>
+        <button type="button" onClick={() => setPreview((v) => !v)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]" aria-pressed={preview}>
           <BookOpen className="h-4 w-4" /> {preview ? "Редактировать" : "Предпросмотр"}
         </button>
-        <button type="button" onClick={exportMarkdown} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
+        <button type="button" onClick={exportMarkdown} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
           <Download className="h-4 w-4" /> Markdown
         </button>
-        <button type="button" onClick={exportJson} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
+        <button type="button" onClick={exportJson} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
           <FileDown className="h-4 w-4" /> JSON
         </button>
-        <button type="button" onClick={() => void exportCardsToSrs()} disabled={busy !== null || cardBlocks === 0} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)] disabled:opacity-50">
+        <button type="button" onClick={() => void exportCardsToSrs()} disabled={busy !== null || cardBlocks === 0} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)] disabled:opacity-50">
           {busy === "srs" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Layers className="h-4 w-4" />} Карточки → SRS ({cardBlocks})
         </button>
-        <button type="button" onClick={() => void publishToWorkshop()} disabled={busy !== null} className="inline-flex items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
+        <button type="button" onClick={() => void publishToWorkshop()} disabled={busy !== null} className="inline-flex items-center gap-1 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
           {busy === "workshop" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} В Workshop
         </button>
       </div>
@@ -472,7 +472,7 @@ export function MaterialConstructor() {
             let shownLevel: string | null = null;
             return active.blocks.map((block) => {
               const heading = block.level && block.level !== shownLevel ? (
-                <p key={`lvl-${block.level}-${block.id}`} className="mt-4 rounded-lg bg-[var(--primary-soft)] px-2 py-1 text-xs font-bold uppercase tracking-wide text-[var(--primary)]">
+                <p key={`lvl-${block.level}-${block.id}`} className="mt-4 rounded-xl bg-[var(--primary-soft)] px-2 py-1 text-xs font-bold uppercase tracking-wide text-[var(--primary)]">
                   {PYRAMID_LABELS[block.level]}
                 </p>
               ) : null;
@@ -525,7 +525,7 @@ export function MaterialConstructor() {
           ))}
           <div className="flex flex-wrap gap-2 pt-1">
             {(["heading", "text", "formula", "table", "card", "step", "exercise"] as const).map((kind) => (
-              <button key={kind} type="button" onClick={() => addBlock(kind)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold hover:bg-[var(--primary-soft)]">
+              <button key={kind} type="button" onClick={() => addBlock(kind)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold hover:bg-[var(--primary-soft)]">
                 <Plus className="h-3.5 w-3.5" />
                 {kind === "heading" ? "Заголовок" : kind === "text" ? "Текст" : kind === "formula" ? "Формула" : kind === "table" ? "Таблица" : kind === "card" ? "Карточка" : kind === "step" ? "Шаг разбора" : "Упражнение"}
               </button>

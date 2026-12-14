@@ -271,7 +271,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
           <input value={draft.image_url} onChange={(e) => patch({ image_url: e.target.value })} placeholder="Ссылка на фото (https://…)" className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm" />
           <textarea value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="Что видно: слои, структуры, признаки" rows={3} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm sm:col-span-2" />
           <div className="sm:col-span-2">
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--primary)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white" />
+            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block w-full text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-[var(--primary)] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white" />
             <p className="mt-1 text-[11px] text-[var(--muted)]">
               Фото с микроскопа обязательно — без него карточка не сохраняется. До 12 МБ; вместо загрузки можно
               указать прямую ссылку https://…
@@ -321,10 +321,10 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-sm font-bold">{item.name}</p>
                   <div className="flex shrink-0 items-center gap-1">
-                    <button type="button" onClick={() => startEdit(item)} aria-label={`Изменить ${item.name}`} className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-indigo-600">
+                    <button type="button" onClick={() => startEdit(item)} aria-label={`Изменить ${item.name}`} className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-indigo-600">
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => setConfirmId(item.id)} disabled={busyId === item.id} aria-label={`Удалить ${item.name}`} className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-red-300 hover:text-red-600 disabled:opacity-40">
+                    <button type="button" onClick={() => setConfirmId(item.id)} disabled={busyId === item.id} aria-label={`Удалить ${item.name}`} className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-red-300 hover:text-red-600 disabled:opacity-40">
                       {busyId === item.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                     </button>
                   </div>
@@ -345,7 +345,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
                       type="button"
                       onClick={() => void submit(item)}
                       disabled={busyId === item.id}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold hover:text-indigo-600 disabled:opacity-40"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold hover:text-indigo-600 disabled:opacity-40"
                     >
                       <Send className="h-3 w-3" /> В атлас
                     </button>
@@ -357,7 +357,7 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
                   ) : null}
                 </div>
                 {item.moderation_note ? (
-                  <p className="rounded-lg bg-[var(--status-critical-bg)] px-2 py-1.5 text-[11px] leading-4 text-[var(--status-critical-fg)]">{item.moderation_note}</p>
+                  <p className="rounded-xl bg-[var(--status-critical-bg)] px-2 py-1.5 text-[11px] leading-4 text-[var(--status-critical-fg)]">{item.moderation_note}</p>
                 ) : null}
                 {/* Удаление — только вторым, осознанным нажатием: снимок с
                     микроскопа не восстановить, а раньше хватало одного клика. */}
@@ -375,14 +375,14 @@ export default function MyPreparations({ subjectSlug = "histology" }: { subjectS
                         type="button"
                         onClick={() => void remove(item)}
                         disabled={busyId === item.id}
-                        className="min-h-9 flex-1 rounded-lg bg-[var(--status-critical-fg)] px-3 text-[11px] font-bold text-[var(--status-solid-ink)] disabled:opacity-40"
+                        className="min-h-9 flex-1 rounded-xl bg-[var(--status-critical-fg)] px-3 text-[11px] font-bold text-[var(--status-solid-ink)] disabled:opacity-40"
                       >
                         {busyId === item.id ? "Удаляем…" : "Удалить"}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmId(null)}
-                        className="min-h-9 flex-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-[11px] font-semibold"
+                        className="min-h-9 flex-1 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 text-[11px] font-semibold"
                       >
                         Отмена
                       </button>

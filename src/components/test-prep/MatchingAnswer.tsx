@@ -35,7 +35,7 @@ export function MatchingAnswer({ page, view }: { page: PreparationController; vi
           return (
             <div key={`${key}-${index}`} className="grid min-w-0 grid-cols-1 gap-1.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] sm:items-center sm:gap-3">
               <div className="min-w-0 text-sm font-semibold">
-                <span className="mr-2 text-xs font-bold text-slate-500">{key} →</span>
+                <span className="mr-2 text-xs font-bold text-[var(--muted)]">{key} →</span>
                 <ChemRichText text={optionLabel(option)} className="inline" />
               </div>
               <select
@@ -53,7 +53,7 @@ export function MatchingAnswer({ page, view }: { page: PreparationController; vi
             </div>
           );
         })}
-        <div data-testid="matching-selected-pairs" className="min-w-0 space-y-1 break-words text-xs text-slate-600">
+        <div data-testid="matching-selected-pairs" className="min-w-0 space-y-1 break-words text-xs text-[var(--muted)]">
           {options.map((option, index) => values[index] ? (
             <div key={`${optionKey(option, index)}-selected`}>
               <span className="font-semibold">{optionKey(option, index)} → </span>{values[index]}

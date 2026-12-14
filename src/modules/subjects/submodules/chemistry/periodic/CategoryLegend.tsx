@@ -18,7 +18,7 @@ export function CategoryLegend({ categories }: CategoryLegendProps) {
           <li key={value} className="flex items-center gap-2 text-sm">
             <span
               aria-hidden="true"
-              className="h-3 w-3 shrink-0 rounded-sm"
+              className="h-3 w-3 shrink-0 rounded-xl"
               style={{ background: categoryColor(value), border: "1px solid var(--border)" }}
             />
             <span>{label}</span>

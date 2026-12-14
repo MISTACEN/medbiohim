@@ -32,9 +32,9 @@ export function WorkshopReports({
               <p className="text-[11px] text-slate-400">{formatWorkshopDate(report.created_at)}</p>
               {report.status === "open" && (
                 <div className="mt-2 flex gap-2">
-                  <button type="button" onClick={() => onCloseReport(report.id, "resolved")} disabled={busy === report.id} className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--status-ok-fg)]">Закрыть</button>
-                  <button type="button" onClick={() => onCloseReport(report.id, "dismissed")} disabled={busy === report.id} className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">Отклонить</button>
-                  <button type="button" onClick={() => { if (report.item?.id) onHideItem(String(report.item.id)); }} disabled={!report.item?.id || busy.startsWith(String(report.item?.id))} className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--status-warn-fg)]">Скрыть материал</button>
+                  <button type="button" onClick={() => onCloseReport(report.id, "resolved")} disabled={busy === report.id} className="rounded-xl border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--status-ok-fg)]">Закрыть</button>
+                  <button type="button" onClick={() => onCloseReport(report.id, "dismissed")} disabled={busy === report.id} className="rounded-xl border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">Отклонить</button>
+                  <button type="button" onClick={() => { if (report.item?.id) onHideItem(String(report.item.id)); }} disabled={!report.item?.id || busy.startsWith(String(report.item?.id))} className="rounded-xl border border-[var(--border)] px-2.5 py-1 text-xs font-semibold text-[var(--status-warn-fg)]">Скрыть материал</button>
                 </div>
               )}
             </article>

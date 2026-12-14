@@ -33,7 +33,7 @@ export function CardText({ text, className = "" }: { text: string; className?: s
             src={node.src}
             alt={node.alt}
             loading="lazy"
-            className="mt-1 max-h-64 w-full rounded-lg border border-[var(--border)] bg-white object-contain"
+            className="mt-1 max-h-64 w-full rounded-xl border border-[var(--border)] bg-white object-contain"
           />
         ) : (
           <span key={`txt-${index}`} className="whitespace-pre-wrap">

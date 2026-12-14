@@ -332,17 +332,17 @@ export function PacksPanel() {
                   value={item.front}
                   onChange={(e) => setDraftItems((current) => current.map((it, i) => (i === index ? { ...it, front: e.target.value } : it)))}
                   placeholder="Вопрос / термин"
-                  className="min-h-16 rounded-lg border border-[var(--border)] px-3 py-2 text-sm"
+                  className="min-h-16 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"
                 />
                 <textarea
                   value={item.back}
                   onChange={(e) => setDraftItems((current) => current.map((it, i) => (i === index ? { ...it, back: e.target.value } : it)))}
                   placeholder="Ответ / определение"
-                  className="min-h-16 rounded-lg border border-[var(--border)] px-3 py-2 text-sm"
+                  className="min-h-16 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"
                 />
                 <div className="flex gap-1">
                   <label
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:text-[var(--primary)]"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl text-slate-500 hover:text-[var(--primary)]"
                     title="Добавить фото к ответу"
                   >
                     {photoBusy === index ? <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" /> : <ImagePlus aria-hidden="true" className="h-4 w-4" />}
@@ -362,7 +362,7 @@ export function PacksPanel() {
                     type="button"
                     onClick={() => setDraftItems((current) => current.filter((_, i) => i !== index))}
                     disabled={draftItems.length === 1}
-                    className="h-11 w-11 rounded-lg p-2 text-slate-500 hover:text-red-600 disabled:opacity-30"
+                    className="h-11 w-11 rounded-xl p-2 text-slate-500 hover:text-red-600 disabled:opacity-30"
                     aria-label={"Удалить карточку " + (index + 1) + (item.front.trim() ? ": " + item.front.trim().slice(0, 48) : "")}
                   >
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
@@ -421,12 +421,12 @@ export function PacksPanel() {
                     type="button"
                     onClick={() => void togglePublish(pack)}
                     disabled={publishingId === pack.id}
-                    className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"
+                    className="rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"
                     title={pack.is_published ? "Убрать из мастерской" : "Выложить в мастерскую"}
                   >
                     {pack.is_published ? "Снять" : "Выложить"}
                   </button>
-                  <button type="button" onClick={() => void removePack(pack)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-slate-500 hover:text-red-600" aria-label={"Удалить пак: " + pack.title}>
+                  <button type="button" onClick={() => void removePack(pack)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-slate-500 hover:text-red-600" aria-label={"Удалить пак: " + pack.title}>
                     <Trash2 aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>

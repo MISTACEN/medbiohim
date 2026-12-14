@@ -36,7 +36,7 @@ export function TrainerCardRunner({ page, imageUrl, imageLoading }: {
 
         <main className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 sm:px-6">
           <div className="mx-auto max-w-3xl">
-            <div className="overflow-hidden rounded-3xl bg-white shadow-2xl">
+            <div className="overflow-hidden rounded-2xl bg-white shadow-2xl">
               <div className="relative aspect-[4/3] bg-slate-900">
                 {imageUrl ? (
                   <ImageLightbox

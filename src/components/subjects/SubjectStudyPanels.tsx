@@ -143,7 +143,7 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
           {modules.length > 0 && (
             <section className="card p-5">
               <h2 className="text-lg font-bold">Темы предмета</h2>
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-[var(--muted)]">
                 {histology ? "Темы, к которым привязаны микропрепараты, электронограммы и задания МБХ." : "Темы и практические задания предмета."}
               </p>
               <div className="mt-4 grid gap-2 sm:grid-cols-2">

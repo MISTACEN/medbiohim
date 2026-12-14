@@ -93,7 +93,7 @@ export function OpenAnswersReview() {
               <span className="text-[var(--muted)]">{new Date(item.answered_at).toLocaleString("ru-RU")}</span>
             )}
           </div>
-          <div className="rounded-lg bg-slate-50 p-3 text-sm">
+          <div className="rounded-xl bg-slate-50 p-3 text-sm">
             <div className="font-semibold">{item.question_text}</div>
             {item.etalon && (
               <div className="mt-1 text-xs text-[var(--status-ok-fg)]">Эталон: {item.etalon}</div>

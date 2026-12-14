@@ -67,7 +67,7 @@ export default function ExtensionPage() {
         {STEPS.map((step, index) => (
           <div key={step.title} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
             <div className="flex items-center gap-2">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-slate-900 font-mono text-xs font-bold text-white">
+              <span className="grid h-7 w-7 place-items-center rounded-xl bg-slate-900 font-mono text-xs font-bold text-white">
                 {index + 1}
               </span>
               <h2 className="text-sm font-bold">{step.title}</h2>

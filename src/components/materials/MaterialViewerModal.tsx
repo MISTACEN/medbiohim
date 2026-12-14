@@ -32,7 +32,7 @@ export function MaterialViewerModal({ material, onClose }: { material: ApiMateri
       size="5xl"
       card={false}
       labelledBy={TITLE_ID}
-      className="flex h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+      className="flex h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
     >
       <header className="flex items-start justify-between gap-4 border-b px-5 py-4">
         <div>

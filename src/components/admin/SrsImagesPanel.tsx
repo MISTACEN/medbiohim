@@ -114,7 +114,7 @@ export function SrsImagesPanel() {
                         value={searchByCard[card.id] ?? ""}
                         onChange={(e) => setSearchByCard({ ...searchByCard, [card.id]: e.target.value })}
                         placeholder="Поиск препарата по названию среди кандидатов…"
-                        className="w-full rounded-lg border border-[var(--border)] py-1.5 pl-8 pr-3 text-xs"
+                        className="w-full rounded-xl border border-[var(--border)] py-1.5 pl-8 pr-3 text-xs"
                       />
                     </div>
                   </div>
@@ -129,7 +129,7 @@ export function SrsImagesPanel() {
                         className="group relative flex flex-col items-center rounded-xl border border-[var(--border)] p-2 text-left hover:border-indigo-400 hover:bg-indigo-50/50 transition disabled:opacity-50"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img loading="lazy" decoding="async" src={prep.image_url} alt={prep.name} className="h-20 w-full rounded-lg object-cover bg-slate-100" />
+                        <img loading="lazy" decoding="async" src={prep.image_url} alt={prep.name} className="h-20 w-full rounded-xl object-cover bg-slate-100" />
                         <span className="mt-1.5 text-[11px] font-semibold text-slate-800 line-clamp-2 w-full text-center">
                           {prep.name}
                         </span>

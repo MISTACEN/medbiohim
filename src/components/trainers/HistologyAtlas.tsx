@@ -349,7 +349,7 @@ export function HistologyAtlas({
                     onChange={(event) =>
                       setFilters((current) => ({ ...current, structure: event.target.value || undefined }))
                     }
-                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                    className="mt-1 min-h-9 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
                   >
                     <option value="">Любая структура</option>
                     {structureOptions.map((item) => (
@@ -364,7 +364,7 @@ export function HistologyAtlas({
                     onChange={(event) =>
                       setFilters((current) => ({ ...current, organ: event.target.value || undefined }))
                     }
-                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                    className="mt-1 min-h-9 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
                   >
                     <option value="">Любой орган</option>
                     {facets.organs.map((organ) => (
@@ -379,7 +379,7 @@ export function HistologyAtlas({
                     onChange={(event) =>
                       setFilters((current) => ({ ...current, tissue: event.target.value || undefined }))
                     }
-                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                    className="mt-1 min-h-9 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
                   >
                     <option value="">Любая ткань</option>
                     {facets.tissues.map((tissue) => (
@@ -397,7 +397,7 @@ export function HistologyAtlas({
                         difficulty: Number(event.target.value) || undefined,
                       }))
                     }
-                    className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
+                    className="mt-1 min-h-9 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold normal-case tracking-normal text-slate-700"
                   >
                     <option value="">Любая сложность</option>
                     {facets.difficulties.map((level) => (
@@ -418,7 +418,7 @@ export function HistologyAtlas({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
+                  className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-white px-2.5 py-1 font-semibold text-slate-700 hover:border-indigo-300"
                 >
                   Сбросить
                 </button>
@@ -430,7 +430,7 @@ export function HistologyAtlas({
                 id="atlas-sort"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as AtlasSort)}
-                className="min-h-11 rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold text-slate-700"
+                className="min-h-11 rounded-xl border border-[var(--border)] bg-white px-2 py-1 text-xs font-semibold text-slate-700"
               >
                 <option value="plan">По плану занятий</option>
                 <option value="name-asc">По названию: А—Я</option>
@@ -497,7 +497,7 @@ export function HistologyAtlas({
                     >
                       <div className="relative aspect-square bg-slate-100">
                         {id ? <AtlasThumb id={id} alt={name} /> : null}
-                        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg bg-black/65 px-2 py-1 text-[10px] font-bold text-white backdrop-blur">
+                        <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-xl bg-black/65 px-2 py-1 text-[10px] font-bold text-white backdrop-blur">
                           <Maximize2 className="h-3 w-3" /> Открыть
                         </span>
                       </div>

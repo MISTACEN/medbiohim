@@ -31,7 +31,7 @@ export function TelegramChats({
         </div>
         <div className="flex items-center gap-2">
           <Link2 className="h-4 w-4 text-gray-400" />
-          <select defaultValue={chat.group_id || ""} disabled={busy} onChange={(event) => onBind(chat, event.target.value)} className="min-w-64 rounded-lg border bg-white px-3 py-2 text-sm">
+          <select defaultValue={chat.group_id || ""} disabled={busy} onChange={(event) => onBind(chat, event.target.value)} className="min-w-64 rounded-xl border bg-white px-3 py-2 text-sm">
             <option value="">Выбрать учебную группу…</option>
             {groups.map((group) => <option key={group.id} value={group.id}>{group.name || group.id}{group.code ? " · " + group.code : ""}</option>)}
           </select>

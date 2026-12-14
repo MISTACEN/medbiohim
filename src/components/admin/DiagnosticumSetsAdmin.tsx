@@ -121,7 +121,7 @@ export function DiagnosticumSetsAdmin() {
               onChange={(event) =>
                 setItems((current) => current.map((row, i) => (i === index ? { ...row, exam: event.target.value } : row)))
               }
-              className="w-20 rounded-lg border border-[var(--border)] px-2 py-1 text-xs"
+              className="w-20 rounded-xl border border-[var(--border)] px-2 py-1 text-xs"
               aria-label={`Номер позиции ${index + 1}`}
             />
             <input
@@ -129,20 +129,20 @@ export function DiagnosticumSetsAdmin() {
               onChange={(event) =>
                 setItems((current) => current.map((row, i) => (i === index ? { ...row, key: event.target.value } : row)))
               }
-              className="min-w-64 flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs"
+              className="min-w-64 flex-1 rounded-xl border border-[var(--border)] px-2 py-1 text-xs"
               aria-label={`Ключ методички ${index + 1}`}
             />
-            <button type="button" onClick={() => move(index, -1)} aria-label={`Переместить позицию ${index + 1} выше`} className="rounded-lg border px-2 py-0.5 text-xs">
+            <button type="button" onClick={() => move(index, -1)} aria-label={`Переместить позицию ${index + 1} выше`} className="rounded-xl border px-2 py-0.5 text-xs">
               <span aria-hidden="true">↑</span>
             </button>
-            <button type="button" onClick={() => move(index, 1)} aria-label={`Переместить позицию ${index + 1} ниже`} className="rounded-lg border px-2 py-0.5 text-xs">
+            <button type="button" onClick={() => move(index, 1)} aria-label={`Переместить позицию ${index + 1} ниже`} className="rounded-xl border px-2 py-0.5 text-xs">
               <span aria-hidden="true">↓</span>
             </button>
             <button
               type="button"
               onClick={() => setItems((current) => current.filter((_, i) => i !== index))}
               aria-label={`Удалить позицию ${index + 1}${item.key ? ` — ${item.key}` : ""}`}
-              className="rounded-lg border px-2 py-0.5 text-xs text-[var(--status-critical-fg)]"
+              className="rounded-xl border px-2 py-0.5 text-xs text-[var(--status-critical-fg)]"
             >
               удалить
             </button>

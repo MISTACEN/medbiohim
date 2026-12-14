@@ -103,7 +103,7 @@ export default function LibraryBrowser() {
               onClick={() => setTab(id)}
               aria-pressed={tab === id}
               className={[
-                "rounded-lg px-3 py-1.5 text-xs font-semibold",
+                "rounded-xl px-3 py-1.5 text-xs font-semibold",
                 tab === id ? "bg-[var(--primary)] text-white" : "hover:bg-[var(--primary-soft)]",
               ].join(" ")}
             >

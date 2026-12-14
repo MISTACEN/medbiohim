@@ -22,7 +22,7 @@ export function MatchBreakdown({
   if (!pairs) return null;
 
   return (
-    <div data-testid="match-breakdown" className="mt-2 overflow-hidden rounded-lg border border-current/20">
+    <div data-testid="match-breakdown" className="mt-2 overflow-hidden rounded-xl border border-current/20">
       <table className="w-full text-left text-xs sm:text-sm">
         <thead className="bg-black/5">
           <tr>

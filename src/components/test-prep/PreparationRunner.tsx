@@ -114,7 +114,7 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
         )}
 
         {view.isChecking && (
-          <p className="text-xs font-semibold text-indigo-700">Проверяем ответ…</p>
+          <p className="text-xs font-semibold text-[var(--primary)]">Проверяем ответ…</p>
         )}
 
         {/* Полный проход (count=all) навигируется темами: 260 номеров в ряд не
@@ -140,7 +140,7 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
           <button
             type="button"
             onClick={() => page.next()}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] py-2.5 text-sm font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-700"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] py-2.5 text-sm font-semibold text-[var(--muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
           >
             Пропустить и перейти дальше
           </button>

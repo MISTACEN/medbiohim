@@ -85,7 +85,7 @@ export function PreparationModePicker({ page }: { page: PreparationController })
 
       <Link
         href={returnHref || "/tests"}
-        className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" />
         {returnHref ? "Вернуться в предмет" : "К тестам"}
@@ -93,9 +93,9 @@ export function PreparationModePicker({ page }: { page: PreparationController })
 
       <header>
         {meta?.subject && (
-          <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">{meta.subject}</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">{meta.subject}</p>
         )}
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-950">
+        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[var(--text)]">
           {meta?.title || "Тест"}
         </h1>
         <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">
@@ -111,8 +111,8 @@ export function PreparationModePicker({ page }: { page: PreparationController })
       )}
 
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-sm sm:p-4">
-        <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-slate-900">
-          <Settings2 className="h-4 w-4 text-indigo-600" /> Режим
+        <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-[var(--text)]">
+          <Settings2 className="h-4 w-4 text-[var(--primary)]" /> Режим
         </div>
         <div role="radiogroup" aria-label="Режим прохождения" className="grid gap-2 sm:grid-cols-2">
           {OPTIONS.map(({ id: value, title, short, desc, Icon }) => {
@@ -130,23 +130,23 @@ export function PreparationModePicker({ page }: { page: PreparationController })
                 className={
                   "flex items-start gap-3 rounded-xl border p-3 text-left transition " +
                   (active
-                    ? "border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500"
-                    : "border-[var(--border)] bg-[var(--card)] hover:border-indigo-300")
+                    ? "border-indigo-500 bg-[var(--primary-soft)]/70 ring-1 ring-indigo-500"
+                    : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]")
                 }
               >
                 <span
                   className={
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg " +
-                    (active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600")
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " +
+                    (active ? "bg-[var(--primary-solid)] text-white" : "bg-[var(--background)] text-[var(--muted)]")
                   }
                 >
                   <Icon className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+                  <span className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--text)]">
                     {title}
                     <span className="text-[11px] font-semibold text-[var(--muted)]">· {short}</span>
-                    {active && <Check className="ml-auto h-4 w-4 text-indigo-600" />}
+                    {active && <Check className="ml-auto h-4 w-4 text-[var(--primary)]" />}
                   </span>
                   <span className="mt-0.5 block text-xs leading-5 text-[var(--muted)]">{desc}</span>
                 </span>
@@ -172,14 +172,14 @@ export function PreparationModePicker({ page }: { page: PreparationController })
         >
           <span
             className={
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg " +
-              (wholeBank ? "bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)]" : "bg-slate-100 text-slate-600")
+              "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl " +
+              (wholeBank ? "bg-[var(--status-ok-fg)] text-[var(--status-solid-ink)]" : "bg-[var(--background)] text-[var(--muted)]")
             }
           >
             <BookOpenCheck className="h-4 w-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-extrabold text-slate-900">Весь банк подряд</span>
+            <span className="block text-sm font-extrabold text-[var(--text)]">Весь банк подряд</span>
             <span className="mt-0.5 block text-xs leading-5 text-[var(--muted)]">
               Вопросы идут строго по порядку, прогресс сохраняется: удобно закрыть банк целиком.
             </span>
@@ -190,7 +190,7 @@ export function PreparationModePicker({ page }: { page: PreparationController })
 
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-sm sm:p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <div className="text-sm font-extrabold text-slate-900">Сколько вопросов взять</div>
+          <div className="text-sm font-extrabold text-[var(--text)]">Сколько вопросов взять</div>
           <span className="text-xs text-[var(--muted)]">
             {wholeBank ? "весь банк" : "случайная выборка"}
           </span>
@@ -205,8 +205,8 @@ export function PreparationModePicker({ page }: { page: PreparationController })
               className={
                 "min-h-10 rounded-xl border px-3 py-2 text-sm font-bold transition disabled:opacity-40 " +
                 (limit === value && !wholeBank
-                  ? "border-indigo-600 bg-indigo-600 text-white"
-                  : "border-[var(--border)] text-slate-700 hover:border-indigo-300")
+                  ? "border-indigo-600 bg-[var(--primary-solid)] text-white"
+                  : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary)]")
               }
             >
               {value}
@@ -237,10 +237,10 @@ export function PreparationModePicker({ page }: { page: PreparationController })
         className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-sm sm:p-4"
         onToggle={(event) => setBankOpen(event.currentTarget.open)}
       >
-        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 text-sm font-extrabold text-slate-900">
+        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 text-sm font-extrabold text-[var(--text)]">
           <BookOpenCheck className="h-4 w-4 text-[var(--status-ok-fg)]" />
           Состав банка и вопросы
-          <span className="ml-auto text-xs font-semibold text-indigo-600">{bankOpen ? "скрыть" : "открыть"}</span>
+          <span className="ml-auto text-xs font-semibold text-[var(--primary)]">{bankOpen ? "скрыть" : "открыть"}</span>
         </summary>
         <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
           Все вопросы с эталонами — здесь же: можно отфильтровать по теме и вернуться к запуску
@@ -260,7 +260,7 @@ export function PreparationModePicker({ page }: { page: PreparationController })
       <div className="fixed inset-x-0 bottom-[var(--bottom-nav-safe)] z-40 border-t border-[var(--border)] bg-[var(--card)]/95 px-3 py-2 backdrop-blur sm:static sm:rounded-2xl sm:border sm:px-4 sm:py-3">
         <div className="mx-auto flex max-w-4xl items-center gap-2">
           <div className="min-w-0 flex-1 text-xs text-[var(--muted)]">
-            <span className="block truncate font-bold text-slate-900">
+            <span className="block truncate font-bold text-[var(--text)]">
               {wholeBank ? "Весь банк подряд" : selected.title}
             </span>
             <span className="block truncate">

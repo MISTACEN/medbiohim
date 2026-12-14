@@ -126,7 +126,7 @@ export function HintLadder({
             <div
               key={item.id}
               data-testid={`hint-body-${index + 1}`}
-              className="mt-2 rounded-lg bg-white/70 p-2.5"
+              className="mt-2 rounded-xl bg-white/70 p-2.5"
             >
               <div className="text-xs font-bold text-[var(--foreground)]">
                 {index + 1}. {item.title}
@@ -162,7 +162,7 @@ export function HintLadder({
       ) : (
         <>
           {openCount > 0 && hasText ? (
-            <div data-testid="hint-whole-body" className="mt-2 rounded-lg bg-white/70 p-2.5">
+            <div data-testid="hint-whole-body" className="mt-2 rounded-xl bg-white/70 p-2.5">
               {renderContent(String(text))}
             </div>
           ) : hasText || onLoad ? (

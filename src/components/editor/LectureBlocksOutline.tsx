@@ -136,18 +136,18 @@ export function LectureBlocksOutline({ value, onChange, subjectSlug, topic }: Pr
                     const next = event.target.value.trim();
                     if (next && next !== block.title) commit(updateBlockTitle(value, index, next));
                   }}
-                  className="min-w-[180px] flex-1 rounded-lg border border-[var(--border)] px-2 py-1 text-sm font-semibold"
+                  className="min-w-[180px] flex-1 rounded-xl border border-[var(--border)] px-2 py-1 text-sm font-semibold"
                 />
                 <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
                   {quizIds.length ? `тест: ${quizIds.length}` : "без теста"}
                 </span>
-                <button type="button" title="Выше" disabled={index === 0} onClick={() => commit(moveBlock(value, index, -1))} className="rounded-lg border border-[var(--border)] p-1.5 disabled:opacity-30">
+                <button type="button" title="Выше" disabled={index === 0} onClick={() => commit(moveBlock(value, index, -1))} className="rounded-xl border border-[var(--border)] p-1.5 disabled:opacity-30">
                   <ArrowUp className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" title="Ниже" disabled={index === blocks.length - 1} onClick={() => commit(moveBlock(value, index, 1))} className="rounded-lg border border-[var(--border)] p-1.5 disabled:opacity-30">
+                <button type="button" title="Ниже" disabled={index === blocks.length - 1} onClick={() => commit(moveBlock(value, index, 1))} className="rounded-xl border border-[var(--border)] p-1.5 disabled:opacity-30">
                   <ArrowDown className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" title="Удалить блок" onClick={() => commit(removeBlockAt(value, index))} className="rounded-lg border border-[var(--status-critical-border)] p-1.5 text-[var(--status-critical-fg)]">
+                <button type="button" title="Удалить блок" onClick={() => commit(removeBlockAt(value, index))} className="rounded-xl border border-[var(--status-critical-border)] p-1.5 text-[var(--status-critical-fg)]">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
                 <button
@@ -157,7 +157,7 @@ export function LectureBlocksOutline({ value, onChange, subjectSlug, topic }: Pr
                     setIdsText(quizIds.join(", "));
                     setMsg(null);
                   }}
-                  className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold"
                 >
                   {isActive ? "Скрыть тест" : "Тест блока"}
                 </button>
@@ -171,7 +171,7 @@ export function LectureBlocksOutline({ value, onChange, subjectSlug, topic }: Pr
                       value={idsText}
                       onChange={(event) => setIdsText(event.target.value)}
                       rows={2}
-                      className="mt-1 w-full rounded-lg border border-[var(--border)] px-2 py-1.5 font-mono text-[11px]"
+                      className="mt-1 w-full rounded-xl border border-[var(--border)] px-2 py-1.5 font-mono text-[11px]"
                       placeholder="вставьте id из банка или создайте вопрос ниже"
                     />
                   </label>
@@ -179,19 +179,19 @@ export function LectureBlocksOutline({ value, onChange, subjectSlug, topic }: Pr
                     type="button"
                     onClick={() => applyQuiz(index)}
                     disabled={!subjectId}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
                   >
                     <Wand2 className="h-3.5 w-3.5" /> Прикрепить тест к этому блоку
                   </button>
 
-                  <div className="rounded-lg border border-dashed border-[var(--border)] p-2.5">
+                  <div className="rounded-xl border border-dashed border-[var(--border)] p-2.5">
                     <div className="text-xs font-bold">Новый вопрос в банк</div>
                     <textarea
                       value={draft.text}
                       onChange={(event) => setDraft({ ...draft, text: event.target.value })}
                       rows={2}
                       placeholder="Текст вопроса"
-                      className="mt-1.5 w-full rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
                     />
                     <div className="mt-1.5 grid gap-1.5">
                       {draft.options.map((option, optionIndex) => (
@@ -214,7 +214,7 @@ export function LectureBlocksOutline({ value, onChange, subjectSlug, topic }: Pr
                               setDraft({ ...draft, options: next });
                             }}
                             placeholder={`Вариант ${optionIndex + 1}`}
-                            className="flex-1 rounded-lg border border-[var(--border)] px-2 py-1"
+                            className="flex-1 rounded-xl border border-[var(--border)] px-2 py-1"
                           />
                         </label>
                       ))}
@@ -223,7 +223,7 @@ export function LectureBlocksOutline({ value, onChange, subjectSlug, topic }: Pr
                       type="button"
                       onClick={() => void createQuestion()}
                       disabled={busy}
-                      className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-bold"
+                      className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-bold"
                     >
                       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
                       Создать вопрос и добавить в тест

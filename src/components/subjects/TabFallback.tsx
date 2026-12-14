@@ -18,7 +18,7 @@ export default function TabFallback({
   return (
     <section className="card p-5">
       <h2 className="text-lg font-bold">{title}</h2>
-      <p className="mt-1 text-sm text-slate-500">{description}</p>
+      <p className="mt-1 text-sm text-[var(--muted)]">{description}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={() => onOpenTab("practice")} className="btn-primary inline-flex">
           Открыть базу вопросов
@@ -26,7 +26,7 @@ export default function TabFallback({
         <button
           type="button"
           onClick={() => onOpenTab("tests")}
-          className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-indigo-700 hover:border-indigo-300"
+          className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--primary)] hover:border-[var(--primary)]"
           style={{ background: "var(--card)", borderColor: "var(--border)" }}
         >
           Перейти к тестам

@@ -29,8 +29,8 @@ export function AdminTestsTable({ page }: { page: AdminTestsController }) {
               <td className="p-3">{String(topics.find((x) => String(x.id) === String(t.topic_id))?.name ?? topics.find((x) => String(x.id) === String(t.topic_id))?.title ?? "—")}</td>
               <td className="p-3">{t.is_published ? <Badge tone="success">Опубликован</Badge> : <Badge tone="neutral">Черновик</Badge>}</td>
               <td className="p-3">
-                <button className="mr-2 rounded-lg bg-indigo-50 p-2 text-indigo-700" onClick={() => setEditing({ ...t })} title="Редактировать"><Pencil className="h-4 w-4" /></button>
-                <button className="rounded-lg bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)]" onClick={() => void remove(t)} title="Архивировать"><Trash2 className="h-4 w-4" /></button>
+                <button className="mr-2 rounded-xl bg-indigo-50 p-2 text-indigo-700" onClick={() => setEditing({ ...t })} title="Редактировать"><Pencil className="h-4 w-4" /></button>
+                <button className="rounded-xl bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)]" onClick={() => void remove(t)} title="Архивировать"><Trash2 className="h-4 w-4" /></button>
               </td>
             </tr>
           ))}

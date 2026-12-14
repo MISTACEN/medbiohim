@@ -33,10 +33,10 @@ export function TopicNavigator({ page }: { page: PreparationController }) {
   return (
     <section className="card space-y-2 p-3" aria-label="Темы полного прохода">
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+        <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
           {currentTopic >= 0 && topicAt ? `Тема ${currentTopic + 1} из ${topicAt.total}` : "Темы"}
         </span>
-        <span className="text-[11px] font-semibold text-slate-400">
+        <span className="text-[11px] font-semibold text-[var(--muted)]">
           {answeredTotal} из {questions.length} отвечено
         </span>
       </div>
@@ -52,7 +52,7 @@ export function TopicNavigator({ page }: { page: PreparationController }) {
             <li
               key={group.title}
               className={`rounded-xl border transition ${
-                active ? "border-indigo-300 bg-indigo-50/60" : "border-[var(--border)]"
+                active ? "border-[var(--primary)] bg-[var(--primary-soft)]/60" : "border-[var(--border)]"
               }`}
             >
               <div className="flex items-stretch gap-1 p-1">
@@ -63,7 +63,7 @@ export function TopicNavigator({ page }: { page: PreparationController }) {
                     if (target >= 0) setIdx(target);
                   }}
                   aria-current={active ? "step" : undefined}
-                  className="min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left transition hover:bg-white/70"
+                  className="min-w-0 flex-1 rounded-xl px-2 py-1.5 text-left transition hover:bg-white/70"
                 >
                   <span className="flex items-center gap-1.5">
                     <span className="truncate text-[13px] font-semibold text-[var(--text)]">
@@ -71,7 +71,7 @@ export function TopicNavigator({ page }: { page: PreparationController }) {
                     </span>
                     {complete && <Check className="h-3.5 w-3.5 shrink-0 text-[var(--status-ok-fg)]" />}
                   </span>
-                  <span className="mt-0.5 block text-[11px] text-slate-400">
+                  <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
                     {group.count} {plural(group.count, "вопрос", "вопроса", "вопросов")} · отвечено {answered}
                   </span>
                 </button>
@@ -80,7 +80,7 @@ export function TopicNavigator({ page }: { page: PreparationController }) {
                   aria-expanded={open}
                   aria-label={open ? `Свернуть вопросы темы «${group.title}»` : `Показать вопросы темы «${group.title}»`}
                   onClick={() => setOpened((current) => ({ ...current, [groupIndex]: !open }))}
-                  className="grid w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-white/70 hover:text-indigo-700"
+                  className="grid w-8 shrink-0 place-items-center rounded-xl text-[var(--muted)] transition hover:bg-white/70 hover:text-[var(--primary)]"
                 >
                   {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
                 </button>
@@ -99,12 +99,12 @@ export function TopicNavigator({ page }: { page: PreparationController }) {
                         onClick={() => setIdx(globalIndex)}
                         aria-current={current ? "step" : undefined}
                         aria-label={`Вопрос ${globalIndex + 1}${done ? " (отвечен)" : ""}`}
-                        className={`h-8 min-w-8 rounded-lg px-1.5 text-xs font-bold transition ${
+                        className={`h-8 min-w-8 rounded-xl px-1.5 text-xs font-bold transition ${
                           current
-                            ? "bg-indigo-600 text-white"
+                            ? "bg-[var(--primary-solid)] text-white"
                             : done
                               ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
-                              : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+                              : "bg-[var(--background)] text-[var(--muted)] hover:bg-slate-200"
                         }`}
                       >
                         {globalIndex + 1}
@@ -119,7 +119,7 @@ export function TopicNavigator({ page }: { page: PreparationController }) {
       </ol>
 
       {topicGroups.length === 0 && (
-        <p className="px-1 pb-1 text-xs text-slate-400">
+        <p className="px-1 pb-1 text-xs text-[var(--muted)]">
           В этой сессии нет вопросов с темами — навигация по темам недоступна.
         </p>
       )}

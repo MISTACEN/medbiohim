@@ -180,7 +180,7 @@ export function Mol3DView({
             aria-pressed={style === mode.id}
             onClick={() => setStyle(mode.id)}
             className={
-              "rounded-lg border px-2.5 py-1 text-xs " +
+              "rounded-xl border px-2.5 py-1 text-xs " +
               (style === mode.id ? "font-semibold" : "opacity-70")
             }
           >
@@ -191,7 +191,7 @@ export function Mol3DView({
           type="button"
           onClick={() => setSpinning((s) => !s)}
           aria-pressed={spinning}
-          className="rounded-lg border px-2.5 py-1 text-xs"
+          className="rounded-xl border px-2.5 py-1 text-xs"
         >
           {spinning ? "Стоп" : "Вращение"}
         </button>

@@ -41,12 +41,12 @@ export function DailyChemistryTask() {
   return (
     <section className="h-full rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm dark:border-slate-700/60 dark:bg-slate-900">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+        <h2 className="section-title inline-flex items-center gap-1.5 dark:text-slate-100">
           <FlaskConical className="h-4 w-4 text-indigo-500" /> Химия: задача дня
         </h2>
         <button
           type="button"
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+          className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--muted)] transition hover:bg-[var(--background)] disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           disabled={loading}
           onClick={() => void load(seen)}
         >
@@ -55,35 +55,35 @@ export function DailyChemistryTask() {
       </div>
 
       {loading && !item ? (
-        <p className="mt-3 flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-3 flex items-center gap-2 text-sm text-[var(--muted)] dark:text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Подбираем задачу…
         </p>
       ) : !item ? (
-        <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-sm text-[var(--muted)] dark:text-[var(--muted)]">
           {empty ? "В банке пока нет задач с готовым ответом." : "Задача не загрузилась."}{" "}
-          <Link href="/tests?view=chemistry" className="font-semibold text-indigo-600 dark:text-indigo-400">
+          <Link href="/tests?view=chemistry" className="font-semibold text-[var(--primary)] dark:text-indigo-400">
             Открыть банк
           </Link>
         </p>
       ) : (
         <>
-          <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+          <p className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
             {item.topic || (item.kind === "test_question" ? "тестовый вопрос" : "открытое задание")}
           </p>
-          <div className="mt-1 text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+          <div className="mt-1 text-sm leading-relaxed text-[var(--text)] dark:text-slate-200">
             <ChemRichText text={item.question} />
           </div>
 
           {revealed ? (
-            <div className="mt-2 rounded-xl bg-slate-50 p-3 text-sm text-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Ответ</p>
+            <div className="mt-2 rounded-xl bg-[var(--background)] p-3 text-sm text-[var(--muted)] dark:bg-slate-800/60 dark:text-slate-300">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Ответ</p>
               {item.answer ? <ChemRichText text={item.answer} className="mt-1" /> : null}
             </div>
           ) : (
             <button
               type="button"
               onClick={() => setRevealed(true)}
-              className="mt-3 rounded-xl border border-indigo-200 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50 dark:border-indigo-500/40 dark:text-indigo-300 dark:hover:bg-slate-800"
+              className="mt-3 rounded-xl border border-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] dark:border-indigo-500/40 dark:text-indigo-300 dark:hover:bg-slate-800"
             >
               Показать ответ
             </button>
@@ -91,7 +91,7 @@ export function DailyChemistryTask() {
 
           <Link
             href="/tests?view=chemistry"
-            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 dark:text-indigo-400"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] dark:text-indigo-400"
           >
             Весь банк по химии <ArrowRight className="h-3 w-3" />
           </Link>

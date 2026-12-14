@@ -46,7 +46,7 @@ export function ClozeItem({ page, index }: { page: LectureLearnState; index: num
           placeholder={item.hint}
           aria-label={`Пропуск ${index + 1}`}
           className={
-            "mx-1 w-40 rounded-lg border px-2 py-1 text-sm outline-none " +
+            "mx-1 w-40 rounded-xl border px-2 py-1 text-sm outline-none " +
             (isChecked
               ? correct
                 ? "border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)]"

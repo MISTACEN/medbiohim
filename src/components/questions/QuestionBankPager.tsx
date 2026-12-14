@@ -13,7 +13,7 @@ export function PageJump({
 }) {
   if (pages <= 1) return null;
   return (
-    <label className="inline-flex items-center gap-1 text-xs text-slate-500">
+    <label className="inline-flex items-center gap-1 text-xs text-[var(--muted)]">
       страница
       <input
         key={current}
@@ -23,7 +23,7 @@ export function PageJump({
         defaultValue={current + 1}
         disabled={disabled}
         aria-label="Номер страницы"
-        className="w-14 rounded-lg border border-slate-200 px-2 py-1 text-center text-xs text-slate-700"
+        className="w-14 rounded-xl border border-[var(--border)] px-2 py-1 text-center text-xs text-[var(--muted)]"
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
           const next = Number((event.target as HTMLInputElement).value);

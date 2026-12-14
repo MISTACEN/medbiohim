@@ -23,10 +23,10 @@ export function TelegramPanel() {
         <p className="mt-1 text-sm text-gray-500">GigaChat сортирует сообщения, задания попадают в выбранную учебную группу.</p>
       </div>
       <div className="flex gap-2">
-        <button onClick={() => void reload(chatFilter)} disabled={busy} className="inline-flex items-center gap-2 rounded-lg border bg-white px-3 py-2 text-sm disabled:opacity-50">
+        <button onClick={() => void reload(chatFilter)} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border bg-white px-3 py-2 text-sm disabled:opacity-50">
           <RefreshCw className={"h-4 w-4 " + (busy ? "animate-spin" : "")} /> Обновить
         </button>
-        <button onClick={() => void webhook()} disabled={busy} className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm text-white disabled:opacity-50">
+        <button onClick={() => void webhook()} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm text-white disabled:opacity-50">
           <Bot className="h-4 w-4" /> Настроить webhook
         </button>
       </div>

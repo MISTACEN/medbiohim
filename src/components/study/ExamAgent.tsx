@@ -211,7 +211,7 @@ export default function ExamAgent() {
                             aria-label={item.done ? "Снять отметку" : "Отметить разобранным"}
                             aria-pressed={item.done}
                             onClick={() => void toggle(plan.id, item.id, !item.done)}
-                            className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                            className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-xl border ${
                               item.done
                                 ? "border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
                                 : "border-[var(--border)]"

@@ -18,8 +18,8 @@ export type AnswerOptionState = "idle" | "selected" | "correct" | "partial" | "w
 export type AnswerOptionVariant = "button" | "choice" | "row";
 
 const STATE_CLASSES: Record<AnswerOptionState, string> = {
-  idle: "border-slate-200 bg-white text-slate-700",
-  selected: "border-indigo-400 bg-indigo-50 text-indigo-900",
+  idle: "border-[var(--border)] bg-white text-[var(--muted)]",
+  selected: "border-indigo-400 bg-[var(--primary-soft)] text-indigo-900",
   correct: "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]",
   // Частично верный ответ (выбрана часть эталона или часть выбора неверна).
   partial: "border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
@@ -62,10 +62,10 @@ function badgeNode(badge: ReactNode, variant: "circle" | "square", state: Answer
         : state === "partial"
           ? "bg-[var(--status-warn-fg)] text-[var(--status-solid-ink)]"
           : state === "selected"
-          ? "bg-indigo-600 text-white"
-          : "bg-slate-100 text-slate-600";
+          ? "bg-[var(--primary-solid)] text-white"
+          : "bg-[var(--background)] text-[var(--muted)]";
     return (
-      <span className={"inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md px-1 text-xs font-extrabold " + tone}>
+      <span className={"inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-xl px-1 text-xs font-extrabold " + tone}>
         {badge}
       </span>
     );

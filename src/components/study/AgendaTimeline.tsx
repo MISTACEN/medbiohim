@@ -95,9 +95,9 @@ function LessonRow({ item, todayIso }: { item: AgendaItem; todayIso: string }) {
   const Icon = KIND_ICON[item.kind] || CalendarDays;
   const reason = agendaReason(item, todayIso);
   return (
-    <li className="flex items-start gap-2.5 rounded-lg px-2 py-1.5 text-sm transition hover:bg-[var(--card)]">
+    <li className="flex items-start gap-2.5 rounded-xl px-2 py-1.5 text-sm transition hover:bg-[var(--card)]">
       <span className="w-10 shrink-0 tabular-nums text-[var(--muted)]">{item.time || "—"}</span>
-      <span className={"mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg " + (KIND_TONE[item.kind] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200")} aria-hidden>
+      <span className={"mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-xl " + (KIND_TONE[item.kind] || "bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200")} aria-hidden>
         <Icon className="h-3 w-3" />
       </span>
       <span className="min-w-0 flex-1">
@@ -161,7 +161,7 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5 transition hover:border-[var(--primary)]/40 hover:shadow-sm"
       >
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
-          <span className={"mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg " + tone} aria-hidden>
+          <span className={"mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-xl " + tone} aria-hidden>
             <Icon className="h-3.5 w-3.5" />
           </span>
           <div className="min-w-0">
@@ -177,7 +177,7 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
               <p data-reason className="mt-0.5 text-[12px] text-[var(--muted)]">{reason}</p>
             ) : null}
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[var(--muted)]">
-              <span className="inline-flex items-center gap-1 rounded-md bg-[var(--primary-soft)] px-1.5 py-0.5 font-semibold text-[var(--primary)]">
+              <span className="inline-flex items-center gap-1 rounded-xl bg-[var(--primary-soft)] px-1.5 py-0.5 font-semibold text-[var(--primary)]">
                 <CalendarDays className="h-3 w-3" /> {fmtDate(item.date)}{item.time ? " · " + item.time : ""}
               </span>
               {item.masteryPct != null && !reasonIsMastery ? (

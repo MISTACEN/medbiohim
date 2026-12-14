@@ -132,7 +132,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
       {draft.stages.map((stage, stageIndex) => (
         <section key={stage.id} className="rounded-2xl border border-[var(--border)] bg-[var(--card)]">
           <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] p-4">
-            <span className="grid h-7 w-7 place-items-center rounded-lg bg-indigo-50 font-mono text-xs font-bold text-indigo-600">
+            <span className="grid h-7 w-7 place-items-center rounded-xl bg-indigo-50 font-mono text-xs font-bold text-indigo-600">
               {String(stageIndex + 1).padStart(2, "0")}
             </span>
             <label htmlFor={`stage-title-${stageIndex}`} className="sr-only">Название этапа {stageIndex + 1}</label>
@@ -152,13 +152,13 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
               placeholder="Короткое описание (необязательно)"
             />
             <div className="ml-auto flex items-center gap-1">
-              <button type="button" onClick={() => moveStage(stageIndex, -1)} disabled={stageIndex === 0} className="grid h-11 w-11 place-items-center rounded-lg border border-[var(--border)] text-slate-500 disabled:opacity-30" aria-label="Выше">
+              <button type="button" onClick={() => moveStage(stageIndex, -1)} disabled={stageIndex === 0} className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-slate-500 disabled:opacity-30" aria-label="Выше">
                 <ArrowUp className="h-4 w-4" />
               </button>
-              <button type="button" onClick={() => moveStage(stageIndex, 1)} disabled={stageIndex === draft.stages.length - 1} className="grid h-11 w-11 place-items-center rounded-lg border border-[var(--border)] text-slate-500 disabled:opacity-30" aria-label="Ниже">
+              <button type="button" onClick={() => moveStage(stageIndex, 1)} disabled={stageIndex === draft.stages.length - 1} className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-slate-500 disabled:opacity-30" aria-label="Ниже">
                 <ArrowDown className="h-4 w-4" />
               </button>
-              <button type="button" onClick={() => void removeStage(stageIndex)} className="grid h-11 w-11 place-items-center rounded-lg border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]" aria-label={`Удалить этап ${stageIndex + 1}${stage.title ? ` — ${stage.title}` : ""}`}>
+              <button type="button" onClick={() => void removeStage(stageIndex)} className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]" aria-label={`Удалить этап ${stageIndex + 1}${stage.title ? ` — ${stage.title}` : ""}`}>
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -183,7 +183,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
                   key={kind.value}
                   type="button"
                   onClick={() => addItem(stageIndex, kind.value)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600"
                 >
                   <Plus className="h-3.5 w-3.5" /> {kind.label}
                 </button>

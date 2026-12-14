@@ -557,7 +557,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
 
   if (actualMode !== "case") {
     return (
-      <section className="my-7 rounded-3xl border border-indigo-200 bg-white p-5 shadow-sm">
+      <section className="my-7 rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm">
         <div className="rounded-2xl bg-indigo-50 p-4">
           <h3 className="text-lg font-extrabold text-slate-900">{spec.title}</h3>
           <p className="mt-1 text-sm text-slate-600">Этот блок сохранён для совместимости со старыми режимами. Для практики по методичке используется режим «Карточка исследования».</p>
@@ -567,7 +567,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
   }
 
   if (!currentCase) {
-    return <section className="my-7 rounded-3xl border border-indigo-200 bg-white p-6 text-sm text-slate-500">Готовлю карточку исследования…</section>;
+    return <section className="my-7 rounded-2xl border border-indigo-200 bg-white p-6 text-sm text-slate-500">Готовлю карточку исследования…</section>;
   }
 
   const cell = cellByKey(currentCase.cell);
@@ -580,7 +580,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
   const average = grades.length ? Math.round((grades.reduce((sum, value) => sum + value, 0) / grades.length) * 10) / 10 : null;
 
   return (
-    <section className="my-7 overflow-hidden rounded-3xl border border-indigo-200 bg-white shadow-sm">
+    <section className="my-7 overflow-hidden rounded-2xl border border-indigo-200 bg-white shadow-sm">
       <div className="border-b border-indigo-100 bg-gradient-to-r from-indigo-50 via-white to-emerald-50 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1">
@@ -625,7 +625,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
                   type="button"
                   onClick={() => goToRound(index)}
                   className={
-                    "min-w-8 rounded-lg border px-2 py-1.5 text-[10px] font-extrabold transition " +
+                    "min-w-8 rounded-xl border px-2 py-1.5 text-[10px] font-extrabold transition " +
                     (active
                       ? "border-indigo-400 bg-indigo-100 text-indigo-800"
                       : saved
@@ -651,7 +651,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
 
       <div className="grid gap-5 p-4 lg:grid-cols-[minmax(0,1fr)_300px] sm:p-5">
         <div className="min-w-0 space-y-5">
-          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center rounded-full border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--status-ok-fg)]">
                 На изображении: один целевой лейкоцит
@@ -767,7 +767,7 @@ export function LeukocyteDifferentialTrainer({ raw }: { raw: string }) {
 
           {evaluation ? (
             <div className="space-y-4">
-              <div className={"rounded-3xl border p-4 " + (evaluation.grade === 2 ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]" : evaluation.grade === 5 ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]" : "border-indigo-200 bg-indigo-50")}>
+              <div className={"rounded-2xl border p-4 " + (evaluation.grade === 2 ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]" : evaluation.grade === 5 ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]" : "border-indigo-200 bg-indigo-50")}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">Результат карточки</div>

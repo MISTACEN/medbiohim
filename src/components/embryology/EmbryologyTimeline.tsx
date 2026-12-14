@@ -301,7 +301,7 @@ export function EmbryologyTimeline() {
               setExamMode((v) => !v);
               setAnswer(null);
             }}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--primary-soft)]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--primary-soft)]"
             aria-pressed={examMode}
           >
             {examMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
@@ -371,14 +371,14 @@ export function EmbryologyTimeline() {
               setIndex((i) => (i - 1 + count) % count);
               setAnswer(null);
             }}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
           >
             <ChevronLeft className="h-4 w-4" /> Назад
           </button>
           <button
             type="button"
             onClick={() => setPlaying((v) => !v)}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white"
             aria-pressed={playing}
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -390,7 +390,7 @@ export function EmbryologyTimeline() {
               setIndex((i) => (i + 1) % count);
               setAnswer(null);
             }}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]"
           >
             Далее <ChevronRight className="h-4 w-4" />
           </button>
@@ -401,7 +401,7 @@ export function EmbryologyTimeline() {
               setAnswer(null);
               setPlaying(false);
             }}
-            className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs hover:bg-[var(--primary-soft)]"
+            className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs hover:bg-[var(--primary-soft)]"
             aria-label="К началу"
           >
             <RotateCcw className="h-4 w-4" />

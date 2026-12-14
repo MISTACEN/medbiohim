@@ -145,7 +145,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
               setMode("single");
             }}
             className={
-              "rounded-lg border px-3 py-1.5 text-sm transition " +
+              "rounded-xl border px-3 py-1.5 text-sm transition " +
               (!comparing && m.id === active.id
                 ? "border-[var(--accent)] bg-[var(--accent)] font-semibold text-white"
                 : "border-[var(--border)] text-[var(--foreground)] hover:border-[var(--accent)]")
@@ -162,7 +162,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
               title="Сравнить два механизма бок о бок"
               onClick={() => setMode(comparing ? "single" : "compare")}
               className={
-                "rounded-lg border px-3 py-1.5 text-sm " +
+                "rounded-xl border px-3 py-1.5 text-sm " +
                 (comparing
                   ? "border-[var(--accent)] font-semibold"
                   : "border-[var(--border)] text-[var(--muted-foreground)]")
@@ -179,7 +179,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
                 ? "Печать активного механизма и выбранной пары — все шаги и профили"
                 : "Печать активного механизма: все шаги и энергопрофиль"
             }
-            className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted-foreground)] hover:border-[var(--accent)]"
+            className="rounded-xl border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--muted-foreground)] hover:border-[var(--accent)]"
           >
             Печать
           </button>
@@ -219,7 +219,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
                       setStepIdx(i);
                     }}
                     className={
-                      "rounded-lg border px-3 py-1.5 text-sm " +
+                      "rounded-xl border px-3 py-1.5 text-sm " +
                       (i === stepIdx
                         ? "border-[var(--accent)] font-semibold"
                         : "border-[var(--border)] text-[var(--muted-foreground)]")
@@ -242,7 +242,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
                   type="button"
                   onClick={() => go(-1)}
                   disabled={stepIdx === 0}
-                  className="rounded-md border border-[var(--border)] px-2 py-1 disabled:opacity-40"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1 disabled:opacity-40"
                   aria-label="Предыдущий шаг"
                 >
                   ←
@@ -251,7 +251,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
                   type="button"
                   onClick={() => go(1)}
                   disabled={stepIdx >= stepCount - 1}
-                  className="rounded-md border border-[var(--border)] px-2 py-1 disabled:opacity-40"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1 disabled:opacity-40"
                   aria-label="Следующий шаг"
                 >
                   →
@@ -265,7 +265,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
                       setPlaying(true);
                     }
                   }}
-                  className="rounded-md border border-[var(--border)] px-2 py-1"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1"
                 >
                   {playing ? "пауза" : "проиграть по шагам"}
                 </button>
@@ -287,7 +287,7 @@ export function MechanismView({ mechanism, mechanisms, className }: Props) {
                 </p>
               )}
               {step.note && (
-                <p className="rounded-lg border border-dashed border-[var(--border)] px-3 py-2 text-xs">
+                <p className="rounded-xl border border-dashed border-[var(--border)] px-3 py-2 text-xs">
                   <RichChemText text={step.note} />
                 </p>
               )}

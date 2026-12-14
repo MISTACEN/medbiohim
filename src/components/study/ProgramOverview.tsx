@@ -308,7 +308,7 @@ export function ProgramOverview({
               type="date"
               value={krDate}
               onChange={(event) => onKrDate(event.target.value)}
-              className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs font-semibold"
+              className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs font-semibold"
             />
           </label>
         </div>

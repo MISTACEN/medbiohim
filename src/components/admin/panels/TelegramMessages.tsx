@@ -33,7 +33,7 @@ export function TelegramMessages({
     <div className="card overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
         <div className="font-semibold">Последние сообщения · {messages.length}</div>
-        <select value={chatFilter} onChange={(event) => onSelectChat(event.target.value)} className="rounded-lg border bg-white px-3 py-2 text-sm">
+        <select value={chatFilter} onChange={(event) => onSelectChat(event.target.value)} className="rounded-xl border bg-white px-3 py-2 text-sm">
           <option value="">Все чаты</option>
           {chats.map((chat) => <option key={chat.telegram_chat_id} value={String(chat.telegram_chat_id)}>{chat.telegram_title || chat.telegram_chat_id}</option>)}
         </select>
@@ -62,7 +62,7 @@ export function TelegramMessages({
             type="button"
             onClick={() => onPublish(message)}
             disabled={publishing === message.id}
-            className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />{publishing === message.id ? "Создаём…" : "Создать задание"}
           </button>}

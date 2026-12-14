@@ -627,10 +627,10 @@ export default function AdminDatabaseConsole() {
                             </td>
                           ))}
                           <td className="sticky right-0 border-b bg-white px-2 align-top">
-                            <button type="button" className="mr-1 rounded-lg bg-[var(--status-ok-bg)] p-2 text-[var(--status-ok-fg)] disabled:opacity-40" onClick={() => void saveRow(row)} disabled={!dirty(row) || busy || !pks.length} title="Сохранить">
+                            <button type="button" className="mr-1 rounded-xl bg-[var(--status-ok-bg)] p-2 text-[var(--status-ok-fg)] disabled:opacity-40" onClick={() => void saveRow(row)} disabled={!dirty(row) || busy || !pks.length} title="Сохранить">
                               <Save className="h-4 w-4" />
                             </button>
-                            <button type="button" className="rounded-lg bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)] disabled:opacity-40" onClick={() => void deleteRow(row)} disabled={busy || !pks.length} title="Удалить" aria-label={`Удалить строку таблицы «${table}»`}>
+                            <button type="button" className="rounded-xl bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)] disabled:opacity-40" onClick={() => void deleteRow(row)} disabled={busy || !pks.length} title="Удалить" aria-label={`Удалить строку таблицы «${table}»`}>
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </td>
@@ -648,8 +648,8 @@ export default function AdminDatabaseConsole() {
               <div className="flex items-center justify-between gap-3 border-t bg-slate-50 px-4 py-3 text-xs">
                 <span>Страница {page} · шаг {pageSize}</span>
                 <div className="flex gap-2">
-                  <button type="button" className="rounded-lg border bg-white px-3 py-1.5" disabled={page <= 1 || busy} onClick={() => setPage((value) => Math.max(1, value - 1))}>Назад</button>
-                  <button type="button" className="rounded-lg border bg-white px-3 py-1.5" disabled={rows.length < pageSize || busy} onClick={() => setPage((value) => value + 1)}>Дальше</button>
+                  <button type="button" className="rounded-xl border bg-white px-3 py-1.5" disabled={page <= 1 || busy} onClick={() => setPage((value) => Math.max(1, value - 1))}>Назад</button>
+                  <button type="button" className="rounded-xl border bg-white px-3 py-1.5" disabled={rows.length < pageSize || busy} onClick={() => setPage((value) => value + 1)}>Дальше</button>
                 </div>
               </div>
             </section>
@@ -716,7 +716,7 @@ export default function AdminDatabaseConsole() {
 
       {showNew ? (
         <div className="fixed inset-0 z-[100] bg-slate-950/60 p-3 backdrop-blur-sm" onMouseDown={() => setShowNew(false)}>
-          <div className="mx-auto mt-[8vh] max-w-3xl rounded-3xl bg-white p-5 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
+          <div className="mx-auto mt-[8vh] max-w-3xl rounded-2xl bg-white p-5 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3"><div><h3 className="text-lg font-extrabold">Добавить строку</h3><p className="text-xs text-slate-500">JSON-объект. Поля с DEFAULT можно не передавать.</p></div><button type="button" className="rounded-xl p-2 hover:bg-slate-100" aria-label="Закрыть окно добавления строки" onClick={() => setShowNew(false)}><XCircle className="h-5 w-5" aria-hidden="true" /></button></div>
             <textarea value={newJson} onChange={(e) => setNewJson(e.target.value)} className="mt-4 min-h-[260px] w-full rounded-2xl border bg-slate-950 p-4 font-mono text-sm text-white" spellCheck={false} />
             <div className="mt-3 flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={() => setShowNew(false)}>Отмена</button><button type="button" className="btn-primary" onClick={() => void insertRow()} disabled={busy}>Добавить</button></div>

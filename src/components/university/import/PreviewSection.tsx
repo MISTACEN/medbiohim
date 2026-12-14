@@ -49,14 +49,14 @@ export function PreviewSection({ page }: { page: UniversityImportState }) {
                   {question.options.length > 0 && (
                     <ul className="mt-2 space-y-1">
                       {question.options.map((option, optionIndex) => (
-                        <li key={`${option.label}-${optionIndex}`} className={`rounded-lg px-2 py-1 text-xs ${option.correct ? "bg-[var(--status-ok-bg)] font-semibold text-[var(--status-ok-fg)]" : "text-slate-600"}`}>
+                        <li key={`${option.label}-${optionIndex}`} className={`rounded-xl px-2 py-1 text-xs ${option.correct ? "bg-[var(--status-ok-bg)] font-semibold text-[var(--status-ok-fg)]" : "text-slate-600"}`}>
                           {option.correct ? "✓" : "○"} {option.label}
                         </li>
                       ))}
                     </ul>
                   )}
                   {question.type === "open" && (
-                    <div className="mt-2 rounded-lg bg-slate-50 px-2 py-1 text-xs text-slate-700">
+                    <div className="mt-2 rounded-xl bg-slate-50 px-2 py-1 text-xs text-slate-700">
                       <b>Эталон:</b> {question.answer || "не указан"}
                     </div>
                   )}

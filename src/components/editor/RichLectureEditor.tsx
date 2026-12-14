@@ -726,7 +726,7 @@ export function RichLectureEditor({
   function toolbarButton(label: string, title: string, action: () => void, icon: ReactNode) {
     return (
       <button type="button" title={title} aria-label={title} onClick={action}
-        className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 text-xs font-semibold hover:bg-slate-50">
+        className="inline-flex h-9 items-center justify-center gap-1 rounded-xl border border-[var(--border)] bg-white px-2 text-xs font-semibold hover:bg-slate-50">
         {icon}<span className="hidden lg:inline">{label}</span>
       </button>
     );
@@ -748,10 +748,10 @@ export function RichLectureEditor({
         {toolbarButton("x²","Верхний индекс",()=>command("superscript"),<Superscript className="h-4 w-4"/>)}
         {toolbarButton("x₂","Нижний индекс",()=>command("subscript"),<Subscript className="h-4 w-4"/>)}
 
-        <select title="Заголовок" defaultValue="p" onChange={(event)=>command("formatBlock",event.target.value)} className="h-9 rounded-lg border border-[var(--border)] bg-white px-2 text-xs">
+        <select title="Заголовок" defaultValue="p" onChange={(event)=>command("formatBlock",event.target.value)} className="h-9 rounded-xl border border-[var(--border)] bg-white px-2 text-xs">
           <option value="p">Обычный</option><option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option><option value="h4">H4</option>
         </select>
-        <select title="Размер текста" defaultValue="3" onChange={(event)=>command("fontSize",event.target.value)} className="h-9 rounded-lg border border-[var(--border)] bg-white px-2 text-xs">
+        <select title="Размер текста" defaultValue="3" onChange={(event)=>command("fontSize",event.target.value)} className="h-9 rounded-xl border border-[var(--border)] bg-white px-2 text-xs">
           <option value="2">Маленький</option><option value="3">Обычный</option><option value="4">Крупный</option><option value="5">Очень крупный</option><option value="6">Огромный</option>
         </select>
 
@@ -762,7 +762,7 @@ export function RichLectureEditor({
         {toolbarButton("↔","Центр",()=>command("justifyCenter"),<AlignCenter className="h-4 w-4"/>)}
         {toolbarButton("→","Справа",()=>command("justifyRight"),<AlignRight className="h-4 w-4"/>)}
 
-        <input value={link} onChange={(event)=>setLink(event.target.value)} className="h-9 min-w-[180px] flex-1 rounded-lg border border-[var(--border)] px-2 text-xs" placeholder="https://..."/>
+        <input value={link} onChange={(event)=>setLink(event.target.value)} className="h-9 min-w-[180px] flex-1 rounded-xl border border-[var(--border)] px-2 text-xs" placeholder="https://..."/>
         {toolbarButton("Ссылка","Вставить ссылку",()=>{if(link.trim()){command("createLink",link.trim());setLink("")}},<Link2 className="h-4 w-4"/>)}
 
         {toolbarButton("Таблица","Создать таблицу",()=>openBlock("table"),<Table2 className="h-4 w-4"/>)}
@@ -776,17 +776,17 @@ export function RichLectureEditor({
         {toolbarButton("Видео","Вставить видео",()=>openBlock("video"),<Video className="h-4 w-4"/>)}
         {toolbarButton("Препарат","Вставить препарат из атласа",openTrainerPicker,<ImagePlus className="h-4 w-4"/>)}
 
-        <label title="Загрузить изображение" className="inline-flex h-9 items-center rounded-lg border border-[var(--border)] bg-white px-2 cursor-pointer hover:bg-slate-50">
+        <label title="Загрузить изображение" className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] bg-white px-2 cursor-pointer hover:bg-slate-50">
           <ImagePlus className="h-4 w-4"/><input type="file" accept="image/*" className="hidden" onChange={(event)=>{const file=event.target.files?.[0];if(file)void uploadAndInsert(file);event.currentTarget.value=""}}/>
         </label>
-        <label title="Загрузить видео" className="inline-flex h-9 items-center rounded-lg border border-[var(--border)] bg-white px-2 cursor-pointer hover:bg-slate-50">
+        <label title="Загрузить видео" className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] bg-white px-2 cursor-pointer hover:bg-slate-50">
           <Video className="h-4 w-4"/><input type="file" accept="video/*" className="hidden" onChange={(event)=>{const file=event.target.files?.[0];if(file)void uploadAndInsert(file);event.currentTarget.value=""}}/>
         </label>
-        <label title="Загрузить PDF / Word" className="inline-flex h-9 items-center rounded-lg border border-[var(--border)] bg-white px-2 cursor-pointer hover:bg-slate-50">
+        <label title="Загрузить PDF / Word" className="inline-flex h-9 items-center rounded-xl border border-[var(--border)] bg-white px-2 cursor-pointer hover:bg-slate-50">
           <FileText className="h-4 w-4"/><input type="file" accept="application/pdf,.pdf,.doc,.docx" className="hidden" onChange={(event)=>{const file=event.target.files?.[0];if(file)void uploadAndInsert(file);event.currentTarget.value=""}}/>
         </label>
 
-        <label title="Где стоит фото в тексте" className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 text-xs text-slate-600">
+        <label title="Где стоит фото в тексте" className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border)] bg-white px-2 text-xs text-slate-600">
           <span className="hidden sm:inline">Фото:</span>
           <select
             value={imageAlign}
@@ -818,7 +818,7 @@ export function RichLectureEditor({
               onClick={() => setMode(row.id)}
               aria-pressed={mode === row.id}
               className={
-                "rounded-lg px-3 py-1 text-xs font-semibold transition " +
+                "rounded-xl px-3 py-1 text-xs font-semibold transition " +
                 (mode === row.id ? "bg-[var(--primary)] text-white" : "text-slate-600 hover:bg-slate-50")
               }
             >
@@ -831,7 +831,7 @@ export function RichLectureEditor({
             type="button"
             onClick={structureText}
             title="Разбить сплошной текст на абзацы и разделы. Формулировки не меняются."
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
           >
             <Wand2 className="h-3.5 w-3.5" /> Разметить текст
           </button>
@@ -923,7 +923,7 @@ export function RichLectureEditor({
       </div>
 
       {block&&<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true">
-        <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/20 bg-white p-5 shadow-2xl">
+        <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/20 bg-white p-5 shadow-2xl">
           <div className="flex items-center justify-between gap-3"><div><div className="text-xs font-bold uppercase tracking-wider text-indigo-600">{BLOCK_LABELS[block]}</div><h3 className="mt-1 text-lg font-extrabold text-slate-900">Создать блок</h3></div><button type="button" onClick={()=>setBlock(null)} className="rounded-xl p-2 hover:bg-slate-100"><X className="h-5 w-5"/></button></div>
 
           {block==="mermaid"&&<div className="mt-5 space-y-4">
@@ -992,7 +992,7 @@ export function RichLectureEditor({
       </div>}
 
       {rawEditId&&<div className="fixed inset-0 z-[10001] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true">
-        <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white p-5 shadow-2xl">
+        <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
           <div className="flex items-center justify-between"><div><div className="text-xs font-bold uppercase tracking-wider text-indigo-600">{BLOCK_LABELS[rawEditKind]}</div><h3 className="text-lg font-extrabold">Редактировать блок</h3></div><button type="button" onClick={()=>setRawEditId("")} className="rounded-xl p-2 hover:bg-slate-100"><X className="h-5 w-5"/></button></div>
           <textarea value={rawEdit} onChange={(event)=>setRawEdit(event.target.value)} rows={20} className="mt-4 w-full rounded-xl border p-3 font-mono text-xs"/>
           <div className="mt-3 flex justify-end gap-2"><button type="button" onClick={()=>setRawEditId("")} className="rounded-xl border px-4 py-2">Отмена</button><button type="button" onClick={saveRawEdit} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Сохранить блок</button></div>

@@ -45,7 +45,7 @@ export function AccessModulesList({
                 disabled={busy === "module-" + module.key}
                 onClick={() => onToggle(module)}
                 className={
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold disabled:opacity-50 " +
+                  "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold disabled:opacity-50 " +
                   (module.default_mode === "open"
                     ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
                     : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]")

@@ -219,9 +219,9 @@ export function EmCaptionsBulk() {
               <div className="flex flex-wrap items-start gap-3">
                 {row.imageUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img loading="lazy" decoding="async" src={row.imageUrl} alt={`Снимок: ${row.name}`} className="h-16 w-24 shrink-0 rounded-lg object-cover" />
+                  <img loading="lazy" decoding="async" src={row.imageUrl} alt={`Снимок: ${row.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
                 ) : (
-                  <div className="flex h-16 w-24 shrink-0 flex-col items-center justify-center rounded-lg bg-slate-100 text-[10px] text-slate-400">
+                  <div className="flex h-16 w-24 shrink-0 flex-col items-center justify-center rounded-xl bg-slate-100 text-[10px] text-slate-400">
                     <ImageOff className="h-4 w-4" aria-hidden="true" />
                     <span>{row.current === null ? "снимок при загрузке" : "нет снимка"}</span>
                   </div>
@@ -254,7 +254,7 @@ export function EmCaptionsBulk() {
                       onChange={(event) => editCaption(row.cardId, index, event.target.value)}
                       aria-label={`Подпись ${index + 1} для ${row.name}`}
                       placeholder="Текст подписи"
-                      className="w-full rounded-lg border border-[var(--border)] px-2 py-1 text-xs text-slate-800"
+                      className="w-full rounded-xl border border-[var(--border)] px-2 py-1 text-xs text-slate-800"
                     />
                     <button
                       type="button"
@@ -270,7 +270,7 @@ export function EmCaptionsBulk() {
                 <button
                   type="button"
                   onClick={() => addCaption(row.cardId)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-dashed px-2 py-1 text-[11px] font-semibold text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
+                  className="inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 text-[11px] font-semibold text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
                 >
                   <Plus className="h-3 w-3" /> Добавить строку
                 </button>

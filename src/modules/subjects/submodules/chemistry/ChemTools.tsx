@@ -104,7 +104,7 @@ export default function ChemTools() {
             onClick={() => setTool(id)}
             aria-pressed={tool === id}
             className={[
-              "flex-1 rounded-lg px-3 py-2 text-sm font-semibold",
+              "flex-1 rounded-xl px-3 py-2 text-sm font-semibold",
               tool === id ? "bg-[var(--primary)] text-white" : "hover:bg-[var(--primary-soft)]",
             ].join(" ")}
           >

@@ -36,7 +36,7 @@ export function LatinArea() {
             onClick={() => setTab(id)}
             aria-pressed={tab === id}
             className={[
-              "rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+              "rounded-xl px-3 py-1.5 text-xs font-semibold transition",
               tab === id
                 ? "bg-[var(--primary-dark)] text-[var(--on-primary)]"
                 : "text-[var(--muted)] hover:bg-[var(--primary-soft)] hover:text-[var(--text)]",

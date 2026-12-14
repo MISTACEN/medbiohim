@@ -367,8 +367,8 @@ export default function StructureCanvas({
             onClick={() => setTool({ kind: "atom", element })}
             className={
               tool.kind === "atom" && tool.element === element
-                ? "h-8 min-w-8 rounded-lg bg-indigo-600 px-2 text-xs font-bold text-white"
-                : "h-8 min-w-8 rounded-lg border border-slate-200 px-2 text-xs font-semibold text-slate-700"
+                ? "h-8 min-w-8 rounded-xl bg-indigo-600 px-2 text-xs font-bold text-white"
+                : "h-8 min-w-8 rounded-xl border border-slate-200 px-2 text-xs font-semibold text-slate-700"
             }
           >
             {element}
@@ -385,8 +385,8 @@ export default function StructureCanvas({
             onClick={() => setTool({ kind: "bond", order })}
             className={
               tool.kind === "bond" && tool.order === order
-                ? "h-8 rounded-lg bg-indigo-600 px-3 text-sm font-bold text-white"
-                : "h-8 rounded-lg border border-slate-200 px-3 text-sm font-semibold text-slate-700"
+                ? "h-8 rounded-xl bg-indigo-600 px-3 text-sm font-bold text-white"
+                : "h-8 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700"
             }
           >
             {sign}
@@ -397,19 +397,19 @@ export default function StructureCanvas({
           onClick={() => setTool({ kind: "erase" })}
           className={
             tool.kind === "erase"
-              ? "inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--status-critical-fg)] px-3 text-xs font-bold text-[var(--status-solid-ink)]"
-              : "inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700"
+              ? "inline-flex h-8 items-center gap-1.5 rounded-xl bg-[var(--status-critical-fg)] px-3 text-xs font-bold text-[var(--status-solid-ink)]"
+              : "inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700"
           }
         >
           <Eraser className="h-3.5 w-3.5" /> Стереть
         </button>
-        <button type="button" onClick={undo} disabled={!history.length} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-40">
+        <button type="button" onClick={undo} disabled={!history.length} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-40">
           <Undo2 className="h-3.5 w-3.5" /> Отменить
         </button>
-        <button type="button" onClick={redo} disabled={!future.length} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-40">
+        <button type="button" onClick={redo} disabled={!future.length} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-700 disabled:opacity-40">
           <Redo2 className="h-3.5 w-3.5" /> Вернуть
         </button>
-        <button type="button" onClick={clearAll} className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600">
+        <button type="button" onClick={clearAll} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-slate-600">
           <Trash2 className="h-3.5 w-3.5" /> Очистить
         </button>
       </div>

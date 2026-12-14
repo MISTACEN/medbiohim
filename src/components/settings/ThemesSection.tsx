@@ -51,7 +51,7 @@ export function ThemesSection({
           const active = activeTheme === t.id;
           return (
             <button key={t.id} type="button" onClick={() => onSelect(t.id as AppThemeId)}
-              className={clsx("group relative overflow-hidden rounded-3xl border p-4 text-left transition", active ? "ring-2 ring-offset-2" : "hover:-translate-y-0.5")}
+              className={clsx("group relative overflow-hidden rounded-2xl border p-4 text-left transition", active ? "ring-2 ring-offset-2" : "hover:-translate-y-0.5")}
               style={{ borderColor: active ? "var(--primary)" : "var(--border)", background: "color-mix(in srgb, var(--card) 88%, var(--background))", color: "var(--text)", ["--tw-ring-color" as string]: "var(--primary)" }}>
               {active && (
                 <span className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full text-white" style={{ background: "linear-gradient(135deg,var(--primary),var(--accent))" }}>

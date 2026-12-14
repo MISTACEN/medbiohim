@@ -149,7 +149,7 @@ export function PreparationGuidePanel({
             type="button"
             onClick={onClose}
             aria-label="Закрыть методичку"
-            className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50"
+            className="rounded-xl border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50"
           >
             <X className="h-4 w-4" />
           </button>

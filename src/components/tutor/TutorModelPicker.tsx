@@ -35,7 +35,7 @@ export function TutorModelPicker({ chat }: { chat: TutorChatView }) {
                   aria-selected={chat.provider===p}
                   disabled={!on}
                   onClick={()=>{chat.chooseProvider(p);chat.setPickerOpen(false);}}
-                  className={"flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition disabled:opacity-40 "+(chat.provider===p?"bg-[var(--primary-soft)] font-semibold text-[var(--primary)]":"hover:bg-[var(--background)]")}
+                  className={"flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm transition disabled:opacity-40 "+(chat.provider===p?"bg-[var(--primary-soft)] font-semibold text-[var(--primary)]":"hover:bg-[var(--background)]")}
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">

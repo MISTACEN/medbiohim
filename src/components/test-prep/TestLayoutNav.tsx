@@ -41,7 +41,7 @@ export function TestLayoutNav({
         aria-label="Номера вопросов"
         className="card hidden max-h-[70vh] w-full flex-col overflow-y-auto p-2 lg:flex"
       >
-        <div className="px-1 pb-2 text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+        <div className="px-1 pb-2 text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
           Вопросы
         </div>
         <ul className="space-y-0.5">
@@ -60,13 +60,13 @@ export function TestLayoutNav({
                   aria-label={`Вопрос ${index + 1}: ${TONE_LABEL[tone]}`}
                   aria-current={current ? "step" : undefined}
                   className={clsx(
-                    "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition",
-                    current ? "bg-indigo-50 font-semibold text-indigo-800" : "hover:bg-[var(--background)]",
+                    "flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-left text-xs transition",
+                    current ? "bg-[var(--primary-soft)] font-semibold text-indigo-800" : "hover:bg-[var(--background)]",
                   )}
                 >
-                  <span className="w-7 shrink-0 text-right font-mono text-[11px] text-slate-500">{index + 1}</span>
+                  <span className="w-7 shrink-0 text-right font-mono text-[11px] text-[var(--muted)]">{index + 1}</span>
                   <span className={clsx("h-2 w-2 shrink-0 rounded-full", TONE_CLASS[tone])} aria-hidden="true" />
-                  <span className="truncate text-slate-600">{TONE_LABEL[tone]}</span>
+                  <span className="truncate text-[var(--muted)]">{TONE_LABEL[tone]}</span>
                 </button>
               </li>
             );
@@ -96,14 +96,14 @@ export function TestLayoutNav({
                 aria-current={current ? "step" : undefined}
                 className={clsx(
                   "flex w-full items-start gap-2 px-1.5 py-2 text-left text-xs transition",
-                  current ? "bg-indigo-50" : "hover:bg-[var(--background)]",
+                  current ? "bg-[var(--primary-soft)]" : "hover:bg-[var(--background)]",
                 )}
               >
-                <span className="mt-0.5 w-7 shrink-0 text-right font-mono text-[11px] text-slate-500">{index + 1}</span>
+                <span className="mt-0.5 w-7 shrink-0 text-right font-mono text-[11px] text-[var(--muted)]">{index + 1}</span>
                 <span className={clsx("mt-1 h-2 w-2 shrink-0 rounded-full", TONE_CLASS[tone])} aria-hidden="true" />
                 <span className="min-w-0 flex-1">
-                  <span className="line-clamp-2 text-slate-700">{text || `Вопрос ${index + 1}`}</span>
-                  <span className="mt-0.5 block text-[11px] text-slate-500">{TONE_LABEL[tone]}</span>
+                  <span className="line-clamp-2 text-[var(--muted)]">{text || `Вопрос ${index + 1}`}</span>
+                  <span className="mt-0.5 block text-[11px] text-[var(--muted)]">{TONE_LABEL[tone]}</span>
                 </span>
               </button>
             </li>

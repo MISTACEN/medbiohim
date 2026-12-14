@@ -61,7 +61,7 @@ export function SolubilityTableView() {
                     type="button"
                     onClick={() => setAnion(anion === index ? null : index)}
                     className={
-                      "w-full rounded-md px-1 py-1 text-[11px] font-bold transition " +
+                      "w-full rounded-xl px-1 py-1 text-[11px] font-bold transition " +
                       (anion === index ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "hover:bg-slate-100")
                     }
                     title={item.name}
@@ -80,7 +80,7 @@ export function SolubilityTableView() {
                     type="button"
                     onClick={() => setCation(cation === rowIndex ? null : rowIndex)}
                     className={
-                      "rounded-md px-1.5 py-1 text-[11px] font-bold transition " +
+                      "rounded-xl px-1.5 py-1 text-[11px] font-bold transition " +
                       (cation === rowIndex ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "hover:bg-slate-100")
                     }
                     title={row.name}

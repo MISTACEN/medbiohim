@@ -393,7 +393,7 @@ export function TestsHub({
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">Банки вопросов</p>
-            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-950">
+            <h1 className="page-title mt-0.5">
               {scoped ? subjectLabel(resolvedSlug, subjectName) : "Тесты по предметам"}
             </h1>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">
@@ -444,7 +444,7 @@ export function TestsHub({
                 type="button"
                 onClick={() => setLevelFilter(lv)}
                 className={
-                  "inline-flex shrink-0 items-center justify-center min-h-11 rounded-lg px-3 py-1.5 text-xs font-bold transition " +
+                  "inline-flex shrink-0 items-center justify-center min-h-11 rounded-xl px-3 py-1.5 text-xs font-bold transition " +
                   (levelFilter === lv ? "bg-indigo-600 text-white" : "text-slate-600 hover:bg-white")
                 }
               >
@@ -499,7 +499,7 @@ export function TestsHub({
                   window.history.replaceState({}, "", url);
                 }
               }}
-              className="ml-auto inline-flex min-h-11 items-center rounded-lg bg-white px-3 py-1 font-semibold text-indigo-700 hover:underline"
+              className="ml-auto inline-flex min-h-11 items-center rounded-xl bg-white px-3 py-1 font-semibold text-indigo-700 hover:underline"
             >
               Показать все темы
             </button>
@@ -557,7 +557,7 @@ export function TestsHub({
           <button
             type="button"
             onClick={() => setManualAttempt((value) => value + 1)}
-            className="rounded-lg border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)]"
+            className="rounded-xl border border-[var(--status-warn-border)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--status-warn-fg)]"
           >
             Повторить
           </button>
@@ -619,7 +619,7 @@ export function TestsHub({
                         {group.moduleTitle}
                       </div>
                     )}
-                    <h2 className="truncate text-sm font-extrabold leading-snug text-slate-950 sm:text-base">
+                    <h2 className="section-title truncate leading-snug">
                       {group.title}
                     </h2>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[var(--muted)]">

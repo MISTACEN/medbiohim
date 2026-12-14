@@ -45,13 +45,13 @@ export function AttemptMetaBar({ meta, onExpire }: { meta: TestMeta | null; onEx
 
   return (
     <div className="mt-1 flex flex-wrap items-center gap-2 text-xs" data-testid="attempt-meta">
-      {variant && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-bold text-slate-700">{variant}</span>}
-      {limit && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{limit}</span>}
+      {variant && <span className="rounded-full bg-[var(--background)] px-2 py-0.5 font-bold text-[var(--muted)]">{variant}</span>}
+      {limit && <span className="rounded-full bg-[var(--background)] px-2 py-0.5 font-semibold text-[var(--muted)]">{limit}</span>}
       {left != null && (
         <span
           className={
             "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-bold tabular-nums " +
-            (left <= 60 ? "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]" : "bg-slate-100 text-slate-700")
+            (left <= 60 ? "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]" : "bg-[var(--background)] text-[var(--muted)]")
           }
           data-testid="attempt-countdown"
         >

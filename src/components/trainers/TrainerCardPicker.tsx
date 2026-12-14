@@ -39,7 +39,7 @@ export function TrainerCardPicker({ page }: { page: TrainerFeedPageState }) {
               <section key={title}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-sm font-bold text-white/90">{title} <span className="ml-1 font-normal text-white/40">· {items.length}</span></h2>
-                  <button type="button" onClick={() => toggleGroup(items)} className={"inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition " + (allOn ? "border-indigo-400 bg-indigo-500/20 text-indigo-200" : "border-white/15 text-white/60 hover:bg-white/10")}>
+                  <button type="button" onClick={() => toggleGroup(items)} className={"inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-semibold transition " + (allOn ? "border-indigo-400 bg-indigo-500/20 text-indigo-200" : "border-white/15 text-white/60 hover:bg-white/10")}>
                     <ListChecks className="h-3.5 w-3.5" />{allOn ? "Снять тему" : someOn ? "Выбрать всю тему" : "Выбрать всю тему"}
                   </button>
                 </div>

@@ -88,7 +88,7 @@ export function ModerationHub() {
         </div>
         <div className="flex items-center gap-2 text-xs text-slate-500">
           <span>всего в очереди: {total}</span>
-          <button type="button" onClick={() => void loadCounts()} className="rounded-lg border px-2 py-1">
+          <button type="button" onClick={() => void loadCounts()} className="rounded-xl border px-2 py-1">
             обновить
           </button>
         </div>

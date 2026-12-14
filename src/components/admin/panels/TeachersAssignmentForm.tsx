@@ -45,7 +45,7 @@ export function TeachersAssignmentForm({
           <select
             value={teacherId}
             onChange={(event) => onTeacherId(event.target.value)}
-            className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm"
+            className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm"
             style={{ borderColor: "var(--border)" }}
           >
             <option value="">— выберите —</option>
@@ -62,7 +62,7 @@ export function TeachersAssignmentForm({
           <select
             value={target}
             onChange={(event) => onTarget(event.target.value === "student" ? "student" : "group")}
-            className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm"
+            className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm"
             style={{ borderColor: "var(--border)" }}
           >
             <option value="group">Группа</option>
@@ -76,7 +76,7 @@ export function TeachersAssignmentForm({
             <select
               value={groupId}
               onChange={(event) => onGroupId(event.target.value)}
-              className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm"
+              className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm"
               style={{ borderColor: "var(--border)" }}
             >
               <option value="">— выберите —</option>
@@ -95,7 +95,7 @@ export function TeachersAssignmentForm({
               value={studentId}
               onChange={(event) => onStudentId(event.target.value)}
               placeholder="uuid из раздела «Пользователи»"
-              className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm"
+              className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm"
               style={{ borderColor: "var(--border)" }}
             />
           </label>
@@ -109,7 +109,7 @@ export function TeachersAssignmentForm({
               const next = event.target.value;
               onRole(next === "curator" || next === "assistant" ? next : "teacher");
             }}
-            className="w-full rounded-lg border bg-transparent px-2.5 py-2 text-sm"
+            className="w-full rounded-xl border bg-transparent px-2.5 py-2 text-sm"
             style={{ borderColor: "var(--border)" }}
           >
             <option value="teacher">Преподаватель</option>

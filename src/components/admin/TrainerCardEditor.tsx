@@ -62,7 +62,7 @@ type CardDetail = {
 };
 
 const field =
-  "mt-1 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1.5 text-sm text-slate-800";
+  "mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1.5 text-sm text-slate-800";
 const label = "text-[11px] font-semibold uppercase tracking-wide text-slate-400";
 
 const lines = (value: string[]) => value.join("\n");
@@ -315,20 +315,20 @@ export function TrainerCardEditor() {
               value={createDraft.name}
               onChange={(event) => setCreateDraft({ ...createDraft, name: event.target.value })}
               placeholder="Название препарата *"
-              className="w-full rounded-lg border border-[var(--border)] px-2 py-1.5 text-sm"
+              className="w-full rounded-xl border border-[var(--border)] px-2 py-1.5 text-sm"
             />
             <div className="grid grid-cols-2 gap-2">
               <input
                 value={createDraft.organ}
                 onChange={(event) => setCreateDraft({ ...createDraft, organ: event.target.value })}
                 placeholder="Орган"
-                className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
               />
               <input
                 value={createDraft.stain}
                 onChange={(event) => setCreateDraft({ ...createDraft, stain: event.target.value })}
                 placeholder="Окраска"
-                className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+                className="rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
               />
             </div>
             <textarea
@@ -336,24 +336,24 @@ export function TrainerCardEditor() {
               onChange={(event) => setCreateDraft({ ...createDraft, description: event.target.value })}
               placeholder="Что видно на снимке"
               rows={2}
-              className="w-full rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+              className="w-full rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
             />
             <input
               ref={createFileRef}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
-              className="block w-full text-xs file:mr-2 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              className="block w-full text-xs file:mr-2 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-white"
             />
             <input
               value={createDraft.external_url}
               onChange={(event) => setCreateDraft({ ...createDraft, external_url: event.target.value })}
               placeholder="или https-ссылка на снимок"
-              className="w-full rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+              className="w-full rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
             />
             <select
               value={createDraft.guide_key}
               onChange={(event) => setCreateDraft({ ...createDraft, guide_key: event.target.value })}
-              className="w-full rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+              className="w-full rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
             >
               <option value="">Без методички — только атлас</option>
               {guides.map((guide) => (
@@ -371,8 +371,8 @@ export function TrainerCardEditor() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Создать и опубликовать
             </button>
-            {error ? <p className="rounded-lg bg-red-50 px-2 py-1.5 text-[11px] text-red-700">{error}</p> : null}
-            {message ? <p className="rounded-lg bg-[var(--status-ok-bg)] px-2 py-1.5 text-[11px] text-[var(--status-ok-fg)]">{message}</p> : null}
+            {error ? <p className="rounded-xl bg-red-50 px-2 py-1.5 text-[11px] text-red-700">{error}</p> : null}
+            {message ? <p className="rounded-xl bg-[var(--status-ok-bg)] px-2 py-1.5 text-[11px] text-[var(--status-ok-fg)]">{message}</p> : null}
           </div>
         ) : null}
 
@@ -382,7 +382,7 @@ export function TrainerCardEditor() {
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             placeholder="Поиск препарата"
-            className="w-full rounded-lg border border-[var(--border)] py-1.5 pl-8 pr-2 text-sm"
+            className="w-full rounded-xl border border-[var(--border)] py-1.5 pl-8 pr-2 text-sm"
           />
         </div>
         <div className="max-h-[560px] space-y-1 overflow-auto">
@@ -392,7 +392,7 @@ export function TrainerCardEditor() {
               type="button"
               onClick={() => void open(item.id)}
               className={
-                "block w-full rounded-lg px-2 py-1.5 text-left text-sm " +
+                "block w-full rounded-xl px-2 py-1.5 text-left text-sm " +
                 (card?.id === item.id ? "bg-indigo-50 font-semibold text-indigo-800" : "text-slate-700 hover:bg-slate-50")
               }
             >
@@ -515,13 +515,13 @@ export function TrainerCardEditor() {
                           value={spot.label}
                           onChange={(event) => updateHotspot(index, { label: event.target.value })}
                           placeholder="Подпись структуры"
-                          className="w-full rounded-lg border border-[var(--border)] px-2 py-1 text-xs"
+                          className="w-full rounded-xl border border-[var(--border)] px-2 py-1 text-xs"
                         />
                         <input
                           value={spot.structure}
                           onChange={(event) => updateHotspot(index, { structure: event.target.value })}
                           placeholder="Структура (slug, необязательно)"
-                          className="w-full rounded-lg border border-[var(--border)] px-2 py-1 text-[11px] text-slate-500"
+                          className="w-full rounded-xl border border-[var(--border)] px-2 py-1 text-[11px] text-slate-500"
                         />
                       </div>
                       <button
@@ -545,9 +545,9 @@ export function TrainerCardEditor() {
                 <div key={image.id} className="flex items-start gap-2 rounded-xl border border-[var(--border)] p-2">
                   {imageUrls[image.id] ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img loading="lazy" decoding="async" src={imageUrls[image.id] as string} alt={image.caption || card.name} className="h-16 w-24 rounded-lg object-cover" />
+                    <img loading="lazy" decoding="async" src={imageUrls[image.id] as string} alt={image.caption || card.name} className="h-16 w-24 rounded-xl object-cover" />
                   ) : (
-                    <div className="flex h-16 w-24 items-center justify-center rounded-lg bg-slate-100 text-[10px] text-slate-400">нет</div>
+                    <div className="flex h-16 w-24 items-center justify-center rounded-xl bg-slate-100 text-[10px] text-slate-400">нет</div>
                   )}
                   <div className="flex-1 space-y-1">
                     <input
@@ -556,7 +556,7 @@ export function TrainerCardEditor() {
                         if (event.target.value !== image.caption) void saveImageCaption(image, event.target.value);
                       }}
                       placeholder="Подпись к снимку"
-                      className="w-full rounded-lg border border-[var(--border)] px-2 py-1 text-xs"
+                      className="w-full rounded-xl border border-[var(--border)] px-2 py-1 text-xs"
                     />
                     <p className="truncate text-[11px] text-slate-400">
                       {image.external_url ? image.external_url : image.object_key}
@@ -579,19 +579,19 @@ export function TrainerCardEditor() {
                   value={newKey}
                   onChange={(event) => setNewKey(event.target.value)}
                   placeholder="Ключ в хранилище (histology/...)"
-                  className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
                 />
                 <input
                   value={newUrl}
                   onChange={(event) => setNewUrl(event.target.value)}
                   placeholder="или https-ссылка"
-                  className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
                 />
                 <input
                   value={newCaption}
                   onChange={(event) => setNewCaption(event.target.value)}
                   placeholder="Подпись"
-                  className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
                 />
               </div>
               <button

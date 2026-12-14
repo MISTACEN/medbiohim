@@ -49,7 +49,7 @@ export function ProjectionView({ molecule, kind, className }: Props) {
               type="button"
               onClick={() => setAngle((value) => (value + 60) % 360)}
               aria-pressed={false}
-              className="rounded-lg border px-2.5 py-1 font-medium hover:border-[var(--accent)]"
+              className="rounded-xl border px-2.5 py-1 font-medium hover:border-[var(--accent)]"
             >
               Повернуть на 60° · {angle}° ({conformation})
             </button>
@@ -60,7 +60,7 @@ export function ProjectionView({ molecule, kind, className }: Props) {
               onClick={() => setFlipped((value) => !value)}
               aria-pressed={flipped}
               className={
-                "rounded-lg border px-2.5 py-1 font-medium hover:border-[var(--accent)]" +
+                "rounded-xl border px-2.5 py-1 font-medium hover:border-[var(--accent)]" +
                 (flipped ? " border-[var(--accent)] font-semibold" : "")
               }
             >
@@ -76,7 +76,7 @@ export function ProjectionView({ molecule, kind, className }: Props) {
                   onClick={() => setAnomer(value)}
                   aria-pressed={anomer === value}
                   className={
-                    "rounded-lg border px-2.5 py-1 font-medium hover:border-[var(--accent)]" +
+                    "rounded-xl border px-2.5 py-1 font-medium hover:border-[var(--accent)]" +
                     (anomer === value ? " border-[var(--accent)] font-semibold" : "")
                   }
                 >
@@ -94,7 +94,7 @@ export function ProjectionView({ molecule, kind, className }: Props) {
                   onClick={() => setSeries(value)}
                   aria-pressed={series === value}
                   className={
-                    "rounded-lg border px-2.5 py-1 font-medium hover:border-[var(--accent)]" +
+                    "rounded-xl border px-2.5 py-1 font-medium hover:border-[var(--accent)]" +
                     (series === value ? " border-[var(--accent)] font-semibold" : "")
                   }
                 >

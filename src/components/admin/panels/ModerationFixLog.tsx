@@ -31,7 +31,7 @@ export function ModerationFixLog({
               {action.before && typeof action.before === "object" ? Object.entries(action.before).filter(([key]) => !key.endsWith("_ids")).map(([key, value]) => `${key}: ${formatModerationValue(value)}`).join(" · ") : ""}
             </p>
             {action.reverted_at ? <p className="text-[11px] text-slate-400">Отменено {formatModerationDate(action.reverted_at)}</p> : canRevert ? (
-              <button type="button" onClick={() => onRevert(action.id)} disabled={busy === action.id} className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold"><RotateCcw className="h-3.5 w-3.5" />Откатить</button>
+              <button type="button" onClick={() => onRevert(action.id)} disabled={busy === action.id} className="mt-2 inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1 text-xs font-semibold"><RotateCcw className="h-3.5 w-3.5" />Откатить</button>
             ) : <p className="text-[11px] text-slate-400">Окно отката истекло</p>}
           </article>
         );

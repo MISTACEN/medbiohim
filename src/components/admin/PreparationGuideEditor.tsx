@@ -121,7 +121,7 @@ function toPayload(form: Form) {
 }
 
 const field =
-  "mt-1 w-full rounded-lg border border-[var(--border)] bg-white px-2 py-1.5 text-sm text-slate-800";
+  "mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1.5 text-sm text-slate-800";
 const label = "text-[11px] font-semibold uppercase tracking-wide text-slate-400";
 
 export function PreparationGuideEditor() {
@@ -183,7 +183,7 @@ export function PreparationGuideEditor() {
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
               placeholder="Поиск карточки"
-              className="w-full rounded-lg border border-[var(--border)] py-1.5 pl-8 pr-2 text-sm"
+              className="w-full rounded-xl border border-[var(--border)] py-1.5 pl-8 pr-2 text-sm"
             />
           </div>
           <button
@@ -193,7 +193,7 @@ export function PreparationGuideEditor() {
               setMessage("");
               setError("");
             }}
-            className="rounded-lg border border-[var(--border)] p-1.5 text-slate-600 hover:border-indigo-200"
+            className="rounded-xl border border-[var(--border)] p-1.5 text-slate-600 hover:border-indigo-200"
             title="Новая карточка"
           >
             <Plus className="h-4 w-4" />
@@ -210,7 +210,7 @@ export function PreparationGuideEditor() {
                 setError("");
               }}
               className={
-                "block w-full rounded-lg px-2 py-1.5 text-left text-sm " +
+                "block w-full rounded-xl px-2 py-1.5 text-left text-sm " +
                 (form.key === item.key ? "bg-indigo-50 font-semibold text-indigo-800" : "text-slate-700 hover:bg-slate-50")
               }
             >

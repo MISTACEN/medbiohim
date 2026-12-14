@@ -430,7 +430,7 @@ export function ImageLightbox({
           draggable={false}
         />
       ) : null}
-      <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/60 px-2.5 py-1.5 text-[11px] font-semibold text-white opacity-85 shadow-lg backdrop-blur transition group-hover:opacity-100">
+      <span className="pointer-events-none absolute right-2 top-2 inline-flex items-center gap-1 rounded-xl border border-white/10 bg-black/60 px-2.5 py-1.5 text-[11px] font-semibold text-white opacity-85 shadow-lg backdrop-blur transition group-hover:opacity-100">
         <Maximize2 className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">Открыть</span>
         <span className="sm:hidden">↗</span>
@@ -631,7 +631,7 @@ export function ImageLightbox({
 
                 {zoom > 1 ? (
                   <div
-                    className="pointer-events-none absolute bottom-2 left-2 rounded-lg px-2 py-1 text-[9px] font-semibold text-white sm:bottom-3 sm:left-3"
+                    className="pointer-events-none absolute bottom-2 left-2 rounded-xl px-2 py-1 text-[9px] font-semibold text-white sm:bottom-3 sm:left-3"
                     style={{
                       backgroundColor: "rgba(8,12,24,0.78)",
                       border: "1px solid rgba(255,255,255,0.15)",

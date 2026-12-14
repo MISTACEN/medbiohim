@@ -62,7 +62,7 @@ export function TelegramDrafts({
               type="button"
               onClick={() => onConfirm(draft)}
               disabled={busy || confirming === draft.id || rejecting === draft.id}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />{confirming === draft.id ? "Подтверждаем…" : "Подтвердить"}
             </button>
@@ -70,7 +70,7 @@ export function TelegramDrafts({
               type="button"
               onClick={() => onReject(draft)}
               disabled={busy || confirming === draft.id || rejecting === draft.id}
-              className="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
             >
               <XCircle className="h-3.5 w-3.5" />{rejecting === draft.id ? "Отклоняем…" : "Отклонить"}
             </button>

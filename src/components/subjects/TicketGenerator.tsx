@@ -100,7 +100,7 @@ export default function TicketGenerator({ slug, subjectName }: { slug: string; s
   return (
     <section className="card p-5">
       <h2 className="text-lg font-bold">Экзаменационные билеты</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-[var(--muted)]">
         Генератор билетов прямо здесь — никуда переходить не нужно. Билеты — отдельный банк, с SRS не смешиваются.
         {slug && (
           <>
@@ -178,8 +178,8 @@ export default function TicketGenerator({ slug, subjectName }: { slug: string; s
               {title && <h3 className="mt-5 text-base font-semibold">{title}</h3>}
               <ol className="mt-3 space-y-4">
                 {questions.map((qq: any, idx: number) => (
-                  <li key={qq.id || idx} className="rounded-xl border bg-slate-50 p-4" style={{ borderColor: "var(--border)" }}>
-                    <div className="text-xs font-medium uppercase tracking-wide text-slate-400">Вопрос {idx + 1}{qq.subject ? ` · ${qq.subject}` : ""}</div>
+                  <li key={qq.id || idx} className="rounded-xl border bg-[var(--background)] p-4" style={{ borderColor: "var(--border)" }}>
+                    <div className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">Вопрос {idx + 1}{qq.subject ? ` · ${qq.subject}` : ""}</div>
                     <div className="mt-2 font-medium leading-snug">
                       <ChemRichText text={String(qq.text || "")} />
                     </div>
@@ -187,14 +187,14 @@ export default function TicketGenerator({ slug, subjectName }: { slug: string; s
                       <div className="mt-3">
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 text-sm text-indigo-600"
+                          className="inline-flex items-center gap-1 text-sm text-[var(--primary)]"
                           onClick={() => setReveal((r) => ({ ...r, [qq.id]: !r[qq.id] }))}
                         >
                           <Eye className="h-4 w-4" />
                           {reveal[qq.id] ? "Скрыть эталон" : "Показать эталон"}
                         </button>
                         {reveal[qq.id] && (
-                          <div className="mt-2 rounded-xl bg-white p-3 text-sm text-slate-700" style={{ background: "var(--card)", color: "var(--text)" }}>
+                          <div className="mt-2 rounded-xl bg-white p-3 text-sm text-[var(--muted)]" style={{ background: "var(--card)", color: "var(--text)" }}>
                             <ChemRichText text={String(qq.answer || "")} asHtml />
                           </div>
                         )}
@@ -211,7 +211,7 @@ export default function TicketGenerator({ slug, subjectName }: { slug: string; s
           {banksError}
         </p>
       ) : banksRequest.loading || archiveRequest.loading ? (
-        <p className="mt-4 flex items-center gap-2 text-sm text-slate-500">
+        <p className="mt-4 flex items-center gap-2 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загружаем банки билетов…
         </p>
       ) : (

@@ -117,8 +117,8 @@ export default function WorkshopPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex rounded-xl border border-[var(--border)] p-1">
-              <button type="button" onClick={() => setTab("all")} className={"rounded-lg px-3 py-1.5 text-sm font-semibold " + (tab === "all" ? "bg-indigo-50 text-indigo-700" : "text-slate-500")}>Все материалы</button>
-              <button type="button" onClick={() => setTab("mine")} className={"rounded-lg px-3 py-1.5 text-sm font-semibold " + (tab === "mine" ? "bg-indigo-50 text-indigo-700" : "text-slate-500")}>Мои</button>
+              <button type="button" onClick={() => setTab("all")} className={"rounded-xl px-3 py-1.5 text-sm font-semibold " + (tab === "all" ? "bg-indigo-50 text-indigo-700" : "text-slate-500")}>Все материалы</button>
+              <button type="button" onClick={() => setTab("mine")} className={"rounded-xl px-3 py-1.5 text-sm font-semibold " + (tab === "mine" ? "bg-indigo-50 text-indigo-700" : "text-slate-500")}>Мои</button>
             </div>
             <div className="relative min-w-[180px] flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

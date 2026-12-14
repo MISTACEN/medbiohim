@@ -69,7 +69,7 @@ export function ActionFeedback({
         <button
           type="button"
           onClick={onNext}
-          className="ml-auto rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold"
+          className="ml-auto rounded-xl border border-[var(--border)] px-2.5 py-1 text-xs font-semibold"
         >
           {nextLabel}
         </button>

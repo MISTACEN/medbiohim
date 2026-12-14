@@ -19,7 +19,7 @@ export function ClozeAnswer({ page, view }: { page: PreparationController; view:
           const parts = (answers[q.id] || "").split(";");
           return (
             <div key={blank} className="flex items-center gap-2">
-              <span className="w-16 text-xs font-semibold text-slate-500">Пропуск {blank + 1}</span>
+              <span className="w-16 text-xs font-semibold text-[var(--muted)]">Пропуск {blank + 1}</span>
               <input
                 value={parts[blank] || ""}
                 disabled={!!checked[q.id] || isChecking}
@@ -128,7 +128,7 @@ export function OpenAnswer({ page, view }: { page: PreparationController; view: 
         placeholder="Введите свой ответ…"
       />
       {extended && experience === "prepare" && !checked[q.id] ? (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-[var(--muted)]">
           Это развёрнутый ответ: автоматического сравнения с эталоном нет. После сохранения покажем
           эталон и попросим отметить, совпало ли по смыслу.
         </p>

@@ -247,18 +247,18 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
   const lessonsGridClass = hasLessons && lessons.length > 2 ? "sm:grid-cols-2 2xl:grid-cols-3" : "";
 
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/60 dark:bg-slate-900">
+    <section className="flex h-full flex-col rounded-2xl border border-[var(--border)]/80 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-700/60 dark:bg-slate-900">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-400">
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary)] dark:text-indigo-400">
             <CalendarDays className="h-4 w-4 shrink-0" />
             {hasLessons ? "Учебный день" : "Свободный день"}
           </span>
           <span
             className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
               isToday
-                ? "bg-indigo-600 text-white dark:bg-indigo-500"
-                : "border border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                ? "bg-[var(--primary-solid)] text-white dark:bg-indigo-500"
+                : "border border-[var(--border)] bg-[var(--background)] text-[var(--muted)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             }`}
           >
             {label}
@@ -266,14 +266,14 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
         </div>
         <Link
           href="/schedule"
-          className="inline-flex items-center gap-1 rounded-lg px-1 py-1 text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 motion-reduce:transition-none"
+          className="inline-flex items-center gap-1 rounded-xl px-1 py-1 text-sm font-medium text-[var(--primary)] hover:text-indigo-500 dark:text-indigo-400 motion-reduce:transition-none"
         >
           Расписание <ChevronRight className="h-4 w-4" />
         </Link>
       </div>
 
       {!hasLessons ? (
-        <p className="text-sm text-slate-500 dark:text-slate-400">
+        <p className="text-sm text-[var(--muted)] dark:text-[var(--muted)]">
           {isToday ? "На сегодня занятий нет." : "На этот день занятий нет."} Если это ошибка — проверьте учебную группу и расписание: пары появятся здесь автоматически.
         </p>
       ) : (
@@ -303,32 +303,32 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
 
             const cardClass = `rounded-xl border p-3 ${
               isNow
-                ? "border-indigo-300 bg-indigo-50/60 dark:border-indigo-500/50 dark:bg-indigo-500/10"
+                ? "border-[var(--primary)] bg-[var(--primary-soft)]/60 dark:border-indigo-500/50 dark:bg-indigo-500/10"
                 : isPast
-                  ? "border-slate-100 bg-slate-50/60 opacity-75 dark:border-slate-800 dark:bg-slate-800/40"
-                  : "border-slate-100 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-800/40"
+                  ? "border-slate-100 bg-[var(--background)]/60 opacity-75 dark:border-slate-800 dark:bg-slate-800/40"
+                  : "border-slate-100 bg-[var(--background)]/60 dark:border-slate-800 dark:bg-slate-800/40"
             }`;
 
             const head = (
               <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                      <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+                    <span className="inline-flex items-center gap-1 text-sm font-semibold tabular-nums text-[var(--text)] dark:text-slate-100">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
                       {startTime || "--:--"}
                       {endTime ? `–${endTime}` : ""}
                     </span>
                     {isNow ? (
-                      <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-indigo-500">
+                      <span className="rounded-full bg-[var(--primary-solid)] px-2 py-0.5 text-[11px] font-semibold text-white dark:bg-indigo-500">
                         Сейчас
                       </span>
                     ) : isNext ? (
-                      <span className="rounded-full border border-indigo-200 px-2 py-0.5 text-[12px] font-semibold text-indigo-600 dark:border-indigo-500/50 dark:text-indigo-400">
+                      <span className="rounded-full border border-[var(--primary)] px-2 py-0.5 text-[12px] font-semibold text-[var(--primary)] dark:border-indigo-500/50 dark:text-indigo-400">
                         Следующая
                       </span>
                     ) : null}
                     {type ? (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[12px] font-medium text-slate-600 dark:bg-slate-700/60 dark:text-slate-300">
+                      <span className="rounded-full bg-[var(--background)] px-2 py-0.5 text-[12px] font-medium text-[var(--muted)] dark:bg-slate-700/60 dark:text-slate-300">
                         {type}
                       </span>
                     ) : null}
@@ -336,15 +336,15 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                   {lessonHref ? (
                     <Link
                       href={lessonHref}
-                      className="mt-1 flex min-h-[44px] items-center break-words text-sm font-semibold text-slate-900 hover:text-indigo-700 dark:text-slate-100 dark:hover:text-indigo-400 motion-reduce:transition-none"
+                      className="mt-1 flex min-h-[44px] items-center break-words text-sm font-semibold text-[var(--text)] hover:text-[var(--primary)] dark:text-slate-100 dark:hover:text-indigo-400 motion-reduce:transition-none"
                     >
                       {title}
                     </Link>
                   ) : (
-                    <div className="mt-1 break-words text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</div>
+                    <div className="mt-1 break-words text-sm font-semibold text-[var(--text)] dark:text-slate-100">{title}</div>
                   )}
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-slate-500 dark:text-slate-400">
+                <div className="flex shrink-0 flex-col items-end gap-0.5 text-xs text-[var(--muted)] dark:text-[var(--muted)]">
                   {room ? (
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3 w-3" /> {room}
@@ -362,12 +362,12 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                   theme ? (
                     <Link
                       href={planHref}
-                      className="mt-2 block break-words rounded-lg px-1 py-1 text-xs text-slate-600 hover:text-indigo-700 dark:text-slate-400 dark:hover:text-indigo-400 motion-reduce:transition-none"
+                      className="mt-2 block break-words rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-[var(--muted)] dark:hover:text-indigo-400 motion-reduce:transition-none"
                     >
                       Тема: {theme}
                     </Link>
                   ) : (
-                    <p className="mt-2 px-1 text-xs text-slate-400 dark:text-slate-500">
+                    <p className="mt-2 px-1 text-xs text-[var(--muted)] dark:text-[var(--muted)]">
                       {themesLoading ? "Тема загружается…" : "Тема занятия — в плане предмета"}
                     </p>
                   )
@@ -386,16 +386,16 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                         <li key={str(hw, "id") || String(i)}>
                           <Link
                             href="/homework"
-                            className="flex items-start gap-1.5 rounded-lg px-1 py-1 text-xs text-slate-700 hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+                            className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
                           >
-                            <ClipboardList className="mt-0.5 h-3 w-3 shrink-0 text-slate-400 dark:text-slate-500" />
+                            <ClipboardList className="mt-0.5 h-3 w-3 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
                             <span className="min-w-0 break-words">
                               {str(hw, "title") || "Задание"}
                               {str(hw, "due_at") ? (
-                                <span className="text-slate-400 dark:text-slate-500"> · до {str(hw, "due_at").slice(0, 10)}</span>
+                                <span className="text-[var(--muted)] dark:text-[var(--muted)]"> · до {str(hw, "due_at").slice(0, 10)}</span>
                               ) : null}
                               {hwStatus !== "not_started" ? (
-                                <span className="ml-1 whitespace-nowrap text-slate-400 dark:text-slate-500">
+                                <span className="ml-1 whitespace-nowrap text-[var(--muted)] dark:text-[var(--muted)]">
                                   · {PREP_STATUS_LABELS[hwStatus].toLowerCase()}
                                 </span>
                               ) : null}
@@ -405,8 +405,8 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                       );
                     })}
                     {hwList.length > 3 ? (
-                      <li className="px-1 text-xs text-slate-400 dark:text-slate-500">
-                        и ещё {hwList.length - 3} — <Link href="/homework" className="text-indigo-600 dark:text-indigo-400">в заданиях</Link>
+                      <li className="px-1 text-xs text-[var(--muted)] dark:text-[var(--muted)]">
+                        и ещё {hwList.length - 3} — <Link href="/homework" className="text-[var(--primary)] dark:text-indigo-400">в заданиях</Link>
                       </li>
                     ) : null}
                   </ul>
@@ -419,7 +419,7 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
 
       {upcomingForDay.length ? (
         <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-800">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] dark:text-[var(--muted)]">
             Контрольные и аттестации
           </p>
           <ul className="mt-2 space-y-1">
@@ -432,15 +432,15 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                 <li key={str(event as Record<string, unknown>, "id") || String(i)}>
                   <Link
                     href={`/subjects/${encodeURIComponent(subject.id)}?tab=plan`}
-                    className="flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-2 py-2.5 text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 motion-reduce:transition-none"
+                    className="flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl px-2 py-2.5 text-xs hover:bg-[var(--background)] dark:hover:bg-slate-800/60 motion-reduce:transition-none"
                   >
                     <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">
                       {kindLabel}
                     </span>
-                    <span className="font-medium text-slate-800 dark:text-slate-200">{subject.name}</span>
-                    {eventDate ? <span className="tabular-nums text-slate-500 dark:text-slate-400">{eventDate.slice(8, 10)}.{eventDate.slice(5, 7)}</span> : null}
-                    {time ? <span className="tabular-nums text-slate-500 dark:text-slate-400">{time}</span> : null}
-                    {room ? <span className="text-slate-500 dark:text-slate-400">ауд. {room}</span> : null}
+                    <span className="font-medium text-[var(--text)] dark:text-slate-200">{subject.name}</span>
+                    {eventDate ? <span className="tabular-nums text-[var(--muted)] dark:text-[var(--muted)]">{eventDate.slice(8, 10)}.{eventDate.slice(5, 7)}</span> : null}
+                    {time ? <span className="tabular-nums text-[var(--muted)] dark:text-[var(--muted)]">{time}</span> : null}
+                    {room ? <span className="text-[var(--muted)] dark:text-[var(--muted)]">ауд. {room}</span> : null}
                   </Link>
                 </li>
               );
@@ -453,13 +453,13 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-100 pt-3 text-sm dark:border-slate-800">
           <Link
             href="/homework"
-            className="inline-flex min-h-[40px] items-center gap-1 font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 motion-reduce:transition-none"
+            className="inline-flex min-h-[40px] items-center gap-1 font-medium text-[var(--primary)] hover:text-indigo-500 dark:text-indigo-400 motion-reduce:transition-none"
           >
             Все задания <ChevronRight className="h-4 w-4" />
           </Link>
           <Link
             href="/study#plan"
-            className="inline-flex min-h-[40px] items-center gap-1 font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 motion-reduce:transition-none"
+            className="inline-flex min-h-[40px] items-center gap-1 font-medium text-[var(--primary)] hover:text-indigo-500 dark:text-indigo-400 motion-reduce:transition-none"
           >
             Академический план <ChevronRight className="h-4 w-4" />
           </Link>

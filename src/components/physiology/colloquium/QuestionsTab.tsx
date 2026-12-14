@@ -79,7 +79,7 @@ export default function QuestionsTab({ map, onRecord, topic, onTopicChange }: {
                 : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]")
             }
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--primary-soft)] text-sm font-extrabold text-[var(--text)]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-sm font-extrabold text-[var(--text)]">
               {question.id}
             </span>
             <span className="min-w-0 flex-1">

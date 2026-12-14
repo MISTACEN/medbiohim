@@ -37,14 +37,14 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
             </span>
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--status-ok-fg)]">Отдельный банк</p>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-950 sm:text-3xl">Задания по химии</h2>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+              <h2 className="mt-1 text-2xl font-extrabold text-[var(--text)] sm:text-3xl">Задания по химии</h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">
                 Открытые задания и тестовые вопросы из методических источников. Формулы и эталоны не подменяются догадками.
               </p>
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
+            <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[var(--muted)] shadow-sm">
               {chemistryTotal} найдено
             </span>
             {/* H6: банк из методичек дополняется процедурными задачами —
@@ -62,7 +62,7 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
       <div className="card space-y-4 p-4 sm:p-5">
         <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
             <input
               value={chemistryQuery}
               onChange={(event) => { setChemistryQuery(event.target.value); setChemistryPage(1); }}
@@ -125,22 +125,22 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
               <details key={String(item.item_id)} className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
                 <summary className="cursor-pointer list-none px-3 py-3 sm:px-4">
                   <div className="flex gap-3">
-                    <span className="min-w-7 text-xs font-semibold text-slate-400">{(chemistryPage - 1) * 12 + index + 1}</span>
+                    <span className="min-w-7 text-xs font-semibold text-[var(--muted)]">{(chemistryPage - 1) * 12 + index + 1}</span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-semibold text-slate-800">{stripChem(String(item.question || "")) || "Без текста"}</div>
+                      <div className="text-sm font-semibold text-[var(--text)]">{stripChem(String(item.question || "")) || "Без текста"}</div>
                       <div className="mt-1 flex flex-wrap gap-2 text-xs text-[var(--muted)]">
                         <span>{item.kind === "test_question" ? "Тест" : "Задание"}</span>
                         {item.theme && <span>· тема {String(item.theme)}</span>}
                         {item.topic && <span>· {String(item.topic)}</span>}
                         {options.length > 0 && <span>· вариантов: {options.length}</span>}
-                        {item.formula_preserved && <span className="font-medium text-indigo-600">· формула сохранена</span>}
+                        {item.formula_preserved && <span className="font-medium text-[var(--primary)]">· формула сохранена</span>}
                         {item.answer_status === "prepared_from_text" && <span className="font-medium text-[var(--status-ok-fg)]">· ответ подготовлен</span>}
                       </div>
                     </div>
                   </div>
                 </summary>
-                <div className="space-y-3 border-t border-[var(--border)] bg-slate-50/60 px-3 py-3 sm:px-5">
-                  <ChemRichText text={String(item.question || "")} className="space-y-2 text-sm text-slate-800" />
+                <div className="space-y-3 border-t border-[var(--border)] bg-[var(--background)]/60 px-3 py-3 sm:px-5">
+                  <ChemRichText text={String(item.question || "")} className="space-y-2 text-sm text-[var(--text)]" />
 
                   {options.length > 0 ? (
                     <ol className="space-y-1.5">
@@ -151,12 +151,12 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
                             key={optionIndex}
                             className={
                               isCorrect
-                                ? "flex gap-2 rounded-lg border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-2 py-1.5 text-sm"
-                                : "flex gap-2 rounded-lg border border-transparent px-2 py-1.5 text-sm"
+                                ? "flex gap-2 rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-2 py-1.5 text-sm"
+                                : "flex gap-2 rounded-xl border border-transparent px-2 py-1.5 text-sm"
                             }
                           >
-                            <span className="font-semibold text-slate-500">{optionIndex + 1}.</span>
-                            <ChemRichText text={option} className="min-w-0 flex-1 space-y-1 text-sm text-slate-800" />
+                            <span className="font-semibold text-[var(--muted)]">{optionIndex + 1}.</span>
+                            <ChemRichText text={option} className="min-w-0 flex-1 space-y-1 text-sm text-[var(--text)]" />
                           </li>
                         );
                       })}
@@ -164,12 +164,12 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
                   ) : null}
 
                   {pairsLeft.length > 0 ? (
-                    <div className="space-y-1 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm">
-                      <div className="text-xs font-medium uppercase tracking-wide text-slate-400">Соответствие</div>
+                    <div className="space-y-1 rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm">
+                      <div className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">Соответствие</div>
                       {pairsLeft.map((pair) => (
                         <div key={pair.n} className="flex items-baseline gap-2">
-                          <span className="font-semibold text-slate-500">{pair.n})</span>
-                          <ChemRichText text={pair.text} className="space-y-1 text-sm text-slate-800" />
+                          <span className="font-semibold text-[var(--muted)]">{pair.n})</span>
+                          <ChemRichText text={pair.text} className="space-y-1 text-sm text-[var(--text)]" />
                           {pairLetter.get(pair.n) ? <span className="ml-auto font-semibold text-[var(--status-ok-fg)]">{pairLetter.get(pair.n)}</span> : null}
                         </div>
                       ))}
@@ -177,7 +177,7 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
                   ) : null}
 
                   {item.options_on_figure ? (
-                    <p className="rounded-lg border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-xs font-semibold text-[var(--status-warn-fg)]">
+                    <p className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-xs font-semibold text-[var(--status-warn-fg)]">
                       Варианты ответа в этом задании — структурные формулы на рисунке ниже.
                     </p>
                   ) : null}
@@ -199,16 +199,16 @@ export function ChemistryBank({ page }: { page: TestsCatalogController }) {
                   )}
 
                   <div>
-                    <div className="text-xs font-medium uppercase tracking-wide text-slate-400">Ответ</div>
+                    <div className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">Ответ</div>
                     {item.answer ? (
-                      <ChemRichText text={String(item.answer)} className="mt-1 space-y-2 text-sm text-slate-700" />
+                      <ChemRichText text={String(item.answer)} className="mt-1 space-y-2 text-sm text-[var(--muted)]" />
                     ) : (
                       <p className="mt-1 text-sm text-[var(--status-warn-fg)]">Ответ ещё не подготовлен. Исходная формулировка сохранена.</p>
                     )}
                   </div>
 
                   {item.chemistry_note ? (
-                    <p className="rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-xs text-slate-600">
+                    <p className="rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-xs text-[var(--muted)]">
                       {String(item.chemistry_note)}
                     </p>
                   ) : null}

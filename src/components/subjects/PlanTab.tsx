@@ -113,7 +113,7 @@ export function PlanTab({ plan, resourceErrors, planSessions, planSummary, modul
                             className={
                               "border-b py-2 last:border-0 " +
                               (focusTopic && focusTopic === String(tp.id)
-                                ? "-mx-2 rounded-lg bg-[var(--primary-soft)]/40 px-2"
+                                ? "-mx-2 rounded-xl bg-[var(--primary-soft)]/40 px-2"
                                 : "")
                             }
                           >
@@ -239,7 +239,7 @@ function PyramidPanel({ topicItems, isAdmin }: { topicItems: any[]; isAdmin: boo
                 {[1, 2, 3].map((l) => (
                   <button key={l} type="button" disabled={busy === t.topic_id}
                     onClick={() => void setLevel(t.topic_id, l)}
-                    className="rounded-lg border px-2 py-0.5 text-[11px] font-bold hover:bg-[var(--primary-soft)]">
+                    className="rounded-xl border px-2 py-0.5 text-[11px] font-bold hover:bg-[var(--primary-soft)]">
                     {l === 1 ? "База" : l === 2 ? "Поним." : "Примен."}
                   </button>
                 ))}

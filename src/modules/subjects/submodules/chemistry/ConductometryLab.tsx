@@ -196,7 +196,7 @@ export default function ConductometryLab() {
                     aria-label={`Концентрация строки ${row.id}, моль/м³`}
                     value={row.concentration}
                     onChange={(event) => updateRow(row.id, { concentration: Number(event.target.value) })}
-                    className="w-24 rounded-lg border border-[var(--border)] px-2 py-1"
+                    className="w-24 rounded-xl border border-[var(--border)] px-2 py-1"
                   />
                 </td>
                 <td className="px-2 py-1.5">
@@ -208,7 +208,7 @@ export default function ConductometryLab() {
                     aria-label={`Сопротивление строки ${row.id}, кОм`}
                     value={row.resistanceKOhm}
                     onChange={(event) => updateRow(row.id, { resistanceKOhm: Number(event.target.value) })}
-                    className="w-24 rounded-lg border border-[var(--border)] px-2 py-1"
+                    className="w-24 rounded-xl border border-[var(--border)] px-2 py-1"
                   />
                 </td>
                 <td className="px-2 py-1.5 text-right tabular-nums">{fmt(row.conductivity, 5)}</td>
@@ -220,7 +220,7 @@ export default function ConductometryLab() {
                     type="button"
                     onClick={() => removeRow(row.id)}
                     aria-label={`Удалить строку ${row.id}`}
-                    className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                    className="rounded-xl p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
                   >
                     <Trash2 className="size-3.5" />
                   </button>

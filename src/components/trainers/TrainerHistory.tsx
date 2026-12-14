@@ -108,7 +108,7 @@ export function TrainerHistory({ sessions, onResume, onReview, onCancel, onResum
                   <button
                     type="button"
                     onClick={() => void toggle(item.session_id)}
-                    className="rounded-lg border px-2 py-1"
+                    className="rounded-xl border px-2 py-1"
                   >
                     {openId === item.session_id ? "Скрыть" : "Разбор"}
                   </button>
@@ -120,7 +120,7 @@ export function TrainerHistory({ sessions, onResume, onReview, onCancel, onResum
                     <button
                       type="button"
                       onClick={() => onResumeSeries(item.session_id)}
-                      className="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-indigo-700 hover:bg-indigo-100"
+                      className="rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-1 text-indigo-700 hover:bg-indigo-100"
                     >
                       Продолжить
                     </button>
@@ -164,12 +164,12 @@ export function TrainerHistory({ sessions, onResume, onReview, onCancel, onResum
             </span>
             <div className="flex gap-2">
               {t.status === "in_progress" ? (
-                <button type="button" onClick={() => onResume(t.id)} className="rounded-lg border px-2 py-1">
+                <button type="button" onClick={() => onResume(t.id)} className="rounded-xl border px-2 py-1">
                   Продолжить
                 </button>
               ) : null}
               {t.status === "completed" ? (
-                <button type="button" onClick={() => onReview(t.id)} className="rounded-lg border px-2 py-1">
+                <button type="button" onClick={() => onReview(t.id)} className="rounded-xl border px-2 py-1">
                   Разбор
                 </button>
               ) : null}
@@ -177,7 +177,7 @@ export function TrainerHistory({ sessions, onResume, onReview, onCancel, onResum
                 <button
                   type="button"
                   onClick={() => onCancel(t.id)}
-                  className="rounded-lg border px-2 py-1 text-[var(--status-critical-fg)]"
+                  className="rounded-xl border px-2 py-1 text-[var(--status-critical-fg)]"
                 >
                   Отменить
                 </button>

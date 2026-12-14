@@ -82,8 +82,8 @@ export default function AdminQuestionsPage() {
       align: "right",
       render: (item) => (
         <div className="flex justify-end gap-2">
-          <button type="button" className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold" onClick={() => setEdit(item)}>Изменить</button>
-          <button type="button" aria-label={`Удалить билет «${item.text.slice(0, 40)}»`} className="rounded-lg bg-[var(--status-critical-bg)] px-2.5 py-1.5 text-xs text-[var(--status-critical-fg)]" onClick={() => void remove(item.id)}><Trash2 className="h-3.5 w-3.5" /></button>
+          <button type="button" className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-semibold" onClick={() => setEdit(item)}>Изменить</button>
+          <button type="button" aria-label={`Удалить билет «${item.text.slice(0, 40)}»`} className="rounded-xl bg-[var(--status-critical-bg)] px-2.5 py-1.5 text-xs text-[var(--status-critical-fg)]" onClick={() => void remove(item.id)}><Trash2 className="h-3.5 w-3.5" /></button>
         </div>
       ),
     },

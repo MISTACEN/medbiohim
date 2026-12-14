@@ -47,10 +47,10 @@ export function QuestionNavigator({
   return (
     <div className="card space-y-2 p-3">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-0.5">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+        <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
           Карта вопросов
         </span>
-        <span className="text-[11px] font-semibold text-slate-500">
+        <span className="text-[11px] font-semibold text-[var(--muted)]">
           {answeredTotal} из {questions.length} отвечено
         </span>
       </div>
@@ -81,7 +81,7 @@ export function QuestionNavigator({
               data-tone={tone}
               data-marked={markedItem ? "1" : undefined}
               className={
-                "flex min-h-11 items-center justify-center rounded-md text-[11px] font-bold transition " +
+                "flex min-h-11 items-center justify-center rounded-xl text-[11px] font-bold transition " +
                 TONE_CLASS[tone] +
                 (markedItem ? " ring-2 ring-[var(--status-warn-fg)]" : "") +
                 (current ? " outline outline-2 outline-offset-1 outline-indigo-600" : "")
@@ -103,10 +103,10 @@ export function QuestionNavigator({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]">
         {LEGEND.map((tone) => (
           <span key={tone} className="inline-flex items-center gap-1">
-            <span aria-hidden="true" className={"h-2.5 w-2.5 rounded-sm " + TONE_CLASS[tone]} />
+            <span aria-hidden="true" className={"h-2.5 w-2.5 rounded-xl " + TONE_CLASS[tone]} />
             {TONE_LABEL[tone]} {counts[tone] ?? 0}
           </span>
         ))}
@@ -114,10 +114,10 @@ export function QuestionNavigator({
           type="button"
           onClick={() => setMarked((m) => ({ ...m, [q.id]: !m[q.id] }))}
           className={
-            "ml-auto inline-flex min-h-11 items-center rounded-lg px-3 py-1.5 text-xs font-bold " +
+            "ml-auto inline-flex min-h-11 items-center rounded-xl px-3 py-1.5 text-xs font-bold " +
             (marked[q.id]
               ? "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
-              : "border text-slate-600")
+              : "border text-[var(--muted)]")
           }
         >
           {marked[q.id] ? "Снять пометку" : "Пометить для возврата"}

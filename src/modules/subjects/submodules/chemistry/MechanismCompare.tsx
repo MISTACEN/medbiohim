@@ -48,7 +48,7 @@ function PairPicker({
   onPairChange: (leftId: string, rightId: string) => void;
 }) {
   const selectClass =
-    "rounded-md border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]";
+    "rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1 text-xs text-[var(--foreground)]";
   return (
     <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
       <label className="flex items-center gap-1.5">
@@ -158,7 +158,7 @@ export function MechanismCompare({
                   : `у ${shortMechanismName(right)} этого шага нет`
             }
             className={
-              "rounded-lg border px-3 py-1.5 text-sm " +
+              "rounded-xl border px-3 py-1.5 text-sm " +
               (pair.index === stepIdx
                 ? "border-[var(--accent)] font-semibold"
                 : "border-[var(--border)] text-[var(--muted-foreground)]")
@@ -186,7 +186,7 @@ export function MechanismCompare({
               {mechanism.reactionSummary}
             </p>
 
-            <div className="mt-2 overflow-hidden rounded-lg border border-[var(--border)] p-1">
+            <div className="mt-2 overflow-hidden rounded-xl border border-[var(--border)] p-1">
               {step ? (
                 <div key={`${mechanism.id}-${step.id}`} className={motion.swap}>
                   <MechanismFigure step={step} />

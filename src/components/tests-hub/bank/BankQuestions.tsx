@@ -38,14 +38,14 @@ export function BankQuestions({ page }: Props) {
       </div>
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <label className="text-sm font-semibold text-slate-700">
+        <label className="text-sm font-semibold text-[var(--muted)]">
           Тема занятия
-          <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-normal sm:min-w-[320px]">
+          <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} className="mt-1 block w-full rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm font-normal sm:min-w-[320px]">
             <option value="all">Все темы</option>
             {topicOptions.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
           </select>
         </label>
-        <div className="text-xs text-slate-500">Показывается {visibleQuestions.length} из {questions.length} вопросов</div>
+        <div className="text-xs text-[var(--muted)]">Показывается {visibleQuestions.length} из {questions.length} вопросов</div>
       </div>
 
       <div className="mt-5 space-y-3">
@@ -62,20 +62,20 @@ export function BankQuestions({ page }: Props) {
           const hasStructuredAnswers = correctOptions.length > 0;
           const reference = String(q.answer_display || q.answer || "").trim();
           return (
-            <article key={q.id} className="rounded-2xl border border-slate-200 p-4">
+            <article key={q.id} className="rounded-2xl border border-[var(--border)] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-9 min-w-9 items-center justify-center rounded-xl bg-indigo-600 px-2 text-sm font-extrabold text-white">
+                  <span className="inline-flex h-9 min-w-9 items-center justify-center rounded-xl bg-[var(--primary-solid)] px-2 text-sm font-extrabold text-white">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <span className="text-sm font-semibold text-slate-500">Вопрос {displayNumber} из {questions.length}</span>
-                  {q.topicTitle && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">{q.topicTitle}</span>}
+                  <span className="text-sm font-semibold text-[var(--muted)]">Вопрос {displayNumber} из {questions.length}</span>
+                  {q.topicTitle && <span className="rounded-full bg-[var(--background)] px-2.5 py-1 text-xs text-[var(--muted)]">{q.topicTitle}</span>}
                 </div>
                 {isAdmin && (
                   <button
                     type="button"
                     onClick={() => editingId === q.id ? closeEditor() : openEditor(q)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700"
+                    className="inline-flex items-center gap-2 rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)] px-3 py-2 text-xs font-semibold text-[var(--primary)]"
                   >
                     {editingId === q.id ? <X className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
                     {editingId === q.id ? "Закрыть редактор" : "Исправить вопрос"}
@@ -105,11 +105,11 @@ export function BankQuestions({ page }: Props) {
               </div>
 
               {isMatchType && matchRights.length > 0 && (
-                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                  <div className="text-xs font-bold uppercase tracking-wide text-slate-500">Правая колонка</div>
+                <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+                  <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Правая колонка</div>
                   <ul className="mt-1 flex flex-wrap gap-1.5 text-sm">
                     {matchRights.map((right, ri) => (
-                      <li key={ri} className="rounded-full border border-slate-200 bg-white px-2 py-1">
+                      <li key={ri} className="rounded-full border border-[var(--border)] bg-white px-2 py-1">
                         <span className="font-semibold">{String.fromCharCode(1040 + ri)}.</span> {right}
                       </li>
                     ))}
@@ -138,7 +138,7 @@ export function BankQuestions({ page }: Props) {
               )}
 
               {!q.is_closed && q.options.length === 0 && !reference && (
-                <div className="mt-3 text-xs text-slate-400">Эталон для этого вопроса пока не заполнен.</div>
+                <div className="mt-3 text-xs text-[var(--muted)]">Эталон для этого вопроса пока не заполнен.</div>
               )}
 
               {showAnswers && q.explanation && (

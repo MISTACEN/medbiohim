@@ -132,7 +132,7 @@ export function PreparationSubmissions() {
               onClick={() => setStatus(tab.id)}
               aria-pressed={status === tab.id}
               className={
-                "rounded-lg px-3 py-1.5 text-sm font-semibold " +
+                "rounded-xl px-3 py-1.5 text-sm font-semibold " +
                 (status === tab.id ? "bg-indigo-50 text-indigo-700" : "text-slate-500")
               }
             >
@@ -284,7 +284,7 @@ export function PreparationSubmissions() {
                     Открыть карточку в атласе →
                   </Link>
                 ) : item.moderation_note ? (
-                  <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">{item.moderation_note}</p>
+                  <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">{item.moderation_note}</p>
                 ) : null}
               </div>
             </li>

@@ -127,7 +127,7 @@ export function CheckResultPanel({
       {model ? (
         <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[var(--muted)]">
           <div className="text-[11px] font-bold uppercase tracking-wide">{modelTitle}</div>
-          <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-200">{model}</p>
+          <p className="mt-1 whitespace-pre-wrap text-sm text-[var(--muted)] dark:text-slate-200">{model}</p>
         </div>
       ) : null}
     </div>

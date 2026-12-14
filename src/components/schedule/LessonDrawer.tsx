@@ -62,39 +62,39 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
             {/* Синхронизация с /study: план дня и ИИ-подготовка собирают
                 события из того же хука useStudentAgenda. */}
             {!canCreateHomework && (
-              <Link href="/study" className="mt-2 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold" style={{ color: "var(--on-primary-soft)", borderColor: "var(--border)" }}>
+              <Link href="/study" className="mt-2 inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold" style={{ color: "var(--on-primary-soft)", borderColor: "var(--border)" }}>
                 <Sparkles className="h-3.5 w-3.5" /> Готовиться с ИИ — в «Учёбе»
               </Link>
             )}
           </div>
-          <button type="button" className="rounded-lg p-2 hover:bg-black/5" onClick={() => { setSelected(null); setAddHomeworkOpen(false); setAddHomeworkFiles([]); }} aria-label="Закрыть"><X className="h-5 w-5" /></button>
+          <button type="button" className="rounded-xl p-2 hover:bg-black/5" onClick={() => { setSelected(null); setAddHomeworkOpen(false); setAddHomeworkFiles([]); }} aria-label="Закрыть"><X className="h-5 w-5" /></button>
         </div>
 
         <section className="mt-4 rounded-2xl border p-4" style={{ background: "color-mix(in srgb,var(--primary) 4%,var(--card))" }}>
           <div className="mb-3 flex items-start justify-between gap-3">
             <div><div className="flex items-center gap-2 font-semibold"><ClipboardList className="h-4 w-4" style={{ color: "var(--primary)" }} /> ДЗ по этому занятию</div><p className="mt-0.5 text-xs opacity-60">Дата и предмет уже выбраны: {selected.date} · {selected.subject_name}</p></div>
-            {canCreateHomework && selected.subject_id && <button type="button" onClick={() => setAddHomeworkOpen((v) => !v)} className="rounded-lg border px-2.5 py-1.5 text-xs font-semibold"><Plus className="mr-1 inline h-3.5 w-3.5" />Добавить ДЗ</button>}
+            {canCreateHomework && selected.subject_id && <button type="button" onClick={() => setAddHomeworkOpen((v) => !v)} className="rounded-xl border px-2.5 py-1.5 text-xs font-semibold"><Plus className="mr-1 inline h-3.5 w-3.5" />Добавить ДЗ</button>}
           </div>
           {addHomeworkOpen && canCreateHomework && <div className="mb-3 space-y-2 rounded-xl border bg-[var(--card)] p-3">
-            <div className="rounded-lg bg-black/5 px-3 py-2 text-xs font-semibold">Привязка к занятию: {selected.date} · {selected.subject_name} · {selected.start_time.slice(0, 5)}–{selected.end_time.slice(0, 5)}</div>
-            <input value={addHomeworkTitle} onChange={(e) => setAddHomeworkTitle(e.target.value)} placeholder="Что задать" className="w-full rounded-lg border px-3 py-2 text-sm" />
-            <textarea value={addHomeworkDescription} onChange={(e) => setAddHomeworkDescription(e.target.value)} rows={2} placeholder="Страницы, номера, требования..." className="w-full rounded-lg border px-3 py-2 text-sm" />
-            <div className="rounded-lg border border-dashed p-2">
+            <div className="rounded-xl bg-black/5 px-3 py-2 text-xs font-semibold">Привязка к занятию: {selected.date} · {selected.subject_name} · {selected.start_time.slice(0, 5)}–{selected.end_time.slice(0, 5)}</div>
+            <input value={addHomeworkTitle} onChange={(e) => setAddHomeworkTitle(e.target.value)} placeholder="Что задать" className="w-full rounded-xl border px-3 py-2 text-sm" />
+            <textarea value={addHomeworkDescription} onChange={(e) => setAddHomeworkDescription(e.target.value)} rows={2} placeholder="Страницы, номера, требования..." className="w-full rounded-xl border px-3 py-2 text-sm" />
+            <div className="rounded-xl border border-dashed p-2">
               <button type="button" onClick={() => setSmartPasteOpen((v) => !v)} aria-expanded={smartPasteOpen} className="text-xs font-semibold text-indigo-700">Умная вставка из чата</button>
               {smartPasteOpen && <div className="mt-2 space-y-2">
-                <textarea value={smartPasteText} onChange={(e) => setSmartPasteText(e.target.value)} rows={3} maxLength={10000} placeholder="Вставьте текст из чата группы: «Дз на 02.10. Тема: Эмбриология. 1. Лекцию учим. 2. Написать файлик…»" className="w-full rounded-lg border px-3 py-2 text-sm" />
-                <button type="button" disabled={smartPasteBusy || !smartPasteText.trim()} onClick={() => void applySmartPaste()} className="rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:opacity-50">{smartPasteBusy ? "Разбор…" : "Разобрать текст"}</button>
+                <textarea value={smartPasteText} onChange={(e) => setSmartPasteText(e.target.value)} rows={3} maxLength={10000} placeholder="Вставьте текст из чата группы: «Дз на 02.10. Тема: Эмбриология. 1. Лекцию учим. 2. Написать файлик…»" className="w-full rounded-xl border px-3 py-2 text-sm" />
+                <button type="button" disabled={smartPasteBusy || !smartPasteText.trim()} onClick={() => void applySmartPaste()} className="rounded-xl border px-3 py-1.5 text-xs font-semibold disabled:opacity-50">{smartPasteBusy ? "Разбор…" : "Разобрать текст"}</button>
                 {smartPasteNote && <p className="text-xs" style={{ color: smartPasteNote.startsWith("Распознано") ? "var(--status-ok-fg)" : "var(--status-critical-fg)" }}>{smartPasteNote}</p>}
               </div>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <label className="cursor-pointer rounded-lg border px-3 py-2 text-xs font-semibold"><Upload className="mr-1 inline h-3.5 w-3.5" />Добавить фото
+              <label className="cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold"><Upload className="mr-1 inline h-3.5 w-3.5" />Добавить фото
                 <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { const next = Array.from(e.target.files || []).filter((f) => f.type.startsWith("image/")); setAddHomeworkFiles((prev) => [...prev, ...next].slice(0, 12)); e.currentTarget.value = ""; }} />
               </label>
               {addHomeworkFiles.length > 0 && <span className="text-xs opacity-60">{addHomeworkFiles.length}/12 фото</span>}
             </div>
             {addHomeworkFiles.length > 0 && <div className="space-y-1">
-              {addHomeworkFiles.map((file, index) => <div key={file.name + "-" + file.size + "-" + index} className="flex items-center gap-2 rounded-lg bg-black/5 px-2.5 py-1.5 text-xs"><span className="min-w-0 flex-1 truncate">{file.name}</span><button type="button" className="rounded p-1 hover:bg-black/10" onClick={() => setAddHomeworkFiles((prev) => prev.filter((_, i) => i !== index))} aria-label={`Удалить ${file.name}`}><X className="h-3.5 w-3.5" /></button></div>)}
+              {addHomeworkFiles.map((file, index) => <div key={file.name + "-" + file.size + "-" + index} className="flex items-center gap-2 rounded-xl bg-black/5 px-2.5 py-1.5 text-xs"><span className="min-w-0 flex-1 truncate">{file.name}</span><button type="button" className="rounded p-1 hover:bg-black/10" onClick={() => setAddHomeworkFiles((prev) => prev.filter((_, i) => i !== index))} aria-label={`Удалить ${file.name}`}><X className="h-3.5 w-3.5" /></button></div>)}
             </div>}
             <button type="button" disabled={homeworkBusy === "add"} onClick={() => void addHomeworkForSelected()} className="btn-primary w-full">{homeworkBusy === "add" ? "Сохранение…" : "Добавить ДЗ к этому занятию"}</button>
           </div>}
@@ -106,12 +106,12 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
                   const image = String(att.mime_type || "").startsWith("image/");
                   const href = String(att.download_url || "");
                   return image && href
-                    ? <a key={att.file_id || index} href={href} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border" title={att.name || "Фото ДЗ"}><img loading="lazy" decoding="async" src={href} alt={att.name || "Фото ДЗ"} className="h-28 w-full object-cover" /></a>
+                    ? <a key={att.file_id || index} href={href} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border" title={att.name || "Фото ДЗ"}><img loading="lazy" decoding="async" src={href} alt={att.name || "Фото ДЗ"} className="h-28 w-full object-cover" /></a>
                     : href
-                      ? <a key={att.file_id || index} href={href} target="_blank" rel="noreferrer" className="rounded-lg border px-3 py-2 text-xs font-semibold">{att.name || "Файл ДЗ"}</a>
-                      : <div key={att.file_id || index} className="rounded-lg border px-3 py-2 text-xs opacity-60">{att.name || "Файл ДЗ"}</div>;
+                      ? <a key={att.file_id || index} href={href} target="_blank" rel="noreferrer" className="rounded-xl border px-3 py-2 text-xs font-semibold">{att.name || "Файл ДЗ"}</a>
+                      : <div key={att.file_id || index} className="rounded-xl border px-3 py-2 text-xs opacity-60">{att.name || "Файл ДЗ"}</div>;
                 })}
-              </div>}<div className="mt-2 flex flex-wrap gap-2">{hs !== "done" && <button type="button" disabled={homeworkBusy === String(h.id)} onClick={() => void toggleHomework(h)} className="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white">{homeworkBusy === String(h.id) ? <Loader2 className="inline h-3 w-3 animate-spin" /> : "Выполнено"}</button>}<button type="button" onClick={() => setHomeworkOpenId(homeworkOpenId === String(h.id) ? null : String(h.id))} className="rounded-lg border px-3 py-1.5 text-xs">{homeworkOpenId === String(h.id) ? "Скрыть" : "Записать ответ"}</button></div>{homeworkOpenId === String(h.id) && <div className="mt-3 space-y-2 border-t pt-3"><textarea value={homeworkAnswer} onChange={(e) => setHomeworkAnswer(e.target.value)} rows={3} placeholder="Ответ, решение, комментарий..." className="w-full rounded-lg border px-3 py-2 text-sm" /><div className="flex flex-wrap gap-2"><label className="cursor-pointer rounded-lg border px-3 py-2 text-xs"><Upload className="mr-1 inline h-3.5 w-3.5" />Файл<input type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void submitSelectedHomework(h, f); }} /></label><button type="button" disabled={homeworkBusy === String(h.id)} onClick={() => void submitSelectedHomework(h)} className="rounded-lg bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-white">Сохранить ответ</button></div></div>}</article>; })}
+              </div>}<div className="mt-2 flex flex-wrap gap-2">{hs !== "done" && <button type="button" disabled={homeworkBusy === String(h.id)} onClick={() => void toggleHomework(h)} className="rounded-xl bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-white">{homeworkBusy === String(h.id) ? <Loader2 className="inline h-3 w-3 animate-spin" /> : "Выполнено"}</button>}<button type="button" onClick={() => setHomeworkOpenId(homeworkOpenId === String(h.id) ? null : String(h.id))} className="rounded-xl border px-3 py-1.5 text-xs">{homeworkOpenId === String(h.id) ? "Скрыть" : "Записать ответ"}</button></div>{homeworkOpenId === String(h.id) && <div className="mt-3 space-y-2 border-t pt-3"><textarea value={homeworkAnswer} onChange={(e) => setHomeworkAnswer(e.target.value)} rows={3} placeholder="Ответ, решение, комментарий..." className="w-full rounded-xl border px-3 py-2 text-sm" /><div className="flex flex-wrap gap-2"><label className="cursor-pointer rounded-xl border px-3 py-2 text-xs"><Upload className="mr-1 inline h-3.5 w-3.5" />Файл<input type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) void submitSelectedHomework(h, f); }} /></label><button type="button" disabled={homeworkBusy === String(h.id)} onClick={() => void submitSelectedHomework(h)} className="rounded-xl bg-[var(--primary)] px-3 py-2 text-xs font-semibold text-white">Сохранить ответ</button></div></div>}</article>; })}
           </div>}
         </section>
 
@@ -162,7 +162,7 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
             <div className="mb-2 text-xs font-semibold uppercase opacity-50">Другие темы предмета</div>
             <div className="max-h-40 space-y-1 overflow-y-auto text-xs">
               {lessonWeeks.slice(0, 12).map((w, i) => (
-                <div key={i} className="rounded-lg bg-black/5 px-2 py-1">{w.date}: {(w.lecture || w.practice || "").slice(0, 80)}</div>
+                <div key={i} className="rounded-xl bg-black/5 px-2 py-1">{w.date}: {(w.lecture || w.practice || "").slice(0, 80)}</div>
               ))}
             </div>
           </div>
@@ -183,7 +183,7 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
             </div>
             <div className="flex flex-wrap gap-2">
               {([["present", "Был"], ["excused", "Уважительная"], ["sick", "Болезнь"], ["unexcused", "Пропуск"]] as const).map(([status, label]) => (
-                <button key={status} type="button" disabled={attendanceBusy} aria-pressed={selected.attendance_status === status} onClick={() => void setAttendance(selected, status)} className="rounded-lg border px-2 py-1 disabled:opacity-50" style={selected.attendance_status === status ? { borderColor: "var(--primary)", color: "var(--on-primary-soft)" } : undefined}>{label}</button>
+                <button key={status} type="button" disabled={attendanceBusy} aria-pressed={selected.attendance_status === status} onClick={() => void setAttendance(selected, status)} className="rounded-xl border px-2 py-1 disabled:opacity-50" style={selected.attendance_status === status ? { borderColor: "var(--primary)", color: "var(--on-primary-soft)" } : undefined}>{label}</button>
               ))}
             </div>
           </div>

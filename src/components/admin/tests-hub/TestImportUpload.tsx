@@ -45,7 +45,7 @@ export function TestImportUpload({ page }: { page: TestImportController }) {
               onChange={onInputChange}
             />
           </label>
-          <div className="mt-8 rounded-lg bg-white p-4 text-left">
+          <div className="mt-8 rounded-xl bg-white p-4 text-left">
             <h4 className="font-semibold text-slate-700">Формат файла:</h4>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600">
               <li><b>Вопросы</b> начинаются с цифры и точки: <code>1. Текст вопроса</code></li>

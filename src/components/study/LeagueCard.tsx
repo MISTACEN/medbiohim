@@ -100,7 +100,7 @@ export function LeagueCard({ data, loading }: { data: StudyLeague | null; loadin
           <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--muted)]"><Award className="h-3.5 w-3.5" /> Топ недели</p>
           <ul className="space-y-1">
             {top.map((row) => (
-              <li key={row.rank} className={"flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm " + (row.is_me ? "bg-[var(--primary-soft)] font-bold" : "")}>
+              <li key={row.rank} className={"flex items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-sm " + (row.is_me ? "bg-[var(--primary-soft)] font-bold" : "")}>
                 <span className="min-w-0 truncate">
                   <span className="mr-2 inline-block w-5 text-right text-xs text-[var(--muted)]">{row.rank}</span>
                   {row.name}{row.is_me ? " — это ты" : ""}

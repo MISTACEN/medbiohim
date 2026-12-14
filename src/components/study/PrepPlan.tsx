@@ -140,7 +140,7 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
               {item.daysLeft != null ? ` · через ${item.daysLeft} дн.` : ""}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 hover:bg-slate-100" aria-label="Закрыть">
+          <button type="button" onClick={onClose} className="rounded-xl p-1 hover:bg-slate-100" aria-label="Закрыть">
             <X className="h-5 w-5" />
           </button>
         </div>

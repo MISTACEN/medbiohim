@@ -218,7 +218,7 @@ export function Electronograms({
               <p className="text-[var(--muted)]">{visible.labels}</p>
               <p>{visible.theory}</p>
               {"difference" in visible && (
-                <p className="rounded-lg bg-[var(--status-warn-bg)] p-2 text-[var(--status-warn-fg)]">
+                <p className="rounded-xl bg-[var(--status-warn-bg)] p-2 text-[var(--status-warn-fg)]">
                   <strong>Как отличить:</strong> {visible.difference}
                 </p>
               )}

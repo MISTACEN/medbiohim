@@ -58,26 +58,26 @@ export default function QuestionComments({ questionId }: { questionId: string })
   }
 
   return (
-    <div className="mt-3 rounded-xl bg-slate-50 p-3">
-      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-slate-400">
+    <div className="mt-3 rounded-xl bg-[var(--background)] p-3">
+      <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
         <MessageSquare className="size-3.5" /> Обсуждение
       </div>
 
       {error && <p className="mt-2 text-xs text-[var(--status-critical-fg)]">{error}</p>}
 
       {items == null ? (
-        <div className="mt-2 flex items-center gap-2 text-xs text-slate-400">
+        <div className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
           <Loader2 className="size-3.5 animate-spin" /> Загружаю…
         </div>
       ) : items.length === 0 ? (
-        <p className="mt-2 text-xs text-slate-400">Пока никто не написал. Задай вопрос или поделись mnemonic-ом.</p>
+        <p className="mt-2 text-xs text-[var(--muted)]">Пока никто не написал. Задай вопрос или поделись mnemonic-ом.</p>
       ) : (
         <ul className="mt-2 space-y-2">
           {items.map((c) => (
             <li key={c.id} className="rounded-xl bg-white p-2.5 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-600">{c.author_name}</span>
-                <span className="flex items-center gap-2 text-[11px] text-slate-400">
+                <span className="text-xs font-bold text-[var(--muted)]">{c.author_name}</span>
+                <span className="flex items-center gap-2 text-[11px] text-[var(--muted)]">
                   {formatTime(c.created_at)}
                   {user && c.user_id === user.id && (
                     <button
@@ -91,7 +91,7 @@ export default function QuestionComments({ questionId }: { questionId: string })
                   )}
                 </span>
               </div>
-              <p className="mt-1 whitespace-pre-wrap leading-relaxed text-slate-700">{c.body}</p>
+              <p className="mt-1 whitespace-pre-wrap leading-relaxed text-[var(--muted)]">{c.body}</p>
             </li>
           ))}
         </ul>
@@ -108,20 +108,20 @@ export default function QuestionComments({ questionId }: { questionId: string })
             rows={2}
             maxLength={2000}
             placeholder="Добавить комментарий… (Ctrl+Enter — отправить)"
-            className="flex-1 resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-400"
+            className="flex-1 resize-none rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm outline-none focus:border-indigo-400"
           />
           <button
             type="button"
             onClick={() => void submit()}
             disabled={busy || !draft.trim()}
-            className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-xl bg-[var(--primary-solid)] px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40"
           >
             {busy ? <Loader2 className="size-3.5 animate-spin" /> : <Send className="size-3.5" />}
             Отправить
           </button>
         </div>
       ) : (
-        <p className="mt-2 text-xs text-slate-400">Войдите, чтобы участвовать в обсуждении.</p>
+        <p className="mt-2 text-xs text-[var(--muted)]">Войдите, чтобы участвовать в обсуждении.</p>
       )}
     </div>
   );

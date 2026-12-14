@@ -62,7 +62,7 @@ export function ElementDetails({ element, dialogRef, onClose }: ElementDetailsPr
             type="button"
             onClick={onClose}
             aria-label="Закрыть карточку элемента"
-            className="rounded-lg border p-2 transition hover:border-[var(--primary)]"
+            className="rounded-xl border p-2 transition hover:border-[var(--primary)]"
             style={{ borderColor: "var(--border)" }}
           >
             <X aria-hidden="true" className="h-4 w-4" />

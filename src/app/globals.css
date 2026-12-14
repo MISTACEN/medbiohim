@@ -394,6 +394,16 @@ body {
   .hero-banner { @apply relative overflow-hidden rounded-2xl p-6 shadow-sm sm:p-8; background: linear-gradient(135deg, var(--hero-from), var(--hero-to)); box-shadow: var(--glass-shadow); backdrop-filter: blur(16px); }
   .page-title { @apply text-2xl font-bold tracking-tight sm:text-3xl; color: var(--text); }
   .page-subtitle { @apply mt-1 text-sm; color: var(--muted); }
+
+  /* Типографическая сетка: заголовок блока один на весь сайт.
+     До неё h2 был 18/600 на главной, 14/800 в тестах и 16/700 в карточках —
+     одна и та же роль выглядела по-разному на соседних экранах. */
+  .section-title { @apply text-lg font-bold tracking-tight; color: var(--text); }
+  .section-hint { @apply mt-0.5 text-[13px] leading-snug; color: var(--muted); }
+  /* Метка над числом/значением (KPI, счётчики): мельче и с разрядкой. */
+  .meta-label { @apply text-[11px] font-semibold uppercase tracking-wide; color: var(--muted); }
+  /* Чип-бейдж одного вида: роль уже занята .badge-*, здесь — геометрия. */
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; background: var(--background); color: var(--muted); }
   .skeleton { @apply animate-pulse rounded-xl; background: color-mix(in srgb, var(--muted) 20%, transparent); }
   .badge-success { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--status-ok-bg); color: var(--status-ok-fg); border: 1px solid var(--status-ok-border); }
   .badge-danger { @apply rounded-full px-2.5 py-0.5 text-xs font-medium; background: var(--status-critical-bg); color: var(--status-critical-fg); border: 1px solid var(--status-critical-border); }

@@ -65,11 +65,11 @@ export function AcademicGroupPanel({ page }: { page: AcademicAdminController }) 
                       </span>
                     </div>
                     <div className="flex shrink-0 gap-2">
-                      <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Состав группы" aria-expanded={open} aria-label={`Состав группы «${g.name}»`} onClick={() => void toggleMembers(id)}>
+                      <button type="button" className="rounded-xl border p-2 text-slate-600 hover:bg-slate-50" title="Состав группы" aria-expanded={open} aria-label={`Состав группы «${g.name}»`} onClick={() => void toggleMembers(id)}>
                         {open ? <ChevronDown className="h-4 w-4" aria-hidden="true" /> : <ChevronRight className="h-4 w-4" aria-hidden="true" />}
                       </button>
-                      <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" aria-label={`Редактировать группу «${g.name}»`} onClick={() => startGroupEdit(g)}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
-                      <button type="button" className="rounded-lg border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" aria-label={`Удалить группу «${g.name}»`} onClick={() => void deleteGroupAction(g)}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                      <button type="button" className="rounded-xl border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" aria-label={`Редактировать группу «${g.name}»`} onClick={() => startGroupEdit(g)}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
+                      <button type="button" className="rounded-xl border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" aria-label={`Удалить группу «${g.name}»`} onClick={() => void deleteGroupAction(g)}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                     </div>
                   </div>
                 )}
@@ -104,7 +104,7 @@ export function AcademicGroupPanel({ page }: { page: AcademicAdminController }) 
                 {archivedGroups.map((g) => (
                   <div key={String(g.id)} className="flex items-center justify-between gap-3 py-2 text-sm text-slate-500">
                     <span className="line-through">{g.name}{g.code ? ` · ${g.code}` : ""}</span>
-                    <button type="button" className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs text-[var(--status-ok-fg)] hover:bg-[var(--status-ok-bg)]" onClick={() => void restoreGroup(g)}><ArchiveRestore className="h-4 w-4" />Вернуть</button>
+                    <button type="button" className="inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs text-[var(--status-ok-fg)] hover:bg-[var(--status-ok-bg)]" onClick={() => void restoreGroup(g)}><ArchiveRestore className="h-4 w-4" />Вернуть</button>
                   </div>
                 ))}
               </div>

@@ -14,7 +14,7 @@ export function TopicPracticeSections({ topic }: { topic: TopicPageState }) {
           <h2 className="flex items-center gap-2 text-lg font-bold">
             <FlaskConical className="h-5 w-5 text-[var(--status-ok-fg)]" /> Лабораторная работа
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Лабораторная работа по плану кафедры — {labItems.length} опытов. Ход и уравнения — в блоке практики лекции.
           </p>
           <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
@@ -30,7 +30,7 @@ export function TopicPracticeSections({ topic }: { topic: TopicPageState }) {
           <h2 className="flex items-center gap-2 text-lg font-bold">
             <FlaskConical className="h-5 w-5 text-[var(--status-ok-fg)]" /> Практика занятия
           </h2>
-          {practice?.practice && <p className="mt-1 text-sm text-slate-500">{practice.practice}</p>}
+          {practice?.practice && <p className="mt-1 text-sm text-[var(--muted)]">{practice.practice}</p>}
           {practice?.preparations?.length ? (
             <div className="mt-3">
               <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Гистопрепараты</p>

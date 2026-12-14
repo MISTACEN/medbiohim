@@ -33,7 +33,7 @@ export function LoginMethodsPanel({ form }: { form: LoginFormView }) {
         })}
       </div>
 
-      <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm sm:p-6">
+      <div className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-sm sm:p-6">
         {form.method === "email" && (
           <div className="space-y-5">
             <div>

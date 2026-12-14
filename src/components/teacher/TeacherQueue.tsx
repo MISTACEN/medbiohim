@@ -30,7 +30,7 @@ function AttachmentLink({ id }: { id: string }) {
           setBusy(false);
         }
       }}
-      className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold"
+      className="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold"
       style={{ borderColor: "var(--border)" }}
     >
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileDown className="h-3.5 w-3.5" />}
@@ -101,7 +101,7 @@ export function TeacherQueue({ tw }: { tw: TeacherWorkspaceView }) {
                     inputMode="numeric"
                     placeholder="0…100"
                     aria-label="Оценка"
-                    className="rounded-lg border bg-transparent px-2.5 py-1.5 text-sm outline-none"
+                    className="rounded-xl border bg-transparent px-2.5 py-1.5 text-sm outline-none"
                     style={{ borderColor: "var(--border)" }}
                   />
                   <input
@@ -109,7 +109,7 @@ export function TeacherQueue({ tw }: { tw: TeacherWorkspaceView }) {
                     onChange={(event) => patchDraft(item.id, { comment: event.target.value })}
                     placeholder="Комментарий (обязателен для возврата)"
                     aria-label="Комментарий"
-                    className="min-w-0 rounded-lg border bg-transparent px-2.5 py-1.5 text-sm outline-none"
+                    className="min-w-0 rounded-xl border bg-transparent px-2.5 py-1.5 text-sm outline-none"
                     style={{ borderColor: "var(--border)" }}
                   />
                 </div>

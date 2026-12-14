@@ -124,7 +124,7 @@ function CardBody({ item, availability }: { item: AttestationCard; availability:
     <>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+          <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--muted)]">
             {item.type === "credit" ? "Зачёт" : "Контрольная"}
           </span>
           <h3 className="mt-1.5 font-serif text-lg font-semibold leading-6 text-[var(--text)]">{item.title}</h3>
@@ -141,10 +141,10 @@ function CardBody({ item, availability }: { item: AttestationCard; availability:
       </div>
 
       {item.description && (
-        <p className="mt-2 line-clamp-2 text-[13px] leading-6 text-slate-500">{item.description}</p>
+        <p className="mt-2 line-clamp-2 text-[13px] leading-6 text-[var(--muted)]">{item.description}</p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed border-[var(--border)] pt-3 text-[11px] font-semibold text-slate-500">
+      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-dashed border-[var(--border)] pt-3 text-[11px] font-semibold text-[var(--muted)]">
         <span className="inline-flex items-center gap-1">
           <ClipboardList className="h-3.5 w-3.5" /> {stages} {plural(stages, ["этап", "этапа", "этапов"])}
         </span>
@@ -159,13 +159,13 @@ function CardBody({ item, availability }: { item: AttestationCard; availability:
       </div>
 
       {window && (
-        <div className="mt-2 inline-flex items-center gap-1 text-[11px] text-slate-400">
+        <div className="mt-2 inline-flex items-center gap-1 text-[11px] text-[var(--muted)]">
           <CalendarClock className="h-3.5 w-3.5" /> {window}
         </div>
       )}
 
       <div className="mt-3 flex min-h-11 items-center justify-between">
-        <span className="text-xs font-semibold text-slate-400">
+        <span className="text-xs font-semibold text-[var(--muted)]">
           {availability === "available"
             ? "Открыть работу →"
             : availability === "soon"
@@ -220,14 +220,14 @@ export default function AttestationKindPanel({
   return (
     <section className="space-y-4" aria-labelledby={`attestation-kind-${type}`}>
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
           <ClipboardList className="h-4 w-4" /> Аттестации
         </div>
         <h2 id={`attestation-kind-${type}`} className="mt-1.5 font-serif text-xl font-semibold">
           {copy.title}
-          {subjectName ? <span className="text-slate-400"> · {subjectName}</span> : null}
+          {subjectName ? <span className="text-[var(--muted)]"> · {subjectName}</span> : null}
         </h2>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">{copy.lead}</p>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">{copy.lead}</p>
       </div>
 
       {loading && (
@@ -271,7 +271,7 @@ export default function AttestationKindPanel({
               <Link
                 key={`${item.subject_slug}-${item.slug}`}
                 href={href}
-                className={`${cardClass} group transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_48px_-32px_rgba(15,23,42,0.4)]`}
+                className={`${cardClass} group transition hover:-translate-y-0.5 hover:border-[var(--border)] hover:shadow-[0_24px_48px_-32px_rgba(15,23,42,0.4)]`}
               >
                 <CardBody item={item} availability={availability} />
               </Link>

@@ -50,17 +50,17 @@ export function QuestionEditor({ number, draft, setDraft, updateOption, addOptio
   }
 
   return (
-    <div className="mt-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+    <div className="mt-5 rounded-2xl border border-[var(--primary)] bg-[var(--primary-soft)]/60 p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="text-sm font-bold text-indigo-900">Быстрое исправление №{number}</div>
-          <div className="mt-1 text-xs text-indigo-700">Изменения сразу попадут в Supabase и будут использоваться при следующем прохождении.</div>
+          <div className="mt-1 text-xs text-[var(--primary)]">Изменения сразу попадут в Supabase и будут использоваться при следующем прохождении.</div>
         </div>
-        <div className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-indigo-700">только admin</div>
+        <div className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[var(--primary)]">только admin</div>
       </div>
 
       <label className="mt-4 block">
-        <div className="mb-1 text-xs font-semibold text-slate-600">Формулировка</div>
+        <div className="mb-1 text-xs font-semibold text-[var(--muted)]">Формулировка</div>
         <textarea
           value={draft.text}
           onChange={(e) => setDraft({ ...draft, text: e.target.value })}
@@ -70,7 +70,7 @@ export function QuestionEditor({ number, draft, setDraft, updateOption, addOptio
 
       <div className="mt-3">
         <label className="block">
-          <div className="mb-1 text-xs font-semibold text-slate-600">Эталонный ответ</div>
+          <div className="mb-1 text-xs font-semibold text-[var(--muted)]">Эталонный ответ</div>
           <input
             ref={answerRef}
             value={draft.answer}
@@ -85,13 +85,13 @@ export function QuestionEditor({ number, draft, setDraft, updateOption, addOptio
       <div className="mt-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-semibold text-slate-600">Варианты ответа</div>
-            <div className="text-[11px] text-slate-500">Отметьте один или несколько правильных.</div>
+            <div className="text-xs font-semibold text-[var(--muted)]">Варианты ответа</div>
+            <div className="text-[11px] text-[var(--muted)]">Отметьте один или несколько правильных.</div>
           </div>
           <button
             type="button"
             onClick={addOption}
-            className="inline-flex items-center gap-1 rounded-lg border bg-white px-3 py-2 text-xs font-semibold"
+            className="inline-flex items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold"
           >
             <Plus className="h-3.5 w-3.5" /> Добавить вариант
           </button>
@@ -103,22 +103,22 @@ export function QuestionEditor({ number, draft, setDraft, updateOption, addOptio
               <button
                 type="button"
                 onClick={() => updateOption(oi, { correct: !option.correct })}
-                className={"inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border " + (option.correct ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-slate-200 bg-slate-50 text-slate-400")}
+                className={"inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border " + (option.correct ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-[var(--border)] bg-[var(--background)] text-[var(--muted)]")}
                 title={option.correct ? "Сделать неправильным" : "Отметить правильным"}
               >
                 <Check className="h-4 w-4" />
               </button>
-              <span className="w-6 text-xs font-bold text-slate-400">{String.fromCharCode(65 + oi)}.</span>
+              <span className="w-6 text-xs font-bold text-[var(--muted)]">{String.fromCharCode(65 + oi)}.</span>
               <input
                 value={option.label}
                 onChange={(e) => updateOption(oi, { label: e.target.value })}
-                className="min-w-0 flex-1 rounded-lg border px-2.5 py-2 text-sm"
+                className="min-w-0 flex-1 rounded-xl border px-2.5 py-2 text-sm"
               />
               <button
                 type="button"
                 onClick={() => removeOption(oi)}
                 disabled={draft.options.length <= 2}
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)] disabled:opacity-30"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)] disabled:opacity-30"
                 title="Удалить вариант"
               >
                 <Trash2 className="h-4 w-4" />

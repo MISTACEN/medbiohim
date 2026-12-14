@@ -37,7 +37,7 @@ export function SrsCardMenu({
         aria-label="Действия с карточкой"
         aria-expanded={open}
         aria-controls="srs-card-menu"
-        className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-[var(--text)]"
+        className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:text-[var(--text)]"
       >
         <MoreVertical aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -51,14 +51,14 @@ export function SrsCardMenu({
           <button
             type="button"
             onClick={onEdit}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm hover:bg-[var(--primary-soft)]"
+            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm hover:bg-[var(--primary-soft)]"
           >
             <Pencil aria-hidden="true" className="h-3.5 w-3.5" /> Редактировать
           </button>
           <button
             type="button"
             onClick={onDelete}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]"
+            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-sm text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]"
           >
             <Trash2 aria-hidden="true" className="h-3.5 w-3.5" /> Удалить
           </button>
@@ -160,7 +160,7 @@ export function SrsDeleteConfirm({
           type="button"
           onClick={onConfirm}
           disabled={busy}
-          className="min-h-9 flex-1 rounded-lg bg-[var(--status-critical-fg)] px-3 text-sm font-bold text-[var(--status-solid-ink)] disabled:opacity-40"
+          className="min-h-9 flex-1 rounded-xl bg-[var(--status-critical-fg)] px-3 text-sm font-bold text-[var(--status-solid-ink)] disabled:opacity-40"
         >
           {busy ? "Удаляем…" : "Удалить"}
         </button>
@@ -168,7 +168,7 @@ export function SrsDeleteConfirm({
           type="button"
           onClick={onCancel}
           disabled={busy}
-          className="min-h-9 flex-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-sm font-semibold disabled:opacity-40"
+          className="min-h-9 flex-1 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 text-sm font-semibold disabled:opacity-40"
         >
           Отмена
         </button>

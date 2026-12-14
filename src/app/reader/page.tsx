@@ -97,7 +97,7 @@ function ReaderInner() {
               <span className="block font-semibold">Из материалов MEDBIOHIM</span>
               <span className="mt-1 block text-xs text-[var(--muted)]">Укажите ID материала или откройте читалку из библиотеки.</span>
               <div className="mt-2">
-                <Link href="/materials" className="inline-flex items-center rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
+                <Link href="/materials" className="inline-flex items-center rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs font-semibold hover:bg-[var(--primary-soft)]">
                   Библиотека материалов
                 </Link>
               </div>
@@ -131,13 +131,13 @@ function ReaderInner() {
           достаточно карточки и официального перехода к источнику.
         </p>
         <div className="mt-2 grid gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_70px_minmax(0,1.6fr)_auto]">
-          <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} placeholder="Название" className="rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
-          <input value={form.author} onChange={(e) => setForm((f) => ({ ...f, author: e.target.value }))} placeholder="Автор" className="rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
-          <input value={form.year} onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))} placeholder="Год" className="rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
-          <input value={form.url} onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))} placeholder="Ссылка на источник" className="rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
-          <button type="button" onClick={addEntry} className="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-sm font-semibold text-white">Добавить</button>
+          <input value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} placeholder="Название" className="rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
+          <input value={form.author} onChange={(e) => setForm((f) => ({ ...f, author: e.target.value }))} placeholder="Автор" className="rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
+          <input value={form.year} onChange={(e) => setForm((f) => ({ ...f, year: e.target.value }))} placeholder="Год" className="rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
+          <input value={form.url} onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))} placeholder="Ссылка на источник" className="rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm" />
+          <button type="button" onClick={addEntry} className="rounded-xl bg-[var(--primary)] px-3 py-1.5 text-sm font-semibold text-white">Добавить</button>
         </div>
-        <input value={catalogQuery} onChange={(e) => setCatalogQuery(e.target.value)} placeholder="Поиск по полке…" className="mt-2 w-full rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm sm:w-72" />
+        <input value={catalogQuery} onChange={(e) => setCatalogQuery(e.target.value)} placeholder="Поиск по полке…" className="mt-2 w-full rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm sm:w-72" />
         {filtered.length ? (
           <ul className="mt-2 space-y-1">
             {filtered.map((entry, i) => (

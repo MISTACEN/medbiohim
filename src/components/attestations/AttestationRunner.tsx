@@ -250,7 +250,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                       }`}
                     >
                       <span
-                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-lg font-mono text-[11px] font-bold ${
+                        className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-xl font-mono text-[11px] font-bold ${
                           active ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"
                         }`}
                       >
@@ -402,7 +402,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                                     className={`flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition ${tone}`}
                                   >
                                     <span
-                                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md border font-mono text-[10px] font-bold ${
+                                      className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-xl border font-mono text-[10px] font-bold ${
                                         active ? "border-indigo-500 bg-indigo-500 text-white" : "border-slate-300 text-slate-400"
                                       }`}
                                     >
@@ -422,7 +422,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                                   type="button"
                                   onClick={() => checkTest(item)}
                                   disabled={picked.length === 0}
-                                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:opacity-40"
+                                  className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-700 disabled:opacity-40"
                                 >
                                   Проверить
                                 </button>
@@ -467,14 +467,14 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                                 <button
                                   type="button"
                                   onClick={() => setRevealed((current) => ({ ...current, [item.id]: !current[item.id] }))}
-                                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300"
+                                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-slate-300"
                                 >
                                   <Eye className="h-3.5 w-3.5" /> {revealed[item.id] ? "Скрыть эталон" : "Показать эталон"}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => mark("tasks", item.id, !isTaskDone)}
-                                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                                     isTaskDone ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-slate-900 text-white hover:bg-slate-700"
                                   }`}
                                 >
@@ -518,7 +518,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                             <button
                               type="button"
                               onClick={() => mark("read", item.id, !isRead)}
-                              className={`mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                              className={`mt-3 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                                 isRead ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border border-[var(--border)] text-slate-600 hover:border-slate-300"
                               }`}
                             >
@@ -529,7 +529,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
                             <button
                               type="button"
                               onClick={() => mark("read", item.id, !isRead)}
-                              className={`ml-2 mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                              className={`ml-2 mt-3 inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                                 isRead ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border border-[var(--border)] text-slate-600 hover:border-slate-300"
                               }`}
                             >

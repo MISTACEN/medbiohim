@@ -71,7 +71,7 @@ export function ToolsStorageTab({
               ["cwebp", mediaCapabilities.commands?.cwebp],
               ["avifenc", mediaCapabilities.commands?.avifenc],
             ].map(([label, ok]) => (
-              <div key={String(label)} className="flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
+              <div key={String(label)} className="flex items-center justify-between rounded-xl border px-3 py-2 text-xs">
                 <span>{String(label)}</span>
                 <b className={ok ? "text-[var(--status-ok-fg)]" : "text-slate-400"}>{ok ? "есть" : "нет"}</b>
               </div>
@@ -100,7 +100,7 @@ export function ToolsStorageTab({
               <Mini label="Ограничен список" value={fileAudit.b2.scan_truncated ? "да" : "нет"} />
             </div>
           ) : null}
-          {fileAudit.b2.error ? <div className="mt-3 rounded-lg bg-[var(--status-warn-bg)] px-3 py-2 text-xs text-[var(--status-warn-fg)]">{fileAudit.b2.error}</div> : null}
+          {fileAudit.b2.error ? <div className="mt-3 rounded-xl bg-[var(--status-warn-bg)] px-3 py-2 text-xs text-[var(--status-warn-fg)]">{fileAudit.b2.error}</div> : null}
         </div>
       )}
 

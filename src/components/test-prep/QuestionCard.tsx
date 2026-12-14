@@ -62,14 +62,14 @@ export function QuestionCard({
       onTouchEnd={swipe.onTouchEnd}
     >
       <div className="flex flex-wrap items-center gap-3">
-        <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl bg-indigo-600 px-2 text-sm font-extrabold text-white">
+        <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl bg-[var(--primary-solid)] px-2 text-sm font-extrabold text-white">
           {view.hideNumbers ? "—" : String(idx + 1).padStart(2, "0")}
         </span>
         <div>
-          <div className="text-sm font-bold text-slate-700">
+          <div className="text-sm font-bold text-[var(--muted)]">
             {view.hideNumbers ? "Вопрос" : `Вопрос ${idx + 1} из ${questions.length}`}
           </div>
-          <div className="text-xs text-slate-400">
+          <div className="text-xs text-[var(--muted)]">
             {fullPass
               ? "Полный проход: все вопросы темы"
               : mode === "sequential"
@@ -81,10 +81,10 @@ export function QuestionCard({
       {/* Заголовок темы над вопросом: в полном проходе видно, где вы внутри
           темы, а не только номер вопроса в общем списке. */}
       {fullPass && topicAt?.group && (
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-indigo-600">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
           <span>{topicAt.group.title}</span>
           {topicAt.index >= 0 && (
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-indigo-700">
+            <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal text-[var(--primary)]">
               тема {topicAt.index + 1} из {topicAt.total}
             </span>
           )}

@@ -511,7 +511,7 @@ export function LectureView({
                 type="button"
                 onClick={closeChem}
                 aria-label="Закрыть химический модуль"
-                className="rounded-lg border border-[var(--border)] p-2 text-slate-600"
+                className="rounded-xl border border-[var(--border)] p-2 text-slate-600"
               >
                 <X className="h-4 w-4" />
               </button>

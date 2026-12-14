@@ -214,7 +214,7 @@ export function BloodMeaningTrainer() {
         </p>
       </div>
 
-      <div className="rounded-3xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted)]">
           <span>Вопрос {index + 1} из {QUESTIONS.length}</span>
           <span>Отвечено: {answeredCount} / {QUESTIONS.length}</span>

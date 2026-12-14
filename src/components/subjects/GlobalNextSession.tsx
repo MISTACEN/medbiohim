@@ -85,7 +85,7 @@ export default function GlobalNextSession() {
           <div className="px-1">
             <Link
               href={`/subjects/${encodeURIComponent(next.slug)}?tab=plan`}
-              className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline"
             >
               <CalendarDays className="h-4 w-4" /> Весь план предмета «{next.subjectName}» →
             </Link>

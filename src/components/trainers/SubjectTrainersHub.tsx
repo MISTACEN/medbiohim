@@ -217,7 +217,7 @@ function SrsPanel() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
           <div>
             <div className="text-xs text-[var(--muted)]">{idx + 1} / {queue.length}{card.subject ? " · " + card.subject : ""}</div>
-            <button type="button" onClick={() => setFlipped((v) => !v)} className="mt-2 min-h-[240px] w-full rounded-3xl border border-[var(--border)] bg-[var(--card)] p-7 text-left shadow-sm">
+            <button type="button" onClick={() => setFlipped((v) => !v)} className="mt-2 min-h-[240px] w-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-7 text-left shadow-sm">
               <div className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">{flipped ? "Ответ" : "Вопрос"}</div>
               <div className="whitespace-pre-wrap text-base leading-relaxed">{flipped ? card.back || "—" : card.front}</div>
             </button>

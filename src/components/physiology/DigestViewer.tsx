@@ -103,7 +103,7 @@ export function DigestViewer({ topic }: { topic: string }) {
                                 src={src}
                                 alt=""
                                 loading="lazy"
-                                className="mt-1 max-h-56 rounded-lg border border-[var(--border)]"
+                                className="mt-1 max-h-56 rounded-xl border border-[var(--border)]"
                               />
                             ))}
                           </span>

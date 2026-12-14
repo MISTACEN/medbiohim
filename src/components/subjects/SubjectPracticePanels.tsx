@@ -40,7 +40,7 @@ export function SubjectPracticePanels({ page }: { page: SubjectController }) {
         <section className="space-y-3">
           <div className="card p-5">
             <h2 className="text-lg font-bold">Интерактивные лабораторные</h2>
-            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+            <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">
               Пошаговые лабораторные работы по этому предмету: задания внутри сессии, ответы и проверка преподавателем.
             </p>
           </div>
@@ -55,23 +55,23 @@ export function SubjectPracticePanels({ page }: { page: SubjectController }) {
         <section className="card p-5">
           <h2 className="text-lg font-bold">Прогресс</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl bg-slate-50 p-4">
-              <div className="text-xs text-slate-500">Общий</div>
+            <div className="rounded-xl bg-[var(--background)] p-4">
+              <div className="text-xs text-[var(--muted)]">Общий</div>
               <b className="text-2xl">{overall != null ? `${overall}%` : "—"}</b>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <div className="text-xs text-slate-500">Тесты</div>
+            <div className="rounded-xl bg-[var(--background)] p-4">
+              <div className="text-xs text-[var(--muted)]">Тесты</div>
               <b className="text-2xl">{tests.length}</b>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <div className="text-xs text-slate-500">Материалы</div>
+            <div className="rounded-xl bg-[var(--background)] p-4">
+              <div className="text-xs text-[var(--muted)]">Материалы</div>
               <b className="text-2xl">{materials.length}</b>
             </div>
           </div>
           {tests.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {tests.slice(0, 6).map((t) => (
-                <Link key={t.id} href={"/tests/preparation/" + encodeURIComponent(t.id)} className="rounded-xl border px-3 py-2 text-sm hover:bg-slate-50">
+                <Link key={t.id} href={"/tests/preparation/" + encodeURIComponent(t.id)} className="rounded-xl border px-3 py-2 text-sm hover:bg-[var(--background)]">
                   {t.title || t.name || "Тест"} · {t.questions_count || 0} вопросов
                 </Link>
               ))}

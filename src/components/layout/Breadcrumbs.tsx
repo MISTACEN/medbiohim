@@ -96,24 +96,24 @@ export function Breadcrumbs() {
     .filter((crumb): crumb is Crumb => crumb !== null);
 
   return (
-    <nav aria-label="Хлебные крошки" className="mb-3 flex flex-wrap items-center gap-1 text-xs text-slate-500">
-      <Link href="/" className="inline-flex min-h-11 px-1 sm:min-h-6 sm:px-0.5 items-center gap-0.5 hover:text-indigo-600">
+    <nav aria-label="Хлебные крошки" className="mb-3 flex flex-wrap items-center gap-1 text-xs text-[var(--muted)]">
+      <Link href="/" className="inline-flex min-h-11 px-1 sm:min-h-6 sm:px-0.5 items-center gap-0.5 hover:text-[var(--primary)]">
         <Home className="h-3.5 w-3.5" /> Главная
       </Link>
       {crumbs.map((crumb) => (
         <span key={crumb.href ?? crumb.label} className="inline-flex items-center gap-1">
           <ChevronRight className="h-3 w-3 text-slate-300" aria-hidden="true" />
           {crumb.isLast ? (
-            <span aria-current="page" className="font-semibold text-slate-700">
+            <span aria-current="page" className="font-semibold text-[var(--muted)]">
               {crumb.label || "…"}
             </span>
           ) : (
             crumb.href ? (
-              <Link href={crumb.href} className="inline-flex min-h-11 px-1 sm:min-h-6 sm:px-0.5 items-center hover:text-indigo-600">
+              <Link href={crumb.href} className="inline-flex min-h-11 px-1 sm:min-h-6 sm:px-0.5 items-center hover:text-[var(--primary)]">
                 {crumb.label || "…"}
               </Link>
             ) : (
-              <span className="text-slate-600">{crumb.label || "…"}</span>
+              <span className="text-[var(--muted)]">{crumb.label || "…"}</span>
             )
           )}
         </span>

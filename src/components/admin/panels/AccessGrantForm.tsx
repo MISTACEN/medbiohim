@@ -140,7 +140,7 @@ export function AccessGrantForm({
                       disabled={busy === "revoke-" + grant.id}
                       onClick={() => onRevoke(grant.id)}
                       aria-label={`Отозвать доступ к «${grant.module_title || grant.module_key}»`}
-                      className="rounded-lg border border-[var(--status-critical-border)] px-2 py-1 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50"
+                      className="rounded-xl border border-[var(--status-critical-border)] px-2 py-1 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>

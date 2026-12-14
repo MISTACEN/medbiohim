@@ -11,15 +11,15 @@ export function TopicTestsSection({ topic }: { topic: TopicPageState }) {
   return (
     <section className="card p-5">
       <h2 className="flex items-center gap-2 text-lg font-bold">
-        <ClipboardCheck className="h-5 w-5 text-indigo-600" /> Тест по теме
+        <ClipboardCheck className="h-5 w-5 text-[var(--primary)]" /> Тест по теме
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-[var(--muted)]">
         {isControlWeek
           ? "Контрольная работа проверяется на занятии: отдельного теста к ней нет, охват — в плане предмета."
           : "Мини-тесты уже встроены в лекцию — они проверяют каждый блок сразу после теории. Полный тест темы открывается отдельно."}
       </p>
       {isControlWeek ? null : topicTests.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-dashed border-[var(--border)] p-3 text-sm text-slate-500">
+        <p className="mt-3 rounded-xl border border-dashed border-[var(--border)] p-3 text-sm text-[var(--muted)]">
           Отдельного теста по теме нет. Мини-тесты лекции при этом работают.
         </p>
       ) : (
@@ -31,7 +31,7 @@ export function TopicTestsSection({ topic }: { topic: TopicPageState }) {
                 className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] p-3 text-sm transition hover:border-[var(--primary)]/50"
               >
                 <span className="font-semibold">{test.title}</span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--muted)]" />
               </Link>
             </li>
           ))}

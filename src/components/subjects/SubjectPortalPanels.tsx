@@ -88,10 +88,10 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
           {dbTestsCount != null && (
             <section
               aria-label="Тесты по предмету"
-              className="card space-y-3 border-indigo-300 bg-indigo-50/70 p-4 sm:p-5"
+              className="card space-y-3 border-[var(--primary)] bg-[var(--primary-soft)]/70 p-4 sm:p-5"
             >
               <h2 className="text-base font-bold text-indigo-900">Тесты по предмету — на отдельной вкладке</h2>
-              <p className="text-sm text-slate-700">
+              <p className="text-sm text-[var(--muted)]">
                 {dbTestsWord(dbTestsCount)} по этому предмету живут в движке тестов: один вопрос на
                 экране, мгновенная проверка после ответа и разбор ошибок. Это сильнее легаси-ленты
                 ниже, где все вопросы идут одной простыней.
@@ -117,7 +117,7 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
           )}
           {showLegacyFeed ? (
             <section className="space-y-3">
-              <h2 className="px-1 text-sm font-bold uppercase tracking-wide text-slate-400">Тестовые тренировки</h2>
+              <h2 className="px-1 text-sm font-bold uppercase tracking-wide text-[var(--muted)]">Тестовые тренировки</h2>
               <LegacyMCTests subjectIds={portal?.mcSubjectIds} initialTestId={page.searchParams?.get("mc") || undefined} />
             </section>
           ) : null}

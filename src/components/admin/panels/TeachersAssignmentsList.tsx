@@ -57,7 +57,7 @@ export function TeachersAssignmentsList({
                     value={assignment.detail_level ?? 4}
                     disabled={busy}
                     onChange={(event) => onChangeDetailLevel(assignment, Number(event.target.value))}
-                    className="rounded-lg border bg-transparent px-1.5 py-1 text-xs"
+                    className="rounded-xl border bg-transparent px-1.5 py-1 text-xs"
                     style={{ borderColor: "var(--border)" }}
                     aria-label="Уровень детализации результатов"
                   >

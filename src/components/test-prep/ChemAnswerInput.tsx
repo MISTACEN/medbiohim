@@ -64,7 +64,7 @@ export function ChemAnswerInput({
             type="button"
             disabled={disabled}
             onClick={() => insert(token)}
-            className="h-8 min-w-8 rounded-lg border px-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+            className="h-8 min-w-8 rounded-xl border px-2 text-sm font-medium hover:bg-[var(--background)] disabled:opacity-50"
             aria-label={"Вставить " + token}
           >
             {token}
@@ -73,13 +73,13 @@ export function ChemAnswerInput({
       </div>
       {value.trim() ? (
         <div className="rounded-xl border border-dashed px-3 py-2">
-          <div className="text-[11px] uppercase tracking-wide text-slate-400">Так это прочитает проверяющий</div>
+          <div className="text-[11px] uppercase tracking-wide text-[var(--muted)]">Так это прочитает проверяющий</div>
           <div className="mt-1 text-base">
             <span className="font-medium">{formulaToUnicode(value)}</span>
           </div>
         </div>
       ) : null}
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-[var(--muted)]">
         Печатайте как удобно: <code>C2H5OH2+</code> само превратится в <code>C₂H₅OH₂⁺</code>,{" "}
         <code>SO4^2-</code> — в <code>SO₄²⁻</code>. Заряд и стрелки можно вставить кнопками.
       </p>

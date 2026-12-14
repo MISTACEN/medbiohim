@@ -84,7 +84,7 @@ function CopyButton({
       aria-label={hint}
       title={copied ? "Скопировано" : hint}
       onClick={() => onCopy(value, hint)}
-      className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2 py-0.5 text-xs font-semibold"
+      className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-2 py-0.5 text-xs font-semibold"
     >
       {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
       {withLabel ? (copied ? "Скопировано" : "Копировать") : null}
@@ -165,7 +165,7 @@ export function MoleculeCard({
         <button
           type="button"
           onClick={() => setPrinting(true)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"
         >
           <Printer className="h-3.5 w-3.5" /> Печать
         </button>

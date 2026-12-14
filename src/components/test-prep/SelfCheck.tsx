@@ -27,8 +27,8 @@ export function SelfCheck({ matchedTerms, missingTerms, chosen, busy, onChoose }
   const buttonClass = (active: boolean) =>
     "rounded-xl border px-3 py-1.5 text-xs font-semibold disabled:opacity-50 " +
     (active
-      ? "border-indigo-500 bg-indigo-600 text-white"
-      : "border-slate-300 bg-white text-slate-700 hover:border-indigo-400");
+      ? "border-indigo-500 bg-[var(--primary-solid)] text-white"
+      : "border-[var(--border)] bg-white text-[var(--muted)] hover:border-indigo-400");
 
   return (
     <div className="mt-3 rounded-xl border border-[var(--status-warn-border)] bg-white/70 p-3 text-left" data-testid="self-check">

@@ -143,12 +143,12 @@ function StructureCard({
           type="button"
           onClick={onClose}
           aria-label={`Закрыть структуру: ${substance.name}`}
-          className="rounded-md px-1.5 text-slate-400 transition hover:text-slate-700"
+          className="rounded-xl px-1.5 text-slate-400 transition hover:text-slate-700"
         >
           ✕
         </button>
       </div>
-      <div className="mt-2 flex min-h-[104px] items-center justify-center rounded-lg bg-white p-2">
+      <div className="mt-2 flex min-h-[104px] items-center justify-center rounded-xl bg-white p-2">
         {state?.status === "ready" && state.svg ? (
           <div
             className="w-full [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-h-32 [&_svg]:w-full"

@@ -38,19 +38,19 @@ export function WorkshopQueue({
                   <p className="text-xs text-slate-500">{formatWorkshopDate(item.created_at)} · v{item.version_no}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
-                  <button type="button" onClick={() => onModerate(item.id, "approve")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-lg bg-[var(--status-ok-fg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)]"><Check className="h-3.5 w-3.5" />Одобрить</button>
-                  <button type="button" onClick={() => onModerate(item.id, "reject")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"><X className="h-3.5 w-3.5" />Отклонить</button>
-                  {item.status !== "hidden" && <button type="button" onClick={() => onModerate(item.id, "hide")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"><EyeOff className="h-3.5 w-3.5" />Скрыть</button>}
+                  <button type="button" onClick={() => onModerate(item.id, "approve")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-xl bg-[var(--status-ok-fg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)]"><Check className="h-3.5 w-3.5" />Одобрить</button>
+                  <button type="button" onClick={() => onModerate(item.id, "reject")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)]"><X className="h-3.5 w-3.5" />Отклонить</button>
+                  {item.status !== "hidden" && <button type="button" onClick={() => onModerate(item.id, "hide")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"><EyeOff className="h-3.5 w-3.5" />Скрыть</button>}
                   {/* Блок 1: хим-тесты из Workshop становятся полноценными вопросами банка. */}
                   {item.kind === "test_questions" && canModerate && (
-                    <Link href={`/admin/workshop-convert?item=${item.id}`} className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700">Сделать тестом</Link>
+                    <Link href={`/admin/workshop-convert?item=${item.id}`} className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700">Сделать тестом</Link>
                   )}
                 </div>
               </div>
               {!!item.personal_data_flags?.length && (
-                <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-[var(--status-warn-bg)] p-2 text-xs text-[var(--status-warn-fg)]"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />Метки: {item.personal_data_flags.join(", ")}</p>
+                <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-[var(--status-warn-bg)] p-2 text-xs text-[var(--status-warn-fg)]"><AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />Метки: {item.personal_data_flags.join(", ")}</p>
               )}
-              <input value={moderationNote[item.id] || ""} onChange={(event) => onNote(item.id, event.target.value)} placeholder="Комментарий автору (необязательно)" className="mt-2 w-full rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs" />
+              <input value={moderationNote[item.id] || ""} onChange={(event) => onNote(item.id, event.target.value)} placeholder="Комментарий автору (необязательно)" className="mt-2 w-full rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs" />
             </article>
           ))}
         </div>

@@ -60,8 +60,8 @@ export function AcademicSubjectPanel({ page }: { page: AcademicAdminController }
                 {s.semester && <span className="ml-2 text-slate-400">· {s.semester} семестр</span>}
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" className="rounded-lg border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" aria-label={`Редактировать предмет «${s.name}»`} onClick={() => startSubjectEdit(s)}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
-                <button type="button" className="rounded-lg border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" aria-label={`Удалить предмет «${s.name}»`} onClick={() => void deleteSubjectAction(s)}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                <button type="button" className="rounded-xl border p-2 text-slate-600 hover:bg-slate-50" title="Редактировать" aria-label={`Редактировать предмет «${s.name}»`} onClick={() => startSubjectEdit(s)}><Pencil className="h-4 w-4" aria-hidden="true" /></button>
+                <button type="button" className="rounded-xl border p-2 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить" aria-label={`Удалить предмет «${s.name}»`} onClick={() => void deleteSubjectAction(s)}><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
               </div>
             </div>
           )))}
@@ -80,7 +80,7 @@ export function AcademicSubjectPanel({ page }: { page: AcademicAdminController }
                 {archivedSubjects.map((s) => (
                   <div key={s.id} className="flex items-center justify-between gap-3 py-2 text-sm text-slate-500">
                     <span className="line-through">{s.name}{s.course_number ? ` · ${s.course_number} курс` : ""}{s.semester ? ` · ${s.semester} сем` : ""}</span>
-                    <button type="button" className="inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs text-[var(--status-ok-fg)] hover:bg-[var(--status-ok-bg)]" onClick={() => void restoreSubject(s)}><ArchiveRestore className="h-4 w-4" />Вернуть</button>
+                    <button type="button" className="inline-flex items-center gap-1 rounded-xl border px-2 py-1 text-xs text-[var(--status-ok-fg)] hover:bg-[var(--status-ok-bg)]" onClick={() => void restoreSubject(s)}><ArchiveRestore className="h-4 w-4" />Вернуть</button>
                   </div>
                 ))}
               </div>

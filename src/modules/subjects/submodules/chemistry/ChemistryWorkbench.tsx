@@ -100,7 +100,7 @@ export function ChemistryWorkbench({
                 setQuery(substance);
                 void resolve(undefined, substance);
               }}
-              className="rounded-lg border border-[var(--border)] px-2 py-1 font-mono hover:border-indigo-300"
+              className="rounded-xl border border-[var(--border)] px-2 py-1 font-mono hover:border-indigo-300"
             >
               {substance}
             </button>

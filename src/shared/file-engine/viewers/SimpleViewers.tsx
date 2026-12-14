@@ -31,7 +31,7 @@ export function ImageViewer({ url, name }: { url: string; name: string }) {
       <img
         src={url}
         alt={name}
-        className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain"
+        className="max-h-[70vh] w-auto max-w-full rounded-xl object-contain"
         loading="lazy"
       />
     </div>

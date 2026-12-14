@@ -126,7 +126,7 @@ export function BloodNormTableTrainer() {
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[880px] border-collapse text-sm">
             <thead>
@@ -244,7 +244,7 @@ export function BloodNormTableTrainer() {
       ) : null}
 
       {showReference ? (
-        <div className="rounded-3xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-4">
+        <div className="rounded-2xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-4">
           <div className="mb-3 text-sm font-extrabold text-[var(--status-warn-fg)]">Эталон из 4.Кровь.docx</div>
           <div className="overflow-x-auto rounded-2xl border border-[var(--status-warn-border)] bg-white">
             <table className="w-full min-w-[880px] border-collapse text-sm">

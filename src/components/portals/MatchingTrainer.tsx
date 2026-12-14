@@ -462,7 +462,7 @@ export default function MatchingTrainer() {
                               <button
                                 type="button"
                                 onClick={() => revealCell(realIdx, c.key)}
-                                className="w-full rounded-lg bg-[var(--status-warn-bg)] px-2 py-1.5 text-left text-xs font-semibold text-[var(--status-warn-fg)] transition hover:bg-[var(--status-warn-bg)]"
+                                className="w-full rounded-xl bg-[var(--status-warn-bg)] px-2 py-1.5 text-left text-xs font-semibold text-[var(--status-warn-fg)] transition hover:bg-[var(--status-warn-bg)]"
                               >
                                 Нажмите, чтобы открыть
                               </button>

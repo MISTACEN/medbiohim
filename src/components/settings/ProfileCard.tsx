@@ -63,7 +63,7 @@ export function ProfileCard({
           <div className="flex flex-wrap items-center gap-2">
             {avatarUploadEnabled ? (
               <label className={clsx(
-                "inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold",
+                "inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold",
                 avatarBusy && "pointer-events-none opacity-60"
               )}>
                 {avatarBusy ? "Загрузка…" : avatarPreview ? "Заменить фото" : "Загрузить фото"}
@@ -75,7 +75,7 @@ export function ProfileCard({
                 type="button"
                 onClick={onAvatarRemove}
                 disabled={avatarBusy}
-                className="inline-flex min-h-11 items-center rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-60"
+                className="inline-flex min-h-11 items-center rounded-xl border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-60"
               >
                 Удалить фото
               </button>
@@ -112,7 +112,7 @@ export function ProfileCard({
                 type="button"
                 disabled={busy === "email-resend"}
                 onClick={onResendEmailChange}
-                className="mt-2 inline-flex min-h-11 items-center rounded-lg border border-[var(--status-warn-border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+                className="mt-2 inline-flex min-h-11 items-center rounded-xl border border-[var(--status-warn-border)] px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
               >
                 {busy === "email-resend" ? "Отправляем…" : "Отправить письмо снова"}
               </button>

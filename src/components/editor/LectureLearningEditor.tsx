@@ -161,13 +161,13 @@ export function LectureLearningEditor({value,onChange,subject}:Props) {
             <div className="text-xs font-semibold">{item.original_name||item.title||item.name||item.label||"Связанный материал"}</div>
             {item.exact_section&&<div className="mt-1 text-[11px] text-[var(--muted)]">{item.exact_section}</div>}
             {(bucket==="methodics")&&<div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <input value={item.page_start??""} onChange={(e)=>updateItem(bucket,index,{page_start:e.target.value?Number(e.target.value):undefined})} inputMode="numeric" className="rounded-lg border px-2 py-1.5 text-xs" placeholder="Стр. от"/>
-              <input value={item.page_end??""} onChange={(e)=>updateItem(bucket,index,{page_end:e.target.value?Number(e.target.value):undefined})} inputMode="numeric" className="rounded-lg border px-2 py-1.5 text-xs" placeholder="Стр. до"/>
-              <input value={item.page_label||""} onChange={(e)=>updateItem(bucket,index,{page_label:e.target.value})} className="rounded-lg border px-2 py-1.5 text-xs sm:col-span-2" placeholder="Например: стр. 13–24"/>
+              <input value={item.page_start??""} onChange={(e)=>updateItem(bucket,index,{page_start:e.target.value?Number(e.target.value):undefined})} inputMode="numeric" className="rounded-xl border px-2 py-1.5 text-xs" placeholder="Стр. от"/>
+              <input value={item.page_end??""} onChange={(e)=>updateItem(bucket,index,{page_end:e.target.value?Number(e.target.value):undefined})} inputMode="numeric" className="rounded-xl border px-2 py-1.5 text-xs" placeholder="Стр. до"/>
+              <input value={item.page_label||""} onChange={(e)=>updateItem(bucket,index,{page_label:e.target.value})} className="rounded-xl border px-2 py-1.5 text-xs sm:col-span-2" placeholder="Например: стр. 13–24"/>
             </div>}
-            {(bucket==="methodics")&&<><input value={item.exact_section||""} onChange={(e)=>updateItem(bucket,index,{exact_section:e.target.value})} className="mt-2 w-full rounded-lg border px-2 py-1.5 text-xs" placeholder="Точный раздел методички"/><input value={item.page_note||""} onChange={(e)=>updateItem(bucket,index,{page_note:e.target.value})} className="mt-2 w-full rounded-lg border px-2 py-1.5 text-xs" placeholder="Примечание по пагинации"/></>}
+            {(bucket==="methodics")&&<><input value={item.exact_section||""} onChange={(e)=>updateItem(bucket,index,{exact_section:e.target.value})} className="mt-2 w-full rounded-xl border px-2 py-1.5 text-xs" placeholder="Точный раздел методички"/><input value={item.page_note||""} onChange={(e)=>updateItem(bucket,index,{page_note:e.target.value})} className="mt-2 w-full rounded-xl border px-2 py-1.5 text-xs" placeholder="Примечание по пагинации"/></>}
           </div>
-          <button type="button" onClick={()=>removeItem(bucket,index)} className="rounded-lg p-1.5 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить связь"><Trash2 className="h-3.5 w-3.5"/></button>
+          <button type="button" onClick={()=>removeItem(bucket,index)} className="rounded-xl p-1.5 text-[var(--status-critical-fg)] hover:bg-[var(--status-critical-bg)]" title="Удалить связь"><Trash2 className="h-3.5 w-3.5"/></button>
         </div>
       </div>)}
       {(local[bucket]?.length||0)===0&&<div className="rounded-xl border border-dashed border-[var(--border)] p-3 text-xs text-[var(--muted)]">Связей пока нет.</div>}
@@ -175,7 +175,7 @@ export function LectureLearningEditor({value,onChange,subject}:Props) {
   </section>;
 
   return <>
-    <div className="mt-4 space-y-3 rounded-3xl border border-indigo-100 bg-indigo-50/30 p-4">
+    <div className="mt-4 space-y-3 rounded-2xl border border-indigo-100 bg-indigo-50/30 p-4">
       <div><h3 className="text-sm font-extrabold text-indigo-900">Учебная связка лекции</h3><p className="mt-1 text-xs text-indigo-800/70">Здесь администратор управляет тем, что относится к этому пункту плана: методичка и страницы → схемы/файлы → препарат → ЭМ.</p></div>
       <div className="grid gap-3 lg:grid-cols-2">
         <Section title="Методички" bucket="methodics" addLabel="Добавить методичку" onAdd={()=>void openPicker("methodic")}/>
@@ -186,7 +186,7 @@ export function LectureLearningEditor({value,onChange,subject}:Props) {
     </div>
 
     {picker&&<div className="fixed inset-0 z-[10002] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true">
-      <div className="max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-3xl bg-white p-5 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white p-5 shadow-2xl">
         <div className="flex items-center justify-between"><div><div className="text-xs font-bold uppercase tracking-wider text-indigo-600">Добавить связь</div><h3 className="text-lg font-extrabold">{picker==="methodic"?"Методичка":picker==="file"?"Файл / схема":picker==="preparation"?"Микропрепарат":"Электронограмма"}</h3></div><button type="button" onClick={()=>setPicker(null)} className="rounded-xl p-2 hover:bg-slate-100">×</button></div>
         <input value={query} onChange={(e)=>setQuery(e.target.value)} className="mt-4 w-full rounded-xl border p-3 text-sm" placeholder="Поиск по названию, теме, препарату…"/>
         <div className="mt-3 max-h-[60vh] space-y-2 overflow-y-auto">

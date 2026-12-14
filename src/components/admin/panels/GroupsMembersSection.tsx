@@ -38,9 +38,9 @@ export function GroupsMembersSection({
               <p className="truncate text-xs text-slate-500">{m.email} · курс {m.course_number ?? "—"}</p>
             </div>
             {m.role === "starosta" ? (
-              <button type="button" onClick={() => onSetRole(m, "student")} disabled={busy === `role-${m.user_id}`} className="rounded-lg border px-2 py-1 text-xs">Снять старосту</button>
+              <button type="button" onClick={() => onSetRole(m, "student")} disabled={busy === `role-${m.user_id}`} className="rounded-xl border px-2 py-1 text-xs">Снять старосту</button>
             ) : (
-              <button type="button" onClick={() => onSetRole(m, "starosta")} disabled={busy === `role-${m.user_id}`} className="rounded-lg border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">Сделать старостой</button>
+              <button type="button" onClick={() => onSetRole(m, "starosta")} disabled={busy === `role-${m.user_id}`} className="rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-700">Сделать старостой</button>
             )}
             <button type="button" onClick={() => onRemove(m)} disabled={busy === `remove-${m.user_id}`} className="text-slate-400 hover:text-[var(--status-critical-fg)]" aria-label="Убрать из группы">
               {busy === `remove-${m.user_id}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserMinus className="h-4 w-4" />}

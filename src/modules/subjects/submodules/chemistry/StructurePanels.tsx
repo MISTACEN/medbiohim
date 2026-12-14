@@ -76,7 +76,7 @@ export function StructureTabStrip({
           aria-selected={value === tab.key}
           title={tab.hint}
           onClick={() => onChange(tab.key)}
-          className={`rounded-lg border px-3 py-2 text-sm transition ${value === tab.key ? ACTIVE : IDLE}`}
+          className={`rounded-xl border px-3 py-2 text-sm transition ${value === tab.key ? ACTIVE : IDLE}`}
         >
           {tab.label}
         </button>
@@ -101,7 +101,7 @@ function ProjectionTabs({
           role="tab"
           aria-selected={value === projection.key}
           onClick={() => onChange(projection.key)}
-          className={`rounded-lg border px-3 py-1.5 text-xs transition ${
+          className={`rounded-xl border px-3 py-1.5 text-xs transition ${
             value === projection.key ? ACTIVE : IDLE
           }`}
         >

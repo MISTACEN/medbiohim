@@ -89,7 +89,7 @@ export function PrepChecklist({ item, onClose }: { item: AgendaItem; onClose: ()
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">{item.title}{item.date ? ` · ${item.date.split("-").reverse().join(".")}` : ""}</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 hover:bg-slate-100" aria-label="Закрыть">
+          <button type="button" onClick={onClose} className="rounded-xl p-1 hover:bg-slate-100" aria-label="Закрыть">
             <X className="h-5 w-5" />
           </button>
         </div>

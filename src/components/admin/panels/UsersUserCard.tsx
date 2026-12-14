@@ -69,7 +69,7 @@ export function UsersUserCard({
               disabled={busy}
               aria-pressed={assigned}
               title={assigned ? "Нажмите, чтобы снять роль" : "Нажмите, чтобы назначить роль"}
-              className={`rounded-lg border px-2 py-1 text-xs disabled:opacity-50 ${assigned ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--text)]" : "bg-[var(--card)] text-[var(--text)] hover:bg-[var(--primary-soft)]"}`}
+              className={`rounded-xl border px-2 py-1 text-xs disabled:opacity-50 ${assigned ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--text)]" : "bg-[var(--card)] text-[var(--text)] hover:bg-[var(--primary-soft)]"}`}
               onClick={() => onToggleRole(u, role)}
             >
               {assigned ? `− ${USERS_ROLE_LABEL[role]}` : `+ ${USERS_ROLE_LABEL[role]}`}

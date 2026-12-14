@@ -280,7 +280,7 @@ export default function TestRunner({
                           onClick={() => toggleMatch(letter, number)}
                           disabled={checked}
                           className={
-                            "h-8 w-8 rounded-lg border text-sm font-bold " +
+                            "h-8 w-8 rounded-xl border text-sm font-bold " +
                             (isRight
                               ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
                               : isWrong

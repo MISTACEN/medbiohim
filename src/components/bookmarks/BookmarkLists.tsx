@@ -31,7 +31,7 @@ function BookmarkRow({ item, onRemove, busy }: { item: BookmarkItem; onRemove: (
         disabled={busy}
         onClick={() => onRemove(item)}
         title="Убрать из избранного"
-        className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[var(--status-critical-bg)] hover:text-[var(--status-critical-fg)] disabled:opacity-50"
+        className="rounded-xl p-1.5 text-slate-400 transition hover:bg-[var(--status-critical-bg)] hover:text-[var(--status-critical-fg)] disabled:opacity-50"
       >
         <Trash2 className="h-4 w-4" />
       </button>
@@ -94,7 +94,7 @@ export function BookmarksNotes({ page }: { page: BookmarksPageState }) {
               disabled={busyId === note.id}
               onClick={() => removeNote(note)}
               title="Удалить заметку"
-              className="rounded-lg p-1.5 text-slate-400 transition hover:bg-[var(--status-critical-bg)] hover:text-[var(--status-critical-fg)] disabled:opacity-50"
+              className="rounded-xl p-1.5 text-slate-400 transition hover:bg-[var(--status-critical-bg)] hover:text-[var(--status-critical-fg)] disabled:opacity-50"
             >
               <Trash2 className="h-4 w-4" />
             </button>

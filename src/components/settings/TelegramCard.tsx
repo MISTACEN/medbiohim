@@ -46,7 +46,7 @@ export function TelegramCard({
             <div className="font-semibold">✓ Telegram привязан</div>
             <div className="text-xs">{telegramStatus.account?.username ? "@" + telegramStatus.account.username : telegramStatus.account?.first_name || "Аккаунт Telegram"}</div>
           </div>
-          <button type="button" disabled={!!busy} onClick={onUnlink} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50">
+          <button type="button" disabled={!!busy} onClick={onUnlink} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50">
             <Unlink className="h-3.5 w-3.5" /> Отвязать
           </button>
         </div>
@@ -59,13 +59,13 @@ export function TelegramCard({
             После подтверждения статус обновится сам — перезагружать страницу не нужно.
           </p>
           <div className="flex flex-wrap gap-2">
-            <a href={telegramWait.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg border border-[var(--primary)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold">
+            <a href={telegramWait.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-xl border border-[var(--primary)] bg-[var(--card)] px-3 py-1.5 text-xs font-semibold">
               Открыть бота
             </a>
             <button
               type="button"
               onClick={onCancelWait}
-              className="inline-flex min-h-11 items-center rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold"
+              className="inline-flex min-h-11 items-center rounded-xl border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-semibold"
             >
               Отменить ожидание
             </button>

@@ -73,12 +73,12 @@ function AttemptBreakdown({ studentId, attempt }: { studentId: string; attempt: 
   return (
     <div className="space-y-1.5">
       {detailLevel < 2 && (
-        <div className="rounded-lg bg-[var(--status-warn-bg)] p-2 text-xs text-[var(--status-warn-fg)]">
+        <div className="rounded-xl bg-[var(--status-warn-bg)] p-2 text-xs text-[var(--status-warn-fg)]">
           Уровень детализации {detailLevel}: ответы студентов скрыты (админ может поднять до 2+).
         </div>
       )}
       {rows.map((row) => (
-        <div key={row.question_id} className="rounded-lg border border-[var(--border)] p-2.5">
+        <div key={row.question_id} className="rounded-xl border border-[var(--border)] p-2.5">
           <div className="flex items-start justify-between gap-2">
             <span className="min-w-0 flex-1">{row.text || "—"}</span>
             {row.is_correct != null && (
@@ -161,7 +161,7 @@ function StudentDetail({ student, onClose }: { student: TeacherStudent; onClose:
           {attempts.map((attempt) => {
             const open = expanded === attempt.id;
             return (
-              <li key={attempt.id} className="rounded-lg border border-[var(--border)]">
+              <li key={attempt.id} className="rounded-xl border border-[var(--border)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm">
                   <span className="font-medium">{attempt.test_title || "Тест"}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs">
@@ -186,7 +186,7 @@ function StudentDetail({ student, onClose }: { student: TeacherStudent; onClose:
                     <button
                       type="button"
                       onClick={() => setExpanded(open ? null : attempt.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-0.5 font-semibold"
+                      className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-0.5 font-semibold"
                       aria-expanded={open}
                     >
                       {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -334,7 +334,7 @@ export function MyStudents() {
           <button
             type="button"
             onClick={() => setGroup("all")}
-            className="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+            className="rounded-xl px-3 py-1.5 text-xs font-semibold transition"
             style={
               group === "all"
                 ? { background: "var(--primary-solid)", color: "#fff" }
@@ -351,7 +351,7 @@ export function MyStudents() {
                 key={name}
                 type="button"
                 onClick={() => setGroup(name)}
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+                className="rounded-xl px-3 py-1.5 text-xs font-semibold transition"
                 style={active ? { background: "var(--primary-solid)", color: "#fff" } : { color: "var(--muted)" }}
               >
                 {name} · {count}

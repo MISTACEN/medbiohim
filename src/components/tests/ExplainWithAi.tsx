@@ -65,7 +65,7 @@ function ArbiterNote({
   return (
     <div
       className={
-        "mb-2 rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug "
+        "mb-2 rounded-xl border px-2.5 py-1.5 text-[11px] leading-snug "
         + (disagree
           ? "border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
           : "border-[var(--border)] bg-[var(--card)] text-[var(--muted)]")
@@ -431,7 +431,7 @@ export function ExplainWithAi({
               {full && keyDisputed && contradictsKeyDispute(full) ? (
                 <div
                   role="status"
-                  className="mb-2 rounded-lg border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-1.5 text-[11px] leading-snug text-[var(--status-warn-fg)]"
+                  className="mb-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-2.5 py-1.5 text-[11px] leading-snug text-[var(--status-warn-fg)]"
                 >
                   Разбор ниже расходится с перепроверкой: одна модель считает ключ ошибочным, другая — верным.
                   Доверяйте методичке; спорный вопрос отмечен для проверки — нажмите «Сообщить об ошибке», если ключ действительно неверен.

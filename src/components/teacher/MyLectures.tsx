@@ -188,11 +188,11 @@ export function MyLectures() {
                   href={`/lectures/${encodeURIComponent(String(lecture.id))}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                  className="rounded-xl border px-3 py-1.5 text-xs font-semibold"
                 >
                   Как видит студент
                 </Link>
-                <button type="button" onClick={() => openEdit(lecture)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">
+                <button type="button" onClick={() => openEdit(lecture)} className="rounded-xl border px-3 py-1.5 text-xs font-semibold">
                   Редактор
                 </button>
                 {lecture.status !== "published" && (
@@ -200,7 +200,7 @@ export function MyLectures() {
                     type="button"
                     disabled={busy === "publish-" + lecture.id}
                     onClick={() => void publish(lecture)}
-                    className="rounded-lg bg-[var(--status-ok-fg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)] disabled:opacity-50"
+                    className="rounded-xl bg-[var(--status-ok-fg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)] disabled:opacity-50"
                   >
                     Опубликовать
                   </button>
@@ -212,7 +212,7 @@ export function MyLectures() {
                     if (!window.confirm(`Удалить «${lecture.title || "без названия"}»? Действие необратимо.`)) return;
                     void remove(lecture);
                   }}
-                  className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50"
+                  className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50"
                 >
                   {busy === "delete-" + lecture.id ? "Удаляем…" : "Удалить"}
                 </button>

@@ -111,7 +111,7 @@ export function ElementFilters({ controller }: { controller: PeriodicTableContro
                 <button
                   type="button"
                   onClick={() => controller.setSelectedNumber(element.number)}
-                  className="rounded-lg border px-2.5 py-1.5 text-left text-xs transition hover:border-[var(--primary)]"
+                  className="rounded-xl border px-2.5 py-1.5 text-left text-xs transition hover:border-[var(--primary)]"
                   style={{ borderColor: "var(--border)", background: "var(--card)", color: "var(--text)" }}
                 >
                   <span className="font-semibold">{element.symbol}</span> · {element.name_ru}{" "}

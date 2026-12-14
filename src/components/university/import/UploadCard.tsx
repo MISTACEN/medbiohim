@@ -43,7 +43,7 @@ export function UploadCard({ page }: { page: UniversityImportState }) {
           </button>
         )}
       </div>
-      {parseError && <p className="mt-3 rounded-lg bg-[var(--status-critical-bg)] px-3 py-2 text-xs text-[var(--status-critical-fg)]">{parseError}</p>}
+      {parseError && <p className="mt-3 rounded-xl bg-[var(--status-critical-bg)] px-3 py-2 text-xs text-[var(--status-critical-fg)]">{parseError}</p>}
     </section>
   );
 }

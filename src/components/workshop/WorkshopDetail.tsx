@@ -97,12 +97,12 @@ export function WorkshopDetail({ page }: { page: WorkshopState }) {
           <h3 className="flex items-center gap-2 text-sm font-bold"><Clock className="h-4 w-4" />История версий</h3>
           <div className="mt-2 space-y-1">
             {versions.map((version) => (
-              <div key={version.id} className="flex flex-wrap items-center gap-2 rounded-lg px-2 py-1.5 text-sm odd:bg-slate-50">
+              <div key={version.id} className="flex flex-wrap items-center gap-2 rounded-xl px-2 py-1.5 text-sm odd:bg-slate-50">
                 <span className="font-semibold">v{version.version_no}</span>
                 <span className="min-w-0 flex-1 truncate text-slate-600">{version.note || version.title || "Версия"}</span>
                 <span className="text-xs text-slate-400">{formatDate(version.created_at)}</span>
                 {detail.is_author && version.version_no !== detail.item.version_no && (
-                  <button type="button" onClick={() => void restore(version.version_no)} className="rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold">Восстановить</button>
+                  <button type="button" onClick={() => void restore(version.version_no)} className="rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold">Восстановить</button>
                 )}
               </div>
             ))}

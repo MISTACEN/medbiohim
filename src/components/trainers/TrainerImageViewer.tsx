@@ -110,7 +110,7 @@ export function TrainerImageViewer({
         type="button"
         onClick={() => setActiveImageId(null)}
         className={
-          "rounded-lg border px-2 py-1 text-[11px] font-semibold " +
+          "rounded-xl border px-2 py-1 text-[11px] font-semibold " +
           (!activeImageId ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-slate-200 bg-white text-slate-600")
         }
       >
@@ -122,7 +122,7 @@ export function TrainerImageViewer({
           type="button"
           onClick={() => setActiveImageId(image.id)}
           className={
-            "rounded-lg border px-2 py-1 text-[11px] font-semibold " +
+            "rounded-xl border px-2 py-1 text-[11px] font-semibold " +
             (activeImageId === image.id ? "border-indigo-300 bg-indigo-50 text-indigo-700" : "border-slate-200 bg-white text-slate-600")
           }
         >

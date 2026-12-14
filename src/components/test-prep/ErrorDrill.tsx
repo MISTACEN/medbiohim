@@ -232,7 +232,7 @@ export function ErrorDrill({ questions, requiredStreak = ERROR_DRILL_STREAK, onE
             закрыто {verifying ? verifyCorrect : drill.closed.length} из {verifying ? verifyIds.length : drill.total}
           </p>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--background)]">
           <div
             className="h-full rounded-full bg-[var(--primary)] transition-[width]"
             style={{ width: `${Math.round(((verifying ? verifyCorrect : drill.closed.length) / Math.max(1, verifying ? verifyIds.length : drill.total)) * 100)}%` }}

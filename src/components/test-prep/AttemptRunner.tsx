@@ -33,7 +33,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
   // (замер 390×844: после «Следующий» страница оставалась на scrollY 392).
   useQuestionAnchor(q?.id);
 
-  if (loading) return <div className="p-8 text-center text-sm text-slate-500"><Loader2 className="inline h-4 w-4 animate-spin" /> Запуск тестирования…</div>;
+  if (loading) return <div className="p-8 text-center text-sm text-[var(--muted)]"><Loader2 className="inline h-4 w-4 animate-spin" /> Запуск тестирования…</div>;
   if (error) return <div className="mx-auto max-w-md p-8"><div className="card p-6 text-center"><h1 className="page-title">Не удалось начать</h1><p className="mt-2 text-sm text-[var(--status-critical-fg)]">{error}</p><Link href="/tests" className="btn-secondary mt-4 inline-flex">К тестам</Link></div></div>;
 
   if (finished) return <AttemptFinished page={page} />;
@@ -59,7 +59,7 @@ export function AttemptRunner({ page }: { page: AttemptRunnerController }) {
         <h1 className="page-title">Контролируемое тестирование</h1>
         <p className="page-subtitle">Вопрос {idx + 1} из {questions.length} · отвечено {answeredCount} · результат уйдёт преподавателю</p>
         <AttemptMetaBar meta={testMeta} onExpire={finish} />
-        <div className="mt-2 h-2 rounded bg-slate-100"><div className="h-2 rounded bg-indigo-500" style={{ width: ((idx + 1) / questions.length) * 100 + "%" }} /></div>
+        <div className="mt-2 h-2 rounded bg-[var(--background)]"><div className="h-2 rounded bg-indigo-500" style={{ width: ((idx + 1) / questions.length) * 100 + "%" }} /></div>
       </header>
       <div className="card space-y-4 p-5" data-question-anchor="">
         <ChemRichText text={q.text} className="text-lg font-semibold" />

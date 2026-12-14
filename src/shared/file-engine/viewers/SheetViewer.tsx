@@ -58,8 +58,8 @@ export function SheetViewer({ url }: { url: string }) {
               aria-selected={index === sheetIndex}
               className={
                 index === sheetIndex
-                  ? "rounded-lg bg-indigo-600 px-3 py-1 text-xs font-semibold text-white"
-                  : "rounded-lg border border-[var(--border)] px-3 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300"
+                  ? "rounded-xl bg-indigo-600 px-3 py-1 text-xs font-semibold text-white"
+                  : "rounded-xl border border-[var(--border)] px-3 py-1 text-xs font-medium text-slate-600 hover:border-indigo-300"
               }
               onClick={() => setSheetIndex(index)}
             >

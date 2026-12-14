@@ -42,7 +42,7 @@ export function PeriodicTableCell({
       onFocus={() => onFocusCell(element.number)}
       onKeyDown={(event) => onKeyDown(event, element)}
       className={
-        "flex aspect-square min-w-0 flex-col items-center justify-center rounded-lg border px-0.5 py-1 text-center leading-tight transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-1 " +
+        "flex aspect-square min-w-0 flex-col items-center justify-center rounded-xl border px-0.5 py-1 text-center leading-tight transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-1 " +
         (dimmed ? "opacity-30" : "hover:-translate-y-0.5 hover:shadow-sm")
       }
       style={{

@@ -193,7 +193,7 @@ export function MaterialsPanel({ onMessage }: Props) {
                 </span>
                 <button
                   type="button"
-                  className="rounded-lg border px-2 py-0.5"
+                  className="rounded-xl border px-2 py-0.5"
                   onClick={() => {
                     setEditingId(id);
                     setEditingTitle(String(item.title || ""));
@@ -208,7 +208,7 @@ export function MaterialsPanel({ onMessage }: Props) {
                 ) : (
                   <button
                     type="button"
-                    className="rounded-lg border px-2 py-0.5"
+                    className="rounded-xl border px-2 py-0.5"
                     onClick={() => void patch(id, { is_published: true }, "Материал опубликован")}
                   >
                     Опубликовать

@@ -10,7 +10,7 @@ export function HomeworkGrade({ homework }: { homework: any }) {
   const gradedAt = homework?.graded_at ? String(homework.graded_at).slice(0, 10).split("-").reverse().join(".") : "";
   if ((grade == null || grade === "") && !comment) return null;
   return (
-    <div className="mt-2 rounded-lg border border-[var(--border)] bg-[var(--primary-soft)] px-3 py-2 text-xs" role="status">
+    <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--primary-soft)] px-3 py-2 text-xs" role="status">
       <div className="font-semibold" style={{ color: "var(--text)" }}>
         Оценка преподавателя{grade != null && grade !== "" ? `: ${grade}` : ""}
         {gradedAt ? <span className="ml-2 opacity-70">· {gradedAt}</span> : null}

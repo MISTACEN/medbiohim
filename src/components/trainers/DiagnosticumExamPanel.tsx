@@ -124,7 +124,7 @@ export function DiagnosticumExamResult({
                   return (
                     <li
                       key={item.attempt_id}
-                      className="rounded-lg border border-[var(--border)] px-2 py-1.5 text-xs"
+                      className="rounded-xl border border-[var(--border)] px-2 py-1.5 text-xs"
                     >
                       <span className="font-semibold text-slate-800">
                         {item.index + 1}.{" "}

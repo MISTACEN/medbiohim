@@ -352,13 +352,13 @@ export default function LectureAiActions({
           <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <span className="min-w-0 truncate text-sm text-white/70">{slides.title || title}</span>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={printSlides} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/15">
+              <button type="button" onClick={printSlides} className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/15">
                 <Printer className="h-3.5 w-3.5" /> Печать/PDF
               </button>
-              <button type="button" onClick={() => void exportPptx()} disabled={pptxBusy} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/15 disabled:opacity-50">
+              <button type="button" onClick={() => void exportPptx()} disabled={pptxBusy} className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/15 disabled:opacity-50">
                 <FileText className="h-3.5 w-3.5" /> {pptxBusy ? "Собираем PPTX…" : "Скачать PPTX"}
               </button>
-              <button type="button" onClick={() => setSlidesOpen(false)} className="rounded-lg bg-white/10 p-2 hover:bg-white/15" aria-label="Закрыть">
+              <button type="button" onClick={() => setSlidesOpen(false)} className="rounded-xl bg-white/10 p-2 hover:bg-white/15" aria-label="Закрыть">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -374,7 +374,7 @@ export default function LectureAiActions({
               <ChevronLeft className="h-6 w-6" />
             </button>
             <div className="mx-3 flex min-w-0 flex-1 items-center justify-center">
-              <div className="flex aspect-[16/9] max-h-full w-full max-w-4xl flex-col justify-center overflow-y-auto rounded-3xl bg-white px-8 py-10 text-slate-900 shadow-2xl sm:px-14">
+              <div className="flex aspect-[16/9] max-h-full w-full max-w-4xl flex-col justify-center overflow-y-auto rounded-2xl bg-white px-8 py-10 text-slate-900 shadow-2xl sm:px-14">
                 <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">Слайд {slideIdx + 1} из {slides.slides.length}</p>
                 <h2 className="mt-2 text-2xl font-extrabold leading-snug sm:text-3xl">{slides.slides[slideIdx]?.title}</h2>
                 <ul className="mt-6 space-y-3">

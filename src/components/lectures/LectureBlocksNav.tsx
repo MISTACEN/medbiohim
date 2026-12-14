@@ -26,7 +26,7 @@ function BlockItem({ block, index, active, solvedIds, onSelect, compact }: ItemP
       onClick={() => onSelect(index)}
       aria-current={active ? "true" : undefined}
       className={
-        "flex w-full items-start gap-3 rounded-lg border-l-[3px] px-3 text-left text-sm transition " +
+        "flex w-full items-start gap-3 rounded-xl border-l-[3px] px-3 text-left text-sm transition " +
         (compact ? "py-2 " : "py-2.5 ") +
         (active
           ? "border-[var(--primary)] bg-[var(--card)] font-bold text-slate-900 shadow-sm"
@@ -143,7 +143,7 @@ export function LectureBlocksNav({
           <button
             type="button"
             onClick={() => setShowAll(true)}
-            className="mb-1 flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[var(--muted)] transition hover:bg-white/70 hover:text-[var(--primary)]"
+            className="mb-1 flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--muted)] transition hover:bg-white/70 hover:text-[var(--primary)]"
           >
             <span>Показать предыдущие ({hiddenCount})</span>
             <ChevronDown className="size-3.5" />

@@ -75,14 +75,14 @@ export default function StudyItem({ item }: { item: PhysiologyItem }) {
             onChange={(event) => setDraft(event.target.value)}
             rows={4}
             placeholder="Пишите по смыслу — дословно повторять методичку не нужно"
-            className="mt-2 w-full resize-y rounded-lg border border-slate-200 p-2 text-sm leading-6 outline-none focus:border-indigo-400"
+            className="mt-2 w-full resize-y rounded-xl border border-slate-200 p-2 text-sm leading-6 outline-none focus:border-indigo-400"
           />
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => void check()}
               disabled={busy || !draft.trim()}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {busy ? "Проверяем по смыслу" : "Проверить ответ"}
@@ -96,7 +96,7 @@ export default function StudyItem({ item }: { item: PhysiologyItem }) {
           </div>
 
           {result && (
-            <div className={`mt-3 rounded-lg border p-3 text-sm ${verdictTone}`}>
+            <div className={`mt-3 rounded-xl border p-3 text-sm ${verdictTone}`}>
               <div className="font-semibold">{verdictText}</div>
               {result.reason && <div className="mt-1 text-xs opacity-80">{result.reason}</div>}
               {result.missing && (
@@ -120,7 +120,7 @@ export default function StudyItem({ item }: { item: PhysiologyItem }) {
             </p>
           )}
           {answer.short && (
-            <div className="mt-3 rounded-lg bg-[var(--status-ok-bg)]/60 p-3">
+            <div className="mt-3 rounded-xl bg-[var(--status-ok-bg)]/60 p-3">
               <div className="text-[11px] font-extrabold uppercase tracking-wide text-[var(--status-ok-fg)]">Кратко</div>
               <p className="mt-1 text-sm leading-6 text-slate-800">{answer.short}</p>
             </div>

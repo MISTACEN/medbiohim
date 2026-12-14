@@ -71,7 +71,7 @@ export default function QuestionTrainer({ question, attempts, onGraded, onNext }
     <article className="card space-y-4 p-4 sm:p-5" aria-label={"Отработка: " + question.title}>
       <header>
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-lg bg-[var(--primary-soft)] px-2 py-1 font-extrabold text-[var(--text)]">
+          <span className="rounded-xl bg-[var(--primary-soft)] px-2 py-1 font-extrabold text-[var(--text)]">
             {question.kind === "task" ? "Задача" : "Вопрос"} {question.id}
           </span>
           <span className="text-[var(--muted)]">{topicTitle(question.topic)}</span>

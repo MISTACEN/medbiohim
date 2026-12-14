@@ -298,7 +298,7 @@ export function TestAssignments() {
                 <div className="flex flex-wrap gap-2">
                   <Link
                     href={`/teacher/preview/${item.test_id}`}
-                    className="rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                    className="rounded-xl border px-3 py-1.5 text-xs font-semibold"
                   >
                     Проверить глазами студента
                   </Link>
@@ -307,7 +307,7 @@ export function TestAssignments() {
                     disabled={busy === "analytics-" + item.id || item.analytics_allowed === false}
                     title={item.analytics_allowed === false ? "Аналитика — только для своих тестов или подключённых админом" : undefined}
                     onClick={() => void toggleAnalytics(item.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
                   >
                     <BarChart3 className="h-3.5 w-3.5" /> Подробнее · ошибки по вопросам
                   </button>
@@ -315,7 +315,7 @@ export function TestAssignments() {
                     type="button"
                     disabled={exporting === item.id}
                     onClick={() => void exportCsv(item)}
-                    className="inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
                   >
                     <Download className="h-3.5 w-3.5" /> {exporting === item.id ? "…" : "CSV"}
                   </button>
@@ -323,7 +323,7 @@ export function TestAssignments() {
                     type="button"
                     disabled={busy === "revoke-" + item.id}
                     onClick={() => void remove(item.id)}
-                    className="rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50"
+                    className="rounded-xl border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50"
                     title="Отменить назначение"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -413,7 +413,7 @@ export function TestAssignments() {
               ) : (
                 <div className="max-h-40 space-y-1 overflow-y-auto rounded-xl border p-2">
                   {students.map((student) => (
-                    <label key={student.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-slate-50">
+                    <label key={student.id} className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm hover:bg-slate-50">
                       <input
                         type="checkbox"
                         checked={studentIds.includes(student.id)}

@@ -30,23 +30,23 @@ export function RunHeader({ page }: { page: PreparationController }) {
           type="button"
           onClick={() => void exit()}
           title="Прогресс сохранится, тест останется незавершённым"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] text-slate-500 transition hover:border-indigo-300 hover:text-indigo-700"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] text-[var(--muted)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
           aria-label="Сохранить и выйти"
         >
           <LogOut className="h-4 w-4" />
         </button>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[11px] font-bold uppercase tracking-wide text-indigo-600">
+          <p className="truncate text-[11px] font-bold uppercase tracking-wide text-[var(--primary)]">
             {meta?.subject || "Тест"} · {view.experienceLabel}
           </p>
-          <h1 className="truncate text-sm font-extrabold text-slate-950 sm:text-base">
+          <h1 className="truncate text-sm font-extrabold text-[var(--text)] sm:text-base">
             {meta?.title || "Тест"}
           </h1>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 text-xs font-bold">
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 tabular-nums text-slate-700">
+          <span className="rounded-full bg-[var(--background)] px-2.5 py-1 tabular-nums text-[var(--muted)]">
             {view.hideNumbers ? "—" : idx + 1} / {questions.length}
           </span>
           {!view.hideNumbers && score.counted > 0 && (
@@ -69,7 +69,7 @@ export function RunHeader({ page }: { page: PreparationController }) {
                   ? "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
                   : remainingSec < 300
                     ? "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
-                    : "bg-indigo-50 text-indigo-900")
+                    : "bg-[var(--primary-soft)] text-indigo-900")
               }
             >
               {timeExpired
@@ -81,14 +81,14 @@ export function RunHeader({ page }: { page: PreparationController }) {
             type="button"
             onClick={() => void finish(score.answeredCount < questions.length)}
             disabled={loading}
-            className="inline-flex min-h-11 items-center rounded-xl border border-indigo-300 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-800 disabled:opacity-60 sm:px-3"
+            className="inline-flex min-h-11 items-center rounded-xl border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 py-1.5 text-xs font-bold text-indigo-800 disabled:opacity-60 sm:px-3"
           >
             {score.answeredCount < questions.length ? "Завершить" : "Сдать"}
           </button>
         </div>
       </div>
 
-      <div className="h-1 overflow-hidden rounded-b-2xl bg-slate-100">
+      <div className="h-1 overflow-hidden rounded-b-2xl bg-[var(--background)]">
         <div
           className="h-1 bg-indigo-500 transition-[width]"
           style={{ width: percent + "%" }}

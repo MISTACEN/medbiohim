@@ -178,7 +178,7 @@ export function HistologyTrainerFilters({
                     const on = selectedCardIds.includes(id);
                     const em = isElectronogramCard(card);
                     return (
-                      <label key={id} className={"flex cursor-pointer items-start gap-2 rounded-lg border px-2 py-1.5 text-xs " + (on ? "border-indigo-300 bg-indigo-50" : "")}>
+                      <label key={id} className={"flex cursor-pointer items-start gap-2 rounded-xl border px-2 py-1.5 text-xs " + (on ? "border-indigo-300 bg-indigo-50" : "")}>
                         <input type="checkbox" className="mt-0.5" checked={on} onChange={() => setSelectedCardIds((v) => on ? v.filter((x) => x !== id) : [...v, id])} />
                         <span>
                           <span className="font-medium">{card.preparation?.name || "Препарат"}</span>

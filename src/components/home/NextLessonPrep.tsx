@@ -118,8 +118,8 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
   const subjectHref = `/subjects/${encodeURIComponent(subject.id)}`;
 
   return (
-    <div className="mt-2 rounded-lg border border-slate-100 bg-white/70 p-2 dark:border-slate-800 dark:bg-slate-900/60">
-      <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+    <div className="mt-2 rounded-xl border border-slate-100 bg-white/70 p-2 dark:border-slate-800 dark:bg-slate-900/60">
+      <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)] dark:text-[var(--muted)]">
         Подготовка к занятию
         {state === "loading" ? <span className="ml-2 font-normal normal-case opacity-60">загрузка…</span> : null}
       </p>
@@ -128,9 +128,9 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
           <li>
             <Link
               href={`/lectures/${encodeURIComponent(prep.lecture.id)}`}
-              className="flex items-start gap-1.5 rounded-lg px-1 py-1 text-xs text-slate-700 hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+              className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
             >
-              <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+              <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
               <span className="min-w-0 break-words">
                 {prep.lectureMatched ? "Лекция по теме: " : "Лекция предмета: "}
                 {prep.lecture.title}
@@ -142,9 +142,9 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
           <li>
             <Link
               href={`${subjectHref}?tab=materials`}
-              className="flex items-start gap-1.5 rounded-lg px-1 py-1 text-xs text-slate-700 hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+              className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
             >
-              <Boxes className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+              <Boxes className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
               <span className="min-w-0 break-words">
                 Материалы: {prep.materials.map((m) => m.title).join(", ")}
               </span>
@@ -155,9 +155,9 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
           <li>
             <Link
               href={subject.slug ? `/trainers/feed/${encodeURIComponent(subject.slug)}` : `${subjectHref}?tab=trainers`}
-              className="flex items-start gap-1.5 rounded-lg px-1 py-1 text-xs text-slate-700 hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+              className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
             >
-              <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+              <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
               <span className="min-w-0 break-words">
                 Препараты и отработка · {prep.trainer.total} карточек
               </span>
@@ -167,11 +167,11 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
         <li>
           <Link
             href={`${subjectHref}?tab=exam`}
-            className="flex items-start gap-1.5 rounded-lg px-1 py-1 text-xs text-slate-700 hover:text-indigo-700 dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+            className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
           >
-            <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500" />
+            <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
             <span className="min-w-0 break-words">Тесты и экзаменационные вопросы предмета</span>
-            <ChevronRight className="mt-0.5 h-3 w-3 shrink-0 text-slate-300 dark:text-slate-600" />
+            <ChevronRight className="mt-0.5 h-3 w-3 shrink-0 text-slate-300 dark:text-[var(--muted)]" />
           </Link>
         </li>
       </ul>

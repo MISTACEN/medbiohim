@@ -34,8 +34,8 @@ export function TestsViewNav({ page }: { page: TestsCatalogController }) {
             className={
               "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[13px] font-bold transition sm:min-h-11 sm:flex-none sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm " +
               (active
-                ? "bg-indigo-600 text-white shadow-sm"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")
+                ? "bg-[var(--primary-solid)] text-white shadow-sm"
+                : "text-[var(--muted)] hover:bg-[var(--background)] hover:text-[var(--text)]")
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
@@ -47,7 +47,7 @@ export function TestsViewNav({ page }: { page: TestsCatalogController }) {
               <span
                 className={
                   "rounded-full px-2 py-0.5 text-[11px] font-bold " +
-                  (active ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600")
+                  (active ? "bg-white/20 text-white" : "bg-[var(--background)] text-[var(--muted)]")
                 }
               >
                 {count}

@@ -53,13 +53,13 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
             value={hwSearch}
             onChange={(e) => setHwSearch(e.target.value)}
             placeholder="Поиск по заданиям…"
-            className="w-56 rounded-lg border border-[var(--border)] bg-[var(--card)] py-1.5 pl-8 pr-2 text-sm"
+            className="w-56 rounded-xl border border-[var(--border)] bg-[var(--card)] py-1.5 pl-8 pr-2 text-sm"
           />
         </label>
         <select
           value={hwSubject}
           onChange={(e) => setHwSubject(e.target.value)}
-          className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm"
+          className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-2 py-1.5 text-sm"
           aria-label="Фильтр по предмету"
         >
           <option value="">Все предметы</option>
@@ -106,14 +106,14 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
                         setConfirmMove(null);
                         void rescheduleHomework(h, 1);
                       }}
-                      className="rounded-lg border border-[var(--primary)] bg-[var(--primary)] px-2 py-1 font-semibold text-white"
+                      className="rounded-xl border border-[var(--primary)] bg-[var(--primary)] px-2 py-1 font-semibold text-white"
                     >
                       {homeworkBusy === String(h.id) ? "Переносим…" : "Перенести"}
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmMove(null)}
-                      className="rounded-lg border border-[var(--border)] px-2 py-1 font-semibold"
+                      className="rounded-xl border border-[var(--border)] px-2 py-1 font-semibold"
                     >
                       Отмена
                     </button>
@@ -124,7 +124,7 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
                     disabled={homeworkBusy === String(h.id)}
                     onClick={() => setConfirmMove(String(h.id))}
                     title={`Перенести срок на ${shortDateRu(addDaysYmd(due || now.date, 1))}`}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs font-semibold hover:border-[var(--primary)]"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1 text-xs font-semibold hover:border-[var(--primary)]"
                   >
                     {homeworkBusy === String(h.id) ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CalendarClock className="h-3.5 w-3.5" />}
                     На день позже

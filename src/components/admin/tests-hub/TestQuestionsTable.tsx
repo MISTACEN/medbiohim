@@ -41,7 +41,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
           <button
             type="button"
             aria-label="Изменить вопрос"
-            className="rounded-lg bg-indigo-50 p-2 text-indigo-700"
+            className="rounded-xl bg-indigo-50 p-2 text-indigo-700"
             onClick={() => openEditor(row)}
           >
             <Pencil className="h-4 w-4" />
@@ -49,7 +49,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
           <button
             type="button"
             aria-label="Архивировать вопрос"
-            className="rounded-lg bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)] disabled:opacity-50"
+            className="rounded-xl bg-[var(--status-critical-bg)] p-2 text-[var(--status-critical-fg)] disabled:opacity-50"
             disabled={busy === "archive-" + String(row.id)}
             onClick={() => void archive(row)}
           >

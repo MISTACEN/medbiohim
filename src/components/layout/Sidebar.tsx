@@ -131,7 +131,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           {moreOpen && (
             <ul className="mt-1 space-y-1">
               <li className="px-1 pb-1">
-                <label className="flex items-center gap-2 rounded-lg bg-white/10 px-2 py-1.5">
+                <label className="flex items-center gap-2 rounded-xl bg-white/10 px-2 py-1.5">
                   <Search className="h-3.5 w-3.5 shrink-0 opacity-70" />
                   <input
                     className="w-full bg-transparent text-xs outline-none placeholder:opacity-60"

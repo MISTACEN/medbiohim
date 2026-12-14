@@ -15,8 +15,8 @@ export function AttemptFinished({ page }: { page: AttemptRunnerController }) {
   return (
     <main className="mx-auto max-w-md p-8"><div className="card p-6 text-center">
       <h1 className="page-title">Тестирование завершено</h1>
-      <div className="my-4 text-5xl font-extrabold text-indigo-600">{finished?.percent ?? "—"}%</div>
-      <p className="text-sm text-slate-500">Верно {finished?.score ?? 0} из {finished?.max_score ?? questions.length} · результат отправлен преподавателю</p>
+      <div className="my-4 text-5xl font-extrabold text-[var(--primary)]">{finished?.percent ?? "—"}%</div>
+      <p className="text-sm text-[var(--muted)]">Верно {finished?.score ?? 0} из {finished?.max_score ?? questions.length} · результат отправлен преподавателю</p>
       {cardsNote && <p className="mt-3 text-sm text-[var(--status-ok-fg)]">{cardsNote}</p>}
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         {wrongIds.length ? (

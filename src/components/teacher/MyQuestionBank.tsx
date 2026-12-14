@@ -204,7 +204,7 @@ export function MyQuestionBank() {
                       subject_slug: question.subject_slug || "",
                       topic: question.topic || "",
                     })}
-                    className="rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                    className="rounded-xl border px-3 py-1.5 text-xs font-semibold"
                     title="Редактировать"
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -213,7 +213,7 @@ export function MyQuestionBank() {
                     type="button"
                     disabled={busy === "delete-" + question.id}
                     onClick={() => void remove(question.id)}
-                    className="rounded-lg border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50"
+                    className="rounded-xl border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50"
                     title="Удалить"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -278,7 +278,7 @@ export function MyQuestionBank() {
                     <button
                       type="button"
                       onClick={() => setDraft({ ...draft, options: draft.options.filter((_, i) => i !== index) })}
-                      className="rounded-lg border px-2 py-1 text-xs text-slate-500"
+                      className="rounded-xl border px-2 py-1 text-xs text-slate-500"
                       title="Убрать вариант"
                     >
                       ×

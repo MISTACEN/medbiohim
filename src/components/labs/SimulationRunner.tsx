@@ -132,7 +132,7 @@ function SimulationPanel({ definition, areaKey }: { definition: SimDefinition; a
               <button
                 type="button"
                 onClick={() => setValues(defaultParams(definition))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--primary-soft)]"
+                className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2 py-1 text-xs hover:bg-[var(--primary-soft)]"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Сброс
               </button>

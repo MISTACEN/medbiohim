@@ -50,8 +50,8 @@ export function SubjectAssignments({ subjectId }: { subjectId: string }) {
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--status-warn-border)] bg-white p-3 text-sm"
             >
               <div className="min-w-0">
-                <div className="font-semibold text-slate-900">{item.title || "Тест"}</div>
-                <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-600">
+                <div className="font-semibold text-[var(--text)]">{item.title || "Тест"}</div>
+                <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[var(--muted)]">
                   {item.teacher_name && <span>{item.teacher_name}</span>}
                   <span>вопросов: {count}</span>
                   {item.max_attempts != null && <span>попыток: {item.max_attempts}</span>}
@@ -62,12 +62,12 @@ export function SubjectAssignments({ subjectId }: { subjectId: string }) {
                     </span>
                   )}
                 </div>
-                {item.instructions && <p className="mt-1 text-xs text-slate-500">{item.instructions}</p>}
+                {item.instructions && <p className="mt-1 text-xs text-[var(--muted)]">{item.instructions}</p>}
               </div>
               <div className="flex shrink-0 gap-2">
                 <Link
                   href={`/tests/preparation/${item.test_id}?mode=prepare&count=${count}`}
-                  className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-slate-700"
+                  className="inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold text-[var(--muted)]"
                   title="Свободный прогон с проверкой сразу — не считается"
                 >
                   <BookOpen className="h-4 w-4" /> Подготовка

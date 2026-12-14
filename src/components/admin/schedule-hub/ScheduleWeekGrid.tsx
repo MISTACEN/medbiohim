@@ -49,7 +49,7 @@ export function ScheduleWeekGrid({
                         draggable
                         onDragStart={() => onDragItem(String(it.id))}
                         onClick={() => onOpenItem(it)}
-                        className="schedule-lesson mb-1 cursor-grab rounded-lg px-2 py-1 text-left text-xs shadow-sm"
+                        className="schedule-lesson mb-1 cursor-grab rounded-xl px-2 py-1 text-left text-xs shadow-sm"
                       >
                         <div className="font-semibold">{it.subject_name || "—"}</div>
                         <div className="text-[10px] text-[var(--status-info-fg)]">{it.teacher || ""}{it.week_parity ? ` · ${it.week_parity === "numerator" ? "числ." : it.week_parity === "denominator" ? "знам." : "все"}` : ""}</div>

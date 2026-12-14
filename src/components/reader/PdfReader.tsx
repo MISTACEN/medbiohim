@@ -261,7 +261,7 @@ export function PdfReader({ source }: { source: ReaderSource }) {
   return (
     <div className="space-y-3" ref={containerRef} data-reader>
       <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-2">
-        <button type="button" onClick={() => goToPage(page - 1)} disabled={page <= 1} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] disabled:opacity-40" aria-label="Предыдущая страница">
+        <button type="button" onClick={() => goToPage(page - 1)} disabled={page <= 1} className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] disabled:opacity-40" aria-label="Предыдущая страница">
           <ChevronLeft className="h-4 w-4" />
         </button>
         <label className="inline-flex items-center gap-1 text-xs font-semibold">
@@ -272,12 +272,12 @@ export function PdfReader({ source }: { source: ReaderSource }) {
             max={numPages || 1}
             value={page}
             onChange={(e) => goToPage(Number(e.target.value))}
-            className="w-16 rounded-lg border border-[var(--border)] bg-transparent px-2 py-1 text-center"
+            className="w-16 rounded-xl border border-[var(--border)] bg-transparent px-2 py-1 text-center"
             aria-label="Номер страницы"
           />
           из {numPages || "…"}
         </label>
-        <button type="button" onClick={() => goToPage(page + 1)} disabled={page >= numPages} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] disabled:opacity-40" aria-label="Следующая страница">
+        <button type="button" onClick={() => goToPage(page + 1)} disabled={page >= numPages} className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] disabled:opacity-40" aria-label="Следующая страница">
           <ChevronRight className="h-4 w-4" />
         </button>
         <div className="inline-flex items-center">
@@ -285,18 +285,18 @@ export function PdfReader({ source }: { source: ReaderSource }) {
           <span className="border-y border-[var(--border)] px-2 py-1.5 text-xs font-semibold tabular-nums">{Math.round(scale * 100)}%</span>
           <button type="button" onClick={zoomIn} className="inline-flex h-9 w-9 items-center justify-center rounded-r-lg border border-[var(--border)]" aria-label="Увеличить"><Plus className="h-4 w-4" /></button>
         </div>
-        <button type="button" onClick={addBookmark} className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] px-2 text-xs font-semibold" title="Закладка на текущей странице">
+        <button type="button" onClick={addBookmark} className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border)] px-2 text-xs font-semibold" title="Закладка на текущей странице">
           <BookmarkPlus className="h-4 w-4" />
         </button>
         {outline.length ? (
-          <button type="button" onClick={() => setShowOutline((v) => !v)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] px-2 text-xs font-semibold" aria-pressed={showOutline}>
+          <button type="button" onClick={() => setShowOutline((v) => !v)} className="inline-flex h-9 items-center gap-1 rounded-xl border border-[var(--border)] px-2 text-xs font-semibold" aria-pressed={showOutline}>
             <Expand className="h-4 w-4" /> Оглавление
           </button>
         ) : null}
-        <button type="button" onClick={toggleFullscreen} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)]" aria-label="Во весь экран">
+        <button type="button" onClick={toggleFullscreen} className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)]" aria-label="Во весь экран">
           <Maximize2 className="h-4 w-4" />
         </button>
-        <button type="button" onClick={() => setNight((v) => !v)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)]" aria-label="Ночной режим" aria-pressed={night}>
+        <button type="button" onClick={() => setNight((v) => !v)} className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)]" aria-label="Ночной режим" aria-pressed={night}>
           {night ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </button>
         <div className="ml-auto flex flex-1 items-center gap-1 min-w-[220px]">
@@ -305,10 +305,10 @@ export function PdfReader({ source }: { source: ReaderSource }) {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") void runSearch(); }}
             placeholder="Поиск по тексту…"
-            className="w-full rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm"
+            className="w-full rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm"
             aria-label="Поиск по тексту документа"
           />
-          <button type="button" onClick={() => void runSearch()} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)]" aria-label="Найти">
+          <button type="button" onClick={() => void runSearch()} className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)]" aria-label="Найти">
             <Search className="h-4 w-4" />
           </button>
         </div>
@@ -360,10 +360,10 @@ export function PdfReader({ source }: { source: ReaderSource }) {
               <ul className="mt-2 space-y-1">
                 {bookmarks.map((b) => (
                   <li key={b.page} className="flex items-center gap-2 text-sm">
-                    <button type="button" onClick={() => goToPage(b.page)} className="flex-1 rounded-lg px-2 py-1 text-left hover:bg-[var(--primary-soft)]">
+                    <button type="button" onClick={() => goToPage(b.page)} className="flex-1 rounded-xl px-2 py-1 text-left hover:bg-[var(--primary-soft)]">
                       {b.label}
                     </button>
-                    <button type="button" onClick={() => removeBookmark(b.page)} className="rounded-lg border border-[var(--border)] p-1 text-[var(--status-critical-fg)]" aria-label={`Удалить закладку ${b.page}`}>
+                    <button type="button" onClick={() => removeBookmark(b.page)} className="rounded-xl border border-[var(--border)] p-1 text-[var(--status-critical-fg)]" aria-label={`Удалить закладку ${b.page}`}>
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </li>
@@ -381,10 +381,10 @@ export function PdfReader({ source }: { source: ReaderSource }) {
                 onChange={(e) => setNoteDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter") addNote(); }}
                 placeholder="Заметка к текущей странице…"
-                className="w-full rounded-lg border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm"
+                className="w-full rounded-xl border border-[var(--border)] bg-transparent px-2 py-1.5 text-sm"
                 aria-label="Текст заметки"
               />
-              <button type="button" onClick={addNote} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)]" aria-label="Сохранить заметку">
+              <button type="button" onClick={addNote} className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)]" aria-label="Сохранить заметку">
                 <PenLine className="h-4 w-4" />
               </button>
             </div>

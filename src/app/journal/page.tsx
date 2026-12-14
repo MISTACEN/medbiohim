@@ -135,7 +135,7 @@ export default function JournalPage() {
               <button
                 type="button"
                 onClick={() => void sendMark(mark.materialId, true)}
-                className="rounded-lg border border-[var(--border)] px-2 py-0.5 font-semibold text-indigo-700"
+                className="rounded-xl border border-[var(--border)] px-2 py-0.5 font-semibold text-indigo-700"
               >
                 Повторить
               </button>

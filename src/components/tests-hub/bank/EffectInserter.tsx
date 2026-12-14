@@ -27,7 +27,7 @@ export function EffectInserter({
           value={selected}
           onChange={(e) => setSelected(e.target.value)}
           aria-label="Эффект для вставки в разбор"
-          className="min-w-0 flex-1 rounded-lg border bg-white px-2 py-1.5 text-xs text-slate-700"
+          className="min-w-0 flex-1 rounded-xl border bg-white px-2 py-1.5 text-xs text-[var(--muted)]"
         >
           {EFFECT_ENTRIES.map((entry) => (
             <option key={entry.id} value={entry.id}>
@@ -39,7 +39,7 @@ export function EffectInserter({
           type="button"
           disabled={!selected}
           onClick={() => selected && onInsert(`{{eff:${selected}}}`)}
-          className="rounded-lg border bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 disabled:opacity-40"
+          className="rounded-xl border bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--primary)] disabled:opacity-40"
         >
           вставить
         </button>

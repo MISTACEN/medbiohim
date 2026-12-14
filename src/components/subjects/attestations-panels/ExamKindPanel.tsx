@@ -41,14 +41,14 @@ export default function ExamKindPanel({
   return (
     <section className="space-y-4" aria-labelledby={`exam-kind-${mode}`}>
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5">
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-indigo-600">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--primary)]">
           {isExam ? <GraduationCap className="h-4 w-4" /> : <Ticket className="h-4 w-4" />} Аттестации
         </div>
         <h2 id={`exam-kind-${mode}`} className="mt-1.5 font-serif text-xl font-semibold">
           {copy.title}
         </h2>
         <p className="mt-1 text-sm font-semibold text-[var(--text)]">{copy.lead}</p>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">{copy.hint}</p>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[var(--muted)]">{copy.hint}</p>
       </div>
 
       {isExam ? (

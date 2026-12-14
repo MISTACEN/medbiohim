@@ -70,7 +70,7 @@ function QuestionPreview({ question, included }: { question: ParsedQuestion; inc
     >
       <div className="flex items-start gap-2">
         <span
-          className="mt-0.5 shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums"
+          className="mt-0.5 shrink-0 rounded-xl px-1.5 py-0.5 text-[11px] font-bold tabular-nums"
           style={{ background: "var(--status-neutral-bg)", color: "var(--status-neutral-fg)" }}
         >
           {question.number ?? "—"}
@@ -510,14 +510,14 @@ export function ImportTest({ onCreated }: { onCreated?: () => void }) {
                 </label>
                 <button
                   type="button"
-                  className="rounded-lg border border-[var(--border)] px-2 py-1 font-semibold"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1 font-semibold"
                   onClick={() => setExcluded(new Set())}
                 >
                   включить все
                 </button>
                 <button
                   type="button"
-                  className="rounded-lg border border-[var(--border)] px-2 py-1 font-semibold"
+                  className="rounded-xl border border-[var(--border)] px-2 py-1 font-semibold"
                   onClick={() => setExcluded(new Set(parsed.questions.map((q) => q.number ?? -1)))}
                 >
                   снять все

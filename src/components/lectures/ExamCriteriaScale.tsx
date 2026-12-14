@@ -28,7 +28,7 @@ export function ExamCriteriaScale({ name, value, onSelect }: ExamCriteriaScalePr
             <label
               key={item.score}
               className={
-                "flex cursor-pointer items-start gap-2 rounded-lg border px-2 py-1.5 text-sm transition " +
+                "flex cursor-pointer items-start gap-2 rounded-xl border px-2 py-1.5 text-sm transition " +
                 (active
                   ? "border-indigo-400 bg-indigo-50 text-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-100"
                   : "border-transparent hover:bg-slate-50 dark:hover:bg-slate-800")

@@ -85,7 +85,7 @@ export default function ChemPlan({
     <div className="space-y-4">
       <section className="card p-5">
         <h2 className="text-lg font-bold">{plan.subject} · план кафедры</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           {plan.year}
           {plan.semester ? ` · ${plan.semester} семестр` : ""}
           {plan.course ? ` · ${plan.course} курс` : ""}
@@ -94,8 +94,8 @@ export default function ChemPlan({
           {plan.controls.length ? ` · ${plan.controls.length} контрольных точек` : ""}
           {plan.faculty ? `. ${plan.faculty}` : ""}
         </p>
-        <p className="mt-1 text-xs text-slate-500">Даты синхронизированы с расписанием занятий на сайте.</p>
-        {plan.note && <p className="mt-1 text-xs text-slate-500">{plan.note}</p>}
+        <p className="mt-1 text-xs text-[var(--muted)]">Даты синхронизированы с расписанием занятий на сайте.</p>
+        {plan.note && <p className="mt-1 text-xs text-[var(--muted)]">{plan.note}</p>}
       </section>
 
       {/* Крупное ближайшее занятие + предстоящие + свёрнутые прошедшие. */}
@@ -126,13 +126,13 @@ export default function ChemPlan({
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-bold" style={{ color: "var(--text)" }}>{c.title}</span>
                   {c.date ? (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--muted)]">
                       <CalendarDays className="size-3.5" /> {formatPlanDateShort(c.date)}
                     </span>
                   ) : null}
                 </div>
                 {c.covers.length ? (
-                  <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-slate-600">
+                  <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm text-[var(--muted)]">
                     {c.covers.map((t, i) => (
                       <li key={i}>{t}</li>
                     ))}
@@ -143,11 +143,11 @@ export default function ChemPlan({
                       ведём на аттестации предмета, чтобы ссылка не была пустой. */}
                   <Link
                     href={c.prepHref || (slug ? `/subjects/${encodeURIComponent(slug)}?tab=exam` : "/subjects")}
-                    className="inline-flex min-h-[44px] items-center font-bold text-indigo-600 hover:text-indigo-500"
+                    className="inline-flex min-h-[44px] items-center font-bold text-[var(--primary)] hover:text-indigo-500"
                   >
                     Подготовка на сайте →
                   </Link>
-                  {c.prepNote ? <span className="ml-1 text-slate-500">{c.prepNote}</span> : null}
+                  {c.prepNote ? <span className="ml-1 text-[var(--muted)]">{c.prepNote}</span> : null}
                 </p>
               </li>
             ))}
@@ -157,7 +157,7 @@ export default function ChemPlan({
 
       {split.upcoming.length > 0 && (
         <section className="space-y-2">
-          <h3 className="flex items-center gap-2 px-1 text-sm font-bold uppercase tracking-wide text-slate-500">
+          <h3 className="flex items-center gap-2 px-1 text-sm font-bold uppercase tracking-wide text-[var(--muted)]">
             <FlaskConical className="size-4" /> Предстоящие занятия
           </h3>
           <div className="grid gap-3">

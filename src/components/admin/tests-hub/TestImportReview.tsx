@@ -105,7 +105,7 @@ export function TestImportReview({ page, parsedTest }: Props) {
             </button>
           </div>
 
-          <div className="rounded-lg bg-blue-50 p-4 text-xs text-blue-700">
+          <div className="rounded-xl bg-blue-50 p-4 text-xs text-blue-700">
             <strong>Подсказка:</strong> Вы можете редактировать вопросы и варианты ответов перед сохранением.
           </div>
         </div>
