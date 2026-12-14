@@ -40,7 +40,7 @@ export function ScheduleHubPanel() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link href="/admin" className="text-sm text-primary">← Админ</Link>
+          <Link href="/admin" className="inline-flex min-h-[44px] items-center text-sm text-primary">← Админ</Link>
           <h1 className="page-title mt-1">CMS · Расписание</h1>
           <p className="page-subtitle">Сетка · drag-and-drop · БД primary · {source || "—"}</p>
           <div className="mt-3 rounded-2xl border border-[var(--status-info-border)] bg-[var(--status-info-bg)] px-4 py-3"><div className="text-[11px] font-bold uppercase tracking-wide text-[var(--status-info-fg)]">Сейчас редактируется расписание</div><div className="mt-1 text-lg font-bold text-[var(--text)]">{currentGroup?.name || "Группа не выбрана"}</div><div className="text-sm text-[var(--status-info-fg)]">{currentGroup?.code || "—"} · {currentGroup?.course_number || "—"} курс · 3 семестр</div></div>
