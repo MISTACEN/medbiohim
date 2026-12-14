@@ -61,6 +61,8 @@ echo "   размер дампа: $SIZE байт"
 if [ "$DUMP_ONLY" = "1" ]; then
   echo "== только дамп (проверка восстановлением пропущена)"
   ls -1 "$DEST_DIR"/medbiohim-public-*.dump 2>/dev/null | sort | head -n -"$KEEP" | xargs -r rm -f
+  # У-817: копия вне машины — дамп уходит в приватный бакет Supabase Storage
+  python3 "$REPO_ROOT_WIN/tools/ops/upload_db_backup.py" --keep 7 | tail -3
   exit 0
 fi
 
@@ -122,4 +124,6 @@ echo "   отчёт: $DEST_DIR/restore-check-$STAMP.log"
 echo "== ротация: оставляю последние $KEEP дампов"
 ls -1 "$DEST_DIR"/medbiohim-public-*.dump 2>/dev/null | sort | head -n -"$KEEP" | xargs -r rm -f
 ls -1 "$DEST_DIR"/medbiohim-public-*.dump | tail -3
+# У-817: копия вне машины (приватный бакет) — иначе бэкап умирает вместе с диском
+python3 "$REPO_ROOT_WIN/tools/ops/upload_db_backup.py" --keep 7 | tail -3
 echo "== готово: $OUT ($SIZE байт), восстановление сверено построчно"
