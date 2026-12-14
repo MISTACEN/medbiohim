@@ -48,7 +48,7 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
             <div className="flex items-center gap-1">
               <Link
                 href={`/subjects/${item.subject_slug}/attestations/${item.slug}`}
-                className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--border)] text-slate-500 hover:text-indigo-600"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[var(--border)] text-slate-500 hover:text-indigo-600"
                 aria-label={`Открыть «${item.title}»`}
               >
                 <Eye className="h-4 w-4" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
               <button
                 type="button"
                 onClick={() => void remove(item)}
-                className="grid h-8 w-8 place-items-center rounded-lg border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]"
+                className="grid h-11 w-11 place-items-center rounded-lg border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]"
                 aria-label={`Удалить «${item.title}»`}
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
