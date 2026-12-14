@@ -65,18 +65,22 @@ ai.post("/explain", requireAuth, async (c) => {
   const db = store(c);
 
   // 1. Готовое объяснение: читаем и отдаём, модель не зовём.
-  const cachedRow = await db
-    .from("site_content")
-    .select("content,updated_at")
-    .eq("key", key)
-    .maybeSingle();
-  if (!cachedRow.error) {
+  //    Колонка — `payload` (key/payload/updated_at), как у разбора в breakdown.ts.
+  try {
+    const cachedRow = await db
+      .from("site_content")
+      .select("payload,updated_at")
+      .eq("key", key)
+      .maybeSingle();
+    if (cachedRow.error) console.error("[ai:explain:read]", cachedRow.error.message || cachedRow.error);
     const record = cachedRow.data
-      ? { ...(cachedRow.data as any).content, updated_at: (cachedRow.data as any).updated_at }
+      ? { ...(cachedRow.data as any).payload, updated_at: (cachedRow.data as any).updated_at }
       : null;
     if (isFreshExplain(record)) {
       return c.json(ok({ text: String(record?.text || ""), cached: true, key }, rid));
     }
+  } catch (readError) {
+    console.error("[ai:explain:read]", readError instanceof Error ? readError.message : String(readError));
   }
 
   // 2. Нет в кэше: считаем квоту и генерируем.
@@ -117,14 +121,15 @@ ai.post("/explain", requireAuth, async (c) => {
       .upsert(
         {
           key,
-          content: { text, question_id: questionId, kind: "explain" },
-          metadata: { question_id: questionId, route: "POST /ai/explain" },
+          payload: { text, question_id: questionId, kind: "explain", generated_at: new Date().toISOString() },
           updated_at: new Date().toISOString(),
         },
         { onConflict: "key" },
       );
+    if (row.error) console.error("[ai:explain:write]", row.error.message || row.error);
     stored = !row.error;
-  } catch {
+  } catch (writeError) {
+    console.error("[ai:explain:write]", writeError instanceof Error ? writeError.message : String(writeError));
     stored = false;
   }
 
