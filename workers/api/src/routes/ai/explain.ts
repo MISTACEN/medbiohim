@@ -1,0 +1,134 @@
+/**
+ * «Объяснить с ИИ» по вопросу — один текст на всех (У-772).
+ *
+ * Клиент собирает промпт сам (`buildExplainPrompt`): в нём вопрос, мой ответ и
+ * эталон — детерминированный набор, одинаковый для всех студентов, кто ошибся в
+ * этом же вопросе. Значит объяснение можно хранить: второй студент получает
+ * готовый текст, а не ещё одну генерацию.
+ *
+ *   POST /ai/explain  { question_id, prompt, subject_name? }
+ *     → { text, cached, key }
+ *
+ * Правила:
+ *  - только авторизованный студент (requireAuth);
+ *  - кэшируются только промпты вопросов банка (`isExplainScope`: uuid вопроса +
+ *    промпт 40…16 000 знаков) — личные вопросы тьютору сюда не попадают;
+ *  - ключ включает отпечаток промпта, поэтому разные режимы объяснения
+ *    (разбор ошибки / уточнение) — разные записи, а не подмена одним текстом;
+ *  - в кэш пишется только успешный непустой ответ; ошибка модели не кэшируется.
+ */
+import { Hono } from "hono";
+
+import type { Env } from "../../env";
+import { ok, fail, requestId } from "../../lib/response";
+import { requireAuth, type AuthVariables } from "../../middleware/auth";
+import { createServiceClient } from "../../lib/supabase";
+import { rateLimit } from "../../lib/redis";
+import { aiDailyQuota, aiQuotaMessage, logAiQuotaRejection } from "../../lib/ai-usage";
+import { trackedGeneration } from "./helpers";
+import {
+  explainCacheKey,
+  explainSystemPrompt,
+  isExplainScope,
+  isFreshExplain,
+  normalizePrompt,
+} from "../../lib/explain-cache";
+
+const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
+
+/** site_content закрыт для студенческой роли — читаем и пишем сервисным ключом. */
+function store(c: any) {
+  return createServiceClient(c.env) || c.get("supabase");
+}
+
+function error(c: any, rid: string, status: number, code: string, message: string) {
+  const { body, status: responseStatus } = fail(code, message, status, rid);
+  return c.json(body, responseStatus as any);
+}
+
+ai.post("/explain", requireAuth, async (c) => {
+  const rid = requestId();
+  const user = c.get("user");
+
+  let payload: { question_id?: string; prompt?: string; subject_name?: string } = {};
+  try {
+    payload = await c.req.json();
+  } catch {
+    return error(c, rid, 400, "VALIDATION", "Некорректный JSON");
+  }
+  if (!isExplainScope(payload.question_id, payload.prompt)) {
+    return error(c, rid, 422, "VALIDATION", "Нужен question_id вопроса банка и промпт 40…16000 знаков");
+  }
+  const questionId = String(payload.question_id);
+  const prompt = normalizePrompt(String(payload.prompt));
+  const key = explainCacheKey(questionId, prompt);
+  const db = store(c);
+
+  // 1. Готовое объяснение: читаем и отдаём, модель не зовём.
+  const cachedRow = await db
+    .from("site_content")
+    .select("content,updated_at")
+    .eq("key", key)
+    .maybeSingle();
+  if (!cachedRow.error) {
+    const record = cachedRow.data
+      ? { ...(cachedRow.data as any).content, updated_at: (cachedRow.data as any).updated_at }
+      : null;
+    if (isFreshExplain(record)) {
+      return c.json(ok({ text: String(record?.text || ""), cached: true, key }, rid));
+    }
+  }
+
+  // 2. Нет в кэше: считаем квоту и генерируем.
+  const rl = await rateLimit(c.env, `ai:explain:${user.id}`, 30, 300);
+  if (!rl.allowed) return error(c, rid, 429, "RATE_LIMIT", "Слишком много объяснений подряд. Подождите пару минут.");
+  const quota = await aiDailyQuota(c.env, "explain", user.id);
+  if (!quota.allowed) {
+    await logAiQuotaRejection(c.env, { route: "POST /ai/explain", feature: "explain", userId: user.id, requestId: rid });
+    return error(c, rid, 429, "AI_DAILY_LIMIT", aiQuotaMessage(quota, "explain"));
+  }
+
+  const subjectName = payload.subject_name ? String(payload.subject_name).slice(0, 120) : null;
+  let text = "";
+  try {
+    const result = await trackedGeneration(
+      c.env,
+      [
+        { role: "system", content: explainSystemPrompt(subjectName) },
+        { role: "user", content: prompt },
+      ],
+      "auto",
+      0.25,
+      { route: "POST /ai/explain", feature: "explain", userId: user.id, subjectSlug: null, requestId: rid, metadata: { question_id: questionId } },
+    );
+    text = String(result.text || "").trim();
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : "unknown";
+    const status = reason === "no_provider_configured" || reason === "requested_provider_not_configured" ? 503 : 502;
+    return error(c, rid, status, status === 503 ? "AI_NOT_CONFIGURED" : "AI_UPSTREAM", status === 503 ? "Не настроен доступный AI-провайдер" : "AI-провайдеры временно недоступны");
+  }
+  if (!text) return error(c, rid, 502, "AI_UPSTREAM", "Модель вернула пустой ответ");
+
+  // 3. Кладём в кэш. Ошибка записи не ломает ответ студенту.
+  let stored = false;
+  try {
+    const row = await db
+      .from("site_content")
+      .upsert(
+        {
+          key,
+          content: { text, question_id: questionId, kind: "explain" },
+          metadata: { question_id: questionId, route: "POST /ai/explain" },
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" },
+      );
+    stored = !row.error;
+  } catch {
+    stored = false;
+  }
+
+  return c.json(ok({ text, cached: false, key, stored }, rid));
+});
+
+export default ai;

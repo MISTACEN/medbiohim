@@ -36,6 +36,9 @@ export const AI_FEATURES = [
   "diagnosticum_text",
   "tests_open",
   "practice_open",
+  // У-772: объяснение вопроса кэшируется по вопросу, поэтому лимит считается
+  // только на промахи кэша — повторный разбор лимит не тратит.
+  "explain",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];
@@ -63,6 +66,7 @@ export const AI_DAILY_LIMITS: Record<AiFeature, number | null> = {
   diagnosticum_text: 40,
   tests_open: 60,
   practice_open: 60,
+  explain: 60,
 };
 
 const FEATURE_LABELS: Record<AiFeature, string> = {
@@ -82,6 +86,7 @@ const FEATURE_LABELS: Record<AiFeature, string> = {
   diagnosticum_text: "ИИ-проверок свободного ответа",
   tests_open: "ИИ-проверок открытых ответов в тестах",
   practice_open: "ИИ-проверок открытых ответов в практикуме",
+  explain: "объяснений вопросов",
 };
 
 const KNOWN_FEATURES = new Set<string>(AI_FEATURES);

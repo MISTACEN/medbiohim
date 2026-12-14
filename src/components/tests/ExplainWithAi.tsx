@@ -15,7 +15,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronDown, ChevronUp, Loader2, Send, Sparkles } from "lucide-react";
-import { aiBreakdownCreate, aiBreakdownGet, aiChat, aiCheckAnswer, type AiAnswerCheck, type AiAnswerImage, type AiProvider } from "@/lib/features-api";
+import { aiBreakdownCreate, aiBreakdownGet, aiChat, aiCheckAnswer, aiExplain, type AiAnswerCheck, type AiAnswerImage, type AiProvider } from "@/lib/features-api";
 import { getTrainerImageUrl } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { getAccountSettings } from "@/lib/settings-api";
@@ -168,6 +168,8 @@ export function ExplainWithAi({
   const [fullOpen, setFullOpen] = useState(true);
   /** Перепроверка сказала «правы вы»: разбор обязан с этим согласоваться. */
   const keyDisputed = arbiter?.verdict === "user";
+  /** Разбор пришёл из общего кэша вопроса — значит модель не звали (У-772). */
+  const [sharedText, setSharedText] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -221,7 +223,39 @@ export function ExplainWithAi({
         .then((response) => { if (response.ok) setArbiter(response.data); })
         .catch(() => undefined);
     }
-    void send(history, []);
+    void sendExplain(history);
+  }
+
+  /**
+   * Первый разбор ошибки: если у вопроса есть id, просим общий кэш — текст один
+   * на всех, кто ошибся в этом же вопросе (У-772). Маршрут ещё не развёрнут или
+   * вопрос без id — работаем как раньше, через чат.
+   */
+  async function sendExplain(history: Turn[]) {
+    if (busy) return;
+    if (!questionId || clarify) {
+      setSharedText(false);
+      await send(history, []);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    const response = await aiExplain({
+      questionId,
+      prompt: history[0]?.content || "",
+      subjectName: subjectName || null,
+    }).catch(() => null);
+    setBusy(false);
+    if (response?.ok && response.data.text.trim()) {
+      const answer: Turn = { role: "assistant", content: response.data.text };
+      historyRef.current = [...history, answer];
+      setShown([answer]);
+      setSharedText(response.data.cached);
+      return;
+    }
+    // 404/422/5xx — не молчим и не показываем пустоту: идём старым путём.
+    setSharedText(false);
+    await send(history, []);
   }
 
   /**
@@ -331,10 +365,16 @@ export function ExplainWithAi({
                 Ваш вопрос: {turn.content}
               </p>
             ) : (
-              <AnswerMarkdown
-                key={`a-${index}`}
-                content={index === 0 ? stripInlineSourceList(turn.content) : turn.content}
-              />
+              <div key={`a-${index}`}>
+                {index === 0 && sharedText ? (
+                  <p className="mb-1 text-xs font-semibold text-[var(--muted)]">
+                    Общий разбор вопроса — этот текст уже готовили для других студентов.
+                  </p>
+                ) : null}
+                <AnswerMarkdown
+                  content={index === 0 ? stripInlineSourceList(turn.content) : turn.content}
+                />
+              </div>
             )
           ))}
 

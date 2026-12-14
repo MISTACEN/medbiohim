@@ -7,6 +7,7 @@ import chat from "./ai/chat";
 import notes from "./ai/notes";
 import transcribe from "./ai/transcribe";
 import breakdown from "./ai/breakdown";
+import explain from "./ai/explain";
 import oralCheck from "./ai/oral-check";
 import disputed from "./ai/disputed";
 
@@ -21,6 +22,8 @@ ai.route("/", notes);
 ai.route("/", transcribe);
 // Полный разбор вопроса: кэш в site_content, один вызов модели на вопрос.
 ai.route("/", breakdown);
+// У-772: кэш «объясни вопрос» — один текст на всех, ключ по вопросу и промпту.
+ai.route("/", explain);
 // Устная проверка ответа по эталону: вердикт для звонка, без сохранения текста.
 ai.route("/", oralCheck);
 // Очередь ручной проверки спорных вопросов (У-503).
