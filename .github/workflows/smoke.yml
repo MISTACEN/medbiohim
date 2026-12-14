@@ -98,3 +98,33 @@ jobs:
           path: playwright-report/
           retention-days: 7
           if-no-files-found: ignore
+
+  # У-770: то, что ломается чаще всего, — маршруты под входом. Скрипт проходит
+  # пять шагов под настоящей сессией и пишет отчёт; без секретов шаг честно
+  # предупреждает, а не падает красным.
+  api-smoke:
+    needs: smoke
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверки под сессией (health, каталог, /me, попытка, вопрос)
+        env:
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+          SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+        run: |
+          if [ -z "$SMOKE_PASSWORD" ]; then
+            echo "::warning::SMOKE_EMAIL/SMOKE_PASSWORD не заданы — проверки под входом пропущены"
+            exit 0
+          fi
+          node tools/ops/smoke-deploy.mjs --json smoke-report.json
+      - name: Отчёт smoke
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: smoke-report.json
+          retention-days: 7
+          if-no-files-found: ignore
