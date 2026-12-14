@@ -4,6 +4,48 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, requireAdmin, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 
+/**
+ * Названия и адреса для связей: граф хранит только id, но интерфейсу нужен
+ * человеческий заголовок. Три запроса максимум — по типам, которые встретились.
+ */
+async function hydrateLinks(db: any, items: any[]) {
+  const ids = new Map<string, Set<string>>();
+  const collect = (type: string, id: string) => {
+    if (!id) return;
+    if (!ids.has(type)) ids.set(type, new Set());
+    ids.get(type)!.add(id);
+  };
+  for (const item of items) {
+    collect(item.from_type, item.from_id);
+    collect(item.to_type, item.to_id);
+  }
+  const titles = new Map<string, string>();
+  const table: Record<string, string> = { test: "tests", material: "materials", case: "cases", topic: "topics" };
+  for (const [type, set] of ids) {
+    const name = table[type];
+    if (!name) continue;
+    const { data } = await db.from(name).select("id,title").in("id", [...set]);
+    for (const row of data || []) titles.set(`${type}:${row.id}`, row.title || "");
+  }
+  const href = (type: string, id: string) => {
+    switch (type) {
+      case "test": return `/tests/preparation/${id}`;
+      case "material": return "/materials";
+      case "topic": return `/tests?view=questions&topic=${id}`;
+      case "case": return `/tests?view=questions&case=${id}`;
+      case "question": return `/tests?view=questions&id=${id}`;
+      default: return "";
+    }
+  };
+  return items.map((item) => ({
+    ...item,
+    from_title: titles.get(`${item.from_type}:${item.from_id}`) || "",
+    to_title: titles.get(`${item.to_type}:${item.to_id}`) || "",
+    to_href: href(item.to_type, item.to_id),
+    from_href: href(item.from_type, item.from_id),
+  }));
+}
+
 const router = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -35,7 +77,7 @@ router.get("/", requireAuth, async (c) => {
     const { body, status } = fail("DB_ERROR", "Не удалось загрузить связи", 503, rid);
     return c.json(body, status as 503);
   }
-  return c.json(ok({ items: data || [] }, rid));
+  return c.json(ok({ items: await hydrateLinks(db, data || []) }, rid));
 });
 
 /** POST /content-links – admin only */

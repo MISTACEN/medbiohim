@@ -173,6 +173,8 @@ export const endpoints = {
     questionHooks: (query?: string): string => withQuery("/questions/hooks", query),
     // Уровни уверенности по теме (Том II): узнавание / воспроизведение / применение.
     questionConfidence: (query?: string): string => withQuery("/questions/confidence", query),
+    // Связи контента (Том II): тема → тесты/материалы, чтение в обе стороны.
+    contentLinks: (query?: string): string => withQuery("/content-links", query),
     questionAnswer: (): string => "/questions/answer",
     meNextStep: (): string => "/me/next-step",
     trainersFeed: (query?: string): string => withQuery("/trainers/feed", query),

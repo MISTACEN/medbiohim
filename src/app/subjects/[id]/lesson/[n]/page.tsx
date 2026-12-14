@@ -5,6 +5,7 @@ import { ArrowLeft, BookOpen, Loader2 } from "lucide-react";
 import { LectureView } from "@/components/lectures/LectureView";
 import { TopicHeader } from "@/components/subjects/lesson/TopicHeader";
 import { TopicPracticeSections } from "@/components/subjects/lesson/TopicPracticeSections";
+import { TopicLinksCard } from "@/components/subjects/lesson/TopicLinksCard";
 import { TopicTestsSection } from "@/components/subjects/lesson/TopicTestsSection";
 import { useTopicPage } from "@/components/subjects/lesson/useTopicPage";
 
@@ -84,6 +85,8 @@ export default function TopicPage() {
       )}
 
       <TopicPracticeSections topic={topic} />
+
+      {topic.topicId && <TopicLinksCard topicId={topic.topicId} />}
 
       <TopicTestsSection topic={topic} />
     </div>
