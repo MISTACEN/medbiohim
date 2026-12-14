@@ -7,6 +7,7 @@ import { srsEnsure } from "@/lib/features-api";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 import { CaseStem, type CaseStemData } from "@/components/questions/CaseStem";
 import { HookQuestions } from "@/components/questions/HookQuestions";
+import { ReferenceSheet } from "@/components/questions/ReferenceSheet";
 
 type PracticeOption = { index: number; label?: string; text?: string; key?: string };
 type PracticeQuestion = {
@@ -333,6 +334,11 @@ export default function TopicPractice({
       {/* Структура или электронограмма к вопросу: в химии без рисунка вопрос
           «что изображено» нерешаем, а банк этот рисунок уже показывал. */}
       <QuestionMedia media={(current as { media?: { url?: string }[] }).media} className="mt-3 space-y-2" />
+
+      {/* Справочник рядом: термины предмета без ухода со страницы задания. */}
+      <div className="mt-3">
+        <ReferenceSheet subjectId={subjectId} />
+      </div>
 
       {isShort && (
         <input

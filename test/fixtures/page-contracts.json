@@ -830,9 +830,9 @@
     "/tests/preparation/[id]": {
       "page": "src/app/tests/preparation/[id]/page.tsx",
       "auth": "user",
-      "maxRequests": 26,
+      "maxRequests": 28,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "28 = 26 baseline + 2 на справочник терминов в карточке вопроса: запрос ленивый, уходит только по нажатию «Справочник», но контракт считает endpoint в дереве страницы"
     },
     "/tests/preparation/[id]/oral": {
       "page": "src/app/tests/preparation/[id]/oral/page.tsx",
