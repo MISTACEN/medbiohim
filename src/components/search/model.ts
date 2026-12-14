@@ -1,3 +1,4 @@
+
 /** Справочники глобального поиска и клиентские дополнения (без React). */
 import {
   BookOpen, ClipboardCheck, FileQuestion, FileText, GraduationCap, Layers, Library, Microscope,
@@ -171,4 +172,15 @@ export function searchLectures(items: LectureSearchItem[], query: string): Lectu
       return title.includes(normalized) || title.replace(/[^a-zа-яё0-9]/gi, "").includes(tight);
     })
     .slice(0, 8);
+}
+
+/** Разбор частичного ответа API: `partial` — необязательный контракт воркера. */
+export type PartialFailure = { failed: string[]; total: number };
+export function parsePartial(value: unknown): PartialFailure | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const failed = Array.isArray(v.failed) ? v.failed.map((item) => String(item ?? "").trim()).filter(Boolean) : [];
+  if (!failed.length) return null;
+  const total = typeof v.total === "number" && Number.isFinite(v.total) && v.total >= failed.length ? Math.round(v.total) : failed.length;
+  return { failed, total };
 }

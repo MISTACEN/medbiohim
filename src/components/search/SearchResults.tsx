@@ -8,10 +8,25 @@ import { OPEN_LABEL, TYPE_ICON, TYPE_LABEL, searchMetaLabel } from "@/components
 import type { SearchState } from "@/components/search/useSearchPage";
 
 export function SearchResults({ page }: { page: SearchState }) {
-  const { items, lectureHits } = page;
+  const { items, lectureHits, partial } = page;
 
   return (
     <>
+      {partial && partial.failed.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-2">
+          <span className="text-[13px] text-[var(--status-warn-fg)]">
+            Не проверили: {partial.failed.join(", ")} — часть платформы не ответила
+          </span>
+          <button
+            type="button"
+            onClick={page.retrySearch}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 text-[13px] font-semibold text-[var(--status-warn-fg)] transition hover:opacity-80"
+          >
+            Повторить
+          </button>
+        </div>
+      )}
+
       {lectureHits.length > 0 && (
         <section className="space-y-2">
           <h2 className="px-1 text-sm font-bold uppercase tracking-wide text-slate-400">

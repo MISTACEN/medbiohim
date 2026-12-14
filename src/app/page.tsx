@@ -4,6 +4,7 @@
 import { SkeletonCards } from "@/components/ui/Skeleton";
 import { ServiceNoticeBanner } from "@/components/ui/ServiceNoticeBanner";
 import { HomeDashboard } from "@/components/home/HomeDashboard";
+import { HomeStateBanner } from "@/components/home/HomeStateBanner";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeSignedOut } from "@/components/home/HomeSignedOut";
 import NextStepCard from "@/components/home/NextStepCard";
@@ -27,6 +28,13 @@ export default function DashboardPage() {
   }
 
   const { error, data } = page;
+  // Три состояния главной (Том V) считаем по уже загруженным данным, без запросов.
+  const testsCount = data?.tests?.length ?? 0;
+  const homeworkCount = data?.homeworks?.length ?? 0;
+  const scheduleCount = data?.schedule?.length ?? 0;
+  const subjectsCount = page.subjects?.length ?? 0;
+  const firstVisit = testsCount === 0 && homeworkCount === 0 && subjectsCount === 0;
+  const emptyWeek = !firstVisit && scheduleCount === 0;
 
   return (
     <div className="space-y-6">
@@ -40,6 +48,8 @@ export default function DashboardPage() {
           }
         />
       )}
+
+      <HomeStateBanner firstVisit={firstVisit} emptyWeek={emptyWeek} />
 
       <HomeHero page={page} />
 

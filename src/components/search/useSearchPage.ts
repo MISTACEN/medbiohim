@@ -21,6 +21,7 @@ import { normalizeLibraryText } from "@/lib/library";
 import {
   DEFAULT_EXAMPLES,
   TYPE_ALIASES,
+  parsePartial,
   librarySuggestions,
   loadLectureIndex,
   searchLectures,
@@ -63,6 +64,7 @@ export function useSearchPage() {
   const [items, setItems] = useState<SearchHit[]>([]);
   const [lectureHits, setLectureHits] = useState<LectureSearchItem[]>([]);
   const [total, setTotal] = useState(0);
+  const [partial, setPartial] = useState<{ failed: string[]; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [searched, setSearched] = useState(false);
   const [typeFilter, setTypeFilter] = useState(urlType);
@@ -122,6 +124,7 @@ export function useSearchPage() {
       setLectureHits([]);
       setTotal(0);
       setError(null);
+      setPartial(null);
       setLoading(false);
       return;
     }
@@ -131,6 +134,7 @@ export function useSearchPage() {
     let alive = true;
     setLoading(true);
     setError(null);
+    setPartial(null);
     setSearched(true);
     setIntentHint("");
     setSuggestOpen(false);
@@ -160,6 +164,7 @@ export function useSearchPage() {
 
       if (!res) {
         setError(failure || "Поиск временно недоступен");
+        setPartial(null);
         const fallback = withLibrary([], urlQuery, urlType, urlSubject);
         setItems(fallback);
         setTotal(fallback.length);
@@ -167,6 +172,7 @@ export function useSearchPage() {
       }
       if (!res.ok) {
         setError(describeApiError(res.error));
+        setPartial(null);
         const fallback = withLibrary([], urlQuery, urlType, urlSubject);
         setItems(fallback);
         setTotal(fallback.length);
@@ -176,6 +182,7 @@ export function useSearchPage() {
       setItems(merged);
       setTotal(Math.max(Number(res.data.total || 0), merged.length));
       setIntentHint(String(res.data.intent?.hint || ""));
+      setPartial(parsePartial(res.data.partial));
       if (res.data.examples?.length) setExamples(res.data.examples);
     })();
 
@@ -327,6 +334,8 @@ export function useSearchPage() {
     setActiveSuggestion,
     intentHint,
     examples,
+    partial,
+    retrySearch: () => setRefreshToken((token) => token + 1),
     run: navigate,
     onSubmit,
     onKeyDown,

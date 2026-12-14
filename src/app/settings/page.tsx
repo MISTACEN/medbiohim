@@ -18,6 +18,7 @@ import { TelegramCard } from "@/components/settings/TelegramCard";
 import { TestLayoutCard } from "@/components/settings/TestLayoutCard";
 import { ThemesSection } from "@/components/settings/ThemesSection";
 import { useSettingsData } from "@/components/settings/useSettingsData";
+import { SettingsAnchors } from "@/components/settings/SettingsAnchors";
 
 function SettingsPageInner() {
   const settings = useSettingsData();
@@ -34,6 +35,8 @@ function SettingsPageInner() {
         </button>
       </div>
 
+      <SettingsAnchors />
+
       {settings.recoveryMode && <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800"><b>Восстановление пароля.</b> Сессия подтверждена. Задайте новый пароль ниже.</div>}
 
       {(settings.msg || settings.err) && (
@@ -42,6 +45,7 @@ function SettingsPageInner() {
         </div>
       )}
 
+<section id="section-account" className="scroll-mt-20 space-y-6">
       <AccountOverview
         account={settings.account}
         emailIdentity={settings.emailIdentity}
@@ -68,11 +72,14 @@ function SettingsPageInner() {
         onSaveProfile={(event) => void settings.onSaveProfile(event)}
         onResendEmailChange={() => void settings.onResendEmailChange()}
       />
+</section>
 
+<section id="section-interface" className="scroll-mt-20 space-y-6">
       <DensityCard />
 
       <AiModelSettings />
 
+<section id="section-security" className="scroll-mt-20 space-y-6">
       <PasswordCard
         currentPassword={settings.currentPassword}
         password={settings.password}
@@ -104,7 +111,9 @@ function SettingsPageInner() {
         onUnlink={(identity) => void settings.onUnlink(identity)}
         onLink={(provider) => void settings.onLink(provider)}
       />
+</section>
 
+<section id="section-services" className="scroll-mt-20 space-y-6">
       <TelegramCard
         loading={settings.loading}
         busy={settings.busy}
@@ -119,8 +128,12 @@ function SettingsPageInner() {
       />
 
       <NotificationsCard />
+</section>
+</section>
 
-      <DataAccountCard />
+<section id="section-data" className="scroll-mt-20 space-y-6">
+        <DataAccountCard />
+      </section>
 
       <TestLayoutCard trainerLayout={settings.trainerLayout} onSelect={(layout) => void settings.saveTrainerLayout(layout)} />
 

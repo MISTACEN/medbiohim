@@ -60,6 +60,7 @@ search.get("/", requireAuth, async (c) => {
       intent: { kind: kind || null, hint: intent.hint },
       facets: collected.facets,
       examples: SEARCH_EXAMPLES,
+      ...(collected.partial ? { partial: collected.partial } : {}),
     }, rid));
   } catch (error) {
     console.error("[search]", error);

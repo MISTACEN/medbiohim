@@ -112,6 +112,8 @@ export async function globalSearch(q: string, opts?: { limit?: number; subject_s
     intent?: { kind: string | null; hint: string };
     examples?: string[];
     facets: { subjects: Array<{ subject: string; subject_slug: string; count: number }>; types: Record<string, number> };
+    /** Источники, которые не ответили (человекочитаемые имена, по-русски). */
+    partial?: { failed: string[]; total: number };
   }>(`/search?${p.toString()}`);
 }
 

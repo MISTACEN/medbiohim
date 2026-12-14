@@ -50,19 +50,39 @@ export async function collect(c: any, options: CollectOptions) {
   // Источники независимы: каждый только пушит в results и читает precomputed
   // ctx-поля. Порядок восстанавливается сортировкой (score → TYPE_PRIORITY →
   // title), поэтому fan-out безопасно параллелится — 8 последовательных
-  // запросов были главным узким местом поиска.
-  await Promise.allSettled([
-    include("subjects") && allowed("subjects") ? addSubjects(ctx) : undefined,
+  // запросов были главным узким местом поиска. Сбой одного источника не гасит
+  // поиск — он фиксируется в `partial` (человекочитаемое имя, по-русски).
+  const SOURCE_LABELS: Record<SearchKind, string> = {
+    subjects: "предметы",
+    preparations: "препараты",
+    materials: "материалы",
+    lectures: "лекции",
+    questions: "вопросы",
+    tickets: "билеты",
+    packs: "паки карточек",
+    tests: "тесты",
+  };
+  const sources: Array<{ kind: SearchKind; run: () => Promise<unknown> }> = [];
+  if (include("subjects") && allowed("subjects")) sources.push({ kind: "subjects", run: () => addSubjects(ctx) });
+  if (
     include("preparations") && allowed("preparations") && (!subjectSlug || subjectSlug === "histology")
-      ? addPreparations(ctx)
-      : undefined,
-    include("materials") && allowed("materials") ? addMaterials(ctx) : undefined,
-    include("lectures") && allowed("lectures") ? addLectures(ctx) : undefined,
-    include("questions") && allowed("questions") ? addQuestions(ctx) : undefined,
-    include("tickets") && allowed("tickets") ? addTickets(ctx) : undefined,
-    include("packs") && allowed("packs") ? addPacks(ctx) : undefined,
-    include("tests") && allowed("tests") ? addTests(ctx) : undefined,
-  ]);
+  ) {
+    sources.push({ kind: "preparations", run: () => addPreparations(ctx) });
+  }
+  if (include("materials") && allowed("materials")) sources.push({ kind: "materials", run: () => addMaterials(ctx) });
+  if (include("lectures") && allowed("lectures")) sources.push({ kind: "lectures", run: () => addLectures(ctx) });
+  if (include("questions") && allowed("questions")) sources.push({ kind: "questions", run: () => addQuestions(ctx) });
+  if (include("tickets") && allowed("tickets")) sources.push({ kind: "tickets", run: () => addTickets(ctx) });
+  if (include("packs") && allowed("packs")) sources.push({ kind: "packs", run: () => addPacks(ctx) });
+  if (include("tests") && allowed("tests")) sources.push({ kind: "tests", run: () => addTests(ctx) });
+
+  const settled = await Promise.allSettled(sources.map((source) => source.run()));
+  const failedLabels: string[] = [];
+  settled.forEach((outcome, index) => {
+    if (outcome.status === "rejected") {
+      failedLabels.push(SOURCE_LABELS[sources[index].kind]);
+    }
+  });
 
   results.sort((a, b) => (
     b.score - a.score
@@ -86,5 +106,7 @@ export async function collect(c: any, options: CollectOptions) {
     items: results.slice(0, limit),
     total: results.length,
     facets: { subjects: [...subjectCounts.values()], types: typeCounts },
+    // Partial: only sources actually requested (not skipped ones).
+    ...(failedLabels.length ? { partial: { failed: failedLabels, total: sources.length } } : {}),
   };
 }
