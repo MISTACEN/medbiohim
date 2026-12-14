@@ -18,6 +18,21 @@ import { normalizeLibraryText } from "@/lib/library";
 
 const LIST_ID = "header-search-suggestions";
 const EMPTY_HINT = "поиск по препаратам, учебникам и предметам";
+/** Безопасные команды: только навигация. Изменяющие действия сюда не попадают —
+ *  по Тому VII они требуют плана и подтверждения, а не одной строки в палитре. */
+const COMMANDS: Array<{ label: string; href: string; keys: string; hint: string }> = [
+  { label: "Главная", href: "/", keys: "главная сегодня домой home", hint: "сегодняшний экран" },
+  { label: "Тесты и банки", href: "/tests", keys: "тесты банк вопросы практика", hint: "каталог тестов" },
+  { label: "База вопросов", href: "/tests?view=questions", keys: "вопросы практика тренировка", hint: "все вопросы с поиском" },
+  { label: "Учёба", href: "/study", keys: "учеба прогресс план", hint: "прогресс и следующее занятие" },
+  { label: "Расписание", href: "/schedule", keys: "расписание пары занятия", hint: "занятия недели" },
+  { label: "Предметы", href: "/subjects", keys: "предметы дисциплины", hint: "каталог предметов" },
+  { label: "Закладки", href: "/bookmarks", keys: "закладки избранное", hint: "сохранённое" },
+  { label: "Атлас", href: "/atlas", keys: "атлас препараты микроскопия", hint: "фото препаратов" },
+  { label: "Настройки", href: "/settings", keys: "настройки профиль тема", hint: "профиль и интерфейс" },
+  { label: "Кабинет преподавателя", href: "/teacher", keys: "преподаватель кабинет назначения", hint: "свои тесты и назначения" },
+];
+
 
 export function HeaderSearch() {
   const router = useRouter();
@@ -30,6 +45,8 @@ export function HeaderSearch() {
   const [empty, setEmpty] = useState(false);
   const [hint, setHint] = useState("");
   const [active, setActive] = useState(-1);
+  // Панель открыта, пока поле в фокусе: команды должны быть видны до ввода.
+  const [focused, setFocused] = useState(false);
 
   // C11: Ctrl/Cmd+K — фокус в поиск из любого места платформы.
   useEffect(() => {
@@ -47,7 +64,7 @@ export function HeaderSearch() {
     const term = text.trim();
     if (term.length < 2) {
       setItems([]);
-      setOpen(false);
+      setOpen(true);
       setLoading(false);
       setEmpty(false);
       setHint("");
@@ -88,6 +105,12 @@ export function HeaderSearch() {
     }, 180);
     return () => clearTimeout(timer);
   }, [text]);
+
+  const commandRows = COMMANDS.filter((command) => {
+    const term = normalizeLibraryText(text.trim());
+    if (!term) return true;
+    return normalizeLibraryText(command.label + " " + command.keys).includes(term);
+  }).slice(0, 5);
 
   function goAllResults() {
     const term = text.trim();
@@ -152,8 +175,8 @@ export function HeaderSearch() {
         value={text}
         onChange={(event) => { setText(event.target.value); setActive(-1); }}
         onKeyDown={onKeyDown}
-        onFocus={() => { if (text.trim().length >= 2) setOpen(true); }}
-        onBlur={() => { setTimeout(() => setOpen(false), 120); }}
+        onFocus={() => { setFocused(true); setOpen(true); }}
+        onBlur={() => { setTimeout(() => { setFocused(false); setOpen(false); }, 120); }}
         placeholder="Поиск по платформе..."
         aria-label="Поиск по платформе"
         aria-keyshortcuts="Control+K Meta+K"
@@ -172,14 +195,33 @@ export function HeaderSearch() {
         Ctrl K
       </kbd>
 
-      {open && (
+      {(open && (focused || items.length > 0)) && (
         <div
           className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border bg-[var(--card)] shadow-xl"
           style={{ borderColor: "var(--border)" }}
         >
           <div className="border-b border-[var(--border)] px-3 py-2 text-[11px] text-[var(--muted)]">
-            {loading ? "ищем…" : empty ? EMPTY_HINT : (hint || "подсказки") + " · ↑↓ выбрать, Enter открыть"}
+            {loading ? "ищем…" : !text.trim() ? "команды или начните вводить запрос" : empty ? EMPTY_HINT : (hint || "подсказки") + " · ↑↓ выбрать, Enter открыть"}
           </div>
+          {commandRows.length > 0 && (
+            <div className="border-b border-[var(--border)] px-3 py-2" data-testid="search-commands">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Команды</p>
+              <div className="flex flex-wrap gap-1.5">
+                {commandRows.map((command) => (
+                  <button
+                    key={command.href}
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => { setOpen(false); setFocused(false); router.push(command.href); }}
+                    title={command.hint}
+                    className="min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  >
+                    {command.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <ul id={LIST_ID} role="listbox" aria-label="Подсказки поиска в шапке" className="max-h-80 overflow-y-auto">
             {empty && !loading && (
               <li role="presentation" className="px-3 py-3 text-sm">

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { getAnnouncements, getAvatarUrl } from "@/lib/api";
 import type { Announcement } from "@/lib/guards";
-import { Bell, MessageSquare, Menu, Moon, Sun, LogIn, LogOut, Palette } from "lucide-react";
+import { Search as SearchIcon, Bell, MessageSquare, Menu, Moon, Sun, LogIn, LogOut, Palette } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
@@ -83,6 +83,9 @@ export function TopBar({ onMenuClick }: { onMenuClick?: () => void }) {
       <div className="mr-3 min-w-0 lg:hidden"><div className="truncate text-[15px] font-extrabold tracking-tight" style={{ color: "var(--text)" }}>{pageTitle}</div><div className="text-[9px] font-medium uppercase tracking-[.12em]" style={{ color: "var(--muted)" }}>Медбиохим</div></div>
       <HeaderSearch />
       <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
+        {/* На телефоне поле поиска скрыто (оно есть с sm): отдельный вход, чтобы
+            до поиска не идти через «Ещё» — Том VII, OS-02, мобильный режим. */}
+        <Link href="/search" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 transition hover:opacity-80 sm:hidden" style={{ color: "var(--muted)" }} aria-label="Поиск по платформе" title="Поиск"><SearchIcon className="h-5 w-5" /></Link>
         {/* Пустые значения не рисуем: две плашки «Курс не указан · Семестр не
             указан» занимали место в шапке и ничего не сообщали — курс и семестр
             правятся в профиле. */}
