@@ -128,8 +128,9 @@ def main() -> None:
                 <span class="score">{int(option['score'] * 100)}%</span>
                 <span>{html.escape(str(option['question_text']))}</span>
               </label>""")
+        best = max(option["score"] for option in options)
         rows.append(f"""
-        <article class="card" data-image="{image}">
+        <article class="card" data-image="{image}" data-best="{best:.2f}">
           <header>
             <span class="num">книга №{first['book_number']} · {html.escape(str(first['book_topic']))}</span>
             <span class="book">{html.escape(str(first['book_text']))}</span>
@@ -170,10 +171,40 @@ def main() -> None:
 <body>
   <h1>Сверка структур методички</h1>
   <p class="hint">{len(pending)} пунктов книги без картинки, по 3 кандидата. Отметь «подходит» и нажми «Собрать JSON» — получится файл для применения.</p>
-  <div class="bar"><button id="collect">Собрать JSON</button></div>
+  <div class="bar">
+    <button id="collect">Собрать JSON</button>
+    <label class="hint" style="margin-left:12px"><input type="checkbox" id="onlySure" /> только там, где есть кандидат ≥ 90 %</label>
+    <button id="markSure" style="margin-left:12px;background:#0f766e">Отметить все ≥ 90 %</button>
+    <span id="counter" class="hint" style="margin-left:12px"></span>
+  </div>
   {''.join(rows)}
   <textarea id="out" readonly placeholder="Здесь появится JSON"></textarea>
 <script>
+  const cards = () => [...document.querySelectorAll('.card')];
+  const sure = (card) => Number(card.dataset.best) >= 0.9;
+  function refresh() {{
+    cards().forEach((card) => {{
+      card.style.display = (!document.getElementById('onlySure').checked || sure(card)) ? '' : 'none';
+    }});
+    const marked = cards().filter((c) => c.querySelector('input[type=radio]:checked')).length;
+    document.getElementById('counter').textContent =
+      'уверенных: ' + cards().filter(sure).length + ' из ' + cards().length + ' · отмечено: ' + marked;
+  }}
+  document.getElementById('onlySure').onchange = refresh;
+  document.getElementById('markSure').onclick = () => {{
+    cards().forEach((card) => {{
+      if (!sure(card)) return;
+      const radios = [...card.querySelectorAll('input[type=radio]')];
+      const best = radios.reduce((acc, r) => {{
+        const score = Number(r.closest('label').querySelector('.score').textContent.replace('%', ''));
+        return score > acc.score ? {{ r, score }} : acc;
+      }}, {{ r: null, score: -1 }});
+      if (best.r) {{ best.r.checked = true; }}
+    }});
+    refresh();
+  }};
+  cards().forEach((card) => card.addEventListener('change', refresh));
+  refresh();
   document.getElementById('collect').onclick = () => {{
     const picked = [...document.querySelectorAll('.card')].map((card) => {{
       const checked = card.querySelector('input[type=radio]:checked');
