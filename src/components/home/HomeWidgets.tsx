@@ -77,7 +77,7 @@ function TestsWidget({ page }: WidgetProps) {
           <li key={str(test, "id") || String(i)}>
             <Link
               href={str(test, "id") ? `/tests?open=${encodeURIComponent(str(test, "id"))}` : "/tests"}
-              className="text-sm font-medium text-[var(--text)] hover:text-[var(--primary)] dark:text-slate-200 dark:hover:text-indigo-400"
+              className="inline-flex min-h-[44px] items-center text-sm font-medium text-[var(--text)] hover:text-[var(--primary)] dark:text-slate-200 dark:hover:text-indigo-400"
             >
               {str(test, "title", "name") || "Тест"}
               {str(test, "subject_name") ? <span className="font-normal text-[var(--muted)] dark:text-[var(--muted)]"> · {str(test, "subject_name")}</span> : null}
@@ -85,7 +85,7 @@ function TestsWidget({ page }: WidgetProps) {
           </li>
         ))}
       </ul>
-      <Link href="/tests" className="mt-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-medium text-[var(--primary)] dark:text-indigo-400">
+      <Link href="/tests" className="mt-3 inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-[var(--primary)] dark:text-indigo-400">
         К тестам <ChevronRight className="h-4 w-4" />
       </Link>
     </div>
