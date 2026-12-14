@@ -1,0 +1,201 @@
+"use client";
+
+/**
+ * Разбор завершённой попытки (идея У-747).
+ *
+ * После сдачи экран показывает не только процент, но и каждый вопрос: что
+ * требовалось, что выбрал студент, где правильный вариант, и — по нажатию —
+ * полный ИИ-разбор с визуализацией (формулы, структуры, «почему не ваш
+ * вариант»). Визуальная часть берётся из общего кэша `site_content`: один
+ * разбор на вопрос, а не на студента.
+ *
+ * Почему отдельный экран, а не вкладка попытки: во время контрольной эталон
+ * отдавать нельзя (см. `answer-reveal.ts`), а после сдачи попытка уже
+ * зафиксирована в ведомости — смешивать два режима в одном компоненте опасно.
+ */
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Loader2, RefreshCw } from "lucide-react";
+
+import { api } from "@/lib/api/client";
+import { endpoints } from "@/lib/endpoints";
+import { describeApiError } from "@/lib/errors";
+import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
+
+type ReviewOption = { key: string; label: string; correct?: boolean };
+type ReviewQuestion = {
+  id: string;
+  type: string;
+  text: string;
+  options: ReviewOption[];
+  answer: string | null;
+  answer_display?: string;
+  explanation: string | null;
+  user_answer: string | null;
+  is_correct: boolean | null;
+  answered: boolean;
+  match_right?: string[] | null;
+};
+type ReviewPayload = {
+  attempt: {
+    id: string;
+    test_id: string;
+    percent: number | null;
+    score: number | null;
+    max_score: number | null;
+    finished_at: string | null;
+  };
+  questions: ReviewQuestion[];
+  total: number;
+  wrong: number;
+};
+
+function optionTone(option: ReviewOption, q: ReviewQuestion): string {
+  const chosen = q.user_answer != null && String(q.user_answer).trim() !== "";
+  if (option.correct) return "border-[var(--status-ok-fg)] bg-[color-mix(in_srgb,var(--status-ok-fg)_10%,transparent)]";
+  if (chosen && String(q.user_answer).split(",").map((s) => s.trim()).includes(option.label)) {
+    return "border-[var(--status-err-fg)] bg-[color-mix(in_srgb,var(--status-err-fg)_8%,transparent)]";
+  }
+  return "border-[var(--border)]";
+}
+
+export function AttemptReview({ attemptId }: { attemptId: string }) {
+  const [data, setData] = useState<ReviewPayload | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [onlyWrong, setOnlyWrong] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const result = await api<ReviewPayload>(endpoints.tests.attemptReview(attemptId), { timeoutMs: 30000 });
+    if (result.ok) setData(result.data);
+    else setError(describeApiError(result.error));
+    setLoading(false);
+  }, [attemptId]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const questions = useMemo(() => {
+    if (!data) return [];
+    return onlyWrong ? data.questions.filter((q) => q.is_correct === false) : data.questions;
+  }, [data, onlyWrong]);
+
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <p className="inline-flex items-center gap-2 text-sm text-[var(--muted)]">
+          <Loader2 className="h-4 w-4 animate-spin" /> Собираю разбор…
+        </p>
+      </main>
+    );
+  }
+
+  if (error || !data) {
+    return (
+      <main className="mx-auto max-w-3xl p-6">
+        <h1 className="page-title">Разбор недоступен</h1>
+        <p className="mt-2 text-sm text-[var(--muted)]">{error || "Нет данных"}</p>
+        <div className="mt-4 flex gap-2">
+          <button type="button" className="btn-secondary inline-flex items-center gap-2" onClick={() => void load()}>
+            <RefreshCw className="h-4 w-4" /> Повторить
+          </button>
+          <Link className="btn-secondary" href="/tests">К тестам</Link>
+        </div>
+      </main>
+    );
+  }
+
+  const percent = data.attempt.percent ?? 0;
+  return (
+    <main className="mx-auto max-w-3xl space-y-4 p-6">
+      <header className="card p-5">
+        <h1 className="page-title">Разбор попытки</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">
+          {percent}% · верно {data.attempt.score ?? 0} из {data.attempt.max_score ?? data.total} ·
+          ошибок {data.wrong} из {data.total}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={onlyWrong ? "btn-primary" : "btn-secondary"}
+            onClick={() => setOnlyWrong(true)}
+          >
+            Только ошибки ({data.wrong})
+          </button>
+          <button
+            type="button"
+            className={onlyWrong ? "btn-secondary" : "btn-primary"}
+            onClick={() => setOnlyWrong(false)}
+          >
+            Все вопросы ({data.total})
+          </button>
+          <Link className="btn-secondary" href="/tests">К тестам</Link>
+        </div>
+      </header>
+
+      {questions.length === 0 ? (
+        <p className="card p-5 text-sm text-[var(--muted)]">Здесь ошибок нет — можно открыть «Все вопросы».</p>
+      ) : null}
+
+      {questions.map((q, index) => (
+        <article key={q.id} className="card space-y-3 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <h2 className="text-base font-semibold">
+              {index + 1}. {q.text}
+            </h2>
+            <span
+              className="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"
+              style={{
+                color: q.is_correct === false ? "var(--status-err-fg)" : q.is_correct ? "var(--status-ok-fg)" : "var(--muted)",
+              }}
+            >
+              {q.is_correct === false ? "ошибка" : q.is_correct ? "верно" : "не оценено"}
+            </span>
+          </div>
+
+          {q.options?.length ? (
+            <ul className="space-y-1">
+              {q.options.map((option) => (
+                <li key={option.key} className={`rounded border px-3 py-2 text-sm ${optionTone(option, q)}`}>
+                  {option.label}
+                  {option.correct ? " — верный вариант" : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {q.match_right?.length ? (
+            <p className="text-sm">
+              <span className="text-[var(--muted)]">Правая колонка: </span>
+              {q.match_right.join(" · ")}
+            </p>
+          ) : null}
+
+          {q.user_answer ? (
+            <p className="text-sm">
+              <span className="text-[var(--muted)]">Ваш ответ: </span>
+              {q.user_answer}
+            </p>
+          ) : (
+            <p className="text-sm text-[var(--muted)]">Ответа нет — вопрос пропущен.</p>
+          )}
+
+          {q.explanation ? (
+            <p className="text-sm text-[var(--muted)]">{q.explanation}</p>
+          ) : null}
+
+          <ExplainWithAi
+            question={q.text}
+            chosen={q.user_answer ?? undefined}
+            correct={q.answer_display || q.answer || undefined}
+            options={q.options?.map((option) => option.label)}
+            review
+            fullOnly
+            questionId={q.id}
+          />
+        </article>
+      ))}
+    </main>
+  );
+}

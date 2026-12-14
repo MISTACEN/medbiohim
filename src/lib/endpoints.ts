@@ -79,6 +79,8 @@ export const endpoints = {
       `/tests/attempts/${enc(attemptId)}/answers/${enc(questionId)}/regrade`,
     attemptsFinish: (attemptId: string): string => `/tests/attempts/${enc(attemptId)}/finish`,
     attemptCards: (attemptId: string): string => `/tests/attempts/${enc(attemptId)}/cards`,
+    /** Разбор завершённой попытки: вопросы с эталоном, ответ студента и вердикт. */
+    attemptReview: (attemptId: string): string => `/tests/attempts/${enc(attemptId)}/review`,
     /** «Практика: для вас» — тесты по слабым темам. */
     recommended: (): string => "/tests/recommended",
     /** Случайная задача по химии для виджета на главной. */

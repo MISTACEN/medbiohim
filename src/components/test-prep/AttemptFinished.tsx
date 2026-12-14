@@ -55,6 +55,12 @@ export function AttemptFinished({ page }: { page: AttemptRunnerController }) {
             Проверить: прогон по слабым
           </Link>
         ) : null}
+        {/* У-747: разбор после теста — эталон раскрывается только здесь, после сдачи. */}
+        {attemptId ? (
+          <Link href={`/tests/review/${attemptId}`} className="btn-secondary inline-flex min-h-11 items-center">
+            Разбор ошибок
+          </Link>
+        ) : null}
         <Link href="/tests" className="btn-primary inline-flex">К тестам</Link>
       </div>
     </div></main>

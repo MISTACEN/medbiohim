@@ -533,6 +533,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/labs/game": {
+      "page": "src/app/labs/game/page.tsx",
+      "auth": "public",
+      "maxRequests": 1,
+      "status": "baseline",
+      "note": "игра-модуль: страница только встраивает самостоятельное приложение из public/lab-game, запросов данных не делает"
+    },
     "/labs/simulations": {
       "page": "src/app/labs/simulations/page.tsx",
       "auth": "public",
@@ -616,6 +623,13 @@
       "maxRequests": 8,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/own-quiz": {
+      "page": "src/app/own-quiz/page.tsx",
+      "auth": "user",
+      "maxRequests": 2,
+      "status": "baseline",
+      "note": "свой конспект → тест: список моих тестов при загрузке + генерация по кнопке"
     },
     "/periodic": {
       "page": "src/app/periodic/page.tsx",
@@ -848,6 +862,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/tests/review/[attemptId]": {
+      "page": "src/app/tests/review/[attemptId]/page.tsx",
+      "auth": "user",
+      "maxRequests": 4,
+      "status": "baseline",
+      "note": "У-747: экран разбора завершённой попытки — один запрос разбора (GET /tests/attempts/:id/review), ИИ-разбор вопроса грузится по нажатию и в бюджет страницы не входит"
+    },
     "/tickets": {
       "page": "src/app/tickets/page.tsx",
       "auth": "user",
@@ -938,20 +959,6 @@
       "maxRequests": 35,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
-    },
-    "/labs/game": {
-      "page": "src/app/labs/game/page.tsx",
-      "auth": "public",
-      "maxRequests": 1,
-      "status": "baseline",
-      "note": "игра-модуль: страница только встраивает самостоятельное приложение из public/lab-game, запросов данных не делает"
-    },
-    "/own-quiz": {
-      "page": "src/app/own-quiz/page.tsx",
-      "auth": "user",
-      "maxRequests": 2,
-      "status": "baseline",
-      "note": "свой конспект → тест: список моих тестов при загрузке + генерация по кнопке"
     }
   }
 }
