@@ -15,7 +15,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChevronDown, ChevronUp, Loader2, Send, Sparkles } from "lucide-react";
-import { aiBreakdownCreate, aiBreakdownGet, aiChat, aiCheckAnswer, aiExplain, type AiAnswerCheck, type AiAnswerImage, type AiProvider } from "@/lib/features-api";
+import { aiBreakdownCreate, aiBreakdownGet, aiChat, aiCheckAnswer, type AiAnswerCheck, type AiAnswerImage, type AiProvider } from "@/lib/features-api";
+import { aiExplain } from "@/lib/ai-explain-api";
 import { getTrainerImageUrl } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { getAccountSettings } from "@/lib/settings-api";

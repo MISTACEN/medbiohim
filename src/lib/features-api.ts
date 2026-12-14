@@ -276,27 +276,6 @@ export async function aiBreakdownCreate(questionId: string, force?: boolean) {
   });
 }
 
-/* —— «Объяснить с ИИ»: короткое объяснение вопроса, одно на всех (У-772) —— */
-export type AiExplain = {
-  text: string;
-  /** Текст взят из общего кэша вопроса — модель не звали. */
-  cached: boolean;
-  key: string;
-  stored?: boolean;
-};
-
-/**
- * Объяснение вопроса под кэшем по вопросу: промпт у всех одинаковый
- * (вопрос + мой ответ + эталон), поэтому второй студент получает готовый текст.
- */
-export async function aiExplain(input: { questionId: string; prompt: string; subjectName?: string | null }) {
-  return api<AiExplain>("/ai/explain", {
-    method: "POST",
-    body: JSON.stringify({ question_id: input.questionId, prompt: input.prompt, subject_name: input.subjectName ?? null }),
-    timeoutMs: 90000,
-  });
-}
-
 /* —— Конструктор формул: SMILES/формула → формула, масса, название, синонимы —— */
 export type ChemStructure = {
   input: string;
