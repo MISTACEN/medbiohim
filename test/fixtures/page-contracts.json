@@ -781,9 +781,9 @@
     "/teacher": {
       "page": "src/app/teacher/page.tsx",
       "auth": "teacher",
-      "maxRequests": 21,
+      "maxRequests": 23,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "23 = 21 baseline + 2 на фолбэк «все группы» в форме назначения: админ без области видит список всех групп (GET /groups), иначе форма упирается в «группы не назначены»"
     },
     "/teacher/preview/[id]": {
       "page": "src/app/teacher/preview/[id]/page.tsx",

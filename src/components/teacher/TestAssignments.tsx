@@ -12,6 +12,8 @@ import { useCallback, useEffect, useState } from "react";
 import { BarChart3, CalendarClock, ClipboardList, Download, Loader2, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { describeApiError } from "@/lib/errors";
+import { api } from "@/lib/api";
+import { endpoints } from "@/lib/endpoints";
 import { listQuestionTopics } from "@/lib/api/content";
 import {
   createTestAssignment,
@@ -33,6 +35,9 @@ export function TestAssignments() {
   const [assignments, setAssignments] = useState<TeacherTestAssignment[]>([]);
   const [tests, setTests] = useState<TeacherTestItem[]>([]);
   const [overview, setOverview] = useState<TeacherOverview | null>(null);
+  // Админ без области видит все группы: иначе форма «Назначить тест» упирается
+  // в «вам не назначено ни одной группы», хотя сервер назначать разрешает.
+  const [groupsFallback, setGroupsFallback] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -96,7 +101,18 @@ export function TestAssignments() {
       setTests(catalog.data.items);
       if (!testId && catalog.data.items.length) setTestId(catalog.data.items[0].id);
     }
-    if (summary.ok) setOverview(summary.data);
+    if (summary.ok) {
+      setOverview(summary.data);
+      if (!(summary.data.groups?.length ?? 0)) {
+        // GET /groups для админа отдаёт все активные группы (source: "all").
+        const all: any = await api(endpoints.subjects.groups());
+        const items = (all?.ok ? all.data?.items ?? [] : []) as Array<{ id: string; name?: string | null; code?: string | null; course_number?: number | null }>;
+        if (items.length) {
+          setGroupsFallback(true);
+          setOverview({ ...summary.data, groups: items.map((g) => ({ id: g.id, name: g.name ?? null, code: g.code ?? null, course_number: g.course_number ?? null })) as any });
+        }
+      }
+    }
     if (summary.ok) {
       const roster = await teacherStudents();
       if (roster.ok) setStudents(roster.data.items);
@@ -433,7 +449,7 @@ export function TestAssignments() {
             </div>
           ) : (
           <div>
-            <div className="mb-1 text-xs font-semibold text-slate-600">Группы (только назначенные вам)</div>
+            <div className="mb-1 text-xs font-semibold text-slate-600">{groupsFallback ? "Группы (все активные — вы администратор)" : "Группы (только назначенные вам)"}</div>
             {(overview?.groups?.length ?? 0) === 0 ? (
               <div className="rounded-xl bg-slate-50 p-3 text-sm text-[var(--muted)]">
                 Вам не назначено ни одной группы — попросите администратора в разделе «Преподаватели».
