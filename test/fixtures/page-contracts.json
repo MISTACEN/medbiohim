@@ -760,9 +760,9 @@
     "/subjects/[id]/attestations/[slug]": {
       "page": "src/app/subjects/[id]/attestations/[slug]/page.tsx",
       "auth": "user",
-      "maxRequests": 8,
-      "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "maxRequests": 11,
+      "status": "raised",
+      "note": "8 → 11 (У-811): прогресс аттестации принадлежит пользователю, для ключа хранилища нужен его id через useAuth; статическая поверхность выросла на модуль AuthProvider (me/refresh), в рантайме дополнительных запросов нет — провайдер уже в оболочке"
     },
     "/subjects/[id]/colloquium": {
       "page": "src/app/subjects/[id]/colloquium/page.tsx",
