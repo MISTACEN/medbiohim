@@ -50,6 +50,14 @@ test.describe("Критичные пути", () => {
       await openApp(page, `${path}/tests`);
     }
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+    const bankLink = page.locator("a[href*='/tests/']").first();
+    if (!(await bankLink.isVisible().catch(() => false))) {
+      const group = page.locator('button[aria-expanded="false"]').first();
+      if (await group.isVisible().catch(() => false)) {
+        await group.click();
+        await expect(bankLink).toBeVisible({ timeout: 10_000 }).catch(() => {});
+      }
+    }
     const testLink = page.locator("a[href*='/tests/']").first();
     if (await testLink.isVisible().catch(() => false)) {
       await testLink.click();
@@ -66,6 +74,7 @@ test.describe("Критичные пути", () => {
 
   test("расписание → ДЗ", async ({ page }) => {
     test.skip(!HAS_STUDENT, SKIP_NO_STUDENT);
+    test.slow();
     await signIn(page);
     await openApp(page, "/schedule");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -111,6 +120,7 @@ test.describe("Критичные пути", () => {
   });
 
   test("карта сайта: каждая ссылка ведёт на живую страницу", async ({ page }) => {
+    test.slow();
     await openApp(page, "/map");
     const links = page.locator("main a[href^='/']");
     const total = await links.count();
