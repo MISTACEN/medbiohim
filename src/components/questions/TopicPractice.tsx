@@ -20,6 +20,8 @@ type PracticeQuestion = {
   options?: PracticeOption[];
   /** short — ответ строкой (цифры/слово), choice — варианты. */
   answer_type?: "short" | "long" | "choice";
+  /** Серия провалов по вопросу из user_question_hints: 2+ значит «пора повторить». */
+  wrong_streak?: number;
 };
 type Verdict = {
   status?: "completed" | "in_progress";
@@ -314,6 +316,13 @@ export default function TopicPractice({
           <p className="mt-0.5 text-xs text-[var(--muted)]">
             {marathon ? `Осталось ${items.length - index}` : `Вопрос ${index + 1} из ${items.length}`} · верно {right}
           </p>
+          {/* Подсказка из очереди событий (Том III): вопрос провален дважды подряд.
+              Один провал — случайность, поэтому порог 2 и выше. */}
+          {Number(current?.wrong_streak || 0) >= 2 && (
+            <p className="mt-1 text-[11px] font-semibold text-[var(--status-warn-fg)]" data-testid="retry-hint">
+              Провалил {current?.wrong_streak} раза подряд — разберите разбор и вернитесь к нему
+            </p>
+          )}
           {/* Три ступени вместо одной оценки (Том II): узнавание → воспроизведение →
               применение. Показываем только когда есть что показывать. */}
           {!marathon && levels && levels.solved > 0 && (

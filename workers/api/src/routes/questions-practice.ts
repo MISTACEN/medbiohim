@@ -3,6 +3,7 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { confidenceLabel, nextConfidenceFrom, type ConfidenceLevel } from "../lib/confidence";
 import { emitAnswerEvent } from "../lib/ai-events";
+import { attachHints } from "../lib/question-hints";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
@@ -107,7 +108,7 @@ practice.get("/practice", requireAuth, async (c) => {
         .slice(0, limit);
       // Условие кейса подкладываем одним запросом на весь набор.
       const weakCases = await loadCasesForQuestions(readDb, weakItems.map((item) => item.id));
-      return c.json(ok({ items: attachCases(weakItems, weakCases), mode, limit }, rid));
+      return c.json(ok({ items: await attachHints(readDb, userId, attachCases(weakItems, weakCases)), mode, limit }, rid));
     }
 
     // «Новые» — те, где студент ещё не отвечал верно: иначе тренировка
@@ -187,7 +188,7 @@ practice.get("/practice", requireAuth, async (c) => {
       .filter((item) => item.answer_type === "short" || item.answer_type === "long" ? item.has_answer : item.is_closed && item.options.length > 0)
       .slice(0, limit);
     const cases = await loadCasesForQuestions(readDb, items.map((item) => item.id));
-    return c.json(ok({ items: attachCases(items, cases), mode, limit }, rid));
+    return c.json(ok({ items: await attachHints(readDb, userId, attachCases(items, cases)), mode, limit }, rid));
   } catch (error) {
     console.error("[questions:practice]", error);
     const { body, status } = fail("DB_UNAVAILABLE", "Тренировка недоступна", 503, rid);
