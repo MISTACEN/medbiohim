@@ -35,6 +35,9 @@ type ReviewQuestion = {
   is_correct: boolean | null;
   answered: boolean;
   match_right?: string[] | null;
+  /** Уровень уверенности по этому вопросу (Том II): узнаю / воспроизвожу / применяю. */
+  confidence?: "new" | "recognize" | "reproduce" | "apply";
+  confidence_label?: string;
 };
 type ReviewPayload = {
   attempt: {
@@ -173,6 +176,17 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
                 </li>
               ))}
             </ul>
+          ) : null}
+
+          {q.confidence && q.confidence !== "new" ? (
+            <p className="text-xs text-[var(--muted)]">
+              Уверенность: <span className="font-semibold text-[var(--text)]">{q.confidence_label ?? q.confidence}</span>
+              {q.confidence === "apply"
+                ? " — ошибку разобрали и ответили верно повторно"
+                : q.confidence === "reproduce"
+                  ? " — ответили верно, повторения пока не было"
+                  : " — пока только узнаёте вопрос"}
+            </p>
           ) : null}
 
           {q.match_right?.length ? (

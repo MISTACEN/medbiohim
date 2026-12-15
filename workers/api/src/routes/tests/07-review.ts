@@ -20,6 +20,7 @@ import { requireAuth } from "../../middleware/auth";
 import { UUID, invalid, loadBankQuestionLinks } from "./shared";
 import { createServiceClient } from "../../lib/supabase";
 import { buildReviewQuestions, snapshotQuestionIds } from "../../lib/attempt-review";
+import { confidenceLabel, confidenceOf } from "../../lib/confidence";
 
 import type { TestsRouter } from "./types";
 
@@ -80,6 +81,39 @@ export function registerReviewRoutes(tests: TestsRouter) {
       );
       const wrong = questions.filter((q) => q.is_correct === false).length;
 
+      // Уровни уверенности (Том II): смотрим историю ответов по этим вопросам во
+      // всех сессиях, а не только в этой попытке. Только показ — «узнаю /
+      // воспроизвожу / применяю» — и правило в `lib/confidence.ts`.
+      const questionIds = questions.map((item) => item.id);
+      const historyByQuestion = new Map<string, Array<{ is_correct: boolean | null; answered_at?: string | null }>>();
+      try {
+        if (questionIds.length) {
+          const { data: historyRows } = await db
+            .from("test_preparation_results")
+            .select("question_id,is_correct,answered_at")
+            .eq("user_id", user.id)
+            .in("question_id", questionIds)
+            .not("answered_at", "is", null)
+            .order("answered_at", { ascending: false })
+            .limit(4000);
+          for (const row of (historyRows || []) as any[]) {
+            const key = String(row.question_id || "");
+            if (!key) continue;
+            const bucket = historyByQuestion.get(key) ?? [];
+            bucket.push({ is_correct: row.is_correct, answered_at: row.answered_at });
+            historyByQuestion.set(key, bucket);
+          }
+        }
+      } catch (historyError) {
+        // Без истории разбор всё равно полезен: уровень просто не покажем.
+        console.error("[tests:review:confidence]", historyError instanceof Error ? historyError.message : String(historyError));
+      }
+
+      const withConfidence = questions.map((item) => {
+        const level = confidenceOf(historyByQuestion.get(item.id) ?? []);
+        return { ...item, confidence: level, confidence_label: confidenceLabel(level) };
+      });
+
       return c.json(ok({
         attempt: {
           id: attempt.id,
@@ -91,7 +125,7 @@ export function registerReviewRoutes(tests: TestsRouter) {
           started_at: attempt.started_at,
           finished_at: attempt.finished_at,
         },
-        questions,
+        questions: withConfidence,
         total: questions.length,
         wrong,
         revealed: true,

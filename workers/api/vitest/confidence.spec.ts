@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+
+/**
+ * Уровни уверенности (Том II): «узнаю / воспроизвожу / применяю».
+ *
+ * Правило легко сделать нечестным в обе стороны: разобранная ошибка не должна
+ * навсегда портить уровень, а один угаданный ответ не должен его поднимать.
+ */
+import {
+  APPLY_STREAK,
+  CONFIDENCE_LABELS,
+  confidenceLabel,
+  confidenceOf,
+  type ConfidenceAnswer,
+} from "../src/lib/confidence";
+
+const at = (n: number) => `2026-12-${String(10 + n).padStart(2, "0")}T10:00:00Z`;
+const wrong = (n: number): ConfidenceAnswer => ({ is_correct: false, answered_at: at(n) });
+const right = (n: number): ConfidenceAnswer => ({ is_correct: true, answered_at: at(n) });
+
+describe("уверенность: уровни по истории ответов", () => {
+  it("нет ответов — «не пробовал»", () => {
+    expect(confidenceOf([])).toBe("new");
+    expect(confidenceOf(null as unknown as ConfidenceAnswer[])).toBe("new");
+  });
+
+  it("один верный ответ — воспроизводит, но не применяет", () => {
+    expect(confidenceOf([right(1)])).toBe("reproduce");
+  });
+
+  it("один неверный ответ — только узнаёт", () => {
+    expect(confidenceOf([wrong(1)])).toBe("recognize");
+  });
+
+  it("ошибка, потом верно — применяет (разобрался, а не угадал)", () => {
+    expect(confidenceOf([wrong(1), right(2)])).toBe("apply");
+    expect(CONFIDENCE_LABELS.apply).toBe("применяю");
+  });
+
+  it("неверный последний ответ опускает уровень, даже если раньше было верно", () => {
+    expect(confidenceOf([right(1), wrong(2)])).toBe("recognize");
+  });
+
+  it("порядок аргументов не важен: функция сортирует по времени сама", () => {
+    expect(confidenceOf([right(2), wrong(1)])).toBe("apply");
+  });
+
+  it("несколько верных подряд без ошибки — воспроизводит, осторожность осознанная", () => {
+    expect(confidenceOf([right(1), right(2), right(3)])).toBe("reproduce");
+    expect(APPLY_STREAK).toBe(1);
+  });
+
+  it("null-вердикт (не проверено) не считается ни верным, ни неверным", () => {
+    // Последний ответ не проверен — показываем «узнаю», а не «применяю».
+    expect(confidenceOf([{ is_correct: null, answered_at: at(3) }, right(1)])).toBe("recognize");
+  });
+
+  it("пустые записи не ломают расчёт", () => {
+    expect(confidenceOf([{} as ConfidenceAnswer])).toBe("recognize");
+    expect(confidenceLabel("new")).toBe("не пробовал");
+  });
+});
