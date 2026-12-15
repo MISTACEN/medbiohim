@@ -3,7 +3,8 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { AGENT_ROLE_PRESETS, resolveActionDecision, validatePassport } from "../lib/agent-passport";
-import { buildWeekPlan, type TopicStat } from "../lib/week-plan";
+import { buildWeekPlan, deadlinesFromSchedule, type TopicStat } from "../lib/week-plan";
+import { PREP_KINDS } from "./study-prep";
 
 /**
  * «Паспорт агента» (Том IV): явная договорённость студента со своим ИИ-агентом.
@@ -110,7 +111,21 @@ agents.get("/week-plan", async (c) => {
     }
   }
 
-  const plan = buildWeekPlan({ topics: stats });
+  // Дедлайны — из расписания: аттестации и контрольные следующей недели. Без них
+  // паспорт методиста обещал бы доступ к расписанию, а план его не использовал.
+  const today = new Date().toISOString().slice(0, 10);
+  const horizon = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const { data: events } = await db
+    .from("schedule_entries")
+    .select("date,start_time,event_kind,subject_name,is_cancelled")
+    .gte("date", today)
+    .lte("date", horizon)
+    .in("event_kind", [...PREP_KINDS])
+    .order("date", { ascending: true })
+    .limit(40);
+  const deadlines = deadlinesFromSchedule(events);
+
+  const plan = buildWeekPlan({ topics: stats, deadlines });
 
   // Аудит прогона: по нему считается дневной предел паспорта.
   const run = (async () => {

@@ -60,6 +60,25 @@ const whyText = (stat: TopicStat): string => {
 const taskTitle = (stat: TopicStat): string =>
   stat.total <= 0 ? `Начать тему: ${stat.title}` : `Разобрать ошибки: ${stat.title}`;
 
+/**
+ * Расписание → дедлайны плана.
+ *
+ * Берём только то, к чему готовятся: коллоквиум, контрольная, зачёт, экзамен.
+ * Отменённое не берём вовсе — дедлайн, которого не будет, сбивает план сильнее,
+ * чем отсутствие дедлайна.
+ */
+export function deadlinesFromSchedule(rows: Array<Record<string, any>> | null | undefined): Deadline[] {
+  const result: Deadline[] = [];
+  for (const row of rows || []) {
+    if (!row || row.is_cancelled) continue;
+    const date = String(row.date ?? "").slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+    const time = /^\d{2}:\d{2}/.test(String(row.start_time ?? "")) ? String(row.start_time).slice(0, 5) : "09:00";
+    result.push({ title: String(row.subject_name || "Аттестация"), at: `${date}T${time}:00Z` });
+  }
+  return result;
+}
+
 /** Дата дедлайна, если он попадает в окно недели. */
 function deadlineDay(deadline: Deadline, start: Date): number | null {
   const at = new Date(deadline.at);
