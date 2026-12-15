@@ -178,7 +178,10 @@ export async function withAiCall<T>(
       provider: seen?.provider ?? null,
       model: seen?.model ?? null,
       latencyMs: now() - started,
-      metadata: seen?.metadata,
+      // Контекст вызова (например `question_id` для метрики полезности разбора)
+      // обязан дожить до журнала: раньше поле затиралось метаданными ответа
+      // провайдера, которых обычно нет, и успешные вызовы теряли вопрос.
+      metadata: seen?.metadata ? { ...(usage.metadata ?? {}), ...seen.metadata } : usage.metadata,
     }, options.client);
     return result;
   } catch (error) {
