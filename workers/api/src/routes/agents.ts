@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import { AGENT_ROLE_PRESETS, passportAllowsAction, validatePassport } from "../lib/agent-passport";
+import { AGENT_ROLE_PRESETS, resolveActionDecision, validatePassport } from "../lib/agent-passport";
 import { buildWeekPlan, type TopicStat } from "../lib/week-plan";
 
 /**
@@ -42,17 +42,9 @@ agents.get("/week-plan", async (c) => {
   const user = c.get("user");
   const db = c.get("supabase");
 
-  const { data: passports, error: passportsError } = await db
-    .from("agent_passports")
-    .select("id,role,is_active,allowed_actions,allowed_data,limits")
-    .eq("owner_id", user.id)
-    .eq("role", "methodist");
-  if (passportsError) {
-    const { body, status } = fail("INTERNAL", "Не удалось прочитать паспорта", 500, rid);
-    return c.json(body, status as 500);
-  }
-  const rows = (passports || []) as any[];
-  const decision = passportAllowsAction(rows, {
+  // Предел и права решает один вход (resolveActionDecision): счётчик в маршруте
+  // не забывается, потому что его там нет.
+  const decision = await resolveActionDecision(db, user.id, {
     role: "methodist",
     actions: ["explain"],
     data: ["own_answers", "schedule"],

@@ -13,6 +13,7 @@ import {
   AGENT_ROLES,
   DEFAULT_AGENT_LIMITS,
   passportAllowsCheck,
+  resolveActionDecision,
   rolePreset,
   validatePassport,
 } from "../src/lib/agent-passport";
@@ -172,6 +173,45 @@ describe("паспорт агента: проверка", () => {
 
   it("шаблон по неизвестной роли не выдумывается", () => {
     expect(rolePreset("маг")).toBeNull();
+  });
+
+  // Фейк базы: ровно те цепочки, которые использует resolveActionDecision.
+  const fakeDb = (passports: any[], runs: number) => {
+    const chain = (result: any) => {
+      const builder: any = {
+        select: () => builder,
+        eq: () => builder,
+        gte: () => builder,
+        then: (resolve: any) => resolve(result),
+      };
+      return builder;
+    };
+    return {
+      from: (table: string) => chain(
+        table === "agent_passports"
+          ? { data: passports, error: null }
+          : { data: null, count: runs, error: null },
+      ),
+    };
+  };
+
+  it("общий вход считает предел по прогонам за сутки", async () => {
+    const methodist = { id: "m1", role: "methodist", is_active: true, allowed_actions: ["explain"], allowed_data: ["own_answers", "schedule"], limits: { requests_per_day: 2, questions_per_run: 5 } };
+    const query = { role: "methodist" as const, actions: ["explain"], data: ["own_answers", "schedule"] };
+    expect((await resolveActionDecision(fakeDb([methodist], 1), "u1", query)).allowed).toBe(true);
+    const exhausted = await resolveActionDecision(fakeDb([methodist], 2), "u1", query);
+    expect(exhausted).toMatchObject({ allowed: false, reason: "limit" });
+  });
+
+  it("общий вход: нет паспорта — no_passport, без обращения к счётчику", async () => {
+    const decision = await resolveActionDecision(fakeDb([], 0), "u1", { role: "methodist", actions: ["explain"], data: ["own_answers"] });
+    expect(decision).toMatchObject({ allowed: false, reason: "no_passport" });
+  });
+
+  it("общий вход: база недоступна — no_passport, а не падение маршрута", async () => {
+    const broken = { from: () => { throw new Error("нет связи"); } };
+    const decision = await resolveActionDecision(broken, "u1", { role: "verifier", actions: ["check"], data: ["own_answers"] });
+    expect(decision).toMatchObject({ allowed: false, reason: "no_passport" });
   });
 
   it("словари ролей и действий непустые и совпадают по ключам с планом", () => {

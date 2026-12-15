@@ -167,6 +167,40 @@ export function passportAllowsCheck(passports: PassportRow[], runsToday = 0): Ch
  * тестом: сбой чтения паспортов не должен блокировать проверку (паспорт — новая
  * функция, и её поломка не имеет права отключить старую).
  */
+/**
+ * Полное решение исполнителя: паспорта владельца + прогоны за сутки + правило.
+ *
+ * Дневной предел обязан считаться здесь, а не в маршруте: пропущенный счётчик —
+ * тихая дыра (на проде план отдавался сверх «1 в сутки», потому что маршрут считал
+ * сам и забыл). Один вход — одно правило, и оно покрыто тестом.
+ */
+export async function resolveActionDecision(db: any, userId: string, query: ActionQuery): Promise<CheckDecision> {
+  if (!db || !userId) return { allowed: false, reason: "no_passport", message: "Нет данных о паспортах" };
+  try {
+    const { data: passports, error } = await db
+      .from("agent_passports")
+      .select("id,role,is_active,allowed_actions,allowed_data,limits")
+      .eq("owner_id", userId)
+      .eq("role", query.role);
+    if (error) {
+      console.warn("[agent-passport:read]", error.message || error);
+      return { allowed: false, reason: "no_passport", message: "Паспорта недоступны" };
+    }
+    const rows = (passports || []) as PassportRow[];
+    if (!rows.length) return passportAllowsAction(rows, query, 0);
+    const since = new Date(Date.now() - 24 * 3600000).toISOString();
+    const { count } = await db
+      .from("agent_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", since);
+    return passportAllowsAction(rows, query, Number(count ?? 0));
+  } catch (error) {
+    console.warn("[agent-passport:read]", error instanceof Error ? error.message : "unavailable");
+    return { allowed: false, reason: "no_passport", message: "Паспорта недоступны" };
+  }
+}
+
 export async function loadCheckDecision(db: any, userId: string): Promise<CheckDecision> {
   if (!db || !userId) return { allowed: false, reason: "no_passport", message: "Нет данных о паспортах" };
   try {
