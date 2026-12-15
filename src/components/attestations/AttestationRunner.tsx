@@ -22,6 +22,8 @@ import { RichChemText } from "@/components/chemistry/RichChemText";
 import type { Attestation, AttestationItem, AttestationType } from "@/types/attestations";
 import { ATTESTATION_TYPE_LABELS } from "@/types/attestations";
 import { FullPassBlock } from "@/components/attestations/FullPassBlock";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { attestationStorageKey, parseAttestationProgress, serializeAttestationProgress } from "@/lib/attestation-storage";
 
 type Progress = {
   read: string[];
@@ -46,7 +48,10 @@ function itemLabel(item: AttestationItem) {
 }
 
 export default function AttestationRunner({ attestation }: { attestation: Attestation }) {
-  const storageKey = `attestation-progress:${attestation.subject_slug}:${attestation.slug}`;
+  // Ключ с пользователем (У-811): на общем компьютере двое не должны видеть чужие
+  // «решено» и чужие черновики. До входа — своя гостевая полка.
+  const { user } = useAuth();
+  const storageKey = attestationStorageKey(attestation.subject_slug, attestation.slug, user?.id);
   const [progress, setProgress] = useState<Progress>(EMPTY);
   const [stageIndex, setStageIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number[]>>({});
@@ -56,30 +61,29 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    // Смена пользователя (ключ сменился) — читаем его полку заново: чужие «решено»
+    // и черновики не подхватываются, а своя работа восстанавливается после обновления.
+    let raw: string | null = null;
     try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<Progress>;
-        setProgress({
-          read: Array.isArray(parsed.read) ? parsed.read : [],
-          correct: Array.isArray(parsed.correct) ? parsed.correct : [],
-          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-        });
-      }
+      raw = localStorage.getItem(storageKey);
     } catch {
       /* localStorage may be unavailable — progress stays in memory */
     }
+    const saved = parseAttestationProgress(raw);
+    setProgress({ read: saved.read, correct: saved.correct, tasks: saved.tasks });
+    setAnswers(saved.answers);
+    setDrafts(saved.drafts);
     setHydrated(true);
   }, [storageKey]);
 
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(progress));
+      localStorage.setItem(storageKey, serializeAttestationProgress({ ...progress, answers, drafts }));
     } catch {
       /* ignore quota / privacy mode */
     }
-  }, [progress, storageKey, hydrated]);
+  }, [progress, answers, drafts, storageKey, hydrated]);
 
   const stages = useMemo(() => attestation.stages || [], [attestation.stages]);
   const stage = stages[stageIndex];
