@@ -35,6 +35,26 @@ export function restoreCollectionPayload<T>(response: any): T | null {
 
 export type LoadCollectionOptions = { signal?: AbortSignal };
 
+/** Каталог тестов из API для legacy-экрана MC. */
+export async function fetchTestsCatalog(): Promise<any[] | null> {
+  try {
+    const result = await api<any>(endpoints.tests.list("limit=500"));
+    return result.ok && Array.isArray(result.data?.items) ? result.data.items : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Вопросы теста в режиме учебного банка (эталоны разрешает сервер). */
+export async function fetchTestBank(testId: string): Promise<any | null> {
+  try {
+    const result = await api<any>(endpoints.tests.detail(testId, "view=bank&mode=solution"));
+    return result.ok ? result.data : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Чтение набора из API; при недоступности — статический JSON. */
 export async function loadCollection<T>(
   key: string,

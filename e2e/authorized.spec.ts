@@ -39,7 +39,7 @@ test.describe("Авторизованный smoke", () => {
     await expect(page.locator("aside.app-sidebar")).toBeVisible();
     await expect(page.getByRole("button", { name: "Выйти" })).toBeVisible();
     await page.getByRole("button", { name: "Выйти" }).click();
-    await expect(page.getByRole("link", { name: "Войти" })).toBeVisible({ timeout: 10000 });
+    await expect(page.getByRole("link", { name: "Войти" }).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("студенту: расписание и тесты без error boundary", async ({ page }) => {

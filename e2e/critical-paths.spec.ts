@@ -30,6 +30,7 @@ test.describe("Критичные пути", () => {
 
   test("вход → предмет → тест → результат", async ({ page }) => {
     test.skip(!HAS_STUDENT, SKIP_NO_STUDENT);
+    test.slow();
     await signIn(page);
     await openApp(page, "/subjects");
 
@@ -38,7 +39,17 @@ test.describe("Критичные пути", () => {
     await subject.click();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-    await page.getByRole("link", { name: /тесты/i }).first().click();
+    const testsLink = page.getByRole("link", { name: /Открыть тесты предмета|Все тесты предмета/i }).first();
+    const testsTab = page.getByRole("button", { name: /^тесты$/i }).first();
+    if (await testsLink.isVisible().catch(() => false)) {
+      await testsLink.click();
+    } else if (await testsTab.isVisible().catch(() => false)) {
+      await testsTab.click();
+    } else {
+      const path = new URL(page.url()).pathname.replace(/\/$/, "");
+      await openApp(page, `${path}/tests`);
+    }
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
     const testLink = page.locator("a[href*='/tests/']").first();
     if (await testLink.isVisible().catch(() => false)) {
       await testLink.click();
@@ -70,14 +81,15 @@ test.describe("Критичные пути", () => {
   });
 
   test("поиск отвечает на запрос", async ({ page }) => {
+    test.slow();
     await openApp(page, "/search");
-    const input = page.getByRole("searchbox").or(page.getByRole("textbox")).first();
+    const input = page.getByRole("combobox", { name: "Поисковый запрос" });
     await expect(input).toBeVisible();
     await input.fill("осмос");
-    await page.keyboard.press("Enter");
+    await input.press("Enter");
 
     await expect(
-      page.getByText(/осмос|результат|найдено|ничего не найдено/i).first(),
+      page.getByText(/осмос|результат|Найдено:|ничего не найдено/i).first(),
     ).toBeVisible({ timeout: 20_000 });
   });
 

@@ -198,7 +198,7 @@ export function legacyTestFeedAvailable(slug?: string | null): boolean {
 }
 
 import { fetchContentJson } from "./content-json";
-import { loadCollection, restoreCollectionPayload } from "./collectionContent";
+import { fetchTestBank, fetchTestsCatalog, loadCollection, restoreCollectionPayload } from "./collectionContent";
 
 export { restoreCollectionPayload };
 
@@ -229,10 +229,107 @@ export function loadHobaExtra() {
 export function loadParasitologyBank() {
   return getCollection<PortalMatchingBank>("portal:parasitology-tests", "/content/portals/parasitology-tests.json");
 }
-export function loadMcIndex() {
+const LEGACY_MC_SUBJECTS: Record<string, string> = {
+  chemistry_organic_physical: "chemistry",
+  organic_chemistry: "chemistry",
+  inorganic_chemistry: "inorganic",
+};
+
+type LegacyMcCatalogEntry = PortalMcIndexEntry & { apiId: string };
+let legacyMcCatalog: Promise<LegacyMcCatalogEntry[] | null> | null = null;
+
+async function loadLegacyMcCatalog(): Promise<LegacyMcCatalogEntry[] | null> {
+  if (!legacyMcCatalog) {
+    legacyMcCatalog = (async () => {
+      const items = await fetchTestsCatalog();
+      if (!items) return null;
+      const entries = items
+        .filter((item) => String(item.source_key || "").startsWith("portal_mc_test:"))
+        .map((item) => {
+          const id = String(item.source_key).slice("portal_mc_test:".length);
+          const slug = String(item.subject_slug || "");
+          return {
+            id,
+            title: String(item.title || id),
+            subject: String(item.subject_name || slug),
+            subjectId: LEGACY_MC_SUBJECTS[slug] || slug,
+            topic: "",
+            count: Number(item.questions_count) || 0,
+            apiId: String(item.id),
+            order: Number(item.order_index) || 0,
+          };
+        })
+        .sort((a, b) => a.order - b.order)
+        .map(({ order: _order, ...entry }) => entry);
+      return entries.length ? entries : null;
+    })();
+  }
+  return legacyMcCatalog;
+}
+
+export async function loadMcIndex(): Promise<PortalMcIndex> {
+  const entries = await loadLegacyMcCatalog();
+  if (entries) return { tests: entries.map(({ apiId: _apiId, ...entry }) => entry) };
   return getJson<PortalMcIndex>("/content/portals/mc-index.json");
 }
-export function loadMcTest(id: string) {
+
+function mapLegacyQuestion(q: any): PortalMcQuestion | null {
+  const options = Array.isArray(q?.options)
+    ? q.options.map((opt: any) => (typeof opt === "string" ? opt : String(opt?.label ?? opt?.text ?? "")))
+    : [];
+  const answerIndexes = Array.isArray(q?.answer_indexes)
+    ? q.answer_indexes.map(Number).filter(Number.isInteger)
+    : [];
+  const answer = typeof q?.answer === "string" ? q.answer : "";
+  const isText = q?.is_closed === false || q?.type === "short_answer" || q?.type === "open" || options.length === 0;
+  const media = Array.isArray(q?.media) && q.media[0]?.url ? String(q.media[0].url) : undefined;
+  if (isText) {
+    const textAnswer = answer || (answerIndexes.length ? options[answerIndexes[0]] : "");
+    if (!textAnswer) return null;
+    return {
+      id: q.id,
+      text: String(q.text || ""),
+      options: [],
+      kind: "text",
+      answer: textAnswer,
+      acceptedAnswers: answer ? [answer] : undefined,
+      note: q.explanation ?? undefined,
+      image: media,
+    };
+  }
+  if (!answerIndexes.length) return null;
+  return {
+    id: q.id,
+    text: String(q.text || ""),
+    options,
+    kind: "choice",
+    correct: answerIndexes[0],
+    answer: answer || options[answerIndexes[0]],
+    note: q.explanation ?? undefined,
+    image: media,
+  };
+}
+
+export async function loadMcTest(id: string): Promise<PortalMcTest> {
+  const catalog = await loadLegacyMcCatalog();
+  const entry = catalog?.find((item) => item.id === id);
+  if (entry) {
+    const detail = await fetchTestBank(entry.apiId);
+    const rows = Array.isArray(detail?.questions) ? detail.questions : [];
+    const questions = rows.map(mapLegacyQuestion).filter(Boolean) as PortalMcQuestion[];
+    if (questions.length) {
+      const test = detail.test || {};
+      return {
+        id,
+        title: String(test.title || entry.title),
+        subject: String(test.subject_name || entry.subject),
+        subjectId: entry.subjectId,
+        course: test.course_number ?? null,
+        semester: test.semester ?? null,
+        questions,
+      };
+    }
+  }
   return getJson<PortalMcTest>(`/content/portals/mc-${id}.json`);
 }
 

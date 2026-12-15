@@ -578,9 +578,9 @@
     "/library": {
       "page": "src/app/library/page.tsx",
       "auth": "user",
-      "maxRequests": 11,
+      "maxRequests": 12,
       "status": "baseline",
-      "note": "baseline +2: чтение медиа-индекса через /content-collections с запасным статическим путём (2026-12-15)"
+      "note": "baseline +3: медиа-индекс через /content-collections и legacy MC через /tests (2026-12-15)"
     },
     "/login": {
       "page": "src/app/login/page.tsx",
@@ -732,9 +732,9 @@
     "/study": {
       "page": "src/app/study/page.tsx",
       "auth": "user",
-      "maxRequests": 24,
+      "maxRequests": 25,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +1: legacy MC читает каталог и банки через /tests (2026-12-15)"
     },
     "/study/import": {
       "page": "src/app/study/import/page.tsx",
@@ -753,9 +753,9 @@
     "/subjects/[id]": {
       "page": "src/app/subjects/[id]/page.tsx",
       "auth": "user",
-      "maxRequests": 35,
+      "maxRequests": 36,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +1: legacy MC читает каталог и банки через /tests (2026-12-15)"
     },
     "/subjects/[id]/attestations/[slug]": {
       "page": "src/app/subjects/[id]/attestations/[slug]/page.tsx",
