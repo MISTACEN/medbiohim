@@ -76,7 +76,13 @@ export function parseOralVerdict(raw: string): OralVerdict | null {
 }
 
 /** Второе мнение по тестовому вопросу: вердикт независимого арбитра. */
-export type AnswerCheck = { verdict: "key" | "user" | "both"; correct: string; why: string };
+export type AnswerCheck = {
+  verdict: "key" | "user" | "both";
+  correct: string;
+  why: string;
+  /** Дословная цитата эталона от модели. Проверяется отдельно на сервере. */
+  quote: string;
+};
 
 /**
  * Разбор ответа арбитра. Модель просят отдать строгий JSON, но маленькие
@@ -89,7 +95,7 @@ export function parseAnswerCheck(raw: string): AnswerCheck | null {
   const end = text.lastIndexOf("}");
   if (start < 0 || end <= start) return null;
   try {
-    const parsed = JSON.parse(text.slice(start, end + 1)) as { correct?: unknown; verdict?: unknown; why?: unknown };
+    const parsed = JSON.parse(text.slice(start, end + 1)) as { correct?: unknown; verdict?: unknown; why?: unknown; quote?: unknown };
     const verdict = String(parsed.verdict || "").trim().toLowerCase();
     const normalized = /both|оба|неверн/.test(verdict) ? "both"
       : /user|студент|your/.test(verdict) ? "user"
@@ -100,6 +106,9 @@ export function parseAnswerCheck(raw: string): AnswerCheck | null {
       verdict: normalized,
       correct: String(parsed.correct || "").slice(0, 200).trim(),
       why: String(parsed.why || "").slice(0, 600).trim(),
+      // Цитату не обрезаем по смыслу, но и не тащим целиком: 600 знаков хватает
+      // на 1–2 предложения эталона, а лишнее отсекается при проверке.
+      quote: String(parsed.quote || "").slice(0, 600).trim(),
     };
   } catch {
     return null;

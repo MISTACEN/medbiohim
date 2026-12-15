@@ -320,8 +320,7 @@ ai.post("/check-answer", requireAuth, async (c) => {
     }
     // Модель охотно выдумывает красивые цитаты: принимаем только ту, что
     // дословно есть в эталоне. Не нашлась — вердикт без ссылки, а не с ложной.
-    const quoted = parsed as typeof parsed & { quote?: unknown };
-    const withCitation = attachCitation({ ...quoted, quote: (parsed as any).quote }, reference);
+    const withCitation = attachCitation(parsed, reference);
     return c.json(ok({ ...withCitation, provider: result.provider, model: result.model }, rid));
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown";
