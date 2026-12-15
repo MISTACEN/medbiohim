@@ -15,12 +15,13 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Loader2, RefreshCw } from "lucide-react";
+import { FileDown, Loader2, RefreshCw } from "lucide-react";
 
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
+import { printAttemptPdf } from "@/lib/tests/exportAttempt";
 
 type ReviewOption = { key: string; label: string; correct?: boolean };
 type ReviewQuestion = {
@@ -144,6 +145,11 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
             </Link>
           ) : null}
           <Link className="btn-secondary" href="/tests">К тестам</Link>
+          {/* У-794: весь разбор — в PDF системной печатью; фильтр экрана («только
+              ошибки») на файл не влияет, преподавателю уходит вся попытка. */}
+          <button type="button" className="btn-secondary inline-flex items-center gap-2" onClick={() => printAttemptPdf(data)}>
+            <FileDown className="h-4 w-4" /> Экспорт в PDF
+          </button>
         </div>
       </header>
 
