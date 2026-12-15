@@ -1,14 +1,26 @@
 "use client";
 
 /** Результаты поиска: конспекты портала, пустое состояние и карточки. */
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen, Eye, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OPEN_LABEL, TYPE_ICON, TYPE_LABEL, searchMetaLabel } from "@/components/search/model";
 import type { SearchState } from "@/components/search/useSearchPage";
 
 export function SearchResults({ page }: { page: SearchState }) {
   const { items, lectureHits, partial } = page;
+  // Preview выбранного результата (OS-02, Том VII): на широком экране справа
+  // от списка — панель с полным фрагментом, ответом и ссылками. Активный
+  // результат — тот, на который навели мышь или увели фокус с клавиатуры;
+  // по умолчанию первый. На узком экране панель скрыта — там всё это и так
+  // в карточке.
+  const [activeIdx, setActiveIdx] = useState(0);
+  useEffect(() => {
+    if (activeIdx >= items.length) setActiveIdx(0);
+  }, [items.length, activeIdx]);
+  const preview = items.length > 0 ? items[Math.min(activeIdx, items.length - 1)] : null;
+  const PreviewIcon = preview ? TYPE_ICON[preview.type] || BookOpen : BookOpen;
 
   return (
     <>
@@ -75,13 +87,19 @@ export function SearchResults({ page }: { page: SearchState }) {
         </div>
       )}
 
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
       <ul className="space-y-3">
-        {items.map((hit) => {
+        {items.map((hit, index) => {
           const Icon = TYPE_ICON[hit.type] || BookOpen;
           return (
             <li
               key={hit.type + hit.id}
-              className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition hover:border-[var(--primary)]/40"
+              onMouseEnter={() => setActiveIdx(index)}
+              onFocus={() => setActiveIdx(index)}
+              className={
+                "rounded-2xl border bg-[var(--card)] p-4 shadow-sm transition hover:border-[var(--primary)]/40 " +
+                (index === activeIdx ? "border-[var(--primary)]/60" : "border-[var(--border)]")
+              }
             >
               <div className="flex items-start gap-3">
                 <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
@@ -128,6 +146,59 @@ export function SearchResults({ page }: { page: SearchState }) {
           );
         })}
       </ul>
+
+      {preview && (
+        <aside
+          aria-label="Предпросмотр результата"
+          data-testid="search-preview"
+          className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm lg:block"
+        >
+          <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Предпросмотр
+          </p>
+          <div className="mb-2 flex items-start gap-2.5">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
+              <PreviewIcon className="h-4 w-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold leading-snug">{preview.title}</p>
+              <p className="mt-0.5 text-xs text-[var(--muted)]">
+                {preview.type_label || TYPE_LABEL[preview.type] || preview.type}
+                {searchMetaLabel(preview.subject) ? " · " + searchMetaLabel(preview.subject) : ""}
+                {searchMetaLabel(preview.topic) ? " · " + searchMetaLabel(preview.topic) : ""}
+              </p>
+            </div>
+          </div>
+          {preview.snippet && (
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--muted)]">{preview.snippet}</p>
+          )}
+          {preview.answer && (preview.type === "question" || preview.type === "ticket") && (
+            <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
+              <p className="mb-1 text-xs font-semibold text-[var(--muted)]">Ответ</p>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed">{preview.answer}</p>
+            </div>
+          )}
+          <div className="mt-3 flex flex-wrap gap-3">
+            <Link href={preview.href} className="text-sm font-semibold text-[var(--primary)] hover:underline">
+              {OPEN_LABEL[preview.type] || "Открыть раздел →"}
+            </Link>
+            <Link
+              href="/tutor"
+              className="text-sm text-[var(--muted)] hover:text-[var(--primary)]"
+              onClick={() => {
+                try {
+                  sessionStorage.setItem("tutor_prefill", preview.title);
+                } catch {
+                  /* ignore */
+                }
+              }}
+            >
+              Спросить тьютора
+            </Link>
+          </div>
+        </aside>
+      )}
+      </div>
     </>
   );
 }
