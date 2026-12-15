@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
  * Если это сломать, студент получит подсказку по вопросу, который давно закрыл,
  * и перестанет ей верить.
  */
-import { hintRows, wrongStreaks, type AiEventRow } from "../src/lib/ai-events";
+import { answerEventsFromResults, hintRows, wrongStreaks, type AiEventRow } from "../src/lib/ai-events";
 
 const U = "11111111-1111-4111-8111-111111111111";
 const Q = "aaaaaaaa-1111-4111-8111-111111111111";
@@ -77,6 +77,35 @@ describe("серии провалов по вопросу", () => {
   it("мусорные строки игнорируются", () => {
     const s = wrongStreaks([{ kind: "answer_wrong" }, { kind: "answer_wrong", user_id: U }, ev("answer_right", "2026-12-15T10:00:00Z")]);
     expect(hintRows(s)).toEqual([]);
+  });
+
+  it("ответ теста приводится к событию того же правила", () => {
+    const events = answerEventsFromResults([
+      { user_id: U, question_id: Q, is_correct: false, answered_at: "2026-12-15T10:00:00Z" },
+      { user_id: U, question_id: Q, is_correct: true, answered_at: "2026-12-15T10:05:00Z" },
+    ]);
+    expect(events.map((e) => e.kind)).toEqual(["answer_wrong", "answer_right"]);
+  });
+
+  it("серия собирается из практикума и теста вместе", () => {
+    // Провал в практике + провал в тесте = два подряд, хотя пути записи разные.
+    const practice = [ev("answer_wrong", "2026-12-15T10:00:00Z")];
+    const tested = answerEventsFromResults([
+      { user_id: U, question_id: Q, is_correct: false, answered_at: "2026-12-15T09:00:00Z" },
+    ]);
+    expect(hintRows(wrongStreaks([...practice, ...tested]))).toEqual([{ user_id: U, question_id: Q, wrong_streak: 2 }]);
+  });
+
+  it("верный ответ в тесте обнуляет серию практикума", () => {
+    const practice = [ev("answer_wrong", "2026-12-15T10:00:00Z"), ev("answer_wrong", "2026-12-15T10:05:00Z")];
+    const tested = answerEventsFromResults([
+      { user_id: U, question_id: Q, is_correct: true, answered_at: "2026-12-15T11:00:00Z" },
+    ]);
+    expect(hintRows(wrongStreaks([...practice, ...tested]))).toEqual([]);
+  });
+
+  it("строки без времени или пары отбрасываются", () => {
+    expect(answerEventsFromResults([{ user_id: U }, { question_id: Q }, {}])).toEqual([]);
   });
 
   it("порог подсказки можно поднять", () => {

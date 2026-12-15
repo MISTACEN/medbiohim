@@ -59,6 +59,26 @@ export function emitAnswerEvent(
   });
 }
 
+/**
+ * Ответ в тесте → событие для того же правила.
+ *
+ * Практикум пишет `ai_events`, тесты — в `test_preparation_results`; пока это
+ * два пути, серия провалов видела только практикум. Приводим строку попытки к
+ * тому же виду: тогда серия считается по единой истории, без второго правила.
+ */
+export function answerEventsFromResults(
+  rows: Array<{ user_id?: string | null; question_id?: string | null; is_correct?: boolean | null; answered_at?: string | null }>,
+): AiEventRow[] {
+  return (rows || [])
+    .filter((row) => row && row.user_id && row.question_id && row.answered_at)
+    .map((row) => ({
+      kind: row.is_correct === true ? "answer_right" : "answer_wrong",
+      user_id: String(row.user_id),
+      question_id: String(row.question_id),
+      created_at: String(row.answered_at),
+    }));
+}
+
 /** Событие из базы в том виде, в каком его разбирает воркер. */
 export type AiEventRow = {
   id?: string;

@@ -8,7 +8,7 @@
  */
 import type { Env } from "../env";
 import { createServiceClient } from "../lib/supabase";
-import { hintRows, wrongStreaks, type AiEventRow } from "../lib/ai-events";
+import { answerEventsFromResults, hintRows, wrongStreaks, type AiEventRow } from "../lib/ai-events";
 
 const BATCH = 500;
 const KEEP_PROCESSED_DAYS = 30;
@@ -54,7 +54,11 @@ export async function runAiEventSweep(env: Env): Promise<{
     }
   }
 
-  const streaks = wrongStreaks(rows, initial);
+  // Тесты пишут ответы не в очередь, а в test_preparation_results. Подмешиваем
+  // их к тем же парам: серия должна считаться по всей истории, а не только по
+  // практикуму — иначе «провалил дважды» теряется, если один провал был в тесте.
+  const tested = await testAnswerEvents(db, userIds, questionIds);
+  const streaks = wrongStreaks([...rows, ...tested], initial);
   const toWrite = hintRows(streaks);
   if (toWrite.length) {
     const { error: upsertError } = await db.from("user_question_hints").upsert(
@@ -92,6 +96,24 @@ export async function runAiEventSweep(env: Env): Promise<{
 
   const pruned = await pruneOldEvents(db);
   return { pending: rows.length, processed: ids.length, hints: toWrite.length, pruned };
+}
+
+/** Ответы попыток по тем же парам, что и события в порции. Сбой — не блокер. */
+async function testAnswerEvents(db: any, userIds: string[], questionIds: string[]): Promise<AiEventRow[]> {
+  if (!userIds.length || !questionIds.length) return [];
+  const since = new Date(Date.now() - 90 * 86400000).toISOString();
+  const { data, error } = await db
+    .from("test_preparation_results")
+    .select("user_id,question_id,is_correct,answered_at")
+    .in("user_id", userIds)
+    .in("question_id", questionIds)
+    .gte("answered_at", since)
+    .limit(1000);
+  if (error) {
+    console.warn("[ai-events-sweep:results]", error.message || error);
+    return [];
+  }
+  return answerEventsFromResults((data || []) as any[]);
 }
 
 /** Очередь — телеметрия: старое разобранное не храним вечно. */
