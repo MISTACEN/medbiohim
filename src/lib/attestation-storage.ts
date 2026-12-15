@@ -12,6 +12,8 @@ export type AttestationProgress = {
   read: string[];
   correct: string[];
   tasks: string[];
+  /** Тесты с вердиктом (в т.ч. неверным) — У-812: закрыт ли элемент программы. */
+  checked: string[];
   answers: Record<string, number[]>;
   drafts: Record<string, string>;
 };
@@ -20,6 +22,7 @@ export const EMPTY_ATTESTATION_PROGRESS: AttestationProgress = {
   read: [],
   correct: [],
   tasks: [],
+  checked: [],
   answers: {},
   drafts: {},
 };
@@ -61,6 +64,7 @@ export function parseAttestationProgress(raw: string | null | undefined): Attest
       read: stringList(parsed.read),
       correct: stringList(parsed.correct),
       tasks: stringList(parsed.tasks),
+      checked: stringList(parsed.checked),
       answers: numberArrays(parsed.answers),
       drafts: textMap(parsed.drafts),
     };
@@ -74,6 +78,7 @@ export function serializeAttestationProgress(progress: AttestationProgress): str
     read: stringList(progress.read),
     correct: stringList(progress.correct),
     tasks: stringList(progress.tasks),
+    checked: stringList(progress.checked),
     answers: numberArrays(progress.answers),
     drafts: textMap(progress.drafts),
   });

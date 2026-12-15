@@ -23,15 +23,17 @@ import type { Attestation, AttestationItem, AttestationType } from "@/types/atte
 import { ATTESTATION_TYPE_LABELS } from "@/types/attestations";
 import { FullPassBlock } from "@/components/attestations/FullPassBlock";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { summarizeAttestationProgress } from "@/lib/attestation-progress";
 import { attestationStorageKey, parseAttestationProgress, serializeAttestationProgress } from "@/lib/attestation-storage";
 
 type Progress = {
   read: string[];
   correct: string[];
   tasks: string[];
+  checked: string[];
 };
 
-const EMPTY: Progress = { read: [], correct: [], tasks: [] };
+const EMPTY: Progress = { read: [], correct: [], tasks: [], checked: [] };
 
 const TYPE_STYLE: Record<AttestationType, { stamp: string; ring: string; soft: string }> = {
   colloquium: { stamp: "bg-indigo-600", ring: "ring-indigo-200", soft: "bg-indigo-50 text-indigo-700" },
@@ -70,7 +72,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
       /* localStorage may be unavailable — progress stays in memory */
     }
     const saved = parseAttestationProgress(raw);
-    setProgress({ read: saved.read, correct: saved.correct, tasks: saved.tasks });
+    setProgress({ read: saved.read, correct: saved.correct, tasks: saved.tasks, checked: saved.checked });
     setAnswers(saved.answers);
     setDrafts(saved.drafts);
     setHydrated(true);
@@ -97,11 +99,13 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
     };
   }, [stages]);
 
-  const done = progress.read.length + progress.correct.length + progress.tasks.length;
-  const percent = totals.items ? Math.round((done / totals.items) * 100) : 0;
+  // Два разных числа (У-812): закрытие программы и точность по тестам. «Порог
+  // пройден» читалось как экзаменационный балл, поэтому и подписи, и смысл разные.
+  const allItems = useMemo(() => stages.flatMap((s) => s.items), [stages]);
+  const summary = useMemo(() => summarizeAttestationProgress(allItems, progress), [allItems, progress]);
+  const percent = summary.completionPct;
   const style = TYPE_STYLE[attestation.type] || TYPE_STYLE.colloquium;
-  const passScore = attestation.pass_score ?? 70;
-  const passed = percent >= passScore;
+  const passed = summary.materialsComplete;
 
   const mark = useCallback((field: keyof Progress, id: string, value: boolean) => {
     setProgress((current) => {
@@ -126,6 +130,8 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
     const picked = [...(answers[item.id] || [])].sort().join(",");
     const isRight = correct === picked && picked !== "";
     setChecked((current) => ({ ...current, [item.id]: true }));
+    // Проверенный тест закрывает элемент программы, даже если ответ неверный (У-812).
+    mark("checked", item.id, true);
     mark("correct", item.id, isRight);
   }
 
@@ -150,7 +156,7 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
         <div className="flex items-center gap-2">
           {passed && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--status-ok-bg)] px-3 py-1 text-xs font-bold text-[var(--status-ok-fg)] ring-1 ring-emerald-200">
-              <BadgeCheck className="h-3.5 w-3.5" /> Порог {passScore}% пройден
+              <BadgeCheck className="h-3.5 w-3.5" /> Материалы пройдены — это не оценка
             </span>
           )}
           <button
@@ -223,11 +229,12 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
               </svg>
               <div className="absolute text-center">
                 <div className="font-mono text-xl font-bold leading-none text-[var(--text)]">{percent}%</div>
-                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">готово</div>
+                <div className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">пройдено</div>
               </div>
             </div>
             <p className="text-center text-[11px] leading-4 text-slate-400">
-              {done} из {totals.items} материалов · порог {passScore}%
+              Закрыто {summary.closed} из {summary.items} материалов
+              {summary.tests ? ` · тесты: верно ${summary.testsCorrect} из ${summary.tests}` : ""}
             </p>
           </div>
         </div>

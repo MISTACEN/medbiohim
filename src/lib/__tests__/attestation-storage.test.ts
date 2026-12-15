@@ -43,6 +43,7 @@ describe("хранилище прогресса аттестации", () => {
       read: ["t1"],
       correct: ["t2"],
       tasks: [],
+      checked: ["t2"],
       answers: { "test-1": [1, 2], "test-2": [0] },
       drafts: { "task-1": "Ответ студента" },
     });
