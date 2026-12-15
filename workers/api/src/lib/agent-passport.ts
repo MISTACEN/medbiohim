@@ -230,12 +230,15 @@ function pickScopes(value: unknown, allowed: Record<string, string>, field: stri
 export function validatePassport(input: PassportInput): PassportCheck {
   const errors: string[] = [];
   const name = typeof input?.name === "string" ? input.name.trim() : "";
-  const purpose = typeof input?.purpose === "string" ? input.purpose.trim() : "";
   if (name.length < 3 || name.length > 80) errors.push("название: 3–80 знаков");
-  if (purpose.length < 10 || purpose.length > 500) errors.push("назначение: 10–500 знаков");
-
   const role = String(input?.role ?? "mentor").trim() as AgentRole;
   if (!(role in AGENT_ROLES)) errors.push(`роль: одна из ${Object.keys(AGENT_ROLES).join(", ")}`);
+
+  // Создание из шаблона: чего не передали — берём из шаблона роли. Явно переданное
+  // (в том числе пустой массив «никуда не даёт доступа») шаблон не перебивает.
+  const preset = rolePreset(role);
+  const purpose = typeof input?.purpose === "string" ? input.purpose.trim() : (preset?.purpose ?? "");
+  if (purpose.length < 10 || purpose.length > 500) errors.push("назначение: 10–500 знаков");
 
   let model: string | null = null;
   if (input?.model !== undefined && input?.model !== null && String(input.model).trim() !== "") {
@@ -243,10 +246,11 @@ export function validatePassport(input: PassportInput): PassportCheck {
     if (model.length > 80) errors.push("модель: до 80 знаков");
   }
 
-  const allowedData = pickScopes(input?.allowed_data, AGENT_DATA_SCOPES, "данные", errors);
-  const allowedActions = pickScopes(input?.allowed_actions, AGENT_ACTION_SCOPES, "действия", errors);
+  const allowedData = pickScopes(input?.allowed_data ?? preset?.allowed_data, AGENT_DATA_SCOPES, "данные", errors);
+  const allowedActions = pickScopes(input?.allowed_actions ?? preset?.allowed_actions, AGENT_ACTION_SCOPES, "действия", errors);
 
-  const rawLimits = (input?.limits && typeof input.limits === "object" ? input.limits : {}) as Record<string, unknown>;
+  const limitsSource = input?.limits !== undefined ? input.limits : preset?.limits;
+  const rawLimits = (limitsSource && typeof limitsSource === "object" ? limitsSource : {}) as Record<string, unknown>;
   const limits: AgentLimits = { ...DEFAULT_AGENT_LIMITS };
   for (const rule of LIMITS) {
     limits[rule.key] = clamp(rawLimits[rule.key] ?? DEFAULT_AGENT_LIMITS[rule.key], rule.min, rule.max, DEFAULT_AGENT_LIMITS[rule.key]);

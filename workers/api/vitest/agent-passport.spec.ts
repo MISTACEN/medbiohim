@@ -32,7 +32,8 @@ describe("паспорт агента: проверка", () => {
     if (!result.ok) return;
     expect(result.value.name).toBe("Проверяющий");
     expect(result.value.allowed_data).toEqual(["own_answers"]);
-    expect(result.value.limits).toEqual(DEFAULT_AGENT_LIMITS);
+    // Пределы берутся из шаблона роли, а не из общего значения по умолчанию
+    expect(result.value.limits).toEqual(rolePreset("verifier")!.limits);
   });
 
   it("неизвестная роль — ошибка со списком допустимых", () => {
@@ -71,9 +72,10 @@ describe("паспорт агента: проверка", () => {
     expect(result.value.limits).toEqual({ requests_per_day: 1000, questions_per_run: 1 });
   });
 
-  it("пределы по умолчанию, если не переданы", () => {
+  it("пределы по умолчанию берутся из шаблона роли", () => {
     const result = validatePassport(base);
-    expect(result.ok && result.value.limits).toEqual(DEFAULT_AGENT_LIMITS);
+    expect(result.ok && result.value.limits).toEqual(rolePreset("verifier")!.limits);
+    expect(DEFAULT_AGENT_LIMITS.requests_per_day).toBeGreaterThan(0);
   });
 
   it("модель: пустая — null, длинная — ошибка", () => {
@@ -148,6 +150,24 @@ describe("паспорт агента: проверка", () => {
       { id: "p1", role: preset.key, is_active: true, allowed_actions: preset.allowed_actions, allowed_data: preset.allowed_data, limits: preset.limits },
     ]);
     expect(decision.allowed).toBe(true);
+  });
+
+  it("создание из шаблона: имя и роль достаточно", () => {
+    const check = validatePassport({ name: "Проверяющий ответов", role: "verifier" });
+    expect(check.ok).toBe(true);
+    if (!check.ok) return;
+    expect(check.value.allowed_actions).toEqual(["check", "explain"]);
+    expect(check.value.allowed_data).toEqual(["own_answers"]);
+    expect(check.value.purpose).toContain("эталон");
+    expect(check.value.limits).toEqual({ requests_per_day: 30, questions_per_run: 10 });
+  });
+
+  it("явные пустые права шаблон не перебивает", () => {
+    const check = validatePassport({ name: "Пустой паспорт", role: "verifier", allowed_data: [], allowed_actions: [] });
+    expect(check.ok).toBe(true);
+    if (!check.ok) return;
+    expect(check.value.allowed_actions).toEqual([]);
+    expect(check.value.allowed_data).toEqual([]);
   });
 
   it("шаблон по неизвестной роли не выдумывается", () => {
