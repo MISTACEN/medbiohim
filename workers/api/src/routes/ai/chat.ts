@@ -21,6 +21,8 @@ const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { MODE_TEMPERATURE, normalizeChatMode, parseOralVerdict, parseAnswerCheck, trackedGeneration, systemPrompt, buildLectureContext, selectAnswerImages } from "./helpers";
 import { attachCitation } from "../../lib/answer-citation";
 import { withSafetyNote } from "../../lib/medical-safety";
+import { loadCheckDecision } from "../../lib/agent-passport";
+import { createServiceClient } from "../../lib/supabase";
 import type { ChatMessage, LectureCitation } from "./helpers";
 import { buildStudyContext } from "./study-context";
 
@@ -262,6 +264,16 @@ ai.post("/check-answer", requireAuth, async (c) => {
     const { body, status } = fail("RATE_LIMIT", "Слишком много проверок подряд. Подождите пару минут.", 429, rid);
     return c.json(body, status as 429);
   }
+  // Паспорт «проверяющий» решает, можно ли проверять: без действия `check` или
+  // доступа к своим ответам — отказ, при исчерпанном дне — 429. Нет паспорта —
+  // работаем как раньше, иначе новая функция отключила бы старую у всех.
+  const passport = await loadCheckDecision(createServiceClient(c.env), user.id);
+  if (!passport.allowed && passport.reason !== "no_passport") {
+    const status = passport.reason === "limit" ? 429 : 403;
+    const { body, status: responseStatus } = fail("PASSPORT_DENIED", passport.message, status, rid);
+    return c.json(body, responseStatus as 403 | 429);
+  }
+
   let payload: { question?: string; key?: string; chosen?: string; options?: unknown; question_id?: unknown } = {};
   try { payload = await c.req.json(); } catch {
     const { body, status } = fail("VALIDATION", "Некорректный JSON", 400, rid);
@@ -327,6 +339,16 @@ ai.post("/check-answer", requireAuth, async (c) => {
     // Модель охотно выдумывает красивые цитаты: принимаем только ту, что
     // дословно есть в эталоне. Не нашлась — вердикт без ссылки, а не с ложной.
     const withCitation = attachCitation(parsed, reference);
+    // Аудит прогона: по нему считаются пределы паспорта (requests_per_day).
+    if (passport.allowed) {
+      const db = createServiceClient(c.env);
+      if (db) {
+        const run = (async () => {
+          await db.from("agent_runs").insert({ user_id: user.id, passport_id: passport.passportId, kind: "check", question_id: questionId || null });
+        })();
+        try { c.executionCtx.waitUntil(run); } catch { void run; }
+      }
+    }
     return c.json(ok({ ...withCitation, provider: result.provider, model: result.model }, rid));
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown";

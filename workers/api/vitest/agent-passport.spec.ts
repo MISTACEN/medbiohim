@@ -11,6 +11,7 @@ import {
   AGENT_DATA_SCOPES,
   AGENT_ROLES,
   DEFAULT_AGENT_LIMITS,
+  passportAllowsCheck,
   validatePassport,
 } from "../src/lib/agent-passport";
 
@@ -77,6 +78,44 @@ describe("паспорт агента: проверка", () => {
     const empty = validatePassport({ ...base, model: "   " });
     expect(empty.ok && empty.value.model).toBeNull();
     expect(validatePassport({ ...base, model: "м".repeat(81) }).ok).toBe(false);
+  });
+
+  it("исполнитель: нет паспорта проверяющего — решение no_passport", () => {
+    expect(passportAllowsCheck([{ role: "mentor", is_active: true }])).toMatchObject({ allowed: false, reason: "no_passport" });
+  });
+
+  it("исполнитель: паспорт без действия check — отказ", () => {
+    const decision = passportAllowsCheck([{ role: "verifier", is_active: true, allowed_actions: ["explain"], allowed_data: ["own_answers"] }]);
+    expect(decision).toMatchObject({ allowed: false, reason: "denied" });
+  });
+
+  it("исполнитель: без доступа к своим ответам — отказ", () => {
+    const decision = passportAllowsCheck([{ role: "verifier", is_active: true, allowed_actions: ["check"], allowed_data: ["schedule"] }]);
+    expect(decision).toMatchObject({ allowed: false, reason: "no_data" });
+  });
+
+  it("исполнитель: всё разрешено — пускает и отдаёт пределы", () => {
+    const decision = passportAllowsCheck([
+      { id: "p1", role: "verifier", is_active: true, allowed_actions: ["check"], allowed_data: ["own_answers"], limits: { requests_per_day: 5, questions_per_run: 2 } },
+    ]);
+    expect(decision).toMatchObject({ allowed: true, passportId: "p1" });
+    if (decision.allowed) expect(decision.limits.requests_per_day).toBe(5);
+  });
+
+  it("исполнитель: дневной предел исчерпан — отказ с числами", () => {
+    const decision = passportAllowsCheck(
+      [{ id: "p1", role: "verifier", is_active: true, allowed_actions: ["check"], allowed_data: ["own_answers"], limits: { requests_per_day: 3, questions_per_run: 2 } }],
+      3,
+    );
+    expect(decision).toMatchObject({ allowed: false, reason: "limit" });
+    if (!decision.allowed) expect(decision.message).toContain("3 из 3");
+  });
+
+  it("исполнитель: выключенный паспорт не действует", () => {
+    const decision = passportAllowsCheck([
+      { role: "verifier", is_active: false, allowed_actions: ["check"], allowed_data: ["own_answers"] },
+    ]);
+    expect(decision).toMatchObject({ allowed: false, reason: "no_passport" });
   });
 
   it("словари ролей и действий непустые и совпадают по ключам с планом", () => {

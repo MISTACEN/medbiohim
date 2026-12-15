@@ -40,6 +40,84 @@ const LIMITS: Array<{ key: keyof AgentLimits; min: number; max: number }> = [
   { key: "questions_per_run", min: 1, max: 200 },
 ];
 
+/** Паспорт в том виде, в каком его читает исполнитель (проверяющий). */
+export type PassportRow = {
+  id?: string | null;
+  role?: string | null;
+  is_active?: boolean | null;
+  allowed_actions?: unknown;
+  allowed_data?: unknown;
+  limits?: unknown;
+};
+
+export type CheckDecision =
+  | { allowed: true; passportId: string; limits: AgentLimits }
+  | { allowed: false; reason: "no_passport" | "denied" | "limit" | "no_data"; message: string };
+
+/**
+ * Можно ли этому пользователю проверять ответы — по его паспортам.
+ *
+ * Правило: если у владельца есть активный паспорт «проверяющий», он и решает —
+ * без действия `check` или без доступа к своим ответам проверка запрещена.
+ * Нет такого паспорта — проверка работает как раньше (обратная совместимость:
+ * паспорт не должен внезапно отключить функцию у всех).
+ */
+export function passportAllowsCheck(passports: PassportRow[], runsToday = 0): CheckDecision {
+  const active = (passports || []).filter((row) => row && row.is_active !== false);
+  const verifiers = active.filter((row) => String(row.role ?? "") === "verifier");
+  if (!verifiers.length) return { allowed: false, reason: "no_passport", message: "Паспорта проверяющего нет" };
+  const passport = verifiers[0];
+  const actions = Array.isArray(passport.allowed_actions) ? passport.allowed_actions.map((a) => String(a)) : [];
+  const data = Array.isArray(passport.allowed_data) ? passport.allowed_data.map((d) => String(d)) : [];
+  const rawLimits = (passport.limits && typeof passport.limits === "object" ? passport.limits : {}) as Record<string, unknown>;
+  const daily = clamp(rawLimits.requests_per_day ?? DEFAULT_AGENT_LIMITS.requests_per_day, 1, 1000, DEFAULT_AGENT_LIMITS.requests_per_day);
+  const limits: AgentLimits = { requests_per_day: daily, questions_per_run: clamp(rawLimits.questions_per_run ?? DEFAULT_AGENT_LIMITS.questions_per_run, 1, 200, DEFAULT_AGENT_LIMITS.questions_per_run) };
+  if (!actions.includes("check")) {
+    return { allowed: false, reason: "denied", message: "Паспорт проверяющего не разрешает действие «проверять ответы»" };
+  }
+  if (!data.includes("own_answers")) {
+    return { allowed: false, reason: "no_data", message: "Паспорт проверяющего не даёт доступа к вашим ответам" };
+  }
+  if (runsToday >= limits.requests_per_day) {
+    return { allowed: false, reason: "limit", message: `Дневной предел паспорта исчерпан: ${runsToday} из ${limits.requests_per_day}` };
+  }
+  return { allowed: true, passportId: String(passport.id ?? ""), limits };
+}
+
+/**
+ * Решение исполнителя по данным базы: паспорта владельца + прогоны за сутки.
+ *
+ * Вынесено из маршрута, чтобы маршрут оставался тонким, а правило — покрытым
+ * тестом: сбой чтения паспортов не должен блокировать проверку (паспорт — новая
+ * функция, и её поломка не имеет права отключить старую).
+ */
+export async function loadCheckDecision(db: any, userId: string): Promise<CheckDecision> {
+  if (!db || !userId) return { allowed: false, reason: "no_passport", message: "Нет данных о паспортах" };
+  try {
+    const { data: passports, error } = await db
+      .from("agent_passports")
+      .select("id,role,is_active,allowed_actions,allowed_data,limits")
+      .eq("owner_id", userId)
+      .eq("role", "verifier");
+    if (error) {
+      console.warn("[agent-passport:read]", error.message || error);
+      return { allowed: false, reason: "no_passport", message: "Паспорта недоступны" };
+    }
+    const rows = (passports || []) as PassportRow[];
+    if (!rows.length) return { allowed: false, reason: "no_passport", message: "Паспорта проверяющего нет" };
+    const since = new Date(Date.now() - 24 * 3600000).toISOString();
+    const { count } = await db
+      .from("agent_runs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .gte("created_at", since);
+    return passportAllowsCheck(rows, Number(count ?? 0));
+  } catch (error) {
+    console.warn("[agent-passport:read]", error instanceof Error ? error.message : "unavailable");
+    return { allowed: false, reason: "no_passport", message: "Паспорта недоступны" };
+  }
+}
+
 export type PassportInput = {
   name?: unknown;
   purpose?: unknown;
