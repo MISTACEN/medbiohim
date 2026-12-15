@@ -37,10 +37,7 @@ type UsageStats = {
   explain_help?: { calls: number; helped: number; checked: number; rate: number | null } | null;
 };
 /** Ответ API: агрегаты из SQL-функции + метрика полезности рядом с ними. */
-type UsageResponse = Omit<UsageStats, "explain_help"> & {
-  stats?: Omit<UsageStats, "explain_help"> | null;
-  explain_help?: UsageStats["explain_help"];
-};
+type UsageResponse = Omit<UsageStats, "explain_help"> & { stats?: Omit<UsageStats, "explain_help"> | null; explain_help?: UsageStats["explain_help"] };
 type Limits = Record<string, number | null>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -62,8 +59,7 @@ export default function AdminAiUsagePage() {
       setError(describeApiError(response.error));
       return;
     }
-    // `explain_help` лежит рядом со `stats` (его считает не SQL-функция), поэтому
-    // приклеиваем к снимку — страница дальше читает одно поле.
+    // explain_help лежит рядом со stats: приклеиваем к снимку.
     const payload = response.data as UsageResponse;
     setStats(payload.stats ? { ...payload.stats, explain_help: payload.explain_help ?? null } : null);
     setLimits(response.data.limits || {});
