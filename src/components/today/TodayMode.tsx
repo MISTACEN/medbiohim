@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Flame, GraduationCap, Loader2, Target } from "lucide-react";
 import { getNextStep } from "@/lib/api/next-step";
+import { hasToken } from "@/lib/api";
 import { listSchedule } from "@/lib/api/schedule";
 import type { ScheduleEntry } from "@/lib/api/types";
 
@@ -42,11 +43,15 @@ const todayIso = () => {
 const clock = (value?: string | null) => String(value || "").slice(0, 5);
 
 export default function TodayMode() {
+  // Гость видит приглашение войти, а не пустые блоки: шаг дня считается по
+  // личной истории ответов, без входа его просто нет.
+  const [guest] = useState(() => (typeof window === "undefined" ? false : !hasToken()));
   const [step, setStep] = useState<NextStep | null>(null);
   const [lessons, setLessons] = useState<ScheduleEntry[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (guest) return;
     let alive = true;
     const day = todayIso();
     void (async () => {
@@ -65,7 +70,21 @@ export default function TodayMode() {
       }
     })();
     return () => { alive = false; };
-  }, []);
+  }, [guest]);
+
+  if (guest) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-10 text-center" data-testid="today-guest">
+        <h1 className="text-2xl font-bold text-[var(--text)]">Сегодня</h1>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          Войдите — и здесь будет ваш шаг на день, норма и занятия.
+        </p>
+        <Link href="/login?next=/today" className="btn btn-primary mt-4 inline-flex min-h-[44px] items-center gap-2 px-4">
+          Войти
+        </Link>
+      </div>
+    );
+  }
 
   const daily = step?.daily;
   const progress = daily && daily.target > 0 ? Math.min(100, Math.round((daily.answered / daily.target) * 100)) : 0;

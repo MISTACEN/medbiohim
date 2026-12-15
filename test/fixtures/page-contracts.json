@@ -876,6 +876,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/today": {
+      "page": "src/app/today/page.tsx",
+      "auth": "user",
+      "maxRequests": 5,
+      "status": "baseline",
+      "note": "режим «сегодня» (OS-01): auth, GET /me/next-step, GET /schedule на сегодня — 4 запроса при замере плюс один допуск на повтор шага; новых эндпоинтов нет"
+    },
     "/tools": {
       "page": "src/app/tools/page.tsx",
       "auth": "user",

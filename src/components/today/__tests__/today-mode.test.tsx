@@ -5,12 +5,15 @@
  * ссылке, норма дня считается от цели, занятия сортируются по времени и пустой
  * день не выглядит поломкой.
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 
 const getNextStep = vi.fn();
 const listSchedule = vi.fn();
 
+const hasToken = vi.fn(() => true);
+
+vi.mock("@/lib/api", () => ({ hasToken: () => hasToken() }));
 vi.mock("@/lib/api/next-step", () => ({ getNextStep: () => getNextStep() }));
 vi.mock("@/lib/api/schedule", () => ({ listSchedule: (...args: any[]) => listSchedule(...args) }));
 
@@ -23,6 +26,7 @@ function step(data: any) {
 }
 
 describe("режим «сегодня»", () => {
+  beforeEach(() => hasToken.mockReturnValue(true));
   it("показывает шаг дня и ведёт по серверной ссылке", async () => {
     step({ kind: "marathon", subject: { slug: "physiology", name: "Физиология" }, topic: { title: "Кровь", wrong: 7 }, question_count: 20, action_url: "/tests?view=questions&mode=weak", daily });
     listSchedule.mockResolvedValue({ ok: true, data: { items: [] } });
@@ -64,6 +68,13 @@ describe("режим «сегодня»", () => {
     listSchedule.mockResolvedValue({ ok: true, data: { items: [] } });
     render(<TodayMode />);
     await waitFor(() => expect(screen.getByTestId("today-schedule").textContent).toContain("нет"));
+  });
+
+  it("гостю предлагается вход, а не пустые блоки", async () => {
+    hasToken.mockReturnValue(false);
+    render(<TodayMode />);
+    expect(screen.getByTestId("today-guest")).toBeTruthy();
+    expect(screen.queryByTestId("today-step")).toBeNull();
   });
 
   it("сбой шага показывается честно, а не пустым экраном", async () => {
