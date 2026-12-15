@@ -23,11 +23,43 @@ import { MODE_TEMPERATURE, normalizeChatMode, trackedGeneration, normalizeConver
 import type { ChatMessage, ProviderResult, LectureCitation } from "./helpers";
 
 /**
+ * Счётчик сообщений по чатам — отдельным запросом.
+ *
+ * Возвращает карту «id чата → число сообщений». Сбой чтения возвращает пустую
+ * карту: тогда «пустыми» считаются все, и фильтр покажет только свежие чаты —
+ * это лучше, чем 500 на списке истории.
+ */
+async function messageCounts(db: any, userId: string, ids: string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  const list = (ids || []).filter(Boolean);
+  if (!db || !list.length) return counts;
+  try {
+    const { data, error } = await db
+      .from("ai_messages")
+      .select("conversation_id")
+      .eq("user_id", userId)
+      .in("conversation_id", list)
+      .limit(5000);
+    if (error) {
+      console.warn("[ai:list-conversations:counts]", error.message || error);
+      return counts;
+    }
+    for (const row of (data || []) as any[]) {
+      const key = String(row.conversation_id);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  } catch (error) {
+    console.warn("[ai:list-conversations:counts]", error instanceof Error ? error.message : "unavailable");
+    return counts;
+  }
+}
 
 ai.get("/conversations", requireAuth, async (c) => {
-  const { data, error } = await c.get("supabase")
+  const supabase = c.get("supabase");
+  const { data, error } = await supabase
     .from("ai_conversations")
-    .select("id,title,provider,model,subject_slug,created_at,updated_at,ai_messages(count)")
+    .select("id,title,provider,model,subject_slug,created_at,updated_at")
     .eq("user_id", c.get("user").id)
     .order("updated_at", { ascending: false })
     .limit(100);
@@ -36,9 +68,12 @@ ai.get("/conversations", requireAuth, async (c) => {
     const { body, status } = fail("AI_DB_UNAVAILABLE", "Не удалось загрузить историю AI-чатов", 503, requestId());
     return c.json(body, status as 503);
   }
-  // `ai_messages(count)` приходит отдельным полем — в ответ его не отдаём:
-  // клиенту нужен только список чатов, а не служебные счётчики.
-  const items = visibleConversations((data || []) as any[]).map(({ ai_messages, ...rest }) => rest);
+  const rows = (data || []) as any[];
+  // Счётчик сообщений — отдельным запросом: вложенный `ai_messages(count)` ведёт
+  // себя по-разному в зависимости от версии и сборки, а «пустой чат» должен
+  // определяться одинаково. Сбой счётчика не скрывает историю — показываем всё.
+  const counts = await messageCounts(supabase, c.get("user").id, rows.map((row) => String(row.id)));
+  const items = visibleConversations(rows, counts);
   return c.json(ok({ items }, requestId()));
 });
 
