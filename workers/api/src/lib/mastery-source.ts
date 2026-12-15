@@ -83,6 +83,9 @@ export async function loadAttempts(
     .select(`id,test_id,status,percent,started_at,finished_at,question_snapshot,${embed}`)
     .eq("user_id", userId)
     .eq("status", "submitted")
+    // Пустые попытки (max_score = 0) освоенности не добавляют: в них нет ни одного
+    // ответа. Тянуть их в выборку — значит дать им вес в расчёте (см. attempt-flags).
+    .gt("max_score", 0)
     .order("finished_at", { ascending: false })
     .limit(Math.max(1, Math.min(200, Number(options.attemptsLimit) || 60)));
   if (subjectId) query = query.eq("tests.subject_id", subjectId);

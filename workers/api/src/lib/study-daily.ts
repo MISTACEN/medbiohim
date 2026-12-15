@@ -214,11 +214,16 @@ export function summarizeAnswers(rows: AnswerRow[]): AnswerStats {
 
 /** Дни активности из попыток и событий SRS — вход для computeStreak. */
 export function activeDaysFrom(
-  attempts: Array<{ started_at?: string | null }>,
+  attempts: Array<{ started_at?: string | null; max_score?: unknown; score?: unknown }>,
   events: Array<{ kind?: string | null; created_at?: string | null }>,
 ): Set<string> {
   const days = new Set<string>();
   for (const attempt of attempts || []) {
+    // Пустая попытка (start → finish без ответов) днём учёбы не считается: иначе
+    // серию можно было бы держать, нажимая «начать» и закрывая тест. Ненулевой
+    // максимум значит, что хоть что-то оценивалось. Если поля нет вовсе (старые
+    // выборки, которые его не тянули), считаем как раньше — по факту попытки.
+    if (attempt?.max_score !== undefined && Number(attempt.max_score ?? 0) <= 0) continue;
     const day = dayKey(attempt?.started_at);
     if (day) days.add(day);
   }

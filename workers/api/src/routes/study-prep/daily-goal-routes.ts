@@ -51,7 +51,7 @@ dailyGoal.get("/summary", requireAuth, async (c) => {
     const [attemptsResult, eventsResult, prefsResult, answersResult] = await Promise.all([
       db
         .from("test_attempts")
-        .select("started_at")
+        .select("started_at,max_score")
         .eq("user_id", user.id)
         .gte("started_at", dayStartIso(historyStart))
         .limit(4000),
