@@ -21,10 +21,36 @@ const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { MODE_TEMPERATURE, normalizeChatMode, trackedGeneration, normalizeConversationProvider, systemPrompt, buildLectureContext, readProviderProbes } from "./helpers";
 import type { ChatMessage, ProviderResult, LectureCitation } from "./helpers";
 
+/**
+ * Какие чаты показывать в списке.
+ *
+ * Пустая беседа — это открытый и брошенный чат: в базе он есть, а студенту в
+ * списке не нужен (у него уже копились «Новый чат» без единого сообщения).
+ * Свежий пустой чат (первый час) оставляем: человек мог только что открыть его
+ * и печатает первое сообщение.
+ */
+export function visibleConversations<T extends { updated_at?: string | null; messages?: unknown }>(
+  rows: T[],
+  now = Date.now(),
+  keepEmptyMs = 3600000,
+): T[] {
+  return (rows || []).filter((row) => {
+    // PostgREST отдаёт вложенный счётчик как `[{ count: N }]`; если пришёл
+    // обычный массив сообщений — считаем его длину.
+    const raw = (row as any)?.messages ?? (row as any)?.ai_messages;
+    const count = Array.isArray(raw)
+      ? Number(raw[0]?.count ?? raw.length)
+      : Number(raw?.count ?? raw ?? 0);
+    if (count > 0) return true;
+    const at = Date.parse(String(row?.updated_at || ""));
+    return Number.isFinite(at) ? now - at <= keepEmptyMs : false;
+  });
+}
+
 ai.get("/conversations", requireAuth, async (c) => {
   const { data, error } = await c.get("supabase")
     .from("ai_conversations")
-    .select("id,title,provider,model,subject_slug,created_at,updated_at")
+    .select("id,title,provider,model,subject_slug,created_at,updated_at,ai_messages(count)")
     .eq("user_id", c.get("user").id)
     .order("updated_at", { ascending: false })
     .limit(100);
@@ -33,7 +59,10 @@ ai.get("/conversations", requireAuth, async (c) => {
     const { body, status } = fail("AI_DB_UNAVAILABLE", "Не удалось загрузить историю AI-чатов", 503, requestId());
     return c.json(body, status as 503);
   }
-  return c.json(ok({ items: data || [] }, requestId()));
+  // `ai_messages(count)` приходит отдельным полем — в ответ его не отдаём:
+  // клиенту нужен только список чатов, а не служебные счётчики.
+  const items = visibleConversations((data || []) as any[]).map(({ ai_messages, ...rest }) => rest);
+  return c.json(ok({ items }, requestId()));
 });
 
 /**
