@@ -5,17 +5,27 @@
  * listAttestations (control/credit), listExamQuestions (exam), банки билетов
  * (tickets). Коллоквиум считается по реестру разделов, без сети.
  *
- * Пока запрос не ответил, счётчик равен undefined — плашка видна без числа;
- * ответ 0 прячет плашку: мёртвая кнопка «0 работ» студенту ничего не даёт.
+ * Три состояния, а не два (У-810):
+ *   `undefined` — ещё не известно (загрузка или сбой API): плашку НЕ прячем,
+ *                 иначе временная ошибка выглядит как «раздела нет»;
+ *   `0`         — подтверждённый ноль: плашку прячем, мёртвая кнопка не нужна;
+ *   `> 0`       — есть работы: плашка с числом.
+ * Раньше сбой превращался в 0 и тип работы пропадал с экрана.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { listAttestations, listExamQuestions, listTicketBanks } from "@/lib/api";
 
 export type AttestationCounts = {
-  control: number;
-  credit: number;
-  exam: number;
-  tickets: number;
+  control?: number;
+  credit?: number;
+  exam?: number;
+  tickets?: number;
+};
+
+export type AttestationCountsState = {
+  counts: AttestationCounts | null;
+  /** Хотя бы один источник не ответил — числа показаны не для всех плашек. */
+  partial: boolean;
 };
 
 /**
@@ -37,11 +47,34 @@ export function countSubjectTicketBanks(
   }).length;
 }
 
-/** Сколько элементов пришло в списке аттестаций; ошибка — 0. */
-function itemsCount(result: any): number {
-  if (!result?.ok) return 0;
+/** Сколько элементов в списке; сбой — `undefined`, а не ноль (У-810). */
+function itemsCount(result: any): number | undefined {
+  if (!result?.ok) return undefined;
   const items = result.data?.items;
   return Array.isArray(items) ? items.length : 0;
+}
+
+/**
+ * Чистый расчёт счётчиков из четырёх ответов API. Вынесен, чтобы проверять
+ * правило «сбой ≠ ноль» тестом без сети.
+ */
+export function buildAttestationCounts(
+  results: { control: any; credit: any; exam: any; banks: any },
+  subjectSlug: string,
+  subjectName?: string,
+): { counts: AttestationCounts; partial: boolean } {
+  const examTotal = results.exam?.ok ? Number(results.exam.data?.total) || 0 : undefined;
+  const ticketCount = results.banks?.ok
+    ? countSubjectTicketBanks(results.banks.data?.items, subjectSlug, subjectName)
+    : undefined;
+  const counts: AttestationCounts = {
+    control: itemsCount(results.control),
+    credit: itemsCount(results.credit),
+    exam: examTotal,
+    tickets: ticketCount,
+  };
+  const partial = Object.values(counts).some((value) => value === undefined);
+  return { counts, partial };
 }
 
 export function useAttestationCounts({
@@ -50,13 +83,13 @@ export function useAttestationCounts({
 }: {
   subjectSlug: string;
   subjectName?: string;
-}): AttestationCounts | null {
-  const [counts, setCounts] = useState<AttestationCounts | null>(null);
+}): AttestationCountsState {
+  const [state, setState] = useState<AttestationCountsState>({ counts: null, partial: false });
 
   useEffect(() => {
     if (!subjectSlug) return;
     let alive = true;
-    setCounts(null);
+    setState({ counts: null, partial: false });
     void Promise.all([
       listAttestations(subjectSlug, "control"),
       listAttestations(subjectSlug, "credit"),
@@ -65,22 +98,17 @@ export function useAttestationCounts({
     ])
       .then(([control, credit, exam, banks]) => {
         if (!alive) return;
-        setCounts({
-          control: itemsCount(control),
-          credit: itemsCount(credit),
-          exam: exam?.ok ? Number(exam.data?.total) || 0 : 0,
-          tickets: banks?.ok ? countSubjectTicketBanks(banks.data?.items, subjectSlug, subjectName) : 0,
-        });
+        setState(buildAttestationCounts({ control, credit, exam, banks }, subjectSlug, subjectName));
       })
       .catch(() => {
-        // Счётчики — подсказка, а не данные раздела: сбой сети не должен
-        // ломать панель, просто плашки останутся без чисел.
-        if (alive) setCounts(null);
+        // Сеть упала целиком: чисел нет ни у одной плашки, но и прятать типы нельзя —
+        // это состояние «не известно», а не «нет работ».
+        if (alive) setState({ counts: {}, partial: true });
       });
     return () => {
       alive = false;
     };
   }, [subjectSlug, subjectName]);
 
-  return counts;
+  return state;
 }

@@ -53,8 +53,9 @@ export const TAB_KIND_ALIASES: Record<string, AttestationKind> = {
  * Какие типы работ показывать. Коллоквиум живёт не в API-счётчиках, а в
  * реестре разделов предмета (`colloquium/registry.ts`): нет разделов — нет
  * плашки, и это решается данными, а не списком предметов в коде. Остальные
- * типы появляются по счётчику: пока он не пришёл (`null`) — не прячем, чтобы
- * экран не прыгал; ноль — прячем, мёртвая кнопка студенту ничего не даёт.
+ * типы появляются по счётчику, но прячет только ПОДТВЕРЖДЁННЫЙ ноль (У-810):
+ * `undefined` — «ещё не известно или источник не ответил», такой тип не прячем,
+ * иначе сбой API выглядел бы как «раздела нет».
  */
 export function availableKinds(
   colloquiumSections: number,
@@ -62,8 +63,9 @@ export function availableKinds(
 ): AttestationKind[] {
   return ATTESTATION_KINDS.filter((kind) => {
     if (kind === "colloquium") return colloquiumSections > 0;
-    if (!counts) return true;
-    return (counts[kind] ?? 0) > 0;
+    const value = counts ? counts[kind] : undefined;
+    if (value === undefined) return true;
+    return value > 0;
   });
 }
 

@@ -51,7 +51,7 @@ export function AttestationsHub({
     () => getColloquiums(subjectSlug).map((entry) => ({ id: entry.id, title: entry.title })),
     [subjectSlug],
   );
-  const counts = useAttestationCounts({ subjectSlug, subjectName });
+  const { counts, partial: countsPartial } = useAttestationCounts({ subjectSlug, subjectName });
 
   const [requestedKind, setRequestedKind] = useState<AttestationKind | null>(() => parseKind(initialKind));
   const [requestedSection, setRequestedSection] = useState<string | null>(initialSection || null);
@@ -153,7 +153,8 @@ export function AttestationsHub({
 
   function counterFor(candidate: AttestationKind): number | null {
     if (candidate === "colloquium") return sections.length;
-    return counts ? counts[candidate] : null;
+    // undefined — «не известно» (загрузка или сбой): число не показываем, но плашку не прячем.
+    return counts ? counts[candidate] ?? null : null;
   }
 
   const showSectionAxis = COLLOQUIUM_SECTION_CONTROL && kind === "colloquium" && sections.length > 1;
@@ -168,6 +169,15 @@ export function AttestationsHub({
           Здесь — коллоквиум, контрольные, зачёт, экзамен и билеты. Тренировочные тесты — в разделе «Тесты».
         </p>
       </div>
+
+      {countsPartial && (
+        <p
+          className="rounded-xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-3 py-2 text-xs text-[var(--status-warn-fg)]"
+          data-testid="attestations-counts-partial"
+        >
+          Часть счётчиков не загрузилась — показаны все доступные типы работ, числа могут отсутствовать.
+        </p>
+      )}
 
       {available.length > 0 && (
         <div role="group" aria-label="Что сдаёшь" className="flex flex-wrap gap-2">
