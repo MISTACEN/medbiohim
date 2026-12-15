@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 /** Главная: состояние приходит из хука, разметка — из шапки и виджетов. */
 import { SkeletonCards } from "@/components/ui/Skeleton";
 import { ServiceNoticeBanner } from "@/components/ui/ServiceNoticeBanner";
@@ -54,6 +56,14 @@ export default function DashboardPage() {
       <HomeHero page={page} />
 
       <NextStepCard />
+
+      {/* Режим «сегодня» (Том V, OS-01): главная показывает всё, этот экран — только
+          сегодняшние дела. Ссылка рядом со шагом, потому что ведёт туда же по смыслу. */}
+      <p className="text-center text-xs">
+        <Link href="/today" className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--primary)]">
+          Режим «сегодня» — только сегодняшние дела
+        </Link>
+      </p>
 
       <HomeDashboard
         layout={page.homePrefs.layout}
