@@ -13,13 +13,13 @@ export function SearchResults({ page }: { page: SearchState }) {
   // Preview выбранного результата (OS-02, Том VII): на широком экране справа
   // от списка — панель с полным фрагментом, ответом и ссылками. Активный
   // результат — тот, на который навели мышь или увели фокус с клавиатуры;
-  // по умолчанию первый. На узком экране панель скрыта — там всё это и так
-  // в карточке.
-  const [activeIdx, setActiveIdx] = useState(0);
+  // пока ничего не выбрано, панель показывает подсказку. На узком экране
+  // панель скрыта — там всё это и так в карточке.
+  const [activeIdx, setActiveIdx] = useState(-1);
   useEffect(() => {
-    if (activeIdx >= items.length) setActiveIdx(0);
-  }, [items.length, activeIdx]);
-  const preview = items.length > 0 ? items[Math.min(activeIdx, items.length - 1)] : null;
+    setActiveIdx(-1);
+  }, [items]);
+  const preview = activeIdx >= 0 ? items[activeIdx] ?? null : null;
   const PreviewIcon = preview ? TYPE_ICON[preview.type] || BookOpen : BookOpen;
 
   return (
@@ -147,7 +147,7 @@ export function SearchResults({ page }: { page: SearchState }) {
         })}
       </ul>
 
-      {preview && (
+      {items.length > 0 && (
         <aside
           aria-label="Предпросмотр результата"
           data-testid="search-preview"
@@ -156,6 +156,12 @@ export function SearchResults({ page }: { page: SearchState }) {
           <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
             <Eye className="h-3.5 w-3.5" aria-hidden="true" /> Предпросмотр
           </p>
+          {!preview && (
+            <p className="text-sm text-[var(--muted)]">
+              Наведите на результат или перейдите к нему клавишей Tab — здесь появятся фрагмент и ответ.
+            </p>
+          )}
+          {preview && (<>
           <div className="mb-2 flex items-start gap-2.5">
             <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
               <PreviewIcon className="h-4 w-4" />
@@ -196,6 +202,7 @@ export function SearchResults({ page }: { page: SearchState }) {
               Спросить тьютора
             </Link>
           </div>
+          </>)}
         </aside>
       )}
       </div>

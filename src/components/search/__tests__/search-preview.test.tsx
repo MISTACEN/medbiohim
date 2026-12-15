@@ -40,8 +40,10 @@ function pageWith(items: SearchHit[]): SearchState {
 }
 
 describe("SearchResults — предпросмотр", () => {
-  it("показывает панель для первого результата с фрагментом, ответом и ссылкой", () => {
+  it("до наведения показывает подсказку, а после — фрагмент, ответ и ссылку", () => {
     render(<SearchResults page={pageWith([hit({}), hit({ id: "q-2", title: "Гемостаз", snippet: "Свёртывание" })])} />);
+    expect(screen.getByTestId("search-preview").textContent).toContain("Наведите на результат");
+    fireEvent.mouseEnter(screen.getAllByRole("listitem")[0]);
     const preview = screen.getByTestId("search-preview");
     expect(preview.textContent).toContain("Кровь. Функции крови");
     expect(preview.textContent).toContain("жидкая соединительная ткань");
@@ -63,5 +65,13 @@ describe("SearchResults — предпросмотр", () => {
   it("без результатов панели нет", () => {
     render(<SearchResults page={pageWith([])} />);
     expect(screen.queryByTestId("search-preview")).toBeNull();
+  });
+
+  it("новая выдача сбрасывает предпросмотр на подсказку", () => {
+    const { rerender } = render(<SearchResults page={pageWith([hit({})])} />);
+    fireEvent.mouseEnter(screen.getAllByRole("listitem")[0]);
+    expect(screen.getByTestId("search-preview").textContent).toContain("жидкая соединительная ткань");
+    rerender(<SearchResults page={pageWith([hit({ id: "q-3", title: "Сердце", snippet: "Цикл работы сердца" })])} />);
+    expect(screen.getByTestId("search-preview").textContent).toContain("Наведите на результат");
   });
 });
