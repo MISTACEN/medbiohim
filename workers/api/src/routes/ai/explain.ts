@@ -27,6 +27,7 @@ import { withSafetyNote } from "../../lib/medical-safety";
 import { rateLimit } from "../../lib/redis";
 import { aiDailyQuota, aiQuotaMessage, logAiCall, logAiQuotaRejection } from "../../lib/ai-usage";
 import { trackedGeneration } from "./helpers";
+import { resolveActionDecision } from "../../lib/agent-passport";
 import {
   explainCacheKey,
   explainSystemPrompt,
@@ -60,6 +61,31 @@ ai.post("/explain", requireAuth, async (c) => {
   if (!isExplainScope(payload.question_id, payload.prompt)) {
     return error(c, rid, 422, "VALIDATION", "Нужен question_id вопроса банка и промпт 40…16000 знаков");
   }
+
+  // Паспорт «Наставник» (Том IV): если он есть — он решает, можно ли объяснять, и
+  // считает дневной предел. Паспорта нет — объяснение работает как раньше, иначе
+  // новая функция отключила бы старую у всех.
+  const passport = await resolveActionDecision(store(c), user.id, {
+    role: "mentor",
+    actions: ["explain"],
+    data: ["own_answers", "topic_materials"],
+    roleLabel: "Наставник",
+    actionPhrase: "объяснять",
+    dataPhrase: "вашим ответам и материалам темы",
+  });
+  if (!passport.allowed && passport.reason !== "no_passport") {
+    const status = passport.reason === "limit" ? 429 : 403;
+    return error(c, rid, status, "PASSPORT_DENIED", passport.message);
+  }
+  // Прогон пишем в аудит (по нему считается предел) — только когда паспорт есть.
+  const noteRun = () => {
+    if (!passport.allowed) return;
+    const runDb = store(c);
+    const run = (async () => {
+      await runDb.from("agent_runs").insert({ user_id: user.id, passport_id: passport.passportId, kind: "explain", question_id: questionId });
+    })();
+    try { c.executionCtx.waitUntil(run); } catch { void run; }
+  };
   const questionId = String(payload.question_id);
   const prompt = normalizePrompt(String(payload.prompt));
   const key = explainCacheKey(questionId, prompt);
@@ -96,6 +122,7 @@ ai.post("/explain", requireAuth, async (c) => {
       // Приписка безопасности добавляется при выдаче, а не в кэш: текст один
       // для всех, кто ошибся в этом вопросе, а приписка зависит от содержимого.
       const hit = withSafetyNote(String(record?.text || ""));
+      noteRun();
       return c.json(ok({
         text: hit.text,
         cached: true,
@@ -158,6 +185,7 @@ ai.post("/explain", requireAuth, async (c) => {
   }
 
   const served = withSafetyNote(text);
+  noteRun();
   return c.json(ok({
     text: served.text,
     cached: false,
