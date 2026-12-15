@@ -117,26 +117,47 @@ export type CheckDecision =
  * Нет такого паспорта — проверка работает как раньше (обратная совместимость:
  * паспорт не должен внезапно отключить функцию у всех).
  */
-export function passportAllowsCheck(passports: PassportRow[], runsToday = 0): CheckDecision {
+/** Что именно просим у паспорта: роль, действия, данные и как это называть человеку. */
+export type ActionQuery = {
+  role: AgentRole;
+  actions: string[];
+  data: string[];
+  roleLabel?: string;
+  actionPhrase?: string;
+  dataPhrase?: string;
+};
+
+export function passportAllowsAction(passports: PassportRow[], query: ActionQuery, runsToday = 0): CheckDecision {
+  const roleLabel = query.roleLabel ?? AGENT_ROLES[query.role];
+  const actionPhrase = query.actionPhrase ?? query.actions.join(" / ");
+  const dataPhrase = query.dataPhrase ?? query.data.join(" / ");
   const active = (passports || []).filter((row) => row && row.is_active !== false);
-  const verifiers = active.filter((row) => String(row.role ?? "") === "verifier");
-  if (!verifiers.length) return { allowed: false, reason: "no_passport", message: "Паспорта проверяющего нет" };
-  const passport = verifiers[0];
+  const candidates = active.filter((row) => String(row.role ?? "") === query.role);
+  if (!candidates.length) return { allowed: false, reason: "no_passport", message: `Паспорта «${roleLabel}» нет` };
+  const passport = candidates[0];
   const actions = Array.isArray(passport.allowed_actions) ? passport.allowed_actions.map((a) => String(a)) : [];
   const data = Array.isArray(passport.allowed_data) ? passport.allowed_data.map((d) => String(d)) : [];
+  if (!query.actions.every((needed) => actions.includes(needed))) {
+    return { allowed: false, reason: "denied", message: `Паспорт «${roleLabel}» не разрешает действие «${actionPhrase}»` };
+  }
+  if (!query.data.every((needed) => data.includes(needed))) {
+    return { allowed: false, reason: "no_data", message: `Паспорт «${roleLabel}» не даёт доступа к ${dataPhrase}` };
+  }
   const rawLimits = (passport.limits && typeof passport.limits === "object" ? passport.limits : {}) as Record<string, unknown>;
   const daily = clamp(rawLimits.requests_per_day ?? DEFAULT_AGENT_LIMITS.requests_per_day, 1, 1000, DEFAULT_AGENT_LIMITS.requests_per_day);
   const limits: AgentLimits = { requests_per_day: daily, questions_per_run: clamp(rawLimits.questions_per_run ?? DEFAULT_AGENT_LIMITS.questions_per_run, 1, 200, DEFAULT_AGENT_LIMITS.questions_per_run) };
-  if (!actions.includes("check")) {
-    return { allowed: false, reason: "denied", message: "Паспорт проверяющего не разрешает действие «проверять ответы»" };
-  }
-  if (!data.includes("own_answers")) {
-    return { allowed: false, reason: "no_data", message: "Паспорт проверяющего не даёт доступа к вашим ответам" };
-  }
   if (runsToday >= limits.requests_per_day) {
     return { allowed: false, reason: "limit", message: `Дневной предел паспорта исчерпан: ${runsToday} из ${limits.requests_per_day}` };
   }
   return { allowed: true, passportId: String(passport.id ?? ""), limits };
+}
+
+export function passportAllowsCheck(passports: PassportRow[], runsToday = 0): CheckDecision {
+  return passportAllowsAction(
+    passports,
+    { role: "verifier", actions: ["check"], data: ["own_answers"], roleLabel: "проверяющего", actionPhrase: "проверять ответы", dataPhrase: "вашим ответам" },
+    runsToday,
+  );
 }
 
 /**

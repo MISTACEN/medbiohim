@@ -2,7 +2,8 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import { AGENT_ROLE_PRESETS, validatePassport } from "../lib/agent-passport";
+import { AGENT_ROLE_PRESETS, passportAllowsAction, validatePassport } from "../lib/agent-passport";
+import { buildWeekPlan, type TopicStat } from "../lib/week-plan";
 
 /**
  * «Паспорт агента» (Том IV): явная договорённость студента со своим ИИ-агентом.
@@ -27,6 +28,105 @@ agents.use("*", requireAuth);
 agents.get("/presets", async (c) => {
   const rid = c.get("requestId");
   return c.json(ok({ items: AGENT_ROLE_PRESETS }, rid));
+});
+
+/**
+ * План на неделю от роли «методист» (Том IV).
+ *
+ * Первая точка входа, которую открывает паспорт, кроме проверки ответов. Считаем
+ * из моих же ответов и ошибок — без модели, поэтому план воспроизводим и не врёт.
+ * Без паспорта методиста плана нет: это ровно то, что паспорт обещает.
+ */
+agents.get("/week-plan", async (c) => {
+  const rid = c.get("requestId");
+  const user = c.get("user");
+  const db = c.get("supabase");
+
+  const { data: passports, error: passportsError } = await db
+    .from("agent_passports")
+    .select("id,role,is_active,allowed_actions,allowed_data,limits")
+    .eq("owner_id", user.id)
+    .eq("role", "methodist");
+  if (passportsError) {
+    const { body, status } = fail("INTERNAL", "Не удалось прочитать паспорта", 500, rid);
+    return c.json(body, status as 500);
+  }
+  const rows = (passports || []) as any[];
+  const decision = passportAllowsAction(rows, {
+    role: "methodist",
+    actions: ["explain"],
+    data: ["own_answers", "schedule"],
+    roleLabel: "Методист",
+    actionPhrase: "объяснять",
+    dataPhrase: "вашим ответам и расписанию",
+  });
+  if (!decision.allowed) {
+    const status = decision.reason === "limit" ? 429 : 403;
+    const hint = decision.reason === "no_passport"
+      ? "Включите паспорт «Методист» — он даёт доступ к вашим ошибкам и расписанию"
+      : decision.message;
+    const { body, status: responseStatus } = fail("PASSPORT_DENIED", hint, status, rid);
+    return c.json(body, responseStatus as 403 | 429);
+  }
+
+  // Ошибки по темам: пять выборок вместо join'а — так проще читать и тестировать.
+  const { data: attempts } = await db
+    .from("test_attempts")
+    .select("id")
+    .eq("user_id", user.id)
+    .order("finished_at", { ascending: false })
+    .limit(400);
+  const attemptIds = (attempts || []).map((row: any) => row.id).filter(Boolean);
+  const stats: TopicStat[] = [];
+  if (attemptIds.length) {
+    const { data: answers } = await db
+      .from("test_answers")
+      .select("question_id,is_correct")
+      .in("attempt_id", attemptIds);
+    const byQuestion = new Map<string, { total: number; wrong: number }>();
+    for (const answer of (answers || []) as any[]) {
+      if (!answer?.question_id) continue;
+      const current = byQuestion.get(answer.question_id) || { total: 0, wrong: 0 };
+      current.total += 1;
+      if (answer.is_correct === false) current.wrong += 1;
+      byQuestion.set(answer.question_id, current);
+    }
+    const questionIds = [...byQuestion.keys()];
+    if (questionIds.length) {
+      const { data: questions } = await db.from("questions").select("id,topic_id").in("id", questionIds);
+      const topicByQuestion = new Map<string, string>();
+      for (const question of (questions || []) as any[]) {
+        if (question?.topic_id) topicByQuestion.set(question.id, question.topic_id);
+      }
+      const topicIds = [...new Set(topicByQuestion.values())];
+      const { data: topics } = topicIds.length
+        ? await db.from("topics").select("id,title").in("id", topicIds)
+        : { data: [] as any[] };
+      const titleByTopic = new Map<string, string>();
+      for (const topic of (topics || []) as any[]) titleByTopic.set(topic.id, topic.title || "Тема без названия");
+      for (const [questionId, counts] of byQuestion) {
+        const topicId = topicByQuestion.get(questionId);
+        if (!topicId) continue;
+        const existing = stats.find((item) => item.topicId === topicId);
+        if (existing) {
+          existing.total += counts.total;
+          existing.wrong += counts.wrong;
+        } else {
+          stats.push({ topicId, title: titleByTopic.get(topicId) || "Тема без названия", total: counts.total, wrong: counts.wrong });
+        }
+      }
+    }
+  }
+
+  const plan = buildWeekPlan({ topics: stats });
+
+  // Аудит прогона: по нему считается дневной предел паспорта.
+  const run = (async () => {
+    await db.from("agent_runs").insert({ user_id: user.id, passport_id: decision.passportId, kind: "plan" });
+  })();
+  try { c.executionCtx.waitUntil(run); } catch { void run; }
+
+  return c.json(ok({ ...plan, limits: decision.limits, role: "methodist" }, rid));
 });
 
 agents.get("/", async (c) => {
