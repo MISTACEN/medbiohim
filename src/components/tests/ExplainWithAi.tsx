@@ -22,7 +22,7 @@ import { describeApiError } from "@/lib/errors";
 import { getAccountSettings } from "@/lib/settings-api";
 import { AnswerSources } from "@/components/ai/AnswerSources";
 import { stripInlineSourceList } from "@/components/tutor/model";
-import { arbiterLine, contradictsKeyDispute } from "@/components/tests/arbiter-line";
+import { arbiterLine, citationLine, contradictsKeyDispute } from "@/components/tests/arbiter-line";
 import { BreakdownBody } from "@/components/tests/FullBreakdown";
 import { HintLadder } from "@/components/test-prep/HintLadder";
 import { buildExplainPrompt } from "@/components/tests/explainPrompt";
@@ -62,6 +62,7 @@ function ArbiterNote({
   const line = arbiterLine(arbiter, firstAnswer, options);
   if (!line) return null;
   const { text, disagree } = line;
+  const citation = citationLine(arbiter);
 
   return (
     <div
@@ -74,6 +75,9 @@ function ArbiterNote({
     >
       {text}
       {disagree ? " · разбор выше написан иначе — доверяйте перепроверке" : ""}
+      {/* Проверяющий ссылается на пояснение кафедры дословно: цитату сверил
+          сервер, поэтому студент видит, откуда взялся эталон. */}
+      {citation ? <div className="mt-1 text-[11px] italic opacity-80">{citation}</div> : null}
     </div>
   );
 }
@@ -220,7 +224,7 @@ export function ExplainWithAi({
     // Второе мнение — параллельно с разбором: слабая модель судит только
     // вердикт, поэтому её ответ приходит раньше и не задерживает разбор.
     if (!clarify && !review && correct && chosen) {
-      void aiCheckAnswer({ question, key: correct, chosen, options })
+      void aiCheckAnswer({ question, key: correct, chosen, options, question_id: questionId })
         .then((response) => { if (response.ok) setArbiter(response.data); })
         .catch(() => undefined);
     }

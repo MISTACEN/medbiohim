@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { arbiterLine, contradictsKeyDispute, correctLabel, statedVerdict } from "@/components/tests/arbiter-line";
+import { arbiterLine, citationLine, contradictsKeyDispute, correctLabel, statedVerdict } from "@/components/tests/arbiter-line";
 
 const check = (verdict: "key" | "user" | "both", correct = "") => ({
   verdict,
@@ -84,5 +84,26 @@ describe("statedVerdict", () => {
     expect(contradictsKeyDispute("## Источник\nВ ключе верно, ключ верен")).toBe(true);
     expect(contradictsKeyDispute("Эталон верен: утром эозинофилов меньше")).toBe(true);
     expect(contradictsKeyDispute("В ключе ошибка: утром эозинофилов больше")).toBe(false);
+  });
+});
+
+
+describe("цитата проверяющего", () => {
+  it("цитата печатается как источник", () => {
+    const line = citationLine({ citation: { quote: "Итог гликолиза — две молекулы АТФ", at: 12 } });
+    expect(line).toBe("Источник: «Итог гликолиза — две молекулы АТФ»");
+  });
+
+  it("без цитаты строки нет", () => {
+    expect(citationLine(null)).toBeNull();
+    expect(citationLine({ citation: null })).toBeNull();
+    expect(citationLine({ citation: { quote: "   ", at: 0 } })).toBeNull();
+  });
+
+  it("длинная цитата обрезается по границе слова", () => {
+    const long = "слово ".repeat(60).trim();
+    const line = citationLine({ citation: { quote: long, at: 0 } }) || "";
+    expect(line.length).toBeLessThanOrEqual(180);
+    expect(line.endsWith("…»")).toBe(true);
   });
 });

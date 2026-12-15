@@ -25,6 +25,20 @@ export function correctLabel(correct: string | undefined, options?: string[]): s
   return text ? `${LETTERS[index]}) ${text}` : raw;
 }
 
+/**
+ * Строка цитаты проверяющего: «Источник: “…”».
+ *
+ * Цитату проверяет сервер (она обязана дословно найтись в пояснении кафедры),
+ * поэтому здесь только обрезка до читаемой длины — никакой «доверки» текста.
+ * Нет цитаты — строки нет: пустая ссылка хуже отсутствия ссылки.
+ */
+export function citationLine(arbiter: Pick<AiAnswerCheck, "citation"> | null): string | null {
+  const quote = String(arbiter?.citation?.quote || "").trim();
+  if (!quote) return null;
+  const short = quote.length > 160 ? `${quote.slice(0, 157).trimEnd()}…` : quote;
+  return `Источник: «${short}»`;
+}
+
 /** Какой вердикт уже написан в самом разборе (первый ответ модели). */
 export function statedVerdict(firstAnswer: string): AiAnswerCheck["verdict"] | null {
   if (/Оба ответа неверны/.test(firstAnswer)) return "both";

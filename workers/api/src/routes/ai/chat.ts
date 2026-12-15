@@ -19,6 +19,7 @@ import { generateAiCompletion } from "../../../../../integrations/cloudflare-api
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { MODE_TEMPERATURE, normalizeChatMode, parseOralVerdict, parseAnswerCheck, trackedGeneration, systemPrompt, buildLectureContext, selectAnswerImages } from "./helpers";
+import { attachCitation } from "../../lib/answer-citation";
 import type { ChatMessage, LectureCitation } from "./helpers";
 import { buildStudyContext } from "./study-context";
 
@@ -211,6 +212,34 @@ ai.post("/oral-evaluate", requireAuth, async (c) => {
 });
 
 /**
+ * Пояснение кафедры к вопросу — эталон для цитаты проверяющего.
+ *
+ * Берётся только опубликованный вопрос и только непустое пояснение; любой сбой
+ * (нет строки, короткий текст, ошибка базы) честно означает «эталона нет»:
+ * проверяющий ответит без ссылки, а не со ссылкой на пустоту.
+ */
+async function loadQuestionExplanation(db: any, questionId: string): Promise<string> {
+  if (!db) return "";
+  try {
+    const { data, error } = await db
+      .from("questions")
+      .select("explanation,is_published")
+      .eq("id", questionId)
+      .maybeSingle();
+    if (error) {
+      console.error("[ai:check:explanation]", error.message || error);
+      return "";
+    }
+    const text = String((data as any)?.explanation || "").trim();
+    if ((data as any)?.is_published === false || text.length < 24) return "";
+    return text.slice(0, 4000);
+  } catch (error) {
+    console.error("[ai:check:explanation]", error instanceof Error ? error.message : String(error));
+    return "";
+  }
+}
+
+/**
  * Второе мнение по тестовому вопросу (арбитр). Маленькая модель получает
  * только вопрос, ключ и выбор студента и отвечает строгим JSON. Смысл — не
  * переписать разбор, а дать независимый вердикт: если он расходится с
@@ -227,7 +256,7 @@ ai.post("/check-answer", requireAuth, async (c) => {
     const { body, status } = fail("RATE_LIMIT", "Слишком много проверок подряд. Подождите пару минут.", 429, rid);
     return c.json(body, status as 429);
   }
-  let payload: { question?: string; key?: string; chosen?: string; options?: unknown } = {};
+  let payload: { question?: string; key?: string; chosen?: string; options?: unknown; question_id?: unknown } = {};
   try { payload = await c.req.json(); } catch {
     const { body, status } = fail("VALIDATION", "Некорректный JSON", 400, rid);
     return c.json(body, status as 400);
@@ -241,6 +270,11 @@ ai.post("/check-answer", requireAuth, async (c) => {
   }
   const options = (Array.isArray(payload.options) ? payload.options : [])
     .map((option) => String(option || "").slice(0, 300)).filter(Boolean).slice(0, 8);
+  // Эталон «проверяющего» — пояснение кафедры из самого вопроса. Читаем его в
+  // базе по id, а не берём из тела запроса: иначе студент подставит «источник»
+  // сам, и цитата будет подтверждать что угодно. Нет пояснения — нет цитаты.
+  const questionId = String(payload.question_id || "").trim();
+  const reference = questionId ? await loadQuestionExplanation(c.get("supabase"), questionId) : "";
   const messages: ChatMessage[] = [
     {
       role: "system",
@@ -254,8 +288,11 @@ ai.post("/check-answer", requireAuth, async (c) => {
         "вердикт key и why начинается со слова «вероятно».",
         "Если верного варианта нет ни в ключе, ни у студента — это вердикт both.",
         "Ответь СТРОГО в формате JSON без markdown-обёртки:",
-        '{"correct":"вариант, который верен по механизму","verdict":"key|user|both","why":"одна фраза обоснования"}',
+        '{"correct":"вариант, который верен по механизму","verdict":"key|user|both","why":"одна фраза обоснования","quote":"дословный фрагмент эталона"}',
         "verdict: key — верен ключ; user — прав студент, а ключ ошибается; both — оба неверны.",
+        reference
+          ? "Поле quote — ДОСЛОВНАЯ цитата из эталона ниже (не пересказ, не свои слова), 1-2 предложения."
+          : "Поле quote оставь пустым: эталона нет, ссылаться не на что.",
       ].join("\n"),
     },
     {
@@ -265,6 +302,7 @@ ai.post("/check-answer", requireAuth, async (c) => {
         options.length ? "Варианты:\n" + options.map((option, index) => `${String.fromCharCode(65 + index)}) ${option}`).join("\n") : "",
         "Ответ в ключе: " + key,
         "Ответ студента: " + chosen,
+        reference ? "Эталон (фрагмент курса):\n" + reference : "",
       ].filter(Boolean).join("\n\n"),
     },
   ];
@@ -280,7 +318,11 @@ ai.post("/check-answer", requireAuth, async (c) => {
       const { body, status } = fail("AI_MALFORMED", "Арбитр вернул ответ не в том формате", 502, rid);
       return c.json(body, status as 502);
     }
-    return c.json(ok({ ...parsed, provider: result.provider, model: result.model }, rid));
+    // Модель охотно выдумывает красивые цитаты: принимаем только ту, что
+    // дословно есть в эталоне. Не нашлась — вердикт без ссылки, а не с ложной.
+    const quoted = parsed as typeof parsed & { quote?: unknown };
+    const withCitation = attachCitation({ ...quoted, quote: (parsed as any).quote }, reference);
+    return c.json(ok({ ...withCitation, provider: result.provider, model: result.model }, rid));
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown";
     const reportedStatus = Number((error as any)?.status);

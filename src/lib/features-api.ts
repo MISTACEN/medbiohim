@@ -250,8 +250,12 @@ export async function aiChat(messages:Array<{role:"system"|"user"|"assistant";co
 
 /* —— Устный экзамен: оценка расшифрованного ответа экзаменатором-ИИ (roadmap 2.8) —— */
 /* — Второе мнение по тестовому вопросу: арбитр «ключ / студент / оба неверны» — */
-export type AiAnswerCheck = { verdict: "key" | "user" | "both"; correct: string; why: string; provider: string; model: string };
-export async function aiCheckAnswer(payload:{question:string;key:string;chosen:string;options?:string[]}){ return api<AiAnswerCheck>("/ai/check-answer",{method:"POST",body:JSON.stringify(payload),timeoutMs:45000}); }
+export type AiAnswerCheck = {
+  verdict: "key" | "user" | "both"; correct: string; why: string; provider: string; model: string;
+  /** Дословная цитата пояснения кафедры, сверенная на сервере; нет эталона — null. */
+  citation?: { quote: string; at: number } | null;
+};
+export async function aiCheckAnswer(payload:{question:string;key:string;chosen:string;options?:string[];question_id?:string}){ return api<AiAnswerCheck>("/ai/check-answer",{method:"POST",body:JSON.stringify(payload),timeoutMs:45000}); }
 
 /* —— Полный разбор вопроса: сервер хранит один разбор на вопрос (`site_content`) —— */
 export type AiBreakdown = {
