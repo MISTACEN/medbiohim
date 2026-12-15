@@ -67,7 +67,7 @@ test("quick question fix writes through the service client when RLS blocks the u
   // Патч стал тип-зависимым (Ф9-05/Ф9-06): варианты остаются только у mcq,
   // шаблоны short/long гасятся при смене типа.
   assert.match(routes, /const patch: Record<string, unknown> = \{[\s\S]{0,220}?options: type === "mcq" \? options \|\| \[\] : \[\]/);
-  assert.match(routes, /\["mcq","open","problem","theory","practical","matching","short_answer","long_answer"\]\.includes\(type\)/);
+  assert.match(routes, /\["mcq","open","problem","theory","practical","matching","short_answer","long_answer","ordering"\]\.includes\(type\)/);
 });
 
 test("admin schedule routes mount under /admin so their /schedule paths resolve once", async () => {
