@@ -3,11 +3,12 @@ import type { Env } from "../env";
 import { fail, ok, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
+import { confidenceCounts } from "../lib/confidence";
 
 /**
  * Уровни уверенности по теме (Том II, п.4.1): узнавание / воспроизведение /
- * применение. Только чтение — считает SQL-функция medbiohim_confidence_levels
- * по фактам попыток; на выдачу вопросов уровни пока не влияют.
+ * применение — по сохранённому полю `user_question_states.confidence`.
+ * Только чтение; на выдачу вопросов уровни пока не влияют.
  *
  * Отдельный файл, а не questions-practice.ts: у того бюджет 400 строк, и он уже
  * под потолком.
@@ -24,19 +25,23 @@ confidence.get("/confidence", requireAuth, async (c) => {
   }
   try {
     const db = createServiceClient(c.env) ?? c.get("supabase");
-    const { data, error } = await db.rpc("medbiohim_confidence_levels", {
-      p_user: c.get("user").id,
-      p_topic: topicId,
-    });
+    // Источник — сохранённый уровень (`user_question_states.confidence`), тот же,
+    // что пишет маршрут ответа. SQL-функция по истории попыток считала то же
+    // число по-другому, и два ответа на один вопрос расходились.
+    const { data: states, error } = await db
+      .from("user_question_states")
+      .select("question_id,confidence,questions!inner(topic_id)")
+      .eq("user_id", c.get("user").id)
+      .eq("questions.topic_id", topicId);
     if (error) throw error;
-    const row = Array.isArray(data) ? data[0] : data;
-    return c.json(ok({
-      recognition: Number(row?.recognition ?? 0),
-      reproduction: Number(row?.reproduction ?? 0),
-      application: Number(row?.application ?? 0),
-      solved: Number(row?.solved ?? 0),
-      total: Number(row?.total ?? 0),
-    }, rid));
+    const rows = ((states || []) as any[]).map((row) => ({ confidence: row.confidence }));
+    const counts = confidenceCounts(rows);
+    const { count: total } = await db
+      .from("questions")
+      .select("id", { count: "exact", head: true })
+      .eq("topic_id", topicId)
+      .eq("is_published", true);
+    return c.json(ok({ ...counts, total: Number(total ?? 0) }, rid));
   } catch (error) {
     console.error("[questions:confidence]", error);
     const { body, status } = fail("DB_UNAVAILABLE", "Уровни недоступны", 503, rid);

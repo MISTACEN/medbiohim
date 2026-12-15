@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   APPLY_STREAK,
   CONFIDENCE_LABELS,
+  confidenceCounts,
   confidenceLabel,
   confidenceOf,
   nextConfidenceFrom,
@@ -59,6 +60,24 @@ describe("уверенность: уровни по истории ответо�
   it("пустые записи не ломают расчёт", () => {
     expect(confidenceOf([{} as ConfidenceAnswer])).toBe("recognize");
     expect(confidenceLabel("new")).toBe("не пробовал");
+  });
+});
+
+describe("уверенность: сводка по теме", () => {
+  it("считает три уровня и решённые", () => {
+    const got = confidenceCounts([
+      { confidence: "recognize" }, { confidence: "reproduce" }, { confidence: "apply" }, { confidence: "apply" },
+    ]);
+    expect(got).toEqual({ recognition: 1, reproduction: 1, application: 2, solved: 4 });
+  });
+
+  it("нетронутые вопросы и мусор не считаются решёнными", () => {
+    const got = confidenceCounts([{ confidence: "new" }, {}, { confidence: "что-то" }]);
+    expect(got).toEqual({ recognition: 0, reproduction: 0, application: 0, solved: 0 });
+  });
+
+  it("пустой список — нули, а не ошибка", () => {
+    expect(confidenceCounts([])).toEqual({ recognition: 0, reproduction: 0, application: 0, solved: 0 });
   });
 });
 

@@ -87,6 +87,47 @@ export function confidenceLabel(level: ConfidenceLevel): string {
 }
 
 /**
+ * Сводка уровней по теме: сколько вопросов в каждом состоянии.
+ *
+ * Читается из сохранённого поля `user_question_states.confidence` — того же,
+ * что пишет маршрут ответа. Раньше сводку считала SQL-функция по истории
+ * попыток: два источника на одно число рано или поздно расходятся, поэтому
+ * источник теперь один.
+ */
+export type ConfidenceRow = { confidence?: string | null };
+
+export type ConfidenceCounts = {
+  recognition: number;
+  reproduction: number;
+  application: number;
+  /** Вопросы, по которым есть состояние (то есть хотя бы раз отвечали). */
+  solved: number;
+};
+
+export function confidenceCounts(rows: ConfidenceRow[]): ConfidenceCounts {
+  const counts: ConfidenceCounts = { recognition: 0, reproduction: 0, application: 0, solved: 0 };
+  for (const row of rows || []) {
+    switch (row?.confidence) {
+      case "recognize":
+        counts.recognition += 1;
+        counts.solved += 1;
+        break;
+      case "reproduce":
+        counts.reproduction += 1;
+        counts.solved += 1;
+        break;
+      case "apply":
+        counts.application += 1;
+        counts.solved += 1;
+        break;
+      default:
+        break;
+    }
+  }
+  return counts;
+}
+
+/**
  * Следующий уровень от текущего и нового ответа — для записи в базу (Том II).
  *
  * Нужна отдельная функция, потому что при записи истории под рукой нет: есть
