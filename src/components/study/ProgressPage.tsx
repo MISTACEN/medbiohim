@@ -17,6 +17,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { ArrowLeft, Loader2, RefreshCw, Target, TrendingUp } from "lucide-react";
 import { getProgressMastery, getProgressSummary } from "@/lib/api";
+import { ReadinessCard } from "@/components/study/ReadinessCard";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { pluralRu } from "@/lib/plural";
@@ -139,6 +140,9 @@ export function ProgressPage() {
 
   return (
     <div className="space-y-5">
+      {/* У-782: готовность к зачёту стоит первой — это ответ на главный вопрос
+          студента, а точность по темам ниже объясняет, из чего он сложился. */}
+      <ReadinessCard enabled={session.ready} />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link href="/study" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">

@@ -10,6 +10,7 @@ import { registerDrillRoutes } from "./tests/05-drill";
 
 import { registerRetestRoutes } from "./tests/06-retest";
 import { registerReviewRoutes } from "./tests/07-review";
+import { registerReadinessRoutes } from "./tests/08-readiness";
 
 const tests: TestsRouter = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -17,6 +18,7 @@ const tests: TestsRouter = new Hono<{ Bindings: Env; Variables: AuthVariables }>
 // иначе Hono примет «retest» за id теста и GET вернёт 404.
 registerRetestRoutes(tests);
 registerReviewRoutes(tests);
+registerReadinessRoutes(tests);
 registerCatalogRoutes(tests);
 registerHistoryRoutes(tests);
 registerBankRoutes(tests);
