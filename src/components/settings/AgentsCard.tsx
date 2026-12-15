@@ -14,6 +14,7 @@ import {
   createAgent,
   deleteAgent,
   fetchAgentPresets,
+  fetchAgentSuggestion,
   listAgents,
   updateAgent,
   type AgentDraft,
@@ -60,6 +61,26 @@ export function AgentsCard() {
     })();
     return () => { alive = false; };
   }, []);
+
+  /** «Из моих ответов»: сервер дописывает в назначение мои слабые темы. */
+  const [suggestBusy, setSuggestBusy] = useState(false);
+  const applySuggestion = async () => {
+    setSuggestBusy(true);
+    try {
+      const suggestion = await fetchAgentSuggestion(draft.role);
+      if (suggestion) {
+        setDraft((prev) => ({
+          ...prev,
+          purpose: suggestion.purpose,
+          allowed_data: suggestion.allowed_data,
+          allowed_actions: suggestion.allowed_actions,
+          limits: suggestion.limits,
+        }));
+      }
+    } finally {
+      setSuggestBusy(false);
+    }
+  };
 
   /** Выбрали роль — берём её шаблон: назначение, права и пределы. Дальше правится руками. */
   const applyRole = (role: AgentDraft["role"]) => {
@@ -211,7 +232,17 @@ export function AgentsCard() {
             />
           </label>
           <fieldset>
-            <legend className="meta-label">Роль<span className="ml-1 font-normal text-[var(--muted)]">— шаблон заполнит назначение и права, их можно поправить</span></legend>
+            <legend className="meta-label">
+              Роль<span className="ml-1 font-normal text-[var(--muted)]">— шаблон заполнит назначение и права, их можно поправить</span>
+              <button
+                type="button"
+                onClick={() => void applySuggestion()}
+                disabled={suggestBusy}
+                className="ml-2 rounded-lg border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text)] disabled:opacity-50"
+              >
+                {suggestBusy ? "Смотрим…" : "Из моих ответов"}
+              </button>
+            </legend>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {roleChoices.map((choice) => (
                 <button

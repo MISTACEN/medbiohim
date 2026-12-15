@@ -119,6 +119,47 @@ export async function loadRoleCodes(db: any, userId: string): Promise<string[]> 
   }
 }
 
+export type PassportSuggestion = {
+  role: AgentRole;
+  purpose: string;
+  allowed_data: string[];
+  allowed_actions: string[];
+  limits: AgentLimits;
+  evidence: Array<{ title: string; wrong: number; total: number }>;
+};
+
+/**
+ * Режим создания «из моих ответов»: паспорт предлагается не пустой, а по слабым темам.
+ *
+ * Назначение дописывается моими же ошибками («Слабые темы: Кровь (неверно 7 из 10)») —
+ * человек видит, за что агент возьмётся, и правит текст, если хочет. Права и пределы
+ * остаются ролевыми: одно описание не должно расширять доступ.
+ */
+export function suggestPassport(
+  role: unknown,
+  topics: Array<{ title: string; wrong: number; total: number }>,
+): PassportSuggestion | null {
+  const preset = rolePreset(role);
+  if (!preset) return null;
+  const weak = (topics || [])
+    .filter((topic) => topic && Number(topic.wrong) > 0 && topic.title)
+    .map((topic) => ({ title: String(topic.title), wrong: Number(topic.wrong), total: Number(topic.total) }))
+    .sort((a, b) => (b.wrong / Math.max(b.total, 1)) - (a.wrong / Math.max(a.total, 1)) || b.wrong - a.wrong)
+    .slice(0, 3);
+  const suffix = weak.length
+    ? ` Слабые темы: ${weak.map((t) => `${t.title} (неверно ${t.wrong} из ${t.total})`).join("; ")}.`
+    : "";
+  const purpose = (preset.purpose + suffix).slice(0, 500);
+  return {
+    role: preset.key,
+    purpose,
+    allowed_data: [...preset.allowed_data],
+    allowed_actions: [...preset.allowed_actions],
+    limits: { ...preset.limits },
+    evidence: weak,
+  };
+}
+
 export const rolePreset = (role: unknown): AgentRolePreset | null =>
   AGENT_ROLE_PRESETS.find((preset) => preset.key === String(role ?? "")) ?? null;
 

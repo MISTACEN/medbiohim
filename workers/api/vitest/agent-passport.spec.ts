@@ -12,6 +12,7 @@ import {
   canEnableRole,
   loadRoleCodes,
   roleDeniedMessage,
+  suggestPassport,
   AGENT_DATA_SCOPES,
   AGENT_ROLES,
   DEFAULT_AGENT_LIMITS,
@@ -240,6 +241,41 @@ describe("паспорт агента: проверка", () => {
     expect(await loadRoleCodes(db, "u1")).toEqual(["admin", "student"]);
     expect(await loadRoleCodes({ from: () => { throw new Error("нет связи"); } }, "u1")).toEqual([]);
     expect(await loadRoleCodes(null, "u1")).toEqual([]);
+  });
+
+  it("подсказка: назначение дописывается слабыми темами, права из шаблона", () => {
+    const s = suggestPassport("mentor", [
+      { title: "Кровь", wrong: 7, total: 10 },
+      { title: "Дыхание", wrong: 1, total: 40 },
+      { title: "Почки", wrong: 3, total: 5 },
+    ]);
+    expect(s).not.toBeNull();
+    if (!s) return;
+    expect(s.role).toBe("mentor");
+    expect(s.purpose).toContain("Кровь (неверно 7 из 10)");
+    expect(s.purpose.indexOf("Кровь")).toBeLessThan(s.purpose.indexOf("Дыхание") === -1 ? 1e9 : s.purpose.indexOf("Дыхание"));
+    expect(s.allowed_actions).toEqual(rolePreset("mentor")!.allowed_actions);
+    expect(s.limits).toEqual(rolePreset("mentor")!.limits);
+    expect(s.evidence).toHaveLength(3);
+  });
+
+  it("подсказка: без ошибок назначение — как в шаблоне, доказательств нет", () => {
+    const s = suggestPassport("verifier", [{ title: "Кровь", wrong: 0, total: 10 }]);
+    expect(s?.purpose).toBe(rolePreset("verifier")!.purpose);
+    expect(s?.evidence).toEqual([]);
+  });
+
+  it("подсказка: больше трёх тем не берём, назначение не длиннее 500 знаков", () => {
+    const many = Array.from({ length: 8 }, (_, i) => ({ title: `Очень длинная тема номер ${i} с названием`, wrong: 5 - (i % 5), total: 10 }));
+    const s = suggestPassport("methodist", many);
+    expect(s?.evidence).toHaveLength(3);
+    expect((s?.purpose || "").length).toBeLessThanOrEqual(500);
+  });
+
+  it("подсказка: неизвестная роль — null", () => {
+    expect(suggestPassport("маг", [])).toBeNull();
+    expect(suggestPassport(undefined, [])).toBeNull();
+    expect(suggestPassport("mentor", [])?.role).toBe("mentor");
   });
 
   it("словари ролей и действий непустые и совпадают по ключам с планом", () => {

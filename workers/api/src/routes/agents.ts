@@ -2,8 +2,9 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import { AGENT_ROLE_PRESETS, canEnableRole, loadRoleCodes, resolveActionDecision, roleDeniedMessage, validatePassport } from "../lib/agent-passport";
-import { buildWeekPlan, deadlinesFromSchedule, mergeTopicStats, type TopicStat } from "../lib/week-plan";
+import { AGENT_ROLE_PRESETS, canEnableRole, loadRoleCodes, resolveActionDecision, roleDeniedMessage, suggestPassport, validatePassport } from "../lib/agent-passport";
+import { buildWeekPlan, deadlinesFromSchedule } from "../lib/week-plan";
+import { loadTopicStats } from "../lib/topic-stats";
 import { PREP_KINDS } from "./study-prep";
 
 /**
@@ -67,86 +68,8 @@ agents.get("/week-plan", async (c) => {
     return c.json(body, responseStatus as 403 | 429);
   }
 
-  // Ошибки по темам: пять выборок вместо join'а — так проще читать и тестировать.
-  const { data: attempts } = await db
-    .from("test_attempts")
-    .select("id")
-    .eq("user_id", user.id)
-    .order("finished_at", { ascending: false })
-    .limit(400);
-  const attemptIds = (attempts || []).map((row: any) => row.id).filter(Boolean);
-  const stats: TopicStat[] = [];
-  if (attemptIds.length) {
-    const { data: answers } = await db
-      .from("test_answers")
-      .select("question_id,is_correct")
-      .in("attempt_id", attemptIds);
-    const byQuestion = new Map<string, { total: number; wrong: number }>();
-    for (const answer of (answers || []) as any[]) {
-      if (!answer?.question_id) continue;
-      const current = byQuestion.get(answer.question_id) || { total: 0, wrong: 0 };
-      current.total += 1;
-      if (answer.is_correct === false) current.wrong += 1;
-      byQuestion.set(answer.question_id, current);
-    }
-    const questionIds = [...byQuestion.keys()];
-    if (questionIds.length) {
-      const { data: questions } = await db.from("questions").select("id,topic_id").in("id", questionIds);
-      const topicByQuestion = new Map<string, string>();
-      for (const question of (questions || []) as any[]) {
-        if (question?.topic_id) topicByQuestion.set(question.id, question.topic_id);
-      }
-      const topicIds = [...new Set(topicByQuestion.values())];
-      const { data: topics } = topicIds.length
-        ? await db.from("topics").select("id,title").in("id", topicIds)
-        : { data: [] as any[] };
-      const titleByTopic = new Map<string, string>();
-      for (const topic of (topics || []) as any[]) titleByTopic.set(topic.id, topic.title || "Тема без названия");
-      for (const [questionId, counts] of byQuestion) {
-        const topicId = topicByQuestion.get(questionId);
-        if (!topicId) continue;
-        const existing = stats.find((item) => item.topicId === topicId);
-        if (existing) {
-          existing.total += counts.total;
-          existing.wrong += counts.wrong;
-        } else {
-          stats.push({ topicId, title: titleByTopic.get(topicId) || "Тема без названия", total: counts.total, wrong: counts.wrong });
-        }
-      }
-    }
-  }
-
-  // Профиль практики: тренировка пишет статус вопроса (completed = верно).
-  // Сейчас он пуст — план это переживает, слияние добавляет темы, когда появятся.
-  const { data: states } = await db
-    .from("user_question_states")
-    .select("question_id,status")
-    .eq("user_id", user.id)
-    .limit(2000);
-  const practiceStats: TopicStat[] = [];
-  const stateRows = (states || []) as Array<{ question_id: string; status: string }>;
-  if (stateRows.length) {
-    const ids = [...new Set(stateRows.map((row) => String(row.question_id)).filter(Boolean))];
-    const { data: stateQuestions } = await db.from("questions").select("id,topic_id").in("id", ids.slice(0, 500));
-    const topicOf = new Map<string, string>();
-    for (const question of (stateQuestions || []) as any[]) if (question?.topic_id) topicOf.set(question.id, question.topic_id);
-    const topicIds = [...new Set(topicOf.values())];
-    const { data: practiceTopics } = topicIds.length
-      ? await db.from("topics").select("id,title").in("id", topicIds)
-      : { data: [] as any[] };
-    const titleOf = new Map<string, string>();
-    for (const topic of (practiceTopics || []) as any[]) titleOf.set(topic.id, topic.title || "Тема без названия");
-    const byTopic = new Map<string, TopicStat>();
-    for (const row of stateRows) {
-      const topicId = topicOf.get(String(row.question_id));
-      if (!topicId) continue;
-      const current = byTopic.get(topicId) || { topicId, title: titleOf.get(topicId) || "Тема без названия", total: 0, wrong: 0 };
-      current.total += 1;
-      if (String(row.status) !== "completed") current.wrong += 1;
-      byTopic.set(topicId, current);
-    }
-    practiceStats.push(...byTopic.values());
-  }
+  // Ошибки по темам: проверенные тесты и практика (lib/topic-stats), сложенные по теме.
+  const stats = await loadTopicStats(db, user.id);
 
   // Дедлайны — из расписания: аттестации и контрольные следующей недели. Без них
   // паспорт методиста обещал бы доступ к расписанию, а план его не использовал.
@@ -162,7 +85,7 @@ agents.get("/week-plan", async (c) => {
     .limit(40);
   const deadlines = deadlinesFromSchedule(events);
 
-  const plan = buildWeekPlan({ topics: mergeTopicStats(stats, practiceStats), deadlines });
+  const plan = buildWeekPlan({ topics: stats, deadlines });
 
   // Аудит прогона: по нему считается дневной предел паспорта.
   const run = (async () => {
@@ -171,6 +94,30 @@ agents.get("/week-plan", async (c) => {
   try { c.executionCtx.waitUntil(run); } catch { void run; }
 
   return c.json(ok({ ...plan, limits: decision.limits, role: "methodist" }, rid));
+});
+
+/**
+ * Подсказка паспорта «из моих ответов» (Том IV).
+ *
+ * Возвращает готовый черновик: назначение с моими слабыми темами, ролевые права и
+ * пределы. Человек видит, за что агент возьмётся, и может поправить текст — но права
+ * отсюда не расширяются: они из шаблона роли.
+ */
+agents.get("/suggestion", async (c) => {
+  const rid = c.get("requestId");
+  const user = c.get("user");
+  const db = c.get("supabase");
+  const suggestion = suggestPassport(c.req.query("role") || "mentor", await loadTopicStats(db, user.id));
+  if (!suggestion) {
+    const { body, status } = fail("VALIDATION_ERROR", "Неизвестная роль", 422, rid);
+    return c.json(body, status as 422);
+  }
+  const codes = await loadRoleCodes(db, user.id);
+  if (!canEnableRole(suggestion.role, codes)) {
+    const { body, status } = fail("FORBIDDEN", roleDeniedMessage(suggestion.role), 403, rid);
+    return c.json(body, status as 403);
+  }
+  return c.json(ok(suggestion, rid));
 });
 
 agents.get("/", async (c) => {

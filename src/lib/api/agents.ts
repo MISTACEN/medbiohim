@@ -95,6 +95,22 @@ export async function fetchWeekPlan(): Promise<{ plan: WeekPlan | null; denied: 
 }
 
 /**
+ * Черновик паспорта «из моих ответов»: назначение с моими слабыми темами, права и
+ * пределы — из шаблона роли. Без данных черновик равен шаблону.
+ */
+export async function fetchAgentSuggestion(role: AgentRole): Promise<{
+  purpose: string; allowed_data: string[]; allowed_actions: string[]; limits: AgentLimits;
+} | null> {
+  try {
+    const result: any = await api<any>(endpoints.agents.suggestion(role));
+    const data = result?.ok ? result.data : null;
+    return data && data.purpose ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Шаблоны ролей — с сервера, а не копией в интерфейсе: словарь живёт рядом с
  * проверкой паспорта, и шаблон не должен разъезжаться с ней.
  */

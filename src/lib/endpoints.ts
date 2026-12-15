@@ -130,6 +130,7 @@ export const endpoints = {
     list: (): string => "/agents",
     presets: (): string => "/agents/presets",
     weekPlan: (): string => "/agents/week-plan",
+    suggestion: (role: string): string => `/agents/suggestion?role=${encodeURIComponent(role)}`,
     item: (id: string): string => `/agents/${encodeURIComponent(id)}`,
   },
 

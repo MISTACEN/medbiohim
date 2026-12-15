@@ -9,6 +9,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 const listAgents = vi.fn();
 const createAgent = vi.fn();
 const fetchAgentPresets = vi.fn();
+const fetchAgentSuggestion = vi.fn();
 const updateAgent = vi.fn();
 const deleteAgent = vi.fn();
 
@@ -21,6 +22,7 @@ vi.mock("@/lib/api/agents", async () => {
     updateAgent: (...args: any[]) => updateAgent(...args),
     deleteAgent: (...args: any[]) => deleteAgent(...args),
     fetchAgentPresets: (...args: any[]) => fetchAgentPresets(...args),
+    fetchAgentSuggestion: (...args: any[]) => fetchAgentSuggestion(...args),
   };
 });
 
@@ -44,6 +46,8 @@ beforeEach(() => {
   deleteAgent.mockReset();
   fetchAgentPresets.mockReset();
   fetchAgentPresets.mockResolvedValue([]);
+  fetchAgentSuggestion.mockReset();
+  fetchAgentSuggestion.mockResolvedValue(null);
 });
 
 describe("карточка агентов", () => {
@@ -90,5 +94,21 @@ describe("карточка агентов", () => {
     fireEvent.click(submit as HTMLElement);
     await waitFor(() => expect(screen.getByText("Имя — минимум 3 символа")).toBeTruthy());
     expect(createAgent).not.toHaveBeenCalled();
+  });
+
+  it("«Из моих ответов» дописывает в назначение мои слабые темы", async () => {
+    listAgents.mockResolvedValue([]);
+    fetchAgentSuggestion.mockResolvedValue({
+      purpose: "Разбирает мои ошибки. Слабые темы: Кровь (неверно 7 из 10).",
+      allowed_data: ["own_answers"],
+      allowed_actions: ["explain", "ask"],
+      limits: { requests_per_day: 40, questions_per_run: 15 },
+    });
+    render(<AgentsCard />);
+    fireEvent.click(await screen.findByRole("button", { name: /Создать агента/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Из моих ответов/i }));
+    const form = screen.getByTestId("agent-form");
+    await waitFor(() => expect((form.querySelector("textarea") as HTMLTextAreaElement).value).toContain("Кровь (неверно 7 из 10)"));
+    expect((screen.getByTestId("agent-limits") as HTMLElement).textContent).toContain("40");
   });
 });
