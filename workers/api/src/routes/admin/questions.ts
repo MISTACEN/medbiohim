@@ -84,7 +84,7 @@ export function registerQuestions(admin: AdminApp) {
     // там нет, и апдейт падал бы на касте. Проверяем ровно то, что принимает БД.
     // Тип — enum question_type: держим список ровно как в БД, иначе апдейт
     // падает на касте. short/long появились в миграциях 2026121323…235000.
-    if (!["mcq","open","problem","theory","practical","matching","short_answer","long_answer"].includes(type)) {
+    if (!["mcq","open","problem","theory","practical","matching","short_answer","long_answer","ordering"].includes(type)) {
       return error(c, rid, 422, "VALIDATION_ERROR", "Недопустимый тип вопроса для банка: " + type);
     }
     if (type === "mcq" || type === "multiple") {
@@ -93,6 +93,17 @@ export function registerQuestions(admin: AdminApp) {
       if (options.some((option: any) => !option.label) || !options.some((option: any) => option.correct)) return error(c, rid, 422, "VALIDATION_ERROR", "Укажите текст вариантов и хотя бы один правильный ответ");
       if (options.some((option: any) => option.label.length > 500)) return error(c, rid, 422, "VALIDATION_ERROR", "Текст варианта ответа не должен превышать 500 символов");
       if (type === "mcq" && options.filter((option: any) => option.correct).length !== 1) return error(c, rid, 422, "VALIDATION_ERROR", "Для одиночного выбора должен быть один правильный вариант");
+    } else if (type === "ordering") {
+      // «Расположите в порядке» (У-816): варианты — элементы ряда без флага верного,
+      // правильная последовательность — в `answer` цифрами 1..N (как у ряда в mcq:
+      // «312» = третий, первый, второй). Проверяет её medbiohim_grade_order.
+      if (!Array.isArray(options) || options.length < 2 || options.length > 30) return error(c, rid, 422, "VALIDATION_ERROR", "Нужно от 2 до 30 элементов последовательности");
+      options = options.map((option: any) => ({ label: String(typeof option === "string" ? option : option?.label || "").trim() }));
+      if (options.some((option: any) => !option.label) || options.some((option: any) => option.label.length > 500)) return error(c, rid, 422, "VALIDATION_ERROR", "Укажите текст элементов (до 500 знаков каждый)");
+      const digits = String(answer).replace(/[^0-9]/g, "");
+      if (digits.length !== options.length || new Set(digits.split("")).size !== digits.length) {
+        return error(c, rid, 422, "VALIDATION_ERROR", "Правильный порядок — цифры 1.." + options.length + ", каждая по одному разу");
+      }
     } else if (options != null && !Array.isArray(options)) return error(c, rid, 422, "VALIDATION_ERROR", "options должен быть массивом");
     if (answer.length > 10000) return error(c, rid, 422, "VALIDATION_ERROR", "Ответ/объяснение не должен превышать 10000 символов");
 
