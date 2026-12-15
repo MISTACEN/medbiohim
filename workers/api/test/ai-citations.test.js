@@ -98,7 +98,10 @@ test("formatAnswer убирает оправдания и всё равно га
 
 test("маршрут применяет сноски и на чате, и в истории сообщений", async () => {
   const route = await readAiDomain();
-  assert.match(route, /content: formatAnswer\(result\.text, citations\)/);
+  // Сноски применяются к ответу, а поверх — проверка безопасности: она может
+  // добавить приписку, но текст со сносками остаётся её входом.
+  assert.match(route, /withSafetyNote\(formatAnswer\(result\.text, citations\)\)/);
+  assert.match(route, /content: safety\.text/);
   assert.match(route, /generated = \{ \.\.\.generated, text: formatAnswer\(generated\.text, rag\.citations\) \}/);
   // Инструкция о сносках повторена после фрагментов — модель лучше слушает конец.
   assert.match(route, /НАПОМИНАНИЕ: в тексте ответа после каждого утверждения из фрагмента обязателен его номер/);
