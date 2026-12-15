@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { confidenceLabel, nextConfidenceFrom, type ConfidenceLevel } from "../lib/confidence";
+import { emitAnswerEvent } from "../lib/ai-events";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
@@ -356,6 +357,8 @@ practice.post("/answer", requireAuth, async (c) => {
       });
       if (xpError && xpError.code !== "23505") console.error("[questions:answer:xp]", xpError);
     }
+    // Факт пишем событием, агрегат считает ночной воркер; ошибка записи молчит.
+    if (gradable) emitAnswerEvent(createServiceClient(c.env), { isCorrect, userId, questionId, subjectId: payload.subject_id ?? null });
     return c.json(ok({
       question_id: questionId,
       status,

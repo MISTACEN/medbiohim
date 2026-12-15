@@ -94,6 +94,7 @@ import questionComments from "./routes/question-comments";
 import workshop from "./routes/workshop";
 import adminWorkshopConvert from "./routes/admin-workshop-convert";
 import adminAiUsage from "./routes/admin-ai-usage";
+import adminAiEvents from "./routes/admin-ai-events";
 import mentor from "./routes/mentor";
 import diagnosticum from "./routes/diagnosticum";
 import colloquium from "./routes/colloquium";
@@ -319,6 +320,7 @@ v1.route("/admin", adminWorkshopConvert);
 v1.route("/admin", adminAccount);
 // Журнал ИИ-вызовов: маршрут, провайдер, модель, задержка, результат + лимиты.
 v1.route("/admin", adminAiUsage);
+v1.route("/admin", adminAiEvents);
 v1.route("/histology", histology);
 v1.route("/preparations", preparations); // методические карточки микропрепаратов (атлас/диагностикум)
 v1.route("/labs", labs);
@@ -394,6 +396,14 @@ const appWithCron = Object.assign(app, {
         const { runActivityPrune } = await import("./jobs/activity-prune");
         const result = await runActivityPrune(env);
         console.log("[activity-prune] результат", JSON.stringify(result));
+      })()
+    );
+    ctx.waitUntil(
+      (async () => {
+        // События AI-контура: серии провалов по вопросам → подсказки студенту.
+        const { runAiEventSweep } = await import("./jobs/ai-events");
+        const result = await runAiEventSweep(env);
+        console.log("[ai-events-sweep] результат", JSON.stringify(result));
       })()
     );
     ctx.waitUntil(
