@@ -1,4 +1,5 @@
 import { ok, fail, requestId } from "../../lib/response";
+import { isEmptyAttempt } from "../../lib/attempt-flags";
 import { requireAuth } from "../../middleware/auth";
 import { UUID, invalid, safeAttempt } from "./shared";
 
@@ -22,7 +23,14 @@ tests.get("/attempts", requireAuth, async (c) => {
     }
     const items = (data || []).map((row: any) => {
       const test = Array.isArray(row.tests) ? row.tests[0] : row.tests;
-      return { ...safeAttempt(row), test_title: test?.title || "", subject_id: test?.subject_id || null };
+      return {
+        ...safeAttempt(row),
+        test_title: test?.title || "",
+        subject_id: test?.subject_id || null,
+        // Пустая попытка: закрыта без ответов. В истории такие не должны читаться
+        // как «сдал на 0 %» (см. lib/attempt-flags).
+        is_empty: isEmptyAttempt(row),
+      };
     });
     return c.json(ok({ items }, rid));
   } catch {

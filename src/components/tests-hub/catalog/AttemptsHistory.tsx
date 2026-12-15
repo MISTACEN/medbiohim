@@ -92,9 +92,13 @@ export function AttemptsHistory({ page }: { page: TestsCatalogController }) {
                   {attempt.started_at ? String(attempt.started_at).slice(0, 16).replace("T", " ") : "—"} · {attemptStatusText(attempt.status)}
                 </div>
               </div>
-              <div className="font-bold text-[var(--primary)]">
-                {attempt.percent != null ? `${Math.round(Number(attempt.percent))}%` : "—"}
-              </div>
+              {attempt.is_empty ? (
+                <div className="text-xs text-[var(--muted)]" data-testid="attempt-empty">закрыта без ответов</div>
+              ) : (
+                <div className="font-bold text-[var(--primary)]">
+                  {attempt.percent != null ? `${Math.round(Number(attempt.percent))}%` : "—"}
+                </div>
+              )}
             </div>
           ))}
           {attemptsTotal > attempts.length && (
