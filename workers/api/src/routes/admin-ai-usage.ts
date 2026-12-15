@@ -45,18 +45,41 @@ async function explainHelpfulnessSince(service: any, days: number) {
 
     const questionIds = [...new Set(rows.map((row) => String(row.question_id)))];
     const userIds = [...new Set(rows.map((row) => String(row.user_id)).filter(Boolean))];
-    const { data: answers, error: answersError } = await service
-      .from("test_preparation_results")
-      .select("user_id,question_id,is_correct,answered_at")
-      .in("question_id", questionIds)
-      .in("user_id", userIds.length ? userIds : ["00000000-0000-0000-0000-000000000000"])
-      .not("answered_at", "is", null)
-      .limit(20000);
-    if (answersError) {
-      console.error("[admin:ai-usage:help:answers]", answersError.message || answersError);
+    // Ответы приходят из двух мест: попытки тестов (там есть is_correct) и
+    // практикум (там верность видна по уровню уверенности: «воспроизвожу» и
+    // «применяю» ставятся только верным ответом). Без практикума метрика
+    // пропускала бы все ответы в тренажёре.
+    const users = userIds.length ? userIds : ["00000000-0000-0000-0000-000000000000"];
+    const [testAnswers, practiceRows] = await Promise.all([
+      service
+        .from("test_preparation_results")
+        .select("user_id,question_id,is_correct,answered_at")
+        .in("question_id", questionIds)
+        .in("user_id", users)
+        .not("answered_at", "is", null)
+        .limit(20000),
+      service
+        .from("user_question_states")
+        .select("user_id,question_id,confidence,confidence_updated_at")
+        .in("question_id", questionIds)
+        .in("user_id", users)
+        .not("confidence_updated_at", "is", null)
+        .limit(20000),
+    ]);
+    if (testAnswers.error) {
+      console.error("[admin:ai-usage:help:answers]", testAnswers.error.message || testAnswers.error);
       return null;
     }
-    return explainHelpfulness(rows, (answers || []) as any[]);
+    const answers = [
+      ...((testAnswers.data || []) as any[]),
+      ...((practiceRows.data || []) as any[]).map((row) => ({
+        user_id: row.user_id,
+        question_id: row.question_id,
+        is_correct: row.confidence === "reproduce" || row.confidence === "apply",
+        answered_at: row.confidence_updated_at,
+      })),
+    ];
+    return explainHelpfulness(rows, answers);
   } catch (error) {
     console.error("[admin:ai-usage:help]", error instanceof Error ? error.message : String(error));
     return null;
