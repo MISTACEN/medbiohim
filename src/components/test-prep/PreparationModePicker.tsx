@@ -75,7 +75,7 @@ export function PreparationModePicker({ page }: { page: PreparationController })
   const [wholeBank, setWholeBank] = useState(false);
   /** У-818: прогон только по вопросам, где мой последний ответ неверен. */
   const [onlyMistakes, setOnlyMistakes] = useState(false);
-  const mistakeCount = useMistakeCount(String(id), page.user?.groupId ?? null);
+  const mistakeCount = useMistakeCount(String(id), page.user?.groupId ?? null, !page.authLoading && Boolean(page.user));
   // Банк грузится только после раскрытия: пока он не нужен, экран запуска
   // не тянет список из сотен вопросов.
   const [bankOpen, setBankOpen] = useState(false);

@@ -11,10 +11,13 @@
 import { useEffect, useState } from "react";
 import { getBankProgress } from "@/lib/api";
 
-export function useMistakeCount(testId: string, groupId?: string | null): number {
+export function useMistakeCount(testId: string, groupId?: string | null, enabled = true): number {
   const [count, setCount] = useState(0);
   useEffect(() => {
     let alive = true;
+    // B-236: до готовности сессии запрос ушёл бы гостем и вернул 401 — счётчик
+    // молча остался бы нулём, и чип не появился бы у вошедшего студента.
+    if (!enabled) return () => { alive = false; };
     void getBankProgress(String(testId), groupId ?? undefined)
       .then((result) => {
         if (!alive || !result.ok) return;
@@ -24,6 +27,6 @@ export function useMistakeCount(testId: string, groupId?: string | null): number
     return () => {
       alive = false;
     };
-  }, [testId, groupId]);
+  }, [testId, groupId, enabled]);
   return count;
 }
