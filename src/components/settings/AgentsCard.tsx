@@ -10,6 +10,7 @@ import { Bot, Loader2, Plus, Trash2 } from "lucide-react";
 import {
   AGENT_ACTION_CHOICES,
   AGENT_DATA_CHOICES,
+  AGENT_ROLE_CHOICES,
   createAgent,
   deleteAgent,
   listAgents,
@@ -18,7 +19,7 @@ import {
   type AgentPassport,
 } from "@/lib/api/agents";
 
-const EMPTY: AgentDraft = { name: "", purpose: "", allowed_data: ["own_answers"], allowed_actions: ["explain"] };
+const EMPTY: AgentDraft = { name: "", purpose: "", role: "mentor", allowed_data: ["own_answers"], allowed_actions: ["explain"] };
 
 export function AgentsCard() {
   const [agents, setAgents] = useState<AgentPassport[]>([]);
@@ -112,6 +113,10 @@ export function AgentsCard() {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-[var(--text)]">{agent.name}</p>
                   <p className="mt-0.5 text-xs text-[var(--muted)]">{agent.purpose}</p>
+                  <p className="mt-1 text-[11px] text-[var(--muted)]" data-testid="agent-role">
+                    Роль: {AGENT_ROLE_CHOICES.find((choice) => choice.key === agent.role)?.label ?? "Наставник"}
+                    {agent.limits ? ` · до ${agent.limits.requests_per_day} запросов в день` : ""}
+                  </p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -158,6 +163,28 @@ export function AgentsCard() {
               className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 text-sm"
             />
           </label>
+          <fieldset>
+            <legend className="meta-label">Роль</legend>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {AGENT_ROLE_CHOICES.map((choice) => (
+                <button
+                  key={choice.key}
+                  type="button"
+                  onClick={() => setDraft((prev) => ({ ...prev, role: choice.key }))}
+                  title={choice.hint}
+                  aria-pressed={draft.role === choice.key}
+                  className={
+                    "min-h-[44px] rounded-xl border px-2.5 text-xs font-semibold "
+                    + (draft.role === choice.key
+                      ? "border-[var(--primary)] text-[var(--primary)]"
+                      : "border-[var(--border)] text-[var(--text)]")
+                  }
+                >
+                  {choice.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <label className="block">
             <span className="meta-label">Назначение</span>
             <textarea

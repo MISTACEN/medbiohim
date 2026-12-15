@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { validatePassport } from "../lib/agent-passport";
 
 /**
  * «Паспорт агента» (Том IV): явная договорённость студента со своим ИИ-агентом.
@@ -14,21 +15,7 @@ import { requireAuth, type AuthVariables } from "../middleware/auth";
 const agents = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const LIST_COLUMNS = "id,name,purpose,model,allowed_data,allowed_actions,is_active,created_at";
-const MAX_ARRAY_ITEMS = 20;
-
-/** Массив строк для allowed_data/allowed_actions: до 20 элементов, без пустых. */
-function readStringArray(value: unknown): string[] | null {
-  if (!Array.isArray(value) || value.length > MAX_ARRAY_ITEMS) return null;
-  const items: string[] = [];
-  for (const item of value) {
-    if (typeof item !== "string") return null;
-    const trimmed = item.trim();
-    if (!trimmed) return null;
-    items.push(trimmed);
-  }
-  return items;
-}
+const LIST_COLUMNS = "id,name,purpose,model,role,limits,allowed_data,allowed_actions,is_active,created_at";
 
 agents.use("*", requireAuth);
 
@@ -60,37 +47,14 @@ agents.post("/", async (c) => {
     return c.json(body, status as 422);
   }
 
-  const name = typeof payload?.name === "string" ? payload.name.trim() : "";
-  const purpose = typeof payload?.purpose === "string" ? payload.purpose.trim() : "";
-  if (name.length < 3 || name.length > 80) {
-    const { body, status } = fail("VALIDATION_ERROR", "Название паспорта: от 3 до 80 символов", 422, rid);
+  // Единая проверка паспорта: роль, данные, действия и пределы — из словаря,
+  // иначе через полгода в базе окажется «какие-то действия» (lib/agent-passport).
+  const check = validatePassport(payload);
+  if (!check.ok) {
+    const { body, status } = fail("VALIDATION_ERROR", check.errors.join("; "), 422, rid);
     return c.json(body, status as 422);
   }
-  if (purpose.length < 10 || purpose.length > 500) {
-    const { body, status } = fail("VALIDATION_ERROR", "Назначение: от 10 до 500 символов", 422, rid);
-    return c.json(body, status as 422);
-  }
-
-  let model: string | null = null;
-  if (payload?.model !== undefined && payload?.model !== null && String(payload.model).trim() !== "") {
-    model = String(payload.model).trim();
-    if (model.length > 80) {
-      const { body, status } = fail("VALIDATION_ERROR", "Модель: не более 80 символов", 422, rid);
-      return c.json(body, status as 422);
-    }
-  }
-
-  const allowedData = readStringArray(payload?.allowed_data ?? []);
-  const allowedActions = readStringArray(payload?.allowed_actions ?? []);
-  if (!allowedData || !allowedActions) {
-    const { body, status } = fail(
-      "VALIDATION_ERROR",
-      `allowed_data и allowed_actions — массивы строк, до ${MAX_ARRAY_ITEMS} элементов`,
-      422,
-      rid
-    );
-    return c.json(body, status as 422);
-  }
+  const { name, purpose, model, role, limits, allowed_data: allowedData, allowed_actions: allowedActions } = check.value;
 
   const db = c.get("supabase");
   const { data, error } = await db
@@ -100,6 +64,8 @@ agents.post("/", async (c) => {
       name,
       purpose,
       model,
+      role,
+      limits,
       allowed_data: allowedData,
       allowed_actions: allowedActions,
     })
@@ -145,6 +111,28 @@ agents.patch("/:id", async (c) => {
       return c.json(body, status as 422);
     }
     patch.purpose = purpose;
+  }
+  if (payload?.role !== undefined || payload?.limits !== undefined || payload?.allowed_data !== undefined || payload?.allowed_actions !== undefined || payload?.model !== undefined) {
+    // Роль, пределы и словари проверяются той же функцией, что и создание:
+    // частичная правка не должна протащить значение вне словаря.
+    const check = validatePassport({
+      name: payload?.name ?? "Паспорт агента",
+      purpose: payload?.purpose ?? "Правка паспорта агента без смены назначения",
+      role: payload?.role,
+      limits: payload?.limits,
+      model: payload?.model,
+      allowed_data: payload?.allowed_data,
+      allowed_actions: payload?.allowed_actions,
+    });
+    if (!check.ok) {
+      const { body, status } = fail("VALIDATION_ERROR", check.errors.join("; "), 422, rid);
+      return c.json(body, status as 422);
+    }
+    if (payload?.role !== undefined) patch.role = check.value.role;
+    if (payload?.limits !== undefined) patch.limits = check.value.limits;
+    if (payload?.model !== undefined) patch.model = check.value.model;
+    if (payload?.allowed_data !== undefined) patch.allowed_data = check.value.allowed_data;
+    if (payload?.allowed_actions !== undefined) patch.allowed_actions = check.value.allowed_actions;
   }
   if (payload?.is_active !== undefined) {
     if (typeof payload.is_active !== "boolean") {

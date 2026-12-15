@@ -1,11 +1,17 @@
 import { api } from "@/lib/api";
 import { endpoints } from "../endpoints";
 
+export type AgentRole = "mentor" | "methodist" | "importer" | "verifier";
+
 export type AgentPassport = {
   id: string;
   name: string;
   purpose: string;
   model: string | null;
+  /** Роль из плана Тома IV: наставник / методист / импортёр / проверяющий. */
+  role: AgentRole;
+  /** Пределы действий: сколько запросов в день и вопросов за прогон. */
+  limits?: { requests_per_day: number; questions_per_run: number };
   allowed_data: string[];
   allowed_actions: string[];
   is_active: boolean;
@@ -15,10 +21,18 @@ export type AgentPassport = {
 export type AgentDraft = {
   name: string;
   purpose: string;
+  role: AgentRole;
   allowed_data: string[];
   allowed_actions: string[];
   model?: string | null;
 };
+
+export const AGENT_ROLE_CHOICES: Array<{ key: AgentRole; label: string; hint: string }> = [
+  { key: "mentor", label: "Наставник", hint: "объясняет и задаёт вопросы по моим ошибкам" },
+  { key: "methodist", label: "Методист", hint: "собирает план подготовки по темам" },
+  { key: "importer", label: "Импортёр", hint: "переносит материалы курса" },
+  { key: "verifier", label: "Проверяющий", hint: "разбирает ответы со ссылкой на эталон" },
+];
 
 export const AGENT_DATA_CHOICES = [
   { key: "own_answers", label: "Мои ответы и ошибки" },
@@ -30,6 +44,7 @@ export const AGENT_ACTION_CHOICES = [
   { key: "explain", label: "Объяснять" },
   { key: "ask", label: "Задавать вопросы" },
   { key: "remind", label: "Напоминать" },
+  { key: "check", label: "Проверять ответы" },
 ] as const;
 
 /** Список паспортов агента — только свои (RLS на сервере). */
