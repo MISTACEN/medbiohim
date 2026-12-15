@@ -20,7 +20,24 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # python и нативные бинарники не понимают MSYS-пути (/c/...), поэтому нужен вид C:/...
-REPO_ROOT_WIN="$(cygpath -m "$REPO_ROOT" 2>/dev/null || echo "$REPO_ROOT")"
+# Раньше здесь был cygpath: если его нет в PATH, путь оставался /c/Users/…, python
+# получал «C:\c\Users\…» и сверка молча падала — бэкап объявлялся негодным.
+REPO_ROOT_WIN="$(cygpath -m "$REPO_ROOT" 2>/dev/null || printf '%s' "$REPO_ROOT" | sed -e 's|^/\([a-zA-Z]\)/|\1:/|')"
+case "$REPO_ROOT_WIN" in
+  [a-zA-Z]:/*) : ;;
+  *) echo "не смог привести путь к виду C:/…: $REPO_ROOT_WIN" >&2; exit 2 ;;
+esac
+
+# python3 в этой системе — заглушка WindowsApps, которая не открывает файлы по
+# путям из bash. Ищем интерпретатор, который действительно работает.
+PY=""
+for candidate in python3.13 py python3 python; do
+  if command -v "$candidate" >/dev/null 2>&1 && "$candidate" -c "import sys" >/dev/null 2>&1; then
+    PY="$candidate"
+    break
+  fi
+done
+[ -n "$PY" ] || { echo "нет рабочего python (пробовал python3.13, py, python3, python)" >&2; exit 2; }
 PG_BIN="${PG_BIN:-C:/Users/MISTACEN/tools/pg17/bin}"
 DEST_DIR="${DEST_DIR:-C:/Users/MISTACEN/Documents/medbioDMfiles/backups/db}"
 SCRATCH="${SCRATCH:-C:/Users/MISTACEN/Documents/medbioDMfiles/backups/db/_work}"
@@ -36,7 +53,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-URL="$(cd "$REPO_ROOT" && python3 - <<'PY'
+URL="$(cd "$REPO_ROOT" && "$PY" - <<'PY'
 import re
 txt = open(".env.local", encoding="utf-8").read()
 m = re.search(r"^DB_URL=(.+)$", txt, re.M)
@@ -62,12 +79,12 @@ if [ "$DUMP_ONLY" = "1" ]; then
   echo "== только дамп (проверка восстановлением пропущена)"
   ls -1 "$DEST_DIR"/medbiohim-public-*.dump 2>/dev/null | sort | head -n -"$KEEP" | xargs -r rm -f
   # У-817: копия вне машины — дамп уходит в приватный бакет Supabase Storage
-  python3 "$REPO_ROOT_WIN/tools/ops/upload_db_backup.py" --keep 7 | tail -3
+  "$PY" "$REPO_ROOT_WIN/tools/ops/upload_db_backup.py" --keep 7 | tail -3
   exit 0
 fi
 
 TDB="restore_check_$(date +%H%M%S)"
-COPY_URL="$(python3 - "$URL" "$TDB" <<'PY'
+COPY_URL="$("$PY" - "$URL" "$TDB" <<'PY'
 import sys
 from urllib.parse import urlsplit, urlunsplit
 u = urlsplit(sys.argv[1])
@@ -114,10 +131,14 @@ echo "   таблиц: прод=$TABLES_PROD, копия=$TABLES_COPY"
 
 echo "== сверка точного числа строк (все таблицы public)"
 set +e
-python3 "$REPO_ROOT_WIN/tools/ops/db_compare.py" "$URL" "$COPY_URL" \
+"$PY" "$REPO_ROOT_WIN/tools/ops/db_compare.py" "$URL" "$COPY_URL" \
   --report "$DEST_DIR/restore-check-$STAMP.log"
 CMP=$?
 set -e
+if [ "$CMP" = "2" ]; then
+  echo "сверку не удалось запустить (python: $PY) — бэкап не подтверждён" >&2
+  exit 1
+fi
 [ "$CMP" = "0" ] || { echo "копия разошлась с прод-базой — бэкап не подтверждён" >&2; exit 1; }
 echo "   отчёт: $DEST_DIR/restore-check-$STAMP.log"
 
@@ -125,5 +146,5 @@ echo "== ротация: оставляю последние $KEEP дампов"
 ls -1 "$DEST_DIR"/medbiohim-public-*.dump 2>/dev/null | sort | head -n -"$KEEP" | xargs -r rm -f
 ls -1 "$DEST_DIR"/medbiohim-public-*.dump | tail -3
 # У-817: копия вне машины (приватный бакет) — иначе бэкап умирает вместе с диском
-python3 "$REPO_ROOT_WIN/tools/ops/upload_db_backup.py" --keep 7 | tail -3
+"$PY" "$REPO_ROOT_WIN/tools/ops/upload_db_backup.py" --keep 7 | tail -3
 echo "== готово: $OUT ($SIZE байт), восстановление сверено построчно"
