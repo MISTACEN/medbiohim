@@ -10,12 +10,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 
 const getNextStep = vi.fn();
 const listSchedule = vi.fn();
+const fetchWeekPlan = vi.fn();
 
 const hasToken = vi.fn(() => true);
 
 vi.mock("@/lib/api", () => ({ hasToken: () => hasToken() }));
 vi.mock("@/lib/api/next-step", () => ({ getNextStep: () => getNextStep() }));
 vi.mock("@/lib/api/schedule", () => ({ listSchedule: (...args: any[]) => listSchedule(...args) }));
+vi.mock("@/lib/api/agents", () => ({ fetchWeekPlan: () => fetchWeekPlan() }));
 
 import TodayMode from "@/components/today/TodayMode";
 
@@ -26,7 +28,12 @@ function step(data: any) {
 }
 
 describe("режим «сегодня»", () => {
-  beforeEach(() => hasToken.mockReturnValue(true));
+  beforeEach(() => {
+    hasToken.mockReturnValue(true);
+    // По умолчанию паспорта методиста нет — блок плана показывает подсказку, а не пустоту.
+    fetchWeekPlan.mockReset();
+    fetchWeekPlan.mockResolvedValue({ plan: null, denied: true });
+  });
   it("показывает шаг дня и ведёт по серверной ссылке", async () => {
     step({ kind: "marathon", subject: { slug: "physiology", name: "Физиология" }, topic: { title: "Кровь", wrong: 7 }, question_count: 20, action_url: "/tests?view=questions&mode=weak", daily });
     listSchedule.mockResolvedValue({ ok: true, data: { items: [] } });
@@ -82,5 +89,38 @@ describe("режим «сегодня»", () => {
     listSchedule.mockResolvedValue({ ok: false });
     render(<TodayMode />);
     expect(await screen.findByText(/Не удалось понять/)).toBeTruthy();
+  });
+
+  it("план недели: показывает дни, задания и причину", async () => {
+    step({ kind: "start", subject: null, topic: null, question_count: 5, action_url: "/tests", daily });
+    listSchedule.mockResolvedValue({ ok: true, data: { items: [] } });
+    fetchWeekPlan.mockResolvedValue({
+      plan: {
+        days: [
+          { date: "2026-12-15", weekday: "вторник", kind: "study", headline: "Новые темы",
+            tasks: [{ title: "Разобрать ошибки: Кровь", why: "неверно 7 из 10 (верно 3)", topicId: "t1" }] },
+          { date: "2026-12-20", weekday: "воскресенье", kind: "rest", headline: "Отдых", tasks: [] },
+        ],
+        note: "В плане 1 тем из 1: пять дней по два задания, суббота — повторение, воскресенье — отдых.",
+        covered: 1, deferred: 0,
+      },
+      denied: false,
+    });
+    render(<TodayMode />);
+    await waitFor(() => expect(screen.getByTestId("today-plan").textContent).toContain("Новые темы"));
+    const text = screen.getByTestId("today-plan").textContent || "";
+    expect(text).toContain("Разобрать ошибки: Кровь");
+    expect(text).toContain("неверно 7 из 10");
+    expect(text).toContain("Отдых");
+  });
+
+  it("план недели: без паспорта — подсказка, а не ошибка", async () => {
+    step({ kind: "start", subject: null, topic: null, question_count: 5, action_url: "/tests", daily });
+    listSchedule.mockResolvedValue({ ok: true, data: { items: [] } });
+    render(<TodayMode />);
+    await waitFor(() => expect(screen.getByTestId("today-plan").textContent).toContain("паспорт «Методист»"));
+    const link = screen.getByRole("link", { name: /Включить его в настройках/i });
+    expect(link.getAttribute("href")).toBe("/settings");
+    expect(screen.queryByTestId("today-plan")?.textContent).not.toContain("Не удалось");
   });
 });

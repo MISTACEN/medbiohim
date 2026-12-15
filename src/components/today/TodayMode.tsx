@@ -11,8 +11,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Flame, GraduationCap, Loader2, Target } from "lucide-react";
+import { ArrowRight, CalendarDays, Flame, GraduationCap, ListChecks, Loader2, Target } from "lucide-react";
 import { getNextStep } from "@/lib/api/next-step";
+import { fetchWeekPlan, type WeekPlan } from "@/lib/api/agents";
 import { hasToken } from "@/lib/api";
 import { listSchedule } from "@/lib/api/schedule";
 import type { ScheduleEntry } from "@/lib/api/types";
@@ -62,6 +63,9 @@ export default function TodayMode() {
   const [guest] = useState(() => (typeof window === "undefined" ? false : !hasToken()));
   const [step, setStep] = useState<NextStep | null>(null);
   const [lessons, setLessons] = useState<ScheduleEntry[] | null>(null);
+  const [plan, setPlan] = useState<WeekPlan | null>(null);
+  const [planDenied, setPlanDenied] = useState(false);
+  const [planLoading, setPlanLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -69,11 +73,15 @@ export default function TodayMode() {
     let alive = true;
     const day = todayIso();
     void (async () => {
-      const [stepResult, scheduleResult] = await Promise.all([
+      const [stepResult, scheduleResult, planResult] = await Promise.all([
         getNextStep().catch(() => null),
         listSchedule(day, day).catch(() => null),
+        fetchWeekPlan().catch(() => ({ plan: null, denied: false })),
       ]);
       if (!alive) return;
+      setPlan(planResult.plan);
+      setPlanDenied(planResult.denied);
+      setPlanLoading(false);
       if (stepResult?.ok) setStep(stepResult.data as NextStep);
       else setError("Не удалось понять, что делать дальше — попробуйте обновить страницу.");
       if (scheduleResult?.ok) {
@@ -163,6 +171,45 @@ export default function TodayMode() {
               XP сегодня: {daily.xp_today}
               {typeof daily.streak === "number" && daily.streak > 0 ? ` · дней подряд: ${daily.streak}` : ""}
             </p>
+          </>
+        )}
+      </section>
+
+      {/* План недели: открывается паспортом «Методист», без него — не ошибка, а подсказка. */}
+      <section className="card mb-3 p-4" data-testid="today-plan">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
+          <ListChecks size={14} /> План недели
+        </div>
+        {planLoading ? (
+          <p className="mt-2 text-sm text-[var(--muted)]">Собираем план…</p>
+        ) : planDenied ? (
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            План собирает ваш паспорт «Методист».{" "}
+            <Link href="/settings" className="underline">Включить его в настройках</Link> — и здесь появится
+            расписание подготовки по вашим ошибкам.
+          </p>
+        ) : !plan || !plan.days.length ? (
+          <p className="mt-2 text-sm text-[var(--muted)]">План пока не собран — ответьте на несколько вопросов.</p>
+        ) : (
+          <>
+            <p className="mt-2 text-xs text-[var(--muted)]">{plan.note}</p>
+            <ul className="mt-2 space-y-1.5">
+              {plan.days.map((day) => (
+                <li key={day.date} className="text-sm">
+                  <span className="font-semibold text-[var(--text)]">{day.weekday}, {day.date.slice(8, 10)}.{day.date.slice(5, 7)}</span>
+                  <span className="text-[var(--text)]"> — {day.headline}</span>
+                  {day.tasks.length ? (
+                    <ul className="ml-4 mt-0.5 space-y-0.5">
+                      {day.tasks.map((task, index) => (
+                        <li key={`${day.date}-${index}`} className="text-xs text-[var(--muted)]">
+                          {task.title} <span className="opacity-80">· {task.why}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
           </>
         )}
       </section>

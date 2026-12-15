@@ -60,6 +60,40 @@ export const AGENT_ACTION_CHOICES = [
   { key: "check", label: "Проверять ответы" },
 ] as const;
 
+export type WeekPlanTask = { title: string; why: string; topicId: string | null };
+
+export type WeekPlanDay = {
+  date: string;
+  weekday: string;
+  kind: "study" | "repeat" | "deadline" | "rest";
+  headline: string;
+  tasks: WeekPlanTask[];
+};
+
+export type WeekPlan = {
+  days: WeekPlanDay[];
+  note: string;
+  covered: number;
+  deferred: number;
+};
+
+/**
+ * План недели от паспорта «Методист».
+ *
+ * Отказ — не ошибка экрана: без паспорта план просто не показываем и объясняем,
+ * что его включает. Поэтому возвращаем состояние, а не бросаем исключение.
+ */
+export async function fetchWeekPlan(): Promise<{ plan: WeekPlan | null; denied: boolean }> {
+  try {
+    const result: any = await api<any>(endpoints.agents.weekPlan());
+    if (result?.ok && result.data?.days) return { plan: result.data as WeekPlan, denied: false };
+    const code = result?.error?.code;
+    return { plan: null, denied: code === "PASSPORT_DENIED" };
+  } catch {
+    return { plan: null, denied: false };
+  }
+}
+
 /**
  * Шаблоны ролей — с сервера, а не копией в интерфейсе: словарь живёт рядом с
  * проверкой паспорта, и шаблон не должен разъезжаться с ней.

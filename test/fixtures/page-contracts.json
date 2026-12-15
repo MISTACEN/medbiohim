@@ -879,9 +879,9 @@
     "/today": {
       "page": "src/app/today/page.tsx",
       "auth": "user",
-      "maxRequests": 5,
+      "maxRequests": 6,
       "status": "baseline",
-      "note": "режим «сегодня» (OS-01): auth, GET /me/next-step, GET /schedule на сегодня — 4 запроса при замере плюс один допуск на повтор шага; новых эндпоинтов нет"
+      "note": "режим «сегодня» (OS-01 + план методиста): auth, GET /me/next-step, GET /schedule, GET /agents/week-plan — 4 запроса при замере плюс два допуска (повтор шага и отказ паспорта)"
     },
     "/tools": {
       "page": "src/app/tools/page.tsx",
