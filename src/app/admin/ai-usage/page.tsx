@@ -32,6 +32,8 @@ type UsageStats = {
   by_feature: SplitRow[];
   by_provider: SplitRow[];
   by_model: SplitRow[];
+  /** Том III (MVP): помогает ли разбор ошибки — «открыл совет → ответил верно». */
+  explain_help?: { calls: number; helped: number; checked: number; rate: number | null } | null;
 };
 type Limits = Record<string, number | null>;
 
@@ -151,6 +153,29 @@ export default function AdminAiUsagePage() {
               <div className="text-xs text-slate-400">p95 {ms(stats.totals?.p95_latency_ms ?? 0)}</div>
             </div>
           </div>
+
+          {stats.explain_help ? (
+            <div className="card p-4">
+              <div className="text-sm font-bold">Польза объяснений</div>
+              <p className="mt-1 text-xs text-[var(--muted)]">
+                Студент открыл разбор вопроса и после этого ответил на него верно —
+                так считается, помог ли ИИ. Пары «студент + вопрос» схлопываются:
+                десять открытий одного разбора — это один вопрос.
+              </p>
+              <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+                <span className="text-2xl font-bold text-[var(--text)]">
+                  {stats.explain_help.helped}
+                  <span className="text-base font-semibold text-[var(--muted)]"> / {stats.explain_help.checked}</span>
+                </span>
+                <span className="text-[var(--muted)]">
+                  {stats.explain_help.rate === null
+                    ? "пока никто не ответил после разбора"
+                    : `верно после разбора · ${stats.explain_help.rate}%`}
+                </span>
+                <span className="text-xs text-[var(--muted)]">открывали разбор: {stats.explain_help.calls}</span>
+              </div>
+            </div>
+          ) : null}
 
           <SplitTable title="По функциям" rows={stats.by_feature || []} labels={FEATURE_LABELS} />
           <SplitTable title="По провайдерам" rows={stats.by_provider || []} labels={PROVIDER_LABELS} />
