@@ -84,6 +84,8 @@ export type PortalMcQuestion = {
    * в банке остался только буквенный ключ. Такой вопрос показываем, но не оцениваем.
    */
   needsFigure?: boolean;
+  /** Вопрос самопроверки из банка без эталона (`answer_status: "missing"`). */
+  selfCheck?: boolean;
 };
 export type PortalMcTest = {
   id: string;
@@ -281,8 +283,20 @@ function mapLegacyQuestion(q: any): PortalMcQuestion | null {
     ? q.answer_indexes.map(Number).filter(Number.isInteger)
     : [];
   const answer = typeof q?.answer === "string" ? q.answer : "";
-  const isText = q?.is_closed === false || q?.type === "short_answer" || q?.type === "open" || options.length === 0;
   const media = Array.isArray(q?.media) && q.media[0]?.url ? String(q.media[0].url) : undefined;
+  const selfCheck = q?.answer_status === "missing" || q?.has_answer === false;
+  if (selfCheck) {
+    return {
+      id: q.id,
+      text: String(q.text || ""),
+      options,
+      kind: "choice",
+      selfCheck: true,
+      note: q.explanation ?? undefined,
+      image: media,
+    };
+  }
+  const isText = q?.is_closed === false || q?.type === "short_answer" || q?.type === "open" || options.length === 0;
   if (isText) {
     const textAnswer = answer || (answerIndexes.length ? options[answerIndexes[0]] : "");
     if (!textAnswer) return null;

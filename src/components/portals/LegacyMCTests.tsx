@@ -37,6 +37,7 @@ function isQuestionCorrect(question: PortalMcQuestion, value: number | string | 
 const SELF_CHECK_MARK = "самопроверка";
 
 function isSelfCheckQuestion(question: PortalMcQuestion): boolean {
+  if (question.selfCheck) return true;
   return !question.needsFigure
     && question.kind !== "text"
     && (question.options ?? []).length === 0
@@ -215,9 +216,20 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                       </p>
                     ) : isSelfCheckQuestion(q) ? (
                       <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                        {(q.options ?? []).length > 0 && (
+                          <ul className="mb-3 grid gap-1.5 text-sm text-slate-700">
+                            {q.options.map((opt, oi) => (
+                              <li key={oi} className="flex items-start gap-2">
+                                <span className="mt-0.5 text-xs font-bold text-slate-400">{String.fromCharCode(65 + oi)}</span>
+                                <span>{opt}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                         <p className="text-xs text-slate-600">
-                          Вопрос для самопроверки: вариантов и эталона в источнике нет —
-                          сформулируйте ответ сами и сверьтесь с конспектом.
+                          {(q.options ?? []).length > 0
+                            ? "Вопрос для самопроверки: эталона в источнике нет — выберите вариант сами и сверьтесь с конспектом."
+                            : "Вопрос для самопроверки: вариантов и эталона в источнике нет — сформулируйте ответ сами и сверьтесь с конспектом."}
                         </p>
                         <button
                           type="button"

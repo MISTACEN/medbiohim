@@ -66,6 +66,24 @@ function resolveSubject(subjects, raw) {
 
 function normalizeQuestion(q) {
   const options = Array.isArray(q.options) ? q.options.map((item) => String(item ?? "")) : [];
+  // Вопросы самопроверки: эталона нет, но текст и варианты (если есть) нужно
+  // хранить в банке. В контроле и экзамене их не показывают: answer_status
+  // `missing` исключает их из оцениваемой выборки.
+  if (q.selfCheck === true) {
+    if (options.length > 0) {
+      return {
+        type: "mcq",
+        answer: null,
+        options: options.map((label, index) => ({
+          id: String.fromCharCode(97 + index),
+          label,
+          correct: false,
+        })),
+        answer_status: "missing",
+      };
+    }
+    return { type: "open", answer: null, options: [], answer_status: "missing" };
+  }
   if (options.length > 0 && Number.isInteger(q.correct) && q.correct >= 0 && q.correct < options.length) {
     return {
       type: "mcq",
@@ -146,24 +164,30 @@ async function main() {
       let testId = testsBySource.get(testSourceKey)?.id || null;
 
       const prepared = [];
+      const idSeen = new Map();
       for (const [index, q] of rows.entries()) {
         totals.questions += 1;
         if (!subject) {
           totals.missing_subject += 1;
           continue;
         }
-        const qid = String(q.id ?? index + 1);
+        const rawQid = String(q.id ?? index + 1);
+        // В источниках бывают повторы id внутри файла (selfcheck-4: PC4-6).
+        // Второй и далее получают суффикс, чтобы source_key оставался уникальным.
+        const seen = (idSeen.get(rawQid) ?? 0) + 1;
+        idSeen.set(rawQid, seen);
+        const qid = seen > 1 ? `${rawQid}#${seen}` : rawQid;
         const sourceKey = `portal_mc:${fileId}:${qid}`;
         const normalized = normalizeQuestion(q);
         let questionId = questionBySource.get(sourceKey) || null;
         let action = questionId ? "existing_source" : "new";
         if (!questionId) {
-          if (!normalized.answer || !normalized.type) {
+          if ((!normalized.answer || !normalized.type) && q.selfCheck !== true) {
             totals.needs_review += 1;
             continue;
           }
           const fp = fingerprint(subject.id, q.text, normalized.answer);
-          const canonical = questionByFingerprint.get(fp);
+          const canonical = normalized.answer ? questionByFingerprint.get(fp) : null;
           if (canonical) {
             questionId = canonical;
             action = "reused_content";
@@ -211,8 +235,8 @@ async function main() {
           }
           const inserted = await client.query(
             `insert into public.questions
-               (subject_id, type, text, answer, options, explanation, media, is_published, source, source_key)
-             values ($1,$2::question_type,$3,$4,$5::jsonb,$6,$7::jsonb,true,'import',$8)
+               (subject_id, type, text, answer, options, explanation, media, is_published, source, source_key, answer_status)
+             values ($1,$2::question_type,$3,$4,$5::jsonb,$6,$7::jsonb,true,'import',$8,$9)
              returning id`,
             [
               subject.id,
@@ -223,6 +247,7 @@ async function main() {
               item.q.note ?? null,
               JSON.stringify(item.q.image ? [{ url: String(item.q.image), label: "" }] : []),
               item.sourceKey,
+              item.normalized.answer_status ?? (item.normalized.answer ? "known" : "missing"),
             ],
           );
           item.questionId = String(inserted.rows[0].id);
