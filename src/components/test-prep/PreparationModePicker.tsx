@@ -9,6 +9,7 @@
  * убрано под «Состав и вопросы».
  */
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -73,8 +74,12 @@ export function PreparationModePicker({ page }: { page: PreparationController })
   const { loading, error, meta, limit, setLimit, startExperience, id, returnHref } = page;
   const [experience, setExperience] = useState<Experience>("prepare");
   const [wholeBank, setWholeBank] = useState(false);
-  /** У-818: прогон только по вопросам, где мой последний ответ неверен. */
-  const [onlyMistakes, setOnlyMistakes] = useState(false);
+  /**
+   * У-818: прогон только по вопросам, где мой последний ответ неверен.
+   * `?only=wrong` приходит из разбора попытки — тогда повтор включён сразу.
+   */
+  const onlyFromLink = useSearchParams().get("only") === "wrong";
+  const [onlyMistakes, setOnlyMistakes] = useState(onlyFromLink);
   const mistakeCount = useMistakeCount(String(id), page.user?.groupId ?? null, !page.authLoading && Boolean(page.user));
   // Банк грузится только после раскрытия: пока он не нужен, экран запуска
   // не тянет список из сотен вопросов.

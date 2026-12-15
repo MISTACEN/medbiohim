@@ -130,6 +130,16 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
           >
             Все вопросы ({data.total})
           </button>
+          {/* У-818: из разбора — сразу в повтор только этих ошибок, без выбора
+              банка и объёма. Список считает сервер (`only=wrong`). */}
+          {data.wrong > 0 ? (
+            <Link
+              className="btn-primary"
+              href={`/tests/preparation/${data.attempt.test_id}?only=wrong`}
+            >
+              Повторить мои ошибки
+            </Link>
+          ) : null}
           <Link className="btn-secondary" href="/tests">К тестам</Link>
         </div>
       </header>
