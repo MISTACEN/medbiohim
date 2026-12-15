@@ -357,8 +357,12 @@ practice.post("/answer", requireAuth, async (c) => {
       });
       if (xpError && xpError.code !== "23505") console.error("[questions:answer:xp]", xpError);
     }
-    // Факт пишем событием, агрегат считает ночной воркер; ошибка записи молчит.
-    if (gradable) emitAnswerEvent(createServiceClient(c.env), { isCorrect, userId, questionId, subjectId: payload.subject_id ?? null });
+    // Факт пишем событием, агрегат считает ночной воркер. `waitUntil` обязателен:
+    // в Workers обещание без него умирает вместе с ответом, и событие теряется.
+    if (gradable) {
+      const wrote = emitAnswerEvent(createServiceClient(c.env), { isCorrect, userId, questionId, subjectId: payload.subject_id ?? null });
+      try { c.executionCtx.waitUntil(wrote); } catch { void wrote; }
+    }
     return c.json(ok({
       question_id: questionId,
       status,

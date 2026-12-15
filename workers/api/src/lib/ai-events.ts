@@ -50,8 +50,8 @@ export async function emitAiEvent(db: any, event: AiEventInput): Promise<boolean
 export function emitAnswerEvent(
   db: any,
   input: { isCorrect: boolean | null; userId: string; questionId: string; subjectId?: string | null },
-): void {
-  void emitAiEvent(db, {
+): Promise<boolean> {
+  return emitAiEvent(db, {
     kind: input.isCorrect === true ? "answer_right" : "answer_wrong",
     userId: input.userId,
     questionId: input.questionId,
