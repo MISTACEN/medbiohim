@@ -18,6 +18,31 @@ export type TopicStat = {
 
 export type Deadline = { title: string; at: string };
 
+/**
+ * Слияние двух источников ошибок: проверенных тестов и профиля практики.
+ *
+ * Сейчас живой источник один (test_answers), профиль практики (user_question_states)
+ * пуст, пока его не начала заполнять тренировка. Складываем по теме, чтобы план
+ * не переключался на другой источник, когда второй появится, — он просто станет
+ * полнее. Считаем только темы, по которым есть хотя бы один ответ.
+ */
+export function mergeTopicStats(...sources: TopicStat[][]): TopicStat[] {
+  const byTopic = new Map<string, TopicStat>();
+  for (const source of sources) {
+    for (const stat of source || []) {
+      if (!stat?.topicId) continue;
+      const current = byTopic.get(stat.topicId);
+      if (current) {
+        current.total += stat.total;
+        current.wrong += stat.wrong;
+      } else {
+        byTopic.set(stat.topicId, { topicId: stat.topicId, title: stat.title || "Тема без названия", total: stat.total, wrong: stat.wrong });
+      }
+    }
+  }
+  return [...byTopic.values()];
+}
+
 export type PlanTask = { title: string; why: string; topicId: string | null };
 
 export type PlanDay = {

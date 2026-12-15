@@ -3,7 +3,7 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { AGENT_ROLE_PRESETS, resolveActionDecision, validatePassport } from "../lib/agent-passport";
-import { buildWeekPlan, deadlinesFromSchedule, type TopicStat } from "../lib/week-plan";
+import { buildWeekPlan, deadlinesFromSchedule, mergeTopicStats, type TopicStat } from "../lib/week-plan";
 import { PREP_KINDS } from "./study-prep";
 
 /**
@@ -111,6 +111,38 @@ agents.get("/week-plan", async (c) => {
     }
   }
 
+  // Профиль практики: тренировка пишет статус вопроса (completed = верно).
+  // Сейчас он пуст — план это переживает, слияние добавляет темы, когда появятся.
+  const { data: states } = await db
+    .from("user_question_states")
+    .select("question_id,status")
+    .eq("user_id", user.id)
+    .limit(2000);
+  const practiceStats: TopicStat[] = [];
+  const stateRows = (states || []) as Array<{ question_id: string; status: string }>;
+  if (stateRows.length) {
+    const ids = [...new Set(stateRows.map((row) => String(row.question_id)).filter(Boolean))];
+    const { data: stateQuestions } = await db.from("questions").select("id,topic_id").in("id", ids.slice(0, 500));
+    const topicOf = new Map<string, string>();
+    for (const question of (stateQuestions || []) as any[]) if (question?.topic_id) topicOf.set(question.id, question.topic_id);
+    const topicIds = [...new Set(topicOf.values())];
+    const { data: practiceTopics } = topicIds.length
+      ? await db.from("topics").select("id,title").in("id", topicIds)
+      : { data: [] as any[] };
+    const titleOf = new Map<string, string>();
+    for (const topic of (practiceTopics || []) as any[]) titleOf.set(topic.id, topic.title || "Тема без названия");
+    const byTopic = new Map<string, TopicStat>();
+    for (const row of stateRows) {
+      const topicId = topicOf.get(String(row.question_id));
+      if (!topicId) continue;
+      const current = byTopic.get(topicId) || { topicId, title: titleOf.get(topicId) || "Тема без названия", total: 0, wrong: 0 };
+      current.total += 1;
+      if (String(row.status) !== "completed") current.wrong += 1;
+      byTopic.set(topicId, current);
+    }
+    practiceStats.push(...byTopic.values());
+  }
+
   // Дедлайны — из расписания: аттестации и контрольные следующей недели. Без них
   // паспорт методиста обещал бы доступ к расписанию, а план его не использовал.
   const today = new Date().toISOString().slice(0, 10);
@@ -125,7 +157,7 @@ agents.get("/week-plan", async (c) => {
     .limit(40);
   const deadlines = deadlinesFromSchedule(events);
 
-  const plan = buildWeekPlan({ topics: stats, deadlines });
+  const plan = buildWeekPlan({ topics: mergeTopicStats(stats, practiceStats), deadlines });
 
   // Аудит прогона: по нему считается дневной предел паспорта.
   const run = (async () => {

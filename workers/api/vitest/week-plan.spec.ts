@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
  * по два задания; суббота — повторение, воскресенье — отдых; дедлайн перебивает
  * учебный день; без данных план не выдумывается.
  */
-import { buildWeekPlan, deadlinesFromSchedule, topicPriority, type Deadline, type TopicStat } from "../src/lib/week-plan";
+import { buildWeekPlan, deadlinesFromSchedule, mergeTopicStats, topicPriority, type Deadline, type TopicStat } from "../src/lib/week-plan";
 
 const now = new Date("2026-12-15T09:00:00Z"); // вторник
 const topic = (id: string, title: string, total: number, wrong: number): TopicStat => ({ topicId: id, title, total, wrong });
@@ -89,6 +89,24 @@ describe("план недели", () => {
     const day = plan.days.find((item) => item.date === "2026-12-17");
     expect(day?.kind).toBe("deadline");
     expect(day?.tasks[0].why).toContain("дедлайн");
+  });
+
+  it("слияние источников: темы складываются, пустой второй ничего не портит", () => {
+    const merged = mergeTopicStats(
+      [topic("a", "Кровь", 10, 6), topic("b", "Дыхание", 4, 1)],
+      [],
+      [topic("a", "Кровь", 2, 2), topic("c", "Почки", 5, 4)],
+    );
+    const byId = Object.fromEntries(merged.map((item) => [item.topicId, item]));
+    expect(byId.a).toMatchObject({ total: 12, wrong: 8 });
+    expect(byId.b).toMatchObject({ total: 4, wrong: 1 });
+    expect(byId.c).toMatchObject({ total: 5, wrong: 4 });
+    expect(merged).toHaveLength(3);
+  });
+
+  it("слияние: мусор без темы пропускается", () => {
+    expect(mergeTopicStats([{ topicId: "", title: "—", total: 1, wrong: 1 }])).toEqual([]);
+    expect(mergeTopicStats(null as any, undefined as any)).toEqual([]);
   });
 
   it("чего не влезло — считается отложенным", () => {
