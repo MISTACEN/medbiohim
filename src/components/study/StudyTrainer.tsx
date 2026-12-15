@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Clock, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
 import { krGrade } from "@/lib/study/plan";
 import { readJson } from "@/components/study/study-hub-model";
-
+import { loadCollection } from "@/lib/collectionContent";
 type Em = { n: number; id: string; name: string; file: string; labels: string; theory: string };
 type Question = { id: string; text: string; options: string[]; correct: number | null; answer: string; bank: string };
 
@@ -96,11 +96,10 @@ export function StudyTrainer() {
     let cancelled = false;
     void (async () => {
       try {
-        const mod = await import("@/lib/collectionContent");
         const [emJson, cyt, general] = await Promise.all([
-          mod.loadCollection<Em[]>("study:electronograms", "/content/study/electronograms.json"),
-          mod.loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:citologiya-embriologiya", "/content/histology/citologiya-embriologiya.json"),
-          mod.loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:obschaya-gistologiya", "/content/histology/obschaya-gistologiya.json"),
+          loadCollection<Em[]>("study:electronograms", "/content/study/electronograms.json"),
+          loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:citologiya-embriologiya", "/content/histology/citologiya-embriologiya.json"),
+          loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:obschaya-gistologiya", "/content/histology/obschaya-gistologiya.json"),
         ]);
         if (cancelled) return;
         setEms(Array.isArray(emJson) ? emJson : []);

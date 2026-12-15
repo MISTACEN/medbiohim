@@ -578,9 +578,9 @@
     "/library": {
       "page": "src/app/library/page.tsx",
       "auth": "user",
-      "maxRequests": 9,
+      "maxRequests": 11,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +2: чтение медиа-индекса через /content-collections с запасным статическим путём (2026-12-15)"
     },
     "/login": {
       "page": "src/app/login/page.tsx",
@@ -788,9 +788,9 @@
     "/subjects/[id]/tests": {
       "page": "src/app/subjects/[id]/tests/page.tsx",
       "auth": "user",
-      "maxRequests": 12,
+      "maxRequests": 14,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +2: подразделы методичек читаются через /content-collections с запасным статическим путём (2026-12-15)"
     },
     "/teacher": {
       "page": "src/app/teacher/page.tsx",
@@ -816,9 +816,9 @@
     "/tests": {
       "page": "src/app/tests/page.tsx",
       "auth": "user",
-      "maxRequests": 24,
+      "maxRequests": 25,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +1: подразделы методичек читаются через /content-collections с запасным статическим путём (2026-12-15)"
     },
     "/tests/attempt/[testId]": {
       "page": "src/app/tests/attempt/[testId]/page.tsx",
