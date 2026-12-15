@@ -33,7 +33,8 @@ export async function addLectures(ctx: SourceContext) {
         snippet: String(description || body.replace(/[#*_>`]/g, " ")).replace(/\s+/g, " ").slice(0, 200),
         hint: "конспект лекции",
         has_answer: false,
-        href: "/lectures",
+        // Глубокая ссылка на конкретную лекцию (У-813): раньше все вели в общий список.
+        href: `/lectures/${encodeURIComponent(String(raw.id))}`,
         score,
       });
     }

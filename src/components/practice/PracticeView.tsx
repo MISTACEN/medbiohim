@@ -8,6 +8,7 @@
  * поэтому `compact` убирает дублирующую шапку, а логика и разметка остаются
  * ровно те же — второй копии базы нет.
  */
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { BookOpenCheck, Loader2, Microscope, Star } from "lucide-react";
 
@@ -40,6 +41,17 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
     actionError,
     detailRef, listRef,
   } = practice;
+
+  // Глубокая ссылка из поиска (У-813): /practice?question=<id> открывает вопрос.
+  // Один раз за визит — дальше пользователь переходит по списку сам.
+  const linkedQuestion = useRef<string | null>(null);
+  useEffect(() => {
+    if (authLoading || !hasToken() || linkedQuestion.current) return;
+    const linked = new URLSearchParams(window.location.search).get("question");
+    if (!linked || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(linked)) return;
+    linkedQuestion.current = linked;
+    void openQuestion(linked);
+  }, [authLoading, openQuestion]);
 
   if (authLoading) {
     return (

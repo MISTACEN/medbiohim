@@ -40,7 +40,8 @@ export async function addQuestions(ctx: SourceContext) {
         hint: "вопрос из банка",
         has_answer: Boolean(String(raw.answer || "").trim()),
         answer: raw.answer || undefined,
-        href: "/practice",
+        // Открыть этот вопрос в базе (У-813): страница читает ?question=.
+        href: `/practice?question=${encodeURIComponent(String(raw.id))}`,
         score,
       });
     }
