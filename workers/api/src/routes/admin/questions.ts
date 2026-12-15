@@ -101,7 +101,8 @@ export function registerQuestions(admin: AdminApp) {
       options = options.map((option: any) => ({ label: String(typeof option === "string" ? option : option?.label || "").trim() }));
       if (options.some((option: any) => !option.label) || options.some((option: any) => option.label.length > 500)) return error(c, rid, 422, "VALIDATION_ERROR", "Укажите текст элементов (до 500 знаков каждый)");
       const digits = String(answer).replace(/[^0-9]/g, "");
-      if (digits.length !== options.length || new Set(digits.split("")).size !== digits.length) {
+      const inRange = digits.split("").every((digit: string) => Number(digit) >= 1 && Number(digit) <= options.length);
+      if (digits.length !== options.length || new Set(digits.split("")).size !== digits.length || !inRange) {
         return error(c, rid, 422, "VALIDATION_ERROR", "Правильный порядок — цифры 1.." + options.length + ", каждая по одному разу");
       }
     } else if (options != null && !Array.isArray(options)) return error(c, rid, 422, "VALIDATION_ERROR", "options должен быть массивом");
