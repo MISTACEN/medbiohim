@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
  * «Новый чат» без сообщений — это открытый и брошенный чат. Оставляем только
  * свежий (первый час): человек мог открыть его и печатать первое сообщение.
  */
-import { visibleConversations } from "../src/routes/ai/conversations";
+import { visibleConversations } from "../src/lib/conversation-list";
 
 const now = Date.parse("2026-12-15T12:00:00Z");
 const at = (minutesAgo: number) => new Date(now - minutesAgo * 60000).toISOString();

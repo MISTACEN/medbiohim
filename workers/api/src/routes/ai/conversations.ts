@@ -3,6 +3,7 @@ import { Hono } from "hono";
 
 import type { Env } from "../../env";
 import { ok, fail, requestId } from "../../lib/response";
+import { visibleConversations } from "../../lib/conversation-list";
 import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import { logActivity } from "../../lib/activity";
 import { rateLimit, getRedis } from "../../lib/redis";
@@ -22,30 +23,6 @@ import { MODE_TEMPERATURE, normalizeChatMode, trackedGeneration, normalizeConver
 import type { ChatMessage, ProviderResult, LectureCitation } from "./helpers";
 
 /**
- * Какие чаты показывать в списке.
- *
- * Пустая беседа — это открытый и брошенный чат: в базе он есть, а студенту в
- * списке не нужен (у него уже копились «Новый чат» без единого сообщения).
- * Свежий пустой чат (первый час) оставляем: человек мог только что открыть его
- * и печатает первое сообщение.
- */
-export function visibleConversations<T extends { updated_at?: string | null; messages?: unknown }>(
-  rows: T[],
-  now = Date.now(),
-  keepEmptyMs = 3600000,
-): T[] {
-  return (rows || []).filter((row) => {
-    // PostgREST отдаёт вложенный счётчик как `[{ count: N }]`; если пришёл
-    // обычный массив сообщений — считаем его длину.
-    const raw = (row as any)?.messages ?? (row as any)?.ai_messages;
-    const count = Array.isArray(raw)
-      ? Number(raw[0]?.count ?? raw.length)
-      : Number(raw?.count ?? raw ?? 0);
-    if (count > 0) return true;
-    const at = Date.parse(String(row?.updated_at || ""));
-    return Number.isFinite(at) ? now - at <= keepEmptyMs : false;
-  });
-}
 
 ai.get("/conversations", requireAuth, async (c) => {
   const { data, error } = await c.get("supabase")
