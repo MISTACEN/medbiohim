@@ -52,7 +52,7 @@ test.describe("Критичные пути", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
     const bankLink = page.locator("a[href*='/tests/']").first();
     if (!(await bankLink.isVisible().catch(() => false))) {
-      const group = page.locator('button[aria-expanded="false"]').first();
+      const group = page.getByRole("button", { name: /Банки вопросов/i }).first();
       if (await group.isVisible().catch(() => false)) {
         await group.click();
         await expect(bankLink).toBeVisible({ timeout: 10_000 }).catch(() => {});
