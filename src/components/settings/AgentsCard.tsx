@@ -238,7 +238,7 @@ export function AgentsCard() {
                 type="button"
                 onClick={() => void applySuggestion()}
                 disabled={suggestBusy}
-                className="ml-2 rounded-lg border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text)] disabled:opacity-50"
+                className="ml-2 rounded-xl border border-[var(--border)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text)] disabled:opacity-50"
               >
                 {suggestBusy ? "Смотрим…" : "Из моих ответов"}
               </button>
