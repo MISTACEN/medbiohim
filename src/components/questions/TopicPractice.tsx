@@ -24,6 +24,9 @@ type PracticeQuestion = {
 type Verdict = {
   status?: "completed" | "in_progress";
   is_correct: boolean | null;
+  /** Уровень уверенности по вопросу (Том II) — приходит вместе с вердиктом. */
+  confidence?: "new" | "recognize" | "reproduce" | "apply";
+  confidence_label?: string;
   correct_indexes?: number[];
   correct_keys?: string[];
   answer_display?: string;
@@ -456,6 +459,18 @@ export default function TopicPractice({
               <span className="font-bold">Эталон:</span> {verdict.answer_display}
             </p>
           )}
+          {/* Том II: уровень уверенности по вопросу — «Верно» и «владею» это
+              разные вещи, поэтому подсказка стоит рядом с вердиктом. */}
+          {verdict.confidence && verdict.confidence !== "new" ? (
+            <p className="mt-1 text-xs text-[var(--muted)]" data-testid="practice-confidence">
+              Уверенность: <span className="font-semibold text-[var(--text)]">{verdict.confidence_label ?? verdict.confidence}</span>
+              {verdict.confidence === "apply"
+                ? " — ошибку разобрали и ответили верно повторно"
+                : verdict.confidence === "reproduce"
+                  ? " — ответили верно, повторения пока не было"
+                  : " — пока только узнаёте вопрос"}
+            </p>
+          ) : null}
           {verdict.explanation && <p className="mt-1 text-sm text-[var(--muted)]">{verdict.explanation}</p>}
           {verdict.answer_hidden && <p className="mt-1 text-sm text-[var(--muted)]">Эталон скрыт: идёт контрольная по этому вопросу.</p>}
           <button type="button" onClick={next} data-testid="practice-next" className="mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--primary-solid)] px-4 text-xs font-bold text-white">

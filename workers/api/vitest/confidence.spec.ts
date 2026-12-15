@@ -11,6 +11,7 @@ import {
   CONFIDENCE_LABELS,
   confidenceLabel,
   confidenceOf,
+  nextConfidenceFrom,
   type ConfidenceAnswer,
 } from "../src/lib/confidence";
 
@@ -58,5 +59,42 @@ describe("уверенность: уровни по истории ответо�
   it("пустые записи не ломают расчёт", () => {
     expect(confidenceOf([{} as ConfidenceAnswer])).toBe("recognize");
     expect(confidenceLabel("new")).toBe("не пробовал");
+  });
+});
+
+describe("уверенность: запись в базу (инкрементально)", () => {
+  it("первый верный ответ — воспроизводит", () => {
+    expect(nextConfidenceFrom("new", true)).toBe("reproduce");
+    expect(nextConfidenceFrom(null, true)).toBe("reproduce");
+  });
+
+  it("первый неверный ответ — узнаёт", () => {
+    expect(nextConfidenceFrom("new", false)).toBe("recognize");
+    expect(nextConfidenceFrom(null, null)).toBe("recognize");
+  });
+
+  it("верный ответ после ошибки поднимает до «применяю»", () => {
+    expect(nextConfidenceFrom("recognize", true)).toBe("apply");
+  });
+
+  it("верный ответ не понижает «применяю»", () => {
+    expect(nextConfidenceFrom("apply", true)).toBe("apply");
+  });
+
+  it("неверный ответ опускает любой уровень до «узнаю»", () => {
+    expect(nextConfidenceFrom("apply", false)).toBe("recognize");
+    expect(nextConfidenceFrom("reproduce", false)).toBe("recognize");
+  });
+
+  it("мусор вместо уровня читается как «не пробовал»", () => {
+    expect(nextConfidenceFrom("что-то" as never, true)).toBe("reproduce");
+  });
+
+  it("инкрементальное правило совпадает с пересчётом истории", () => {
+    // «Было верно один раз» + «верно снова без ошибки» = воспроизведение,
+    // как и при пересчёте истории (несколько верных подряд).
+    const history = confidenceOf([right(1), right(2)]);
+    const incremental = nextConfidenceFrom(nextConfidenceFrom("new", true), true);
+    expect(incremental).toBe(history);
   });
 });

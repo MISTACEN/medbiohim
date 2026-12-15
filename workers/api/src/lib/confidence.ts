@@ -85,3 +85,22 @@ export function confidenceOf(history: ConfidenceAnswer[]): ConfidenceLevel {
 export function confidenceLabel(level: ConfidenceLevel): string {
   return CONFIDENCE_LABELS[level] ?? CONFIDENCE_LABELS.new;
 }
+
+/**
+ * Следующий уровень от текущего и нового ответа — для записи в базу (Том II).
+ *
+ * Нужна отдельная функция, потому что при записи истории под рукой нет: есть
+ * только сохранённый уровень и факт «верно/неверно». Правило обязано совпадать
+ * с `confidenceOf`:
+ *  - неверно → «узнаю» (уровень падает, как и при пересчёте истории);
+ *  - верно после «узнаю» (то есть ошибка была и её исправили) → «применяю»;
+ *  - верно впервые или после «воспроизвожу» → «воспроизвожу»;
+ *  - «применяю» не понижается верным ответом.
+ */
+export function nextConfidenceFrom(current: ConfidenceLevel | null | undefined, isCorrect: boolean | null): ConfidenceLevel {
+  const base = (current && current in CONFIDENCE_LABELS ? current : "new") as ConfidenceLevel;
+  if (isCorrect !== true) return "recognize";
+  if (base === "recognize") return "apply";
+  if (base === "apply") return "apply";
+  return "reproduce";
+}

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
+import { confidenceLabel, nextConfidenceFrom, type ConfidenceLevel } from "../lib/confidence";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
@@ -305,18 +306,24 @@ practice.post("/answer", requireAuth, async (c) => {
     // Закрытый вопрос не «переоткрываем» неверной попыткой: иначе достаточно
     // один раз ткнуть наугад, чтобы «решено» откатилось назад.
     let previousStatus: string | null = null;
+    /** Предыдущий уровень уверенности: по нему считается следующий (Том II). */
+    let previousConfidence: string | null = null;
     if (gradable) {
       const probe = createServiceClient(c.env);
       if (probe) {
         const { data: existing } = await probe
           .from("user_question_states")
-          .select("status")
+          .select("status,confidence")
           .eq("user_id", userId)
           .eq("question_id", questionId)
           .maybeSingle();
         previousStatus = existing?.status ?? null;
+        previousConfidence = (existing as { confidence?: string } | null)?.confidence ?? null;
       }
     }
+    // Тот же смысл, что у разбора попытки: неверный ответ опускает до
+    // «узнаю», верный после ошибки поднимает до «применяю».
+    const nextConfidence = nextConfidenceFrom(previousConfidence as ConfidenceLevel | null, isCorrect);
     const status = !gradable
       ? "ungraded"
       : isCorrect === true || previousStatus === "completed"
@@ -333,6 +340,8 @@ practice.post("/answer", requireAuth, async (c) => {
             status,
             personal_answer: answeredText || null,
             last_seen_at: new Date().toISOString(),
+            confidence: nextConfidence,
+            confidence_updated_at: new Date().toISOString(),
           },
           { onConflict: "user_id,question_id" },
         );
@@ -350,6 +359,10 @@ practice.post("/answer", requireAuth, async (c) => {
     return c.json(ok({
       question_id: questionId,
       status,
+      // Уровень уверенности (Том II): показывается в карточке вопроса сразу
+      // после ответа, без отдельного запроса.
+      confidence: gradable ? nextConfidence : (previousConfidence as ConfidenceLevel | null),
+      confidence_label: confidenceLabel((gradable ? nextConfidence : previousConfidence) as ConfidenceLevel),
       is_correct: revealAnswers ? isCorrect : null,
       ...(revealAnswers
         ? {
