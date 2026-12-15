@@ -50,7 +50,16 @@ export function DailyQuestion() {
   }, [load]);
 
   const hasOptions = (item?.options?.length ?? 0) >= 2;
-  const correctIndexes = (item?.options || []).map((option, index) => (option.correct ? index : -1)).filter((index) => index >= 0);
+  // Флаги correct приходят с сервера, но у части банков эталон — просто текст
+  // верного варианта: тогда ищем его по подписи, иначе подсветка пропадает.
+  const flagged = (item?.options || []).map((option, index) => (option.correct ? index : -1)).filter((index) => index >= 0);
+  const norm = (value: string) => value.toLowerCase().replace(/^[а-яa-z0-9]+[.)]\s*/i, "").replace(/[^а-яa-z0-9]+/gi, " ").trim();
+  const answerNorm = norm(item?.answer || "");
+  const correctIndexes = flagged.length
+    ? flagged
+    : answerNorm
+      ? (item?.options || []).map((option, index) => (norm(option.label) === answerNorm ? index : -1)).filter((index) => index >= 0)
+      : [];
 
   return (
     <section className="h-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">

@@ -35,6 +35,26 @@ describe("DailyQuestion — «Вопрос дня» на главной", () => 
     expect(screen.getByRole("button", { name: /Кровь/ })).toBeDisabled();
   });
 
+  it("если сервер не прислал флаги correct, верный вариант ищется по тексту эталона", async () => {
+    getQuestionOfDay.mockResolvedValue({
+      ok: true,
+      data: {
+        item: {
+          ...mcq,
+          options: [
+            { key: "А", label: "подавляет возбуждение центра антагониста" },
+            { key: "Б", label: "подавляет биологически малозначимые сигналы" },
+          ],
+          answer: "подавляет биологически малозначимые сигналы",
+        },
+      },
+    });
+    render(<DailyQuestion />);
+    fireEvent.click(await screen.findByRole("button", { name: /подавляет биологически/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Показать ответ" }));
+    expect(screen.getByText("Ваш выбор верный.")).toBeInTheDocument();
+  });
+
   it("открытый вопрос показывает эталон текстом", async () => {
     getQuestionOfDay.mockResolvedValue({
       ok: true,
