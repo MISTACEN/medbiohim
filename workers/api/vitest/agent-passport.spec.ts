@@ -8,10 +8,12 @@ import { describe, expect, it } from "vitest";
  */
 import {
   AGENT_ACTION_SCOPES,
+  AGENT_ROLE_PRESETS,
   AGENT_DATA_SCOPES,
   AGENT_ROLES,
   DEFAULT_AGENT_LIMITS,
   passportAllowsCheck,
+  rolePreset,
   validatePassport,
 } from "../src/lib/agent-passport";
 
@@ -116,6 +118,40 @@ describe("паспорт агента: проверка", () => {
       { role: "verifier", is_active: false, allowed_actions: ["check"], allowed_data: ["own_answers"] },
     ]);
     expect(decision).toMatchObject({ allowed: false, reason: "no_passport" });
+  });
+
+  it("шаблон каждой роли проходит собственную проверку паспорта", () => {
+    for (const preset of AGENT_ROLE_PRESETS) {
+      const check = validatePassport({
+        name: preset.label,
+        purpose: preset.purpose,
+        role: preset.key,
+        allowed_data: preset.allowed_data,
+        allowed_actions: preset.allowed_actions,
+        limits: preset.limits,
+      });
+      expect(check.ok, `${preset.key}: ${check.ok ? "" : check.errors.join("; ")}`).toBe(true);
+    }
+  });
+
+  it("в шаблонах четыре роли, без повторов", () => {
+    const keys = AGENT_ROLE_PRESETS.map((preset) => preset.key);
+    expect(keys.sort()).toEqual(Object.keys(AGENT_ROLES).sort());
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("шаблон проверяющего сразу разрешает проверку ответов", () => {
+    const preset = rolePreset("verifier");
+    expect(preset).not.toBeNull();
+    if (!preset) return;
+    const decision = passportAllowsCheck([
+      { id: "p1", role: preset.key, is_active: true, allowed_actions: preset.allowed_actions, allowed_data: preset.allowed_data, limits: preset.limits },
+    ]);
+    expect(decision.allowed).toBe(true);
+  });
+
+  it("шаблон по неизвестной роли не выдумывается", () => {
+    expect(rolePreset("маг")).toBeNull();
   });
 
   it("словари ролей и действий непустые и совпадают по ключам с планом", () => {

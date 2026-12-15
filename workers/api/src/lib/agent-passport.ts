@@ -31,6 +31,61 @@ export const AGENT_ACTION_SCOPES: Record<string, string> = {
   check: "Проверять ответы",
 };
 
+/**
+ * Шаблон роли: готовый паспорт, из которого создаётся новый агент.
+ *
+ * Смысл — чтобы человек не собирал словарь руками: выбрал роль «Проверяющий» и
+ * получил назначение, данные, действия и пределы, которые этой роли соответствуют.
+ * Шаблон проходит ту же проверку, что и ручной паспорт (это покрыто тестом), иначе
+ * шаблон и проверка разъедутся при первой правке словаря.
+ */
+export type AgentRolePreset = {
+  key: AgentRole;
+  label: string;
+  purpose: string;
+  allowed_data: string[];
+  allowed_actions: string[];
+  limits: AgentLimits;
+};
+
+export const AGENT_ROLE_PRESETS: AgentRolePreset[] = [
+  {
+    key: "mentor",
+    label: "Наставник",
+    purpose: "Разбирает мои ошибки по теме и задаёт вопросы, пока не станет понятно",
+    allowed_data: ["own_answers", "topic_materials", "schedule"],
+    allowed_actions: ["explain", "ask", "remind"],
+    limits: { requests_per_day: 50, questions_per_run: 20 },
+  },
+  {
+    key: "methodist",
+    label: "Методист",
+    purpose: "Собирает план подготовки по темам с учётом дедлайнов и моих ошибок",
+    allowed_data: ["own_answers", "topic_materials", "schedule"],
+    allowed_actions: ["explain", "remind"],
+    limits: { requests_per_day: 20, questions_per_run: 10 },
+  },
+  {
+    key: "importer",
+    label: "Импортёр",
+    purpose: "Переносит материалы курса в банки, отмечает, что не удалось разобрать",
+    allowed_data: ["topic_materials"],
+    allowed_actions: ["explain"],
+    limits: { requests_per_day: 10, questions_per_run: 5 },
+  },
+  {
+    key: "verifier",
+    label: "Проверяющий",
+    purpose: "Проверяет мои ответы и ссылается на эталон при разборе",
+    allowed_data: ["own_answers"],
+    allowed_actions: ["check", "explain"],
+    limits: { requests_per_day: 30, questions_per_run: 10 },
+  },
+];
+
+export const rolePreset = (role: unknown): AgentRolePreset | null =>
+  AGENT_ROLE_PRESETS.find((preset) => preset.key === String(role ?? "")) ?? null;
+
 export type AgentLimits = { requests_per_day: number; questions_per_run: number };
 
 export const DEFAULT_AGENT_LIMITS: AgentLimits = { requests_per_day: 50, questions_per_run: 20 };

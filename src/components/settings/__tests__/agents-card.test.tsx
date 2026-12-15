@@ -8,6 +8,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const listAgents = vi.fn();
 const createAgent = vi.fn();
+const fetchAgentPresets = vi.fn();
 const updateAgent = vi.fn();
 const deleteAgent = vi.fn();
 
@@ -19,6 +20,7 @@ vi.mock("@/lib/api/agents", async () => {
     createAgent: (...args: any[]) => createAgent(...args),
     updateAgent: (...args: any[]) => updateAgent(...args),
     deleteAgent: (...args: any[]) => deleteAgent(...args),
+    fetchAgentPresets: (...args: any[]) => fetchAgentPresets(...args),
   };
 });
 
@@ -40,6 +42,8 @@ beforeEach(() => {
   createAgent.mockReset();
   updateAgent.mockReset();
   deleteAgent.mockReset();
+  fetchAgentPresets.mockReset();
+  fetchAgentPresets.mockResolvedValue([]);
 });
 
 describe("карточка агентов", () => {
@@ -50,6 +54,29 @@ describe("карточка агентов", () => {
     expect(screen.getByText("Мои ответы и ошибки")).toBeTruthy();
     expect(screen.getByText("Объяснять")).toBeTruthy();
     expect(screen.queryByText("own_answers")).toBeNull();
+  });
+
+  it("выбор роли заполняет назначение, права и пределы из шаблона", async () => {
+    listAgents.mockResolvedValue([]);
+    fetchAgentPresets.mockResolvedValue([
+      {
+        key: "verifier",
+        label: "Проверяющий",
+        purpose: "Проверяет мои ответы и ссылается на эталон при разборе",
+        allowed_data: ["own_answers"],
+        allowed_actions: ["check", "explain"],
+        limits: { requests_per_day: 30, questions_per_run: 10 },
+      },
+    ]);
+    render(<AgentsCard />);
+    fireEvent.click(await screen.findByRole("button", { name: /Создать агента/i }));
+    fireEvent.click(await screen.findByRole("button", { name: "Проверяющий" }));
+    const form = screen.getByTestId("agent-form");
+    const purpose = form.querySelector("textarea") as HTMLTextAreaElement;
+    await waitFor(() => expect(purpose.value).toContain("ссылается на эталон"));
+    expect((form.querySelector("input") as HTMLInputElement).value).toBe("");
+    // «Проверять ответы» отмечено, лимиты из шаблона видны человеку
+    expect(screen.getByText(/до 30 запросов/)).toBeTruthy();
   });
 
   it("не отправляет агента с именем короче трёх символов", async () => {

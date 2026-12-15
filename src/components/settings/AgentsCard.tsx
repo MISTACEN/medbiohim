@@ -13,13 +13,22 @@ import {
   AGENT_ROLE_CHOICES,
   createAgent,
   deleteAgent,
+  fetchAgentPresets,
   listAgents,
   updateAgent,
   type AgentDraft,
   type AgentPassport,
+  type AgentRolePreset,
 } from "@/lib/api/agents";
 
-const EMPTY: AgentDraft = { name: "", purpose: "", role: "mentor", allowed_data: ["own_answers"], allowed_actions: ["explain"] };
+const EMPTY: AgentDraft = {
+  name: "",
+  purpose: "",
+  role: "mentor",
+  allowed_data: ["own_answers"],
+  allowed_actions: ["explain"],
+  limits: { requests_per_day: 50, questions_per_run: 20 },
+};
 
 export function AgentsCard() {
   const [agents, setAgents] = useState<AgentPassport[]>([]);
@@ -28,6 +37,33 @@ export function AgentsCard() {
   const [error, setError] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [draft, setDraft] = useState<AgentDraft>(EMPTY);
+  const [presets, setPresets] = useState<AgentRolePreset[]>([]);
+
+  // Шаблоны ролей берём с сервера; если недоступны — форма работает по-старому,
+  // просто без автозаполнения (паспорт всё равно проверяется на сервере).
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const list = await fetchAgentPresets();
+      if (alive) setPresets(list);
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  /** Выбрали роль — берём её шаблон: назначение, права и пределы. Дальше правится руками. */
+  const applyRole = (role: AgentDraft["role"]) => {
+    const preset = presets.find((item) => item.key === role);
+    setDraft((prev) => (preset
+      ? {
+          ...prev,
+          role,
+          purpose: preset.purpose,
+          allowed_data: [...preset.allowed_data],
+          allowed_actions: [...preset.allowed_actions],
+          limits: preset.limits,
+        }
+      : { ...prev, role }));
+  };
 
   useEffect(() => {
     let alive = true;
@@ -164,13 +200,13 @@ export function AgentsCard() {
             />
           </label>
           <fieldset>
-            <legend className="meta-label">Роль</legend>
+            <legend className="meta-label">Роль<span className="ml-1 font-normal text-[var(--muted)]">— шаблон заполнит назначение и права, их можно поправить</span></legend>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {AGENT_ROLE_CHOICES.map((choice) => (
                 <button
                   key={choice.key}
                   type="button"
-                  onClick={() => setDraft((prev) => ({ ...prev, role: choice.key }))}
+                  onClick={() => applyRole(choice.key)}
                   title={choice.hint}
                   aria-pressed={draft.role === choice.key}
                   className={
@@ -184,6 +220,11 @@ export function AgentsCard() {
                 </button>
               ))}
             </div>
+            {draft.limits ? (
+              <p className="mt-1 text-[11px] text-[var(--muted)]" data-testid="agent-limits">
+                Пределы: до {draft.limits.requests_per_day} запросов в день, {draft.limits.questions_per_run} вопросов за прогон
+              </p>
+            ) : null}
           </fieldset>
           <label className="block">
             <span className="meta-label">Назначение</span>

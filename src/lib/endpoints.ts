@@ -128,7 +128,8 @@ export const endpoints = {
   /** Паспорта ИИ-агентов (Том IV): только свои, RLS на сервере. */
   agents: {
     list: (): string => "/agents",
-    item: (id: string): string => `/agents/${enc(id)}`,
+    presets: (): string => "/agents/presets",
+    item: (id: string): string => `/agents/${encodeURIComponent(id)}`,
   },
 
   content: {

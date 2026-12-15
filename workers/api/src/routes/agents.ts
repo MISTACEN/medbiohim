@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import { validatePassport } from "../lib/agent-passport";
+import { AGENT_ROLE_PRESETS, validatePassport } from "../lib/agent-passport";
 
 /**
  * «Паспорт агента» (Том IV): явная договорённость студента со своим ИИ-агентом.
@@ -20,6 +20,15 @@ const LIST_COLUMNS = "id,name,purpose,model,role,limits,allowed_data,allowed_act
 agents.use("*", requireAuth);
 
 // Свои паспорта: RLS уже ограничивает чужим, фильтр — для явности.
+/**
+ * Шаблоны ролей — для формы создания. Отдаём с сервера, чтобы шаблон был один:
+ * словарь живёт в lib/agent-passport рядом с проверкой, а не копией в интерфейсе.
+ */
+agents.get("/presets", async (c) => {
+  const rid = c.get("requestId");
+  return c.json(ok({ items: AGENT_ROLE_PRESETS }, rid));
+});
+
 agents.get("/", async (c) => {
   const rid = requestId();
   const db = c.get("supabase");

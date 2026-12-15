@@ -18,12 +18,25 @@ export type AgentPassport = {
   created_at: string;
 };
 
+export type AgentLimits = { requests_per_day: number; questions_per_run: number };
+
+/** Шаблон роли с сервера: готовый паспорт, из которого создаётся агент. */
+export type AgentRolePreset = {
+  key: AgentRole;
+  label: string;
+  purpose: string;
+  allowed_data: string[];
+  allowed_actions: string[];
+  limits: AgentLimits;
+};
+
 export type AgentDraft = {
   name: string;
   purpose: string;
   role: AgentRole;
   allowed_data: string[];
   allowed_actions: string[];
+  limits?: AgentLimits;
   model?: string | null;
 };
 
@@ -46,6 +59,16 @@ export const AGENT_ACTION_CHOICES = [
   { key: "remind", label: "Напоминать" },
   { key: "check", label: "Проверять ответы" },
 ] as const;
+
+/**
+ * Шаблоны ролей — с сервера, а не копией в интерфейсе: словарь живёт рядом с
+ * проверкой паспорта, и шаблон не должен разъезжаться с ней.
+ */
+export async function fetchAgentPresets(): Promise<AgentRolePreset[]> {
+  const result: any = await api<any>(endpoints.agents.presets());
+  const items = result?.ok ? result.data?.items ?? [] : [];
+  return Array.isArray(items) ? items : [];
+}
 
 /** Список паспортов агента — только свои (RLS на сервере). */
 export async function listAgents(): Promise<AgentPassport[]> {
