@@ -89,6 +89,10 @@ export async function reportQuestion(questionId: string, category: string, messa
 export async function listQuestionComments(questionId: string) { return api<any>(endpoints.content.questionComments(questionId)); }
 export async function addQuestionComment(questionId: string, body: string) { return api<any>(endpoints.content.questionComments(questionId), { method: "POST", body: JSON.stringify({ body }) }); }
 export async function deleteQuestionComment(commentId: string) { return api<any>(endpoints.content.questionComment(commentId), { method: "DELETE" }); }
+/** «Вопрос дня» (У-793): один вопрос банка на главной; без кэша — меняется в полночь. */
+export async function getQuestionOfDay(options: RequestInit = {}) {
+  return api<any>(endpoints.content.questionOfDay(), options);
+}
 export async function getLectureMiniQuizQuestions(questionIds: string[], subjectId: string) {
   const ids = questionIds.filter(Boolean).join(",");
   if (!ids) return { ok: true as const, data: { items: [] }, requestId: "client" };

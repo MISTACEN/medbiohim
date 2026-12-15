@@ -17,6 +17,7 @@ describe("home layout", () => {
       "academic",
       "tests",
       "chemistry",
+      "questionOfDay",
       "homeworkList",
       "subjects",
       "announcements",
@@ -28,7 +29,7 @@ describe("home layout", () => {
     const copy = defaultHomeLayout();
     copy.pop();
     expect(copy).toHaveLength(DEFAULT_LAYOUT.length - 1);
-    expect(DEFAULT_LAYOUT).toHaveLength(8);
+    expect(DEFAULT_LAYOUT).toHaveLength(9);
   });
 
   it("drops unknown ids, duplicates and invalid spans", () => {

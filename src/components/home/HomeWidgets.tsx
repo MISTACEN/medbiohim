@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, BookOpen, ChevronRight, ClipboardList, FlaskConical, GraduationCap, Microscope, Sparkles } from "lucide-react";
 import { TodaySummary } from "@/components/home/TodaySummary";
 import { DailyChemistryTask } from "@/components/home/DailyChemistryTask";
+import { DailyQuestion } from "@/components/home/DailyQuestion";
 import { homeworkStatusLabel, str } from "@/components/home/dashboard-model";
 import type { HomeDashboardState } from "@/components/home/useHomeDashboard";
 
@@ -264,6 +265,7 @@ export function homeWidgets(page: HomeDashboardState) {
     academic: <AcademicWidget page={page} />,
     tests: <TestsWidget page={page} />,
     chemistry: <DailyChemistryTask />,
+    questionOfDay: <DailyQuestion />,
     subjects: <SubjectsWidget page={page} />,
     homeworkList: <HomeworkWidget page={page} />,
     announcements: <AnnouncementsWidget page={page} />,
