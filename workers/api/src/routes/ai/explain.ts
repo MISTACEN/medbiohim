@@ -23,6 +23,7 @@ import type { Env } from "../../env";
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth, type AuthVariables } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
+import { withSafetyNote } from "../../lib/medical-safety";
 import { rateLimit } from "../../lib/redis";
 import { aiDailyQuota, aiQuotaMessage, logAiCall, logAiQuotaRejection } from "../../lib/ai-usage";
 import { trackedGeneration } from "./helpers";
@@ -92,7 +93,15 @@ ai.post("/explain", requireAuth, async (c) => {
         requestId: rid,
         metadata: { cache_hit: true, question_id: questionId },
       });
-      return c.json(ok({ text: String(record?.text || ""), cached: true, key }, rid));
+      // Приписка безопасности добавляется при выдаче, а не в кэш: текст один
+      // для всех, кто ошибся в этом вопросе, а приписка зависит от содержимого.
+      const hit = withSafetyNote(String(record?.text || ""));
+      return c.json(ok({
+        text: hit.text,
+        cached: true,
+        key,
+        ...(hit.result.flagged ? { safety: "flagged" as const, safety_issues: hit.result.issues } : {}),
+      }, rid));
     }
   } catch (readError) {
     console.error("[ai:explain:read]", readError instanceof Error ? readError.message : String(readError));
@@ -148,7 +157,14 @@ ai.post("/explain", requireAuth, async (c) => {
     stored = false;
   }
 
-  return c.json(ok({ text, cached: false, key, stored }, rid));
+  const served = withSafetyNote(text);
+  return c.json(ok({
+    text: served.text,
+    cached: false,
+    key,
+    stored,
+    ...(served.result.flagged ? { safety: "flagged" as const, safety_issues: served.result.issues } : {}),
+  }, rid));
 });
 
 export default ai;

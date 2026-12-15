@@ -79,6 +79,8 @@ export function isExplainScope(questionId: unknown, prompt: unknown): boolean {
  * Формат тот же, что требует владелец: сначала «что требует вопрос», потом
  * «почему не выбранный вариант», а не свободный пересказ темы.
  */
+import { SAFETY_PROMPT_RULE } from "./medical-safety";
+
 export function explainSystemPrompt(subjectName: string | null): string {
   const subject = subjectName ? ` Предмет: ${subjectName}.` : "";
   return [
@@ -90,6 +92,7 @@ export function explainSystemPrompt(subjectName: string | null): string {
     "3. «Почему остальные не подходят» — по одному предложению на вариант, который выглядит похоже.",
     "4. «Как запомнить» — одна короткая опора для памяти.",
     "Не пересказывай учебник и не вводи факты, которых нет в вопросе и эталоне.",
+    SAFETY_PROMPT_RULE,
     "Пиши по-русски, коротко, без markdown-заголовков с решётками.",
   ].filter(Boolean).join("\n");
 }

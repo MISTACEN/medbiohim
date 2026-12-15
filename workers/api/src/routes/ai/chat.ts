@@ -20,6 +20,7 @@ import { generateAiCompletion } from "../../../../../integrations/cloudflare-api
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { MODE_TEMPERATURE, normalizeChatMode, parseOralVerdict, parseAnswerCheck, trackedGeneration, systemPrompt, buildLectureContext, selectAnswerImages } from "./helpers";
 import { attachCitation } from "../../lib/answer-citation";
+import { withSafetyNote } from "../../lib/medical-safety";
 import type { ChatMessage, LectureCitation } from "./helpers";
 import { buildStudyContext } from "./study-context";
 
@@ -125,8 +126,13 @@ ai.post("/chat", requireAuth, async (c) => {
     // пришёл от другого, а не считать, что Mistral/GigaChat работает.
     const requested = String(payload.provider || "").trim().toLowerCase();
     const fellBackFrom = requested && requested !== "auto" && result.provider !== requested ? requested : null;
+    // Безопасность: если модель дала личное назначение (дозировка «принимайте»,
+    // диагноз «у вас…»), ответ остаётся, но получает явную приписку, а флаг
+    // уходит клиенту — учебный разбор не должен читаться как рецепт.
+    const safety = withSafetyNote(formatAnswer(result.text, citations));
     return c.json(ok({
-      message: { role: "assistant", content: formatAnswer(result.text, citations) },
+      message: { role: "assistant", content: safety.text },
+      ...(safety.result.flagged ? { safety: "flagged" as const, safety_issues: safety.result.issues } : {}),
       provider: result.provider,
       model: result.model,
       ...(fellBackFrom ? { fallback_from: fellBackFrom } : {}),

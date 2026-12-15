@@ -1,5 +1,7 @@
 
 
+import { SAFETY_PROMPT_RULE } from "../../../lib/medical-safety";
+
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
 export type ProviderResult = {
@@ -157,6 +159,7 @@ export function systemPrompt(subjectSlug?: string | null): string {
     "Если ниже приведены «Материалы курса», опирайся на них как на первоисточник и ставь"
       + " маркер [N] сразу после утверждения, которое взято из фрагмента N.",
     "В квадратных скобках пиши только номер цифрой — [1], [2]; никакие слова и пометки в скобках не выводи.",
+    SAFETY_PROMPT_RULE,
     "Если к ответу приложены изображения курса, сошлись на них по названию и скажи, что на них смотреть;"
       + " не описывай того, чего на снимке нет.",
   ].join(" ") + (subjectSlug ? ` Текущий предмет: ${subjectSlug}.` : "");
