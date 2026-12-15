@@ -39,6 +39,17 @@ export function AgentsCard() {
   const [draft, setDraft] = useState<AgentDraft>(EMPTY);
   const [presets, setPresets] = useState<AgentRolePreset[]>([]);
 
+  // Кнопки ролей — из шаблонов сервера, когда они пришли: сервер уже отфильтровал по
+  // правам (импортёр — только админу), поэтому заведомо запретной кнопки не будет.
+  // Пока шаблоны не загрузились или сервер не ответил — полный список по умолчанию.
+  const roleChoices = presets.length
+    ? presets.map((item) => ({
+        key: item.key,
+        label: item.label,
+        hint: AGENT_ROLE_CHOICES.find((choice) => choice.key === item.key)?.hint ?? "",
+      }))
+    : AGENT_ROLE_CHOICES;
+
   // Шаблоны ролей берём с сервера; если недоступны — форма работает по-старому,
   // просто без автозаполнения (паспорт всё равно проверяется на сервере).
   useEffect(() => {
@@ -202,7 +213,7 @@ export function AgentsCard() {
           <fieldset>
             <legend className="meta-label">Роль<span className="ml-1 font-normal text-[var(--muted)]">— шаблон заполнит назначение и права, их можно поправить</span></legend>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              {AGENT_ROLE_CHOICES.map((choice) => (
+              {roleChoices.map((choice) => (
                 <button
                   key={choice.key}
                   type="button"

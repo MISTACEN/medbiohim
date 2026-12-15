@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import { AGENT_ROLE_PRESETS, resolveActionDecision, validatePassport } from "../lib/agent-passport";
+import { AGENT_ROLE_PRESETS, canEnableRole, loadRoleCodes, resolveActionDecision, roleDeniedMessage, validatePassport } from "../lib/agent-passport";
 import { buildWeekPlan, deadlinesFromSchedule, mergeTopicStats, type TopicStat } from "../lib/week-plan";
 import { PREP_KINDS } from "./study-prep";
 
@@ -28,7 +28,12 @@ agents.use("*", requireAuth);
  */
 agents.get("/presets", async (c) => {
   const rid = c.get("requestId");
-  return c.json(ok({ items: AGENT_ROLE_PRESETS }, rid));
+  const db = c.get("supabase");
+  // Шаблоны отдаём только те, что человек вправе включить: «Импортёр» — админу,
+  // иначе кнопка в форме заведомо ведёт к отказу.
+  const codes = await loadRoleCodes(db, c.get("user").id);
+  const items = AGENT_ROLE_PRESETS.filter((preset) => canEnableRole(preset.key, codes));
+  return c.json(ok({ items }, rid));
 });
 
 /**
@@ -205,6 +210,12 @@ agents.post("/", async (c) => {
   const { name, purpose, model, role, limits, allowed_data: allowedData, allowed_actions: allowedActions } = check.value;
 
   const db = c.get("supabase");
+  // Права: импортёр — только администратору (lib/agent-passport: canEnableRole).
+  const codes = await loadRoleCodes(db, c.get("user").id);
+  if (!canEnableRole(role, codes)) {
+    const { body, status } = fail("FORBIDDEN", roleDeniedMessage(role), 403, rid);
+    return c.json(body, status as 403);
+  }
   const { data, error } = await db
     .from("agent_passports")
     .insert({
@@ -276,7 +287,14 @@ agents.patch("/:id", async (c) => {
       const { body, status } = fail("VALIDATION_ERROR", check.errors.join("; "), 422, rid);
       return c.json(body, status as 422);
     }
-    if (payload?.role !== undefined) patch.role = check.value.role;
+    if (payload?.role !== undefined) {
+      const codes = await loadRoleCodes(c.get("supabase"), c.get("user").id);
+      if (!canEnableRole(check.value.role, codes)) {
+        const { body, status } = fail("FORBIDDEN", roleDeniedMessage(check.value.role), 403, rid);
+        return c.json(body, status as 403);
+      }
+      patch.role = check.value.role;
+    }
     if (payload?.limits !== undefined) patch.limits = check.value.limits;
     if (payload?.model !== undefined) patch.model = check.value.model;
     if (payload?.allowed_data !== undefined) patch.allowed_data = check.value.allowed_data;

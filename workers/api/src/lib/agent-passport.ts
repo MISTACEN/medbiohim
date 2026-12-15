@@ -83,6 +83,42 @@ export const AGENT_ROLE_PRESETS: AgentRolePreset[] = [
   },
 ];
 
+/**
+ * Права на включение роли (Том IV).
+ *
+ * Три роли человек включает себе сам — они работают с его собственными данными:
+ * наставник, методист, проверяющий. «Импортёр» трогает материалы курса, поэтому
+ * его включает только администратор. Пока правило одно и явное; когда ролей
+ * станет больше, словарь останется здесь.
+ */
+export const ADMIN_ONLY_ROLES: AgentRole[] = ["importer"];
+
+export function canEnableRole(role: AgentRole, roleCodes: string[]): boolean {
+  if (!ADMIN_ONLY_ROLES.includes(role)) return true;
+  return (roleCodes || []).some((code) => String(code || "").toLowerCase() === "admin");
+}
+
+export const roleDeniedMessage = (role: AgentRole): string =>
+  `Роль «${AGENT_ROLES[role] ?? role}» включает только администратор`;
+
+/** Коды ролей пользователя из user_roles → roles.code; сбой чтения — пустой список. */
+export async function loadRoleCodes(db: any, userId: string): Promise<string[]> {
+  if (!db || !userId) return [];
+  try {
+    const { data, error } = await db.from("user_roles").select("roles(code)").eq("user_id", userId).limit(20);
+    if (error) return [];
+    // PostgREST отдаёт связь и объектом, и массивом — читаем оба вида.
+    const codeOf = (row: any): string => {
+      const roles = row?.roles;
+      if (Array.isArray(roles)) return String(roles[0]?.code ?? roles[0] ?? "");
+      return String(roles?.code ?? roles ?? "");
+    };
+    return (data || []).map(codeOf).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export const rolePreset = (role: unknown): AgentRolePreset | null =>
   AGENT_ROLE_PRESETS.find((preset) => preset.key === String(role ?? "")) ?? null;
 

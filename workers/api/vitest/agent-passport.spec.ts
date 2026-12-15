@@ -9,6 +9,9 @@ import { describe, expect, it } from "vitest";
 import {
   AGENT_ACTION_SCOPES,
   AGENT_ROLE_PRESETS,
+  canEnableRole,
+  loadRoleCodes,
+  roleDeniedMessage,
   AGENT_DATA_SCOPES,
   AGENT_ROLES,
   DEFAULT_AGENT_LIMITS,
@@ -212,6 +215,31 @@ describe("паспорт агента: проверка", () => {
     const broken = { from: () => { throw new Error("нет связи"); } };
     const decision = await resolveActionDecision(broken, "u1", { role: "verifier", actions: ["check"], data: ["own_answers"] });
     expect(decision).toMatchObject({ allowed: false, reason: "no_passport" });
+  });
+
+  it("права: три роли человек включает себе сам", () => {
+    expect(canEnableRole("mentor", ["student"])).toBe(true);
+    expect(canEnableRole("methodist", [])).toBe(true);
+    expect(canEnableRole("verifier", ["student"])).toBe(true);
+  });
+
+  it("права: импортёр — только администратору", () => {
+    expect(canEnableRole("importer", ["student"])).toBe(false);
+    expect(canEnableRole("importer", [])).toBe(false);
+    expect(canEnableRole("importer", ["student", "admin"])).toBe(true);
+    expect(canEnableRole("importer", ["ADMIN"])).toBe(true);
+  });
+
+  it("права: отказ называет роль по-русски", () => {
+    expect(roleDeniedMessage("importer")).toContain("Импортёр");
+    expect(roleDeniedMessage("importer")).toContain("администратор");
+  });
+
+  it("права: коды ролей читаются из user_roles, сбой чтения — пустой список", async () => {
+    const db = { from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: [{ roles: { code: "admin" } }, { roles: [{ code: "student" }] }], error: null }) }) }) }) };
+    expect(await loadRoleCodes(db, "u1")).toEqual(["admin", "student"]);
+    expect(await loadRoleCodes({ from: () => { throw new Error("нет связи"); } }, "u1")).toEqual([]);
+    expect(await loadRoleCodes(null, "u1")).toEqual([]);
   });
 
   it("словари ролей и действий непустые и совпадают по ключам с планом", () => {
