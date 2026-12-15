@@ -58,6 +58,7 @@ export const AGENT_ACTION_CHOICES = [
   { key: "ask", label: "Задавать вопросы" },
   { key: "remind", label: "Напоминать" },
   { key: "check", label: "Проверять ответы" },
+  { key: "import", label: "Импортировать материалы" },
 ] as const;
 
 export type WeekPlanTask = { title: string; why: string; topicId: string | null };

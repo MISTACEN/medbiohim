@@ -29,6 +29,7 @@ export const AGENT_ACTION_SCOPES: Record<string, string> = {
   ask: "Задавать вопросы",
   remind: "Напоминать",
   check: "Проверять ответы",
+  import: "Импортировать материалы",
 };
 
 /**
@@ -70,7 +71,7 @@ export const AGENT_ROLE_PRESETS: AgentRolePreset[] = [
     label: "Импортёр",
     purpose: "Переносит материалы курса в банки, отмечает, что не удалось разобрать",
     allowed_data: ["topic_materials"],
-    allowed_actions: ["explain"],
+    allowed_actions: ["import"],
     limits: { requests_per_day: 10, questions_per_run: 5 },
   },
   {

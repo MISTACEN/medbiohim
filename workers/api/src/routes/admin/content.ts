@@ -1,6 +1,8 @@
 import { requireAuth } from "../../middleware/auth";
 import { ok, requestId } from "../../lib/response";
 import { IMPORT_TABLES, STRICT_ADMINS, UUID, bodyJson, error, gate, validText, type AdminApp } from "./shared";
+import { resolveActionDecision } from "../../lib/agent-passport";
+import { createServiceClient } from "../../lib/supabase";
 
 /**
  * Пакетный импорт контента: рабочие книги и legacy-пакеты.
@@ -12,6 +14,31 @@ export function registerContent(admin: AdminApp) {
     const rid = requestId(), db = c.get("supabase"), input = await bodyJson(c);
     if (!await gate(c, STRICT_ADMINS)) return;
     if (!input) return error(c, rid, 422, "VALIDATION_ERROR", "Передайте пакет импорта в JSON");
+
+    // Паспорт «Импортёр» (Том IV): если он у админа есть — он решает, можно ли
+    // импортировать, и считает дневной предел. Паспорта нет — импорт как раньше:
+    // админская загрузка не должна ломаться от новой настройки.
+    const userId = c.get("user").id;
+    const passport = await resolveActionDecision(createServiceClient(c.env) || db, userId, {
+      role: "importer",
+      actions: ["import"],
+      data: ["topic_materials"],
+      roleLabel: "Импортёр",
+      actionPhrase: "импортировать материалы",
+      dataPhrase: "материалам темы",
+    });
+    if (!passport.allowed && passport.reason !== "no_passport") {
+      const status = passport.reason === "limit" ? 429 : 403;
+      return error(c, rid, status, "PASSPORT_DENIED", passport.message);
+    }
+    // Прогон — только на успешной загрузке: пробный прогон (dry_run) ничего не меняет.
+    const noteImport = () => {
+      if (!passport.allowed) return;
+      const run = (async () => {
+        await db.from("agent_runs").insert({ user_id: userId, passport_id: passport.passportId, kind: "import" });
+      })();
+      try { c.executionCtx.waitUntil(run); } catch { void run; }
+    };
     // Workbook importer contract: { tests, questions, test_questions, dry_run }.
     if (Array.isArray(input.tests) || Array.isArray(input.questions) || Array.isArray(input.test_questions)) {
       const tests = Array.isArray(input.tests) ? input.tests : [];
@@ -103,6 +130,7 @@ export function registerContent(admin: AdminApp) {
           const { error: linkError } = await db.from("test_questions").upsert({ test_id: test.id, question_id: question.id, order_index: Number(link.order_index || 0) }, { onConflict: "test_id,question_id" });
           if (linkError) return error(c, rid, 503, "IMPORT_FAILED", "Не удалось связать вопросы с тестами");
         }
+        noteImport();
         return c.json(ok({ created: { tests: mappedTests.length, questions: mappedQuestions.length, test_questions: links.length }, imported: { tests: mappedTests.length, questions: mappedQuestions.length, test_questions: links.length }, dry_run: false }, rid), 201);
       } catch (e) {
         const message = e instanceof Error && e.message.includes("subject") ? "Предмет не найден или его slug неоднозначен; укажите уникальный subject_key" : e instanceof Error && e.message.includes("academic") ? "Модуль или тема не найдены либо имеют неоднозначное имя" : e instanceof Error && e.message.includes("options") ? "Поле options содержит некорректный JSON-массив" : "Пакет содержит некорректные строки или неизвестные ссылки";
@@ -124,6 +152,7 @@ export function registerContent(admin: AdminApp) {
       const conflict = table === "test_questions" ? "test_id,question_id" : "id";
       const { error: dbError } = await db.from(table).upsert(safeRows, { onConflict: conflict, ignoreDuplicates: false });
       if (dbError) return error(c, rid, 503, "IMPORT_FAILED", "Импорт не выполнен; проверьте схему и уникальные ключи");
+      noteImport();
       return c.json(ok({ imported: safeRows.length, table }, rid), 201);
     } catch (e) {
       const message = e instanceof Error && e.message.includes("histology scope") ? "Пакет гистологии должен иметь specialty_slug=mbh" : "Некорректная строка импорта";
