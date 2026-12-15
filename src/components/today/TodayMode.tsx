@@ -42,6 +42,20 @@ const todayIso = () => {
 
 const clock = (value?: string | null) => String(value || "").slice(0, 5);
 
+/**
+ * Вид события — только те, что студенту важно видеть в списке дня.
+ * Сырые значения расписания («class», «lecture») в интерфейс не выводим: они
+ * ничего не говорят, а место занимают.
+ */
+const EVENT_LABEL: Record<string, string> = {
+  colloquium: "коллоквиум",
+  control: "контрольная",
+  test: "зачёт",
+  exam: "экзамен",
+};
+
+const eventLabel = (value?: unknown): string | null => EVENT_LABEL[String(value || "").toLowerCase()] ?? null;
+
 export default function TodayMode() {
   // Гость видит приглашение войти, а не пустые блоки: шаг дня считается по
   // личной истории ответов, без входа его просто нет.
@@ -169,8 +183,8 @@ export default function TodayMode() {
                 <span className="font-semibold text-[var(--text)]">{clock(lesson.start_time)}–{clock(lesson.end_time)}</span>
                 <span className="text-[var(--text)]">{String(lesson.subject_name || lesson.title || "Занятие")}</span>
                 {lesson.room ? <span className="text-[var(--muted)]">· {String(lesson.room)}</span> : null}
-                {lesson.event_kind ? (
-                  <span className="chip flex items-center gap-1"><GraduationCap size={12} />{String(lesson.event_kind)}</span>
+                {eventLabel(lesson.event_kind) ? (
+                  <span className="chip flex items-center gap-1"><GraduationCap size={12} />{eventLabel(lesson.event_kind)}</span>
                 ) : null}
               </li>
             ))}
