@@ -1,7 +1,7 @@
 /** Static physiology practice content, generated from the department manuals
  *  by tools/physiology/build_content.py into public/content/physiology. */
 
-import { fetchContentJson as getJson } from "./content-json";
+import { loadCollection } from "./collectionContent";
 
 export type PhysiologyQuestion = {
   number: number;
@@ -136,13 +136,16 @@ export type PhysiologyIndex = {
 const cache = new Map<string, PhysiologyManual>();
 
 export async function loadPhysiologyIndex(): Promise<PhysiologyIndex> {
-  return getJson<PhysiologyIndex>("/content/physiology/index.json");
+  return loadCollection<PhysiologyIndex>("physiology:index", "/content/physiology/index.json");
 }
 
 export async function loadPhysiologyManual(slug: string): Promise<PhysiologyManual> {
   const cached = cache.get(slug);
   if (cached) return cached;
-  const manual = await getJson<PhysiologyManual>(`/content/physiology/${slug}.json`);
+  const manual = await loadCollection<PhysiologyManual>(
+    `physiology:${slug}`,
+    `/content/physiology/${slug}.json`,
+  );
   cache.set(slug, manual);
   return manual;
 }

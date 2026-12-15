@@ -279,13 +279,14 @@ export function TestsHub({
     const controller = new AbortController();
     setManualSectionsError("");
     (async () => {
-      const { fetchContentJson } = await import("@/lib/content-json");
+      const { loadCollection } = await import("@/lib/collectionContent");
       const out: Record<string, ManualSection[]> = {};
       let failed = 0;
       await Promise.all(
         slugs.map(async (slug) => {
           try {
-            const json = await fetchContentJson<Record<string, unknown>>(
+            const json = await loadCollection<Record<string, unknown>>(
+              `physiology:${slug}`,
               `/content/physiology/${slug}.json`,
               { signal: controller.signal },
             );

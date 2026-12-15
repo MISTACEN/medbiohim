@@ -198,6 +198,9 @@ export function legacyTestFeedAvailable(slug?: string | null): boolean {
 }
 
 import { fetchContentJson } from "./content-json";
+import { loadCollection, restoreCollectionPayload } from "./collectionContent";
+
+export { restoreCollectionPayload };
 
 const cache = new Map<string, unknown>();
 
@@ -209,20 +212,22 @@ async function getJson<T>(url: string): Promise<T> {
   return data;
 }
 
+const getCollection = loadCollection;
+
 export function loadHobaTheory() {
-  return getJson<PortalHobaTheory>("/content/portals/hoba-theory.json");
+  return getCollection<PortalHobaTheory>("portal:hoba-theory", "/content/portals/hoba-theory.json");
 }
 export function loadHobaPractical() {
-  return getJson<PortalHobaPractical>("/content/portals/hoba-practical.json");
+  return getCollection<PortalHobaPractical>("portal:hoba-practical", "/content/portals/hoba-practical.json");
 }
 export function loadHobaTasks() {
-  return getJson<PortalHobaTasks>("/content/portals/hoba-tasks.json");
+  return getCollection<PortalHobaTasks>("portal:hoba-tasks", "/content/portals/hoba-tasks.json");
 }
 export function loadHobaExtra() {
-  return getJson<PortalHobaExtra>("/content/portals/hoba-extra.json");
+  return getCollection<PortalHobaExtra>("portal:hoba-extra", "/content/portals/hoba-extra.json");
 }
 export function loadParasitologyBank() {
-  return getJson<PortalMatchingBank>("/content/portals/parasitology-tests.json");
+  return getCollection<PortalMatchingBank>("portal:parasitology-tests", "/content/portals/parasitology-tests.json");
 }
 export function loadMcIndex() {
   return getJson<PortalMcIndex>("/content/portals/mc-index.json");
@@ -250,7 +255,10 @@ export type PortalTicketBankIndex = { banks: { subject_slug: string; subject: st
 export async function loadTicketBank(slug?: string | null): Promise<PortalTicketBank | null> {
   if (!slug) return null;
   try {
-    return await getJson<PortalTicketBank>(`/content/portals/ticket-banks/${slug}.json`);
+    return await getCollection<PortalTicketBank>(
+      `ticket-bank:${slug}`,
+      `/content/portals/ticket-banks/${slug}.json`,
+    );
   } catch {
     return null;
   }
@@ -275,7 +283,7 @@ export type PortalSdf = {
   stats: { tests: number; questions: number; tickets: number; cheatSections: number };
 };
 export function loadChemSdf() {
-  return getJson<PortalSdf>("/content/portals/chem-sdf.json");
+  return getCollection<PortalSdf>("portal:chem-sdf", "/content/portals/chem-sdf.json");
 }
 
 /** Архивные HTML-лекции course/. */
@@ -295,12 +303,15 @@ export type PortalLectureSet = {
 export function loadLectureSet(
   setId: "bio" | "math" | "chem" | "chem-organic" | "phys" | "latin" | "english" | "history" | "hist",
 ) {
-  return getJson<PortalLectureSet>(`/content/portals/lectures-${setId}.json`);
+  return getCollection<PortalLectureSet>(
+    `lecture-set:${setId}`,
+    `/content/portals/lectures-${setId}.json`,
+  );
 }
 
 /** Латинский язык: 100 рецептов (по Чернявскому). */
 export type PortalLatinRecipe = { num: number; group: string; isNew: boolean; lines: string[] };
 export type PortalLatinRecipes = { subject: string; groups: { id: string; label: string }[]; recipes: PortalLatinRecipe[] };
 export function loadLatinRecipes() {
-  return getJson<PortalLatinRecipes>("/content/portals/latin-recipes.json");
+  return getCollection<PortalLatinRecipes>("portal:latin-recipes", "/content/portals/latin-recipes.json");
 }

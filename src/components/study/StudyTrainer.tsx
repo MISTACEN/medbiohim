@@ -96,17 +96,18 @@ export function StudyTrainer() {
     let cancelled = false;
     void (async () => {
       try {
+        const mod = await import("@/lib/collectionContent");
         const [emJson, cyt, general] = await Promise.all([
-          fetch("/content/study/electronograms.json").then((r) => r.json()),
-          fetch("/content/histology/citologiya-embriologiya.json").then((r) => r.json()),
-          fetch("/content/histology/obschaya-gistologiya.json").then((r) => r.json()),
+          mod.loadCollection<Em[]>("study:electronograms", "/content/study/electronograms.json"),
+          mod.loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:citologiya-embriologiya", "/content/histology/citologiya-embriologiya.json"),
+          mod.loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:obschaya-gistologiya", "/content/histology/obschaya-gistologiya.json"),
         ]);
         if (cancelled) return;
-        setEms(Array.isArray(emJson) ? (emJson as Em[]) : []);
+        setEms(Array.isArray(emJson) ? emJson : []);
         const loaded = {} as Record<BankKey, Question[]>;
         for (const spec of BANKS) {
           const source = spec.file.startsWith("obschaya") ? general : cyt;
-          const found = (source.banks ?? []).find((entry: { title?: string }) => entry.title === spec.bank);
+          const found = (source.banks ?? []).find((entry) => entry.title === spec.bank);
           if (!found) throw new Error(`Не найден банк: ${spec.bank}`);
           loaded[spec.key] = normalize(spec.key, found.questions ?? []);
         }

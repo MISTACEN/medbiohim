@@ -32,6 +32,9 @@ const chipLabel = (title: string) =>
 describe("ArchiveLectures: несколько наборов в одной ленте", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (String(url).includes("/content-collections/")) {
+        return new Response(JSON.stringify({ ok: false, error: { code: "NOT_FOUND" } }), { status: 404 });
+      }
       const file = String(url).replace("/content/portals/", "");
       return new Response(readPortal(file), { status: 200 });
     }));

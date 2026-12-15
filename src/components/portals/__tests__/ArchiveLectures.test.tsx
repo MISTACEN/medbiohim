@@ -16,6 +16,9 @@ const readPortal = (name: string) =>
 describe("ArchiveLectures (реальный контент)", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      if (String(url).includes("/content-collections/")) {
+        return new Response(JSON.stringify({ ok: false, error: { code: "NOT_FOUND" } }), { status: 404 });
+      }
       const file = String(url).replace("/content/portals/", "");
       return new Response(readPortal(file), { status: 200 });
     }));

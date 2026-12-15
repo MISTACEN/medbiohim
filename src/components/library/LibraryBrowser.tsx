@@ -33,8 +33,10 @@ function useLibraryMedia() {
   const [media, setMedia] = useState<LibraryMediaIndex | null>(null);
   useEffect(() => {
     let alive = true;
-    fetch("/content/library-media.json", { cache: "no-cache" })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+    import("@/lib/collectionContent")
+      .then(({ loadCollection }) =>
+        loadCollection<LibraryMediaIndex>("study:library-media", "/content/library-media.json"),
+      )
       .then((data) => alive && setMedia(data))
       .catch(() => alive && setMedia({ count: 0, items: [] }));
     return () => {

@@ -145,9 +145,10 @@ export function StudySection() {
     let cancelled = false;
     void (async () => {
       try {
+        const { loadCollection } = await import("@/lib/collectionContent");
         const [kr, nerve] = await Promise.all([
-          fetch("/content/study/electronograms.json").then((response) => response.json()),
-          fetch("/content/study/nerve-electronograms.json").then((response) => response.json()),
+          loadCollection<Electronogram[]>("study:electronograms", "/content/study/electronograms.json"),
+          loadCollection<NerveElectronogram[]>("study:nerve-electronograms", "/content/study/nerve-electronograms.json"),
         ]);
         if (cancelled) return;
         setEms(Array.isArray(kr) ? (kr as Electronogram[]) : []);

@@ -39,6 +39,7 @@ import myQuestions from "./routes/my-questions";
 import myTools from "./routes/my-tools";
 import materials from "./routes/materials";
 import contentSources from "./routes/content-sources";
+import contentCollections from "./routes/content-collections";
 import tests from "./routes/tests";
 import preparation from "./routes/preparation";
 import tickets from "./routes/tickets";
@@ -252,6 +253,7 @@ v1.route("/my-questions", authorOnly(myQuestions));
 v1.route("/materials", gatedModule("library", materials));
 // Метаданные первоисточников контента — та же «библиотека», что и материалы.
 v1.route("/content-sources", gatedModule("library", contentSources));
+v1.route("/content-collections", gatedModule("subjects", contentCollections));
 v1.route("/tests", gatedModule("subjects", preparation));
 v1.route("/tests", gatedModule("subjects", tests));
 v1.route("/tickets", gatedModule("subjects", tickets));

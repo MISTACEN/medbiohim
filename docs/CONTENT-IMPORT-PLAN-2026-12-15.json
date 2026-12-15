@@ -1,0 +1,1644 @@
+{
+  "generated_at": "2026-12-15T08:43:57.863Z",
+  "note": "Read-only collision report. Existing source_key is idempotent skip; existing content is a duplicate candidate; new is safe to insert after approval.",
+  "db_baseline": {
+    "subjects": 18,
+    "questions": 8137,
+    "tests": 186,
+    "lectures": 93
+  },
+  "sections": [
+    {
+      "kind": "legacy-mc-tests",
+      "target": "tests/questions/test_questions",
+      "totals": {
+        "questions": 1501,
+        "existing_source": 0,
+        "existing_content": 906,
+        "new": 595,
+        "missing_subject": 0
+      },
+      "entries": [
+        {
+          "source": "public/content/portals/mc-biology-bio-genetics.json",
+          "file_id": "biology-bio-genetics",
+          "title": "Общая генетика — базовый",
+          "subject_slug": "biology",
+          "subject_id": "1be32569-f151-45a4-8b41-b39698888416",
+          "questions": 6,
+          "existing_source": 0,
+          "existing_content": 6,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-biology-bio-helminths.json",
+          "file_id": "biology-bio-helminths",
+          "title": "Гельминты — пути заражения",
+          "subject_slug": "biology",
+          "subject_id": "1be32569-f151-45a4-8b41-b39698888416",
+          "questions": 5,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-biology-bio-protists.json",
+          "file_id": "biology-bio-protists",
+          "title": "Протисты — возбудители",
+          "subject_slug": "biology",
+          "subject_id": "1be32569-f151-45a4-8b41-b39698888416",
+          "questions": 6,
+          "existing_source": 0,
+          "existing_content": 6,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-biology-parasitology-arthropods-mc.json",
+          "file_id": "biology-parasitology-arthropods-mc",
+          "title": "Паразитология · членистоногие — тест",
+          "subject_slug": "biology",
+          "subject_id": "1be32569-f151-45a4-8b41-b39698888416",
+          "questions": 59,
+          "existing_source": 0,
+          "existing_content": 54,
+          "new": 5,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l1.json",
+          "file_id": "chem-archive-l1",
+          "title": "Архив заданий · Занятие 1. Классификация, номенклатура и изомерия",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 68,
+          "existing_source": 0,
+          "existing_content": 67,
+          "new": 1,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l10.json",
+          "file_id": "chem-archive-l10",
+          "title": "Архив заданий · Занятие 10. Галогенпроизводные",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 8,
+          "existing_source": 0,
+          "existing_content": 7,
+          "new": 1,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l11.json",
+          "file_id": "chem-archive-l11",
+          "title": "Архив заданий · Занятие 11. Спирты, фенолы, простые эфиры",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 19,
+          "existing_source": 0,
+          "existing_content": 19,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l14.json",
+          "file_id": "chem-archive-l14",
+          "title": "Архив заданий · Занятие 14. Альдегиды и кетоны",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 46,
+          "existing_source": 0,
+          "existing_content": 40,
+          "new": 6,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l15.json",
+          "file_id": "chem-archive-l15",
+          "title": "Архив заданий · Занятие 15. Карбоновые кислоты и их производные",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 42,
+          "existing_source": 0,
+          "existing_content": 42,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l2.json",
+          "file_id": "chem-archive-l2",
+          "title": "Архив заданий · Занятие 2. Пространственная изомерия",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 36,
+          "existing_source": 0,
+          "existing_content": 35,
+          "new": 1,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l3.json",
+          "file_id": "chem-archive-l3",
+          "title": "Архив заданий · Занятие 3. Химическая связь и электронные эффекты",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 28,
+          "existing_source": 0,
+          "existing_content": 27,
+          "new": 1,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l4.json",
+          "file_id": "chem-archive-l4",
+          "title": "Архив заданий · Занятие 4. Кислотные и основные свойства",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 40,
+          "existing_source": 0,
+          "existing_content": 27,
+          "new": 13,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l6.json",
+          "file_id": "chem-archive-l6",
+          "title": "Архив заданий · Занятие 6. Спектральные методы",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 46,
+          "existing_source": 0,
+          "existing_content": 44,
+          "new": 2,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l7.json",
+          "file_id": "chem-archive-l7",
+          "title": "Архив заданий · Занятие 7. Углеводороды",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 30,
+          "existing_source": 0,
+          "existing_content": 28,
+          "new": 2,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-l8.json",
+          "file_id": "chem-archive-l8",
+          "title": "Архив заданий · Занятие 8. Арены",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 25,
+          "existing_source": 0,
+          "existing_content": 19,
+          "new": 6,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-alkaloidy.json",
+          "file_id": "chem-archive-t-alkaloidy",
+          "title": "Архив заданий · Алкалоиды",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 17,
+          "existing_source": 0,
+          "existing_content": 14,
+          "new": 3,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json",
+          "file_id": "chem-archive-t-aminy-i-azokrasiteli",
+          "title": "Архив заданий · Амины и азокрасители",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 62,
+          "existing_source": 0,
+          "existing_content": 59,
+          "new": 3,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-dikarbonovye-kisloty.json",
+          "file_id": "chem-archive-t-dikarbonovye-kisloty",
+          "title": "Архив заданий · Дикарбоновые кислоты",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 9,
+          "existing_source": 0,
+          "existing_content": 9,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-geterotsikly.json",
+          "file_id": "chem-archive-t-geterotsikly",
+          "title": "Архив заданий · Гетероциклы",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 25,
+          "existing_source": 0,
+          "existing_content": 20,
+          "new": 5,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-kachestvennye-reaktsii.json",
+          "file_id": "chem-archive-t-kachestvennye-reaktsii",
+          "title": "Архив заданий · Качественные реакции",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 7,
+          "existing_source": 0,
+          "existing_content": 7,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-lipidy.json",
+          "file_id": "chem-archive-t-lipidy",
+          "title": "Архив заданий · Липиды",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 20,
+          "existing_source": 0,
+          "existing_content": 20,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-nukleinovye-kisloty-i-nukleotidy.json",
+          "file_id": "chem-archive-t-nukleinovye-kisloty-i-nukleotidy",
+          "title": "Архив заданий · Нуклеиновые кислоты и нуклеотиды",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 29,
+          "existing_source": 0,
+          "existing_content": 29,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-prochie-razdely.json",
+          "file_id": "chem-archive-t-prochie-razdely",
+          "title": "Архив заданий · Прочие разделы",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 28,
+          "existing_source": 0,
+          "existing_content": 28,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-sintez-lekarstvennyh-veschestv.json",
+          "file_id": "chem-archive-t-sintez-lekarstvennyh-veschestv",
+          "title": "Архив заданий · Синтез лекарственных веществ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 16,
+          "existing_source": 0,
+          "existing_content": 16,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-steroidy.json",
+          "file_id": "chem-archive-t-steroidy",
+          "title": "Архив заданий · Стероиды",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 27,
+          "existing_source": 0,
+          "existing_content": 27,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-terpeny-i-terpenoidy.json",
+          "file_id": "chem-archive-t-terpeny-i-terpenoidy",
+          "title": "Архив заданий · Терпены и терпеноиды",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 21,
+          "existing_source": 0,
+          "existing_content": 21,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-archive-t-uglevody.json",
+          "file_id": "chem-archive-t-uglevody",
+          "title": "Архив заданий · Углеводы",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 15,
+          "existing_source": 0,
+          "existing_content": 15,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-book-3-10.json",
+          "file_id": "chem-book-3-10",
+          "title": "Гетерофункциональные кислоты — тесты (сборник ДВГМУ, тема 3.10)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 4,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 4,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-book-3-11.json",
+          "file_id": "chem-book-3-11",
+          "title": "Пятичленные гетероциклические соединения — тесты (сборник ДВГМУ, тема 3.11)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 5,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 5,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-book-3-12.json",
+          "file_id": "chem-book-3-12",
+          "title": "Шестичленные гетероциклические соединения — тесты (сборник ДВГМУ, тема 3.12)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 12,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 12,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-book-3-13.json",
+          "file_id": "chem-book-3-13",
+          "title": "Конденсированные гетероциклы и алкалоиды — тесты (сборник ДВГМУ, тема 3.13)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 5,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 5,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-book-3-4.json",
+          "file_id": "chem-book-3-4",
+          "title": "Галогенпроизводные углеводородов — сборник ДВГМУ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 8,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 3,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-book-3-7.json",
+          "file_id": "chem-book-3-7",
+          "title": "Диазосоединения — сборник ДВГМУ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 4,
+          "existing_source": 0,
+          "existing_content": 4,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem-book-3-9.json",
+          "file_id": "chem-book-3-9",
+          "title": "Карбоновые кислоты и их функциональные производные — тесты (сборник ДВГМУ, тема 3.9)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 10,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 5,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem2-alkaloids.json",
+          "file_id": "chem2-alkaloids",
+          "title": "Алкалоиды — тесты (сборник, chem2)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 24,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 19,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem3-2-1-metody-identifikacii-org.json",
+          "file_id": "chem3-2-1-metody-identifikacii-org",
+          "title": "МЕТОДЫ ИДЕНТИФИКАЦИИ ОРГАНИЧЕСКИХ СОЕДИНЕНИЙ — тесты (сборник, chem3)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 28,
+          "existing_source": 0,
+          "existing_content": 1,
+          "new": 27,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json",
+          "file_id": "chem3-3-2-alkeny-alkiny-dieny",
+          "title": "АЛКЕНЫ, АЛКИНЫ, ДИЕНЫ — тесты (сборник, chem3)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 24,
+          "existing_source": 0,
+          "existing_content": 13,
+          "new": 11,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem3-3-3-monoyadernye-areny.json",
+          "file_id": "chem3-3-3-monoyadernye-areny",
+          "title": "МОНОЯДЕРНЫЕ АРЕНЫ — тесты (сборник, chem3)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 28,
+          "existing_source": 0,
+          "existing_content": 11,
+          "new": 17,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chem3-3-4-galogenproizvodnye-uglev.json",
+          "file_id": "chem3-3-4-galogenproizvodnye-uglev",
+          "title": "ГАЛОГЕНПРОИЗВОДНЫЕ УГЛЕВОДОРОДОВ — тесты (сборник, chem3)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 10,
+          "existing_source": 0,
+          "existing_content": 9,
+          "new": 1,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chemistry-alcohols-phenols-ethers.json",
+          "file_id": "chemistry-alcohols-phenols-ethers",
+          "title": "Спирты. Фенолы. Простые эфиры",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 80,
+          "existing_source": 0,
+          "existing_content": 80,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json",
+          "file_id": "chemistry-organic-part2-aldegidy-ketony",
+          "title": "Альдегиды и кетоны — самопроверка (по лекции МБХ-201)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 15,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 15,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json",
+          "file_id": "chemistry-organic-part2-alkany-cikloalkany",
+          "title": "Алканы. Циклоалканы — тесты (сборник, часть II)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 16,
+          "existing_source": 0,
+          "existing_content": 11,
+          "new": 5,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chemistry-organic-part2-aminy.json",
+          "file_id": "chemistry-organic-part2-aminy",
+          "title": "Амины — тесты (сборник, часть II)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 12,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 12,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chemistry-organic-part2-geterocikly.json",
+          "file_id": "chemistry-organic-part2-geterocikly",
+          "title": "Гетероциклы и алкалоиды — самопроверка (по лекции МБХ-201)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 30,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 30,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json",
+          "file_id": "chemistry-organic-part2-geterofunkcionalnye",
+          "title": "Гетерофункциональные соединения — самопроверка (по лекции МБХ-201)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 17,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 17,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json",
+          "file_id": "chemistry-organic-part2-karbonovye-kisloty",
+          "title": "Карбоновые кислоты и их производные — самопроверка (по лекции МБХ-201)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 21,
+          "existing_source": 0,
+          "existing_content": 3,
+          "new": 18,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-histology-cito-embriologiya.json",
+          "file_id": "histology-cito-embriologiya",
+          "title": "Цитология и эмбриология — контрольная",
+          "subject_slug": "histology",
+          "subject_id": "977d78ca-7a58-4b0a-9e93-29d8e03f6946",
+          "questions": 25,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 25,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-histology-obschaya.json",
+          "file_id": "histology-obschaya",
+          "title": "Общая гистология — контрольная",
+          "subject_slug": "histology",
+          "subject_id": "977d78ca-7a58-4b0a-9e93-29d8e03f6946",
+          "questions": 27,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 27,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-history-hist-intro.json",
+          "file_id": "history-hist-intro",
+          "title": "История — вводный",
+          "subject_slug": "history",
+          "subject_id": "a8fb6e4f-cdc4-45a5-842f-41d5c71bcc9e",
+          "questions": 3,
+          "existing_source": 0,
+          "existing_content": 3,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-math-math-derivatives-basic.json",
+          "file_id": "math-math-derivatives-basic",
+          "title": "Производная — базовый тест",
+          "subject_slug": "math",
+          "subject_id": "d4094aa8-0c3a-48a7-965e-8c89585248bf",
+          "questions": 4,
+          "existing_source": 0,
+          "existing_content": 4,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-math-math-vectors-basic.json",
+          "file_id": "math-math-vectors-basic",
+          "title": "Векторы — базовый тест",
+          "subject_slug": "math",
+          "subject_id": "d4094aa8-0c3a-48a7-965e-8c89585248bf",
+          "questions": 5,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json",
+          "file_id": "organic-part1-enantiomeriya-diastereomeriya-st",
+          "title": "Энантиомерия. σ-, π-диастереомерия. Стереохимическая номенклатура — тесты (сборник, часть I)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 26,
+          "existing_source": 0,
+          "existing_content": 11,
+          "new": 15,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json",
+          "file_id": "organic-part1-himicheskaya-svyaz-elektronnye-e",
+          "title": "Химическая связь. Электронные эффекты заместителей — тесты (сборник, часть I)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 30,
+          "existing_source": 0,
+          "existing_content": 8,
+          "new": 22,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json",
+          "file_id": "organic-part1-kislotnost-i-osnovnost-organiche",
+          "title": "Кислотность и основность органических соединений — тесты (сборник, часть I)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 34,
+          "existing_source": 0,
+          "existing_content": 12,
+          "new": 22,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json",
+          "file_id": "organic-part1-klassifikaciya-i-nomenklatura-or",
+          "title": "Классификация и номенклатура органических соединений — тесты (сборник, часть I)",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 32,
+          "existing_source": 0,
+          "existing_content": 4,
+          "new": 28,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-orgchem-chem-kinetics.json",
+          "file_id": "orgchem-chem-kinetics",
+          "title": "Химическая кинетика",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 5,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physchem-selfcheck-1.json",
+          "file_id": "physchem-selfcheck-1",
+          "title": "Физическая химия · Самопроверка 1 — ОСНОВЫ ХИМИЧЕСКОЙ ТЕРМОДИНАМИКИ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 30,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 30,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physchem-selfcheck-2.json",
+          "file_id": "physchem-selfcheck-2",
+          "title": "Физическая химия · Самопроверка 2 — ХИМИЧЕСКОЕ РАВНОВЕСИЕ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 15,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 15,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physchem-selfcheck-3.json",
+          "file_id": "physchem-selfcheck-3",
+          "title": "Физическая химия · Самопроверка 3 — ФАЗОВЫЕ РАВНОВЕСИЯ И РАСТВОРЫ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 31,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 31,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physchem-selfcheck-4.json",
+          "file_id": "physchem-selfcheck-4",
+          "title": "Физическая химия · Самопроверка 4 — ЭЛЕКТРОХИМИЯ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 26,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 26,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physchem-selfcheck-5.json",
+          "file_id": "physchem-selfcheck-5",
+          "title": "Физическая химия · Самопроверка 5 — ХИМИЧЕСКАЯ КИНЕТИКА И КАТАЛИЗ",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 39,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 39,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physics-phys-mech.json",
+          "file_id": "physics-phys-mech",
+          "title": "Механика — базовый",
+          "subject_slug": "physics",
+          "subject_id": "95a82e82-42a7-4bdb-8694-9dddd0d7b4c1",
+          "questions": 5,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physics-phys-optics.json",
+          "file_id": "physics-phys-optics",
+          "title": "Оптика — базовый",
+          "subject_slug": "physics",
+          "subject_id": "95a82e82-42a7-4bdb-8694-9dddd0d7b4c1",
+          "questions": 4,
+          "existing_source": 0,
+          "existing_content": 4,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physiology-physio-blood.json",
+          "file_id": "physiology-physio-blood",
+          "title": "Кровь — базовый",
+          "subject_slug": "physiology",
+          "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+          "questions": 3,
+          "existing_source": 0,
+          "existing_content": 3,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physiology-physio-cardio.json",
+          "file_id": "physiology-physio-cardio",
+          "title": "Кровообращение — базовый",
+          "subject_slug": "physiology",
+          "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+          "questions": 4,
+          "existing_source": 0,
+          "existing_content": 4,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physiology-physio-digestion.json",
+          "file_id": "physiology-physio-digestion",
+          "title": "Пищеварение — базовый",
+          "subject_slug": "physiology",
+          "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+          "questions": 20,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 20,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physiology-physio-excitable.json",
+          "file_id": "physiology-physio-excitable",
+          "title": "Возбудимые ткани и мембраны — базовый",
+          "subject_slug": "physiology",
+          "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+          "questions": 20,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 20,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/mc-physiology-physio-respiration.json",
+          "file_id": "physiology-physio-respiration",
+          "title": "Дыхание — базовый",
+          "subject_slug": "physiology",
+          "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+          "questions": 20,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 20,
+          "missing_subject": 0
+        }
+      ]
+    },
+    {
+      "kind": "ticket-banks",
+      "target": "questions/exam_questions",
+      "totals": {
+        "questions": 1139,
+        "existing_source": 572,
+        "existing_content": 5,
+        "new": 562,
+        "missing_subject": 0
+      },
+      "entries": [
+        {
+          "source": "public/content/portals/ticket-banks/biology.json",
+          "subject_slug": "biology",
+          "subject_id": "1be32569-f151-45a4-8b41-b39698888416",
+          "questions": 180,
+          "existing_source": 180,
+          "existing_content": 0,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/ticket-banks/histology.json",
+          "subject_slug": "histology",
+          "subject_id": "977d78ca-7a58-4b0a-9e93-29d8e03f6946",
+          "questions": 350,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 350,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/ticket-banks/history.json",
+          "subject_slug": "history",
+          "subject_id": "a8fb6e4f-cdc4-45a5-842f-41d5c71bcc9e",
+          "questions": 85,
+          "existing_source": 85,
+          "existing_content": 0,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/ticket-banks/inorganic_chemistry.json",
+          "subject_slug": "inorganic_chemistry",
+          "subject_id": "11dd4339-8328-4c9c-b70f-f5818356ef4b",
+          "questions": 161,
+          "existing_source": 161,
+          "existing_content": 0,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/ticket-banks/math.json",
+          "subject_slug": "math",
+          "subject_id": "d4094aa8-0c3a-48a7-965e-8c89585248bf",
+          "questions": 71,
+          "existing_source": 27,
+          "existing_content": 0,
+          "new": 44,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/ticket-banks/organic_chemistry.json",
+          "subject_slug": "chemistry_organic_physical",
+          "subject_id": "67f64120-ceac-45bf-a0cf-55d07b5379cc",
+          "questions": 165,
+          "existing_source": 0,
+          "existing_content": 5,
+          "new": 160,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/ticket-banks/physics.json",
+          "subject_slug": "physics",
+          "subject_id": "95a82e82-42a7-4bdb-8694-9dddd0d7b4c1",
+          "questions": 119,
+          "existing_source": 119,
+          "existing_content": 0,
+          "new": 0,
+          "missing_subject": 0
+        },
+        {
+          "source": "public/content/portals/ticket-banks/physiology.json",
+          "subject_slug": "physiology",
+          "subject_id": "6957e370-029e-4a9d-a6d2-fedf645328a9",
+          "questions": 8,
+          "existing_source": 0,
+          "existing_content": 0,
+          "new": 8,
+          "missing_subject": 0
+        }
+      ]
+    },
+    {
+      "kind": "physiology-zachet-tests",
+      "target": "tests",
+      "totals": {
+        "tests": 7,
+        "existing_source": 7,
+        "new": 0
+      },
+      "entries": [
+        {
+          "source": "public/content/physiology/zachet-tests-2026-12-04.json",
+          "title": "Зачётное занятие · Физиология возбудимых систем",
+          "source_key": "phys_zachet:vozbudimye",
+          "exists": true
+        },
+        {
+          "source": "public/content/physiology/zachet-tests-2026-12-04.json",
+          "title": "Зачётное занятие · Физиология центральной нервной системы",
+          "source_key": "phys_zachet:cns",
+          "exists": true
+        },
+        {
+          "source": "public/content/physiology/zachet-tests-2026-12-04.json",
+          "title": "Зачётное занятие · Физиология крови и эндокринной системы",
+          "source_key": "phys_zachet:krov",
+          "exists": true
+        },
+        {
+          "source": "public/content/physiology/zachet-tests-2026-12-04.json",
+          "title": "Зачётное занятие · Физиология сердечно-сосудистой системы",
+          "source_key": "phys_zachet:cardio",
+          "exists": true
+        },
+        {
+          "source": "public/content/physiology/zachet-tests-2026-12-04.json",
+          "title": "Зачётное занятие · Физиология дыхания и выделения",
+          "source_key": "phys_zachet:resp",
+          "exists": true
+        },
+        {
+          "source": "public/content/physiology/zachet-tests-2026-12-04.json",
+          "title": "Зачётное занятие · Физиология пищеварения, обмена веществ и терморегуляции",
+          "source_key": "phys_zachet:digest",
+          "exists": true
+        },
+        {
+          "source": "public/content/physiology/zachet-tests-2026-12-04.json",
+          "title": "Зачётное занятие · Физиология сенсорных систем и высшей нервной деятельности",
+          "source_key": "phys_zachet:sense",
+          "exists": true
+        }
+      ]
+    },
+    {
+      "kind": "portal-lectures",
+      "target": "histology_lectures",
+      "totals": {
+        "lectures": 103,
+        "existing_id": 0,
+        "existing_title": 1,
+        "new": 102
+      },
+      "entries": [
+        {
+          "source": "public/content/portals/lectures-bio.json",
+          "set_id": "bio",
+          "subject_slug": "biology",
+          "lectures": 30,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 30
+        },
+        {
+          "source": "public/content/portals/lectures-chem-organic.json",
+          "set_id": "chem-organic",
+          "subject_slug": "organic_chemistry",
+          "lectures": 14,
+          "existing_id": 0,
+          "existing_title": 1,
+          "new": 13
+        },
+        {
+          "source": "public/content/portals/lectures-chem.json",
+          "set_id": "chem",
+          "subject_slug": "chemistry_organic_physical",
+          "lectures": 6,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 6
+        },
+        {
+          "source": "public/content/portals/lectures-english.json",
+          "set_id": "english",
+          "subject_slug": "english",
+          "lectures": 4,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 4
+        },
+        {
+          "source": "public/content/portals/lectures-hist.json",
+          "set_id": "hist",
+          "subject_slug": "histology",
+          "lectures": 6,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 6
+        },
+        {
+          "source": "public/content/portals/lectures-history.json",
+          "set_id": "history",
+          "subject_slug": "history",
+          "lectures": 7,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 7
+        },
+        {
+          "source": "public/content/portals/lectures-latin.json",
+          "set_id": "latin",
+          "subject_slug": "latin",
+          "lectures": 10,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 10
+        },
+        {
+          "source": "public/content/portals/lectures-math.json",
+          "set_id": "math",
+          "subject_slug": "math",
+          "lectures": 13,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 13
+        },
+        {
+          "source": "public/content/portals/lectures-phys.json",
+          "set_id": "phys",
+          "subject_slug": "physics",
+          "lectures": 13,
+          "existing_id": 0,
+          "existing_title": 0,
+          "new": 13
+        }
+      ]
+    },
+    {
+      "kind": "markdown-lectures",
+      "target": "histology_lectures",
+      "totals": {
+        "lectures": 69,
+        "existing_id": 57,
+        "existing_title": 0,
+        "new": 12
+      },
+      "entries": [
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-areny.md",
+          "id": "lec-chem-areny",
+          "title": "Арены (ароматические углеводороды)",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-fenoly-efiry.md",
+          "id": "lec-chem-fenoly-efiry",
+          "title": "Фенолы и простые эфиры",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md",
+          "id": "lec-chem-galogenoproizvodnye",
+          "title": "Галогенопроизводные углеводородов",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-karbonovye-kisloty.md",
+          "id": "lec-chem-karbonovye-kisloty",
+          "title": "Карбоновые кислоты и их функциональные производные",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-kinetika-ravnovesie.md",
+          "id": "lec-chem-kinetika-ravnovesie",
+          "title": "Химическая кинетика. Термодинамика химического равновесия",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-kompleksnye.md",
+          "id": "lec-chem-kompleksnye",
+          "title": "Комплексные соединения. Лигандообменные равновесия",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-oksosoedineniya.md",
+          "id": "lec-chem-oksosoedineniya",
+          "title": "Оксосоединения: альдегиды и кетоны",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-ovr.md",
+          "id": "lec-chem-ovr",
+          "title": "Реакции с переносом электронов. Окислительно-восстановительные равновесия",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-ph-gidroliz.md",
+          "id": "lec-chem-ph-gidroliz",
+          "title": "Ионное произведение воды. pH. Буферные растворы. Гидролиз солей",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-rastvory-osmos.md",
+          "id": "lec-chem-rastvory-osmos",
+          "title": "Растворы. Осмотические свойства. Протолитические равновесия",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-spirty.md",
+          "id": "lec-chem-spirty",
+          "title": "Гидроксисоединения. Одноатомные и многоатомные спирты",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/chemistry/lec-chem-termodinamika.md",
+          "id": "lec-chem-termodinamika",
+          "title": "Химическая термодинамика. Термохимия. Энергия Гиббса",
+          "subject_slug": "chemistry_organic_physical",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-00-gistotekhnika.md",
+          "id": "hist-00-gistotekhnika",
+          "title": "Клетка и её производные. Основы гистологической техники",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-01-citologiya-organelly.md",
+          "id": "hist-01-citologiya-organelly",
+          "title": "Цитология. Цитоплазма. Органеллы и включения",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-02-citologiya-yadro-cikl.md",
+          "id": "hist-02-citologiya-yadro-cikl",
+          "title": "Цитология. Ядро, жизненный цикл клетки, регенерация и регуляция",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-03-embriologiya.md",
+          "id": "hist-03-embriologiya",
+          "title": "Основы общей эмбриологии. Половые клетки. Этапы эмбриогенеза",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-04-epitelialnye-tkani.md",
+          "id": "hist-04-epitelialnye-tkani",
+          "title": "Эпителиальные ткани: покровные и железистые (+ экзокринные железы)",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-05-krov.md",
+          "id": "hist-05-krov",
+          "title": "Соединительные ткани: кровь",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-06-sobstvenno-st.md",
+          "id": "hist-06-sobstvenno-st",
+          "title": "Собственно соединительные ткани (РВСТ, ткани со специальными свойствами, плотные)",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-07-hryaschevye-kostnye.md",
+          "id": "hist-07-hryaschevye-kostnye",
+          "title": "Скелетные соединительные ткани: хрящевые и костные",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-08-myishechnye-tkani.md",
+          "id": "hist-08-myishechnye-tkani",
+          "title": "Мышечные ткани",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-09-nervnaya-tkan.md",
+          "id": "hist-09-nervnaya-tkan",
+          "title": "Нервная ткань. Нейроглия, нейроциты, нервные волокна и окончания",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-10-nervnaya-sistema.md",
+          "id": "hist-10-nervnaya-sistema",
+          "title": "Частная гистология. Нервная система. Спинной мозг. Спинальный ганглий. Периферический нерв. Рефлекторная дуга",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-11-kora-mozzhechok-vns.md",
+          "id": "hist-11-kora-mozzhechok-vns",
+          "title": "Кора больших полушарий и мозжечок. ВНС. Симпатическая и парасимпатическая рефлекторные дуги",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-12-zrenie-obonyanie.md",
+          "id": "hist-12-zrenie-obonyanie",
+          "title": "Сенсорные системы. Зрительный и обонятельный анализаторы. Глаз. Сетчатка",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-13-sluh-vkus.md",
+          "id": "hist-13-sluh-vkus",
+          "title": "Органы слуха, равновесия, вкуса. Внутреннее ухо. Кортиев орган",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-14-serdechno-sosudistaya.md",
+          "id": "hist-14-serdechno-sosudistaya",
+          "title": "Частная гистология. Сердечно-сосудистая система",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-15-endokrinnaya.md",
+          "id": "hist-15-endokrinnaya",
+          "title": "Центральные и периферические звенья эндокринной системы",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-16-krovetvorenie.md",
+          "id": "hist-16-krovetvorenie",
+          "title": "Учение о кроветворении. Красный костный мозг. Миелопоэз",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-17-limfoidnye-organy.md",
+          "id": "hist-17-limfoidnye-organy",
+          "title": "Органы лимфоидного кроветворения и иммунологической защиты",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-18-pishchevaritelnyy-kanal.md",
+          "id": "hist-18-pishchevaritelnyy-kanal",
+          "title": "Пищеварительный канал. Органы ротовой полости",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-20-sredniy-otdel-zhkt.md",
+          "id": "hist-20-sredniy-otdel-zhkt",
+          "title": "Средний отдел ЖКТ. Пищевод, желудок, тонкая и толстая кишка",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-21-bolshie-zhelezy-zhkt.md",
+          "id": "hist-21-bolshie-zhelezy-zhkt",
+          "title": "Большие железы ЖКТ. Печень, поджелудочная и слюнные железы",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-22-dyhatelnaya-sistema.md",
+          "id": "hist-22-dyhatelnaya-sistema",
+          "title": "Дыхательная система. Воздухоносные пути и респираторный отдел",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-23-kozha.md",
+          "id": "hist-23-kozha",
+          "title": "Кожа. Эпидермис, дерма, гиподерма и производные кожи",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-24-vydelitelnaya-sistema.md",
+          "id": "hist-24-vydelitelnaya-sistema",
+          "title": "Выделительная система. Почки: развитие, нефрон, эндокринная функция",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-25-muzhskaya-polovaya-sistema.md",
+          "id": "hist-25-muzhskaya-polovaya-sistema",
+          "title": "Мужская половая система. Развитие, сперматогенез, гематотестикулярный барьер",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-26-zhenskaya-polovaya-sistema.md",
+          "id": "hist-26-zhenskaya-polovaya-sistema",
+          "title": "Женская половая система. Развитие, овогенез, яичник, матка, половой цикл",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/histology/hist-27-embriogenez-cheloveka.md",
+          "id": "hist-27-embriogenez-cheloveka",
+          "title": "Эмбриогенез человека. Периоды, процессы и провизорные органы",
+          "subject_slug": "histology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/cardio-01.md",
+          "id": "lec-physio-cardio-01",
+          "title": "Функциональные свойства сердечной мышцы. Природа автоматии сердца. Анализ сердечного цикла",
+          "subject_slug": "physiology",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/cardio-02.md",
+          "id": "lec-physio-cardio-02",
+          "title": "Регуляция деятельности сердца",
+          "subject_slug": "physiology",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/cardio-03.md",
+          "id": "lec-physio-cardio-03",
+          "title": "Физиология кровеносных сосудов. Физиологические методы исследования гемодинамики",
+          "subject_slug": "physiology",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/cardio-04.md",
+          "id": "lec-physio-cardio-04",
+          "title": "Клинико-физиологические методы исследования сердечно-сосудистой системы",
+          "subject_slug": "physiology",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/cardio-05.md",
+          "id": "lec-physio-cardio-05",
+          "title": "Физиология и регуляция регионарного кровотока. Коллоквиум по разделу: Физиология сердечно-сосудистой системы",
+          "subject_slug": "physiology",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/digest-01.md",
+          "id": "lec-physio-digest-01",
+          "title": "Понятие о пищеварительном конвейере. Начальные этапы пищеварения. Пищеварение в ротовой полости",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/digest-02.md",
+          "id": "lec-physio-digest-02",
+          "title": "Пищеварение в желудке и двенадцатиперстной кишке. Роль поджелудочной железы и печени в процессе пищеварения",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/digest-03.md",
+          "id": "lec-physio-digest-03",
+          "title": "Пищеварение в тонком и толстом кишечнике. Всасывание в кишечнике",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/digest-04.md",
+          "id": "lec-physio-digest-04",
+          "title": "Обмен веществ и энергии. Методы исследования основного и рабочего обмена. Физиология рационального питания",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/digest-05.md",
+          "id": "lec-physio-digest-05",
+          "title": "Физиология терморегуляции",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/krov-01.md",
+          "id": "lec-600c4ab31d684ddf",
+          "title": "Физико-химические свойства крови, состав и функции крови",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/krov-04.md",
+          "id": "lec-physio-krov-04",
+          "title": "Коллоквиум по разделу — физиология системы крови",
+          "subject_slug": "physiology",
+          "existing_id": false,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-44db6ebee0344e24.md",
+          "id": "lec-44db6ebee0344e24",
+          "title": "Предмет и методы исследования в физиологии. Основные понятия физиологической функции и её регуляции",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-6940f5d6a7884a58.md",
+          "id": "lec-6940f5d6a7884a58",
+          "title": "Группы крови. Резус-фактор. Физиология гемостаза",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-6fb509db7efb4fbd.md",
+          "id": "lec-6fb509db7efb4fbd",
+          "title": "Физиология форменных элементов крови",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-75da7a3c6a354eed.md",
+          "id": "lec-75da7a3c6a354eed",
+          "title": "Рефлекс как элементарный акт нервной регуляции и приспособительных реакций организма. Механизмы координации рефлекторной деятельности с участием процесса торможения в ЦНС",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-7689425cf2c14023.md",
+          "id": "lec-7689425cf2c14023",
+          "title": "Физиология нервной клетки. Интегративная функция нейрона. Проведение возбуждения по нервным волокнам",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-7a1a41c1be12466b.md",
+          "id": "lec-7a1a41c1be12466b",
+          "title": "Физиология вегетативной нервной системы (ВНС)",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-7f9d0be106de460f.md",
+          "id": "lec-7f9d0be106de460f",
+          "title": "Физиология клетки. Биоэлектрические явления в живых тканях. Механизмы формирования потенциала покоя и потенциала действия",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-8c7c3b4980a04971.md",
+          "id": "lec-8c7c3b4980a04971",
+          "title": "Методы исследования характеристик возбудимых тканей. Законы раздражения возбудимых структур. Механизмы и законы проведения возбуждения по нервным волокнам",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-c549c1fe308d4bbb.md",
+          "id": "lec-c549c1fe308d4bbb",
+          "title": "Гуморальная регуляция физиологических функций. Физиология эндокринной системы",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-f032784e3caf4e67.md",
+          "id": "lec-f032784e3caf4e67",
+          "title": "Физиология мышечного сокращения. Функционирование нервно-мышечного синапса. Механизмы сокращения скелетных мышц. Особенности физиологии гладких мышц. Методы исследования мышц",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/lec-fc517dbd545b422c.md",
+          "id": "lec-fc517dbd545b422c",
+          "title": "Частная физиология ЦНС. Особенности организации соматической нервной системы",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/resp-01.md",
+          "id": "lec-physio-resp-01",
+          "title": "Внешнее дыхание. Биомеханизм вдоха и выдоха. Методы исследования внешнего дыхания. Транспорт газов кровью",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/resp-02.md",
+          "id": "lec-physio-resp-02",
+          "title": "Механизмы ритмогенеза в дыхательном центре. Регуляция дыхания в разных экспериментальных условиях",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/resp-03.md",
+          "id": "lec-physio-resp-03",
+          "title": "Физиология выделительной системы",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/sense-01.md",
+          "id": "lec-physio-sense-01",
+          "title": "Физиология соматосенсорной, вкусовой и обонятельной систем человека",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/sense-02.md",
+          "id": "lec-physio-sense-02",
+          "title": "Физиология зрительной, слуховой и вестибулярной сенсорных систем человека",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/sense-03.md",
+          "id": "lec-physio-sense-03",
+          "title": "Врожденные и приобретенные формы поведения. Физиология условных рефлексов",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        },
+        {
+          "source": "public/content/lectures/physiology/sense-04.md",
+          "id": "lec-physio-sense-04",
+          "title": "Психофизиологические особенности личности и поведения человека",
+          "subject_slug": "physiology",
+          "existing_id": true,
+          "existing_title": false
+        }
+      ]
+    }
+  ]
+}
