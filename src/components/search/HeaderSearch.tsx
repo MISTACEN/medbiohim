@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
 import { suggestSearch, type SearchSuggestion } from "@/lib/features-api";
 import { TYPE_ICON, librarySuggestions, searchMetaLabel } from "@/components/search/model";
+import { intentCommand } from "@/components/search/model";
 import { normalizeLibraryText } from "@/lib/library";
 
 const LIST_ID = "header-search-suggestions";
@@ -105,6 +106,9 @@ export function HeaderSearch() {
     }, 180);
     return () => clearTimeout(timer);
   }, [text]);
+
+  // Команда-намерение идёт первой: «материалы гемостаз» — это действие, а не поиск.
+  const intent = intentCommand(text);
 
   const commandRows = COMMANDS.filter((command) => {
     const term = normalizeLibraryText(text.trim());
@@ -203,6 +207,20 @@ export function HeaderSearch() {
           <div className="border-b border-[var(--border)] px-3 py-2 text-[11px] text-[var(--muted)]">
             {loading ? "ищем…" : !text.trim() ? "команды или начните вводить запрос" : empty ? EMPTY_HINT : (hint || "подсказки") + " · ↑↓ выбрать, Enter открыть"}
           </div>
+          {intent && (
+            <div className="border-b border-[var(--border)] px-3 py-2" data-testid="search-intent">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Действие</p>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => { setOpen(false); setFocused(false); router.push(intent.href); }}
+                title={intent.hint}
+                className="min-h-[44px] rounded-xl border border-[var(--primary)] bg-[var(--background)] px-3 text-xs font-semibold text-[var(--primary)]"
+              >
+                {intent.label}
+              </button>
+            </div>
+          )}
           {commandRows.length > 0 && (
             <div className="border-b border-[var(--border)] px-3 py-2" data-testid="search-commands">
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Команды</p>

@@ -184,3 +184,78 @@ export function parsePartial(value: unknown): PartialFailure | null {
   const total = typeof v.total === "number" && Number.isFinite(v.total) && v.total >= failed.length ? Math.round(v.total) : failed.length;
   return { failed, total };
 }
+
+/**
+ * Команда-намерение (Том V, OS-02): «повторение», «материалы гемостаз».
+ *
+ * Палитра умеет только статическую навигацию, поэтому фраза «повторить
+ * карточки» никуда не вела. Здесь текст разбирается на намерение и аргумент;
+ * каждая цель — существующий экран, который умеет принимать параметр:
+ * `/materials?q=` заполняет фильтр (проверено по `useMaterialsPage`),
+ * `/tests?view=history` — история попыток, `/cards` — повторение.
+ * Выдуманных параметров нет: если экран их не читает, команда их и не ставит.
+ */
+export type IntentCommand = { label: string; href: string; hint: string };
+
+const INTENTS: Array<{
+  test: RegExp;
+  build: (argument: string) => IntentCommand;
+}> = [
+  {
+    // Аргумент — тема или предмет, но фильтра по нему в карточках пока нет,
+    // поэтому аргумент уходит в подсказку, а не в URL: не делаем вид, что фильтр есть.
+    test: /^(повторение|повторить|карточки|карточка)(?=\s|$)\s*(.*)$/i,
+    build: (argument) => ({
+      label: "Повторение карточек",
+      href: "/cards",
+      hint: argument ? `карточки · ${argument}` : "повторение по расписанию",
+    }),
+  },
+  {
+    test: /^(материалы|учебник|лекция|книга|методичка)(?=\s|$)\s+(.+)$/i,
+    build: (argument) => ({
+      label: `Материалы: ${argument}`,
+      href: `/materials?q=${encodeURIComponent(argument)}`,
+      hint: `фильтр «${argument}» в материалах`,
+    }),
+  },
+  {
+    // Целиком, а не с любой приставкой: «ошибки адаптации» — это запрос, а не переход.
+    test: /^(история|история попыток|попытки|разбор ошибок|ошибки)$/i,
+    build: () => ({
+      label: "История попыток",
+      href: "/tests?view=history",
+      hint: "прошлые попытки и разбор ошибок",
+    }),
+  },
+  {
+    test: /^(банк|банк вопросов|вопросы|практика|тренировка)$/i,
+    build: () => ({
+      label: "Тренировка по вопросам",
+      href: "/tests?view=questions",
+      hint: "все вопросы с поиском",
+    }),
+  },
+];
+
+/**
+ * Разбирает текст палитры в команду-намерение.
+ *
+ * Границы слов заданы через `(?=\s|$)` и якоря `^…$`, а не через `\b`: в
+ * JavaScript `\b` считает словом только латиницу, и шаблон с кириллицей молча
+ * не совпадает (тот же капкан, что в проверке медбезопасности).
+ *
+ * Возвращает `null`, когда текст не похож на команду — тогда палитра работает
+ * как обычный поиск. Разбор намеренно строгий (команда с начала строки):
+ * иначе запрос «ошибки адаптации» превращался бы в переход на историю попыток.
+ */
+export function intentCommand(query: string): IntentCommand | null {
+  const text = String(query || "").trim().replace(/\s+/g, " ");
+  if (!text) return null;
+  for (const intent of INTENTS) {
+    const match = text.match(intent.test);
+    if (!match) continue;
+    return intent.build(String(match[2] ?? "").trim());
+  }
+  return null;
+}
