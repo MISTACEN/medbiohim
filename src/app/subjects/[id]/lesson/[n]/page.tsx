@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, Loader2 } from "lucide-react";
 import { LectureView } from "@/components/lectures/LectureView";
+import { PdfMentorLink } from "@/components/study/PdfMentorLink";
 import { TopicHeader } from "@/components/subjects/lesson/TopicHeader";
 import { TopicPracticeSections } from "@/components/subjects/lesson/TopicPracticeSections";
 import { TopicLinksCard } from "@/components/subjects/lesson/TopicLinksCard";
@@ -25,6 +27,7 @@ import { useTopicPage } from "@/components/subjects/lesson/useTopicPage";
  */
 export default function TopicPage() {
   const topic = useTopicPage();
+  const pathname = usePathname();
   const { slug, week, loading, error, lecture, isControlWeek } = topic;
 
   return (
@@ -34,6 +37,17 @@ export default function TopicPage() {
       </Link>
 
       <TopicHeader topic={topic} />
+
+      {/* У-807: контекстный переход в PdfMentor — предмет, тема, лекция и
+          исходная ссылка; чтение остаётся в MEDBIOHIM, второй viewer не нужен. */}
+      <PdfMentorLink
+        context={{
+          subject: slug,
+          topic: topic.topicTitle || topic.topicId,
+          document: lecture?.id,
+          fromUrl: pathname || undefined,
+        }}
+      />
 
       {loading && (
         <div className="card flex items-center gap-2 p-4 text-sm text-slate-500">
