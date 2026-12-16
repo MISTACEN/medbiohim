@@ -119,7 +119,11 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
 
         {/* Полный проход (count=all) навигируется темами: 260 номеров в ряд не
             помогают ориентироваться. В остальных режимах — выбранный формат. */}
-        {page.fullPass ? (
+        {page.navLocked ? (
+          <p className="rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-semibold text-[var(--muted)]">
+            Контрольный режим: вопросы идут по одному, вернуться назад нельзя.
+          </p>
+        ) : page.fullPass ? (
           <TopicNavigator page={page} />
         ) : sidebar ? (
           <div className="lg:hidden">

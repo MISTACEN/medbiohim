@@ -145,7 +145,12 @@ export function QuestionCard({
         {/* min-h-11 = 44 px: замер 390×844 дал 42 px у «Назад» и 40 px у
             «Следующий» — ниже пальцевой нормы, промах уводил в соседнюю
             кнопку/меню. */}
-        <button disabled={idx === 0} onClick={() => setIdx((i) => i - 1)} className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2">
+        <button
+          disabled={idx === 0 || page.navLocked}
+          title={page.navLocked ? "В контрольном режиме назад нельзя" : undefined}
+          onClick={() => setIdx((i) => i - 1)}
+          className="inline-flex min-h-11 items-center rounded-xl border px-4 py-2 disabled:opacity-50"
+        >
           Назад
         </button>
         <div className="flex gap-2">

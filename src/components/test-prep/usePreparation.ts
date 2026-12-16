@@ -379,6 +379,17 @@ export function usePreparation() {
     });
   }
 
+  // У-780: экзамен-симулятор — в контроле и на экзамене назад нельзя, только
+  // вперёд. Блокировка на одном входе (`navigateIndex`), через который идут
+  // навигатор, кнопка «Назад» и стрелки клавиатуры; после сдачи не действует.
+  const navLocked = (experience === "control" || experience === "exam") && stats == null;
+  function navigateIndex(nextIndex: number | ((prev: number) => number)) {
+    const resolved = typeof nextIndex === "function" ? nextIndex(idx) : nextIndex;
+    const clamped = Math.max(0, Math.min(questions.length - 1, Math.round(Number(resolved) || 0)));
+    if (navLocked && clamped < idx) return;
+    setIdx(clamped);
+  }
+
   function next() {
     const n = Math.min(idx + 1, questions.length - 1);
     setIdx(n);
@@ -522,7 +533,8 @@ export function usePreparation() {
     remainingSec,
     timeExpired,
     subjectSlugForAi,
-    setIdx,
+    navLocked,
+    setIdx: navigateIndex,
     setMarked,
     setLimit,
     setError,
