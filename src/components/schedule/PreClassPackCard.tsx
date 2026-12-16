@@ -34,9 +34,8 @@ export function PreClassPackCard({
   className,
 }: PreClassPackCardProps) {
   const pack = useMemo(() => buildPreClassPack({ lesson, questions, now }), [lesson, questions, now]);
-  if (!pack.due) return null;
-
   const byId = useMemo(() => new Map(questions.map((q) => [String(q.id), q])), [questions]);
+  if (!pack.due) return null;
 
   return (
     <section
