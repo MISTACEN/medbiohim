@@ -22,6 +22,7 @@ import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { printAttemptPdf } from "@/lib/tests/exportAttempt";
+import { PrintButton } from "@/components/ui/PrintButton";
 import { LatinText } from "@/components/latin/LatinText";
 
 type ReviewOption = { key: string; label: string; correct?: boolean };
@@ -151,6 +152,7 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
           <button type="button" className="btn-secondary inline-flex items-center gap-2" onClick={() => printAttemptPdf(data)}>
             <FileDown className="h-4 w-4" /> Экспорт в PDF
           </button>
+          <PrintButton />
         </div>
       </header>
 

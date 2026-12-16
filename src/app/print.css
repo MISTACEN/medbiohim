@@ -1,0 +1,29 @@
+@media print {
+  @page { margin: 0; }
+  /* Hide UI elements */
+  header,
+  nav,
+  aside,
+  .no-print,
+  [data-print="hide"] {
+    display: none !important;
+  }
+  /* Ensure printable content is visible */
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  /* Remove shadows and radius */
+  .card {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+  main,
+  .container {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}
