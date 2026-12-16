@@ -19,15 +19,17 @@
  */
 
 const OPEN_TYPES = new Set([
-  "open", "text", "short_answer", "short-answer", "theory", "problem",
-  "practical", "case", "preparation", "ticket", "essay",
+  "open", "text", "open_text", "short_answer", "short_text", "short-text",
+  "short-answer", "theory", "problem", "practical", "case", "clinical_case",
+  "clinical-case", "preparation", "ticket", "essay", "task", "main",
+  "formula", "structure_formula", "structure-formula",
 ]);
 
 const CLOSED_TYPES = new Set([
-  "mcq", "mc", "multiple", "multi", "multi_choice", "multi-choice",
-  "single", "single_choice", "single-choice", "closed", "choice", "test",
-  "quiz", "ordering", "true_false", "true-false", "boolean", "yes_no",
-  "match", "matching", "cloze", "fill_blanks", "fill-blanks",
+  "mcq", "mc", "multiple", "multi", "multiple_choice", "multiple-choice",
+  "multi_choice", "multi-choice", "single", "single_choice", "single-choice",
+  "closed", "choice", "test", "quiz", "ordering", "true_false", "true-false",
+  "boolean", "yes_no", "match", "matching", "cloze", "fill_blanks", "fill-blanks",
 ]);
 
 // Вопросы, где ответ — не выбор ключей, а текст по пропускам.

@@ -1,0 +1,1303 @@
+{
+  "generated_at": "2026-12-16T14:40:24.304Z",
+  "source": "trainer_feed_cards + trainer_card_images (PostgREST, read-only)",
+  "scope": "только препараты (mode_set <> 'electronogram')",
+  "summary": {
+    "cards": 213,
+    "preparations": 97,
+    "singleImageCards": 208,
+    "cardsWithExtra": 5,
+    "distinctImages": 213,
+    "groupsWithDraft": 41,
+    "draftRows": 116,
+    "cards_all": 241,
+    "electronograms": 28,
+    "draft_usable": 116,
+    "draft_skipped": 0
+  },
+  "top": [
+    {
+      "key": "кровь-мазок",
+      "name": "Кровь мазок",
+      "cards": 10,
+      "images": 10,
+      "draft_rows": 9,
+      "canonical_id": "feed-prep-9f7dc534b5"
+    },
+    {
+      "key": "сосочки-языка",
+      "name": "Сосочки языка",
+      "cards": 8,
+      "images": 8,
+      "draft_rows": 7,
+      "canonical_id": "feed-prep-5ad85c038c"
+    },
+    {
+      "key": "трубчатая-кость",
+      "name": "Трубчатая кость",
+      "cards": 8,
+      "images": 8,
+      "draft_rows": 7,
+      "canonical_id": "feed-prep-5e58f3ad22"
+    },
+    {
+      "key": "жировые-включения",
+      "name": "Жировые включения",
+      "cards": 7,
+      "images": 7,
+      "draft_rows": 6,
+      "canonical_id": "feed-prep-9d6443a5e3"
+    },
+    {
+      "key": "почка",
+      "name": "Почка",
+      "cards": 6,
+      "images": 6,
+      "draft_rows": 5,
+      "canonical_id": "feed-prep-1ac8f915c5"
+    },
+    {
+      "key": "трахея",
+      "name": "Трахея",
+      "cards": 6,
+      "images": 6,
+      "draft_rows": 5,
+      "canonical_id": "feed-prep-77d7c69915"
+    },
+    {
+      "key": "неороговевающий-эпителий-роговицы",
+      "name": "Неороговевающий эпителий роговицы",
+      "cards": 5,
+      "images": 5,
+      "draft_rows": 4,
+      "canonical_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-01"
+    },
+    {
+      "key": "околоушная-железа",
+      "name": "Околоушная железа",
+      "cards": 5,
+      "images": 5,
+      "draft_rows": 4,
+      "canonical_id": "feed-prep-705c53e9be"
+    },
+    {
+      "key": "гиалиновый-хрящ",
+      "name": "Гиалиновый хрящ",
+      "cards": 4,
+      "images": 4,
+      "draft_rows": 3,
+      "canonical_id": "feed-prep-be5aa9a6f4"
+    },
+    {
+      "key": "гипофиз",
+      "name": "Гипофиз",
+      "cards": 4,
+      "images": 4,
+      "draft_rows": 3,
+      "canonical_id": "feed-prep-106de4040d"
+    },
+    {
+      "key": "губа",
+      "name": "Губа",
+      "cards": 4,
+      "images": 4,
+      "draft_rows": 3,
+      "canonical_id": "feed-prep-1d52fc685f"
+    },
+    {
+      "key": "дентин-и-цемент",
+      "name": "Дентин и цемент",
+      "cards": 4,
+      "images": 4,
+      "draft_rows": 3,
+      "canonical_id": "feed-prep-1d3b6c5257"
+    },
+    {
+      "key": "дно-желудка",
+      "name": "Дно желудка",
+      "cards": 4,
+      "images": 4,
+      "draft_rows": 3,
+      "canonical_id": "feed-prep-b9f628a1fb"
+    },
+    {
+      "key": "периферический-нерв",
+      "name": "Периферический нерв",
+      "cards": 4,
+      "images": 4,
+      "draft_rows": 3,
+      "canonical_id": "feed-prep-7bfe2cafed"
+    },
+    {
+      "key": "пищевод",
+      "name": "Пищевод",
+      "cards": 4,
+      "images": 4,
+      "draft_rows": 3,
+      "canonical_id": "feed-prep-233b2f7ce5"
+    }
+  ],
+  "draft_rows": 116,
+  "extra_images": [
+    {
+      "card_id": "feed-prep-be5aa9a6f4",
+      "preparation_key": "гиалиновый-хрящ",
+      "caption": "Гиалиновый хрящ",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-ct-hyaline-cartilage-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-hyaline-cartilage/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-hyaline-cartilage/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-be5aa9a6f4",
+      "preparation_key": "гиалиновый-хрящ",
+      "caption": "Гиалиновый хрящ",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-ct-hyaline-cartilage-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-hyaline-cartilage/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-hyaline-cartilage/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-be5aa9a6f4",
+      "preparation_key": "гиалиновый-хрящ",
+      "caption": "Гиалиновый хрящ",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-bonus-ct-hyaline-cartilage-03",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-hyaline-cartilage/shot-03.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-hyaline-cartilage/shot-03.jpg"
+    },
+    {
+      "card_id": "feed-prep-106de4040d",
+      "preparation_key": "гипофиз",
+      "caption": "Гипофиз",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-687054a55a",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/5.эндокринная система.клетки аденогипофиза.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/5.Эндокринная система.Клетки аденогипофиза.jpg"
+    },
+    {
+      "card_id": "feed-prep-106de4040d",
+      "preparation_key": "гипофиз",
+      "caption": "Гипофиз",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-d3ff36c700",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/5.эндокринная система. аденогипофиз.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/5.Эндокринная система. Аденогипофиз.jpg"
+    },
+    {
+      "card_id": "feed-prep-106de4040d",
+      "preparation_key": "гипофиз",
+      "caption": "Гипофиз",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-e65bea7c48",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/5. эндокринная система. гипофиз.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/5. Эндокринная система. Гипофиз.jpg"
+    },
+    {
+      "card_id": "feed-prep-1d52fc685f",
+      "preparation_key": "губа",
+      "caption": "Губа",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-5e9e872404",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/3.слизистая часть губы.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/3.Слизистая часть губы.jpg"
+    },
+    {
+      "card_id": "feed-prep-1d52fc685f",
+      "preparation_key": "губа",
+      "caption": "Губа",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-9f0c15e3df",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/3.губа, промежуточный  отдел.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/3.Губа, промежуточный  отдел.jpg"
+    },
+    {
+      "card_id": "feed-prep-1d52fc685f",
+      "preparation_key": "губа",
+      "caption": "Губа",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-ba8c7e2bb0",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/4.эпителий.эпителий губы..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/4.Эпителий.Эпителий губы..jpg"
+    },
+    {
+      "card_id": "feed-prep-1d3b6c5257",
+      "preparation_key": "дентин-и-цемент",
+      "caption": "Дентин и цемент",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-51df12d1c2",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/2.образование дентина и  эмали.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/2.Образование дентина и  эмали.jpg"
+    },
+    {
+      "card_id": "feed-prep-1d3b6c5257",
+      "preparation_key": "дентин-и-цемент",
+      "caption": "Дентин и цемент",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-9186bd670e",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6. ротовая полость. образование дентина и эмали.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6. Ротовая полость. Образование дентина и эмали.jpg"
+    },
+    {
+      "card_id": "feed-prep-1d3b6c5257",
+      "preparation_key": "дентин-и-цемент",
+      "caption": "Дентин и цемент",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-b45267a582",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6. ротовая полость.образование дентина и эмали б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6. Ротовая полость.Образование дентина и эмали б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-b9f628a1fb",
+      "preparation_key": "дно-желудка",
+      "caption": "Дно желудка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-59f775a8ec",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/8. печень и поджелудочная железа.триада.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/8. Печень и поджелудочная железа.Триада.jpg"
+    },
+    {
+      "card_id": "feed-prep-b9f628a1fb",
+      "preparation_key": "дно-желудка",
+      "caption": "Дно желудка",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-63a853fa4a",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/7.пищеварительный канал. дно желудка,слизистая желудка.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/7.Пищеварительный канал. Дно желудка,слизистая желудка.jpg"
+    },
+    {
+      "card_id": "feed-prep-b9f628a1fb",
+      "preparation_key": "дно-желудка",
+      "caption": "Дно желудка",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-ad17d7eeb0",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/7.пищеварительный канал. дно желудка,слизистая оболочка,желу.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/7.Пищеварительный канал. Дно желудка,слизистая оболочка,желу.jpg"
+    },
+    {
+      "card_id": "feed-prep-9d6443a5e3",
+      "preparation_key": "жировые-включения",
+      "caption": "Жировые включения",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-b30c3a53ef",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк.жировая ткань..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк.Жировая ткань..jpg"
+    },
+    {
+      "card_id": "feed-prep-9d6443a5e3",
+      "preparation_key": "жировые-включения",
+      "caption": "Жировые включения",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-b7a91458ea",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк.жировая ткань б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк.Жировая ткань б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-9d6443a5e3",
+      "preparation_key": "жировые-включения",
+      "caption": "Жировые включения",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-bonus-cytology-fat-inclusions-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-9d6443a5e3",
+      "preparation_key": "жировые-включения",
+      "caption": "Жировые включения",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-bonus-cytology-fat-inclusions-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-9d6443a5e3",
+      "preparation_key": "жировые-включения",
+      "caption": "Жировые включения",
+      "sort_order": 5,
+      "from_card_id": "feed-prep-bonus-cytology-fat-inclusions-03",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-03.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-03.jpg"
+    },
+    {
+      "card_id": "feed-prep-9d6443a5e3",
+      "preparation_key": "жировые-включения",
+      "caption": "Жировые включения",
+      "sort_order": 6,
+      "from_card_id": "feed-prep-bonus-cytology-fat-inclusions-04",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-04.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/cytology-fat-inclusions/shot-04.jpg"
+    },
+    {
+      "card_id": "feed-prep-1289329714",
+      "preparation_key": "кожа-пальца",
+      "caption": "Кожа пальца",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-7f7f742cb2",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9.кожа.кожа пальца.  эпидермис и дерма.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9.Кожа.Кожа пальца.  Эпидермис и дерма.jpg"
+    },
+    {
+      "card_id": "feed-prep-1289329714",
+      "preparation_key": "кожа-пальца",
+      "caption": "Кожа пальца",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-f88daa7891",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9.кожа.кожа пальца.глубокие слои дермы.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9.Кожа.Кожа пальца.Глубокие слои дермы.jpg"
+    },
+    {
+      "card_id": "feed-prep-8f029dd1b8",
+      "preparation_key": "кожа-с-волосом",
+      "caption": "Кожа с волосом",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-a7fe62d14e",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9.кожа.кожа с волосом.волосяная луковица.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9.Кожа.Кожа с волосом.Волосяная луковица.jpg"
+    },
+    {
+      "card_id": "feed-prep-8f029dd1b8",
+      "preparation_key": "кожа-с-волосом",
+      "caption": "Кожа с волосом",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-b5cd97a498",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9.кожа.кожа с волосом. волосяной фолликул.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9.Кожа.Кожа с волосом. Волосяной фолликул.jpg"
+    },
+    {
+      "card_id": "feed-prep-06e9fc4a90",
+      "preparation_key": "кора-мозжечка",
+      "caption": "Кора мозжечка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-73fd49dad2",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/1.нервная система.кора мозжечка , импрегнация agnoз.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/1.Нервная система.Кора мозжечка , импрегнация AgNOз.jpg"
+    },
+    {
+      "card_id": "feed-prep-44d3102c32",
+      "preparation_key": "красный-костный-мозг",
+      "caption": "Красный костный мозг",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-75c773d1e5",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/4.кроветворение. костный мозг, мегакариоцит.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/4.Кроветворение. Костный мозг, мегакариоцит.jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-29f73833e0",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк. кровь.лимфоциты..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк. Кровь.Лимфоциты..jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-5a224c48f5",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк. кровь.лимфоцит..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк. Кровь.Лимфоцит..jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-60e72c3e7e",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк. кровь.тромбоциты..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк. Кровь.Тромбоциты..jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-867b72a4b6",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк. кровь. нейтрофил..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк. Кровь. Нейтрофил..jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 5,
+      "from_card_id": "feed-prep-a2feb3ec86",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк. кровь.лимфоцит и моноцит..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк. Кровь.Лимфоцит и моноцит..jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 6,
+      "from_card_id": "feed-prep-a47e9dc83a",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк. кровь. эозинофил и нейтр..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк. Кровь. Эозинофил и нейтр..jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 7,
+      "from_card_id": "feed-prep-bca30caf3b",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк. кровь.моноцит..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/5.Соед.тк. Кровь.Моноцит..jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 8,
+      "from_card_id": "feed-prep-bonus-ct-blood-smear-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-blood-smear/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-blood-smear/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-9f7dc534b5",
+      "preparation_key": "кровь-мазок",
+      "caption": "Кровь мазок",
+      "sort_order": 9,
+      "from_card_id": "feed-prep-bonus-ct-blood-smear-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-blood-smear/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-blood-smear/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-90cbd613be",
+      "preparation_key": "легкое",
+      "caption": "Легкое",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-47068422c1",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9.дыхательная система.легкое, мелкий бронх, альвеолы.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9.Дыхательная система.Легкое, мелкий бронх, альвеолы.jpg"
+    },
+    {
+      "card_id": "feed-prep-70049314aa",
+      "preparation_key": "матка",
+      "caption": "Матка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-9e107f6454",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/половая система.матка, функциональный слой эндометрия.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Половая система.Матка, функциональный слой эндометрия.jpg"
+    },
+    {
+      "card_id": "feed-prep-70049314aa",
+      "preparation_key": "матка",
+      "caption": "Матка",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-eb8818a2e5",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/половая система.матка, постменструальный период.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Половая система.Матка, постменструальный период.jpg"
+    },
+    {
+      "card_id": "feed-prep-867c9e401e",
+      "preparation_key": "мелкие-сосуды",
+      "caption": "Мелкие сосуды",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-873dd6e943",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/3.сердечно-сосудистая система.мелкие сосуды, капилляр и вену.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/3.Сердечно-сосудистая система.Мелкие сосуды, капилляр и вену.jpg"
+    },
+    {
+      "card_id": "feed-prep-867c9e401e",
+      "preparation_key": "мелкие-сосуды",
+      "caption": "Мелкие сосуды",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-c7a7794d53",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/3.сердечно-сосудистая система.мелкие сосуды, венулы.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/3.Сердечно-сосудистая система.Мелкие сосуды, венулы.jpg"
+    },
+    {
+      "card_id": "feed-prep-7195a1cb6c",
+      "preparation_key": "митоз",
+      "caption": "Митоз",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-371771326e",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/2.цитология. митоз. профазы..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/2.Цитология. Митоз. Профазы..jpg"
+    },
+    {
+      "card_id": "feed-prep-7195a1cb6c",
+      "preparation_key": "митоз",
+      "caption": "Митоз",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-d74c575d14",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/2.цитология.фазы митоза..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/2.Цитология.Фазы митоза..jpg"
+    },
+    {
+      "card_id": "feed-prep-cdc5f4b541",
+      "preparation_key": "мочевой-пузырь",
+      "caption": "Мочевой пузырь",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-epithelium-transitional-bladder-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-transitional-bladder/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-transitional-bladder/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-cdc5f4b541",
+      "preparation_key": "мочевой-пузырь",
+      "caption": "Мочевой пузырь",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-epithelium-transitional-bladder-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-transitional-bladder/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-transitional-bladder/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-42655b9ccc",
+      "preparation_key": "небная-миндалина",
+      "caption": "Небная миндалина",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-f750c86b93",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/4.кроветворение.миндалина.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/4.Кроветворение.Миндалина.jpg"
+    },
+    {
+      "card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-01",
+      "preparation_key": "неороговевающий-эпителий-роговицы",
+      "caption": "Неороговевающий эпителий роговицы",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-01",
+      "preparation_key": "неороговевающий-эпителий-роговицы",
+      "caption": "Неороговевающий эпителий роговицы",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-03",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-03.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-03.jpg"
+    },
+    {
+      "card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-01",
+      "preparation_key": "неороговевающий-эпителий-роговицы",
+      "caption": "Неороговевающий эпителий роговицы",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-04",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-04.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-04.jpg"
+    },
+    {
+      "card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-01",
+      "preparation_key": "неороговевающий-эпителий-роговицы",
+      "caption": "Неороговевающий эпителий роговицы",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-05",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-05.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-05.jpg"
+    },
+    {
+      "card_id": "feed-prep-705c53e9be",
+      "preparation_key": "околоушная-железа",
+      "caption": "Околоушная железа",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-cfaa0ec68b",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/5.околоушная железа м.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/5.Околоушная железа м.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-705c53e9be",
+      "preparation_key": "околоушная-железа",
+      "caption": "Околоушная железа",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-0c7e39365b",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость.околоушная железа, б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость.Околоушная железа, б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-705c53e9be",
+      "preparation_key": "околоушная-железа",
+      "caption": "Околоушная железа",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-0f6845e955",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость.околоушная железа м.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость.Околоушная железа м.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-705c53e9be",
+      "preparation_key": "околоушная-железа",
+      "caption": "Околоушная железа",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-1b4a94e55c",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость.околоушная железа.исчерченный проток.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость.Околоушная железа.Исчерченный проток.jpg"
+    },
+    {
+      "card_id": "feed-prep-7bfe2cafed",
+      "preparation_key": "периферический-нерв",
+      "caption": "Периферический нерв",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-994d2e3139",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/1.нервная система. периферический нерв,периневрий,окр.oso4, .jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/1.Нервная система. Периферический нерв,периневрий,окр.OsO4, .jpg"
+    },
+    {
+      "card_id": "feed-prep-7bfe2cafed",
+      "preparation_key": "периферический-нерв",
+      "caption": "Периферический нерв",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-a9cbeda3f2",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/1.нервная система. периферический нерв, окр.гем.эоз..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/1.Нервная система. Периферический нерв, окр.гем.эоз..jpg"
+    },
+    {
+      "card_id": "feed-prep-7bfe2cafed",
+      "preparation_key": "периферический-нерв",
+      "caption": "Периферический нерв",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-b25f4fc1e4",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/1.нервная система. периферический нерв,окр.oso4.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/1.Нервная система. Периферический нерв,окр.OsO4.jpg"
+    },
+    {
+      "card_id": "feed-prep-233b2f7ce5",
+      "preparation_key": "пищевод",
+      "caption": "Пищевод",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-5d0a74aa33",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/7. пищеварительный канал.  пищевод м.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/7. Пищеварительный канал.  Пищевод м.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-233b2f7ce5",
+      "preparation_key": "пищевод",
+      "caption": "Пищевод",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-95df614167",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/7. пищеварительный канал. пищевод.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/7. Пищеварительный канал. Пищевод.jpg"
+    },
+    {
+      "card_id": "feed-prep-233b2f7ce5",
+      "preparation_key": "пищевод",
+      "caption": "Пищевод",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-baea9af723",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/7.пищеварительная система. пищевод б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/7.Пищеварительная система. Пищевод б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-a72d7812be",
+      "preparation_key": "подчелюстная-железа",
+      "caption": "Подчелюстная железа",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-1021b73d88",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость.подчелюстная железа. белковые и смешанные .jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость.Подчелюстная железа. Белковые и смешанные .jpg"
+    },
+    {
+      "card_id": "feed-prep-a72d7812be",
+      "preparation_key": "подчелюстная-железа",
+      "caption": "Подчелюстная железа",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-3d66eb6091",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость.подчелюстная железа,б.ув.,белковые полулун.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость.Подчелюстная железа,б.ув.,белковые полулун.jpg"
+    },
+    {
+      "card_id": "feed-prep-a72d7812be",
+      "preparation_key": "подчелюстная-железа",
+      "caption": "Подчелюстная железа",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-8ac107741c",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость.подчелюстная железа.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость.Подчелюстная железа.jpg"
+    },
+    {
+      "card_id": "feed-prep-1ac8f915c5",
+      "preparation_key": "почка",
+      "caption": "Почка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-60adc8e0f2",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/выделительная система.почка,почечное тельце.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Выделительная система.Почка,почечное тельце.jpg"
+    },
+    {
+      "card_id": "feed-prep-1ac8f915c5",
+      "preparation_key": "почка",
+      "caption": "Почка",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-8d90cac4b9",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/выделительная система.почка,корковое вещество.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Выделительная система.Почка,корковое вещество.jpg"
+    },
+    {
+      "card_id": "feed-prep-1ac8f915c5",
+      "preparation_key": "почка",
+      "caption": "Почка",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-922b34fc97",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/выделительная система.почка, мозговые лучи.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Выделительная система.Почка, мозговые лучи.jpg"
+    },
+    {
+      "card_id": "feed-prep-1ac8f915c5",
+      "preparation_key": "почка",
+      "caption": "Почка",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-bb63b27f35",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/выделительная система.почка, мозговое вещество.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Выделительная система.Почка, мозговое вещество.jpg"
+    },
+    {
+      "card_id": "feed-prep-1ac8f915c5",
+      "preparation_key": "почка",
+      "caption": "Почка",
+      "sort_order": 5,
+      "from_card_id": "feed-prep-dae2b73c7b",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/выделительная система.почка, корковое вещество, мозговые луч.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Выделительная система.Почка, корковое вещество, мозговые луч.jpg"
+    },
+    {
+      "card_id": "feed-prep-454ef282cb",
+      "preparation_key": "развитие-кости-на-месте-мезенхимы",
+      "caption": "Развитие кости на месте мезенхимы",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-3b500d1e4c",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/7.костная тк.прямой остеогенез.б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/7.Костная тк.Прямой остеогенез.б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-454ef282cb",
+      "preparation_key": "развитие-кости-на-месте-мезенхимы",
+      "caption": "Развитие кости на месте мезенхимы",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-401bfe2870",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/7.костная тк.непрямой остеогенез..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/7.Костная тк.Непрямой остеогенез..jpg"
+    },
+    {
+      "card_id": "feed-prep-454ef282cb",
+      "preparation_key": "развитие-кости-на-месте-мезенхимы",
+      "caption": "Развитие кости на месте мезенхимы",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-97d9e7d184",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/7.костная тк.прямой остеогенез..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/7.Костная тк.Прямой остеогенез..jpg"
+    },
+    {
+      "card_id": "feed-prep-3531d7f16c",
+      "preparation_key": "селезенка",
+      "caption": "Селезенка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-d087da05f9",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/4.кроветворение.селезенка, фолликул.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/4.Кроветворение.Селезенка, фолликул.jpg"
+    },
+    {
+      "card_id": "feed-prep-a89f9017a3",
+      "preparation_key": "семенник",
+      "caption": "Семенник",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-8694ab2b1d",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/половая система. семенник, интерстициальные клетки лейдига.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Половая система. Семенник, интерстициальные клетки Лейдига.jpg"
+    },
+    {
+      "card_id": "feed-prep-a89f9017a3",
+      "preparation_key": "семенник",
+      "caption": "Семенник",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-a71ad1666a",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/половая система. семенник,канальцы, б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Половая система. Семенник,канальцы, б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-a89f9017a3",
+      "preparation_key": "семенник",
+      "caption": "Семенник",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-ec1c9f2ada",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/половая система.  семенник..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Половая система.  Семенник..jpg"
+    },
+    {
+      "card_id": "feed-prep-464d16b59f",
+      "preparation_key": "сетчатка-глаза",
+      "caption": "Сетчатка глаза",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-162e52204c",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/5.эндокринная система.надпочечник,сетчатая зона и мозгов (1).jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/5.Эндокринная система.Надпочечник,сетчатая зона и мозгов (1).jpg"
+    },
+    {
+      "card_id": "feed-prep-464d16b59f",
+      "preparation_key": "сетчатка-глаза",
+      "caption": "Сетчатка глаза",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-9e28c23f6f",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/5.эндокринная система.надпочечник,сетчатая зона и мозговое в.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/5.Эндокринная система.Надпочечник,сетчатая зона и мозговое в.jpg"
+    },
+    {
+      "card_id": "feed-prep-5ad85c038c",
+      "preparation_key": "сосочки-языка",
+      "caption": "Сосочки языка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-d0f4e5690a",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/4.грибовидные сосочки.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/4.Грибовидные сосочки.jpg"
+    },
+    {
+      "card_id": "feed-prep-5ad85c038c",
+      "preparation_key": "сосочки-языка",
+      "caption": "Сосочки языка",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-f283500694",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/4.листовидные сосочки,вкусовые почки.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/4.Листовидные сосочки,вкусовые почки.jpg"
+    },
+    {
+      "card_id": "feed-prep-5ad85c038c",
+      "preparation_key": "сосочки-языка",
+      "caption": "Сосочки языка",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-db19bc7b0c",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/2.анализаторы.вкусовые почки в листовидных сосочках языка.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/2.Анализаторы.Вкусовые почки в листовидных сосочках языка.jpg"
+    },
+    {
+      "card_id": "feed-prep-5ad85c038c",
+      "preparation_key": "сосочки-языка",
+      "caption": "Сосочки языка",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-857151f851",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость. язык.листовидные сосочки,б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость. Язык.Листовидные сосочки,б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-5ad85c038c",
+      "preparation_key": "сосочки-языка",
+      "caption": "Сосочки языка",
+      "sort_order": 5,
+      "from_card_id": "feed-prep-c215ab9dec",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость. язык.нитевидный сосочек б.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость. Язык.Нитевидный сосочек б.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-5ad85c038c",
+      "preparation_key": "сосочки-языка",
+      "caption": "Сосочки языка",
+      "sort_order": 6,
+      "from_card_id": "feed-prep-d8a2cf88f7",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость. язык.нитевидный сосочек.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость. Язык.Нитевидный сосочек.jpg"
+    },
+    {
+      "card_id": "feed-prep-5ad85c038c",
+      "preparation_key": "сосочки-языка",
+      "caption": "Сосочки языка",
+      "sort_order": 7,
+      "from_card_id": "feed-prep-f23e005b13",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/6.ротовая полость. язык.листовидные сосочки .jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/6.Ротовая полость. Язык.Листовидные сосочки .jpg"
+    },
+    {
+      "card_id": "feed-prep-388c4b315b",
+      "preparation_key": "сперматозоиды",
+      "caption": "Сперматозоиды",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-embryology-sperm-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/embryology-sperm/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/embryology-sperm/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-388c4b315b",
+      "preparation_key": "сперматозоиды",
+      "caption": "Сперматозоиды",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-embryology-sperm-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/embryology-sperm/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/embryology-sperm/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-388c4b315b",
+      "preparation_key": "сперматозоиды",
+      "caption": "Сперматозоиды",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-bonus-embryology-sperm-03",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/embryology-sperm/shot-03.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/embryology-sperm/shot-03.jpg"
+    },
+    {
+      "card_id": "feed-prep-4221d3a610",
+      "preparation_key": "спинальный-ганглий",
+      "caption": "Спинальный ганглий",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-292a7b2bd7",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/1. нервная система.  спинальный ганглий.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/1. Нервная система.  Спинальный ганглий.jpg"
+    },
+    {
+      "card_id": "feed-prep-4221d3a610",
+      "preparation_key": "спинальный-ганглий",
+      "caption": "Спинальный ганглий",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-9b992d3c1a",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/1. нервная система. спинальный ганглий, ложноуниполярныенейр.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/1. Нервная система. Спинальный ганглий, ложноуниполярныенейр.jpg"
+    },
+    {
+      "card_id": "feed-prep-670b99a5e5",
+      "preparation_key": "сухожилие",
+      "caption": "Сухожилие",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-ct-tendon-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-tendon/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-tendon/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-670b99a5e5",
+      "preparation_key": "сухожилие",
+      "caption": "Сухожилие",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-ct-tendon-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-tendon/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-tendon/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-4eef4a2ea2",
+      "preparation_key": "тимус",
+      "caption": "Тимус",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-eb7403da29",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/4.кроветворение.долька тимуса.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/4.Кроветворение.Долька тимуса.jpg"
+    },
+    {
+      "card_id": "feed-prep-4ded48dc6f",
+      "preparation_key": "толстая-кишка",
+      "caption": "Толстая кишка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-e461815c74",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/7.пищеварительный канал.толстая кишка..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/7.Пищеварительный канал.Толстая кишка..jpg"
+    },
+    {
+      "card_id": "feed-prep-82798c4d17",
+      "preparation_key": "тонкая-кишка",
+      "caption": "Тонкая кишка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-epithelium-columnar-intestine-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-82798c4d17",
+      "preparation_key": "тонкая-кишка",
+      "caption": "Тонкая кишка",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-epithelium-columnar-intestine-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-82798c4d17",
+      "preparation_key": "тонкая-кишка",
+      "caption": "Тонкая кишка",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-bonus-epithelium-columnar-intestine-03",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-03.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-03.jpg"
+    },
+    {
+      "card_id": "feed-prep-77d7c69915",
+      "preparation_key": "трахея",
+      "caption": "Трахея",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-ca68f2019d",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9. дыхательная система.  трахея м.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9. Дыхательная система.  Трахея м.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-77d7c69915",
+      "preparation_key": "трахея",
+      "caption": "Трахея",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-e1f37540ff",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9. дыхательная система.трахея.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9. Дыхательная система.Трахея.jpg"
+    },
+    {
+      "card_id": "feed-prep-77d7c69915",
+      "preparation_key": "трахея",
+      "caption": "Трахея",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-f0ba08d1ff",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/9.дыхательная система.  трахея, железы.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/9.Дыхательная система.  Трахея, железы.jpg"
+    },
+    {
+      "card_id": "feed-prep-77d7c69915",
+      "preparation_key": "трахея",
+      "caption": "Трахея",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-bonus-epithelium-ciliated-trachea-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-ciliated-trachea/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-ciliated-trachea/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-77d7c69915",
+      "preparation_key": "трахея",
+      "caption": "Трахея",
+      "sort_order": 5,
+      "from_card_id": "feed-prep-bonus-epithelium-ciliated-trachea-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/epithelium-ciliated-trachea/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/epithelium-ciliated-trachea/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-5e58f3ad22",
+      "preparation_key": "трубчатая-кость",
+      "caption": "Трубчатая кость",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-6107762e1a",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/6.трубчатая кость.диафиз  внутр. общ. пласт..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/6.Трубчатая кость.Диафиз  внутр. общ. пласт..jpg"
+    },
+    {
+      "card_id": "feed-prep-5e58f3ad22",
+      "preparation_key": "трубчатая-кость",
+      "caption": "Трубчатая кость",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-b5c5e4a9ea",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/6.трубчатая кость. диафиз наруж.общ.пл..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/6.Трубчатая кость. Диафиз наруж.общ.пл..jpg"
+    },
+    {
+      "card_id": "feed-prep-5e58f3ad22",
+      "preparation_key": "трубчатая-кость",
+      "caption": "Трубчатая кость",
+      "sort_order": 3,
+      "from_card_id": "feed-prep-c6ade4072c",
+      "image_key": "content/histology/5_фотографии препаратов/стом. гистология/6.трубчатая кость.диафиз остеоны..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/стом. гистология/6.Трубчатая кость.Диафиз остеоны..jpg"
+    },
+    {
+      "card_id": "feed-prep-5e58f3ad22",
+      "preparation_key": "трубчатая-кость",
+      "caption": "Трубчатая кость",
+      "sort_order": 4,
+      "from_card_id": "feed-prep-035abf0bfb",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/7.костная тк.диафиз  внутр. общ. пласт..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/7.Костная тк.Диафиз  внутр. общ. пласт..jpg"
+    },
+    {
+      "card_id": "feed-prep-5e58f3ad22",
+      "preparation_key": "трубчатая-кость",
+      "caption": "Трубчатая кость",
+      "sort_order": 5,
+      "from_card_id": "feed-prep-451342c785",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/7.костная тк. остеон..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/7.Костная тк. Остеон..jpg"
+    },
+    {
+      "card_id": "feed-prep-5e58f3ad22",
+      "preparation_key": "трубчатая-кость",
+      "caption": "Трубчатая кость",
+      "sort_order": 6,
+      "from_card_id": "feed-prep-b40274e9fc",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/7.костная тк.диафиз остеоны..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/7.Костная тк.Диафиз остеоны..jpg"
+    },
+    {
+      "card_id": "feed-prep-5e58f3ad22",
+      "preparation_key": "трубчатая-кость",
+      "caption": "Трубчатая кость",
+      "sort_order": 7,
+      "from_card_id": "feed-prep-f87b493d27",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/7.костная тк. диафиз наруж.общ.пл..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/7.Костная тк. Диафиз наруж.общ.пл..jpg"
+    },
+    {
+      "card_id": "feed-prep-50e113e70b",
+      "preparation_key": "хрящ-тк-эласт-хрящ",
+      "caption": "Хрящ.тк. Эласт. хрящ",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-ct-elastic-cartilage-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-50e113e70b",
+      "preparation_key": "хрящ-тк-эласт-хрящ",
+      "caption": "Хрящ.тк. Эласт. хрящ",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-ct-elastic-cartilage-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-02.jpg"
+    },
+    {
+      "card_id": "feed-prep-6b07de1df2",
+      "preparation_key": "цилиндрический-эпителий",
+      "caption": "Цилиндрический эпителий",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-f6a4e10b14",
+      "image_key": "content/histology/5_фотографии препаратов/цитология, эмбриология и общая гистология/4.эпителий.цилиндрический эпителий..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/цитология, эмбриология и общая гистология/4.Эпителий.Цилиндрический эпителий..jpg"
+    },
+    {
+      "card_id": "feed-prep-67f7217425",
+      "preparation_key": "щитовидная-железа",
+      "caption": "Щитовидная железа",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-ec11e91b7d",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/5.эндокринная система.околощитовидная железа.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/5.Эндокринная система.Околощитовидная железа.jpg"
+    },
+    {
+      "card_id": "feed-prep-94cb51524f",
+      "preparation_key": "яичник",
+      "caption": "Яичник",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-d91fc102f1",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/половая система.яичник, м.ув..jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Половая система.Яичник, м.ув..jpg"
+    },
+    {
+      "card_id": "feed-prep-94cb51524f",
+      "preparation_key": "яичник",
+      "caption": "Яичник",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-ed9a184791",
+      "image_key": "content/histology/5_фотографии препаратов/частная гистология/половая система.яичник,корковое вещество.jpg",
+      "source_column": "object_key",
+      "source_value": "histology/5_Фотографии препаратов/частная гистология/Половая система.Яичник,корковое вещество.jpg"
+    },
+    {
+      "card_id": "feed-prep-113a1f2a71",
+      "preparation_key": "яйцеклетка",
+      "caption": "Яйцеклетка",
+      "sort_order": 1,
+      "from_card_id": "feed-prep-bonus-embryology-egg-01",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/embryology-egg/shot-01.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/embryology-egg/shot-01.jpg"
+    },
+    {
+      "card_id": "feed-prep-113a1f2a71",
+      "preparation_key": "яйцеклетка",
+      "caption": "Яйцеклетка",
+      "sort_order": 2,
+      "from_card_id": "feed-prep-bonus-embryology-egg-02",
+      "image_key": "library/lectures/gistologiya/preparaty-bonus/embryology-egg/shot-02.jpg",
+      "source_column": "external_url",
+      "source_value": "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/embryology-egg/shot-02.jpg"
+    }
+  ]
+}

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import AnswerBody from "./AnswerBody";
+import QuestionSources from "./QuestionSources";
 import type { Question, Topic } from "./types";
 import TopicFilter from "./TopicFilter";
 
@@ -15,11 +16,14 @@ export default function ReferenceTab({
   topics,
   topic,
   onTopicChange,
+  sectionId,
 }: {
   questions: Question[];
   topics: Topic[];
   topic: string;
   onTopicChange: (topic: string) => void;
+  /** id раздела коллоквиума: по нему под эталоном открывается своя методичка. */
+  sectionId?: string;
 }) {
   const [search, setSearch] = useState("");
   const [opened, setOpened] = useState<Record<number, boolean>>({});
@@ -99,7 +103,7 @@ export default function ReferenceTab({
                   </ul>
                 </div>
               )}
-              {question.source && <p className="text-xs text-[var(--muted)]">Источник: {question.source}</p>}
+              {question.source && <QuestionSources question={question} sectionId={sectionId} />}
             </div>
           )}
         </article>

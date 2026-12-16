@@ -16,6 +16,8 @@ import {
   filterByQuery,
   type SiteNavItem,
 } from "./nav-config";
+// У-378: тяжёлые разделы (/study, /university) не прогреваются из меню.
+import { navPrefetch } from "@/lib/nav-prefetch";
 
 /**
  * Нижняя навигация: те же четыре раздела, что и в боковом меню (nav-config.ts),
@@ -127,6 +129,7 @@ export function MobileNav() {
                         <Link
                           href={item.href}
                           onClick={() => setMoreOpen(false)}
+                          prefetch={navPrefetch(item.href)}
                           aria-current={active ? "page" : undefined}
                           className={clsx(
                             "flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold",
@@ -166,6 +169,7 @@ export function MobileNav() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={navPrefetch(item.href)}
                 className={clsx(
                   "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[12px] font-semibold leading-none transition active:scale-95",
                   active ? "text-[var(--primary)]" : "text-[var(--muted)]"

@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { Image as ImageIcon } from "lucide-react";
 import { TrainerCardEditor } from "@/components/admin/TrainerCardEditor";
+import { TrainerImageHotspotsEditor } from "@/components/admin/TrainerImageHotspotsEditor";
 
 export default function AdminTrainerCardsPage() {
   return (
@@ -19,6 +20,7 @@ export default function AdminTrainerCardsPage() {
         </p>
       </header>
       <TrainerCardEditor />
+      <TrainerImageHotspotsEditor />
     </main>
   );
 }

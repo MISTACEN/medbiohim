@@ -44,6 +44,25 @@ type Props<T> = {
 const SKELETON_ROWS = 6;
 
 /**
+ * У-515 (B-183): подпись под таблицей не должна врать во время загрузки.
+ * Раньше первое, что видел студент, — «0 записей», пока строки ещё ехали.
+ */
+export function tableSummaryText({
+  loading,
+  total,
+  start,
+  visible,
+}: {
+  loading: boolean;
+  total: number;
+  start: number;
+  visible: number;
+}): string {
+  if (total === 0) return loading ? "Загружаю…" : "0 записей";
+  return `${start + 1}–${Math.min(start + visible, total)} из ${total}`;
+}
+
+/**
  * Таблица общего слоя: поиск, сортировка, постраничность, скелетоны, пустое и
  * ошибочное состояние.
  *
@@ -211,7 +230,7 @@ export function DataTable<T>({
 
       {paginate && <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span>
-          {sorted.length === 0 ? "0 записей" : `${start + 1}–${Math.min(start + visible.length, sorted.length)} из ${sorted.length}`}
+          {tableSummaryText({ loading, total: sorted.length, start, visible: visible.length })}
           {query && searchText && sorted.length !== rows.length ? ` · всего в базе ${rows.length}` : ""}
         </span>
         {pageCount > 1 && (

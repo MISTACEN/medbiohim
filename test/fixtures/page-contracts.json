@@ -564,9 +564,9 @@
     "/lectures/[id]": {
       "page": "src/app/lectures/[id]/page.tsx",
       "auth": "user",
-      "maxRequests": 12,
+      "maxRequests": 13,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +1: просмотрщик снимка лениво читает подписи структур caption_points при открытии (п. 30 кампании)"
     },
     "/lectures/[id]/learn": {
       "page": "src/app/lectures/[id]/learn/page.tsx",
@@ -774,9 +774,9 @@
     "/subjects/[id]/lesson/[n]": {
       "page": "src/app/subjects/[id]/lesson/[n]/page.tsx",
       "auth": "public",
-      "maxRequests": 15,
+      "maxRequests": 16,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +1: просмотрщик снимка лениво читает подписи структур caption_points при открытии (п. 30 кампании)"
     },
     "/subjects/[id]/lessons": {
       "page": "src/app/subjects/[id]/lessons/page.tsx",
@@ -928,9 +928,9 @@
     "/trainers/feed/histology": {
       "page": "src/app/trainers/feed/histology/page.tsx",
       "auth": "user",
-      "maxRequests": 10,
+      "maxRequests": 11,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +1: просмотрщик снимка лениво читает подписи структур caption_points при открытии (п. 30 кампании)"
     },
     "/tutor": {
       "page": "src/app/tutor/page.tsx",

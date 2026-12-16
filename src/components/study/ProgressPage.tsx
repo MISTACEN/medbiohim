@@ -52,6 +52,8 @@ type MasteryTopic = {
   title?: string | null;
   percent?: number | null;
   answered?: number;
+  /** Разных вопросов темы, затронутых ответами (из /progress/mastery). */
+  answered_questions?: number;
   wrong?: number;
   questions_in_source?: number;
   last_answered_at?: string | null;
@@ -303,6 +305,7 @@ export function ProgressPage() {
                 lastAt: topic.last_answered_at ?? null,
                 now: new Date().toISOString(),
                 totalQuestions: Number(topic.questions_in_source) || 0,
+                questionsTouched: Number(topic.answered_questions) || 0,
               };
               const assessment = assessMastery(masteryInput);
               return (

@@ -21,6 +21,8 @@ import {
   filterByQuery,
   type SiteNavItem,
 } from "./nav-config";
+// У-378: тяжёлые разделы (/study, /university) сайдбар не прогревает.
+import { navPrefetch } from "@/lib/nav-prefetch";
 
 // C8 (TECH-AUDIT-PLAN §5.7, чеклист #52-54): 4 главных пункта + «Ещё» с поиском.
 // Список пунктов общий с MobileNav (nav-config.ts), чтобы навигации не расходились.
@@ -95,6 +97,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                 <Link
                   href={item.href}
                   onClick={onNavigate}
+                  prefetch={navPrefetch(item.href)}
                   aria-current={active ? "page" : undefined}
                   className={clsx(
                     "flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200",
@@ -151,6 +154,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     <Link
                       href={item.href}
                       onClick={onNavigate}
+                      prefetch={navPrefetch(item.href)}
                       aria-current={active ? "page" : undefined}
                       className={clsx(
                         "flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-200",

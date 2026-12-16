@@ -20,7 +20,7 @@ teacher.get("/test-assignments/:id/analytics", requireAuth, async (c) => {
     const isAdmin = canAdminister(roles);
     let assignmentQuery = service
       .from("test_assignments")
-      .select("id,test_id,group_id,teacher_id,tests(title)")
+      .select("id,test_id,group_id,teacher_id,tests(title),test_assignment_students(student_id)")
       .eq("id", assignmentId);
     if (!isAdmin) assignmentQuery = assignmentQuery.eq("teacher_id", userId);
     const { data: assignment, error: assignmentError } = await assignmentQuery.maybeSingle();
@@ -48,13 +48,36 @@ teacher.get("/test-assignments/:id/analytics", requireAuth, async (c) => {
       return c.json(ok({ test_title: testTitle, items: [] }, rid));
     }
     const questionIds = questions.map((q: any) => String(q.id));
-    const { data: results, error: resultsError } = await service
-      .from("test_preparation_results")
-      .select("question_id,user_id,is_correct,answered_at")
-      .eq("test_id", testId)
-      .in("question_id", questionIds as string[])
-      .not("answered_at", "is", null)
-      .limit(20000);
+    // Целевая аудитория назначения: группа (активные участники) или персональный
+    // список. Без этого в аналитику попадали ответы чужих групп и студентов,
+    // которым тест не выдавали (как в 02-list.ts / 05-export.ts).
+    const targets = new Set<string>(
+      (assignment.test_assignment_students || []).map((link: any) => String(link.student_id)),
+    );
+    if (assignment.group_id) {
+      const { data: members, error: membersError } = await service
+        .from("group_memberships")
+        .select("user_id").eq("group_id", assignment.group_id).eq("is_active", true).limit(5000);
+      if (membersError) throw membersError;
+      for (const member of members || []) targets.add(String((member as any).user_id));
+    }
+    const studentIds = [...targets];
+    const { data: results, error: resultsError } = studentIds.length
+      ? await service
+          .from("test_preparation_results")
+          .select("question_id,user_id,is_correct,answered_at,test_preparation_sessions!inner(experience)")
+          .eq("test_id", testId)
+          .in("question_id", questionIds as string[])
+          .in("user_id", studentIds)
+          // «Подготовка (проверка сразу)» не считается результатом назначения:
+          // тот же фильтр, что в ведомости 05-export.ts.
+          .in("test_preparation_sessions.experience", ["solve", "exam", "control"])
+          .not("answered_at", "is", null)
+          // Порядок обязателен: ниже берётся первая строка по паре вопрос+студент
+          // как «последний ответ». Без сортировки это была случайная строка.
+          .order("answered_at", { ascending: false })
+          .limit(20000)
+      : { data: [], error: null };
     if (resultsError) throw resultsError;
     // Последний ответ каждого пользователя на каждый вопрос — как в банке прогресса.
     const latest = new Map<string, any>();

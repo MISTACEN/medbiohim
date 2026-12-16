@@ -8,49 +8,65 @@
       "title": "1. Миокард и автоматизм",
       "description": "Свойства сердечной мышцы, автоматизм, потенциалы действия, возбудимость и рефрактерность",
       "range": "1–5",
-      "lectureIds": []
+      "lectureIds": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": "cycle",
       "title": "2. Сердечный цикл и ЭКГ",
       "description": "Фазы цикла, тоны сердца, поликардиография, электрокардиограмма",
       "range": "6–9",
-      "lectureIds": []
+      "lectureIds": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": "output",
       "title": "3. Объёмы и саморегуляция сердца",
       "description": "Систолический и минутный объём, закон Старлинга, феномен Анрепа, хроноинотропия",
       "range": "10–11",
-      "lectureIds": []
+      "lectureIds": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": "nervous",
       "title": "4. Нервная регуляция сердца",
       "description": "Внутрисердечные механизмы, парасимпатическая и симпатическая иннервация, рефлексы",
       "range": "12–15",
-      "lectureIds": []
+      "lectureIds": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": "humoral",
       "title": "5. Гуморальная регуляция сердца",
       "description": "Влияние гормонов и электролитов на деятельность сердца",
       "range": "16",
-      "lectureIds": []
+      "lectureIds": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": "vessels",
       "title": "6. Сосудистое русло и пульс",
       "description": "Отделы русла, микроциркуляция, артериальный пульс и сфигмограмма",
       "range": "17–19",
-      "lectureIds": []
+      "lectureIds": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": "pressure",
       "title": "7. Артериальное давление",
       "description": "Методы измерения, реакции на нагрузку и ортостаз",
       "range": "20–22",
-      "lectureIds": []
+      "lectureIds": [
+        "lec-physio-cardio-03"
+      ]
     }
   ],
   "questions": [
@@ -73,7 +89,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 1"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 2,
@@ -94,7 +112,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 2"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 3,
@@ -114,7 +134,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 3"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 4,
@@ -135,7 +157,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 4"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 5,
@@ -156,7 +180,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 5"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 6,
@@ -177,7 +203,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 9"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 7,
@@ -197,7 +226,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 10"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 8,
@@ -218,7 +249,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 11"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 9,
@@ -241,7 +274,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 14"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 10,
@@ -262,7 +297,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 15"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 11,
@@ -285,7 +322,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 16"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 12,
@@ -306,7 +345,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 17"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 13,
@@ -327,7 +368,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 20"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 14,
@@ -348,7 +391,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 22"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 15,
@@ -371,7 +416,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 24"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 16,
@@ -394,7 +441,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 26"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 17,
@@ -415,7 +464,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 27"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 18,
@@ -436,7 +487,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 28"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 19,
@@ -457,7 +510,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 29"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 20,
@@ -480,7 +536,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 32"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 21,
@@ -501,7 +559,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 36"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 22,
@@ -522,7 +582,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу, вопрос 37"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     }
   ],
   "tasks": [
@@ -544,7 +606,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 1"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 2,
@@ -565,7 +629,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 2"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 3,
@@ -585,7 +651,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 3"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 4,
@@ -606,7 +674,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 4"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 5,
@@ -627,7 +697,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 5"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 6,
@@ -648,7 +720,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 6"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 7,
@@ -669,7 +743,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 7"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 8,
@@ -690,7 +766,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 8"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 9,
@@ -711,7 +789,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 9"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 10,
@@ -731,7 +811,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 10"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 11,
@@ -752,7 +834,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 11"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 12,
@@ -773,7 +857,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 12"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 13,
@@ -794,7 +880,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 13"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 14,
@@ -814,7 +903,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 14"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 15,
@@ -834,7 +926,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 15"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 16,
@@ -855,7 +950,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 16"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 17,
@@ -876,7 +974,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 17"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 18,
@@ -896,7 +997,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 1 · задача 18"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 19,
@@ -917,7 +1021,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 1"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 20,
@@ -938,7 +1044,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 2"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 21,
@@ -959,7 +1067,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 3"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 22,
@@ -980,7 +1090,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 4"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 23,
@@ -1001,7 +1113,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 5"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 24,
@@ -1022,7 +1136,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 6"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 25,
@@ -1042,7 +1158,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 7"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 26,
@@ -1063,7 +1181,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 8"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 27,
@@ -1083,7 +1203,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 9"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 28,
@@ -1103,7 +1225,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 10"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 29,
@@ -1123,7 +1247,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 11"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 30,
@@ -1144,7 +1270,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 12"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 31,
@@ -1165,7 +1293,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 13"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 32,
@@ -1186,7 +1316,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 14"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 33,
@@ -1207,7 +1339,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 2 · задача 15"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-02"
+      ]
     },
     {
       "id": 34,
@@ -1227,7 +1361,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 1"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 35,
@@ -1248,7 +1384,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 2"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 36,
@@ -1269,7 +1408,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 3"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 37,
@@ -1290,7 +1432,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 4"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 38,
@@ -1311,7 +1456,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 5"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 39,
@@ -1331,7 +1478,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 6"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 40,
@@ -1352,7 +1502,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 7"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 41,
@@ -1373,7 +1526,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 8"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 42,
@@ -1394,7 +1550,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 9"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 43,
@@ -1415,7 +1573,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 3 · задача 10"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03"
+      ]
     },
     {
       "id": 44,
@@ -1436,7 +1596,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 1"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 45,
@@ -1457,7 +1620,9 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 2"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01"
+      ]
     },
     {
       "id": 46,
@@ -1478,7 +1643,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 3"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 47,
@@ -1498,7 +1666,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 4"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 48,
@@ -1519,7 +1690,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 5"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 49,
@@ -1539,7 +1713,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 6"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 50,
@@ -1559,7 +1736,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 7"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 51,
@@ -1580,7 +1760,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 8"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 52,
@@ -1600,7 +1783,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 9"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-01",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 53,
@@ -1620,7 +1806,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 10"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 54,
@@ -1640,7 +1829,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Занятие 4 · задача 11"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 55,
@@ -1661,7 +1853,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу · задача 1"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 56,
@@ -1682,7 +1877,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу · задача 2"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 57,
@@ -1703,7 +1901,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу · задача 3"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 58,
@@ -1724,7 +1925,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу · задача 4"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 59,
@@ -1745,7 +1949,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу · задача 5"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     },
     {
       "id": 60,
@@ -1766,7 +1973,10 @@
         "file": "docs/physiology-explanations/serdce-sosudistaya-2026-11-28.md",
         "section": "Коллоквиум по разделу · задача 6"
       },
-      "lectures": []
+      "lectures": [
+        "lec-physio-cardio-03",
+        "lec-physio-cardio-04"
+      ]
     }
   ],
   "quiz": []

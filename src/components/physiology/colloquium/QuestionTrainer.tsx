@@ -7,6 +7,7 @@ import { readDraft, writeDraft } from "./storage";
 import { topicTitle } from "./data";
 import type { GradeResult, Question, Verdict } from "./types";
 import DrawTrainer from "./draw/DrawTrainer";
+import AnswerAnalysis from "./AnswerAnalysis";
 import ExplainPanel from "./ExplainPanel";
 import GradeResultView from "./GradeResultView";
 import ReferencePanel, { type ReferenceMode } from "./ReferencePanel";
@@ -118,6 +119,7 @@ export default function QuestionTrainer({ question, attempts, onGraded, onNext }
       <ExplainPanel question={question} />
 
       {result && <GradeResultView result={result} />}
+      {result && <AnswerAnalysis question={question} transcript={draft.trim()} result={result} />}
 
       <div className="flex flex-wrap gap-2">
         <button

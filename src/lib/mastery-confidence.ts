@@ -50,6 +50,12 @@ export type MasteryInput = {
   now?: string | null;
   /** Сколько вопросов в теме всего (снимок полного теста). */
   totalQuestions?: number | null;
+  /**
+   * Сколько РАЗНЫХ вопросов темы реально затронуто ответами. Если задано,
+   * порог MIN_QUESTIONS считается по нему, а не по размеру снимка: один
+   * вопрос, отвеченный пять раз, — не пять разных вопросов.
+   */
+  questionsTouched?: number | null;
 };
 
 const timeOf = (value: string | null | undefined): number => {
@@ -66,12 +72,15 @@ export function assessMastery(input: MasteryInput): MasteryAssessment {
   const correct = Math.max(0, Math.trunc(Number(input?.correct) || 0));
   const firstTry = Math.max(0, Math.trunc(Number(input?.firstTryCorrect) || 0));
   const total = Math.max(0, Math.trunc(Number(input?.totalQuestions) || 0));
+  const touched = Math.max(0, Math.trunc(Number(input?.questionsTouched) || 0));
+  // Разных вопросов: если клиент их знает — по ним, иначе по размеру снимка.
+  const questions = touched > 0 ? touched : total;
   const lastTime = timeOf(input?.lastAt);
   const nowTime = timeOf(input?.now) || Date.now();
   const freshDays = lastTime ? Math.max(0, Math.floor((nowTime - lastTime) / 86_400_000)) : null;
 
   const smallSample = attempts < MIN_ANSWERS;
-  const fewQuestions = total > 0 && total < MIN_QUESTIONS;
+  const fewQuestions = questions > 0 && questions < MIN_QUESTIONS;
   const stale = freshDays != null && freshDays > STALE_DAYS;
 
   const level: MasteryLevel =
@@ -87,7 +96,7 @@ export function assessMastery(input: MasteryInput): MasteryAssessment {
   } else if (smallSample) {
     note = `Мало данных: ${attempts} ${plural(attempts, "попытка", "попытки", "попыток")}`;
   } else if (fewQuestions) {
-    note = `Мало вопросов: ${total} ${plural(total, "вопрос", "вопроса", "вопросов")} — выборка не показательная`;
+    note = `Мало вопросов: ${questions} ${plural(questions, "вопрос", "вопроса", "вопросов")} — выборка не показательная`;
   } else if (stale) {
     note = `Данные устарели: последняя попытка ${freshDays} ${plural(freshDays ?? 0, "день", "дня", "дней")} назад`;
   } else {
@@ -98,7 +107,7 @@ export function assessMastery(input: MasteryInput): MasteryAssessment {
     level,
     reliable: level !== "low",
     sample: attempts,
-    questions: total,
+    questions,
     freshDays,
     note,
   };

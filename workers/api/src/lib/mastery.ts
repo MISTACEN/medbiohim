@@ -244,7 +244,10 @@ export type TopicStat = {
   percent: number;
   /** Доля неверных ответов в окне: 0..1 (null — ответов не было). */
   error_share: number | null;
+  /** Сколько ответов-событий учтено (повторные ответы считаются). */
   answered: number;
+  /** Сколько РАЗНЫХ вопросов темы затронуто ответами (для «отвечено N из M»). */
+  answered_questions: number;
   correct: number;
   wrong: number;
   questions_in_source: number;
@@ -271,6 +274,7 @@ export function topicMastery(input: {
   const denominator = ids.length;
   let score = 0;
   let answered = 0;
+  let answeredQuestions = 0;
   let correct = 0;
   let wrong = 0;
   let weakOpen = 0;
@@ -287,6 +291,7 @@ export function topicMastery(input: {
       continue;
     }
     answered += fact.answered;
+    answeredQuestions += 1;
     correct += fact.correct;
     wrong += fact.wrong;
     if (timeOf(fact.last_answered_at) > timeOf(lastAnswered)) lastAnswered = fact.last_answered_at;
@@ -309,6 +314,7 @@ export function topicMastery(input: {
     percent,
     error_share: answered ? wrong / answered : null,
     answered,
+    answered_questions: answeredQuestions,
     correct,
     wrong,
     questions_in_source: denominator,
@@ -336,11 +342,15 @@ export function ruDate(iso: string | null | undefined): string | null {
 export function planActionFor(stat: TopicStat): { action: PlanAction; why: string } {
   const errors = stat.error_share == null ? null : Math.round(stat.error_share * 100);
   const date = ruDate(stat.last_answered_at);
+  // «Отвечено N из M вопросов» — про вопросы, а не про число ответов: при
+  // повторе одного вопроса `answered` (события) больше, чем вопросов, и
+  // выходило «отвечено 8 из 6 вопросов».
+  const touched = stat.answered_questions ?? stat.answered;
   const facts = [
     errors == null ? "ответов пока нет" : `доля ошибок ${errors}% (${stat.wrong} из ${stat.answered})`,
     date ? `последняя попытка ${date}` : "попыток не было",
-    stat.answered < stat.questions_in_source
-      ? `отвечено ${stat.answered} из ${stat.questions_in_source} вопросов теста`
+    touched < stat.questions_in_source
+      ? `отвечено ${touched} из ${stat.questions_in_source} вопросов теста`
       : null,
     // Без согласования числительного: «1 вопрос ещё ошибочны» читалось бы криво.
     stat.weak_open ? `ещё ошибочных вопросов: ${stat.weak_open}` : null,

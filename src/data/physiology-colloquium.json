@@ -1000,7 +1000,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 1"
-      }
+      },
+      "lectures": [
+        "lec-7f9d0be106de460f"
+      ]
     },
     {
       "id": 2,
@@ -1018,7 +1021,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 2"
-      }
+      },
+      "lectures": [
+        "lec-7f9d0be106de460f"
+      ]
     },
     {
       "id": 3,
@@ -1036,7 +1042,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 3"
-      }
+      },
+      "lectures": [
+        "lec-7f9d0be106de460f"
+      ]
     },
     {
       "id": 4,
@@ -1054,7 +1063,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 4"
-      }
+      },
+      "lectures": [
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 5,
@@ -1072,7 +1084,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 5"
-      }
+      },
+      "lectures": [
+        "lec-7f9d0be106de460f"
+      ]
     },
     {
       "id": 6,
@@ -1091,7 +1106,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 6"
-      }
+      },
+      "lectures": [
+        "lec-7f9d0be106de460f"
+      ]
     },
     {
       "id": 7,
@@ -1109,7 +1127,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 7"
-      }
+      },
+      "lectures": [
+        "lec-7f9d0be106de460f"
+      ]
     },
     {
       "id": 8,
@@ -1127,7 +1148,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 8"
-      }
+      },
+      "lectures": [
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 9,
@@ -1145,7 +1169,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 9"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 10,
@@ -1163,7 +1191,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 10"
-      }
+      },
+      "lectures": [
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 11,
@@ -1182,7 +1213,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 11"
-      }
+      },
+      "lectures": [
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 12,
@@ -1201,7 +1235,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 12"
-      }
+      },
+      "lectures": [
+        "lec-7f9d0be106de460f"
+      ]
     },
     {
       "id": 13,
@@ -1219,7 +1256,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 13"
-      }
+      },
+      "lectures": [
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 14,
@@ -1237,7 +1277,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 14"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 15,
@@ -1255,7 +1299,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 15"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 16,
@@ -1273,7 +1321,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 17"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 17,
@@ -1291,7 +1343,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 18"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-8c7c3b4980a04971"
+      ]
     },
     {
       "id": 18,
@@ -1309,7 +1365,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 19"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 19,
@@ -1327,7 +1387,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 20"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 20,
@@ -1345,7 +1409,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 21"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 21,
@@ -1364,7 +1432,11 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 22"
-      }
+      },
+      "lectures": [
+        "lec-7689425cf2c14023",
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 22,
@@ -1383,7 +1455,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 23"
-      }
+      },
+      "lectures": [
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 23,
@@ -1402,7 +1477,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 24"
-      }
+      },
+      "lectures": [
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 24,
@@ -1421,7 +1499,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 25"
-      }
+      },
+      "lectures": [
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 25,
@@ -1440,7 +1521,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 26"
-      }
+      },
+      "lectures": [
+        "lec-f032784e3caf4e67"
+      ]
     },
     {
       "id": 26,
@@ -1459,7 +1543,10 @@
       "source": {
         "file": "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md",
         "section": "Занятие 6, ситуационная задача 26"
-      }
+      },
+      "lectures": [
+        "lec-f032784e3caf4e67"
+      ]
     }
   ],
   "quiz": [

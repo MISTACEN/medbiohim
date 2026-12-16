@@ -57,6 +57,13 @@ export default function DashboardPage() {
 
       <NextStepCard />
 
+      {/* Пак 11 (стр. 73): главная и «Учёба» — один учебный контур, отсюда вход в хаб. */}
+      <p className="text-center text-xs">
+        <Link href="/study#today" className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--primary)]">
+          План на сегодня и отработки — в «Учёбе»
+        </Link>
+      </p>
+
       {/* Режим «сегодня» (Том V, OS-01): главная показывает всё, этот экран — только
           сегодняшние дела. Ссылка рядом со шагом, потому что ведёт туда же по смыслу. */}
       <p className="text-center text-xs">

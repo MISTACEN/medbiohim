@@ -3,6 +3,7 @@ import { createAnonClient, createServiceClient } from "../../lib/supabase";
 import { userPreparationImageResponse } from "./user-image";
 import { BlobError } from "@upstash/blob";
 import { getBlobBucket, trainerImageCandidateKeys, findHistologyDriveItem, imageContentType, safeObjectKey } from "./shared";
+import { cleanImageFallback, staticImageRedirect } from "./image-fallback";
 
 import type { TrainersRouter } from "./types";
 import { fetchWithTimeout } from "../../lib/fetch-with-timeout";
@@ -94,13 +95,12 @@ trainers.get("/feed/:id/image", async (c) => {
     const wantsClean = c.req.query("variant") === "clean";
     const prep = (card.preparation as Record<string, any> | null) || null;
 
-    // Бонус-снимки лежат на статике сайта (`preparation.imageStatic`). Редирект
-    // ведёт на origin сайта: `/library/...` на домене воркера не существует и
-    // давал 404 («Изображение недоступно»).
-    const staticImage = typeof prep?.imageStatic === "string" ? prep.imageStatic.trim() : "";
-    if (/^\/library\/[A-Za-z0-9._~/-]+$/.test(staticImage)) {
-      const siteOrigin = String(c.env.APP_ORIGIN || "https://medbiohim.vercel.app").replace(/\/+$/, "");
-      return c.redirect(new URL(staticImage, `${siteOrigin}/`).toString(), 302);
+    // Снимки на статике сайта: `imageStatic` — путь `/library/...`, `imageUrl` —
+    // полный URL на сайт. Абсолютный URL раньше уезжал в ключи Blob и давал 404.
+    const siteOrigin = String(c.env.APP_ORIGIN || "https://medbiohim.vercel.app").replace(/\/+$/, "");
+    const staticTarget = staticImageRedirect(prep, siteOrigin);
+    if (staticTarget) {
+      return c.redirect(staticTarget, 302);
     }
 
     // Снимок, добавленный студентом и одобренный в атлас: файл лежит в B2
@@ -123,7 +123,6 @@ trainers.get("/feed/:id/image", async (c) => {
         card.preparation = { ...prep, imagePath: String(prep.imageCleanPath || prep.imageCleanUrl) };
       }
     }
-
     const candidates = trainerImageCandidateKeys(
       {
         source_key: card.source_key,
@@ -134,14 +133,8 @@ trainers.get("/feed/:id/image", async (c) => {
     );
 
     // Temporary migration path: public Google Drive is the active histology source
-    // while the Upstash Blob bucket credential is unavailable.
-    //
-    // Электронограммы — самая медленная часть тренажёра: uc?export=download
-    // отдаёт оригинал в несколько МБ через медленный эндпоинт Drive. Картинки
-    // по умолчанию идут РАСТРОВЫМ thumbnail (sz=w2000 — с запасом для ретины),
-    // полный оригинал — только по ?variant=full. Кэш длинный: картинка карточки
-    // неизменяема (ключ = id карточки), повторные открытия должны браться из
-    // браузера/CDN без похода к воркеру.
+    // while the Upstash Blob bucket credential is unavailable. Электронограммы
+    // идут растровым thumbnail (sz=w2000); полный оригинал — только ?variant=full.
     const wantsFull = c.req.query("variant") === "full";
     const MEDIA_CACHE = "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400";
     const isHistologyDriveCard =
@@ -190,6 +183,10 @@ trainers.get("/feed/:id/image", async (c) => {
     }
 
     if (!candidates.length) {
+      // Снимок может лежать только на статике сайта (чистый скан EM, у которого
+      // подписанного файла нет в Blob): лучше отдать его, чем 404.
+      const staticFallback = cleanImageFallback(prep, siteOrigin);
+      if (staticFallback) return c.redirect(staticFallback, 302);
       console.warn("[trainer-image] missing/invalid preparation image path", { cardId: card.id });
       const { body, status } = fail("MEDIA_URL_UNAVAILABLE", "Для изображения не задан корректный ключ хранилища", 503, rid);
       return c.json(body, status as 503);
@@ -243,6 +240,11 @@ trainers.get("/feed/:id/image", async (c) => {
       }
     }
     if (!image) {
+      // Ни Drive, ни Blob не отдали снимок: если у карточки есть чистый скан
+      // на статике сайта, отдаём его вместо 404 (три электронограммы с
+      // `has_clean_image: true` и админские бонус-карточки).
+      const staticFallback = cleanImageFallback(prep, siteOrigin);
+      if (staticFallback) return c.redirect(staticFallback, 302);
       console.warn("[trainer-image] object not found", { cardId: card.id, candidates });
       const { body, status } = fail("MEDIA_NOT_FOUND", "Файл изображения отсутствует в Upstash Blob", 404, rid);
       if (body && typeof body === "object" && (body as any).error) {
@@ -269,12 +271,9 @@ trainers.get("/feed/:id/image", async (c) => {
 });
 
 /**
- * Дополнительные изображения карточки (таблица trainer_card_images).
- *
- * Публичный маршрут без сессии: байты отдаются только для опубликованной и
- * неархивной карточки, к которой изображение действительно привязано. Внешние
- * https-ссылки проксируются, а не редиректятся, чтобы клиент не зависел от
- * того, отдаёт ли сторонний хостинг CORS и свою авторизацию.
+ * Дополнительные изображения карточки (trainer_card_images): публичный
+ * маршрут без сессии, только для опубликованной неархивной карточки; внешние
+ * https-ссылки проксируются (CORS и авторизация чужого хостинга не нужны).
  */
 trainers.get("/feed/:id/images/:imageId", async (c) => {
   const rid = requestId();

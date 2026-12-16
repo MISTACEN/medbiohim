@@ -16,7 +16,6 @@ import { MODE_LABELS, isMissingTable, type SupabaseError } from "./shared";
 type StatsRow = {
   mode: string;
   section: string | null;
-  guide_key: string;
   correct: boolean | null;
   score: number | null;
   hints_used: number | null;
@@ -92,7 +91,7 @@ async function loadAnswered(
     const { data, error } = await c
       .get("supabase")
       .from("diagnosticum_attempts")
-      .select("mode,section,guide_key,correct,score,hints_used")
+      .select("mode,section,correct,score,hints_used")
       .not("answered_at", "is", null)
       .order("created_at", { ascending: false })
       .range(offset, offset + STATS_PAGE - 1);

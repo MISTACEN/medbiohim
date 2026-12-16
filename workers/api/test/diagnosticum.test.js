@@ -45,14 +45,16 @@ test("диагностикум: маршруты режимов, подсказ�
   }
 
   const sessionSource = await read(SESSION);
+  const mistakesSource = await read("workers/api/src/routes/diagnosticum/mistakes.ts");
   for (const marker of [
     'session.post("/hint", requireAuth',
     'session.post("/answer", requireAuth',
     'session.get("/stats", requireAuth',
-    'session.get("/mistakes", requireAuth',
   ]) {
     assert.ok(sessionSource.includes(marker), `нет маршрута: ${marker}`);
   }
+  assert.ok(mistakesSource.includes('mistakes.get("/mistakes", requireAuth'), "нет маршрута: /mistakes");
+  assert.ok(sessionSource.includes('session.route("/", mistakes)'), "модуль очереди ошибок смонтирован");
   assert.ok(source.includes("requireAuth") && sessionSource.includes("requireAuth"), "все маршруты должны требовать вход");
 });
 
@@ -115,8 +117,8 @@ test("миграция: RLS на свои попытки и скрытый кл�
 });
 
 test("очередь повторения отдаёт уникальные карточки неверных попыток", async () => {
-  const source = await read(SESSION);
-  const route = source.slice(source.indexOf('session.get("/mistakes"'));
+  const source = await read("workers/api/src/routes/diagnosticum/mistakes.ts");
+  const route = source.slice(source.indexOf('mistakes.get("/mistakes"'));
   assert.ok(route.includes('.eq("correct", false)'), "берём только неверные попытки");
   assert.ok(route.includes('.not("card_id", "is", null)'), "без карточки повторять нечего");
   assert.ok(route.includes("seen.has(cardId)"), "одна карточка — одна строка");

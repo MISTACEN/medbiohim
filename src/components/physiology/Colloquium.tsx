@@ -191,6 +191,7 @@ export default function Colloquium({
           topics={definition.topics}
           topic={topic}
           onTopicChange={setTopic}
+          sectionId={definition.id}
         />
       )}
 

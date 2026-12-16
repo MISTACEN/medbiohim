@@ -1,0 +1,125 @@
+{
+  "generated_at": "2026-12-16T14:30:52.143Z",
+  "source": "trainer_feed_cards + trainer_card_images (PostgREST, read-only)",
+  "totals": {
+    "cards": 241,
+    "archived": 0,
+    "extra_image_rows": 5
+  },
+  "duplicate_image_groups": [
+    {
+      "image": "library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg",
+      "short_image": "bonus/ct-elastic-cartilage/shot-01.jpg",
+      "canonical_id": "feed-prep-bonus-ct-elastic-cartilage-01",
+      "canonical_name": "Хрящ.тк. Эласт. хрящ",
+      "duplicate_ids": [
+        "feed-admin-3e09528693ef"
+      ],
+      "duplicate_names": [
+        "Эластический хрящ"
+      ]
+    },
+    {
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-ciliated-trachea/shot-01.jpg",
+      "short_image": "bonus/epithelium-ciliated-trachea/shot-01.jpg",
+      "canonical_id": "feed-prep-bonus-epithelium-ciliated-trachea-01",
+      "canonical_name": "Трахея",
+      "duplicate_ids": [
+        "feed-admin-31151baf0a79"
+      ],
+      "duplicate_names": [
+        "Мерцательный эпителий (трахея)"
+      ]
+    },
+    {
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-01.jpg",
+      "short_image": "bonus/epithelium-columnar-intestine/shot-01.jpg",
+      "canonical_id": "feed-prep-bonus-epithelium-columnar-intestine-01",
+      "canonical_name": "Тонкая кишка",
+      "duplicate_ids": [
+        "feed-admin-32df4cf6f036"
+      ],
+      "duplicate_names": [
+        "Цилиндрический эпителий (тонкая кишка)"
+      ]
+    },
+    {
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-01.jpg",
+      "short_image": "bonus/epithelium-nonkeratinized-cornea/shot-01.jpg",
+      "canonical_id": "feed-prep-bonus-epithelium-nonkeratinized-cornea-01",
+      "canonical_name": "Неороговевающий эпителий роговицы",
+      "duplicate_ids": [
+        "feed-admin-a58d2d47091c"
+      ],
+      "duplicate_names": [
+        "Многослойный плоский неороговевающий (роговица)"
+      ]
+    },
+    {
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-transitional-bladder/shot-01.jpg",
+      "short_image": "bonus/epithelium-transitional-bladder/shot-01.jpg",
+      "canonical_id": "feed-prep-bonus-epithelium-transitional-bladder-01",
+      "canonical_name": "Мочевой пузырь",
+      "duplicate_ids": [
+        "feed-admin-6cf7a6169d9f"
+      ],
+      "duplicate_names": [
+        "Многослойный переходный (мочевой пузырь)"
+      ]
+    }
+  ],
+  "self_duplicate_image_rows": [
+    {
+      "card_id": "feed-admin-31151baf0a79",
+      "card_name": "Мерцательный эпителий (трахея)",
+      "image_row_id": "fe5a350c-47f6-4141-be62-854703e8e309",
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-ciliated-trachea/shot-01.jpg",
+      "caption": "Мерцательный эпителий (трахея)"
+    },
+    {
+      "card_id": "feed-admin-32df4cf6f036",
+      "card_name": "Цилиндрический эпителий (тонкая кишка)",
+      "image_row_id": "ef352eca-07b4-4850-891c-abba6e1a1c8d",
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-columnar-intestine/shot-01.jpg",
+      "caption": "Цилиндрический эпителий (тонкая кишка)"
+    },
+    {
+      "card_id": "feed-admin-3e09528693ef",
+      "card_name": "Эластический хрящ",
+      "image_row_id": "41a1e5bc-1d3f-4606-a07f-eb3bc2eade0f",
+      "image": "library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg",
+      "caption": "Эластический хрящ"
+    },
+    {
+      "card_id": "feed-admin-6cf7a6169d9f",
+      "card_name": "Многослойный переходный (мочевой пузырь)",
+      "image_row_id": "0d9def82-aab1-4790-a344-f3b292c35526",
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-transitional-bladder/shot-01.jpg",
+      "caption": "Многослойный переходный (мочевой пузырь)"
+    },
+    {
+      "card_id": "feed-admin-a58d2d47091c",
+      "card_name": "Многослойный плоский неороговевающий (роговица)",
+      "image_row_id": "6be9198f-d89c-418c-a758-6f0fa0a850d0",
+      "image": "library/lectures/gistologiya/preparaty-bonus/epithelium-nonkeratinized-cornea/shot-01.jpg",
+      "caption": "Многослойный плоский неороговевающий (роговица)"
+    }
+  ],
+  "same_question_groups": [
+    {
+      "card_ids": [
+        "feed-prep-9d6443a5e3",
+        "feed-prep-b30c3a53ef"
+      ],
+      "names": [
+        "Жировые включения",
+        "Жировые включения"
+      ],
+      "images": [
+        "content/5_фотографии препаратов/цитология, эмбриология и общая гистология/2.цитология. липидные включения..jpg",
+        "content/5_фотографии препаратов/цитология, эмбриология и общая гистология/5.соед.тк.жировая ткань..jpg"
+      ],
+      "same_image": false
+    }
+  ]
+}

@@ -4,8 +4,12 @@ import { createPortal } from "react-dom";
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
-import { getTrainerCardImageUrl, getTrainerImageUrl, retryTrainerImage } from "@/lib/api";
+import { getCaptionPoints, getTrainerCardImageUrl, getTrainerImageUrl, retryTrainerImage } from "@/lib/api";
 import { ImageLightbox } from "@/components/media/ImageLightbox";
+import { toCaptionMarks, type CaptionMark } from "@/shared/diagnosticum/caption-marks";
+import { toHotspotMarks } from "@/shared/histology/hotspot-marks";
+import { CaptionMarksLayer } from "@/components/trainers/CaptionMarksLayer";
+import { HotspotLayer } from "@/components/trainers/HotspotLayer";
 
 /** Указатель на изображении: доли 0–1 от ширины/высоты картинки. */
 export type TrainerHotspot = { x: number; y: number; label: string; structure?: string };
@@ -58,10 +62,35 @@ export function TrainerImageViewer({
   const [mounted, setMounted] = useState(false);
   const [activeImageId, setActiveImageId] = useState<string | null>(null);
   const [imageUrls, setImageUrls] = useState<Record<string, string | null>>({});
+  /** П. 30: подписи структур на основном снимке (таблица caption_points). */
+  const [captionMarks, setCaptionMarks] = useState<CaptionMark[]>([]);
+  const [showCaptionMarks, setShowCaptionMarks] = useState(false);
+  /** П. 31: выбранный указатель — подсвечивается на снимке и в легенде. */
+  const [activeSpot, setActiveSpot] = useState<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Подписи читаются только для основного кадра: у дополнительных снимков
+  // своих точек в caption_points нет (ключ таблицы — карточка).
+  useEffect(() => {
+    let alive = true;
+    setCaptionMarks([]);
+    setShowCaptionMarks(false);
+    void getCaptionPoints(id)
+      .then((result) => {
+        if (alive && result?.ok) setCaptionMarks(toCaptionMarks(result.data?.points));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [id]);
+
+  useEffect(() => {
+    setActiveSpot(null);
+  }, [id, activeImageId]);
 
   const load = async (retry = false) => {
     setLoading(true);
@@ -103,6 +132,7 @@ export function TrainerImageViewer({
   const activeSrc = activeImage ? imageUrls[activeImage.id] || null : src;
   const activeHotspots = activeImage ? (activeImage.hotspots || []) : hotspots;
   const activeCaption = activeImage?.caption || "";
+  const hotspotMarks = toHotspotMarks(activeHotspots);
 
   const gallery = images.length ? (
     <div className="flex flex-wrap gap-2">
@@ -132,9 +162,24 @@ export function TrainerImageViewer({
     </div>
   ) : null;
 
+  // П. 30: подписи структур лежат в caption_points и по умолчанию скрыты —
+  // иначе снимок для диагностики сразу выдаёт ответ.
+  const captionToggle =
+    !activeImage && captionMarks.length > 0 ? (
+      <button
+        type="button"
+        onClick={() => setShowCaptionMarks((value) => !value)}
+        aria-pressed={showCaptionMarks}
+        className="w-fit rounded-xl border border-white/30 bg-white/10 px-2 py-1 text-[11px] font-semibold text-white hover:bg-white/20"
+      >
+        {showCaptionMarks ? "Скрыть подписи" : `Показать подписи структур (${captionMarks.length})`}
+      </button>
+    ) : null;
+
   const details = (
     <div className="flex flex-col gap-3 pb-1">
       {gallery}
+      {captionToggle}
       {/* Ф3-02: подпись снимка под изображением — препарат, увеличение, окраска. */}
       {!activeImage && imageCaption ? (
         <figure className="m-0">
@@ -151,17 +196,27 @@ export function TrainerImageViewer({
         </figure>
       ) : null}
       {activeCaption ? <p className="text-xs font-semibold text-white/70">{activeCaption}</p> : null}
-      {activeHotspots.length > 0 ? (
+      {hotspotMarks.length > 0 ? (
         <ol className="grid gap-1 sm:grid-cols-2">
-          {activeHotspots.map((spot, index) => (
-            <li key={index} className="flex gap-1.5 text-[11px] leading-5">
-              <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/80 text-[9px] font-bold text-white">
-                {index + 1}
-              </span>
-              <span>
-                {spot.label}
-                {spot.structure ? <span className="text-white/50"> · {spot.structure}</span> : null}
-              </span>
+          {hotspotMarks.map((spot, position) => (
+            <li key={spot.index}>
+              <button
+                type="button"
+                onClick={() => setActiveSpot(activeSpot === position ? null : position)}
+                aria-pressed={activeSpot === position}
+                className={
+                  "flex w-full gap-1.5 rounded-xl px-1 py-0.5 text-left text-[11px] leading-5 " +
+                  (activeSpot === position ? "bg-white/20 text-white" : "text-white/90 hover:bg-white/10")
+                }
+              >
+                <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/80 text-[9px] font-bold text-white">
+                  {spot.index}
+                </span>
+                <span>
+                  {spot.label}
+                  {spot.structure ? <span className="text-white/50"> · {spot.structure}</span> : null}
+                </span>
+              </button>
             </li>
           ))}
         </ol>
@@ -261,29 +316,22 @@ export function TrainerImageViewer({
     );
   }
 
-  // Указатели рисуются поверх картинки внутри той же сцены, поэтому они
-  // масштабируются и перемещаются вместе с изображением при зуме.
-  const stage = activeHotspots.length ? (
-    <div className="relative">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={activeSrc}
-        alt={title || "Гистологический препарат"}
-        className="block max-h-[calc(100dvh-6.6rem)] max-w-[calc(100vw-1rem)] select-none object-contain sm:max-h-[calc(100dvh-7.1rem)] sm:max-w-[calc(100vw-1.5rem)]"
-        draggable={false}
-      />
-      {activeHotspots.map((spot, index) => (
-        <span
-          key={index}
-          title={spot.label}
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 inline-flex h-5 w-5 items-center justify-center rounded-full border border-white/70 bg-indigo-600/90 text-[10px] font-bold text-white shadow"
-          style={{ left: `${spot.x * 100}%`, top: `${spot.y * 100}%` }}
-        >
-          {index + 1}
-        </span>
-      ))}
-    </div>
-  ) : null;
+  // Указатели и подписи рисуются поверх картинки внутри той же сцены, поэтому
+  // они масштабируются и перемещаются вместе с изображением при зуме.
+  const stage =
+    hotspotMarks.length || (showCaptionMarks && !activeImage && captionMarks.length) ? (
+      <div className="relative">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={activeSrc}
+          alt={title || "Гистологический препарат"}
+          className="block max-h-[calc(100dvh-6.6rem)] max-w-[calc(100vw-1rem)] select-none object-contain sm:max-h-[calc(100dvh-7.1rem)] sm:max-w-[calc(100vw-1.5rem)]"
+          draggable={false}
+        />
+        <HotspotLayer marks={hotspotMarks} active={activeSpot} onSelect={setActiveSpot} />
+        {!activeImage ? <CaptionMarksLayer marks={captionMarks} visible={showCaptionMarks} /> : null}
+      </div>
+    ) : null;
 
   return (
     <ImageLightbox

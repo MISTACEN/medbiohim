@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import { subjectDisplayName } from "@/lib/subjectSlug";
+import { displayName } from "@/lib/displayNames";
 
 /** Человекочитаемые подписи сегментов пути (C9). */
 const SEGMENT_LABELS: Record<string, string> = {
@@ -28,8 +29,9 @@ const SEGMENT_LABELS: Record<string, string> = {
   attestations: "Аттестации",
   tutor: "AI-тьютор",
   practice: "База вопросов",
-  // У-316: под /tests/preparation/<id> крошка показывала сырой `preparation`.
-  preparation: "Подготовка",
+  // У-316: под /tests/preparation/<id> крошка показывала сырой `preparation`;
+  // служебные ключи (preparation, supabase, histology…) берём из общего словаря.
+
   // /labs/game: было «labs / game» латиницей — это игровой модуль практикума.
   labs: "Лабораторные",
   game: "Игра",
@@ -59,6 +61,10 @@ const SEGMENT_LABELS: Record<string, string> = {
 
 function segmentLabel(segment: string, parent?: string): string | null {
   if (SEGMENT_LABELS[segment]) return SEGMENT_LABELS[segment];
+  // У-316: служебный ключ (preparation, supabase, histology…) — название из словаря
+  // либо скрыть сегмент, если ключ технический и показывать его нельзя.
+  const named = displayName(segment);
+  if (named !== segment) return named || null;
   // B-154: сегмент-слаг предмета показывался как `histology`. Для /subjects/<slug>
   // берём человеческое название из того же словаря, что и каталог.
   if (parent === "subjects") {
