@@ -3,6 +3,7 @@
 import { Check, CheckCircle2, Plus, Trash2, X } from "lucide-react";
 
 import { Button, Modal } from "@/components/ui";
+import { QuestionVersions } from "@/components/admin/QuestionVersions";
 import { QUESTION_TYPES, OPTION_TYPES, MATCH_TYPES } from "./model";
 import type { QuestionDraft } from "./model";
 import type { TestQuestionsController } from "./useTestQuestions";
@@ -174,6 +175,13 @@ export function TestQuestionModal({ page, draft }: Props) {
             ))}
           </select>
         </div>
+
+        {/* У-804: история версий и откат — только у уже сохранённого вопроса. */}
+        {draft.id && (
+          <div className="mt-4">
+            <QuestionVersions questionId={draft.id} />
+          </div>
+        )}
 
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setDraft(null)}>Отмена</Button>

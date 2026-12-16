@@ -3,6 +3,7 @@ import type { Env } from "../../env";
 import { fail, requestId } from "../../lib/response";
 import type { AuthVariables } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
+import { QUESTION_VERSION_FIELDS } from "../../lib/question-versions";
 
 export type ParityApp = Hono<{ Bindings: Env; Variables: AuthVariables }>;
 
@@ -12,7 +13,9 @@ export const MANAGERS = ["admin", "moderator"];
 export const ADMIN_ONLY = ["admin"];
 export const CONTENT_MODERATORS = ["admin", "moderator"];
 export const VERSION_FIELDS: Record<string, string[]> = {
-  questions: ["subject_id", "module_id", "topic_id", "type", "text", "answer", "options", "difficulty", "is_published", "archived_at", "source_key"],
+  // У-804: вместе с формулировкой/вариантами/эталоном версия вопроса хранит и
+  // критерии проверки (answer_pattern, solution_steps) — откат их тоже возвращает.
+  questions: [...QUESTION_VERSION_FIELDS],
   tests: ["subject_id", "module_id", "topic_id", "title", "time_limit_sec", "max_attempts", "is_published", "archived_at", "source_key", "order_index"],
   materials: ["subject_id", "module_id", "topic_id", "type", "title", "file_id", "external_url", "content_html", "order_index", "is_published", "source_key"],
 };

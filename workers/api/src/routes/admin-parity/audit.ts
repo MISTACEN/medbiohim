@@ -1,6 +1,7 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { ADMIN_ONLY, UUID, VERSION_FIELDS, dbFor, gate, recordVersion, responseError } from "./shared";
+import { rollbackQuestionPatch } from "../../lib/question-versions";
 import type { ParityApp } from "./shared";
 
 export function registerAudit(parity: ParityApp) {
@@ -127,8 +128,14 @@ parity.post("/db/audit/:id/rollback", requireAuth, async (c) => {
     if (readError) throw readError;
     if (!current) return responseError(c, rid, 404, "NOT_FOUND", "Исходная запись отсутствует; автоматическое восстановление удалённых строк отключено");
     await recordVersion(db, table, rowId, current, user.id, "admin_rollback");
-    const patch: Record<string, unknown> = {};
-    for (const key of VERSION_FIELDS[table]) if (Object.prototype.hasOwnProperty.call(version.data, key)) patch[key] = version.data[key];
+    // У-804: у вопроса откатываем ровно колонки версии (включая критерии
+    // answer_pattern/solution_steps), чужие ключи снимка в UPDATE не берём.
+    const patch: Record<string, unknown> = table === "questions"
+      ? rollbackQuestionPatch(version.data)
+      : {};
+    if (table !== "questions") {
+      for (const key of VERSION_FIELDS[table]) if (Object.prototype.hasOwnProperty.call(version.data, key)) patch[key] = version.data[key];
+    }
     if (table === "materials") patch.updated_at = new Date().toISOString();
     const { data, error } = await db.from(table).update(patch).eq("id", rowId).select("id").maybeSingle();
     if (error) throw error;

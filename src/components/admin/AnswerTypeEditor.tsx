@@ -11,6 +11,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { adminUpdateBankQuestion } from "@/lib/api";
+import { QuestionVersions } from "@/components/admin/QuestionVersions";
 import { describeApiError } from "@/lib/errors";
 
 export type BankQuestionForEditor = {
@@ -100,6 +101,16 @@ export default function AnswerTypeEditor({ question, onSaved }: {
 
   if (!question) return <p className="text-sm text-slate-500">Выберите вопрос слева.</p>;
 
+  // У-804: то, что сейчас в форме, — чтобы панель версий показала diff правок до сохранения.
+  const pendingSnapshot = {
+    type,
+    text: question.text,
+    answer: type === "mcq" ? String(question.answer || "") : answer,
+    options: Array.isArray(question.options) ? question.options : [],
+    answer_pattern: type === "short_answer" ? { any_order: anyOrder } : null,
+    solution_steps: type === "long_answer" ? textToSteps(stepsText) : null,
+  };
+
   return (
     <div className="space-y-3">
       <p className="text-sm text-slate-700">{String(question.text).replace(/<[^>]*>/g, " ")}</p>
@@ -153,6 +164,14 @@ export default function AnswerTypeEditor({ question, onSaved }: {
       <button type="button" onClick={() => void save()} disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50" data-testid="save-answer-type">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Сохранить
       </button>
+
+      {/* У-804: версии вопроса (формулировка, эталон, критерии) и откат. */}
+      <QuestionVersions
+        questionId={question.id}
+        baseline={question as unknown as Record<string, unknown>}
+        pending={pendingSnapshot}
+        onRestored={() => onSaved?.()}
+      />
     </div>
   );
 }

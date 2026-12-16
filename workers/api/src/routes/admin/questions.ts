@@ -1,7 +1,11 @@
 import { requireAuth } from "../../middleware/auth";
 import { fail, ok, requestId } from "../../lib/response";
 import { createServiceClient } from "../../lib/supabase";
-import { CONTENT_MODERATORS, QUESTION_FIELDS, UUID, bodyJson, error, gate, pick, validText, type AdminApp } from "./shared";
+import { diffQuestion, snapshotQuestion } from "../../lib/question-versions";
+import { CONTENT_MODERATORS, QUESTION_FIELDS, STRICT_ADMINS, UUID, bodyJson, error, gate, pick, validText, type AdminApp } from "./shared";
+
+/** Колонки вопроса, из которых складывается версия (снимок) вопроса. */
+const QUESTION_VERSION_SELECT = "id,subject_id,module_id,topic_id,type,text,answer,options,answer_pattern,solution_steps,difficulty,is_published,source_key,archived_at";
 
 /**
  * Банк экзаменационных вопросов и редактор банка вопросов.
@@ -212,7 +216,9 @@ export function registerQuestions(admin: AdminApp) {
         for (let attempt = 0; attempt < 3; attempt += 1) {
           const insertVersion = (client: any) => client.from("content_versions").insert({
             table_name: "questions", row_key: { id }, version_no: candidate,
-            data: current, source: "admin_ui", actor_user_id: c.get("user").id,
+            // У-804: снимок канонический — формулировка, варианты, эталон и
+            // критерии проверки (answer_pattern, solution_steps).
+            data: snapshotQuestion(current), source: "admin_ui", actor_user_id: c.get("user").id,
             ...(changeNote ? { note: changeNote } : {}),
           });
           let versionWrite = await insertVersion(scoped);
@@ -251,5 +257,68 @@ export function registerQuestions(admin: AdminApp) {
         ...(versionNo ? {} : { version_error: versionErrorText }),
       }, rid));
     } catch (dbError) { console.error("[admin]", dbError); return error(c, rid, 503, "DB_ERROR", "Не удалось выполнить операцию с вопросом"); }
+  });
+
+  /**
+   * У-804: история версий одного вопроса — снимки из content_versions и готовый
+   * diff «версия → сейчас» (формулировка, варианты, эталон, критерии проверки).
+   * Откат — существующий POST /admin/db/audit/:id/rollback (только администратор),
+   * поэтому и чтение истории админское: модератор видит 403 и понятное сообщение.
+   */
+  admin.get("/questions/:id/versions", requireAuth, async (c) => {
+    const rid = requestId(), db = c.get("supabase"), id = (c.req.param("id") ?? "");
+    if (!await gate(c, STRICT_ADMINS)) return;
+    if (!UUID.test(id)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный ID вопроса");
+    const limit = Math.max(1, Math.min(50, Number(c.req.query("limit") || 20)));
+    try {
+      const service = createServiceClient(c.env);
+      const readCurrent = (client: any) => client.from("questions").select(QUESTION_VERSION_SELECT).eq("id", id).maybeSingle();
+      let currentResult = await readCurrent(db);
+      if ((currentResult.error || !currentResult.data) && service) currentResult = await readCurrent(service);
+      if (currentResult.error) return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось загрузить вопрос");
+      if (!currentResult.data) return error(c, rid, 404, "NOT_FOUND", "Вопрос не найден");
+      const currentSnapshot = snapshotQuestion(currentResult.data);
+
+      const readVersions = (client: any) => client.from("content_versions")
+        .select("id,version_no,source,actor_user_id,created_at,note,data")
+        .eq("table_name", "questions").eq("row_key->>id", id)
+        .order("version_no", { ascending: false }).limit(limit);
+      let versionsResult = await readVersions(db);
+      if (versionsResult.error && service) versionsResult = await readVersions(service);
+      if (versionsResult.error) return error(c, rid, 503, "DB_UNAVAILABLE", "Журнал версий вопроса недоступен");
+      const rows = versionsResult.data || [];
+
+      // В журнале только id автора — администратору нужно имя.
+      const actorIds = [...new Set(rows.map((row: any) => String(row?.actor_user_id || "")).filter(Boolean))];
+      const actors: Record<string, string> = {};
+      if (actorIds.length) {
+        const readPeople = (client: any) => client.from("users").select("id,email,full_name").in("id", actorIds).limit(200);
+        let peopleResult = await readPeople(db);
+        if (peopleResult.error && service) peopleResult = await readPeople(service);
+        for (const person of peopleResult.data || []) {
+          actors[String((person as any).id)] = String((person as any).full_name || (person as any).email || "");
+        }
+      }
+
+      const items = rows.map((row: any) => {
+        const snapshot = snapshotQuestion(row?.data && typeof row.data === "object" ? row.data : {});
+        return {
+          id: row.id,
+          version_no: row.version_no ?? null,
+          source: row.source || null,
+          actor_user_id: row.actor_user_id || null,
+          actor_name: actors[String(row.actor_user_id || "")] || null,
+          created_at: row.created_at || null,
+          note: row.note || null,
+          published: snapshot.is_published === true,
+          restorable: Boolean(row?.data && typeof row.data === "object" && !Array.isArray(row.data)),
+          changes: diffQuestion(snapshot, currentSnapshot),
+        };
+      });
+      return c.json(ok({ items, total: items.length, current: currentSnapshot }, rid));
+    } catch (dbError) {
+      console.error("[admin:question-versions]", dbError);
+      return error(c, rid, 503, "DB_UNAVAILABLE", "Журнал версий вопроса недоступен");
+    }
   });
 }
