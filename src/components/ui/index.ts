@@ -44,3 +44,4 @@ export { GlobalLoadingBar } from "./GlobalLoadingBar";
 export { RadialProgress } from "./RadialProgress";
 export { ServiceNoticeBanner } from "./ServiceNoticeBanner";
 export { Confetti } from "./Confetti";
+export { PrintButton } from "./PrintButton";

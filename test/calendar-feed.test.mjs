@@ -27,7 +27,8 @@ async function loadModule(relativePath, dependencies = {}) {
 }
 
 const ical = await loadModule("../workers/api/src/lib/ical.ts");
-const feed = await loadModule("../workers/api/src/lib/calendar-feed.ts", { "./ical": ical });
+const icsAlarm = await loadModule("../workers/api/src/lib/ics-alarm.ts");
+const feed = await loadModule("../workers/api/src/lib/calendar-feed.ts", { "./ical": ical, "./ics-alarm": icsAlarm });
 
 const ENTRY = {
   id: "a1000001-0000-4000-8000-000000000001",
