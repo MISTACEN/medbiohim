@@ -60,7 +60,7 @@ async function loadDeadline(supabase: any, sessionId: string): Promise<string | 
   try {
     const { data: session } = await supabase
       .from("test_preparation_sessions")
-      .select("test_id,status,started_at")
+      .select("test_id,status,started_at,experience,question_snapshot")
       .eq("id", sessionId)
       .maybeSingle();
     if (!session?.test_id || !session.started_at) return null;
@@ -71,7 +71,15 @@ async function loadDeadline(supabase: any, sessionId: string): Promise<string | 
       .select("time_limit_sec")
       .eq("id", String(session.test_id))
       .limit(1);
-    const limit = Number(testRows?.[0]?.time_limit_sec || 0);
+    let limit = Number(testRows?.[0]?.time_limit_sec || 0);
+    // У-780: в контрольном режиме и на экзамене таймер обязателен — если у теста
+    // лимит не задан, даём минуту на вопрос (не меньше 5 минут). В тренировке
+    // без лимита дедлайна по-прежнему нет.
+    const strict = session.experience === "control" || session.experience === "exam";
+    if ((!Number.isFinite(limit) || limit <= 0) && strict) {
+      const count = Array.isArray(session.question_snapshot) ? session.question_snapshot.length : 0;
+      limit = Math.max(300, Math.min(180 * 60, count * 60));
+    }
     if (!Number.isFinite(limit) || limit <= 0) return null;
     return new Date(started + limit * 1000).toISOString();
   } catch (error) {
