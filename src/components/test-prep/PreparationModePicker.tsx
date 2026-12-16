@@ -10,13 +10,14 @@
  */
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   BookOpenCheck,
   Check,
   ClipboardCheck,
   GraduationCap,
+  Link2,
   ListOrdered,
   Loader2,
   Play,
@@ -28,6 +29,7 @@ import { InlineBank } from "@/components/test-prep/InlineBank";
 import { useMistakeCount } from "@/components/test-prep/useMistakeCount";
 import type { Experience } from "@/components/test-prep/view";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
+import { buildDeepLink, describeDeepLink, parseDeepLink } from "@/lib/test-prep/deep-link";
 
 type Option = {
   id: Experience;
@@ -72,15 +74,50 @@ const COUNTS = [10, 20, 50];
 
 export function PreparationModePicker({ page }: { page: PreparationController }) {
   const { loading, error, meta, limit, setLimit, startExperience, id, returnHref } = page;
-  const [experience, setExperience] = useState<Experience>("prepare");
+  const searchParams = useSearchParams();
+  const deepLink = parseDeepLink(searchParams);
+  const [experience, setExperience] = useState<Experience>(deepLink.experience ?? "prepare");
   const [wholeBank, setWholeBank] = useState(false);
   /**
    * У-818: прогон только по вопросам, где мой последний ответ неверен.
    * `?only=wrong` приходит из разбора попытки — тогда повтор включён сразу.
    */
-  const onlyFromLink = useSearchParams().get("only") === "wrong";
+  const onlyFromLink = searchParams.get("only") === "wrong";
   const [onlyMistakes, setOnlyMistakes] = useState(onlyFromLink);
+  const [copied, setCopied] = useState(false);
   const mistakeCount = useMistakeCount(String(id), page.user?.groupId ?? null, !page.authLoading && Boolean(page.user));
+  // Deep link (У-784): объём из ссылки подставляем в контроллер один раз.
+  useEffect(() => {
+    if (deepLink.count != null && deepLink.count !== limit) setLimit(deepLink.count);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deepLink.count]);
+  // Плашка «Ссылка скопирована» сама гаснет — через пару секунд её нет.
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  const deepLinkTitles = Object.fromEntries(OPTIONS.map((option) => [option.id, option.title])) as Record<Experience, string>;
+  const deepLinkBanner = deepLink.experience || deepLink.count != null
+    ? describeDeepLink(deepLink.experience, deepLink.count, deepLinkTitles)
+    : null;
+  async function copyDeepLink() {
+    const url = buildDeepLink(String(id), experience, limit, typeof window !== "undefined" ? window.location.origin : undefined);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        return;
+      }
+    } catch {
+      // Буфер недоступен (приватный режим, без HTTPS) — пробуем fallback ниже.
+    }
+    try {
+      window.prompt?.("Ссылка для группы — скопируйте вручную:", url);
+    } catch {
+      // Всё пропало — оставляем экран без подсказки.
+    }
+  }
   // Банк грузится только после раскрытия: пока он не нужен, экран запуска
   // не тянет список из сотен вопросов.
   const [bankOpen, setBankOpen] = useState(false);
@@ -113,6 +150,13 @@ export function PreparationModePicker({ page }: { page: PreparationController })
         </p>
       </header>
 
+      {deepLinkBanner && (
+        <p className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-semibold text-[var(--muted)]">
+          <Link2 className="h-3.5 w-3.5 shrink-0 text-[var(--primary)]" />
+          Настройка из ссылки: <span className="font-bold text-[var(--text)]">{deepLinkBanner}</span>
+        </p>
+      )}
+
       {error && (
         <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-4 text-sm text-[var(--status-critical-fg)]">
           {error}
@@ -120,8 +164,22 @@ export function PreparationModePicker({ page }: { page: PreparationController })
       )}
 
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-sm sm:p-4">
-        <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-[var(--text)]">
-          <Settings2 className="h-4 w-4 text-[var(--primary)]" /> Режим
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-extrabold text-[var(--text)]">
+          <span className="flex items-center gap-2">
+            <Settings2 className="h-4 w-4 text-[var(--primary)]" /> Режим
+          </span>
+          <button
+            type="button"
+            onClick={copyDeepLink}
+            className="ml-auto inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-bold text-[var(--muted)] transition hover:border-[var(--primary)] hover:text-[var(--text)]"
+          >
+            <Link2 className="h-4 w-4" /> Ссылка для группы
+          </button>
+          {copied && (
+            <span role="status" className="ml-auto w-full text-right text-xs font-semibold text-[var(--status-ok-fg)]">
+              Ссылка скопирована
+            </span>
+          )}
         </div>
         <div role="radiogroup" aria-label="Режим прохождения" className="grid gap-2 sm:grid-cols-2">
           {OPTIONS.map(({ id: value, title, short, desc, Icon }) => {

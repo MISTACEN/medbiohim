@@ -16,6 +16,7 @@ import {
 import { createSaveQueue } from "@/lib/offline-answers";
 import { describeApiError } from "@/lib/errors";
 import { clampNavIndex, isNavLocked } from "@/lib/test-prep/nav-lock";
+import { parseDeepLink } from "@/lib/test-prep/deep-link";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { correctKeys, sameSet, selectedKeys, toggleSelection } from "@/components/test-prep/answers";
@@ -52,10 +53,9 @@ export function usePreparation() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [mode, setMode] = useState<PreparationMode | null>(null);
-  const [limit, setLimit] = useState(10);
+  const [limit, setLimit] = useState(() => parseDeepLink(search).count ?? 10);
   const [bankProgress, setBankProgress] = useState<any>(null);
-  // Группы тем с сервера (полный проход): порядок и названия уже посчитаны
-  // там, клиенту остаётся разложить по ним вопросы сессии.
+  // Группы тем с сервера: порядок и названия посчитаны на сервере, клиент раскладывает вопросы.
   const [serverGroups, setServerGroups] = useState<ServerTopicGroup[] | null>(null);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
   // FA11: дедлайн попытки отдаёт сервер (started_at + time_limit_sec теста).
