@@ -259,6 +259,7 @@ export const endpoints = {
     fixRevert: (id: string): string => `/staff/fixes/${enc(id)}/revert`,
     topicsMerge: (): string => "/staff/topics/merge",
     notifications: (): string => "/notifications",
+    notificationsUnread: (): string => "/notifications/unread",
     notificationsRead: (): string => "/notifications/read",
   },
 

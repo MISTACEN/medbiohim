@@ -23,15 +23,38 @@ function error(c: any, rid: string, message: string) {
 
 notifications.get("/", requireAuth, async (c) => {
   const rid = requestId();
+  const userId = c.get("user").id;
   const { data, error: readError } = await dbFor(c)
     .from("notifications")
     .select("*")
-    .eq("user_id", c.get("user").id)
+    .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(50);
   if (readError) return error(c, rid, "Уведомления недоступны");
-  const unread = (data || []).filter((row: any) => !row.read_at).length;
-  return c.json(ok({ items: data || [], unread }, rid));
+  // Счётчик — по всей таблице пользователя, а не по последним 50: иначе у
+  // накопившего сотни уведомлений «непрочитано» показывало бы максимум 50.
+  const { count, error: countError } = await dbFor(c)
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .is("read_at", null);
+  if (countError) return error(c, rid, "Уведомления недоступны");
+  return c.json(ok({ items: data || [], unread: count || 0 }, rid));
+});
+
+/**
+ * Лёгкий счётчик непрочитанного (У-808): только count, без строк — для
+ * значка в центре уведомлений и будущих опросов.
+ */
+notifications.get("/unread", requireAuth, async (c) => {
+  const rid = requestId();
+  const { count, error: countError } = await dbFor(c)
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", c.get("user").id)
+    .is("read_at", null);
+  if (countError) return error(c, rid, "Уведомления недоступны");
+  return c.json(ok({ unread: count || 0 }, rid));
 });
 
 notifications.post("/read", requireAuth, async (c) => {

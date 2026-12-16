@@ -23,6 +23,7 @@ import {
   Layers,
   ClipboardList,
   Settings,
+  Bell,
   Bookmark,
   HelpCircle,
   Info,
@@ -71,6 +72,7 @@ export const MORE_NAV: SiteNavItem[] = [
 export const ACCOUNT_NAV: SiteNavItem[] = [
   { href: "/teacher", label: "Кабинет преподавателя", short: "Кабинет", icon: ClipboardList, teacherOnly: true },
   { href: "/group", label: "Кабинет старосты", icon: Users, starostaOnly: true, moduleKey: "group" },
+  { href: "/notifications", label: "Уведомления", icon: Bell },
   { href: "/settings", label: "Настройки", short: "Профиль", icon: Settings },
   { href: "/changelog", label: "Что нового", icon: Sparkles },
   { href: "/bookmarks", label: "Закладки", icon: Bookmark },

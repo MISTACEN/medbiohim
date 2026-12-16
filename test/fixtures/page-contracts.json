@@ -966,6 +966,13 @@
       "maxRequests": 35,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/notifications": {
+      "page": "src/app/notifications/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "У-808: новый центр уведомлений — зафиксировано 9 (auth+staff через AuthProvider и модуль уведомлений; списка/отметки прочтения хватает на 2 вызова)"
     }
   }
 }
