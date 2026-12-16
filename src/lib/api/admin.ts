@@ -58,12 +58,13 @@ export async function adminDatabaseSql(id: string, sql: string, confirmed = fals
   }) as any;
 }
 
-export async function adminDbAudit(params: { limit?: number; offset?: number; table?: string; source?: string } = {}): Promise<any> {
+export async function adminDbAudit(params: { limit?: number; offset?: number; table?: string; source?: string; row_id?: string } = {}): Promise<any> {
   const search = new URLSearchParams();
   if (params.limit) search.set("limit", String(params.limit));
   if (params.offset) search.set("offset", String(params.offset));
   if (params.table) search.set("table", params.table);
   if (params.source) search.set("source", params.source);
+  if (params.row_id) search.set("row_id", params.row_id);
   return api(endpoints.admin.dbAudit(search.toString() || undefined)) as any;
 }
 export async function adminDbAuditVersion(id: string): Promise<any> { return api(endpoints.admin.dbAuditVersion(id)) as any; }

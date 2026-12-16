@@ -60,6 +60,8 @@ export default function AnswerTypeEditor({ question, onSaved }: {
   const [anyOrder, setAnyOrder] = useState(false);
   const [stepsText, setStepsText] = useState("");
   const [note, setNote] = useState("");
+  // У-791: «и почему» — необязательная причина правки, уходит в журнал версий.
+  const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
     setAnyOrder(question.answer_pattern?.any_order === true);
     setStepsText(stepsToText(question.solution_steps));
     setNote("");
+    setReason("");
   }, [question]);
 
   async function save() {
@@ -84,6 +87,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
     };
     if (type === "short_answer") payload.answer_pattern = { any_order: anyOrder };
     if (type === "long_answer") payload.solution_steps = textToSteps(stepsText);
+    if (reason.trim()) payload.change_note = reason.trim().slice(0, 300);
     const result: any = await adminUpdateBankQuestion(question.id, payload);
     setBusy(false);
     if (!result?.ok) {
@@ -132,6 +136,17 @@ export default function AnswerTypeEditor({ question, onSaved }: {
       )}
 
       {type === "mcq" && <p className="text-sm text-slate-500">Варианты и эталон не меняются — здесь только тип.</p>}
+
+      <label className="block text-sm font-semibold">Причина правки (в журнал версий)
+        <input
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+          maxLength={300}
+          className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border)] px-3"
+          placeholder="Например: опечатка в эталоне, уточнили формулировку"
+          data-testid="change-note"
+        />
+      </label>
 
       {note && <p className="text-sm text-slate-700">{note}</p>}
 

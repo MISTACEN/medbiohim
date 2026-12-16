@@ -18,6 +18,7 @@ export function AuditPanel() {
   const panel = useAuditPanel();
   const {
     rows, total, offset, table, setTable,
+    rowId, setRowId,
     rollbackTables, loading, error, ok, details, busy,
     dialog, load, openDetail, rollback,
   } = panel;
@@ -44,10 +45,10 @@ export function AuditPanel() {
             История версий вопросов, тестов и материалов: кто менял, что изменилось и откат в один шаг.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <select
             value={table}
-            onChange={(e) => { setTable(e.target.value); void load(e.target.value, 0); }}
+            onChange={(e) => { setTable(e.target.value); void load(e.target.value, 0, rowId); }}
             aria-label="Фильтр по типу контента"
             className="rounded-xl border px-3 py-2 text-sm"
           >
@@ -56,7 +57,17 @@ export function AuditPanel() {
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
-          <button type="button" className="btn-secondary" disabled={loading} onClick={() => void load(table, offset)}>
+          {/* У-791: история одного объекта — вставьте id строки (например, вопроса). */}
+          <input
+            value={rowId}
+            onChange={(e) => setRowId(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") void load(table, 0, rowId); }}
+            placeholder="ID объекта (необязательно)"
+            aria-label="ID объекта"
+            className="w-64 rounded-xl border px-3 py-2 text-sm"
+            data-testid="audit-row-id"
+          />
+          <button type="button" className="btn-secondary" disabled={loading} onClick={() => void load(table, offset, rowId)}>
             {loading ? "Обновляем…" : "Обновить"}
           </button>
         </div>
@@ -108,6 +119,7 @@ export function AuditPanel() {
                       <td className="px-3 py-2">
                         <div>{row.actor_name || "неизвестно"}</div>
                         <div className="text-xs text-slate-500">{AUDIT_SOURCE_LABEL[String(row.source)] || row.source || "—"}</div>
+                        {row.note && <div className="mt-0.5 max-w-[240px] text-xs text-slate-600" title={row.note}>«{row.note}»</div>}
                       </td>
                       <td className="px-3 py-2 text-right">
                         <div className="flex justify-end gap-2">
@@ -145,6 +157,11 @@ export function AuditPanel() {
                               </p>
                             ) : (
                               <div className="space-y-1">
+                                {detail.version?.note && (
+                                  <p className="text-xs text-slate-700" data-testid="audit-note">
+                                    <span className="font-semibold">Причина правки:</span> {detail.version.note}
+                                  </p>
+                                )}
                                 <AuditDiffTable detail={detail} />
                                 {detail.truncated && (
                                   <p className="text-[11px] text-slate-500">Длинные значения показаны сокращённо.</p>

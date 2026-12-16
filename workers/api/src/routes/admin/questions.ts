@@ -78,6 +78,9 @@ export function registerQuestions(admin: AdminApp) {
     const type = String(input?.type || "");
     const text = String(input?.text || "").trim();
     const answer = input?.answer == null ? "" : String(input.answer);
+    // У-791: «и почему» — необязательная причина правки, уходит в журнал версий
+    // рядом со снимком (content_versions.note). Длинную молча режем до 300 знаков.
+    const changeNote = input?.change_note == null ? null : String(input.change_note).trim().slice(0, 300) || null;
     let options = input?.options;
     if (!validText(text, 30000)) return error(c, rid, 422, "VALIDATION_ERROR", "Текст вопроса обязателен");
     // Тип — enum question_type в таблице questions: значений "multiple"/"short"
@@ -210,6 +213,7 @@ export function registerQuestions(admin: AdminApp) {
           const insertVersion = (client: any) => client.from("content_versions").insert({
             table_name: "questions", row_key: { id }, version_no: candidate,
             data: current, source: "admin_ui", actor_user_id: c.get("user").id,
+            ...(changeNote ? { note: changeNote } : {}),
           });
           let versionWrite = await insertVersion(scoped);
           if (versionWrite.error && service) versionWrite = await insertVersion(service);

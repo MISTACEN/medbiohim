@@ -11,15 +11,21 @@ parity.get("/db/audit", requireAuth, async (c) => {
   const offset = Math.max(0, Number(c.req.query("offset") || 0));
   const table = String(c.req.query("table") || "").trim();
   const source = String(c.req.query("source") || "").trim().slice(0, 60);
+  // У-791: история одного объекта — фильтр по id строки (row_key->>id).
+  const rowId = String(c.req.query("row_id") || "").trim();
+  if (rowId && !UUID.test(rowId)) {
+    return responseError(c, rid, 422, "VALIDATION_ERROR", "Некорректный row_id");
+  }
   if (table && !VERSION_FIELDS[table]) {
     return responseError(c, rid, 422, "VALIDATION_ERROR", "Неизвестная таблица журнала версий");
   }
   try {
     const db = dbFor(c);
     let query = db.from("content_versions")
-      .select("id,table_name,row_key,version_no,source,actor_user_id,created_at", { count: "exact" });
+      .select("id,table_name,row_key,version_no,source,actor_user_id,created_at,note", { count: "exact" });
     if (table) query = query.eq("table_name", table);
     if (source) query = query.eq("source", source);
+    if (rowId) query = query.eq("row_key->>id", rowId);
     const { data, count, error } = await query
       .order("created_at", { ascending: false }).range(offset, offset + limit - 1);
     if (error) throw error;
@@ -57,7 +63,7 @@ parity.get("/db/audit/:id", requireAuth, async (c) => {
   try {
     const db = dbFor(c);
     const { data: version, error } = await db.from("content_versions")
-      .select("id,table_name,row_key,version_no,source,actor_user_id,created_at,data")
+      .select("id,table_name,row_key,version_no,source,actor_user_id,created_at,data,note")
       .eq("id", versionId).maybeSingle();
     if (error) throw error;
     if (!version) return responseError(c, rid, 404, "VERSION_NOT_FOUND", "Версия не найдена");
@@ -88,6 +94,7 @@ parity.get("/db/audit/:id", requireAuth, async (c) => {
       version: {
         id: (version as any).id, table_name: table, row_id: rowId || null, version_no: (version as any).version_no,
         source: (version as any).source, actor_user_id: (version as any).actor_user_id, created_at: (version as any).created_at,
+        note: (version as any).note || null,
       },
       fields,
       snapshot: snapshotView,

@@ -17,6 +17,8 @@ export function useAuditPanel() {
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [table, setTable] = useState("");
+  // У-791: история одного объекта (id строки) — необязательный фильтр журнала.
+  const [rowId, setRowId] = useState("");
   const [rollbackTables, setRollbackTables] = useState<string[]>([]);
   // true с первого рендера: иначе до эффекта успевает мигнуть «Записей нет».
   const [loading, setLoading] = useState(true);
@@ -28,9 +30,14 @@ export function useAuditPanel() {
 
   function msg(err = "", good = "") { setError(err); setOk(good); }
 
-  const load = useCallback(async (nextTable: string, nextOffset: number) => {
+  const load = useCallback(async (nextTable: string, nextOffset: number, nextRowId = "") => {
     setLoading(true);
-    const r = await adminDbAudit({ limit: AUDIT_PAGE_SIZE, offset: nextOffset, table: nextTable || undefined });
+    const r = await adminDbAudit({
+      limit: AUDIT_PAGE_SIZE,
+      offset: nextOffset,
+      table: nextTable || undefined,
+      row_id: nextRowId.trim() || undefined,
+    });
     setLoading(false);
     if (!r.ok) return msg(describeApiError(r.error));
     setRows((r.data.items || []) as AuditRow[]);
@@ -72,11 +79,12 @@ export function useAuditPanel() {
     setBusy("");
     if (!r.ok) return msg(describeApiError(r.error));
     msg("", `Версия №${row.version_no} восстановлена`);
-    await load(table, offset);
+    await load(table, offset, rowId);
   }
 
   return {
     rows, total, offset, table, setTable,
+    rowId, setRowId,
     rollbackTables, loading, error, ok, details, busy,
     dialog, load, openDetail, rollback,
   };

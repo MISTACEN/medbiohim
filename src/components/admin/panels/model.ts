@@ -68,10 +68,12 @@ export type AuditRow = {
   actor_user_id?: string | null;
   actor_name?: string | null;
   created_at?: string;
+  /** Причина правки из журнала версий (У-791). */
+  note?: string | null;
 };
 
 export type AuditDetail = {
-  version: { table_name: string; row_id: string | null; version_no?: number; source?: string; created_at?: string };
+  version: { table_name: string; row_id: string | null; version_no?: number; source?: string; created_at?: string; note?: string | null };
   fields: string[];
   snapshot: Record<string, unknown>;
   current: Record<string, unknown> | null;
