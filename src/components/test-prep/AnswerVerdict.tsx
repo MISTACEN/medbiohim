@@ -8,6 +8,7 @@ import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { answerDisplay, optionLabel } from "@/components/test-prep/answers";
 import { SelfCheck, type SelfAssessment } from "@/components/test-prep/SelfCheck";
 import { MatchBreakdown } from "@/components/test-prep/MatchBreakdown";
+import { OralRubricCard } from "@/components/test-prep/OralRubricCard";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 import type { QuestionView } from "@/components/test-prep/view";
 
@@ -131,6 +132,15 @@ export function AnswerVerdict({
               onChoose={(verdict: SelfAssessment) =>
                 void selfAssess(q.id, answers[q.id] || "", verdict === "matched")
               }
+            />
+          ) : null}
+          {/* У-802: разбор устного/развёрнутого ответа по тезисам эталона —
+              что прозвучало, что пропущено, связи и уточняющий вопрос. */}
+          {view.isOpen && view.openKind === "extended" && reference && String(answers[q.id] || "").trim() ? (
+            <OralRubricCard
+              answer={String(answers[q.id] || "")}
+              reference={reference}
+              topic={String(q.text || q.body || "")}
             />
           ) : null}
           {unresolved && !view.selfCheck ? (
