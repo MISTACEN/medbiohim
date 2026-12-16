@@ -238,7 +238,7 @@ export function useSchedulePage() {
     });
     if (r.ok) setHomeworks((prev) => prev.map((x) => (String(x.id) === id ? { ...x, due_date: nextDate, due_at: nextDate } : x)));
     else setError(describeApiError(r.error));
-    setHomeworkBusy(null);
+    setHomeworkBusy(null); return r.ok; // У-202: вызывающий узнаёт, состоялся ли перенос
   }
 
   const homeworkEditable = (h: any) => homeworkIsEditable(h, user?.id);

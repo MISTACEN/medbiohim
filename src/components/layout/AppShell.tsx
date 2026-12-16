@@ -94,6 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             переменной, что и в MobileNav (B-124/B-227). */}
         <main
           id="main"
+          tabIndex={-1}
           data-app-main="nav-safe"
           className="min-h-[calc(100dvh-4rem)] px-3 pb-[calc(var(--bottom-nav-safe)+24px)] pt-3 sm:px-6 sm:pb-[calc(var(--bottom-nav-safe)+24px)] sm:pt-6 md:p-8"
         >

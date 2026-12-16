@@ -30,6 +30,7 @@ import Link from "next/link";
 import { FileText, Loader2, LogIn } from "lucide-react";
 
 import { AgendaTimeline } from "@/components/study/AgendaTimeline";
+import { AsideMore } from "@/components/study/AsideMore";
 import { BadgeCollection } from "@/components/study/BadgeCollection";
 import { DailyCard } from "@/components/study/DailyCard";
 import { DailyGoalCard } from "@/components/study/DailyGoalCard";
@@ -45,6 +46,7 @@ import { RecentActivity } from "@/components/study/RecentActivity";
 import { SrsDueCard } from "@/components/study/SrsDueCard";
 import { StreakHeatmap } from "@/components/study/StreakHeatmap";
 import { StudySummaryHeader } from "@/components/study/StudySummaryHeader";
+import { StudyAiCards } from "@/components/study/StudyAiCards";
 import { TodayPlan } from "@/components/study/TodayPlan";
 import { WeakTopics } from "@/components/study/WeakTopics";
 import {
@@ -108,15 +110,25 @@ export default function StudyPage() {
 
         {hub.ready ? (
           <aside className="space-y-5" aria-label="Сводка и вспомогательные блоки">
-            <div><PresenceBadge presence={aside.presence.data} loading={aside.presence.loading} /></div>
-            <WeakTopics academic={hub.academic} />
-            <SrsDueCard summary={aside.srs.data} loading={aside.srs.loading} />
-            <LeagueCard data={aside.league.data} loading={aside.league.loading} />
-            <RecentActivity items={aside.activity.data ?? []} loading={aside.activity.loading} error={aside.activity.error} />
-            <StreakHeatmap streak={aside.streak.data} loading={aside.streak.loading} />
-            <DailyCard card={aside.card.data} loading={aside.card.loading} />
-            <DailyQuests data={aside.quests.data} loading={aside.quests.loading} />
-            <BadgeCollection data={aside.badges.data} loading={aside.badges.loading} />
+            <AsideMore
+              primary={
+                <>
+                  <div><PresenceBadge presence={aside.presence.data} loading={aside.presence.loading} /></div>
+                  <WeakTopics academic={hub.academic} />
+                  <SrsDueCard summary={aside.srs.data} loading={aside.srs.loading} />
+                  <LeagueCard data={aside.league.data} loading={aside.league.loading} />
+                  <RecentActivity items={aside.activity.data ?? []} loading={aside.activity.loading} error={aside.activity.error} />
+                </>
+              }
+              secondary={
+                <>
+                  <StreakHeatmap streak={aside.streak.data} loading={aside.streak.loading} />
+                  <DailyCard card={aside.card.data} loading={aside.card.loading} />
+                  <DailyQuests data={aside.quests.data} loading={aside.quests.loading} />
+                  <BadgeCollection data={aside.badges.data} loading={aside.badges.loading} />
+                </>
+              }
+            />
           </aside>
         ) : (
           <aside aria-hidden />
@@ -130,10 +142,7 @@ export default function StudyPage() {
       </LazyBelowFold>
 
       <LazyBelowFold label="ИИ-помощники" minHeight={280} className="">
-        <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
-          {hub.ready ? <ExamAgentLazy /> : <div />}
-          <StudyAssistantLazy />
-        </div>
+        <StudyAiCards exam={hub.ready ? <ExamAgentLazy /> : null} assistant={<StudyAssistantLazy />} />
       </LazyBelowFold>
 
       <section id="import" className="scroll-mt-24">

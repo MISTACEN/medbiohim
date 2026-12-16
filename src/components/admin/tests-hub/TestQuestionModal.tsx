@@ -2,7 +2,7 @@
 
 import { Check, CheckCircle2, Plus, Trash2, X } from "lucide-react";
 
-import { Button, Modal } from "@/components/ui";
+import { BackdropLockNote, Button, Modal } from "@/components/ui";
 import { QuestionVersions } from "@/components/admin/QuestionVersions";
 import { QUESTION_TYPES, OPTION_TYPES, MATCH_TYPES } from "./model";
 import type { QuestionDraft } from "./model";
@@ -37,10 +37,10 @@ export function TestQuestionModal({ page, draft }: Props) {
 
         {/* B-224: закрытие по фону отключено, чтобы случайный клик не стёр правки.
             Об этом надо сказать вслед, иначе окно выглядит «залипшим». */}
-        <p className="mt-1 text-xs text-[var(--muted)]">
+        <BackdropLockNote className="mt-1">
           Клик по фону окно не закрывает — изменения сохраняет только «Сохранить».
           Закрыть без сохранения можно крестиком или клавишей Esc.
-        </p>
+        </BackdropLockNote>
 
         {error && <div className="mt-3 rounded-xl bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
 

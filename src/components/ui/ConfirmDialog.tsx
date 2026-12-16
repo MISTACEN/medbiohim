@@ -148,7 +148,7 @@ function UndoToast({ options, onDone }: { options: ConfirmUndoOptions; onDone: (
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-lg"
+      className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-[80] flex -translate-x-1/2 items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 shadow-lg md:bottom-4"
     >
       <span className="text-sm text-[var(--muted)]">{options.message}</span>
       <Button variant="secondary" size="sm" onClick={handleUndo}>

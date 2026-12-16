@@ -251,7 +251,7 @@ export default function ExamAgent() {
                               <p
                                 id={`exam-answer-${item.id}`}
                                 hidden={!expanded}
-                                className="mt-2 whitespace-pre-line rounded-xl bg-slate-50 p-2.5 text-sm leading-6 text-slate-600"
+                                className="mt-2 whitespace-pre-line break-words rounded-xl bg-slate-50 p-2.5 text-sm leading-6 text-slate-600"
                               >
                                 {item.answer}
                               </p>

@@ -13,3 +13,9 @@ export {
   submoduleTab,
 } from "./registry";
 export type { SubjectSubmodule, SubjectSubmoduleTab } from "./registry";
+export {
+  SUBJECTS_MODULE_PARTS,
+  getSubjectModulePart,
+  subjectModuleCoverage,
+} from "./skeleton";
+export type { SubjectModulePart, SubjectModulePartId } from "./skeleton";

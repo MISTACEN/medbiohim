@@ -7,6 +7,7 @@
 import { useState } from "react";
 
 import { CalendarClock, CheckCircle2, ClipboardList, Loader2, Search } from "lucide-react";
+import { useConfirm } from "@/components/ui";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { addDaysYmd, shortDateRu, subjectColor } from "@/components/schedule/utils";
 import type { ScheduleController } from "@/components/schedule/useSchedulePage";
@@ -34,6 +35,9 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
 
   // B-197: перенос меняет срок для всей группы, поэтому спрашиваем подтверждение.
   const [confirmMove, setConfirmMove] = useState<string | null>(null);
+  // У-202: перенос — изменение чужих данных (срок для всей группы), поэтому
+  // после него тост даёт 10 секунд на отмену — вернуть срок обратно.
+  const { undo, toast } = useConfirm();
 
   if (loading || homeworks.length === 0) return null;
 
@@ -102,9 +106,18 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
                     <button
                       type="button"
                       disabled={homeworkBusy === String(h.id)}
-                      onClick={() => {
+                      onClick={async () => {
                         setConfirmMove(null);
-                        void rescheduleHomework(h, 1);
+                        const movedTo = addDaysYmd(due || now.date, 1);
+                        const ok = await rescheduleHomework(h, 1);
+                        if (!ok) return;
+                        undo({
+                          message: `Срок «${h.title}» перенесён на ${shortDateRu(movedTo)}`,
+                          undoLabel: "Вернуть срок",
+                          onUndo: () => {
+                            void rescheduleHomework({ ...h, due_date: movedTo, due_at: movedTo }, -1);
+                          },
+                        });
                       }}
                       className="rounded-xl border border-[var(--primary)] bg-[var(--primary)] px-2 py-1 font-semibold text-white"
                     >
@@ -135,6 +148,7 @@ export function HomeworkPlanner({ schedule }: { schedule: ScheduleController }) 
           })}
         </ul>
       )}
+      {toast}
     </details>
   );
 }

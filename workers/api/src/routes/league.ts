@@ -14,58 +14,17 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { getRedis } from "../lib/redis";
+import { KIND_POINTS, nextTierFor, tierFor, weekStartUtc } from "../lib/league-standings.ts";
 
 const league = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
-/** Вес события в очках: тесты и отработки — дороже, повторения — чаще. */
-const KIND_POINTS: Record<string, number> = {
-  test_finished: 10,
-  assignment_updated: 8,
-  homework_marked: 5,
-  srs_review: 2,
-  lecture_opened: 2,
-  quest_chest: 3,
-  tutor_message: 1,
-};
-
-/** Лиги по порогам очков за неделю (Duolingo-стиль). */
-const TIERS = [
-  { name: "Алмаз", min: 420 },
-  { name: "Платина", min: 260 },
-  { name: "Золото", min: 140 },
-  { name: "Серебро", min: 60 },
-  { name: "Бронза", min: 1 },
-] as const;
+// Шкала (очки, пороги лиг) и границы недели вынесены в lib/league-standings.ts:
+// та же арифметика нужна BFF /study/overview (У-223). Реэкспорт сохраняет
+// прежние импорты `weekStartUtc`/`tierFor` из этого файла.
+export { KIND_POINTS, tierFor, weekStartUtc };
 
 const CACHE_SECONDS = 120;
 const TOP_LIMIT = 50;
-
-/** Понедельник 00:00 UTC текущей недели (единое окно для всех пользователей). */
-export function weekStartUtc(now = new Date()): string {
-  const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const day = date.getUTCDay(); // 0=вс … 6=сб
-  const shift = (day + 6) % 7; // пн = 0
-  date.setUTCDate(date.getUTCDate() - shift);
-  return date.toISOString();
-}
-
-export function tierFor(points: number): { name: string; min: number } | null {
-  for (const tier of TIERS) {
-    if (points >= tier.min) return { name: tier.name, min: tier.min };
-  }
-  return null;
-}
-
-function nextTierFor(points: number): { name: string; min: number } | null {
-  // TIERS идут от старшей к младшей: ближайшая сверху — последняя, чей порог
-  // больше набранных очков. Раньше функция возвращала «Серебро» любому, у кого
-  // есть хотя бы одно очко, и подсказка в интерфейсе врала.
-  let next: { name: string; min: number } | null = null;
-  for (const tier of TIERS) {
-    if (tier.min > points) next = tier;
-  }
-  return next;
-}
 
 type LeaderRow = { user_id: string; name: string; points: number };
 

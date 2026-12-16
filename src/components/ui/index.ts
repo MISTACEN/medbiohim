@@ -31,6 +31,10 @@ export { useConfirm, type ConfirmOptions, type ConfirmUndoOptions } from "./Conf
  *   <ActionFeedback status={status} message="Сохраняю…" nextLabel="Повторить" onNext={reset} />
  */
 export { ActionFeedback, useActionFeedback, type ActionFeedbackProps, type ActionFeedbackStatus } from "./ActionFeedback";
+/** У-200: сценарий действия целиком — подтверждение → спиннер → результат → отмена. */
+export { useActionFlow, type ActionFlow, type ActionFlowResult, type ActionFlowSpec } from "./ActionFlow";
+/** B-224 / У-203: подпись с иконкой «клик по фону окно не закрывает». */
+export { BackdropLockNote } from "./BackdropLockNote";
 export { DataTable, type DataTableColumn } from "./DataTable";
 export { EmptyState } from "./EmptyState";
 export { InlineQuiz, type InlineQuizQuestion } from "./InlineQuiz";

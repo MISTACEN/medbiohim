@@ -469,6 +469,8 @@ export const endpoints = {
     academicState: (): string => "/academic/state",
     academicSync: (): string => "/academic/sync",
     academicAiPlan: (): string => "/academic/ai-plan",
+    /** У-223/У-379: BFF-сводка /study (один запрос вместо пяти ручек). */
+    studyOverview: (query?: string): string => withQuery("/study/overview", query),
     /** Фаза 1: сохранённый план подготовки к событию (src/components/study/PrepPlan.tsx). */
     studyPrepPlan: (eventId?: string): string =>
       withQuery("/study-prep/plan", eventId ? `event=${enc(eventId)}` : undefined),

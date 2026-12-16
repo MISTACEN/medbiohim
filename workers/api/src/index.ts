@@ -12,6 +12,8 @@ import { corsMiddleware } from "./middleware/cors";
 import { securityHeaders } from "./middleware/security";
 import { originGuard } from "./middleware/origin";
 import { fail, requestId } from "./lib/response";
+import { logApiError } from "./lib/api-error-log";
+import { createServiceClient } from "./lib/supabase";
 
 import health from "./routes/health";
 import auth from "./routes/auth";
@@ -32,6 +34,7 @@ import submissions from "./routes/submissions";
 import planner from "./routes/planner";
 import academic from "./routes/academic";
 import studyPrep from "./routes/study-prep";
+import studyOverview from "./routes/study-overview";
 import attendance from "./routes/attendance";
 import lectures from "./routes/lectures";
 import myLectures from "./routes/my-lectures";
@@ -246,6 +249,8 @@ v1.route("/planner", studentOnly(planner));
 v1.route("/academic", gatedModule("academic", academic));
 // Фаза 1: готовность к событию и сохранённый план подготовки по дням.
 v1.route("/study-prep", gatedModule("academic", studyPrep));
+// У-223/У-379: BFF-сводка /study — включается клиентом только по триггеру.
+v1.route("/study", gatedModule("academic", studyOverview));
 v1.route("/attendance", studentOnly(attendance));
 v1.route("/lectures", gatedModule("subjects", lectures));
 // Авторские занятия: пользователь видит и публикует только свои лекции.
@@ -365,6 +370,17 @@ app.notFound((c) => {
 
 app.onError((err, c) => {
   console.error("[medbiohim-api]", err);
+  // Мониторинг ошибок (стр. 128): fire-and-forget в api_error_log. Таблица
+  // создаётся миграцией 20261217130000_api_error_log.sql; до её применения
+  // запись тихо не удаётся и ничего не ломает.
+  void logApiError(createServiceClient(c.env), {
+    route: new URL(c.req.raw.url).pathname,
+    method: c.req.method,
+    status: 500,
+    code: "INTERNAL",
+    requestId: c.res?.headers?.get("x-request-id") || null,
+    message: err instanceof Error ? err.message : String(err),
+  });
   const { body, status } = fail("INTERNAL", "Внутренняя ошибка", 500);
   return c.json(body, status as 500);
 });

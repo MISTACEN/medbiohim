@@ -98,10 +98,13 @@ srs.post("/ensure", requireAuth, async (c) => {
 
     let scopedSubjectId = UUID.test(subjectId) ? subjectId : "";
     if (!scopedSubjectId && subjectSlug) {
+      // У-270: у слага может быть несколько строк `subjects` (дубли) —
+      // берём только активную, иначе SRS-карточки цепляются к пустой строке.
       const { data: subjects, error: subjectError } = await supabase
         .from("subjects")
         .select("id")
         .eq("slug", subjectSlug)
+        .eq("is_active", true)
         .limit(1);
       if (subjectError) throw subjectError;
       scopedSubjectId = String(subjects?.[0]?.id || "");

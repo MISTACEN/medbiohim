@@ -1,0 +1,48 @@
+        <div className="card space-y-3 p-4">
+          {!selected ? (
+            <p className="text-sm text-slate-500">Выберите вопрос слева.</p>
+          ) : (
+            <>
+              <p className="text-sm text-slate-700">{String(selected.text).replace(/<[^>]*>/g, " ")}</p>
+
+              <label className="block text-sm font-semibold">Тип ответа
+                <select value={type} onChange={(event) => setType(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border)] px-3" data-testid="answer-type">
+                  {Object.entries(TYPE_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+
+              {type === "short_answer" && (
+                <>
+                  <label className="block text-sm font-semibold">Эталон (строка цифр или слово)
+                    <input value={answer} onChange={(event) => setAnswer(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border)] px-3" placeholder="234165" data-testid="short-answer" />
+                  </label>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={anyOrder} onChange={(event) => setAnyOrder(event.target.checked)} data-testid="any-order" />
+                    Порядок не важен (сравнивать как множество)
+                  </label>
+                </>
+              )}
+
+              {type === "long_answer" && (
+                <label className="block text-sm font-semibold">Шаги эталона — по строке на шаг: «текст шага | признак1, признак2»
+                  <textarea
+                    value={stepsText}
+                    onChange={(event) => setStepsText(event.target.value)}
+                    rows={7}
+                    className="mt-1 w-full rounded-xl border border-[var(--border)] px-3 py-2 font-mono text-xs"
+                    placeholder={"Секретируют обкладочные клетки | обкладочн, париетальн\nCO2 + H2O → H2CO3 | карбоангидраз"}
+                    data-testid="solution-steps"
+                  />
+                </label>
+              )}
+
+              {type === "mcq" && (
+                <p className="text-sm text-slate-500">Варианты этого вопроса сохранятся как есть; здесь меняется только тип.</p>
+              )}
+
+              <button type="button" onClick={() => void save()} disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50" data-testid="save-answer-type">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Сохранить
+              </button>
+            </>
+          )}
+        </div>

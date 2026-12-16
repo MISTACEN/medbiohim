@@ -74,7 +74,7 @@ export function StudyAssistant() {
       </div>
       {error ? <p className="mt-2 text-sm text-[var(--status-critical-fg)]">{error}</p> : null}
       {answer ? (
-                <div className="mt-3 whitespace-pre-wrap rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-sm leading-relaxed">
+        <div className="mt-3 whitespace-pre-wrap break-words rounded-xl border border-[var(--border)] bg-[var(--background)] px-4 py-3 text-sm leading-relaxed">
           {answer}
           <AnswerSources sources={sources} />
         </div>
