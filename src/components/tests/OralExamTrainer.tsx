@@ -8,6 +8,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ArrowRight, Mic, MicOff, Loader2, RotateCcw, Send } from "lucide-react";
 import { aiOralEvaluate, type OralVerdict } from "@/lib/features-api";
+import { OralRubricCard } from "@/components/test-prep/OralRubricCard";
 import { createSpeechRecognition, speechSupported } from "@/lib/study/speech";
 import { describeApiError } from "@/lib/errors";
 
@@ -168,6 +169,10 @@ export function OralExamTrainer({ questions, subjectTitle }: { questions: OralQu
               <p className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Уточняющий вопрос экзаменатора</p>
               <p className="mt-1 text-sm">{result.verdict.follow_up}</p>
             </div>
+          ) : null}
+          {/* У-802: рубрика по тезисам эталона — что прозвучало, что пропущено. */}
+          {question.answer ? (
+            <OralRubricCard answer={transcript} reference={question.answer} topic={question.text} />
           ) : null}
           <div className="flex flex-wrap gap-2">
             <button
