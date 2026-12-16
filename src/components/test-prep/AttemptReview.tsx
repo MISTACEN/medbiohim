@@ -22,6 +22,7 @@ import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { printAttemptPdf } from "@/lib/tests/exportAttempt";
+import { LatinText } from "@/components/latin/LatinText";
 
 type ReviewOption = { key: string; label: string; correct?: boolean };
 type ReviewQuestion = {
@@ -161,7 +162,7 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
         <article key={q.id} className="card space-y-3 p-5">
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-base font-semibold">
-              {index + 1}. {q.text}
+              {index + 1}. <LatinText text={q.text} />
             </h2>
             <span
               className="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"
