@@ -520,6 +520,7 @@ export const endpoints = {
     srsReview: (): string => "/srs/review",
     srsCards: (query?: string): string => withQuery("/srs/cards", query),
     srsCard: (id: string): string => `/srs/cards/${enc(id)}`,
+    srsExamPlan: (query?: string): string => withQuery("/srs/exam-plan", query),
     aiProviders: (): string => "/ai/providers",
     aiConversations: (): string => "/ai/conversations",
     aiConversation: (id: string): string => `/ai/conversations/${enc(id)}`,
