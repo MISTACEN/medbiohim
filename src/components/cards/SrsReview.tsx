@@ -24,6 +24,7 @@ import { describeApiError } from "@/lib/errors";
 import { isQueuedResponse, pendingWrites, submitOrQueue } from "@/lib/offline";
 import { CardText } from "@/components/cards/CardText";
 import { SrsCardImage } from "@/components/cards/SrsCardImage";
+import { SrsPersonalCardForm } from "@/components/cards/SrsPersonalCardForm";
 import {
   SrsCardEditor, SrsCardMenu, SrsDeleteConfirm, SrsHardCounter, SrsHardEmpty, SrsHardToggle, SrsRatingBar,
   type Rating,
@@ -89,9 +90,6 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
   /** Режим «только трудные»: ease < 2.0, срывы или давняя просрочка. */
   const [hardOnly, setHardOnly] = useState(hardFromUrl);
   const [hard, setHard] = useState<{ count: number; total: number } | null>(null);
-  const [front, setFront] = useState("");
-  const [back, setBack] = useState("");
-  const [adding, setAdding] = useState(false);
 
   // Действия с личной карточкой: меню, инлайн-подтверждение удаления и правка.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -345,17 +343,6 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     focusCardAfterRating.current = true;
   }
 
-  async function addPersonal() {
-    if (!front.trim() || adding) return;
-    setAdding(true); setError(null);
-    const res = await srsAddCard({ front: front.trim(), back: back.trim(), subject_slug: subjectSlug || fromUrl || undefined });
-    setAdding(false);
-    if (!res.ok) { setError(describeApiError(res.error)); return; }
-    setFront(""); setBack("");
-    setNotice("Карточка добавлена.");
-    await refresh(subjectSlug || fromUrl || undefined, "personal", hardOnly);
-  }
-
   if (loading) {
     return (
       <div className="flex items-center gap-2 p-8 text-[var(--muted)]">
@@ -482,14 +469,14 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
       </div>
 
       {scope === "personal" && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
-          <div className="mb-3 text-sm font-semibold">Создать личную карточку</div>
-          <div className="grid gap-2">
-            <textarea id="srs-personal-front" value={front} onChange={(e) => setFront(e.target.value)} placeholder="Вопрос / термин" className="min-h-20 rounded-xl border px-3 py-2 text-sm" />
-            <textarea value={back} onChange={(e) => setBack(e.target.value)} placeholder="Ответ / определение" className="min-h-20 rounded-xl border px-3 py-2 text-sm" />
-            <button type="button" disabled={adding || !front.trim()} onClick={() => void addPersonal()} className="btn-primary">{adding ? "Сохраняем…" : "Добавить карточку"}</button>
-          </div>
-        </div>
+        <SrsPersonalCardForm
+          subjectSlug={subjectSlug || fromUrl || undefined}
+          onError={setError}
+          onAdded={async () => {
+            setNotice("Карточка добавлена.");
+            await refresh(subjectSlug || fromUrl || undefined, "personal", hardOnly);
+          }}
+        />
       )}
 
       {notice && (

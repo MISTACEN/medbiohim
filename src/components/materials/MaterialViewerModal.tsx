@@ -13,6 +13,7 @@ import { type ApiMaterial } from "@/lib/api";
 import { typeLabel } from "@/components/materials/model";
 import { sourceFormat } from "@/components/subjects/tabs-config";
 import { MaterialBody } from "@/components/materials/MaterialBody";
+import { MaterialCardsBlock } from "@/components/materials/MaterialCardsBlock";
 import { Modal } from "@/components/ui/Modal";
 
 const TITLE_ID = "material-viewer-title";
@@ -44,6 +45,8 @@ export function MaterialViewerModal({ material, onClose }: { material: ApiMateri
       </header>
       <div className="min-h-0 flex-1 overflow-auto p-5">
         <MaterialBody material={active} />
+        {/* У-798: из материала — к моим карточкам повторения по нему. */}
+        <MaterialCardsBlock materialId={String(active.id)} />
       </div>
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t bg-slate-50 px-5 py-4">
         {/* Внутренний путь не печатаем: только формат оригинала (B-122, B-212). */}

@@ -204,15 +204,16 @@ export async function srsReview(card_id: string, rating: 1 | 2 | 3 | 4) {
   });
 }
 
-export async function srsListCards(limit = 100, subject_id?: string, subject_slug?: string, scope?: "shared" | "personal") {
+export async function srsListCards(limit = 100, subject_id?: string, subject_slug?: string, scope?: "shared" | "personal", source_href?: string) {
   const p = new URLSearchParams();
   p.set("limit", String(limit));
   if (subject_id) p.set("subject_id", subject_id);
   else if (subject_slug) p.set("subject_slug", subject_slug);
   if (scope) p.set("scope", scope);
+  if (source_href) p.set("source_href", source_href); // У-798: карточки одного источника
   return api<{ items: SrsCard[]; count: number }>(`/srs/cards?${p}`);
 }
-export async function srsAddCard(payload: { front: string; back?: string; subject_id?: string; subject_slug?: string; topic?: string }) {
+export async function srsAddCard(payload: { front: string; back?: string; subject_id?: string; subject_slug?: string; topic?: string; source_href?: string }) {
   return api<{ card: SrsCard }>("/srs/cards", { method: "POST", body: JSON.stringify(payload) });
 }
 /** Добавить микропрепараты в повторение (карточки строятся из методичек). */
