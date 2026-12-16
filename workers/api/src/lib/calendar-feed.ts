@@ -76,6 +76,8 @@ function eventStart(date: string, time: string): string | null {
   );
 }
 
+import { alarmKindLabel, alarmTriggerFs } from "./ics-alarm";
+
 export function buildCalendar(
   entries: FeedEntry[],
   options: { calendarName: string; productId?: string; now?: Date } = { calendarName: "Расписание" }
@@ -111,6 +113,16 @@ export function buildCalendar(
     if (location) lines.push(`LOCATION:${escapeIcalText(location)}`);
     if (descriptionParts.length) lines.push(`DESCRIPTION:${escapeIcalText(descriptionParts.join(" · "))}`);
     if (entry.is_cancelled) lines.push("STATUS:CANCELLED");
+    // Добавляем VALARM, если тип события требует напоминание
+    const alarmTrigger = alarmTriggerFs(entry.type);
+    if (alarmTrigger) {
+      lines.push("BEGIN:VALARM");
+      lines.push(`TRIGGER:${alarmTrigger}`);
+      lines.push("ACTION:DISPLAY");
+      const kindDesc = alarmKindLabel(entry.type);
+      lines.push(`DESCRIPTION:${escapeIcalText(`Напоминание: ${kindDesc}`)}`);
+      lines.push("END:VALARM");
+    }
     lines.push("END:VEVENT");
   }
 
