@@ -11,6 +11,7 @@ import { useApiRequest } from "@/hooks/useApiRequest";
 import { fetchStaticPlan, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
 import { normalizeStaticPlan } from "@/lib/subject-plan-next";
 import { readLecture, saveLecture, savedAtLabel } from "@/lib/offline-lecture";
+import { LectureAbstractCard } from "@/components/lecture/LectureAbstractCard";
 
 // Сам текст лекции — это рендерер блоков, химические фигуры, тренажёры и режим
 // экзамена; панель «ИИ-действия» тянет pptxgenjs и подкаст. Обе части грузим
@@ -118,6 +119,12 @@ export default function LectureViewPage() {
         lessonNumber={lessonNumber}
         backHref="/lectures"
         backLabel="Все модули"
+      />
+
+      <LectureAbstractCard
+        className="mt-4"
+        title={String(lec?.title || "")}
+        text={String((lec as { body_markdown?: string; body_md?: string } | null)?.body_markdown || (lec as { body_md?: string } | null)?.body_md || "")}
       />
 
       <LectureAiActions
