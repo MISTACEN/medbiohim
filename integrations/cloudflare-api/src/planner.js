@@ -990,6 +990,20 @@ export function uniqueAttemptRows(rows) {
  * options.shuffle === false сохраняет порядок банка, как в sequential);
  * count == null трактуется как "all".
  */
+/**
+ * У-795: перемешивание порядка вопросов для контрольного режима и экзамена.
+ * Fisher–Yates на копии, чтобы не менять исходный массив; random можно
+ * подменить в тестах.
+ */
+export function shuffleAttemptRows(rows, random = Math.random) {
+  const shuffled = rows.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export function selectAttemptQuestions(rows, count, options = {}) {
   const unique = uniqueAttemptRows(rows);
   if (count === "all" || count == null) return unique.slice().sort(compareAttemptQuestions);
@@ -1247,9 +1261,15 @@ export async function startSupabasePreparation(request, env, testId, input = {},
         ? "В тесте нет вопросов с эталоном"
         : "В тесте нет доступных опубликованных вопросов");
     }
-    ids = usable.map((row) => row.id);
+    // У-795: в контрольном режиме и на экзамене порядок вопросов случайный даже
+    // при count=all — иначе подсказка из прошлой попытки или сосед по парте
+    // воспроизводят ту же последовательность. Явный sequential — выбор порядка
+    // банка самим студентом, его не ломаем. Варианты перемешиваются всегда
+    // (shuffleQuestionOptions ниже, в снимке).
+    const ordered = strictMode && mode !== "sequential" ? shuffleAttemptRows(usable) : usable;
+    ids = ordered.map((row) => row.id);
     // Группировка по темам для клиента: без неё фронту пришлось бы тянуть topics.
-    const groups = groupAttemptQuestions(usable);
+    const groups = groupAttemptQuestions(ordered);
     const snapshot = ids.map((id) => {
       const q = questionById.get(id);
       // Снимок хранит уже нормализованные варианты: у них есть key/label/correct.
