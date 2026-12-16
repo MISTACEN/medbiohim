@@ -25,6 +25,8 @@ import { fmtBuildTime } from "@/lib/study/plan-cache";
 import { useStudyProgress } from "@/lib/study/study-data";
 import { StudyEmptyState } from "@/components/study/StudyEmptyState";
 import { useStudySession } from "@/components/study/useStudySession";
+import { MasteryBadge } from "@/components/progress/MasteryBadge";
+import { assessMastery } from "@/lib/mastery-confidence";
 
 type SubjectSummary = {
   subject_id: string;
@@ -45,7 +47,16 @@ type SummaryPayload = {
   srs: { total: number; due: number };
 };
 
-type MasteryTopic = { topic_id?: string | null; title?: string | null; percent?: number | null; answered?: number; wrong?: number };
+type MasteryTopic = {
+  topic_id?: string | null;
+  title?: string | null;
+  percent?: number | null;
+  answered?: number;
+  wrong?: number;
+  questions_in_source?: number;
+  last_answered_at?: string | null;
+  last_error_at?: string | null;
+};
 type MasteryPayload = { subject?: { slug?: string | null; name?: string | null } | null; topics?: MasteryTopic[] };
 
 /** Процент или прочерк: `null` не должен превращаться в «null%». */
@@ -284,17 +295,34 @@ export function ProgressPage() {
             {mastery?.subject?.name ? `${mastery.subject.name}: ` : ""}освоение ниже всего — по последнему прогону
           </p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {lowest.map((topic, index) => (
+            {lowest.map((topic, index) => {
+              // У-806: процент честен только при надёжной выборке — рядом бейдж.
+              const masteryInput = {
+                attempts: Number(topic.answered) || 0,
+                correct: Math.max(0, (Number(topic.answered) || 0) - (Number(topic.wrong) || 0)),
+                lastAt: topic.last_answered_at ?? null,
+                now: new Date().toISOString(),
+                totalQuestions: Number(topic.questions_in_source) || 0,
+              };
+              const assessment = assessMastery(masteryInput);
+              return (
               <li
                 key={topic.topic_id || `${topic.title}-${index}`}
                 className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"
               >
                 <span className="min-w-0 truncate font-medium">{topic.title || "Тема без названия"}</span>
-                <span className="shrink-0 font-semibold tabular-nums" style={{ color: toneFor(topic.percent) }}>
-                  {pctLabel(topic.percent)}
+                <span className="flex shrink-0 items-center gap-2">
+                  {assessment.reliable ? null : (
+                    <span className="text-[11px] text-[var(--muted)]">{assessment.note}</span>
+                  )}
+                  <MasteryBadge input={masteryInput} percent={topic.percent} />
+                  <span className="font-semibold tabular-nums" style={{ color: toneFor(topic.percent) }}>
+                    {pctLabel(topic.percent)}
+                  </span>
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       ) : null}
