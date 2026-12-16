@@ -35,6 +35,14 @@ import {
   isFreshExplain,
   normalizePrompt,
 } from "../../lib/explain-cache";
+import {
+  AI_QUESTION_LIMIT_CODE,
+  afterQuestionAiUse,
+  countQuestionAiUses,
+  questionAiLimitMessage,
+  questionAiUsage,
+  questionAiUsageFields,
+} from "../../lib/ai-question-limit";
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -91,6 +99,29 @@ ai.post("/explain", requireAuth, async (c) => {
   const key = explainCacheKey(questionId, prompt);
   const db = store(c);
 
+  // У-797: «Спросить ИИ» по одному вопросу — не больше трёх раз. Проверка стоит
+  // до кэша: попадание в общий кэш тоже обращение, иначе лимит обходится
+  // повторным кликом по разогретому вопросу.
+  const usage = questionAiUsage(await countQuestionAiUses(db, user.id, questionId));
+  if (usage.exceeded) {
+    await logAiQuotaRejection(c.env, {
+      route: "POST /ai/explain",
+      feature: "explain",
+      userId: user.id,
+      requestId: rid,
+      metadata: { question_id: questionId, question_limit: usage.limit, question_used: usage.used },
+    });
+    const refusal = fail(
+      AI_QUESTION_LIMIT_CODE,
+      questionAiLimitMessage(usage),
+      429,
+      rid,
+      questionAiUsageFields(usage),
+    );
+    return c.json(refusal.body, refusal.status as any);
+  }
+  const used = afterQuestionAiUse(usage);
+
   // 1. Готовое объяснение: читаем и отдаём, модель не зовём.
   //    Колонка — `payload` (key/payload/updated_at), как у разбора в breakdown.ts.
   const readStarted = Date.now();
@@ -127,6 +158,7 @@ ai.post("/explain", requireAuth, async (c) => {
         text: hit.text,
         cached: true,
         key,
+        ...questionAiUsageFields(used),
         ...(hit.result.flagged ? { safety: "flagged" as const, safety_issues: hit.result.issues } : {}),
       }, rid));
     }
@@ -191,6 +223,7 @@ ai.post("/explain", requireAuth, async (c) => {
     cached: false,
     key,
     stored,
+    ...questionAiUsageFields(used),
     ...(served.result.flagged ? { safety: "flagged" as const, safety_issues: served.result.issues } : {}),
   }, rid));
 });

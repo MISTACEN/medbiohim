@@ -52,6 +52,27 @@ function savedExplainProvider(): Promise<AiProvider> {
 type Turn = { role: "user" | "assistant"; content: string };
 
 /**
+ * У-797: лимит обращений к ИИ по одному вопросу. Предел живёт на сервере
+ * (`countQuestionAiUses` в `workers/api/src/lib/ai-question-limit.ts`), здесь —
+ * та же тройка: она нужна, чтобы кнопка знала подпись, если сервер о лимите
+ * ничего не сказал (старый воркер, ответ без полей).
+ */
+const DEFAULT_QUESTION_AI_LIMIT = 3;
+
+/** Сколько обращений уже сделано и сколько осталось. */
+type QuestionQuota = { limit: number; used: number; remaining: number };
+
+/** Остаток попыток из ответа сервера (успешного или отказа). */
+function quotaFrom(data?: { limit?: unknown; used?: unknown; remaining?: unknown } | null): QuestionQuota | null {
+  const limit = Number(data?.limit);
+  const used = Number(data?.used);
+  if (!Number.isFinite(limit) || !Number.isFinite(used) || limit <= 0) return null;
+  const remainingRaw = Number(data?.remaining);
+  const remaining = Number.isFinite(remainingRaw) ? remainingRaw : Math.max(0, limit - used);
+  return { limit, used: Math.max(0, used), remaining: Math.max(0, remaining) };
+}
+
+/**
  * Строка второго мнения. Модель-арбитр отвечает только вердиктом, поэтому его
  * можно сравнивать с вердиктом разбора механически: если они расходятся,
  * студент видит предупреждение, а не уверенное «ваш ответ вернее».
@@ -175,6 +196,10 @@ export function ExplainWithAi({
   const keyDisputed = arbiter?.verdict === "user";
   /** Разбор пришёл из общего кэша вопроса — значит модель не звали (У-772). */
   const [sharedText, setSharedText] = useState(false);
+  /** У-797: остаток обращений по этому вопросу (сервер отдаёт с каждым ответом). */
+  const [quota, setQuota] = useState<QuestionQuota | null>(null);
+  /** Лимит выбран: кнопка и уточнения блокируются, подпись — «Лимит исчерпан». */
+  const limitReached = !!quota && quota.remaining <= 0;
 
   useEffect(() => {
     let alive = true;
@@ -256,6 +281,16 @@ export function ExplainWithAi({
       historyRef.current = [...history, answer];
       setShown([answer]);
       setSharedText(response.data.cached);
+      const next = quotaFrom(response.data);
+      if (next) setQuota(next);
+      return;
+    }
+    // У-797: отказ по лимиту — не повод уходить в чат старым путём, иначе запрет
+    // обходится одним нажатием. Показываем сообщение сервера и блокируем кнопку.
+    if (response && !response.ok && response.error?.code === "AI_QUESTION_LIMIT") {
+      setQuota(quotaFrom(response.error.details as QuestionQuota | null)
+        ?? { limit: DEFAULT_QUESTION_AI_LIMIT, used: DEFAULT_QUESTION_AI_LIMIT, remaining: 0 });
+      setError(describeApiError(response.error));
       return;
     }
     // 404/422/5xx — не молчим и не показываем пустоту: идём старым путём.
@@ -330,13 +365,24 @@ export function ExplainWithAi({
           <button
             type="button"
             onClick={explain}
-            disabled={busy}
+            disabled={busy || limitReached}
+            title={limitReached ? "ИИ по этому вопросу уже отвечал три раза — лимит исчерпан" : undefined}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[var(--primary)]/40 px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-50"
           >
             {busy && !answered ? <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" /> : <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />}
-            {clarify ? "Не понял вопрос — спросить ИИ" : review ? "Разобрать · ИИ" : "Объяснить · ИИ"}
+            {limitReached
+              ? `Лимит исчерпан (${quota!.used} из ${quota!.limit})`
+              : clarify ? "Не понял вопрос — спросить ИИ" : review ? "Разобрать · ИИ" : "Объяснить · ИИ"}
           </button>
         ) : null}
+        {/* У-797: остаток обращений виден до клика — студент знает, сколько
+            подсказок по этому вопросу у него осталось. */}
+        {!fullOnly && quota && !limitReached ? (
+          <span className="text-[11px] font-semibold text-[var(--muted)]">
+            осталось {quota.remaining} из {quota.limit}
+          </span>
+        ) : null}
+
         {/* Полный разбор — для любого вопроса банка, в том числе когда ответ
             верный или ключа нет. До ответа его не показываем: он раскрывает
             решение целиком и обесценил бы прохождение теста. В режиме
@@ -417,13 +463,14 @@ export function ExplainWithAi({
             <input
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
-              placeholder="Спросить по разбору…"
+              disabled={limitReached}
+              placeholder={limitReached ? "Лимит обращений по вопросу исчерпан" : "Спросить по разбору…"}
               aria-label="Уточняющий вопрос по разбору"
-              className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs outline-none focus:border-[var(--primary)]"
+              className="min-w-0 flex-1 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5 text-xs outline-none focus:border-[var(--primary)] disabled:opacity-60"
             />
             <button
               type="submit"
-              disabled={busy || !draft.trim()}
+              disabled={busy || limitReached || !draft.trim()}
               aria-label="Спросить"
               className="rounded-full border border-[var(--primary)]/40 p-1.5 text-[var(--primary)] transition hover:bg-[var(--primary-soft)] disabled:opacity-40"
             >
