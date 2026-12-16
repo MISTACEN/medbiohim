@@ -9,19 +9,13 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import {
-  finishPreparation,
-  getBankProgress,
-  getPreparation,
-  getSubject,
-  getTest,
-  preparationAiReview,
-  retryPreparationGrading,
-  savePreparation,
-  startPreparation,
+  finishPreparation, getBankProgress, getPreparation, getSubject, getTest,
+  preparationAiReview, retryPreparationGrading, savePreparation, startPreparation,
   type PreparationQuestion,
 } from "@/lib/api";
 import { createSaveQueue } from "@/lib/offline-answers";
 import { describeApiError } from "@/lib/errors";
+import { clampNavIndex, isNavLocked } from "@/lib/test-prep/nav-lock";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
 import { correctKeys, sameSet, selectedKeys, toggleSelection } from "@/components/test-prep/answers";
@@ -379,16 +373,9 @@ export function usePreparation() {
     });
   }
 
-  // У-780: экзамен-симулятор — в контроле и на экзамене назад нельзя, только
-  // вперёд. Блокировка на одном входе (`navigateIndex`), через который идут
-  // навигатор, кнопка «Назад» и стрелки клавиатуры; после сдачи не действует.
-  const navLocked = (experience === "control" || experience === "exam") && stats == null;
-  function navigateIndex(nextIndex: number | ((prev: number) => number)) {
-    const resolved = typeof nextIndex === "function" ? nextIndex(idx) : nextIndex;
-    const clamped = Math.max(0, Math.min(questions.length - 1, Math.round(Number(resolved) || 0)));
-    if (navLocked && clamped < idx) return;
-    setIdx(clamped);
-  }
+  // У-780: в контроле/экзамене назад нельзя; один вход на все способы навигации.
+  const navLocked = isNavLocked(experience, stats);
+  function navigateIndex(n: number | ((p: number) => number)) { const to = clampNavIndex(idx, n, questions.length, navLocked); if (to != null) setIdx(to); }
 
   function next() {
     const n = Math.min(idx + 1, questions.length - 1);

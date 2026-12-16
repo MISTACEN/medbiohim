@@ -11,11 +11,13 @@ const read = (rel: string) => readFileSync(resolve(process.cwd(), rel), "utf8");
 
 describe("экзамен-симулятор: без возврата назад", () => {
   it("блокировка объявлена для control/exam и только до сдачи", () => {
+    const helper = read("src/lib/test-prep/nav-lock.ts");
+    expect(helper).toContain('return (experience === "control" || experience === "exam") && stats == null;');
+    expect(helper).toContain("if (locked && clamped < prev) return null;");
     const hook = read("src/components/test-prep/usePreparation.ts");
-    expect(hook).toMatch(/const navLocked = \(experience === "control" \|\| experience === "exam"\) && stats == null;/);
-    expect(hook).toMatch(/if \(navLocked && clamped < idx\) return;/);
+    expect(hook).toMatch(/const navLocked = isNavLocked\(experience, stats\);/);
+    expect(hook).toMatch(/clampNavIndex\(idx, n, questions\.length, navLocked\)/);
     expect(hook).toMatch(/setIdx: navigateIndex,/);
-    expect(hook).toMatch(/typeof nextIndex === "function" \? nextIndex\(idx\) : nextIndex/);
   });
 
   it("кнопка «Назад» отключена в контрольном режиме", () => {
