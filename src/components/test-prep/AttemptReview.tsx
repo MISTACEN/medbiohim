@@ -22,6 +22,7 @@ import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { QuestionTraps } from "@/components/test-prep/QuestionTraps";
+import { MistakeTutorButton } from "@/components/tests/MistakeTutorButton";
 import { printAttemptPdf } from "@/lib/tests/exportAttempt";
 import { PrintButton } from "@/components/ui/PrintButton";
 import { LatinText } from "@/components/latin/LatinText";
@@ -223,6 +224,19 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
               Только для ошибок: это подсказка «как не надо», и заодно не
               тянем отдельный запрос на каждый верный вопрос попытки. */}
           {q.is_correct === false ? <QuestionTraps questionId={q.id} /> : null}
+
+          {/* У-779: разбор ошибки с ИИ рядом с «Ловушками» — запрос уходит
+              только по клику, при рендере списка кнопка ничего не дёргает. */}
+          {q.is_correct === false ? (
+            <MistakeTutorButton
+              questionId={q.id}
+              question={q.text}
+              myAnswer={q.user_answer}
+              correctAnswer={q.answer_display || q.answer || ""}
+              explanation={q.explanation}
+              options={q.options?.map((option) => option.label)}
+            />
+          ) : null}
 
           <ExplainWithAi
             question={q.text}
