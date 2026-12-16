@@ -89,6 +89,11 @@ export async function reportQuestion(questionId: string, category: string, messa
 export async function listQuestionComments(questionId: string) { return api<any>(endpoints.content.questionComments(questionId)); }
 export async function addQuestionComment(questionId: string, body: string) { return api<any>(endpoints.content.questionComments(questionId), { method: "POST", body: JSON.stringify({ body }) }); }
 export async function deleteQuestionComment(commentId: string) { return api<any>(endpoints.content.questionComment(commentId), { method: "DELETE" }); }
+/** Публичный changelog контента (У-792): что добавили в банк за последние недели. */
+export async function getContentChangelog(weeks = 4) {
+  return api<any>(endpoints.content.contentChangelog(`weeks=${weeks}`));
+}
+
 /** «Вопрос дня» (У-793): один вопрос банка на главной; без кэша — меняется в полночь. */
 export async function getQuestionOfDay(options: RequestInit = {}) {
   return api<any>(endpoints.content.questionOfDay(), options);

@@ -18,6 +18,7 @@ const ALLOWLIST = new Set([
   "health.ts", // healthcheck
   "telegram-ingest/01-health.ts", // healthcheck телеграм-воркера
   "trainers/03-image.ts", // байты только опубликованных карточек, публичный по замыслу (см. комментарий в файле)
+  "content-changelog.ts", // У-792: публичная сводка добавленного в банк — только is_published, без черновиков и архива
 ]);
 
 function walk(dir) {

@@ -177,6 +177,8 @@ export const endpoints = {
     miniQuizCheck: (): string => "/questions/mini-quiz/check",
     // «Вопрос дня» (У-793): один вопрос банка на главной, детерминированно на дату.
     questionOfDay: (): string => "/questions/question-of-day",
+    // Публичный changelog контента (У-792): что добавили в банк за недели.
+    contentChangelog: (query?: string): string => withQuery("/content-changelog", query),
     questionPractice: (query?: string): string => withQuery("/questions/practice", query),
     // «Задача до объяснения» (Brilliant): вопросы-крючки темы, без эталона.
     questionHooks: (query?: string): string => withQuery("/questions/hooks", query),
