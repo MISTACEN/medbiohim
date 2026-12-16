@@ -15,6 +15,7 @@ import { useSearchParams } from "next/navigation";
 import { Brain, Layers, Store } from "lucide-react";
 import clsx from "clsx";
 import { SrsReview } from "@/components/cards/SrsReview";
+import { SrsExamPlanner } from "@/components/cards/SrsExamPlanner";
 import { PacksPanel, SharedPacksPanel } from "@/components/cards/PacksPanel";
 
 type Tab = "review" | "packs" | "workshop";
@@ -83,7 +84,7 @@ function CardsPageInner() {
         ))}
       </div>
 
-      {tab === "review" ? <SrsReview /> : null}
+      {tab === "review" ? (<><SrsExamPlanner /><SrsReview /></>) : null}
       {tab === "packs" ? <PacksPanel /> : null}
       {tab === "workshop" ? <SharedPacksPanel /> : null}
 
