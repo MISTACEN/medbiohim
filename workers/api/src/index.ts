@@ -50,6 +50,7 @@ import questions from "./routes/questions";
 import questionOfDay from "./routes/question-of-day";
 import questionsPractice from "./routes/questions-practice";
 import questionsConfidence from "./routes/questions-confidence";
+import questionTraps from "./routes/question-traps";
 import agentsRoutes from "./routes/agents";
 import contentLinksRoutes from "./routes/content-links";
 import favorites from "./routes/favorites";
@@ -267,6 +268,8 @@ v1.route("/my", studentOnly(my));
 v1.route("/questions", gatedModule("subjects", questionsPractice));
 v1.route("/questions", gatedModule("subjects", questionOfDay));
 v1.route("/questions", gatedModule("subjects", questionsConfidence));
+// У-781: «Ловушки» по вопросу — частые неверные варианты (только агрегаты).
+v1.route("/questions", gatedModule("subjects", questionTraps));
 v1.route("/agents", gatedModule("subjects", agentsRoutes));
 v1.route("/content-links", gatedModule("subjects", contentLinksRoutes));
 v1.route("/questions", gatedModule("subjects", questions));

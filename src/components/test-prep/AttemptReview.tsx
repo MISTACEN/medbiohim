@@ -21,6 +21,7 @@ import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
+import { QuestionTraps } from "@/components/test-prep/QuestionTraps";
 import { printAttemptPdf } from "@/lib/tests/exportAttempt";
 import { PrintButton } from "@/components/ui/PrintButton";
 import { LatinText } from "@/components/latin/LatinText";
@@ -217,6 +218,11 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
           {q.explanation ? (
             <p className="text-sm text-[var(--muted)]">{q.explanation}</p>
           ) : null}
+
+          {/* У-781: «Ловушки» — частые неверные ответы по этому вопросу.
+              Только для ошибок: это подсказка «как не надо», и заодно не
+              тянем отдельный запрос на каждый верный вопрос попытки. */}
+          {q.is_correct === false ? <QuestionTraps questionId={q.id} /> : null}
 
           <ExplainWithAi
             question={q.text}

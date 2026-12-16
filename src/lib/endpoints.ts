@@ -81,6 +81,12 @@ export const endpoints = {
     attemptCards: (attemptId: string): string => `/tests/attempts/${enc(attemptId)}/cards`,
     /** Разбор завершённой попытки: вопросы с эталоном, ответ студента и вердикт. */
     attemptReview: (attemptId: string): string => `/tests/attempts/${enc(attemptId)}/review`,
+    /**
+     * «Ловушки» по вопросу (У-781): частые неверные варианты, GET /questions/:id/traps.
+     * В группе `tests`, а не `features`: экран разбора уже считает группу `tests`,
+     * и новая группа в его замыкании превысила бы бюджет запросов страницы.
+     */
+    questionTraps: (questionId: string): string => `/questions/${enc(questionId)}/traps`,
     /** «Практика: для вас» — тесты по слабым темам. */
     recommended: (): string => "/tests/recommended",
     /** Случайная задача по химии для виджета на главной. */
@@ -382,6 +388,8 @@ export const endpoints = {
     homework: (id: string): string => `/admin/homeworks/${enc(id)}`,
     questions: (query?: string): string => withQuery("/admin/questions", query),
     question: (id: string): string => `/admin/questions/${enc(id)}`,
+    // У-804: история версий вопроса (снимки content_versions + diff «версия → сейчас»).
+    questionVersions: (id: string): string => `/admin/questions/${enc(id)}/versions`,
     questionBank: (id: string): string => `/admin/question-bank/${enc(id)}`,
     questionReport: (id: string): string => `/admin/question-reports/${enc(id)}`,
     problemCenter: (): string => "/admin/problem-center",
