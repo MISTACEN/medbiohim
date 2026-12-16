@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { CHANGELOG } from "@/data/changelog";
-import { ContentChangelog } from "@/components/changelog/ContentChangelog";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -40,8 +39,6 @@ export default function ChangelogPage() {
           </article>
         ))}
       </div>
-
-      <ContentChangelog weeks={4} />
 
       <p className="mt-8 text-sm text-slate-500">
         Не нашли то, что искали?{" "}

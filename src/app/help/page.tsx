@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HelpTabs } from "@/components/help/HelpTabs";
 import { CHANGELOG } from "@/data/changelog";
+import { ContentChangelog } from "@/components/changelog/ContentChangelog";
 
 /**
  * FA7: /help — настоящий FAQ для студента.
@@ -174,6 +175,8 @@ export default async function HelpPage({ searchParams }: { searchParams?: Promis
           </article>
         ))
       )}
+      {/* У-792: публичная сводка того, что реально добавилось в банк за недели. */}
+      <ContentChangelog weeks={4} />
     </div>
   );
 
