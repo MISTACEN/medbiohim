@@ -52,6 +52,7 @@ export function SubjectPracticePanels({ page }: { page: SubjectController }) {
           attestations-hub: второй экземпляр списка дублировал бы его. */}
 
       {tab === "progress" && (
+        <div className="page-above-nav">
         <section className="card p-5">
           <h2 className="text-lg font-bold">Прогресс</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -71,13 +72,14 @@ export function SubjectPracticePanels({ page }: { page: SubjectController }) {
           {tests.length > 0 && (
             <div className="mt-4 flex flex-wrap gap-2">
               {tests.slice(0, 6).map((t) => (
-                <Link key={t.id} href={"/tests/preparation/" + encodeURIComponent(t.id)} className="rounded-xl border px-3 py-2 text-sm hover:bg-[var(--background)]">
+                <Link key={t.id} href={"/tests/preparation/" + encodeURIComponent(t.id)} className="inline-flex min-h-11 items-center rounded-xl border px-3 py-2 text-sm hover:bg-[var(--background)]">
                   {t.title || t.name || "Тест"} · {t.questions_count || 0} вопросов
                 </Link>
               ))}
             </div>
           )}
         </section>
+        </div>
       )}
     </>
   );

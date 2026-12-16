@@ -161,7 +161,7 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
     if (!target) return;
     focusCardAfterRating.current = false;
     target.focus({ preventScroll: true });
-  }, [card?.id, idx, loading, queue.length]);
+  }, [card?.id, editing, idx, loading, queue.length]);
 
   // Правка начинается с поля «Вопрос», а не с тела документа.
   useEffect(() => {

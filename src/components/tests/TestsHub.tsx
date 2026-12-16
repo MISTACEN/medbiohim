@@ -435,7 +435,7 @@ export function TestsHub({
               className="min-h-11 w-full rounded-xl border border-[var(--input-border)] bg-[var(--card)] py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-[var(--primary)]/40"
             />
           </div>
-          <div className="flex items-center gap-1 rounded-xl bg-slate-50 p-1">
+          <div className="min-w-0 overflow-x-auto mobile-scroll-x flex items-center gap-1 rounded-xl bg-slate-50 p-1">
             <span className="shrink-0 px-1 text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
               Пирамида
             </span>
