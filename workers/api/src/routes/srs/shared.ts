@@ -2,7 +2,20 @@
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const CARD_FIELDS =
-  "id,user_id,source_type,source_id,front,back,subject_id,subject_slug,topic,ease,interval,reps,due_at,reviewed_at,stability,difficulty,state,lapses,image_url,created_at,updated_at";
+  "id,user_id,source_type,source_id,front,back,subject_id,subject_slug,topic,ease,interval,reps,due_at,reviewed_at,stability,difficulty,state,lapses,image_url,source_href,created_at,updated_at";
+
+/**
+ * У-798: ссылка на источник карточки. Принимаем только относительный путь
+ * сайта (начинается с одного «/», без пробелов, до 500 знаков) — внешние
+ * адреса и javascript: в журнал карточек не пускаем.
+ */
+export function safeSourceHref(value: unknown): string | null {
+  const raw = String(value ?? "").trim();
+  if (!raw || raw.length > 500) return null;
+  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
+  if (/\s/.test(raw)) return null;
+  return raw;
+}
 
 export type SrsRow = {
   id?: string;
@@ -20,6 +33,7 @@ export type SrsRow = {
   due_at?: string | null;
   reviewed_at?: string | null;
   image_url?: string | null;
+  source_href?: string | null;
 };
 
 export function toEpoch(value: unknown, fallback: number): number {
@@ -53,6 +67,8 @@ export function formatCard(row: SrsRow, subjectNames: Map<string, string>, now: 
     // Ф3-03: изображение микропрепарата; у карточек без медиа — null, а не undefined,
     // чтобы поле присутствовало в ответе и старые клиенты не падали.
     image_url: row.image_url ? String(row.image_url) : null,
+    // У-798: куда вернуться из карточки — на вопрос, лекцию или материал.
+    source_href: row.source_href ? String(row.source_href) : null,
   };
 }
 
@@ -87,12 +103,16 @@ export async function loadCards(supabase: any, userId: string, limit: number): P
 
 export function filterCards(
   rows: SrsRow[],
-  options: { subjectId?: string | null; subjectSlug?: string | null; scope?: string | null },
+  options: { subjectId?: string | null; subjectSlug?: string | null; scope?: string | null; sourceHref?: string | null },
 ): SrsRow[] {
   const subjectId = String(options.subjectId || "");
   const subjectSlug = String(options.subjectSlug || "");
   const scope = String(options.scope || "");
+  // У-798: «из материала — открывать связанные карточки»: точный отбор по
+  // source_href (страница материала передаёт свою ссылку).
+  const sourceHref = safeSourceHref(options.sourceHref);
   return rows.filter((row) => {
+    if (sourceHref && String(row.source_href || "") !== sourceHref) return false;
     const source = row.source_type === "personal" ? "personal" : "question";
     // «Общая колода» — вопросы и микропрепараты; личные карточки в неё не попадают.
     if (scope === "shared" && source === "personal") return false;

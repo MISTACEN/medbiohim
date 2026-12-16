@@ -147,6 +147,8 @@ export type SrsCard = {
   reviewed_at?: string | null;
   /** Ф3-03: изображение микропрепарата; null у карточек без медиа. */
   image_url?: string | null;
+  /** У-798: ссылка на источник карточки (вопрос, лекция, материал); null — нет. */
+  source_href?: string | null;
 };
 export type SrsSummary = {
   due: number;

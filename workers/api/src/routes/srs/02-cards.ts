@@ -1,7 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 
-import { UUID, CARD_FIELDS, formatCard, subjectNames, loadCards, filterCards } from "./shared";
+import { UUID, CARD_FIELDS, formatCard, subjectNames, loadCards, filterCards, safeSourceHref } from "./shared";
 
 import type { SrsRow } from "./shared";
 
@@ -17,6 +17,7 @@ srs.get("/cards", requireAuth, async (c) => {
     subjectId: c.req.query("subject_id"),
     subjectSlug: c.req.query("subject_slug"),
     scope: c.req.query("scope"),
+    sourceHref: c.req.query("source_href"),
   };
   try {
     const names = await subjectNames(supabase);
@@ -47,6 +48,13 @@ srs.post("/cards", requireAuth, async (c) => {
   }
   let subjectId = String(payload?.subject_id || "").trim();
   const subjectSlug = String(payload?.subject_slug || "").trim();
+  // У-798: источник карточки — относительная ссылка сайта или пусто.
+  const rawHref = String(payload?.source_href ?? "").trim();
+  const sourceHref = safeSourceHref(rawHref);
+  if (rawHref && !sourceHref) {
+    const { body, status } = fail("VALIDATION_ERROR", "Ссылка на источник должна быть путём сайта, например /lectures/physio-01", 422, rid);
+    return c.json(body, status as 422);
+  }
   try {
     if (!UUID.test(subjectId) && subjectSlug) {
       const { data: subjects } = await supabase
@@ -67,6 +75,7 @@ srs.post("/cards", requireAuth, async (c) => {
         subject_id: UUID.test(subjectId) ? subjectId : null,
         subject_slug: subjectSlug || null,
         topic: String(payload?.topic || "").trim() || null,
+        source_href: sourceHref,
         ease: 2.5,
         interval: 0,
         reps: 0,

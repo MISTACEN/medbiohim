@@ -65,7 +65,7 @@ test("question cards copy the image from the question media at creation", async 
 
 test("card fields include image_url for reads and the created card echo", async () => {
   const srs = await readSrsDomain();
-  assert.match(srs, /CARD_FIELDS\s*=\s*"id,user_id,source_type,source_id,front,back,subject_id,subject_slug,topic,ease,interval,reps,due_at,reviewed_at,stability,difficulty,state,lapses,image_url,created_at,updated_at"/);
+  assert.match(srs, /CARD_FIELDS\s*=\s*"id,user_id,source_type,source_id,front,back,subject_id,subject_slug,topic,ease,interval,reps,due_at,reviewed_at,stability,difficulty,state,lapses,image_url,source_href,created_at,updated_at"/);
 });
 
 test("migration adds the image_url column with a documented source", async () => {

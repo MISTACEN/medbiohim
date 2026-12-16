@@ -526,6 +526,8 @@ function readStreak(): { streak: number; doneToday: number; day: string } {
             <div className="text-xs text-[var(--muted)]" aria-live="polite">
               {idx + 1} / {queue.length}
               {card.subject ? ` · ${card.subject}` : ""}
+              {/* У-798: из карточки — назад к исходному объекту. */}
+              {card.source_href ? <Link href={card.source_href} className="font-semibold text-[var(--primary)] hover:underline">{" · "}к источнику</Link> : null}
             </div>
             {/* B-134: у личной карточки есть действия — раньше был только
                 «Показать ответ», и карточку нельзя было ни исправить, ни убрать. */}
