@@ -1,0 +1,40 @@
+{
+  "id": "tests",
+  "title": "Тесты",
+  "version": 1,
+  "owner": "platform",
+  "routes": [
+    "/tests",
+    "/tests/attempt/:testId",
+    "/tests/bank/:id",
+    "/tests/methodical/:id",
+    "/tests/preparation/:id",
+    "/tests/preparation/:id/oral",
+    "/tests/retest/:attemptId",
+    "/tests/review/:attemptId"
+  ],
+  "apiPrefixes": ["/tests", "/my"],
+  "nav": [
+    {
+      "area": "student",
+      "href": "/tests",
+      "label": "Тесты",
+      "icon": "ListChecks",
+      "order": 40
+    }
+  ],
+  "permissions": ["teacher.tests.publish"],
+  "features": { "engine": true, "bank": true, "attempt": true, "preparation": true, "oral": true },
+  "health": { "route": "/api/v1/tests", "expect": 200 },
+  "data": [
+    "tests",
+    "test_questions",
+    "test_attempts",
+    "test_answers",
+    "test_preparation_sessions",
+    "test_preparation_results",
+    "test_assignments",
+    "test_assignment_students",
+    "test_curriculum_map"
+  ]
+}

@@ -100,6 +100,12 @@ jobs:
           echo "$body"
           printf '%s' "$body" | grep -q '"ok":true' || { echo "::error::health endpoint did not report ok:true"; exit 1; }
 
+      # Пак 20 (стр.129/130): автоматический поиск неисправных маршрутов —
+      # обходит все смонтированные в воркере префиксы (HEAD/GET) и падает на
+      # 404/5xx; 401/403 (гейт входа) и 501 на корне подпутевого префикса — норма.
+      - name: Route smoke (all mounted API prefixes)
+        run: node tools/ops/route-smoke.mjs --base=https://medbiohim.vercel.app
+
       - name: Store deployment URL
         run: echo "Verified $(date) against ${GITHUB_SHA}" > deployment-info.txt
 

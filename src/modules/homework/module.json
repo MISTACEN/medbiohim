@@ -1,0 +1,28 @@
+{
+  "id": "homework",
+  "title": "Домашние задания",
+  "version": 1,
+  "owner": "platform",
+  "routes": ["/homework", "/assignments"],
+  "apiPrefixes": ["/homeworks", "/assignments"],
+  "nav": [
+    {
+      "area": "student",
+      "href": "/homework",
+      "label": "Домашние задания",
+      "icon": "ClipboardList",
+      "order": 30
+    }
+  ],
+  "permissions": ["personal.homework.manage", "teacher.submissions.grade"],
+  "features": { "submit": true, "grade": true, "scheduleEmbed": true, "assignmentsAlias": true },
+  "health": { "route": "/api/v1/homeworks", "expect": 200 },
+  "data": [
+    "homeworks",
+    "homework_submissions",
+    "homework_attachments",
+    "homework_progress",
+    "my_assignments",
+    "teacher_assignments"
+  ]
+}

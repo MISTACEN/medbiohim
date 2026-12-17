@@ -1,0 +1,21 @@
+{
+  "id": "schedule",
+  "title": "Расписание",
+  "version": 1,
+  "owner": "platform",
+  "routes": ["/schedule", "/admin/schedule"],
+  "apiPrefixes": ["/schedule", "/attendance", "/planner"],
+  "nav": [
+    {
+      "area": "student",
+      "href": "/schedule",
+      "label": "Расписание",
+      "icon": "CalendarDays",
+      "order": 20
+    }
+  ],
+  "permissions": [],
+  "features": { "ical": true, "attendance": true, "planner": true, "adminGrid": true },
+  "health": { "route": "/api/v1/schedule", "expect": 200 },
+  "data": ["schedules", "schedule_entries", "attendance_records", "subject_schedule_rules"]
+}

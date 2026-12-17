@@ -1,0 +1,21 @@
+{
+  "id": "notifications",
+  "title": "Уведомления",
+  "version": 1,
+  "owner": "platform",
+  "routes": ["/notifications", "/settings", "/admin/telegram"],
+  "apiPrefixes": ["/notifications", "/settings/telegram", "/admin/telegram"],
+  "nav": [
+    {
+      "area": "student",
+      "href": "/notifications",
+      "label": "Уведомления",
+      "icon": "Bell",
+      "order": 90
+    }
+  ],
+  "permissions": [],
+  "features": { "inApp": true, "telegram": true, "email": false, "templates": false, "outbox": false },
+  "health": { "route": "/api/v1/notifications/unread", "expect": 401 },
+  "data": ["notifications", "telegram_accounts", "telegram_bot_chats", "telegram_messages", "telegram_homework_drafts"]
+}

@@ -1,8 +1,9 @@
 # Модуль `subjects` — каркас и описание (У-272)
 
-Статус: **каркас** (описание + машиночитаемые данные `src/modules/subjects/skeleton.ts`).
-Код карточки и каталога пока не переносился — перенос идёт по частям, как в
-[MODULE-ARCHITECTURE.md](MODULE-ARCHITECTURE.md) §12.
+Статус: **каркас** (описание + машиночитаемые данные `src/modules/subjects/skeleton.ts`)
+и перенесённый манифест предмета (У-275, `manifest.ts`/`resolve.ts`/`state.ts`).
+Каталог, карточка и живой словарь вкладок пока не переносились — перенос идёт по
+частям, как в [MODULE-ARCHITECTURE.md](MODULE-ARCHITECTURE.md) §12.
 
 ## Пять частей модуля
 
@@ -10,8 +11,8 @@
 |---|---|---|---|---|
 | `catalog` | Каталог предметов: фильтры, карточки входа | `src/app/subjects/page.tsx`, `src/components/subjects/catalog/*` | `src/modules/subjects/catalog/` | нет |
 | `card` | Карточка предмета: шапка, вкладки, панели, загрузка | `src/app/subjects/[id]/page.tsx`, `src/components/subjects/useSubjectPage.ts`, `subject-loaders.ts`, `SubjectHeader.tsx` | `src/modules/subjects/card/` | нет |
-| `tabs` | Единый словарь вкладок и порядок разделов (У-273) | `src/components/subjects/tabs-config.ts`, `SubjectTabs.tsx`, `src/lib/subjects-manifest.ts` | `src/modules/subjects/tabs/` | нет |
-| `manifest` | Манифест предмета: разделы, тип практики, экзамен, признаки (У-275/У-277) | `src/lib/subjects-manifest.ts` | `src/modules/subjects/manifest.ts` | нет |
+| `tabs` | Единый словарь вкладок и порядок разделов (У-273) | `src/components/subjects/tabs-config.ts`, `SubjectTabs.tsx`, `src/lib/subjects-sections.ts` | `src/modules/subjects/tabs/` | нет |
+| `manifest` | Манифест предмета: разделы, тип практики, смысл «Практики», секции, экзамен (У-275/У-277) | `src/modules/subjects/manifest.ts`, `resolve.ts`, `state.ts`; совместимый ре-экспорт `src/lib/subjects-manifest.ts` | `src/modules/subjects/manifest.ts` | **да** |
 | `chemistry-submodule` | Разделы химии из реестра подмодулей | `src/modules/subjects/registry.*`, `submodules/chemistry/*` | `src/modules/subjects/submodules/chemistry/` | **да** |
 
 ## Правила каркаса

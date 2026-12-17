@@ -38,12 +38,13 @@ describe("subjects module skeleton (У-272)", () => {
     expect(missing).toEqual([]);
   });
 
-  it("сводка каркаса: химический подмодуль перенесён, остальные четыре впереди", () => {
+  it("сводка каркаса: химический подмодуль и манифест перенесены, остальные три впереди", () => {
     const coverage = subjectModuleCoverage();
     expect(coverage.total).toBe(5);
-    expect(coverage.migrated).toBe(1);
-    expect(coverage.pending).toEqual(["catalog", "card", "tabs", "manifest"]);
+    expect(coverage.migrated).toBe(2);
+    expect(coverage.pending).toEqual(["catalog", "card", "tabs"]);
     expect(getSubjectModulePart("chemistry-submodule")?.migrated).toBe(true);
+    expect(getSubjectModulePart("manifest")?.migrated).toBe(true);
     expect(getSubjectModulePart("catalog")?.migrated).toBe(false);
     expect(getSubjectModulePart("cards" as never)).toBeUndefined();
   });

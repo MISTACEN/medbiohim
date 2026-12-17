@@ -37,8 +37,9 @@ export interface SubjectModulePart {
  * Пять частей модуля `subjects` (У-272).
  *
  * Перенос идёт по одной части: сначала химический подмодуль (уже перенесён),
- * затем вкладки/манифест, каталог и карточка. До переноса часть остаётся на
- * старом месте — каркас это фиксирует, а не притворяется, что перенос сделан.
+ * затем манифест (У-275, уже в модуле), потом вкладки, каталог и карточка.
+ * До переноса часть остаётся на старом месте — каркас это фиксирует, а не
+ * притворяется, что перенос сделан.
  */
 export const SUBJECTS_MODULE_PARTS: readonly SubjectModulePart[] = [
   {
@@ -84,9 +85,14 @@ export const SUBJECTS_MODULE_PARTS: readonly SubjectModulePart[] = [
     id: "manifest",
     title: "Манифест предмета",
     summary: "Одна модель предмета: разделы, тип практики, экзамен, признаки (У-275/У-277).",
-    paths: ["src/lib/subjects-manifest.ts"],
+    paths: [
+      "src/modules/subjects/manifest.ts",
+      "src/modules/subjects/resolve.ts",
+      "src/modules/subjects/state.ts",
+      "src/lib/subjects-manifest.ts",
+    ],
     target: "src/modules/subjects/manifest.ts",
-    migrated: false,
+    migrated: true,
   },
   {
     id: "chemistry-submodule",
