@@ -1,0 +1,300 @@
+{
+  "schema": "chem-1.3-missing-pairs/v1",
+  "registry_id": "У-072",
+  "status": "draft-not-applied",
+  "theme": "1.3",
+  "source": "docs/methodichki/metodichka-1-zadaniya/tema-1-3.md (стр. 15–17), otvety.md (стр. 114, тема 1.3); figures: public/content/portals/figures/chem-p1/",
+  "answer_source": "otvety.md стр. 114: 18 «в», 19 «г», 20 «Б», 21 «д», 22 «—», 23 «Б», 26 «5» (= Д), 27 «Б», 28 «Г», 29 «В», 30 «А», 31 «Б»",
+  "note": "6 карточек × 2 номера = 12 строк. В текущей БД часть номеров уже есть после импорта методички (18/20/26 — matching без правой колонки; 19/21/23/27/28/29/30/31 — mcq-близнецы; 22 отсутствует полностью). JSON — целевой вид для идемпотентного импорта/сверки; НЕ применять без отдельного решения. В карточке 22–23 в ключе сборника для №22 стоит прочерк — ответ не додуман, помечен answer_status=missing_in_key.",
+  "cards": [
+    {
+      "card": "18-19",
+      "nums": [18, 19],
+      "media": [
+        {
+          "url": "/content/portals/figures/chem-p1/t1.3-p14-q18-19.webp",
+          "kind": "figure",
+          "label": "Варианты А–Д к заданию 18–19 (стр. 15)",
+          "width": 1193,
+          "height": 569,
+          "sheet_page": 14
+        }
+      ],
+      "rows": [
+        {
+          "source_key": "dvgmu-2016-p1-1.3:18",
+          "type": "matching",
+          "text": "Установите соответствие. Изомеры: 18) энантиомеры; 19) конформеры. Пара представителей.",
+          "options": [
+            { "id": "a", "side": "left", "label": "энантиомеры" },
+            { "id": "b", "side": "left", "label": "конформеры" },
+            { "id": "c", "side": "right", "label": "А" },
+            { "id": "d", "side": "right", "label": "Б" },
+            { "id": "e", "side": "right", "label": "В" },
+            { "id": "f", "side": "right", "label": "Г" },
+            { "id": "g", "side": "right", "label": "Д" }
+          ],
+          "answer": "В | Г",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 18 — в, 19 — г. Варианты Б–Д — рисунки на срезе t1.3-p14-q18-19.webp."
+        },
+        {
+          "source_key": "dvgmu-2016-p1-1.3:19",
+          "type": "mcq",
+          "text": "Установите соответствие. Изомеры: энантиомеры (18), конформеры (19). Укажите вариант для «конформеры».",
+          "options": [
+            { "id": "a", "label": "А", "correct": false },
+            { "id": "b", "label": "Б", "correct": false },
+            { "id": "c", "label": "В", "correct": false },
+            { "id": "d", "label": "Г", "correct": true },
+            { "id": "e", "label": "Д", "correct": false }
+          ],
+          "answer": "Г",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 19 — г."
+        }
+      ]
+    },
+    {
+      "card": "20-21",
+      "nums": [20, 21],
+      "media": [
+        {
+          "url": "/content/portals/figures/chem-p1/t1.3-p14-q20-21.webp",
+          "kind": "figure",
+          "label": "Варианты А–Д к заданию 20–21 (стр. 16)",
+          "width": 1193,
+          "height": 454,
+          "sheet_page": 14
+        }
+      ],
+      "rows": [
+        {
+          "source_key": "dvgmu-2016-p1-1.3:20",
+          "type": "matching",
+          "text": "Установите соответствие. Изомеры: 20) σ-диастереомеры; 21) π-диастереоизомеры. Пара представителей.",
+          "options": [
+            { "id": "a", "side": "left", "label": "σ-диастереомеры" },
+            { "id": "b", "side": "left", "label": "π-диастереоизомеры" },
+            { "id": "c", "side": "right", "label": "А" },
+            { "id": "d", "side": "right", "label": "Б" },
+            { "id": "e", "side": "right", "label": "В" },
+            { "id": "f", "side": "right", "label": "Г" },
+            { "id": "g", "side": "right", "label": "Д" }
+          ],
+          "answer": "Б | Д",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 20 — Б, 21 — д. Варианты Б–Д — рисунки на срезе t1.3-p14-q20-21.webp."
+        },
+        {
+          "source_key": "dvgmu-2016-p1-1.3:21",
+          "type": "mcq",
+          "text": "Установите соответствие. Изомеры: σ-диастереомеры (20), π-диастереоизомеры (21). Укажите вариант для «π-диастереоизомеры».",
+          "options": [
+            { "id": "a", "label": "А", "correct": false },
+            { "id": "b", "label": "Б", "correct": false },
+            { "id": "c", "label": "В", "correct": false },
+            { "id": "d", "label": "Г", "correct": false },
+            { "id": "e", "label": "Д", "correct": true }
+          ],
+          "answer": "Д",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 21 — д."
+        }
+      ]
+    },
+    {
+      "card": "22-23",
+      "nums": [22, 23],
+      "media": [
+        {
+          "url": "/content/portals/figures/chem-p1/t1.3-p14-q22-23.webp",
+          "kind": "figure",
+          "label": "Варианты А–Д к заданию 22–23 (стр. 16)",
+          "width": 1193,
+          "height": 639,
+          "sheet_page": 14
+        }
+      ],
+      "rows": [
+        {
+          "source_key": "dvgmu-2016-p1-1.3:22",
+          "type": "matching",
+          "text": "Установите соответствие. Изомеры: 22) σ-диастереомеры; 23) энантиомеры. Пара представителей.",
+          "options": [
+            { "id": "a", "side": "left", "label": "σ-диастереомеры" },
+            { "id": "b", "side": "left", "label": "энантиомеры" },
+            { "id": "c", "side": "right", "label": "А" },
+            { "id": "d", "side": "right", "label": "Б" },
+            { "id": "e", "side": "right", "label": "В" },
+            { "id": "f", "side": "right", "label": "Г" },
+            { "id": "g", "side": "right", "label": "Д" }
+          ],
+          "answer": null,
+          "answer_status": "missing_in_key",
+          "answer_note": "В otvety.md стр. 114 для №22 напечатан прочерк. В сборнике часть I (data/chemistry/part1-collection-2026-11.json) стоит 22 — Б, 23 — В, но ключ сборника для 23 — Б, поэтому пара 22/23 требует ручной сверки по скану t1.3-p14-q22-23.webp. Значение 22 намеренно не проставлено.",
+          "explanation": "Ключ сборника (стр. 114): 22 — прочерк, 23 — Б. Варианты Б–Д — рисунки на срезе t1.3-p14-q22-23.webp."
+        },
+        {
+          "source_key": "dvgmu-2016-p1-1.3:23",
+          "type": "mcq",
+          "text": "Установите соответствие. Изомеры: σ-диастереомеры (22), энантиомеры (23). Укажите вариант для «энантиомеры».",
+          "options": [
+            { "id": "a", "label": "А", "correct": false },
+            { "id": "b", "label": "Б", "correct": true },
+            { "id": "c", "label": "В", "correct": false },
+            { "id": "d", "label": "Г", "correct": false },
+            { "id": "e", "label": "Д", "correct": false }
+          ],
+          "answer": "Б",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 23 — Б."
+        }
+      ]
+    },
+    {
+      "card": "26-27",
+      "nums": [26, 27],
+      "media": [
+        {
+          "url": "/content/portals/figures/chem-p1/t1.3-p15-q26-27.webp",
+          "kind": "figure",
+          "label": "Варианты А–Д к заданию 26–27 (стр. 16)",
+          "width": 1193,
+          "height": 293,
+          "sheet_page": 15
+        }
+      ],
+      "rows": [
+        {
+          "source_key": "dvgmu-2016-p1-1.3:26",
+          "type": "matching",
+          "text": "Установите соответствие. Энантиомер: 26) D-молочная кислота; 27) R-молочная кислота. Проекционная формула Фишера.",
+          "options": [
+            { "id": "a", "side": "left", "label": "D-молочная кислота" },
+            { "id": "b", "side": "left", "label": "R-молочная кислота" },
+            { "id": "c", "side": "right", "label": "А" },
+            { "id": "d", "side": "right", "label": "Б" },
+            { "id": "e", "side": "right", "label": "В" },
+            { "id": "f", "side": "right", "label": "Г" },
+            { "id": "g", "side": "right", "label": "Д" }
+          ],
+          "answer": "Д | Б",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 26 — 5 (пятый вариант = Д), 27 — Б. Варианты А–Д — проекции Фишера на срезе t1.3-p15-q26-27.webp."
+        },
+        {
+          "source_key": "dvgmu-2016-p1-1.3:27",
+          "type": "mcq",
+          "text": "Установите соответствие. Энантиомер: D-молочная кислота (26), R-молочная кислота (27). Укажите вариант для «R-молочная кислота».",
+          "options": [
+            { "id": "a", "label": "А", "correct": false },
+            { "id": "b", "label": "Б", "correct": true },
+            { "id": "c", "label": "В", "correct": false },
+            { "id": "d", "label": "Г", "correct": false },
+            { "id": "e", "label": "Д", "correct": false }
+          ],
+          "answer": "Б",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 27 — Б."
+        }
+      ]
+    },
+    {
+      "card": "28-29",
+      "nums": [28, 29],
+      "media": [
+        {
+          "url": "/content/portals/figures/chem-p1/t1.3-p15-q28-29.webp",
+          "kind": "figure",
+          "label": "Варианты А–Д к заданию 28–29 (стр. 16)",
+          "width": 1193,
+          "height": 272,
+          "sheet_page": 15
+        }
+      ],
+      "rows": [
+        {
+          "source_key": "dvgmu-2016-p1-1.3:28",
+          "type": "matching",
+          "text": "Установите соответствие. Энантиомер: 28) L-яблочная кислота; 29) S-молочная кислота. Проекционная формула Фишера.",
+          "options": [
+            { "id": "a", "side": "left", "label": "L-яблочная кислота" },
+            { "id": "b", "side": "left", "label": "S-молочная кислота" },
+            { "id": "c", "side": "right", "label": "А" },
+            { "id": "d", "side": "right", "label": "Б" },
+            { "id": "e", "side": "right", "label": "В" },
+            { "id": "f", "side": "right", "label": "Г" },
+            { "id": "g", "side": "right", "label": "Д" }
+          ],
+          "answer": "Г | В",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 28 — Г, 29 — В. Варианты А–Д — проекции Фишера на срезе t1.3-p15-q28-29.webp."
+        },
+        {
+          "source_key": "dvgmu-2016-p1-1.3:29",
+          "type": "mcq",
+          "text": "Установите соответствие. Энантиомер: L-яблочная кислота (28), S-молочная кислота (29). Укажите вариант для «S-молочная кислота».",
+          "options": [
+            { "id": "a", "label": "А", "correct": false },
+            { "id": "b", "label": "Б", "correct": false },
+            { "id": "c", "label": "В", "correct": true },
+            { "id": "d", "label": "Г", "correct": false },
+            { "id": "e", "label": "Д", "correct": false }
+          ],
+          "answer": "В",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 29 — В."
+        }
+      ]
+    },
+    {
+      "card": "30-31",
+      "nums": [30, 31],
+      "media": [
+        {
+          "url": "/content/portals/figures/chem-p1/t1.3-p15-q30-31.webp",
+          "kind": "figure",
+          "label": "Варианты А–Д к заданию 30–31 (стр. 17)",
+          "width": 1193,
+          "height": 203,
+          "sheet_page": 15
+        }
+      ],
+      "rows": [
+        {
+          "source_key": "dvgmu-2016-p1-1.3:30",
+          "type": "matching",
+          "text": "Установите соответствие. Энантиомер: 30) L-молочная кислота; 31) S-молочная кислота. Проекционная формула Фишера.",
+          "options": [
+            { "id": "a", "side": "left", "label": "L-молочная кислота" },
+            { "id": "b", "side": "left", "label": "S-молочная кислота" },
+            { "id": "c", "side": "right", "label": "А" },
+            { "id": "d", "side": "right", "label": "Б" },
+            { "id": "e", "side": "right", "label": "В" },
+            { "id": "f", "side": "right", "label": "Г" },
+            { "id": "g", "side": "right", "label": "Д" }
+          ],
+          "answer": "А | Б",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 30 — А, 31 — Б. Варианты А–Д — проекции Фишера на срезе t1.3-p15-q30-31.webp."
+        },
+        {
+          "source_key": "dvgmu-2016-p1-1.3:31",
+          "type": "mcq",
+          "text": "Установите соответствие. Энантиомер: L-молочная кислота (30), S-молочная кислота (31). Укажите вариант для «S-молочная кислота».",
+          "options": [
+            { "id": "a", "label": "А", "correct": false },
+            { "id": "b", "label": "Б", "correct": true },
+            { "id": "c", "label": "В", "correct": false },
+            { "id": "d", "label": "Г", "correct": false },
+            { "id": "e", "label": "Д", "correct": false }
+          ],
+          "answer": "Б",
+          "answer_status": "known",
+          "explanation": "Ключ сборника (стр. 114): 31 — Б."
+        }
+      ]
+    }
+  ]
+}
