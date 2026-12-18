@@ -31,3 +31,6 @@
 | 2026-12-19 01:55 | a11y_tabs | pack-24 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (652 с) | done → e31c5316 | role=tab → кнопки aria-pressed в 4 файлах, aria-current снят с кнопок; physiology 105/105 |
 | 2026-12-19 01:55 | bugfix_batch | pack-02 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (3308 с) | done → e31c5316 | У-026 (q42 C6H5-NH2, склейки q5/26/28), У-067 (3.8:52 «2 4 5»), индекс знаний пересобран; chem+portal 40/40 |
 | 2026-12-19 01:55 | bugfix_batch | pack-13 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1993 с) | done → e31c5316 | BL-6 исправлен (401 INVALID_REFRESH + clearAuthCookies, 28/28); BL-4 нашёл теневой маршрут → pack-27 |
+| 2026-12-19 02:05 | links_fix | pack-26 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (606 с) | done → 1a9162fc | 7 ссылок/кнопок исправлены; redirects-routes 3/3, tutor+admin 288/288 |
+| 2026-12-19 02:05 | w2_audit_d | w2-10r, w2-11, w2-12 | додекабрябезлимит2/глм | glm-5.3-flash-free (3087/2839/1082 с) | completed | lab_templates пуст (У-040), гистология тесты по занятиям пусты (У-042), 7 нарезок-сирот (У-081), У-082 done; У-647 done, У-648..650 тесты/почта → очередь |
+| 2026-12-19 02:06 | migrate_inventory | pack-28, pack-29 | додекабрябезлимит | deepseek-v4.1-flash-1214-free | dispatched | инвентаризация local JSON → Supabase (клиент + сервер) — задача владельца |
