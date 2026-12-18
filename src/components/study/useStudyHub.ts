@@ -65,15 +65,42 @@ export function useStudyHub() {
 
   const refreshProgress = progress.refresh;
   const reloadAside = aside.reload;
+  /** Подпись состава/статусов отработок: её смена делает снимок плана недействительным. */
+  const assignmentSignature = useMemo(
+    () => assignments.map((item) => `${item.id}:${item.status}`).sort().join(","),
+    [assignments],
+  );
+  /** Подпись, от которой собран текущий снимок плана; null — ждём следующий снимок как новую базу. */
+  const seenAssignments = useRef<string | null>(null);
   /** «Обновить» в шапке: сбрасывает кэш источников и плана дня, каждый уходит один раз. */
   const refresh = useCallback(() => {
     resetTodayPlanCache();
     setDataChanged(false);
+    // Кнопка уже перечитала план: следующий снимок отработок — новая база,
+    // иначе смена статуса после «Обновить» дала бы второй запрос плана.
+    seenAssignments.current = null;
     setRefreshToken((value) => value + 1);
     refreshAgenda();
     refreshProgress();
     reloadAside();
   }, [refreshAgenda, refreshProgress, reloadAside]);
+
+  // У-213: смена ДЗ/отработок (трекер, «Отработки») инвалидирует план дня —
+  // сбрасываем кэш и просим TodayPlan перечитать план. Бейдж «данные изменились»
+  // появится, только если сервер вернёт другой снимок (`generated_at`/`since`).
+  // Первый полученный снимок — база, а не изменение; до него (fetchedAt = 0)
+  // подпись пустая и ничего не сбрасывает.
+  useEffect(() => {
+    if (!ready || !fetchedAt) return;
+    if (seenAssignments.current === null) {
+      seenAssignments.current = assignmentSignature;
+      return;
+    }
+    if (seenAssignments.current === assignmentSignature) return;
+    seenAssignments.current = assignmentSignature;
+    resetTodayPlanCache();
+    setRefreshToken((value) => value + 1);
+  }, [assignmentSignature, fetchedAt, ready]);
 
   const payload = progress.data;
   const studyProgress = useMemo(() => progressOf(HISTOLOGY_PROGRAM, done), [done]);

@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -13,18 +13,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 let auth: { user: { id: string; groupId?: string } | null; loading: boolean } = { user: null, loading: true };
 
+/** Мутабельный снимок ленты/отработок: тесты У-213 меняют его, чтобы проверить инвалидацию плана. */
+let agendaState: {
+  agenda: unknown[];
+  assignments: Array<{ id: string; status: string }>;
+  fetchedAt: number;
+} = { agenda: [], assignments: [], fetchedAt: 0 };
+
 vi.mock("@/components/auth/AuthProvider", () => ({
   useAuth: () => auth,
 }));
 
 vi.mock("@/lib/study/agenda", () => ({
   useStudentAgenda: () => ({
-    agenda: [],
+    agenda: agendaState.agenda,
     academic: null,
-    assignments: [],
+    assignments: agendaState.assignments,
     loading: false,
     error: null,
-    data: { academic: null, planner: null, assignments: [], agenda: [] },
+    fetchedAt: agendaState.fetchedAt,
+    data: { academic: null, planner: null, assignments: agendaState.assignments, agenda: agendaState.agenda },
     planner: null,
     refresh: () => {},
   }),
@@ -86,6 +94,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resetStudyAsideCache();
   auth = { user: null, loading: true };
+  agendaState = { agenda: [], assignments: [], fetchedAt: 0 };
 
   getProgress.mockResolvedValue(ok({ overall_pct: 50 }));
   asideApi.presenceHeartbeat.mockResolvedValue(ok({}));
@@ -188,5 +197,49 @@ describe("useStudyAside: одна волна вместо девяти блок�
     expect(asideApi.getStudyStreak).toHaveBeenCalledTimes(1);
     expect(asideApi.presenceHeartbeat).toHaveBeenCalledTimes(1);
     expect(featuresApi.srsSummary).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("useStudyHub: смена ДЗ/отработок инвалидирует план дня (У-213)", () => {
+  it("первый снимок отработок — база, а не изменение: refreshToken не растёт", async () => {
+    auth = { user: { id: "u1", groupId: "g1" }, loading: false };
+    agendaState = { agenda: [], assignments: [], fetchedAt: 0 };
+    const { result, rerender } = renderHook(() => useStudyHub());
+    await waitFor(() => expect(result.current.ready).toBe(true));
+
+    agendaState = { agenda: [], assignments: [{ id: "a1", status: "pending" }], fetchedAt: 1000 };
+    rerender();
+    await waitFor(() => expect(result.current.assignments.length).toBe(1));
+
+    expect(result.current.refreshToken).toBe(0);
+  });
+
+  it("смена статуса отработки сдвигает refreshToken — TodayPlan перечитает план", async () => {
+    auth = { user: { id: "u1", groupId: "g1" }, loading: false };
+    agendaState = { agenda: [], assignments: [{ id: "a1", status: "pending" }], fetchedAt: 1000 };
+    const { result, rerender } = renderHook(() => useStudyHub());
+    await waitFor(() => expect(result.current.assignments.length).toBe(1));
+    expect(result.current.refreshToken).toBe(0);
+
+    agendaState = { agenda: [], assignments: [{ id: "a1", status: "passed" }], fetchedAt: 2000 };
+    rerender();
+
+    await waitFor(() => expect(result.current.refreshToken).toBe(1));
+  });
+
+  it("«Обновить» уже перечитал план: следующий снимок отработок токен не сдвигает", async () => {
+    auth = { user: { id: "u1", groupId: "g1" }, loading: false };
+    agendaState = { agenda: [], assignments: [{ id: "a1", status: "pending" }], fetchedAt: 1000 };
+    const { result, rerender } = renderHook(() => useStudyHub());
+    await waitFor(() => expect(result.current.assignments.length).toBe(1));
+
+    act(() => result.current.refresh());
+    await waitFor(() => expect(result.current.refreshToken).toBe(1));
+
+    agendaState = { agenda: [], assignments: [{ id: "a1", status: "passed" }], fetchedAt: 2000 };
+    rerender();
+    await waitFor(() => expect(result.current.assignments[0].status).toBe("passed"));
+
+    expect(result.current.refreshToken).toBe(1);
   });
 });

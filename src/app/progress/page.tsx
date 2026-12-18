@@ -11,6 +11,8 @@ import { ProgressPage } from "@/components/study/ProgressPage";
 export const metadata: Metadata = {
   title: "Прогресс по предметам и темам",
   description: "Точность тестов и тренажёра, посещаемость и темы, которые стоит подтянуть.",
+  // У-224: канонический URL «Прогресса» — /progress, а не якорь #progress в /study.
+  alternates: { canonical: "/progress" },
 };
 
 export default function ProgressRoute() {

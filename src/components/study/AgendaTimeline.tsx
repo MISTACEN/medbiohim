@@ -182,7 +182,7 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
               </span>
               {item.masteryPct != null && !reasonIsMastery ? (
                 <span className="font-semibold text-[var(--primary)]">
-                  готовность {item.masteryPct}%{item.daysLeft != null ? ` · через ${item.daysLeft} дн.` : ""}
+                  готовность {Math.round(item.masteryPct)}%{item.daysLeft != null ? ` · через ${item.daysLeft} дн.` : ""}
                 </span>
               ) : null}
             </div>

@@ -29,7 +29,7 @@ vi.mock("@/lib/study/study-data", () => ({
   }),
 }));
 
-import ProgressRoute from "@/app/progress/page";
+import ProgressRoute, { metadata } from "@/app/progress/page";
 
 const ok = (data: unknown) => ({ ok: true as const, data, requestId: "test" });
 
@@ -104,5 +104,9 @@ describe("/progress: самостоятельная страница", () => {
     expect(await screen.findByText("Темы, где проседает")).toBeInTheDocument();
     expect(screen.getByText("Эпителий")).toBeInTheDocument();
     expect(screen.getByTestId("progress-built")).toHaveTextContent("собрано в 10:30");
+  });
+
+  it("канонический URL страницы «Прогресс» — /progress (У-224)", () => {
+    expect(metadata.alternates?.canonical).toBe("/progress");
   });
 });

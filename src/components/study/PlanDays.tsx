@@ -5,6 +5,7 @@
  * День перегруза не прячется — помечается, чтобы студент сам решал, что снять.
  */
 import { CalendarDays, Check, Circle, Download, Loader2, Printer, TriangleAlert } from "lucide-react";
+import { pluralRu } from "@/lib/plural";
 import type { AiPlanPatch, StudyDay, StudyPlanV2 } from "@/lib/study/program";
 
 const SOURCE_LABEL: Record<string, string> = {
@@ -38,7 +39,7 @@ export function PlanDays({
         <div>
           <h2 className="text-sm font-semibold">План по дням до КР</h2>
           <p className="mt-1 text-xs text-[var(--muted)]">
-            {plan.days.length} дней, {total} пунктов. Даты фиксированы: 17.11 — открытые тесты, 19.11 — § 6 и репетиция,{" "}
+            {plan.days.length} {pluralRu(plan.days.length, ["день", "дня", "дней"])}, {total} {pluralRu(total, ["пункт", "пункта", "пунктов"])}. Даты фиксированы: 17.11 — открытые тесты, 19.11 — § 6 и репетиция,{" "}
             {plan.deadline.split("-").reverse().join(".")} — КР.
           </p>
         </div>

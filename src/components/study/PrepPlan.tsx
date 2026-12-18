@@ -189,10 +189,10 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
                     <li
                       key={topic.topic_id || `${topic.title}-${index}`}
                       className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[11px] text-[var(--muted)]"
-                      title={readiness == null ? "Освоенность ещё не измерена" : `Освоено ${topic.mastery_pct}%`}
+                      title={typeof topic.mastery_pct === "number" ? `Освоено ${Math.round(topic.mastery_pct)}%` : "Освоенность ещё не измерена"}
                     >
                       {topic.title}
-                      {readiness == null ? "" : ` · ${topic.mastery_pct}%`}
+                      {typeof topic.mastery_pct === "number" ? ` · ${Math.round(topic.mastery_pct)}%` : ""}
                     </li>
                   ))}
                 </ul>

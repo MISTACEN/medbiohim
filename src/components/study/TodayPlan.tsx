@@ -32,6 +32,7 @@ import {
   todayPlanCache,
   type CacheEntry,
 } from "@/lib/study/plan-cache";
+import { isoTodayLocal } from "./study-hub-model";
 import {
   buildStudyPlanRows,
   ruDate,
@@ -70,7 +71,10 @@ export function TodayPlan({
   refreshToken?: number;
 }) {
   const fromProps = mastery !== undefined;
-  const cacheKey = subjectSlug || "default";
+  // T-04: ключ кэша привязан к локальной дате — снимок, собранный вчера,
+  // сегодня не подхватывается. После полуночи ключ другой: при следующем
+  // рендере (таймер давности) план перечитается, вчерашний не зависнет.
+  const cacheKey = `${subjectSlug || "default"}|${isoTodayLocal()}`;
   const [entry, setEntry] = useState<CacheEntry<StudyMastery> | null>(() => (fromProps ? null : planCache.get(cacheKey)));
   const [loading, setLoading] = useState(() => (fromProps ? false : planCache.get(cacheKey) === null));
   const [error, setError] = useState<string | null>(null);

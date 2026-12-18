@@ -87,4 +87,25 @@ describe("TodayPlan: кэш, время сборки и ручное обнов�
     await waitFor(() => expect(screen.getByTestId("today-plan-changed")).toBeInTheDocument());
     expect(screen.getByTestId("today-plan-changed")).toHaveTextContent("данные изменились");
   });
+
+  it("кэш привязан к дате: снимок, собранный вчера, сегодня не подхватывается", async () => {
+    // Только Date: waitFor и таймеры остаются настоящими.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 10, 23, 59, 40));
+      const first = render(<TodayPlan />);
+      await waitFor(() => expect(screen.getByTestId("today-plan-built")).toBeInTheDocument());
+      expect(getProgressMastery).toHaveBeenCalledTimes(1);
+      first.unmount();
+
+      // 00:00:10 — с прошлой сборки прошло полминуты (TTL не истёк), но наступил другой день.
+      vi.setSystemTime(new Date(2026, 11, 11, 0, 0, 10));
+      const second = render(<TodayPlan />);
+      await waitFor(() => expect(getProgressMastery).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(screen.getByTestId("today-plan-built")).toBeInTheDocument());
+      second.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
