@@ -131,5 +131,97 @@
    "group": "content_batch",
    "status": "running"
   }
- ]
+ ],
+ "wave2": {
+  "delegation_id": "deleg_a504e8a0",
+  "read_only": true,
+  "max_concurrent": 30,
+  "base": "0dc84ea0",
+  "active": [
+   {
+    "pack": "w2-pack-01",
+    "name": "admin-audit",
+    "option": "додекабрябезлимит",
+    "group": "w2_audit_a",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-02",
+    "name": "arch-questions",
+    "option": "додекабрябезлимит",
+    "group": "w2_audit_a",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-03",
+    "name": "perf-api",
+    "option": "додекабрябезлимит",
+    "group": "w2_audit_a",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-04",
+    "name": "nav-naming",
+    "option": "додекабрябезлимит",
+    "group": "w2_audit_b",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-05",
+    "name": "subject-model",
+    "option": "додекабрябезлимит",
+    "group": "w2_audit_b",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-06",
+    "name": "theme-tokens",
+    "option": "додекабрябезлимит",
+    "group": "w2_audit_b",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-07",
+    "name": "a11y-tabs",
+    "option": "alt",
+    "group": "w2_audit_c",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-08",
+    "name": "mobile-nav",
+    "option": "alt",
+    "group": "w2_audit_c",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-09",
+    "name": "infra-secrets",
+    "option": "standard",
+    "group": "w2_audit_c",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-10",
+    "name": "content-standard",
+    "option": "standard",
+    "group": "w2_audit_d",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-11",
+    "name": "chem-bank",
+    "option": "додекабрябезлимит2",
+    "group": "w2_audit_d",
+    "status": "running"
+   },
+   {
+    "pack": "w2-pack-12",
+    "name": "tests-process",
+    "option": "додекабрябезлимит2",
+    "group": "w2_audit_d",
+    "status": "running"
+   }
+  ]
+ }
 }
