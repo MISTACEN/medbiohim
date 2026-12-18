@@ -20,3 +20,7 @@
 | 2026-12-19 01:30 | api_batch | pack-07 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (2520 с) | done → commit 5e453b6d | health modules 7 (У-517), permissions учителя без workshop.publish (У-509); workers npm test 1163/1163 |
 | 2026-12-19 01:26 | api_batch2 | pack-17 (перевыпуск) | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1310 с) | completed | 6 мест без user_id → HARDEN-1 (pack-25); тесты воркера 44/44 |
 | 2026-12-19 01:22 | w2_audit_c2 | w2-07/08/09 | додекабрябезлимит2/додекабрябезлимит | glm/glm (1134 с) | completed | a11y tabs (У-136..139), mobile (У-114..117), infra (У-611..614) → очередь; pack-24 запущен |
+| 2026-12-19 01:36 | theme_fix | pack-20 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1168 с) | done → 173a1c92 | --surface* в 7 темах, 5 потребителей, theme-contrast 23/23, study 99/99 |
+| 2026-12-19 01:30 | testprep_fix | pack-21 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (411 с) | done → 173a1c92 | «В повтор» в AttemptReview + тест |
+| 2026-12-19 01:30 | testprep_fix | pack-22 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (769 с) | done → 173a1c92 | клавиша S (isSkipKey), onSkip, подсказка; hotkeys 16/16 |
+| 2026-12-19 01:31 | atlas_guard | pack-23 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (470 с) | done → 173a1c92 | requireAdmin на /admin/atlas/*, guard-тест 3 pass; workers 1166/1166 |

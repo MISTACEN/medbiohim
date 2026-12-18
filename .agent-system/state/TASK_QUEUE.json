@@ -134,14 +134,14 @@
    "title": "Токены --surface*, --on-surface*, --on-accent* (7 тем + 5 потребителей)",
    "kind": "audit",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 1,
-   "notes": "wave3 pack-20 (додекабрябезлимит); baseline: 5 мест используют необъявленные токены, MyTests.tsx:32 литерал #f1f5f9"
+   "notes": "pack-20 влит: 5 токенов в 7 темах (globals.css:66-70,128-132,190-194,252-256,314-318,376-380,624-628), 5 потребителей, test/theme-contrast 23/23; commit в 173a1c92"
   },
   {
    "id": "У-172",
@@ -190,14 +190,14 @@
    "title": "SRS из ошибок: кнопка «В повтор» у неверного вопроса",
    "kind": "feature",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "механизм карточек есть (04-attempts.ts:167, AttemptFinished.tsx:23-40); wave3 pack-21 (додекабрябезлимит) добавляет кнопку в AttemptReview.tsx"
+   "notes": "pack-21 влит: кнопка «В повтор» в AttemptReview.tsx:191-222 + тест attempt-review-cards.test.tsx; test-prep 171/171"
   },
   {
    "id": "У-749",
@@ -232,14 +232,14 @@
    "title": "Горячие клавиши в тестах: S пропустить (1–5, Enter, R уже есть)",
    "kind": "feature",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "pack-12: hotkeys.ts:46,62-64 + тесты 10/10; wave3 pack-22 добавляет S"
+   "notes": "pack-22 влит: isSkipKey (S/ы), onSkip в useTestHotkeys, canSkip=prepare&&!checked, KeyboardHints; 16 тестов hotkeys, test-prep 171/171"
   },
   {
    "id": "У-763",
@@ -386,14 +386,14 @@
    "title": "/admin/atlas/* без проверки роли (4 маршрута, POST /answer пишет от любого вошедшего)",
    "kind": "security",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "потребителей нет; guards только requireAuth (trainer-atlas.ts:42,70,100,155); wave3 pack-23"
+   "notes": "pack-23 влит: trainerAtlas.use(\"*\", requireAuth, requireAdmin) (trainer-atlas.ts:11,40-41) + trainer-atlas-guard.test.js (3 pass); workers/api check 1166/1166"
   },
   {
    "id": "У-463",
