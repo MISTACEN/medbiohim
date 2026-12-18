@@ -8,7 +8,7 @@
 import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
-import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { requireAuth, requireAdmin, type AuthVariables } from "../middleware/auth";
 
 const trainerAtlas = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -37,9 +37,12 @@ export interface AtlasCard {
 }
 
 
+// У-462: /admin/atlas/* — только администратор (401 без токена, 403 не-админу).
+trainerAtlas.use("*", requireAuth, requireAdmin);
+
 // Unused utility removed - all routes use c.get("supabase") injection instead
 
-trainerAtlas.get("/feed", requireAuth, async (c) => {
+trainerAtlas.get("/feed", async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
   const limit = Math.min(Math.max(Number(c.req.query("limit") || 30), 1), 250);
@@ -67,7 +70,7 @@ trainerAtlas.get("/feed", requireAuth, async (c) => {
   }
 });
 
-trainerAtlas.get("/feed/:id", requireAuth, async (c) => {
+trainerAtlas.get("/feed/:id", async (c) => {
   const rid = requestId();
   const supabase = c.get("supabase");
   const cardId = (c.req.param("id") ?? "");
@@ -97,7 +100,7 @@ trainerAtlas.get("/feed/:id", requireAuth, async (c) => {
   }
 });
 
-trainerAtlas.post("/answer", requireAuth, async (c) => {
+trainerAtlas.post("/answer", async (c) => {
   const rid = requestId();
   const user = c.get("user");
   const supabase = c.get("supabase");
@@ -152,7 +155,7 @@ trainerAtlas.post("/answer", requireAuth, async (c) => {
   }
 });
 
-trainerAtlas.get("/feedback/:cardId/stats", requireAuth, async (c) => {
+trainerAtlas.get("/feedback/:cardId/stats", async (c) => {
   const rid = requestId();
   const cardId = (c.req.param("cardId") ?? "");
   const supabase = c.get("supabase");
