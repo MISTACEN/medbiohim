@@ -14,3 +14,6 @@
 | 2026-12-18 23:59 | ui_batch | pack-16 | standard | inkling-2-mini | waiting_to_resume | 429 дневной лимит munito inkling; авто-возврат 00:59 |
 | 2026-12-19 01:03 | a11y_fix | pack-19 | додекабрябезлимит | deepseek-v4.1-flash-1214-free | dispatched | фикс LessonDrawer по находкам pack-15 |
 | 2026-12-19 01:05 | re-dispatch | pack-16, pack-17, w2-07, w2-08, w2-09, w2-10 | додекабрябезлимит / додекабрябезлимит2 | tokenrouter: deepseek-v4.1-flash-1214-free, glm-5.3-flash-free | dispatched | munito дневной лимит (4 модели) → deleg_9bb44de1 |
+| 2026-12-19 01:26 | a11y_fix | pack-19 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1145 с) | done → commit 6537325a | LessonDrawer: useDialogA11y (dialog, Escape, focus-trap, возврат фокуса), aria-label полей, --muted; 8/8 витest, fitness 6/6; модель перечислила 15 чужих модалок (A11Y-MODALS) |
+| 2026-12-19 01:22 | qa_batch | pack-09 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (2213 с) | completed | 15/50 P0/P1 уже сделаны на main (с 26693d19 — 490 коммитов); vault-строки помечены; У-833 done |
+| 2026-12-19 01:22 | qa_batch | pack-14 | додекабрябезлимит2 | glm-5.3-flash-free (1400 с) | completed | DoD 6,5/7: критерий 7 частично (нет серверной PDF); остальные 6 закрыты |
