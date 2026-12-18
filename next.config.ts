@@ -109,7 +109,7 @@ const nextConfig: NextConfig = {
       { source: "/trainers", destination: "/subjects/histology?tab=trainers", permanent: false },
       { source: "/me", destination: "/settings", permanent: false },
       // Help и changelog объединены: «Что нового» — вкладка страницы помощи.
-      { source: "/changelog", destination: "/help?tab=news", permanent: false },
+      // /changelog — живая страница (src/app/changelog/page.tsx), редирект не нужен.
       // Тьютор — вкладка хаба «Инструменты», а не отдельный экран: чат был
       // продублирован на двух адресах.
       { source: "/tutor", destination: "/tools?tab=tutor", permanent: false },
@@ -119,7 +119,7 @@ const nextConfig: NextConfig = {
       { source: "/curriculum", destination: "/study#plan", permanent: false },
       // Аттестации — вкладка «Экзамен · Аттестации» страницы предмета и раздел
       // помощи; глобального маршрута не было, ссылка из интерфейса вела в 404.
-      { source: "/certifications", destination: "/help?tab=attestations", permanent: false },
+      { source: "/certifications", destination: "/attestations", permanent: false },
       // «Что нового» — вкладка страницы помощи; прямой адрес раньше отдавал 404.
       { source: "/whats-new", destination: "/help?tab=news", permanent: false },
     ];

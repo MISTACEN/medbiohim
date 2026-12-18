@@ -23,17 +23,31 @@ export function ItemFile({ itemId, file }: { itemId: string; file: { id: string;
       </a>
     );
   }
-  return (
-    <a
-      href={url || undefined}
-      target="_blank"
-      rel="noreferrer"
-      aria-disabled={!url}
-      className="flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm hover:bg-slate-50"
-    >
+  const body = (
+    <>
       <FileText className="h-4 w-4 shrink-0 text-slate-400" />
       <span className="min-w-0 flex-1 truncate">{file.name}</span>
       {url ? <span className="text-xs text-indigo-600">открыть</span> : failed ? <span className="text-xs text-slate-400">недоступен</span> : <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-300" />}
+    </>
+  );
+  if (!url) {
+    return (
+      <span
+        aria-disabled="true"
+        className="flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm text-slate-500"
+      >
+        {body}
+      </span>
+    );
+  }
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="flex items-center gap-2 rounded-xl border border-[var(--border)] px-3 py-2.5 text-sm hover:bg-slate-50"
+    >
+      {body}
     </a>
   );
 }

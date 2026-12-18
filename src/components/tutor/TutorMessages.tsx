@@ -22,10 +22,14 @@ export function TutorMessages({ chat }: { chat: TutorChatView }) {
 
           {/* Модули подготовки — переходы без выхода из тьютора. */}
           <div className="mt-5 flex flex-wrap justify-center gap-1.5">
-            {MODULE_LINKS.map(({href,label,icon:Icon})=>(
+            {MODULE_LINKS.map(({href,label,icon:Icon})=>href ? (
               <Link key={href} href={href} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[11px] font-semibold transition hover:border-[var(--primary)]/60 hover:text-[var(--primary)]">
                 <Icon className="h-4 w-4 shrink-0 text-[var(--primary)]" /> {label}
               </Link>
+            ) : (
+              <button key={label} type="button" onClick={()=>chat.fileRef.current?.click()} disabled={chat.loading||!chat.conversation} className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[11px] font-semibold transition hover:border-[var(--primary)]/60 hover:text-[var(--primary)] disabled:opacity-40">
+                <Icon className="h-4 w-4 shrink-0 text-[var(--primary)]" /> {label}
+              </button>
             ))}
           </div>
 

@@ -61,7 +61,7 @@ export default function WorkshopPage() {
           </Link>
           {/* Свои снимки с микроскопа живут в практике предмета: здесь только
               вход, чтобы не дублировать загрузку и модерацию в двух местах. */}
-          <Link href="/subjects/histology?tab=mine" className="ml-3 mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)]">
+          <Link href="/subjects/histology?tab=trainers" className="ml-3 mt-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)]">
             <Microscope className="h-3.5 w-3.5" /> Свои препараты → атлас
           </Link>
         </div>

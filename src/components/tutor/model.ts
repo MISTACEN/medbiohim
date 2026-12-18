@@ -57,13 +57,14 @@ export const CNS_STARTERS = [
 ];
 
 export const MODULE_LINKS = [
-  { href: "/study#подготовка", label: "План подготовки", icon: ListChecks },
+  { href: "/study#prep", label: "План подготовки", icon: ListChecks },
   { href: "/cards", label: "Карточки SRS", icon: BookOpenCheck },
   { href: "/cards?tab=packs", label: "Пак карточек по теме", icon: Sparkles },
   // Индексной страницы /tests/preparation нет (маршрут живёт только как
   // /tests/preparation/[id]) — ведём в хаб тестов, откуда выбирается тест.
   { href: "/tests", label: "Устный экзамен", icon: GraduationCap },
-  { href: "__attach__", label: "Конспект из файла/аудио", icon: NotebookPen },
+  // href: null — действие внутри тьютора (открывает выбор файла скрепкой), не переход.
+  { href: null, label: "Конспект из файла/аудио", icon: NotebookPen },
 ];
 
 export const VISION_PROVIDERS = new Set<AiProvider>(["gemini", "openai", "groq", "openrouter", "custom"]);
