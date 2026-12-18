@@ -90,10 +90,21 @@ export async function POST(req: NextRequest) {
     return jsonError(403, "CSRF_REJECTED", "Запрос отклонён CSRF-проверкой");
   }
 
-  const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value || "";
-  if (!isNonEmptyToken(refreshToken)) {
-    return jsonError(422, "MISSING_COOKIE", "Кука mb_rt обязательна");
+  const refreshValue = req.cookies.get(REFRESH_COOKIE)?.value || "";
+  if (!refreshValue) {
+    // BL-6: куки mb_rt нет — сессии нет. Отвечаем 401, как и на отвергнутый
+    // refresh-токен: клиент (src/lib/auth/session.ts) на 401 завершает сессию и
+    // шлёт SESSION_EXPIRED_EVENT, AuthProvider уводит на /login?next=… Раньше
+    // здесь отвечали 422 MISSING_COOKIE без очистки кук и без 401 — вернувшийся
+    // пользователь видел «Сначала войдите» вместо формы входа
+    // (docs/BETA-BLOCKERS-2026-12-07.md, B-250 п.5).
+    return clearAuthCookies(jsonError(401, "INVALID_REFRESH", "Сессия истекла"));
   }
+  if (!isNonEmptyToken(refreshValue)) {
+    // Кука есть, но значение невалидно (длиннее 4096 символов) — 422.
+    return jsonError(422, "INVALID_COOKIE", "Кука mb_rt некорректна");
+  }
+  const refreshToken = refreshValue;
 
   const outcome = await refreshWithSingleFlight(refreshToken);
   if (!outcome.ok) {
