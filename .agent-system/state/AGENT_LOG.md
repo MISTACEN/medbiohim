@@ -34,3 +34,4 @@
 | 2026-12-19 02:05 | links_fix | pack-26 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (606 с) | done → 1a9162fc | 7 ссылок/кнопок исправлены; redirects-routes 3/3, tutor+admin 288/288 |
 | 2026-12-19 02:05 | w2_audit_d | w2-10r, w2-11, w2-12 | додекабрябезлимит2/глм | glm-5.3-flash-free (3087/2839/1082 с) | completed | lab_templates пуст (У-040), гистология тесты по занятиям пусты (У-042), 7 нарезок-сирот (У-081), У-082 done; У-647 done, У-648..650 тесты/почта → очередь |
 | 2026-12-19 02:06 | migrate_inventory | pack-28, pack-29 | додекабрябезлимит | deepseek-v4.1-flash-1214-free | dispatched | инвентаризация local JSON → Supabase (клиент + сервер) — задача владельца |
+| 2026-12-19 02:12 | coordinator | hotfix BL-6 | — | — | done → 28958b77 | 401 refresh для гостя без маркера больше не шлёт SESSION_EXPIRED; smoke успешен (был failure на 3 пушах), прод проверен браузером: / для гостя с aside.app-sidebar |

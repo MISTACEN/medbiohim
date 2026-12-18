@@ -1065,7 +1065,7 @@
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 1,
-   "notes": "pack-13 e31c5316: route.ts:93-107, session.ts:347-352, тест refresh-route.test.ts (28/28, auth-cookies 24/24); осталось: деплой фронта + живая проверка + поправить offline-token-check.mjs:164-169 и test/auth-cookies.test.mjs:75"
+   "notes": "pack-13 e31c5316: route.ts:93-107, session.ts:347-352, тест refresh-route.test.ts (28/28, auth-cookies 24/24); осталось: деплой фронта + живая проверка + поправить offline-token-check.mjs:164-169 и test/auth-cookies.test.mjs:75 | 19.12 регрессия: клиент слал SESSION_EXPIRED на 401 без маркера → гость уходил на /login; фикс 28958b77 (if (!hasSessionMarker()) return refreshFailed), тест «гость без маркера…»; smoke снова success, прод проверен браузером (aside на /)"
   },
   {
    "id": "BL-4",
