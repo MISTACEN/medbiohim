@@ -9,3 +9,7 @@
 | 2026-12-18 | pilot | pilot | munito-ds | deepseek-ai/deepseek-v4-flash (32,4 с) | completed | TODO/FIXME: src 2 (в тестах), workers/api/src 0 |
 | 2026-12-18 | pilot | pilot | or2-flint | ~recursive/flint-latest:free (124 с) | completed | 5 блокеров из BETA-BLOCKERS → BL-3…BL-7 в BLOCKERS.md |
 | 2026-12-18 | pilot-fix | — | — | — | done | 6 противоречий пилота снято (README §Соотношение 6 пунктов), 3 темы AGENTS.md добавлены в GLOBAL_RULES п.13–15 |
+| 2026-12-18 23:58 | ui_batch | pack-06 | додекабрябезлимит2 | glm-5.3-flash-free (802 с) | completed | У-108, У-456 already-done (nav-config.ts:46-51, AdminNav.tsx:85); У-712 report: ConstructorBuilder → MaterialConstructor.tsx (545), ModerationPanel живой; У-638 чек-лист 7 пунктов |
+| 2026-12-18 23:53 | ui_batch | pack-15 | munito-glm | zai-org/glm-5.3-flash (280 с) | completed | a11y: 6 дефектов LessonDrawer.tsx:55-85 (нет role=dialog/Escape/focus-trap/aria-label, opacity 60-70), ложное утверждение content.ts:42 → pack-19 |
+| 2026-12-18 23:59 | ui_batch | pack-16 | standard | inkling-2-mini | waiting_to_resume | 429 дневной лимит munito inkling; авто-возврат 00:59 |
+| 2026-12-19 01:03 | a11y_fix | pack-19 | додекабрябезлимит | deepseek-v4.1-flash-1214-free | dispatched | фикс LessonDrawer по находкам pack-15 |
