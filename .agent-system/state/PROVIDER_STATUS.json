@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T14:50:00+10:00",
+ "updated": "2026-12-19T01:06:00+10:00",
  "source": "~/Documents/ai-cluster/routes-status-2026-12-18.json",
  "alive": {
   "munito": [
@@ -63,5 +63,15 @@
   "google2": "20 запросов/день на ключ",
   "tokenrouter": "1000/мес (сейчас 401)"
  },
- "note": "Правка 18.12 14:40: route_probe.py теперь берёт key_env из providers.<имя> конфига (раньше брал устаревшие TOKENROUTER_API_KEY/TOKENHARBOR_API_KEY). tokenrouter ожил."
+ "note": "Правка 18.12 14:40: route_probe.py теперь берёт key_env из providers.<имя> конфига (раньше брал устаревшие TOKENROUTER_API_KEY/TOKENHARBOR_API_KEY). tokenrouter ожил.",
+ "exhausted_today": {
+  "munito": [
+   "thinkingmachines/inkling-2-mini",
+   "deepseek-ai/deepseek-v4-flash",
+   "qwen/qwen3.8-27b",
+   "deepseek-ai/deepseek-v4.1-flash-1017"
+  ],
+  "until": "2026-12-19T00:00:00Z (10:00 +10)",
+  "note": "дневной лимит munito выбран 19.12 ~01:00; 6 задач перевыпущены на tokenrouter (deleg_9bb44de1)"
+ }
 }

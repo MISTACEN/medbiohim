@@ -13,3 +13,4 @@
 | 2026-12-18 23:53 | ui_batch | pack-15 | munito-glm | zai-org/glm-5.3-flash (280 с) | completed | a11y: 6 дефектов LessonDrawer.tsx:55-85 (нет role=dialog/Escape/focus-trap/aria-label, opacity 60-70), ложное утверждение content.ts:42 → pack-19 |
 | 2026-12-18 23:59 | ui_batch | pack-16 | standard | inkling-2-mini | waiting_to_resume | 429 дневной лимит munito inkling; авто-возврат 00:59 |
 | 2026-12-19 01:03 | a11y_fix | pack-19 | додекабрябезлимит | deepseek-v4.1-flash-1214-free | dispatched | фикс LessonDrawer по находкам pack-15 |
+| 2026-12-19 01:05 | re-dispatch | pack-16, pack-17, w2-07, w2-08, w2-09, w2-10 | додекабрябезлимит / додекабрябезлимит2 | tokenrouter: deepseek-v4.1-flash-1214-free, glm-5.3-flash-free | dispatched | munito дневной лимит (4 модели) → deleg_9bb44de1 |
