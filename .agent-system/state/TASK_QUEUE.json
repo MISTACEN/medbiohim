@@ -1492,14 +1492,14 @@
    "title": "Знания (knowledge 41 json / 14,7 МБ) → таблица + API",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "MIGRATE-1 19.12",
-   "attempts": 1,
-   "notes": "pack-35 (alt): миграция knowledge_shards + импортёр --dry/--apply + маршрут /api/v1/knowledge + клиент API-first; в БД не применяется ребёнком"
+   "attempts": 2,
+   "notes": "pack-35 + координатор 44551c38: миграция knowledge_shards (RLS, select authenticated) применена на проде; import_knowledge_db.mjs --apply → 41 строка (3,7 МБ сжатых); воркер задеплоен CI; прод-браузер (QA): GET /knowledge/manifest → 200 ok, 10 subjects, 32,7 КБ; GET /knowledge/physiology/vozbudimye → 200, 273 чанка, ETag; клиент src/lib/knowledge/client.ts — API first, статика fallback; тесты workers 1175+3, vitest src/lib/knowledge 39/39, architecture-fitness 6/6"
   },
   {
    "id": "MIGRATE-4",
