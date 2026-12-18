@@ -1,32 +1,59 @@
-// Сидирование аттестаций organic_chemistry: КР 1–4 и зачёт.
+// Сидирование аттестаций предмета: по умолчанию organic_chemistry (КР 1–4 и зачёт),
+// также physiology (--subject=physiology).
 //
-// Payload-файлы лежат в public/content/chem/attestations/*.json и повторяют
+// Payload-файлы лежат в public/content/<subject>/attestations/*.json и повторяют
 // форму Attestation из workers/api/src/lib/attestation.ts. Скрипт пишет их в
-// site_content по ключу attestation:organic_chemistry:<slug> — ровно то, что
+// site_content по ключу attestation:<subject_slug>:<slug> — ровно то, что
 // читают GET /attestations/:subject/:slug и карточка «Аттестации» предмета.
 //
 // Запуск:
-//   node tools/chem/seed_attestations.mjs --dry     # проверка без записи
-//   node tools/chem/seed_attestations.mjs --apply   # запись в site_content
+//   node tools/chem/seed_attestations.mjs --dry                    # химия, проверка без записи
+//   node tools/chem/seed_attestations.mjs --dry --subject=physiology
+//   node tools/chem/seed_attestations.mjs --apply [--subject=physiology]
 //
 // Соединение с БД — как в tools/chem/sync_organic_plan.mjs: pg + .env.local.
-// Даты контрольных сверяются с планом кафедры (public/content/chem/
-// plan-organic-2025-2026.json, controls[]): расхождение — предупреждение, а не
-// ошибка, потому что план может сдвинуться раньше, чем payload.
+// Даты контрольных сверяются с планом кафедры (controls[]): расхождение —
+// предупреждение, а не ошибка, потому что план может сдвинуться раньше, чем payload.
+// Ссылки {{eff:...}} на эффекты проверяются только у химии (у физиологии
+// справочника effects.ts нет).
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const SUBJECT = "organic_chemistry";
-const DIR = path.join(REPO, "public", "content", "chem", "attestations");
-const PLAN = path.join(REPO, "public", "content", "chem", "plan-organic-2025-2026.json");
-const EFFECTS_DTS = path.join(REPO, "src", "lib", "chemistry", "effects.ts");
 
-const ARGS = new Set(process.argv.slice(2));
-const DRY = ARGS.has("--dry");
-const APPLY = ARGS.has("--apply");
+const SUBJECTS = {
+  organic_chemistry: {
+    dir: path.join(REPO, "public", "content", "chem", "attestations"),
+    plan: path.join(REPO, "public", "content", "chem", "plan-organic-2025-2026.json"),
+    effects: path.join(REPO, "src", "lib", "chemistry", "effects.ts"),
+  },
+  physiology: {
+    dir: path.join(REPO, "public", "content", "physiology", "attestations"),
+    plan: path.join(REPO, "public", "content", "physiology", "plan-semester3-2026-2027.json"),
+  },
+};
+const DEFAULT_SUBJECT = "organic_chemistry";
+
+const RAW_ARGS = process.argv.slice(2);
+const DRY = RAW_ARGS.includes("--dry");
+const APPLY = RAW_ARGS.includes("--apply");
+
+let subjectArg = "";
+for (let i = 0; i < RAW_ARGS.length; i++) {
+  const arg = RAW_ARGS[i];
+  if (arg.startsWith("--subject=")) subjectArg = arg.slice("--subject=".length);
+  else if (arg === "--subject") {
+    subjectArg = RAW_ARGS[i + 1] || "";
+    i++;
+  }
+}
+const SUBJECT = subjectArg || DEFAULT_SUBJECT;
+const CONFIG = SUBJECTS[SUBJECT];
+const DIR = CONFIG ? CONFIG.dir : "";
+const PLAN = CONFIG ? CONFIG.plan : "";
+const EFFECTS_DTS = CONFIG ? CONFIG.effects : "";
 
 const SLUG = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const ID = /^[a-zA-Z0-9_-]{1,64}$/;
@@ -35,8 +62,8 @@ const KINDS = new Set(["theory", "test", "task"]);
 const EFFECT_TOKEN = /\{\{\s*eff\s*:\s*([A-Za-z0-9+\-()₀-₉=]+)\s*\}\}/g;
 
 /** id эффектов — из того же справочника, что рендерит чипы на сайте. */
-function effectKeys() {
-  const source = fs.readFileSync(EFFECTS_DTS, "utf8");
+function effectKeys(file) {
+  const source = fs.readFileSync(file, "utf8");
   const start = source.indexOf("export const EFFECT_ENTRIES");
   const end = source.indexOf("export type EffectFilter");
   const slice = start >= 0 && end > start ? source.slice(start, end) : "";
@@ -45,9 +72,9 @@ function effectKeys() {
   return keys;
 }
 
-function loadPlanDates() {
+function loadPlanDates(file) {
   try {
-    const plan = JSON.parse(fs.readFileSync(PLAN, "utf8"));
+    const plan = JSON.parse(fs.readFileSync(file, "utf8"));
     const dates = new Map();
     for (const control of plan.controls || []) {
       const day = String(control.date || "");
@@ -62,8 +89,8 @@ function loadPlanDates() {
 
 const problems = [];
 const notes = [];
-const knownEffects = effectKeys();
-const planDates = loadPlanDates();
+const knownEffects = EFFECTS_DTS && fs.existsSync(EFFECTS_DTS) ? effectKeys(EFFECTS_DTS) : null;
+const planDates = loadPlanDates(PLAN);
 
 function validate(doc, file) {
   const fail = (message) => problems.push(`${file}: ${message}`);
@@ -87,10 +114,12 @@ function validate(doc, file) {
       if (!KINDS.has(String(item.kind || ""))) fail(`id «${id}»: неизвестный вид`);
       if (!String(item.title || "").trim()) fail(`id «${id}»: пустой заголовок`);
 
-      for (const field of ["title", "body", "answer", "explanation"]) {
-        for (const match of String(item[field] || "").matchAll(EFFECT_TOKEN)) {
-          const key = match[1].toLowerCase();
-          if (!knownEffects.has(key)) fail(`id «${id}»: эффект «${match[1]}» не найден в effects.ts`);
+      if (knownEffects) {
+        for (const field of ["title", "body", "answer", "explanation"]) {
+          for (const match of String(item[field] || "").matchAll(EFFECT_TOKEN)) {
+            const key = match[1].toLowerCase();
+            if (!knownEffects.has(key)) fail(`id «${id}»: эффект «${match[1]}» не найден в effects.ts`);
+          }
         }
       }
       if (item.kind === "test") {
@@ -121,6 +150,11 @@ function describe(doc) {
 
 if (!DRY && !APPLY) {
   console.error("Укажите режим: --dry (проверка) или --apply (запись в site_content).");
+  process.exit(1);
+}
+
+if (!CONFIG) {
+  console.error(`Неизвестный предмет «${SUBJECT}». Доступны: ${Object.keys(SUBJECTS).join(", ")}.`);
   process.exit(1);
 }
 
