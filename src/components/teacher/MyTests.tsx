@@ -29,8 +29,8 @@ function TestRow({ test }: { test: TeacherTestItem }) {
           <span
             className="rounded-full px-2 py-0.5"
             style={{
-              background: test.is_published ? "var(--primary-soft)" : "var(--surface-muted, #f1f5f9)",
-              color: test.is_published ? "var(--primary)" : "var(--muted)",
+              background: test.is_published ? "var(--surface-accent)" : "var(--surface-muted)",
+              color: test.is_published ? "var(--on-accent)" : "var(--muted)",
             }}
           >
             {status}
@@ -83,11 +83,11 @@ export function MyTests() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <ClipboardList className="h-5 w-5 text-indigo-600" /> Тесты и предпросмотр
+          <ClipboardList className="h-5 w-5 text-[var(--primary)]" /> Тесты и предпросмотр
         </h2>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[var(--muted)]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -117,7 +117,7 @@ export function MyTests() {
       ) : null}
 
       {loading ? (
-        <div className="flex items-center gap-2 p-4 text-sm text-slate-500" aria-busy="true">
+        <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]" aria-busy="true">
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка…
         </div>
       ) : null}

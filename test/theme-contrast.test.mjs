@@ -161,12 +161,50 @@ test("все темы используют токены поверхности, 
   const sets = tokenSets(await css());
   assert.ok(sets.length >= 7, `ожидалось ≥7 тем, найдено ${sets.length}`);
   for (const { name, tokens } of sets) {
-    for (const key of ["--background", "--card", "--text", "--muted", "--primary-soft"]) {
+    for (const key of [
+      "--background",
+      "--card",
+      "--text",
+      "--muted",
+      "--primary-soft",
+      "--surface",
+      "--surface-muted",
+      "--surface-accent",
+      "--on-surface",
+      "--on-accent",
+    ]) {
       assert.ok(tokens.has(key), `${name}: не задан ${key}`);
       assert.ok(parseColor(tokens.get(key)) || /var\(/.test(tokens.get(key)) || /rgba?\(/.test(tokens.get(key)),
         `${name}: ${key} = ${tokens.get(key)} — не цвет`);
     }
   }
+});
+
+test("токены поверхности читаются во всех темах (У-171)", async () => {
+  // 5 потребителей берут --surface/--surface-muted/--surface-accent и текст на
+  // них. Пустая переменная делала подложку прозрачной, а запасной #f1f5f9 в
+  // MyTests оставался светлым в тёмной теме.
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    for (const key of ["--surface", "--surface-muted", "--surface-accent", "--on-surface", "--on-accent"]) {
+      if (!tokens.has(key)) failures.push(`${name}: не задан ${key}`);
+    }
+    const expectations = [
+      ["--on-surface", "--surface", "текст на поверхности"],
+      ["--on-surface", "--surface-muted", "текст на мягкой подложке"],
+      ["--muted", "--surface-muted", "приглушённый текст на мягкой подложке"],
+      ["--on-accent", "--surface-accent", "текст на акцентной поверхности"],
+    ];
+    for (const [fg, bg, what] of expectations) {
+      const ratio = pair(tokens, fg, bg);
+      if (ratio === null) {
+        failures.push(`${name}: ${what} — ${fg} на ${bg} не пара цветов`);
+        continue;
+      }
+      if (ratio < AA) failures.push(`${name}: ${what} (${fg} на ${bg}) = ${ratio.toFixed(2)}`);
+    }
+  }
+  assert.deepEqual(failures, [], `токены поверхности не читаются:\n${failures.join("\n")}`);
 });
 
 test("основной текст читается на своих подложках во всех темах", async () => {

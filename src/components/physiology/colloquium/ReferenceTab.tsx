@@ -80,7 +80,7 @@ export default function ReferenceTab({
             />
           </button>
           {opened[question.id] && (
-            <div className="space-y-3 border-t border-[var(--border)] bg-[var(--surface)] p-4">
+            <div className="space-y-3 border-t border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--on-surface)]">
               <div>
                 <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--primary)]">Ответ</h3>
                 <AnswerBody text={question.answer} />

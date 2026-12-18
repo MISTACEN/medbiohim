@@ -73,7 +73,7 @@ export default function MentorLecturePage() {
     <main className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
       <Link
         href="/mentor"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-indigo-700"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--muted)] transition hover:text-[var(--primary)]"
       >
         <ArrowLeft className="h-4 w-4" /> PdfMentor
       </Link>
@@ -96,24 +96,24 @@ export default function MentorLecturePage() {
       <section className="card space-y-3 p-4">
         {material ? (
           <>
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <FileText className="h-5 w-5 text-slate-400" />
+            <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text)]">
+              <FileText className="h-5 w-5 text-[var(--muted)]" />
               {material.title || "Материал"}
             </h2>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[var(--muted)]">
               {[material.subject_name, material.module_title, material.topic_title]
                 .filter(Boolean)
                 .join(" · ") || "Материал курса"}
             </p>
           </>
         ) : (
-          <div className="h-12 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+          <div className="h-12 animate-pulse rounded-xl bg-[var(--surface-muted)]" aria-busy="true" />
         )}
 
         <div className="flex flex-wrap gap-2 pt-1">
           <Link
             href={readerHref}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-dark)]"
           >
             <BookOpen className="h-4 w-4" /> Открыть в читалке
           </Link>
@@ -122,7 +122,7 @@ export default function MentorLecturePage() {
               href={material.external_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold text-slate-700 hover:border-indigo-200"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-[var(--primary)]"
             >
               Источник <ExternalLink className="h-4 w-4" />
             </a>
@@ -131,30 +131,30 @@ export default function MentorLecturePage() {
       </section>
 
       <section className="card space-y-3 p-4">
-        <h2 className="text-base font-bold text-slate-900">PdfMentor</h2>
-        <p className="text-sm text-slate-600">
+        <h2 className="text-base font-bold text-[var(--text)]">PdfMentor</h2>
+        <p className="text-sm text-[var(--muted)]">
           Вход в PdfMentor — по одноразовому коду MEDBIOHIM, повторная регистрация не нужна.
         </p>
 
         {config === null ? (
-          <div className="h-10 w-52 animate-pulse rounded-xl bg-slate-100" aria-busy="true" />
+          <div className="h-10 w-52 animate-pulse rounded-xl bg-[var(--surface-muted)]" aria-busy="true" />
         ) : config.enabled ? (
           <button
             type="button"
             onClick={() => void openMentor()}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-accent)] px-4 py-2 text-sm font-semibold text-[var(--on-accent)] hover:border-[var(--primary)] disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ExternalLink className="h-4 w-4" />}
             Открыть PdfMentor
           </button>
         ) : (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[var(--muted)]">
             PdfMentor не подключён к этому окружению: не задан адрес движка.
           </p>
         )}
 
-        <p className="rounded-xl bg-[var(--surface-muted)] p-3 text-xs leading-relaxed text-slate-600">
+        <p className="rounded-xl bg-[var(--surface-muted)] p-3 text-xs leading-relaxed text-[var(--muted)]">
           Передача самого документа в PdfMentor пока не включена: сторона MEDBIOHIM для Document
           Bridge готова (проверка прав, поток файла, аудит), но PdfMentor ещё не умеет открывать
           внешние документы. Поэтому чтение остаётся в читалке MEDBIOHIM, а PdfMentor открывается

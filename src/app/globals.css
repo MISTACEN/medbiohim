@@ -61,6 +61,14 @@ html[data-theme="classic-light"] {
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
 
+  /* У-171: поверхности и текст на них. Пары на AA: --muted на --surface-muted
+     4.74:1, --on-accent на --surface-accent 6.16:1. */
+  --surface: var(--card);
+  --surface-muted: #f1f5f9;
+  --surface-accent: var(--primary-soft);
+  --on-surface: var(--text);
+  --on-accent: var(--on-primary-soft);
+
   --hero-from: #eff6ff;
   --hero-to: #f8fafc;
   --body-art: none;
@@ -115,6 +123,13 @@ html.dark[data-theme="classic-dark"] {
   --status-pending-border: rgba(196, 181, 253, 0.35);
   --status-solid-ink: #0b1220;
   --input-border: rgba(226, 232, 240, 0.5);
+
+  /* У-171: поверхности и текст на них. --muted на --surface-muted 6.61:1. */
+  --surface: var(--card);
+  --surface-muted: rgba(255, 255, 255, 0.07);
+  --surface-accent: var(--primary-soft);
+  --on-surface: var(--text);
+  --on-accent: var(--on-primary-soft);
 
   --hero-from: #0f172a;
   --hero-to: #111827;
@@ -171,6 +186,13 @@ html.dark[data-theme="midnight"] {
   --status-solid-ink: #0f0a19;
   --input-border: rgba(226, 232, 240, 0.5);
 
+  /* У-171: поверхности и текст на них. --muted на --surface-muted 8.18:1. */
+  --surface: var(--card);
+  --surface-muted: rgba(255, 255, 255, 0.08);
+  --surface-accent: var(--primary-soft);
+  --on-surface: var(--text);
+  --on-accent: var(--on-primary-soft);
+
   --hero-from: #1e1b4b;
   --hero-to: #0f0a1a;
   --body-art: none;
@@ -225,6 +247,13 @@ html[data-theme="aurora-glass"] {
   --status-solid-ink: #ffffff;
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
+
+  /* У-171: поверхности и текст на них. --muted на --surface-muted 4.71:1. */
+  --surface: var(--card);
+  --surface-muted: #f2fbfe;
+  --surface-accent: var(--primary-soft);
+  --on-surface: var(--text);
+  --on-accent: var(--on-primary-soft);
 
   --hero-from: rgba(205, 244, 255, 0.86);
   --hero-to: rgba(235, 255, 247, 0.84);
@@ -281,6 +310,13 @@ html[data-theme="medical-glass"] {
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
 
+  /* У-171: поверхности и текст на них. --muted на --surface-muted 4.70:1. */
+  --surface: var(--card);
+  --surface-muted: #f5faff;
+  --surface-accent: var(--primary-soft);
+  --on-surface: var(--text);
+  --on-accent: var(--on-primary-soft);
+
   --hero-from: rgba(216, 236, 255, 0.92);
   --hero-to: rgba(240, 233, 255, 0.88);
   --body-art: radial-gradient(circle at 6% 8%, rgba(55, 151, 255, 0.18), transparent 28%), radial-gradient(circle at 92% 12%, rgba(126, 108, 239, 0.16), transparent 25%), linear-gradient(180deg, rgba(255,255,255,0.35), transparent 42%);
@@ -335,6 +371,13 @@ html[data-theme="crystal-glass"] {
   --status-solid-ink: #ffffff;
   /* Рамка полей ввода ≥ 3:1 к фону (декоративный --border мягче). */
   --input-border: rgba(15, 23, 42, 0.55);
+
+  /* У-171: поверхности и текст на них. --muted на --surface-muted 4.64:1. */
+  --surface: var(--card);
+  --surface-muted: #f7fcff;
+  --surface-accent: var(--primary-soft);
+  --on-surface: var(--text);
+  --on-accent: var(--on-primary-soft);
 
   --hero-from: rgba(225, 248, 255, 0.92);
   --hero-to: rgba(243, 245, 255, 0.94);
@@ -577,6 +620,12 @@ html[data-theme="aero-glass"] {
   --sidebar-text: #294966;
   --sidebar-active: #087fe8;
   --border: rgba(57,151,214,.17);
+  /* У-171: поверхности и текст на них. --muted на --surface-muted 4.71:1. */
+  --surface: var(--card);
+  --surface-muted: #f2faff;
+  --surface-accent: var(--primary-soft);
+  --on-surface: var(--text);
+  --on-accent: var(--on-primary-soft);
   /* B-189/B-235: текст на сплошной статусной заливке (--status-*-fg). */
   --status-solid-ink: #ffffff;
   --hero-from: rgba(94,208,255,.95);

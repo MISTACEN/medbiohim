@@ -74,7 +74,7 @@ export default function AnswerAnalysis({
         )}
         {oral.followUp && (
           <p
-            className="mt-2 rounded-xl bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--text)]"
+            className="mt-2 rounded-xl bg-[var(--surface)] p-2 text-xs leading-5 text-[var(--on-surface)]"
             data-testid="oral-follow-up"
           >
             Вопрос к себе: {oral.followUp}
