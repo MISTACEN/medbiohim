@@ -1,0 +1,6 @@
+{
+  "updated": "2026-12-18",
+  "campaign": "init",
+  "statuses": ["BACKLOG", "READY", "CLAIMED", "IN_PROGRESS", "NEEDS_REVIEW", "READY_TO_INTEGRATE", "TESTING", "DONE", "BLOCKED", "NEEDS_SOURCE", "REJECTED", "DUPLICATE", "DEFERRED"],
+  "tasks": []
+}

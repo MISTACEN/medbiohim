@@ -1,0 +1,6 @@
+{
+  "updated": "2026-12-18",
+  "note": "Заполняется координатором перед каждой волной: file glob -> task id. Общие стволы всегда одному writer.",
+  "hotspot_globs": ["workers/api/src/index.ts", "workers/api/src/env.ts", "src/lib/api.ts", "src/app/globals.css", "package.json", "package-lock.json", "workers/api/package.json"],
+  "claims": {}
+}

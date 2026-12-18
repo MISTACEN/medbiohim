@@ -1,0 +1,30 @@
+{
+  "updated": "2026-12-18T13:40:00+10:00",
+  "source": "~/Documents/ai-cluster/routes-status-2026-12-18.json",
+  "alive": {
+    "munito": ["standard", "alt", "munito-glm", "munito-ds", "munito-kolibri"],
+    "cloudflare": ["bulk", "lite", "cf-coder", "cf-scout", "cf-mistral", "cf-llama33", "cf-granite", "cf-gemma-sea"],
+    "radium": ["rad-hal2", "rad-hal2p", "rad-tycho", "rad-hal1"],
+    "openrouter2": ["or2-flint", "or2-flint11"],
+    "google2": ["g2-lite"],
+    "zromoonmathai": ["zro-41", "zro-ds4", "zro-ds4z"],
+    "zromoonmathai_limited": ["spare"]
+  },
+  "dead": {
+    "tokenharbor": "429 Free allowance isn't available",
+    "tokenharbor2": "429 Free allowance isn't available",
+    "tokenharbor3": "429 Free allowance isn't available",
+    "tokenrouter": "401 Unauthorized (все 4 маршрута)",
+    "coarena": "503 maintenance_mode",
+    "or2-muse": "404 unavailable for free",
+    "or2-gemma": "429 temporary",
+    "fast": "окно 32k < минимума Hermes 64k"
+  },
+  "quotas": {
+    "munito": "4M токенов/день на модель (5 моделей = 5 бюджетов)",
+    "cloudflare": "10 000 neurons/день суммарно на все @cf-модели",
+    "radium": "кредит $25",
+    "google2": "20 запросов/день на ключ",
+    "tokenrouter": "1000/мес (сейчас 401)"
+  }
+}
