@@ -40,3 +40,5 @@
 | 2026-12-19 02:22 | content_batch | pack-18 | munito-kolibri | kolibri-1 (855 с) | completed | B-277: банки 34/199, БД ~90%, остаток 19+40 |
 | 2026-12-19 02:22 | content_review | pack-03 | додекабрябезлимит2 | glm-5.3-flash-free (4674 с) | completed | У-080 8/9, У-030 подсказка переписана, У-031 17/24, 198 открытых химии + 61 рисунок |
 | 2026-12-19 02:23 | chem_b277 / diag_tests | pack-31, pack-32 | додекабрябезлимит / додекабрябезлимит2 | deepseek-v4.1-flash-1214-free, glm-5.3-flash-free | dispatched | B-277 добор 166 пунктов; тесты подсказок/статистики диагностикума |
+| 2026-12-19 02:32 | migrate_inventory | pack-28, pack-29 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (639 / 1320 с) | completed | инвентаризация local→Supabase: 593 файла/60,73 МБ; knowledge 41/14,7 МБ локально; зеркало static_content — 0 читателей; план 8 этапов → docs/architecture/MIGRATION-CONTENT-TO-DB-2026-12-19.md |
+| 2026-12-19 02:34 | seed_phys_att | pack-33 | додекабрябезлимит | deepseek-v4.1-flash-1214-free | dispatched | сид аттестаций физиологии (MIGRATE-2), только --dry |

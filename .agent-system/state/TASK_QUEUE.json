@@ -1293,17 +1293,17 @@
   },
   {
    "id": "MIGRATE-1",
-   "title": "Перевод всех локальных данных в Supabase и другие БД",
+   "title": "Инвентаризация local → Supabase (клиент + сервер)",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
-   "source": "user 19.12",
-   "attempts": 1,
-   "notes": "задача владельца 19.12; pack-28 (клиент: что читает /content/**) + pack-29 (сервер: что уже в site_content/Storage/таблицах, план по этапам)"
+   "source": "MIGRATE-1 19.12",
+   "attempts": 0,
+   "notes": "pack-28/29: 593 файла / 60,73 МБ; план — docs/architecture/MIGRATION-CONTENT-TO-DB-2026-12-19.md; knowledge 41 json/14,7 МБ только локально; зеркало static_content — 185 ключей, 0 потребителей; аттестации физиологии не в site_content"
   },
   {
    "id": "У-001",
@@ -1472,6 +1472,90 @@
    "source": "wave1 финал 19.12",
    "attempts": 1,
    "notes": "У-648 → pack-32 (додекабрябезлимит2)"
+  },
+  {
+   "id": "MIGRATE-2",
+   "title": "Аттестации физиологии: сид в site_content (5 файлов)",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "TESTING",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "MIGRATE-1 19.12",
+   "attempts": 1,
+   "notes": "pack-33: расширить tools/chem/seed_attestations.mjs --subject=physiology, --dry; затем --apply координатором; проверка GET /attestations?subject_slug=physiology → 5"
+  },
+  {
+   "id": "MIGRATE-3",
+   "title": "Знания (knowledge 41 json / 14,7 МБ) → таблица + API",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "MIGRATE-1 19.12",
+   "attempts": 1,
+   "notes": "план: knowledge_shards(subject, section, shard_no, payload jsonb, sha256) или content_collections kind=knowledge; маршрут GET /api/v1/knowledge/:subject/:section; клиент src/lib/knowledge/client.ts на API; статика fallback"
+  },
+  {
+   "id": "MIGRATE-4",
+   "title": "Медиа из БД: chem/images 125 + physiology 34 + lectures-assets 63 → публичные URL Storage",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "MIGRATE-1 19.12",
+   "attempts": 1,
+   "notes": "questions.media и JSON ссылаются на /content/...; копии в content-mirror есть; DML-миграция с бэкапом (125 строк) + замена путей"
+  },
+  {
+   "id": "MIGRATE-5",
+   "title": "Служебная статика → API: lectures-search-index, ticket-banks/index",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "MIGRATE-1 19.12",
+   "attempts": 1,
+   "notes": "em-captions и bonus-manifest — админский API; substances.json оставить бандлом"
+  },
+  {
+   "id": "MIGRATE-6",
+   "title": "Судьба зеркала static_content (мёртвый слой: 185 ключей, 0 читателей)",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "MIGRATE-1 19.12",
+   "attempts": 1,
+   "notes": "решение владельца: (а) убрать запись в site_content из mirror_static_content.mjs или (б) сделать fallback-слоем воркера и перезапустить на 593 файла + CI"
+  },
+  {
+   "id": "MIGRATE-7",
+   "title": "Финал: inventory_content --live, обновить CONTENT-INVENTORY",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "MIGRATE-1 19.12",
+   "attempts": 1,
+   "notes": "критерий: 0 клиентских запросов к /content/knowledge/*, /content/chem/images/*, /content/portals/mc-*.json"
   }
  ]
 }
