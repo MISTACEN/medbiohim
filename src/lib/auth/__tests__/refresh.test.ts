@@ -329,6 +329,24 @@ describe("B-250: отказ refresh не должен выглядеть как 
     expect(localStorage.getItem("mb_session_seen")).toBeNull();
   });
 
+  it("гость без маркера сессии: 401 на refresh — не событие выхода и без редиректа на /login (BL-6, 19.12)", async () => {
+    // Сервер с BL-6 отвечает 401 на отсутствие куки mb_rt. Без маркера сессии
+    // это гость: SESSION_EXPIRED_EVENT не шлём, иначе главная уводит на /login.
+    expect(localStorage.getItem("mb_session_seen")).toBeNull();
+    const onExpired = vi.fn();
+    window.addEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    refreshMock.mockResolvedValue(json({ ok: false, error: { code: "INVALID_REFRESH" } }, 401));
+
+    try {
+      await expect(refreshAccessToken()).resolves.toBeNull();
+    } finally {
+      window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
+    }
+
+    expect(onExpired).not.toHaveBeenCalled();
+    expect(hasAccessToken()).toBe(false);
+  });
+
   it("401 с отвергнутым refresh завершает сессию один раз", async () => {
     await signIn();
     const onExpired = vi.fn();

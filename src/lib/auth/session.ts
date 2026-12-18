@@ -368,7 +368,14 @@ async function performRefresh(): Promise<RefreshAttempt> {
       try {
         code = String((JSON.parse(text) as { error?: { code?: string } })?.error?.code || "");
       } catch {}
-      if (res.status === 401) return expireSession(code || "INVALID_REFRESH");
+      if (res.status === 401) {
+        // Гость (в этом браузере сессии не было — нет маркера): сервер отвечает 401
+        // на отсутствие куки mb_rt, но это не «сессия истекла». Без этой проверки
+        // событие SESSION_EXPIRED уводило гостя с главной на /login (регрессия
+        // smoke 19.12 после перехода «нет куки» с 422 на 401).
+        if (!hasSessionMarker()) return refreshFailed(code || "NO_SESSION");
+        return expireSession(code || "INVALID_REFRESH");
+      }
       if (res.status === 422) {
         if (!hasSessionMarker()) return refreshFailed(code || "MISSING_COOKIE");
         return expireSession(code || "MISSING_COOKIE");
