@@ -15,11 +15,12 @@
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { FileDown, Loader2, RefreshCw } from "lucide-react";
+import { FileDown, Loader2, RefreshCw, RotateCcw } from "lucide-react";
 
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
+import { createCardsFromAttempt } from "@/lib/api/tests";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { QuestionTraps } from "@/components/test-prep/QuestionTraps";
 import { MistakeTutorButton } from "@/components/tests/MistakeTutorButton";
@@ -72,6 +73,25 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [onlyWrong, setOnlyWrong] = useState(true);
+  // У-748: поштучное «В повтор» у неверного вопроса. Отдельный busy на вопрос,
+  // чтобы клик по одному не блокировал остальные и не дублировал запрос.
+  const [cardBusyId, setCardBusyId] = useState<string | null>(null);
+  const [cardNotes, setCardNotes] = useState<Record<string, string>>({});
+
+  const makeCardForQuestion = useCallback(
+    async (questionId: string) => {
+      if (cardBusyId) return;
+      setCardBusyId(questionId);
+      // Тот же путь, что и «Карточки по ошибкам» на экране завершённой попытки.
+      const response = await createCardsFromAttempt(attemptId, [questionId]);
+      setCardBusyId(null);
+      const note = response.ok
+        ? `Готово: ${response.data.card_count} карточек в паке «Из ошибок» — открыть в /cards`
+        : describeApiError(response.error);
+      setCardNotes((prev) => ({ ...prev, [questionId]: note }));
+    },
+    [attemptId, cardBusyId],
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -168,14 +188,39 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
             <h2 className="text-base font-semibold">
               {index + 1}. <LatinText text={q.text} />
             </h2>
-            <span
-              className="shrink-0 rounded px-2 py-0.5 text-xs font-semibold"
-              style={{
-                color: q.is_correct === false ? "var(--status-err-fg)" : q.is_correct ? "var(--status-ok-fg)" : "var(--muted)",
-              }}
-            >
-              {q.is_correct === false ? "ошибка" : q.is_correct ? "верно" : "не оценено"}
-            </span>
+            <div className="flex shrink-0 flex-col items-end gap-1">
+              <span
+                className="rounded px-2 py-0.5 text-xs font-semibold"
+                style={{
+                  color: q.is_correct === false ? "var(--status-err-fg)" : q.is_correct ? "var(--status-ok-fg)" : "var(--muted)",
+                }}
+              >
+                {q.is_correct === false ? "ошибка" : q.is_correct ? "верно" : "не оценено"}
+              </span>
+              {/* У-748: точечно в повтор только этот неверный вопрос — карточки
+                  собираются тем же запросом, что и пак по всем ошибкам. */}
+              {q.is_correct === false ? (
+                <button
+                  type="button"
+                  className="btn-secondary inline-flex items-center gap-1 px-2 py-1 text-xs"
+                  disabled={cardBusyId !== null}
+                  title="Создать карточки для повтора этого вопроса"
+                  onClick={() => void makeCardForQuestion(q.id)}
+                >
+                  {cardBusyId === q.id ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <RotateCcw className="h-3 w-3" />
+                  )}
+                  В повтор
+                </button>
+              ) : null}
+              {cardNotes[q.id] ? (
+                <p className="text-right text-xs text-[var(--muted)]" role="status">
+                  {cardNotes[q.id]}
+                </p>
+              ) : null}
+            </div>
           </div>
 
           {q.options?.length ? (

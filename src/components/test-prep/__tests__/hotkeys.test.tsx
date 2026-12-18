@@ -1,17 +1,19 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { PreparationRunner } from "@/components/test-prep/PreparationRunner";
+import { useTestHotkeys } from "@/components/test-prep/useTestHotkeys";
 import { questionView } from "@/components/test-prep/view";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
 
 /**
- * Клавиатура раннера: 1–5 выбирает вариант, Enter отвечает/листает, R
- * открывает и закрывает разбор кафедры.
+ * Клавиатура раннера: 1–5 выбирает вариант, Enter отвечает/листает, S
+ * пропускает вопрос, R открывает и закрывает разбор кафедры.
  *
  * Цифра не должна попадать в поле ответа, а Enter — уводить с вопроса, пока
- * студент печатает; R в экзамене запрещён так же, как и подсказки. Поэтому
- * тесты нажимают клавиши на реальном экране, а не дергают обработчик напрямую.
+ * студент печатает; R и S в экзамене запрещены так же, как и подсказки.
+ * Поэтому тесты нажимают клавиши на реальном экране, а не дергают обработчик
+ * напрямую.
  */
 
 const closedQuestion = {
@@ -206,13 +208,73 @@ describe("горячие клавиши: разбор (R)", () => {
   });
 });
 
-describe("подсказка по клавиатуре", () => {
-  it("в тренировке перечисляет все три клавиши", () => {
-    render(<PreparationRunner page={makePage()} />);
-    expect(screen.getByTestId("hotkey-hints").textContent).toBe("1–5 выбор · Enter дальше · R разбор");
+describe("горячие клавиши: пропуск (S)", () => {
+  it("в тренировке S листает дальше, как кнопка «Пропустить»", () => {
+    const page = makePage();
+    render(<PreparationRunner page={page} />);
+
+    fireEvent.keyDown(document.body, { key: "s" });
+
+    expect(page.next).toHaveBeenCalledTimes(1);
+    expect(page.answer).not.toHaveBeenCalled();
   });
 
-  it("в экзамене не обещает разбор", () => {
+  it("«ы» в русской раскладке пропускает так же, как S", () => {
+    const page = makePage();
+    render(<PreparationRunner page={page} />);
+
+    fireEvent.keyDown(document.body, { key: "ы" });
+
+    expect(page.next).toHaveBeenCalledTimes(1);
+  });
+
+  it("не срабатывает в поле ответа", () => {
+    const page = makePage({ q: openQuestion });
+    render(<PreparationRunner page={page} />);
+
+    const field = screen.getByPlaceholderText(/Введите свой ответ/) as HTMLTextAreaElement;
+    fireEvent.keyDown(field, { key: "s" });
+
+    expect(page.next).not.toHaveBeenCalled();
+  });
+
+  it("в экзамене не пропускает вопрос и не перехватывает клавишу", () => {
+    const page = makePage({ experience: "exam" });
+    render(<PreparationRunner page={page} />);
+
+    const event = new KeyboardEvent("keydown", { key: "s", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(event);
+
+    expect(page.next).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it("после проверки ответа S уже не пропускает", () => {
+    const page = makePage({ checked: { q1: true } });
+    render(<PreparationRunner page={page} />);
+
+    fireEvent.keyDown(document.body, { key: "s" });
+
+    expect(page.next).not.toHaveBeenCalled();
+  });
+
+  it("без onSkip клавиша остаётся браузеру", () => {
+    renderHook(() => useTestHotkeys({ onSkip: undefined }));
+
+    const event = new KeyboardEvent("keydown", { key: "s", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+  });
+});
+
+describe("подсказка по клавиатуре", () => {
+  it("в тренировке перечисляет все четыре клавиши", () => {
+    render(<PreparationRunner page={makePage()} />);
+    expect(screen.getByTestId("hotkey-hints").textContent).toBe("1–5 выбор · Enter дальше · S пропустить · R разбор");
+  });
+
+  it("в экзамене не обещает разбор и пропуск", () => {
     render(<PreparationRunner page={makePage({ experience: "exam" })} />);
     expect(screen.getByTestId("hotkey-hints").textContent).toBe("1–5 выбор · Enter дальше");
   });

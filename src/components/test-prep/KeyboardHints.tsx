@@ -5,7 +5,8 @@
  *
  * Не липкая и не перекрывает кнопки: живёт в потоке под карточкой вопроса,
  * поэтому липкий ряд CTA (B-019) остаётся кликабельным. В экзамене разбора
- * нет — `R` из подсказки убирается, чтобы не обещать недоступное действие.
+ * нет — `R` из подсказки убирается, чтобы не обещать недоступное действие;
+ * `S` (пропустить) живёт по тому же правилу: только в тренировке.
  */
 export function KeyboardHints({ explanation = false }: { explanation?: boolean }) {
   return (
@@ -20,6 +21,8 @@ export function KeyboardHints({ explanation = false }: { explanation?: boolean }
       {explanation ? (
         <>
           {" · "}
+          <kbd className="rounded border border-[var(--border)] bg-[var(--card)] px-1 py-0.5 font-mono text-[10px]">S</kbd>
+          {" пропустить · "}
           <kbd className="rounded border border-[var(--border)] bg-[var(--card)] px-1 py-0.5 font-mono text-[10px]">R</kbd>
           {" разбор"}
         </>

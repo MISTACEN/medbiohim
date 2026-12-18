@@ -52,6 +52,9 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
   // 390×844 показал scrollY 392 и строку «Вопрос 3 из 10» под шапкой (8–68 px).
   useQuestionAnchor(currentId);
   const canExplain = experience === "prepare" && !!currentId && Boolean(checked[currentId]) && Boolean(q?.explanation);
+  // S — та же кнопка «Пропустить и перейти дальше»: только тренировка и только
+  // пока ответ не проверен. В экзамене/контроле клавиша молчит, как R.
+  const canSkip = experience === "prepare" && !!q && !checked[q.id] && !view.isChecking;
 
   // Цифры — только у вопроса с выбором варианта: в открытом, cloze и
   // соответствии цифра может быть частью ответа.
@@ -80,6 +83,11 @@ export function PreparationRunner({ page }: { page: PreparationController }) {
       void next();
       return true;
     },
+    onSkip: canSkip
+      ? () => {
+          void next();
+        }
+      : undefined,
     onToggleExplanation: canExplain
       ? () => {
           setExplanationOpen((open) => !open);

@@ -53,3 +53,12 @@ export function isExplanationKey(key: string): boolean {
   const lower = key.toLowerCase();
   return lower === "r" || lower === "к";
 }
+
+/**
+ * `S` в русской раскладке даёт «ы» — пропуск вопроса не должен зависеть от
+ * того, на каком языке набрана клавиша.
+ */
+export function isSkipKey(key: string): boolean {
+  const lower = key.toLowerCase();
+  return lower === "s" || lower === "ы";
+}
