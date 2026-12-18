@@ -24,3 +24,6 @@
 | 2026-12-19 01:30 | testprep_fix | pack-21 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (411 с) | done → 173a1c92 | «В повтор» в AttemptReview + тест |
 | 2026-12-19 01:30 | testprep_fix | pack-22 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (769 с) | done → 173a1c92 | клавиша S (isSkipKey), onSkip, подсказка; hotkeys 16/16 |
 | 2026-12-19 01:31 | atlas_guard | pack-23 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (470 с) | done → 173a1c92 | requireAdmin на /admin/atlas/*, guard-тест 3 pass; workers 1166/1166 |
+| 2026-12-19 01:42 | study_batch | pack-04 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (2706 с) | done → 6f4c5326 | инвалидация плана при смене ДЗ/отработок, /progress canonical, падежи; 101/101 |
+| 2026-12-19 01:42 | study_batch | pack-05 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (807 с) | already-done | У-225/380/381 все закрыты на main; ничего не менял |
+| 2026-12-19 01:42 | ui_batch2 | pack-16 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1616 с) | completed | 7 дефектов ссылок (L-16-01…07) → pack-26 |
