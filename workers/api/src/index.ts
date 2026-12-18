@@ -61,6 +61,7 @@ import notes from "./routes/notes";
 import notifications from "./routes/notifications";
 import announcements from "./routes/announcements";
 import contentChangelog from "./routes/content-changelog";
+import knowledge from "./routes/knowledge";
 import search from "./routes/search";
 import trainings from "./routes/trainings";
 import trainers from "./routes/trainers";
@@ -298,6 +299,8 @@ v1.route("/settings", settings);
 v1.route("/notifications", notifications);
 v1.route("/announcements", announcements);
 v1.route("/content-changelog", contentChangelog);
+// MIGRATE-3: индекс знаний из БД (клиент — API first, статика fallback).
+v1.route("/knowledge", knowledge);
 // SA6: экспорт данных аккаунта и удаление с grace-периодом (/account/export, /account/deletion).
 v1.route("/account", accountData);
 v1.route("/telegram", telegramIngest);

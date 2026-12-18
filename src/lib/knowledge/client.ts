@@ -15,6 +15,8 @@ import type {
   KnowledgeShard,
   KnowledgeShardRef,
 } from "./types";
+import { api } from "@/lib/api/client";
+import { endpoints } from "@/lib/endpoints";
 
 export const MANIFEST_URL = "/content/knowledge/manifest.json";
 export const SHARD_BASE_URL = "/content/knowledge/";
@@ -149,6 +151,20 @@ export function shardUrl(file: string): string {
 }
 
 /**
+ * Чтение из API (knowledge_shards, MIGRATE-3): API first, статика — fallback.
+ * Любой отказ (не вошли, 404, сеть) возвращает `null` — вызывающая сторона
+ * уходит в статический файл, поведение прежнее.
+ */
+async function readApiJson<T>(path: string, timeoutMs: number): Promise<T | null> {
+  try {
+    const result = await api<T>(path, { timeoutMs: Math.max(timeoutMs, 8_000) });
+    return result.ok ? (result.data ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Манифест индекса. `null` — индекса нет (ещё не собран, не задеплоен) или
  * он битый; вызывающая сторона просто не ищет по материалам.
  */
@@ -160,6 +176,16 @@ export async function loadManifest(options: LoadOptions = {}): Promise<Knowledge
   const timeoutMs = options.timeoutMs ?? DEFAULT_MANIFEST_TIMEOUT_MS;
   const task = (async (): Promise<KnowledgeManifest | null> => {
     try {
+      // MIGRATE-3: сначала API (таблица knowledge_shards), статика — fallback.
+      const apiValue = await readApiJson<KnowledgeManifest>(
+        endpoints.content.knowledgeManifest(),
+        timeoutMs
+      );
+      if (apiValue && isManifest(apiValue)) {
+        manifestEntry = { value: apiValue, at: Date.now() };
+        return apiValue;
+      }
+
       const result = await fetchJson(MANIFEST_URL, timeoutMs);
       let value: KnowledgeManifest | null = null;
 
@@ -217,7 +243,14 @@ export async function loadShard(
       }
 
       const url = shardUrl(ref.file);
-      const result = await fetchJson(url, timeoutMs);
+      // MIGRATE-3: API first, статика — fallback (как у манифеста).
+      const apiShard = await readApiJson<KnowledgeShard>(
+        endpoints.content.knowledgeShard(subject, sectionId),
+        timeoutMs
+      );
+      const result = apiShard && isShard(apiShard)
+        ? ({ ok: true, data: apiShard } as JsonResult)
+        : await fetchJson(url, timeoutMs);
       let value: KnowledgeShard | null = null;
 
       if (result.ok) {

@@ -165,6 +165,10 @@ export const endpoints = {
     contentSource: (id: string): string => `/content-sources/${enc(id)}`,
     contentCollections: (query?: string): string => withQuery("/content-collections", query),
     contentCollection: (key: string): string => `/content-collections/${enc(key)}`,
+    // Индекс знаний (MIGRATE-3): API first, статика — fallback в client.ts.
+    knowledgeManifest: (): string => "/knowledge/manifest",
+    knowledgeShard: (subject: string, section: string): string =>
+      `/knowledge/${enc(subject)}/${enc(section)}`,
     histologySourceFile: (): string => "/histology/source-file",
     histologySourceMaterials: (): string => "/histology/source-materials",
     trainings: (query?: string): string => withQuery("/trainings", query),
