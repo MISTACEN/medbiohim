@@ -14,23 +14,21 @@ labs.get("/:sessionId", requireAuth, async (c) => {
   }
   
   try {
-    const { data: session, error: sessionError } = await labsQuery(c, (client) => client
-      .from("lab_sessions")
-      .select("*")
-      .eq("id", sessionId)
-      .maybeSingle());
-    
+    const user = c.get("user");
+    // Сервисный клиент читает таблицу в обход RLS, поэтому для не-staff
+    // выборка сразу ограничена владельцем: чужая сессия неотличима от 404.
+    const roles = await getCallerRoles(db, user.id);
+    const isStaff = roles.some(r => ["teacher", "moderator", "admin"].includes(r));
+    const { data: session, error: sessionError } = await labsQuery(c, (client) => {
+      const query = client
+        .from("lab_sessions")
+        .select("*")
+        .eq("id", sessionId);
+      return (isStaff ? query : query.eq("user_id", user.id)).maybeSingle();
+    });
+
     if (sessionError || !session) {
       return c.json(fail("NOT_FOUND", "Сессия лабораторной не найдена", 404, rid), 404);
-    }
-    
-    // Verify ownership or staff access
-    const user = c.get("user");
-    if (String(session.user_id) !== user.id) {
-      const roles = await getCallerRoles(db, user.id);
-      if (!roles.some(r => ["teacher", "moderator", "admin"].includes(r))) {
-        return c.json(fail("FORBIDDEN", "Доступ только к собственным сессиям", 403, rid), 403);
-      }
     }
     
     // Get all checkpoints for this session

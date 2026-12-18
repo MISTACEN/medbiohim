@@ -155,9 +155,11 @@ results.post("/results", async (c) => {
 
   // Файл должен существовать и быть активным: результаты по удалённому файлу
   // хранить нечего, но 404 отдавать нельзя — PdfMentor поймёт это как «моста нет».
+  // Чтение идёт сервисным клиентом, поэтому владение проверяется явно: файл
+  // пользователя (`users/<userId>/`) или общий архив гистологии.
   const { data: file, error: fileError } = await service
     .from("files")
-    .select("id,status")
+    .select("id,status,object_key,uploaded_by")
     .eq("id", fileId)
     .maybeSingle();
   if (fileError) {
@@ -165,7 +167,13 @@ results.post("/results", async (c) => {
     const { body, status } = fail("DB_UNAVAILABLE", "Не удалось проверить файл", 503, rid);
     return c.json(body, status as 503);
   }
-  if (!file || String((file as { status?: string }).status) !== "active") {
+  const objectKey = String((file as { object_key?: unknown } | null)?.object_key || "");
+  const owned =
+    !!file &&
+    (String((file as { uploaded_by?: unknown }).uploaded_by || "") === userId ||
+      objectKey.startsWith(`users/${userId}/`) ||
+      objectKey.startsWith("histology/"));
+  if (!file || !owned || String((file as { status?: string }).status) !== "active") {
     console.warn("[bridge:results] file missing", { requestId: rid, fileId });
     return c.json(
       ok({ accepted: true, stored: false, reason: "NOT_FOUND", version: null }, rid),

@@ -127,7 +127,8 @@ session.post("/hint", requireAuth, async (c) => {
   const update = await service
     .from("diagnosticum_attempts")
     .update({ hints: levels, hints_used: levels.length })
-    .eq("id", attempt.id);
+    .eq("id", attempt.id)
+    .eq("user_id", c.get("user").id);
   if (update.error) {
     console.error("[diagnosticum:hint]", update.error.message, rid);
     const { body: errorBody, status } = fail("DB_UNAVAILABLE", "Не удалось сохранить подсказку", 503, rid);

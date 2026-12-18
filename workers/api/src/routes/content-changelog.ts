@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { createServiceClient } from "../lib/supabase";
+import { clientIp } from "./auth/shared";
+import { rateLimit } from "../lib/redis";
 
 /**
  * Публичный changelog контента (У-792): что добавили в банк за последние недели.
@@ -30,6 +32,14 @@ function questionLabel(text: string): string {
 
 changelog.get("/", async (c) => {
   const rid = requestId();
+  // Публичный маршрут без авторизации: защита — лимит частоты по IP, иначе
+  // один клиент мог бы бесконечно гонять агрегатные запросы по банку.
+  const ip = clientIp(c);
+  const rl = await rateLimit(c.env, `changelog:${ip}`, 60, 60);
+  if (!rl.allowed) {
+    const { body, status } = fail("RATE_LIMITED", "Слишком много запросов", 429, rid);
+    return c.json(body, status as 429);
+  }
   const db = createServiceClient(c.env);
   if (!db) {
     const { body, status } = fail("DB_UNAVAILABLE", "Changelog недоступен", 503, rid);

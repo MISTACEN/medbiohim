@@ -343,6 +343,7 @@ export async function loadOwnedSession(
     .from("diagnosticum_sessions")
     .select("id,user_id,mode,section,timer_sec,status,score,correct_count,total_count,created_at,finished_at")
     .eq("id", sessionId)
+    .eq("user_id", userId)
     .maybeSingle();
   if (found.error || !found.data) return { error: "NOT_FOUND" as const };
   if (String(found.data.user_id) !== userId) return { error: "NOT_FOUND" as const };

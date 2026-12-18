@@ -212,7 +212,7 @@ sessions.post("/sessions", requireAuth, async (c) => {
 
   if (inserted.error) {
     // Сессия без вопросов — мусор: убираем, чтобы не висела в истории.
-    await service.from("diagnosticum_sessions").delete().eq("id", sessionId);
+    await service.from("diagnosticum_sessions").delete().eq("id", sessionId).eq("user_id", user.id);
     console.error("[diagnosticum:sessions:attempts]", inserted.error.message, rid);
     const { body: errorBody, status } = fail("DB_UNAVAILABLE", "Не удалось сохранить вопросы серии", 503, rid);
     return c.json(errorBody, status as 503);
@@ -223,7 +223,7 @@ sessions.post("/sessions", requireAuth, async (c) => {
     .sort((a, b) => Number(a.session_index ?? 0) - Number(b.session_index ?? 0))
     .map((row) => String(row.id));
 
-  await service.from("diagnosticum_sessions").update({ attempt_ids: attemptIds }).eq("id", sessionId);
+  await service.from("diagnosticum_sessions").update({ attempt_ids: attemptIds }).eq("id", sessionId).eq("user_id", user.id);
 
   return c.json(
     ok(
@@ -344,7 +344,8 @@ sessions.post("/sessions/:id/finish", requireAuth, async (c) => {
         correct_count: correctCount,
         total_count: total,
       })
-      .eq("id", sessionId);
+      .eq("id", sessionId)
+      .eq("user_id", c.get("user").id);
     if (update.error) {
       console.error("[diagnosticum:sessions:finish]", update.error.message, rid);
       const { body: errorBody, status } = fail("DB_UNAVAILABLE", "Не удалось завершить серию", 503, rid);
