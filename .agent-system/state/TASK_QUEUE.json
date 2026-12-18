@@ -1478,14 +1478,14 @@
    "title": "Аттестации физиологии: сид в site_content (5 файлов)",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 1,
-   "notes": "pack-33: расширить tools/chem/seed_attestations.mjs --subject=physiology, --dry; затем --apply координатором; проверка GET /attestations?subject_slug=physiology → 5"
+   "notes": "pack-33 830fb2d7 (seed_attestations --subject=physiology, тест 4/4) → --apply: site_content attestation:physiology:{kr-1..4,zachet}, pub=true; прод API GET /attestations?subject_slug=physiology → 5 items (проверено в браузере под QA); дубли physiology:attestations:* в content_collections остаются до чистки fallback (MIGRATE-1 этап 1)"
   },
   {
    "id": "MIGRATE-3",
