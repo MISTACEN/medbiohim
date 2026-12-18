@@ -1464,14 +1464,14 @@
    "title": "Тесты диагностикума: подсказки 1–4 и статистика",
    "kind": "testing",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "У-648 → pack-32 (додекабрябезлимит2)"
+   "notes": "pack-32 d4d47358: 2 новых теста (21 тест): подсказки 1–4, answered/без attemptId, ошибка/onError, reset, инвариант «не раскрывает эталон», панель null при пустом; статистика: скелетон/ошибка/пусто, 3 ответа, DiagnosticumStatsDetails lazy; trainers 124/124, architecture-fitness 6/6"
   },
   {
    "id": "MIGRATE-2",
