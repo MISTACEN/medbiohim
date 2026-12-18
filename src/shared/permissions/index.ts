@@ -43,12 +43,20 @@ const ADMIN_CAPABILITIES: readonly Capability[] = [
   "admin.audit.view",
 ];
 
+/**
+ * У-509: список совпадает с серверной моделью — `workshop.publish` преподавателю
+ * не выдаётся. Workshop — студенческое пространство (план §40): сервер закрывает
+ * раздел teacher-веткой `moduleGate` и не даёт ему capability
+ * (`workers/api/src/lib/permissions.ts`, тест `workers/api/test/permissions.test.js`,
+ * «workshop: преподаватель не получает capability и не обходит раздел»).
+ * Раньше клиентский реестр показывал teacher лишнюю capability, и UI мог
+ * отрисовать действие, которое сервер гарантированно отклонял 403.
+ */
 const TEACHER_CAPABILITIES: readonly Capability[] = [
   "teacher.content.manage",
   "teacher.tests.publish",
   "teacher.results.view",
   "teacher.submissions.grade",
-  "workshop.publish",
   "personal.homework.manage",
 ];
 
