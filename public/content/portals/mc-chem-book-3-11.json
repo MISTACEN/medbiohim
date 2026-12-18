@@ -1,217 +1,385 @@
 {
- "id": "chem-book-3-11",
- "title": "Пятичленные гетероциклические соединения — тесты (сборник ДВГМУ, тема 3.11)",
- "subject": "Органическая и физическая химия",
- "subjectId": "chemistry",
- "topic": "Сборник ДВГМУ · тема 3.11",
- "status": "draft",
- "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.11 — на стр. с.94–с.98.",
- "count": 12,
- "questions": [
-  {
-   "id": 9,
-   "kind": "choice",
-   "text": "Ароматическое соединение",
-   "options": [
-    "пирролин",
-    "пиперидин",
-    "тетрагидрофуран",
-    "пиразол",
-    "пирролидин"
-   ],
-   "answer": "пиразол",
-   "selfCheck": false,
-   "page": null,
-   "answer_source": "methodichka-2026-12-14",
-   "correct": 3
-  },
-  {
-   "id": 10,
-   "kind": "choice",
-   "text": "Ароматическое соединение",
-   "options": [
-    "тетрагидрофуран",
-    "тиофен",
-    "дигидрофуран",
-    "пирролин",
-    "декалин"
-   ],
-   "answer": "дигидрофуран",
-   "selfCheck": false,
-   "page": null,
-   "answer_source": "methodichka-2026-12-14",
-   "correct": 2
-  },
-  {
-   "id": 11,
-   "kind": "choice",
-   "text": "Соединение, вступающее в реакцию нитрования с реагентом CH₃COONO₂",
-   "options": [
-    "бензол",
-    "тиофен",
-    "пиразол",
-    "пиридин",
-    "фуран"
-   ],
-   "answer": "фуран",
-   "selfCheck": false,
-   "page": null,
-   "answer_source": "methodichka-2026-12-14",
-   "correct": 4
-  },
-  {
-   "id": 12,
-   "kind": "choice",
-   "text": "Соединение, вступающее в реакцию бромирования с реагентом диоксан·Br₂ …",
-   "options": [
-    "бензол",
-    "тиофен",
-    "пиразол",
-    "пиридин",
-    "пиррол"
-   ],
-   "answer": "пиррол",
-   "selfCheck": false,
-   "page": 140,
-   "answer_source": "book2-vision-page",
-   "correct": 4
-  },
-  {
-   "id": 13,
-   "kind": "choice",
-   "text": "Соединение, вступающее в реакцию сульфирования с пиридинсульфотриоксидом (апротонным реагентом)",
-   "options": [
-    "бензол",
-    "тиофен",
-    "фуран",
-    "пиридин",
-    "имидазол"
-   ],
-   "answer": "фуран",
-   "selfCheck": false,
-   "page": null,
-   "answer_source": "methodichka-2026-12-14",
-   "correct": 2
-  },
-  {
-   "id": 21,
-   "kind": "choice",
-   "text": "Гетероцикл, проявляющий амфотерные свойства",
-   "options": [
-    "пиридин",
-    "тиофен",
-    "пиразол",
-    "пиримидин",
-    "фуран"
-   ],
-   "answer": "пиразол",
-   "selfCheck": false,
-   "page": null,
-   "answer_source": "methodichka-2026-12-14",
-   "correct": 2
-  },
-  {
-   "id": 22,
-   "kind": "choice",
-   "text": "Гетероцикл, проявляющий амфотерные свойства",
-   "options": [
-    "пирролиден",
-    "тиофен",
-    "фуран",
-    "пиридин",
-    "имидазол"
-   ],
-   "answer": "имидазол",
-   "selfCheck": false,
-   "page": null,
-   "answer_source": "methodichka-2026-12-14",
-   "correct": 4
-  },
-  {
-   "id": 23,
-   "kind": "choice",
-   "text": "Соединение, проявляющее амфотерные свойства",
-   "options": [
-    "пирролиден",
-    "тиофен",
-    "бензимидазол",
-    "пиридин",
-    "тетрагидрофуран"
-   ],
-   "answer": "бензимидазол",
-   "selfCheck": false,
-   "page": null,
-   "answer_source": "methodichka-2026-12-14",
-   "correct": 2
-  },
-  {
-   "id": 31,
-   "kind": "choice",
-   "text": "Тип реакции, характеризующий ароматические свойства пиррола …",
-   "options": [
-    "присоединение электрофильное (АЕ)",
-    "замещение электрофильное (SЕ)",
-    "присоединение нуклеофильное (АN)",
-    "замещение нуклеофильное (SN)",
-    "замещение радикальное (SR)"
-   ],
-   "answer": "замещение электрофильное (SЕ)",
-   "selfCheck": false,
-   "page": 141,
-   "answer_source": "book2-vision-page",
-   "correct": 1
-  },
-  {
-   "id": 32,
-   "kind": "choice",
-   "text": "Тип реакции, характеризующий ароматические свойства гетероциклов …",
-   "options": [
-    "присоединение электрофильное (АЕ)",
-    "замещение электрофильное (SЕ)",
-    "присоединение нуклеофильное (АN)",
-    "замещение нуклеофильное (SN)",
-    "замещение радикальное (SR)"
-   ],
-   "answer": "замещение электрофильное (SЕ)",
-   "selfCheck": false,
-   "page": 141,
-   "answer_source": "book2-vision-page",
-   "correct": 1
-  },
-  {
-   "id": 43,
-   "kind": "choice",
-   "text": "Пятичленный гетероцикл с одним гетероатомом …",
-   "options": [
-    "фуран",
-    "пиридин",
-    "анилин",
-    "декалин",
-    "нафталин"
-   ],
-   "answer": "фуран",
-   "selfCheck": false,
-   "page": 143,
-   "answer_source": "book2-vision-page",
-   "correct": 0
-  },
-  {
-   "id": 44,
-   "kind": "choice",
-   "text": "Пятичленный гетероцикл с двумя гетероатомами …",
-   "options": [
-    "пиррол",
-    "пирролин",
-    "пиразол",
-    "пиридин",
-    "индол"
-   ],
-   "answer": "пиразол",
-   "selfCheck": false,
-   "page": 143,
-   "answer_source": "book2-vision-page",
-   "correct": 2
-  }
- ],
- "source": "Сборник ДВГМУ 2016, часть I, тема 3.11 — OCR стр. 139–143; эталонов в источнике нет"
+  "id": "chem-book-3-11",
+  "title": "Пятичленные гетероциклические соединения — тесты (сборник ДВГМУ, тема 3.11)",
+  "subject": "Органическая и физическая химия",
+  "subjectId": "chemistry",
+  "topic": "Сборник ДВГМУ · тема 3.11",
+  "status": "draft",
+  "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.11 — на стр. с.94–с.98.",
+  "count": 26,
+  "questions": [
+    {
+      "id": 9,
+      "kind": "choice",
+      "text": "Ароматическое соединение",
+      "options": [
+        "пирролин",
+        "пиперидин",
+        "тетрагидрофуран",
+        "пиразол",
+        "пирролидин"
+      ],
+      "answer": "пиразол",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 3
+    },
+    {
+      "id": 10,
+      "kind": "choice",
+      "text": "Ароматическое соединение",
+      "options": [
+        "тетрагидрофуран",
+        "тиофен",
+        "дигидрофуран",
+        "пирролин",
+        "декалин"
+      ],
+      "answer": "дигидрофуран",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 2
+    },
+    {
+      "id": 11,
+      "kind": "choice",
+      "text": "Соединение, вступающее в реакцию нитрования с реагентом CH₃COONO₂",
+      "options": [
+        "бензол",
+        "тиофен",
+        "пиразол",
+        "пиридин",
+        "фуран"
+      ],
+      "answer": "фуран",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 4
+    },
+    {
+      "id": 12,
+      "kind": "choice",
+      "text": "Соединение, вступающее в реакцию бромирования с реагентом диоксан·Br₂ …",
+      "options": [
+        "бензол",
+        "тиофен",
+        "пиразол",
+        "пиридин",
+        "пиррол"
+      ],
+      "answer": "пиррол",
+      "selfCheck": false,
+      "page": 140,
+      "answer_source": "book2-vision-page",
+      "correct": 4
+    },
+    {
+      "id": 13,
+      "kind": "choice",
+      "text": "Соединение, вступающее в реакцию сульфирования с пиридинсульфотриоксидом (апротонным реагентом)",
+      "options": [
+        "бензол",
+        "тиофен",
+        "фуран",
+        "пиридин",
+        "имидазол"
+      ],
+      "answer": "фуран",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 2
+    },
+    {
+      "id": 21,
+      "kind": "choice",
+      "text": "Гетероцикл, проявляющий амфотерные свойства",
+      "options": [
+        "пиридин",
+        "тиофен",
+        "пиразол",
+        "пиримидин",
+        "фуран"
+      ],
+      "answer": "пиразол",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 2
+    },
+    {
+      "id": 22,
+      "kind": "choice",
+      "text": "Гетероцикл, проявляющий амфотерные свойства",
+      "options": [
+        "пирролиден",
+        "тиофен",
+        "фуран",
+        "пиридин",
+        "имидазол"
+      ],
+      "answer": "имидазол",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 4
+    },
+    {
+      "id": 23,
+      "kind": "choice",
+      "text": "Соединение, проявляющее амфотерные свойства",
+      "options": [
+        "пирролиден",
+        "тиофен",
+        "бензимидазол",
+        "пиридин",
+        "тетрагидрофуран"
+      ],
+      "answer": "бензимидазол",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 2
+    },
+    {
+      "id": 31,
+      "kind": "choice",
+      "text": "Тип реакции, характеризующий ароматические свойства пиррола …",
+      "options": [
+        "присоединение электрофильное (АЕ)",
+        "замещение электрофильное (SЕ)",
+        "присоединение нуклеофильное (АN)",
+        "замещение нуклеофильное (SN)",
+        "замещение радикальное (SR)"
+      ],
+      "answer": "замещение электрофильное (SЕ)",
+      "selfCheck": false,
+      "page": 141,
+      "answer_source": "book2-vision-page",
+      "correct": 1
+    },
+    {
+      "id": 32,
+      "kind": "choice",
+      "text": "Тип реакции, характеризующий ароматические свойства гетероциклов …",
+      "options": [
+        "присоединение электрофильное (АЕ)",
+        "замещение электрофильное (SЕ)",
+        "присоединение нуклеофильное (АN)",
+        "замещение нуклеофильное (SN)",
+        "замещение радикальное (SR)"
+      ],
+      "answer": "замещение электрофильное (SЕ)",
+      "selfCheck": false,
+      "page": 141,
+      "answer_source": "book2-vision-page",
+      "correct": 1
+    },
+    {
+      "id": 43,
+      "kind": "choice",
+      "text": "Пятичленный гетероцикл с одним гетероатомом …",
+      "options": [
+        "фуран",
+        "пиридин",
+        "анилин",
+        "декалин",
+        "нафталин"
+      ],
+      "answer": "фуран",
+      "selfCheck": false,
+      "page": 143,
+      "answer_source": "book2-vision-page",
+      "correct": 0
+    },
+    {
+      "id": 44,
+      "kind": "choice",
+      "text": "Пятичленный гетероцикл с двумя гетероатомами …",
+      "options": [
+        "пиррол",
+        "пирролин",
+        "пиразол",
+        "пиридин",
+        "индол"
+      ],
+      "answer": "пиразол",
+      "selfCheck": false,
+      "page": 143,
+      "answer_source": "book2-vision-page",
+      "correct": 2
+    },
+    {
+      "id": 7,
+      "kind": "text",
+      "text": "Укажите ряд увеличения основных свойств соединений 1. диметиламин 2. пиррол 3. анилин",
+      "answer": "231",
+      "acceptedAnswers": [
+        "231"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 8,
+      "kind": "text",
+      "text": "Укажите ряд увеличения основных свойств соединений 1. тиофен 2. пиррол 3. пирролидин",
+      "answer": "123",
+      "acceptedAnswers": [
+        "123"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 14,
+      "kind": "text",
+      "text": "Характеристика пиррола, как соединения, взаимодействующего с кислотами и сильными основаниями …",
+      "answer": "Амфотерность",
+      "acceptedAnswers": [
+        "Амфотерность"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 15,
+      "kind": "text",
+      "text": "Характеристика фурана, как реагента в реакции Дильса-Альдера с малеиновым ангидридом …",
+      "answer": "диен",
+      "acceptedAnswers": [
+        "диен"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 16,
+      "kind": "text",
+      "text": "Характеристика малеинового ангидрида, как реагента в реакции Дильса-Альдера с фураном …",
+      "answer": "диенофил",
+      "acceptedAnswers": [
+        "диенофил"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 17,
+      "kind": "text",
+      "text": "Ученый, осуществивший взаимопревращения пятичленных гетероциклов …",
+      "answer": "Юрьев",
+      "acceptedAnswers": [
+        "Юрьев"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 24,
+      "kind": "text",
+      "text": "Название азота имидазола, взаимодействующего с пикриновой кислотой …",
+      "answer": "Пиридиновый",
+      "acceptedAnswers": [
+        "Пиридиновый"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 25,
+      "kind": "text",
+      "text": "Название азота пиразола, взаимодействующего с амидом натрия …",
+      "answer": "Пиррольный",
+      "acceptedAnswers": [
+        "Пиррольный"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 37,
+      "kind": "text",
+      "text": "Название гетероцикла, лежащего в основе лекарственного вещества анальгин …",
+      "answer": "Пиразола",
+      "acceptedAnswers": [
+        "Пиразола"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 38,
+      "kind": "text",
+      "text": "Название гетероцикла, лежащего в основе лекарственного вещества бутадион …",
+      "answer": "Пиразол",
+      "acceptedAnswers": [
+        "Пиразол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 39,
+      "kind": "text",
+      "text": "Название гетероцикла, лежащего в основе аминокислоты пролин …",
+      "answer": "Пиррол",
+      "acceptedAnswers": [
+        "Пиррол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 40,
+      "kind": "text",
+      "text": "Название гетероцикла, лежащего в основе аминокислоты триптофан …",
+      "answer": "Пиррол",
+      "acceptedAnswers": [
+        "Пиррол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 41,
+      "kind": "text",
+      "text": "Название гетероцикла, лежащего в основе аминокислоты гистидин …",
+      "answer": "Имидазол",
+      "acceptedAnswers": [
+        "Имидазол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 42,
+      "kind": "text",
+      "text": "Название гетероцикла, лежащего в основе структуры порфина …",
+      "answer": "Пиррол",
+      "acceptedAnswers": [
+        "Пиррол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    }
+  ],
+  "source": "Сборник ДВГМУ 2016, часть I, тема 3.11 — OCR стр. 139–143; эталонов в источнике нет"
 }

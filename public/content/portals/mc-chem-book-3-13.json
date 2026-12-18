@@ -6,7 +6,7 @@
   "topic": "Сборник ДВГМУ · тема 3.13",
   "status": "draft",
   "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.13 — на стр. с.103–с.112.",
-  "count": 25,
+  "count": 32,
   "questions": [
     {
       "id": 7,
@@ -437,6 +437,95 @@
       "page": null,
       "answer_source": "methodichka-2026-12-14",
       "correct": 3
+    },
+    {
+      "id": 50,
+      "kind": "text",
+      "text": "Лактим-лактамная таутомерия характерна для вещества",
+      "answer": "1,2,3,5",
+      "acceptedAnswers": [
+        "1,2,3,5"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14",
+      "image": "/content/chem/images/book/m1-p103-t50.png"
+    },
+    {
+      "id": 1,
+      "kind": "text",
+      "text": "Структуре хинолина соответствует формула",
+      "answer": "3",
+      "acceptedAnswers": [
+        "3"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14",
+      "image": "/content/chem/images/book/m1-p103-t1.png"
+    },
+    {
+      "id": 2,
+      "kind": "text",
+      "text": "Структуре пурина соответствует формула",
+      "answer": "4",
+      "acceptedAnswers": [
+        "4"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14",
+      "image": "/content/chem/images/book/m1-p103-t2.png"
+    },
+    {
+      "id": 3,
+      "kind": "text",
+      "text": "Структуре индола соответствует формула",
+      "answer": "2",
+      "acceptedAnswers": [
+        "2"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14",
+      "image": "/content/chem/images/book/m1-p103-t3.png"
+    },
+    {
+      "id": 4,
+      "kind": "text",
+      "text": "Нумерации ядра пурина по правилам ИЮПАК соответствует вариант",
+      "answer": "3",
+      "acceptedAnswers": [
+        "3"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14",
+      "image": "/content/chem/images/book/m1-p104-t4.png"
+    },
+    {
+      "id": 5,
+      "kind": "text",
+      "text": "Название конденсированного гетероцикла, лежащего в основе структуры аминокислоты триптофан …",
+      "answer": "Индол",
+      "acceptedAnswers": [
+        "Индол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 6,
+      "kind": "text",
+      "text": "Название гетероциклов, входящих в состав конденсированной гетероциклической ароматической системы – пурин … и …",
+      "answer": "Имидазол",
+      "acceptedAnswers": [
+        "Имидазол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
     }
   ],
   "source": "Сборник ДВГМУ 2016, часть I, тема 3.13 — OCR стр. 150–157; эталонов в источнике нет"
