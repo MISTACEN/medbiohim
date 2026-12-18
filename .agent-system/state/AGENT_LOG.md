@@ -42,3 +42,5 @@
 | 2026-12-19 02:23 | chem_b277 / diag_tests | pack-31, pack-32 | додекабрябезлимит / додекабрябезлимит2 | deepseek-v4.1-flash-1214-free, glm-5.3-flash-free | dispatched | B-277 добор 166 пунктов; тесты подсказок/статистики диагностикума |
 | 2026-12-19 02:32 | migrate_inventory | pack-28, pack-29 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (639 / 1320 с) | completed | инвентаризация local→Supabase: 593 файла/60,73 МБ; knowledge 41/14,7 МБ локально; зеркало static_content — 0 читателей; план 8 этапов → docs/architecture/MIGRATION-CONTENT-TO-DB-2026-12-19.md |
 | 2026-12-19 02:34 | seed_phys_att | pack-33 | додекабрябезлимит | deepseek-v4.1-flash-1214-free | dispatched | сид аттестаций физиологии (MIGRATE-2), только --dry |
+| 2026-12-19 02:44 | chem_b277 | pack-31 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (426 с) | done → 9121bfcc + 36866910 | банки 3.4/3.10–3.13: 34→112 (+78), 5 картинок → image; тесты 22/22; индекс знаний пересобран (--check ок) |
+| 2026-12-19 02:45 | chem_b277_text | pack-34 | standard | inkling-2-mini | dispatched | 69 заданий с пропуском → kind text + acceptedAnswers |
