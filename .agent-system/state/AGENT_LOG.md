@@ -17,3 +17,6 @@
 | 2026-12-19 01:26 | a11y_fix | pack-19 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1145 с) | done → commit 6537325a | LessonDrawer: useDialogA11y (dialog, Escape, focus-trap, возврат фокуса), aria-label полей, --muted; 8/8 витest, fitness 6/6; модель перечислила 15 чужих модалок (A11Y-MODALS) |
 | 2026-12-19 01:22 | qa_batch | pack-09 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (2213 с) | completed | 15/50 P0/P1 уже сделаны на main (с 26693d19 — 490 коммитов); vault-строки помечены; У-833 done |
 | 2026-12-19 01:22 | qa_batch | pack-14 | додекабрябезлимит2 | glm-5.3-flash-free (1400 с) | completed | DoD 6,5/7: критерий 7 частично (нет серверной PDF); остальные 6 закрыты |
+| 2026-12-19 01:30 | api_batch | pack-07 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (2520 с) | done → commit 5e453b6d | health modules 7 (У-517), permissions учителя без workshop.publish (У-509); workers npm test 1163/1163 |
+| 2026-12-19 01:26 | api_batch2 | pack-17 (перевыпуск) | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1310 с) | completed | 6 мест без user_id → HARDEN-1 (pack-25); тесты воркера 44/44 |
+| 2026-12-19 01:22 | w2_audit_c2 | w2-07/08/09 | додекабрябезлимит2/додекабрябезлимит | glm/glm (1134 с) | completed | a11y tabs (У-136..139), mobile (У-114..117), infra (У-611..614) → очередь; pack-24 запущен |
