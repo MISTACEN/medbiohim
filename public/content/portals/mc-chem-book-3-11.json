@@ -6,8 +6,59 @@
  "topic": "Сборник ДВГМУ · тема 3.11",
  "status": "draft",
  "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.11 — на стр. с.94–с.98.",
- "count": 5,
+ "count": 12,
  "questions": [
+  {
+   "id": 9,
+   "kind": "choice",
+   "text": "Ароматическое соединение",
+   "options": [
+    "пирролин",
+    "пиперидин",
+    "тетрагидрофуран",
+    "пиразол",
+    "пирролидин"
+   ],
+   "answer": "пиразол",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 3
+  },
+  {
+   "id": 10,
+   "kind": "choice",
+   "text": "Ароматическое соединение",
+   "options": [
+    "тетрагидрофуран",
+    "тиофен",
+    "дигидрофуран",
+    "пирролин",
+    "декалин"
+   ],
+   "answer": "дигидрофуран",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 11,
+   "kind": "choice",
+   "text": "Соединение, вступающее в реакцию нитрования с реагентом CH₃COONO₂",
+   "options": [
+    "бензол",
+    "тиофен",
+    "пиразол",
+    "пиридин",
+    "фуран"
+   ],
+   "answer": "фуран",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 4
+  },
   {
    "id": 12,
    "kind": "choice",
@@ -24,6 +75,74 @@
    "page": 140,
    "answer_source": "book2-vision-page",
    "correct": 4
+  },
+  {
+   "id": 13,
+   "kind": "choice",
+   "text": "Соединение, вступающее в реакцию сульфирования с пиридинсульфотриоксидом (апротонным реагентом)",
+   "options": [
+    "бензол",
+    "тиофен",
+    "фуран",
+    "пиридин",
+    "имидазол"
+   ],
+   "answer": "фуран",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 21,
+   "kind": "choice",
+   "text": "Гетероцикл, проявляющий амфотерные свойства",
+   "options": [
+    "пиридин",
+    "тиофен",
+    "пиразол",
+    "пиримидин",
+    "фуран"
+   ],
+   "answer": "пиразол",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 22,
+   "kind": "choice",
+   "text": "Гетероцикл, проявляющий амфотерные свойства",
+   "options": [
+    "пирролиден",
+    "тиофен",
+    "фуран",
+    "пиридин",
+    "имидазол"
+   ],
+   "answer": "имидазол",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 4
+  },
+  {
+   "id": 23,
+   "kind": "choice",
+   "text": "Соединение, проявляющее амфотерные свойства",
+   "options": [
+    "пирролиден",
+    "тиофен",
+    "бензимидазол",
+    "пиридин",
+    "тетрагидрофуран"
+   ],
+   "answer": "бензимидазол",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
   },
   {
    "id": 31,

@@ -6,7 +6,7 @@
  "topic": "Сборник ДВГМУ · тема 3.10",
  "status": "draft",
  "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.10 — на стр. с.86–с.93.",
- "count": 4,
+ "count": 19,
  "questions": [
   {
    "id": 35,
@@ -24,6 +24,23 @@
    "page": 132,
    "answer_source": "book2-vision-page",
    "correct": 3
+  },
+  {
+   "id": 36,
+   "kind": "choice",
+   "text": "Название продукта декарбоксилирования салициловой кислоты",
+   "options": [
+    "бензойная кислота",
+    "фенол",
+    "аспирин",
+    "бензол",
+    "толуол"
+   ],
+   "answer": "фенол",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 1
   },
   {
    "id": 37,
@@ -60,6 +77,142 @@
    "correct": 2
   },
   {
+   "id": 39,
+   "kind": "choice",
+   "text": "Название продукта декарбоксилирования п-толуиловой кислоты",
+   "options": [
+    "бензойная кислота",
+    "фенол",
+    "бензол",
+    "толуол",
+    "анилин"
+   ],
+   "answer": "толуол",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 3
+  },
+  {
+   "id": 40,
+   "kind": "choice",
+   "text": "Соединение, способное существовать в виде пары энантиомеров",
+   "options": [
+    "уксусная кислота",
+    "салициловая кислота",
+    "пировиноградная кислота",
+    "яблочная кислота",
+    "ацетоуксусная кислота"
+   ],
+   "answer": "яблочная кислота",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 3
+  },
+  {
+   "id": 41,
+   "kind": "choice",
+   "text": "Продукт декарбоксилирования ацетоуксусной кислоты",
+   "options": [
+    "уксусный альдегид",
+    "молочная кислота",
+    "ацетон",
+    "3-оксопропановая кислота",
+    "пировиноградная кислота"
+   ],
+   "answer": "ацетон",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 42,
+   "kind": "choice",
+   "text": "Ученый, разработавший синтез α-галогенокислот",
+   "options": [
+    "Кляйзен",
+    "Перкин",
+    "Гелль-Фольгард-Зелинский",
+    "Марковников",
+    "Зайцев"
+   ],
+   "answer": "Гелль-Фольгард-Зелинский",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 43,
+   "kind": "choice",
+   "text": "Ученый, разработавший синтез β-оксокислот",
+   "options": [
+    "Кляйзен",
+    "Перкин",
+    "Гелль-Фольгард-Зелинский",
+    "Марковников",
+    "Зайцев"
+   ],
+   "answer": "Кляйзен",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 0
+  },
+  {
+   "id": 44,
+   "kind": "choice",
+   "text": "Ученый, разработавший получение магний органических соединений",
+   "options": [
+    "Кляйзен",
+    "Кекуле",
+    "Гелль-Фольгард-Зелинский",
+    "Гриньяр",
+    "Вагнер"
+   ],
+   "answer": "Вагнер",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 4
+  },
+  {
+   "id": 45,
+   "kind": "choice",
+   "text": "α-гидроксимасляная кислота при нагревании образует соединение",
+   "options": [
+    "лактон",
+    "лактид",
+    "пропановая кислота",
+    "кротоновая кислота",
+    "ацеталь"
+   ],
+   "answer": "лактид",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 1
+  },
+  {
+   "id": 46,
+   "kind": "choice",
+   "text": "γ-гидроксимасляная кислота при нагревании образует соединение",
+   "options": [
+    "лактон",
+    "лактид",
+    "пропановая кислота",
+    "кротоновая кислота",
+    "ацеталь"
+   ],
+   "answer": "лактон",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 0
+  },
+  {
    "id": 47,
    "kind": "choice",
    "text": "При нагревании лимонной кислоты (3-карбокси-3-гидроксипропандиовой) с серной кислотой образуется …",
@@ -75,6 +228,108 @@
    "page": 134,
    "answer_source": "book2-vision-page",
    "correct": 4
+  },
+  {
+   "id": 48,
+   "kind": "choice",
+   "text": "Название продукта гидролиза соединения CH₃COCH₂CN",
+   "options": [
+    "3-гидроксибутановая кислота",
+    "3-оксобутановая кислота",
+    "оксобутандиовая кислота",
+    "1-аминобутанон-2",
+    "2-оксопропановая кислота"
+   ],
+   "answer": "оксобутандиовая кислота",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 66,
+   "kind": "choice",
+   "text": "Продукты гидролиза амида бензойной кислоты в щелочной среде",
+   "options": [
+    "C₆H₅-COOH+NH₃",
+    "C₆H₅-COONa+NH₃",
+    "C₆H₅-COOH+NH₄⁺",
+    "C₆H₅-OH+NH₃",
+    "C₆H₆+NH₃"
+   ],
+   "answer": "C₆H₅-COONa+NH₃",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 1
+  },
+  {
+   "id": 67,
+   "kind": "choice",
+   "text": "Продукты гидролиза амида бензойной кислоты в кислой среде",
+   "options": [
+    "C₆H₅-COOH+NH₃",
+    "C₆H₅-COONa+NH₃⁺",
+    "C₆H₅-COOH+NH₄⁺",
+    "C₆H₅-OH+NH₃⁺",
+    "C₆H₆+NH₃"
+   ],
+   "answer": "C₆H₅-COOH+NH₄⁺",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 68,
+   "kind": "choice",
+   "text": "Уравнение синтеза фенилбензоата",
+   "options": [
+    "C₆H₅COOH+C₆H₅OH+H⁺→",
+    "C₆H₅COOH+C₆H₅OH+OH⁻→",
+    "C₆H₅COCl+C₆H₅OH+OH⁻→",
+    "C₆H₅CONH₂+C₆H₅OH+H⁺→",
+    "C₆H₅COONa+C₆H₅OH+H⁺→"
+   ],
+   "answer": "C₆H₅COCl+C₆H₅OH+OH⁻→",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 2
+  },
+  {
+   "id": 69,
+   "kind": "choice",
+   "text": "Структурная формула натриевой соли ацетоуксусной кислоты",
+   "options": [
+    "NaOOCCH₂COONa",
+    "NaOOCCOCH₂COONa",
+    "HCOONa",
+    "NaOOCCH₂COCH₃",
+    "CH₃COONa"
+   ],
+   "answer": "NaOOCCH₂COCH₃",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 3
+  },
+  {
+   "id": 70,
+   "kind": "choice",
+   "text": "Структурная формула кислой натриевой соли щавелевоуксусной кислоты",
+   "options": [
+    "NaOOCCH₂COONa",
+    "NaOOCCOCH₂COONa",
+    "HCOONa",
+    "NaOOCCH₂COCOOH",
+    "HOCH₂COONa"
+   ],
+   "answer": "NaOOCCH₂COCOOH",
+   "selfCheck": false,
+   "page": null,
+   "answer_source": "methodichka-2026-12-14",
+   "correct": 3
   }
  ],
  "source": "Сборник ДВГМУ 2016, часть I, тема 3.10 — OCR стр. 132–134; эталонов в источнике нет"
