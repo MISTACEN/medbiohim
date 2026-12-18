@@ -862,14 +862,14 @@
    "title": "pack-17: 6 мест с сервисным клиентом без user_id",
    "kind": "security",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "mentor/results.ts:126-163 (owner files), labs/03-session.ts:17-20, diagnosticum/session.ts:130, sessions-model.ts:343, sessions.ts:215,226,347, content-changelog.ts:31 (gatedModule/rateLimit) → pack-25"
+   "notes": "pack-25 влит 4bf94d23: mentor/results.ts:158-179 (владение файлом), labs/03-session.ts:17-31, diagnosticum/* user_id, content-changelog rateLimit 60/60с; workers 1172/1172"
   },
   {
    "id": "У-213",

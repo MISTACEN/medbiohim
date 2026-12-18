@@ -27,3 +27,4 @@
 | 2026-12-19 01:42 | study_batch | pack-04 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (2706 с) | done → 6f4c5326 | инвалидация плана при смене ДЗ/отработок, /progress canonical, падежи; 101/101 |
 | 2026-12-19 01:42 | study_batch | pack-05 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (807 с) | already-done | У-225/380/381 все закрыты на main; ничего не менял |
 | 2026-12-19 01:42 | ui_batch2 | pack-16 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1616 с) | completed | 7 дефектов ссылок (L-16-01…07) → pack-26 |
+| 2026-12-19 01:47 | worker_scope | pack-25 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (533 с) | done → 4bf94d23 | 6 мест user_id + rateLimit changelog; workers 1172/1172, fitness 6/6 |
