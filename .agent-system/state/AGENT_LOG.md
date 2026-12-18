@@ -28,3 +28,6 @@
 | 2026-12-19 01:42 | study_batch | pack-05 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (807 с) | already-done | У-225/380/381 все закрыты на main; ничего не менял |
 | 2026-12-19 01:42 | ui_batch2 | pack-16 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1616 с) | completed | 7 дефектов ссылок (L-16-01…07) → pack-26 |
 | 2026-12-19 01:47 | worker_scope | pack-25 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (533 с) | done → 4bf94d23 | 6 мест user_id + rateLimit changelog; workers 1172/1172, fitness 6/6 |
+| 2026-12-19 01:55 | a11y_tabs | pack-24 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (652 с) | done → e31c5316 | role=tab → кнопки aria-pressed в 4 файлах, aria-current снят с кнопок; physiology 105/105 |
+| 2026-12-19 01:55 | bugfix_batch | pack-02 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (3308 с) | done → e31c5316 | У-026 (q42 C6H5-NH2, склейки q5/26/28), У-067 (3.8:52 «2 4 5»), индекс знаний пересобран; chem+portal 40/40 |
+| 2026-12-19 01:55 | bugfix_batch | pack-13 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1993 с) | done → e31c5316 | BL-6 исправлен (401 INVALID_REFRESH + clearAuthCookies, 28/28); BL-4 нашёл теневой маршрут → pack-27 |
