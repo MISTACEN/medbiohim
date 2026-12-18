@@ -13706,7 +13706,8 @@
             "CH₃CH₂CH₂CH=O",
             "C₆H₅CH=O",
             "(CH₃)₂CHCH=O",
-            "CH₃COC₂H₅; 6) C₆H₅COCH₃"
+            "CH₃COC₂H₅",
+            "C₆H₅COCH₃"
           ],
           "left": [],
           "answer": "2 4 5",

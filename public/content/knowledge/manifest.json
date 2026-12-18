@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10112,
     "shards": 40,
-    "bytes": 14659487,
+    "bytes": 14658502,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 652,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4664,
-      "chars": 3057218
+      "chars": 3056575
     },
     {
       "corpus": "material",
@@ -620,16 +620,16 @@
       "bytes": 15548
     },
     "public/content/portals/mc-chem3-2-1-metody-identifikacii-org.json": {
-      "sha256": "58e3b90fa80a0e88e7e4db88e8abebface86a7faaa1755fa977aee670ca80435",
+      "sha256": "c36dc7fa3ea50e922ff6828fa588fb248f7257fa5a5b6cdb974cbfb19610a225",
       "bytes": 18576
     },
     "public/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json": {
-      "sha256": "02ebcea75aa0af9d614e0f6375f872d6757291683398968ff0e04dfe6289b44d",
-      "bytes": 15574
+      "sha256": "08583299b15eb336c9d5351c7f568fe10ccef1b10e8cdf911ae6b11c042a3723",
+      "bytes": 14888
     },
     "public/content/portals/mc-chem3-3-3-monoyadernye-areny.json": {
-      "sha256": "a35140f5cc6859c359adb07a3ab690bab89f29611b26fc27b51da97931d6d973",
-      "bytes": 15292
+      "sha256": "49f12a9ea3d554c57073850cde84f87bf38ab47512adc6faeb66e8f6bbc5d158",
+      "bytes": 15093
     },
     "public/content/portals/mc-chem3-3-4-galogenproizvodnye-uglev.json": {
       "sha256": "d6a71e327491d7162fac683a250f869b58610e3d4be84d9187a1df8b9e44f715",
@@ -950,7 +950,7 @@
     },
     "chemistry": {
       "chunks": 2341,
-      "bytes": 3280657,
+      "bytes": 3279672,
       "shards": [
         {
           "id": "lectures",
@@ -984,15 +984,15 @@
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 512975,
-          "chunks": 523
+          "bytes": 512471,
+          "chunks": 524
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 512941,
-          "chunks": 553
+          "bytes": 512460,
+          "chunks": 552
         }
       ]
     },
