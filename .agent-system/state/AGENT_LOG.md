@@ -45,3 +45,4 @@
 | 2026-12-19 02:44 | chem_b277 | pack-31 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (426 с) | done → 9121bfcc + 36866910 | банки 3.4/3.10–3.13: 34→112 (+78), 5 картинок → image; тесты 22/22; индекс знаний пересобран (--check ок) |
 | 2026-12-19 02:45 | chem_b277_text | pack-34 | standard | inkling-2-mini | dispatched | 69 заданий с пропуском → kind text + acceptedAnswers |
 | 2026-12-19 02:58 | seed_phys_att | pack-33 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (263 с) | done → 830fb2d7 + apply | MIGRATE-2: 5 аттестаций физиологии в site_content, прод отдаёт 5 (zachet+kr-1..4) |
+| 2026-12-19 03:05 | chem_b277_text / knowledge_api | pack-34 (переназначен), pack-35 | alt (munito qwen3.8-27b) | inkling-2-mini 429 на pack-34, дерево чистое — переназначен | dispatched | 69 text-вопросов; knowledge → таблица+API+клиент |

@@ -1492,14 +1492,14 @@
    "title": "Знания (knowledge 41 json / 14,7 МБ) → таблица + API",
    "kind": "infra",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 1,
-   "notes": "план: knowledge_shards(subject, section, shard_no, payload jsonb, sha256) или content_collections kind=knowledge; маршрут GET /api/v1/knowledge/:subject/:section; клиент src/lib/knowledge/client.ts на API; статика fallback"
+   "notes": "pack-35 (alt): миграция knowledge_shards + импортёр --dry/--apply + маршрут /api/v1/knowledge + клиент API-first; в БД не применяется ребёнком"
   },
   {
    "id": "MIGRATE-4",
