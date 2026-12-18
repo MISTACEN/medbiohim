@@ -44,11 +44,20 @@ me.get("/", requireAuth, async (c) => {
     }).filter(Boolean);
 
     const current = groups[0] || null;
+    const profile = (profileRes.data || {}) as Record<string, any>;
+    const { avatar_key: _avatarKey, ...profileFields } = profile;
 
     return c.json(
       ok(
         {
-          user: { id: user.id, email: user.email, ...(profileRes.data || {}) },
+          user: {
+            id: user.id,
+            email: user.email,
+            ...profileFields,
+            // B-249: клиенту нужен только признак загруженного аватара;
+            // сырой ключ хранилища наружу не отдаём.
+            has_uploaded_avatar: Boolean(profile.avatar_key),
+          },
           roles,
           groups,
           current_group: current,
@@ -62,7 +71,7 @@ me.get("/", requireAuth, async (c) => {
     return c.json(
       ok(
         {
-          user: { id: user.id, email: user.email },
+          user: { id: user.id, email: user.email, has_uploaded_avatar: false },
           roles: [],
           groups: [],
           current_group: null,
