@@ -49,13 +49,12 @@ export function SheetViewer({ url }: { url: string }) {
       ))}
 
       {workbook.sheets.length > 1 ? (
-        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Листы книги">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Листы книги">
           {workbook.sheets.map((item, index) => (
             <button
               key={item.name}
               type="button"
-              role="tab"
-              aria-selected={index === sheetIndex}
+              aria-pressed={index === sheetIndex}
               className={
                 index === sheetIndex
                   ? "rounded-xl bg-indigo-600 px-3 py-1 text-xs font-semibold text-white"

@@ -131,7 +131,7 @@ export default function Colloquium({
               key={section.id}
               type="button"
               onClick={() => selectSection(section.id)}
-              aria-current={section.id === definition.id ? "true" : undefined}
+              aria-pressed={section.id === definition.id}
               className={
                 "min-h-11 rounded-xl border px-4 text-sm font-bold transition " +
                 (section.id === definition.id

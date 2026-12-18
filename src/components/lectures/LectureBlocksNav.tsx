@@ -24,7 +24,7 @@ function BlockItem({ block, index, active, solvedIds, onSelect, compact }: ItemP
     <button
       type="button"
       onClick={() => onSelect(index)}
-      aria-current={active ? "true" : undefined}
+      aria-pressed={active}
       className={
         "flex w-full items-start gap-3 rounded-xl border-l-[3px] px-3 text-left text-sm transition " +
         (compact ? "py-2 " : "py-2.5 ") +

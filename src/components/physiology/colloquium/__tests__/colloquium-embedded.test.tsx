@@ -84,7 +84,8 @@ describe("Коллоквиум как панель", () => {
 
     const nav = screen.getByRole("navigation", { name: "Разделы курса" });
     expect(within(nav).getAllByRole("button")).toHaveLength(sections.length);
-    expect(within(nav).getByRole("button", { name: cns.title })).toHaveAttribute("aria-current", "true");
+    expect(within(nav).getByRole("button", { name: cns.title })).toHaveAttribute("aria-pressed", "true");
+    expect(within(nav).getByRole("button", { name: cns.title })).not.toHaveAttribute("aria-current");
   });
 
   it("отдаёт счётчики всех разделов один раз при монтировании", () => {

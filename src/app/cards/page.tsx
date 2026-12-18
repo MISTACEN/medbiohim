@@ -64,13 +64,12 @@ function CardsPageInner() {
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Разделы карточек">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Разделы карточек">
         {TABS.map((item) => (
           <button
             key={item.id}
             type="button"
-            role="tab"
-            aria-selected={tab === item.id}
+            aria-pressed={tab === item.id}
             onClick={() => switchTab(item.id)}
             className={clsx(
               "inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",

@@ -83,19 +83,19 @@ describe("StructuresArea", () => {
     expect(await screen.findByText("Ацетилсалициловая кислота")).toBeInTheDocument();
     const callsAfterResolve = mocks.chemStructure.mock.calls.length;
 
-    fireEvent.click(screen.getByRole("tab", { name: "Проекции" }));
-    expect(screen.getByRole("tab", { name: "Fischer" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: "Haworth" }));
+    fireEvent.click(screen.getByRole("button", { name: "Проекции" }));
+    expect(screen.getByRole("button", { name: "Fischer" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Haworth" }));
     // Подпись проекции есть и в подписи рисунка, и на самой вкладке.
     expect(screen.getAllByText(/Haworth/).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("tab", { name: "Карточка вещества" }));
+    fireEvent.click(screen.getByRole("button", { name: "Карточка вещества" }));
     expect(screen.getByText("Синонимы")).toBeInTheDocument();
     // «Аспирин» есть и в примерах слева, поэтому проверяем оба вхождения.
     expect(screen.getAllByText("Аспирин").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText(/C9H8O4/).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("tab", { name: "2D" }));
+    fireEvent.click(screen.getByRole("button", { name: "2D" }));
     expect(await screen.findByText(/Молекулярная масса/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Ацетилсалициловая кислота" })).toBeInTheDocument();
 
@@ -135,7 +135,7 @@ describe("StructuresArea", () => {
     expect(await screen.findByRole("heading", { name: /глюкоз/i })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /ацетилсалициловая/i })).toBeNull();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Карточка вещества" }));
+    fireEvent.click(screen.getByRole("button", { name: "Карточка вещества" }));
     expect(screen.getByText("Состав")).toBeInTheDocument();
     expect(screen.getAllByText(/C6H12O6/).length).toBeGreaterThan(0);
   });

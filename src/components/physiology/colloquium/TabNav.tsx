@@ -29,7 +29,7 @@ export default function TabNav({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            aria-current={view === tab.id ? "page" : undefined}
+            aria-pressed={view === tab.id}
             className={
               "min-h-11 rounded-xl border px-4 text-sm font-bold transition " +
               (view === tab.id

@@ -56,7 +56,8 @@ export type { StructurePanelExtras };
 const ACTIVE = "border-[var(--accent)] bg-[var(--accent)] font-semibold text-white";
 const IDLE = "border-[var(--border)] text-[var(--text)] hover:border-[var(--accent)]";
 
-/** Полоса вкладок представлений. `role="tablist"` — навигация для скринридера. */
+/** Полоса вкладок представлений. Это переключатели вида, а не вкладки с панелью:
+ *  `role="group"` + `aria-pressed` вместо `role="tab"` без `tabpanel`. */
 export function StructureTabStrip({
   value,
   onChange,
@@ -67,13 +68,12 @@ export function StructureTabStrip({
   className?: string;
 }) {
   return (
-    <div role="tablist" aria-label="Представления структуры" className={className ?? "flex flex-wrap gap-2"}>
+    <div role="group" aria-label="Представления структуры" className={className ?? "flex flex-wrap gap-2"}>
       {STRUCTURE_TABS.map((tab) => (
         <button
           key={tab.key}
           type="button"
-          role="tab"
-          aria-selected={value === tab.key}
+          aria-pressed={value === tab.key}
           title={tab.hint}
           onClick={() => onChange(tab.key)}
           className={`rounded-xl border px-3 py-2 text-sm transition ${value === tab.key ? ACTIVE : IDLE}`}
@@ -93,13 +93,12 @@ function ProjectionTabs({
   onChange: (kind: ProjectionKind) => void;
 }) {
   return (
-    <div role="tablist" aria-label="Проекции" className="flex flex-wrap gap-2">
+    <div role="group" aria-label="Проекции" className="flex flex-wrap gap-2">
       {PROJECTION_TABS.map((projection) => (
         <button
           key={projection.key}
           type="button"
-          role="tab"
-          aria-selected={value === projection.key}
+          aria-pressed={value === projection.key}
           onClick={() => onChange(projection.key)}
           className={`rounded-xl border px-3 py-1.5 text-xs transition ${
             value === projection.key ? ACTIVE : IDLE

@@ -85,13 +85,12 @@ function ToolsPageInner() {
   return (
     <SiteFocusProvider>
       <div className="space-y-5">
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label="Инструменты">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Инструменты">
           {TABS.map((item) => (
             <button
               key={item.id}
               type="button"
-              role="tab"
-              aria-selected={tab === item.id}
+              aria-pressed={tab === item.id}
               onClick={() => switchTab(item.id)}
               className={clsx(
                 "inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition",
@@ -101,7 +100,7 @@ function ToolsPageInner() {
               )}
               title={item.hint}
             >
-              <item.icon className="h-4 w-4" /> {item.label}
+              <item.icon aria-hidden="true" className="h-4 w-4" /> {item.label}
             </button>
           ))}
         </div>

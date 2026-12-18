@@ -112,24 +112,27 @@ describe("B-042: доступные имена на /cards", () => {
   it("вкладки называют раздел, иконки вкладок скрыты", async () => {
     const { container } = render(<CardsPage />);
     await waitFor(() => {
-      expect(screen.getByRole("tab", { name: /Повторение/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Повторение/ })).toBeInTheDocument();
     });
+    // Переключатель раздела — обычная кнопка-переключатель, а не role=tab без tabpanel.
+    expect(screen.getByRole("button", { name: /Повторение/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("tab")).toBeNull();
     expectNamedControls(container);
   });
 
   it("повторение, паки и мастерская не оставляют безымянных кнопок", async () => {
     const { container } = render(<CardsPage />);
     await waitFor(() => {
-      expect(screen.getByRole("tab", { name: /Повторение/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Повторение/ })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole("tab", { name: /Мои паки/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Мои паки/ }));
     await waitFor(() => {
       expect(screen.getByRole("button", { name: /Новый пак/ })).toBeInTheDocument();
     });
     expectNamedControls(container);
 
-    fireEvent.click(screen.getByRole("tab", { name: /Мастерская/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Мастерская/ }));
     await waitFor(() => {
       expect(screen.getByText(/Опубликованных паков пока нет/)).toBeInTheDocument();
     });
@@ -139,9 +142,9 @@ describe("B-042: доступные имена на /cards", () => {
   it("у удаления пака и черновой карточки имя называет объект", async () => {
     const { container } = render(<CardsPage />);
     await waitFor(() => {
-      expect(screen.getByRole("tab", { name: /Мои паки/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Мои паки/ })).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole("tab", { name: /Мои паки/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Мои паки/ }));
 
     const removePack = await screen.findByRole("button", { name: "Удалить пак: ЦНС" });
     expect(removePack).toBeInTheDocument();
