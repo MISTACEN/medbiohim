@@ -1,6 +1,135 @@
 {
-  "updated": "2026-12-18",
-  "wave": 0,
-  "max_concurrent": 18,
-  "active": []
+ "updated": "2026-12-18",
+ "wave": 1,
+ "delegation_id": "deleg_0fce1c60",
+ "max_concurrent": 18,
+ "base": "25029e52",
+ "active": [
+  {
+   "pack": "pack-01",
+   "name": "content-etалоны",
+   "option": "додекабрябезлимит2",
+   "group": "content_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-02",
+   "name": "chem-fix",
+   "option": "додекабрябезлимит",
+   "group": "bugfix_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-03",
+   "name": "chem-figures",
+   "option": "додекабрябезлимит2",
+   "group": "content_review",
+   "status": "running"
+  },
+  {
+   "pack": "pack-04",
+   "name": "study-cache",
+   "option": "додекабрябезлимит",
+   "group": "study_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-05",
+   "name": "study-lazy",
+   "option": "додекабрябезлимит",
+   "group": "study_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-06",
+   "name": "ui-nav",
+   "option": "додекабрябезлимит2",
+   "group": "ui_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-07",
+   "name": "api-hygiene",
+   "option": "додекабрябезлимит",
+   "group": "api_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-08",
+   "name": "infra-plan",
+   "option": "додекабрябезлимит2",
+   "group": "design_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-09",
+   "name": "registry-verify",
+   "option": "додекабрябезлимит",
+   "group": "qa_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-10",
+   "name": "design-srs-dedup",
+   "option": "додекабрябезлимит",
+   "group": "design_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-11",
+   "name": "design-study-features",
+   "option": "додекабрябезлимит2",
+   "group": "design_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-12",
+   "name": "design-ui-features",
+   "option": "додекабрябезлимит2",
+   "group": "design_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-13",
+   "name": "blockers",
+   "option": "додекабрябезлимит",
+   "group": "bugfix_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-14",
+   "name": "dod",
+   "option": "додекабрябезлимит2",
+   "group": "qa_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-15",
+   "name": "a11y-audit",
+   "option": "munito-glm",
+   "group": "ui_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-16",
+   "name": "audit-links",
+   "option": "standard",
+   "group": "ui_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-17",
+   "name": "audit-workers",
+   "option": "munito-ds",
+   "group": "api_batch",
+   "status": "running"
+  },
+  {
+   "pack": "pack-18",
+   "name": "b277-content",
+   "option": "munito-kolibri",
+   "group": "content_batch",
+   "status": "running"
+  }
+ ]
 }
