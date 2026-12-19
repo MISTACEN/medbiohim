@@ -14,6 +14,14 @@ export const MISSING_RELATION = new Set(["42P01", "PGRST205", "PGRST106"]);
  * сначала пробуем `labs` серверным клиентом, при отсутствии схемы/таблицы
  * откатываемся на public. Раньше запрос шёл только в public и вся страница
  * лабораторных отдавала 503.
+ *
+ * ВАЖНО (аудит service-role 2026-12-20, medium): клиент серверный и читает в
+ * обход RLS, поэтому личные таблицы (`lab_sessions`, `laboratory_results`,
+ * `laboratory_checkpoints` через `session_id`) каждый `build` обязан
+ * ограничивать владельцем — `.eq("user_id", user.id)` для не-staff (см.
+ * 03-session.ts: фильтр сессии по user_id и результаты по user.id).
+ * Публичные справочники (`lab_templates`, is_published) — без фильтра.
+ * `labsQuery` фильтр не добавляет сам: он не знает форму запроса.
  */
 export async function labsQuery(c: any, build: (db: any) => any): Promise<{ data: any; error: any }> {
   const db = createServiceClient(c.env) || c.get("supabase");
