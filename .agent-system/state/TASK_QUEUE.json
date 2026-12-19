@@ -330,14 +330,14 @@
    "title": "Дневник ошибок (журнал неверных ответов + повторить всё)",
    "kind": "feature",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "спецификация pack-11: test_answers+test_attempts, GET /tests/mistakes, MistakeLog на /study; новый файл tests/mistakes.ts"
+   "notes": "pack-46: routes/tests/mistakes.ts (GET /tests/mistakes: свои неверные, фильтры subject/from/to/limit/offset, 422/503) зарегистрирован в routes/tests.ts; MistakeLog на /study (#mistakes), «Повторить всё» → /tests/retest/:attemptId; тесты 9 воркер + 7 dom; architecture-fitness 6/6 (все маршруты смонтированы); migrations не нужны"
   },
   {
    "id": "У-753",
