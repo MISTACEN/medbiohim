@@ -1864,6 +1864,20 @@
    "source": "review pack-57 20.12",
    "attempts": 0,
    "notes": "cronjob 2790af900651 (every 45m, deliver inbox); max_concurrent_children 35; брифы wave8 (17 паков)"
+  },
+  {
+   "id": "У-610b",
+   "title": "Service-role medium-3: scoped-проверки labs/shared, mine-publication, 03-image",
+   "kind": "security",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-75 20.12",
+   "attempts": 0,
+   "notes": "workers/api/src/routes/labs/shared.ts:19 (service-клиент без user-фильтра), trainers/mine-publication.ts:22,59,77 (cardId без проверки владельца), trainers/03-image.ts:19,288 (публичная выдача — осознанно, imageId scoped)"
   }
  ]
 }
