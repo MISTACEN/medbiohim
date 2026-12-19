@@ -1912,14 +1912,14 @@
    "title": "B-071: SQL-проверка эталона «карбоновая кислота|спирт» в прод-БД",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-80 20.12",
    "attempts": 0,
-   "notes": "questions.answer для CH₃COOH; answer-equivalence.ts:1-110 без классов кислота/спирт"
+   "notes": "проверено координатором в прод-БД: вопрос 9fd4f5fc (Установите соответствие Формула→Класс): left 1:CH₃COOH 2:CH₂(OH)-CH(OH)-CH₂(OH); answer «карбоновая кислота|спирт» — ВЕРНО (кислота, спирт); бага нет"
   }
  ]
 }
