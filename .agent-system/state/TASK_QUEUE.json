@@ -92,28 +92,28 @@
    "title": "SubjectSnapshot в живой карточке предмета",
    "kind": "audit",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 1,
-   "notes": "report: state.ts есть, useSubjectPage на 13 useState; ошибки aux теряются (useSubjectPage.ts:198-203)"
+   "notes": "report: state.ts есть, useSubjectPage на 13 useState; ошибки aux теряются (useSubjectPage.ts:198-203) | wave9"
   },
   {
    "id": "У-281",
    "title": "Сброс состояния при смене subjectId",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 1,
-   "notes": "report: resetSnapshotOnSubjectChange есть, не вызывается"
+   "notes": "report: resetSnapshotOnSubjectChange есть, не вызывается | wave9"
   },
   {
    "id": "У-282",
@@ -428,14 +428,14 @@
    "title": "/admin/schedule/resolve-group доступен старосте — перенести из /admin",
    "kind": "security",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-01: 01-resolve.ts:9-13, index.ts:327, endpoints.ts:408; алиас на один релиз"
+   "notes": "pack-01: 01-resolve.ts:9-13, index.ts:327, endpoints.ts:408; алиас на один релиз | wave9"
   },
   {
    "id": "У-519",
@@ -526,14 +526,14 @@
    "title": "Один запрос /subjects вместо двух на главной и в каталоге",
    "kind": "perf",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-03: при заданных course/semester listSubjects и listSubjectsCatalog дают 2 запроса с разным query; useHomeDashboard.ts:82-83, useCatalogPage.ts:49-55"
+   "notes": "pack-03: при заданных course/semester listSubjects и listSubjectsCatalog дают 2 запроса с разным query; useHomeDashboard.ts:82-83, useCatalogPage.ts:49-55 | wave9"
   },
   {
    "id": "У-389",
@@ -568,14 +568,14 @@
    "title": "Судьба наблюдений B-045, B-060/B-073, B-071, B-077",
    "kind": "audit",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 1,
-   "notes": "B-045/B-060/B-073/B-077 в коде не воспроизводятся (MiniQuizBlock.tsx:145-153, useTestBank.ts:151-161, RunHeader.tsx:62-78); B-071 — нужна сверка прод-БД"
+   "notes": "B-045/B-060/B-073/B-077 в коде не воспроизводятся (MiniQuizBlock.tsx:145-153, useTestBank.ts:151-161, RunHeader.tsx:62-78); B-071 — нужна сверка прод-БД | wave9"
   },
   {
    "id": "У-641",
@@ -778,14 +778,14 @@
    "title": "Освободить .next для локальной сборки",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-09: портов 3000/3001 нет, можно rm -rf .next (координатор)"
+   "notes": "pack-09: портов 3000/3001 нет, можно rm -rf .next (координатор) | wave9"
   },
   {
    "id": "У-613",
@@ -820,14 +820,14 @@
    "title": "Единый источник permissions (клиент/воркер)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-07: убрал workshop.publish у teacher (src/shared/permissions/index.ts), парсер EQUAL 6/6; полное сведение блокировано тестом workers/api/test/permissions.test.js (regex по исходнику) и tools/permissions-matrix.mjs"
+   "notes": "pack-07: убрал workshop.publish у teacher (src/shared/permissions/index.ts), парсер EQUAL 6/6; полное сведение блокировано тестом workers/api/test/permissions.test.js (regex по исходнику) и tools/permissions-matrix.mjs | wave9"
   },
   {
    "id": "У-517",
@@ -1100,14 +1100,14 @@
    "title": "test:e2e:pages и Vercel bot-protection",
    "kind": "qa",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 1,
-   "notes": "pack-13: локальная сборка + E2E_BASE, браузерная сессия для прода, VERCEL_AUTOMATION_BYPASS_SECRET для CI"
+   "notes": "pack-13: локальная сборка + E2E_BASE, браузерная сессия для прода, VERCEL_AUTOMATION_BYPASS_SECRET для CI | wave9"
   },
   {
    "id": "BL-7",
@@ -1156,28 +1156,28 @@
    "title": "Судьба 5 вопросов mc-orgchem-chem-kinetics без module_id",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-11: topic=Физхимия, module_id NULL; план CHEM-SUBJECT-CLEANUP-PLAN-2026-12-02 — UPDATE не нужны; проверить на проде"
+   "notes": "pack-11: topic=Физхимия, module_id NULL; план CHEM-SUBJECT-CLEANUP-PLAN-2026-12-02 — UPDATE не нужны; проверить на проде | wave9"
   },
   {
    "id": "У-084",
    "title": "Сверить module_id: 1147 vs 738/1152",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-11: цифра не воспроизводится; пересчитать count по прод-БД (scripts/backfill_topics.sql — только topic)"
+   "notes": "pack-11: цифра не воспроизводится; пересчитать count по прод-БД (scripts/backfill_topics.sql — только topic) | wave9"
   },
   {
    "id": "У-039",
@@ -1268,28 +1268,28 @@
    "title": "Массовые данные SRS 500 / база 3290",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-12: тестов на объём нет; нужны фикстуры 500 карточек и скролл базы"
+   "notes": "pack-12: тестов на объём нет; нужны фикстуры 500 карточек и скролл базы | wave9"
   },
   {
    "id": "У-650",
    "title": "Проверка уведомлений ДЗ/объявлений/заявок",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-12: Telegram для ДЗ реализован (homework/shared.ts:34), тест доставки нет; e-mail рассылок нет вовсе"
+   "notes": "pack-12: Telegram для ДЗ реализован (homework/shared.ts:34), тест доставки нет; e-mail рассылок нет вовсе | wave9"
   },
   {
    "id": "MIGRATE-1",
@@ -1394,14 +1394,14 @@
    "title": "Закрыть 9 вопросов без рисунка",
    "kind": "content",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-03: 8 из 9 закрыто (e2164459 5 webp, e70038db папаверин PubChem); открыт 3.1:48-50 (фрагментов в сборнике нет)"
+   "notes": "pack-03: 8 из 9 закрыто (e2164459 5 webp, e70038db папаверин PubChem); открыт 3.1:48-50 (фрагментов в сборнике нет) | wave9"
   },
   {
    "id": "У-030",
@@ -1436,14 +1436,14 @@
    "title": "Разборы: гистология 562 / биология 146 / химия 198 открытых + 61 рисунок",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-03: 562 гистологии подтверждено; химия 198/61; биология 146 не подтверждено в repo"
+   "notes": "pack-03: 562 гистологии подтверждено; химия 198/61; биология 146 не подтверждено в repo | wave9"
   },
   {
    "id": "У-035",
