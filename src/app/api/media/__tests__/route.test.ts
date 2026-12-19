@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 
 /**
  * GET /api/media/[...key]: allowlist из content_collections:study:library-media
- * (без чтения файла с диска), кэш в памяти и 503 при недоступности API.
+ * (без чтения файла с диска), кэш в памяти, 401 без входа, 503 при недоступности API.
  */
 
 type RouteModule = typeof import("@/app/api/media/[...key]/route");
@@ -140,16 +140,32 @@ describe("GET /api/media/[...key]", () => {
     expect(collectionCalls).toBe(1);
   });
 
-  it("без токена не ходит в API и отвечает 503", async () => {
+  it("без токена не ходит в API и отвечает 401 UNAUTHORIZED", async () => {
     const fetchMock = stubFetch(() => collectionResponse([ALLOWED_KEY]));
 
     const { GET } = await loadRoute();
     const response = await GET(mediaRequest(ALLOWED_KEY), routeContext(ALLOWED_KEY));
 
-    expect(response.status).toBe(503);
+    expect(response.status).toBe(401);
     expect(fetchMock).not.toHaveBeenCalled();
     const body = await response.json();
-    expect(body.error.code).toBe("STORAGE_UNAVAILABLE");
+    expect(body.ok).toBe(false);
+    expect(body.error.code).toBe("UNAUTHORIZED");
+  });
+
+  it("401 от воркера на content-collections тоже отдаёт 401, а не 503", async () => {
+    vi.stubEnv("B2_KEY_ID", "key-id");
+    vi.stubEnv("B2_APPLICATION_KEY", "app-key");
+    vi.stubEnv("B2_BUCKET", "test-bucket");
+    stubFetch(() => jsonResponse({ ok: false, error: { code: "UNAUTHORIZED", message: "expired" } }, 401));
+
+    const { GET } = await loadRoute();
+    const response = await GET(mediaRequest(ALLOWED_KEY, { cookie: "mb_at=expired-token" }), routeContext(ALLOWED_KEY));
+
+    expect(response.status).toBe(401);
+    const body = await response.json();
+    expect(body.ok).toBe(false);
+    expect(body.error.code).toBe("UNAUTHORIZED");
   });
 
   it("при недоступности API коллекций отвечает 503 без утечки деталей", async () => {

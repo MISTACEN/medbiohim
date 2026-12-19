@@ -23,6 +23,21 @@ type CollectionResponse = {
 
 type DownloadAuth = { url: string; expiresAt: number };
 
+/** Воркер отклонил токен (401) — клиенту нужен вход, а не 503. */
+class UnauthorizedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UnauthorizedError";
+  }
+}
+
+function unauthorizedResponse(): Response {
+  return Response.json(
+    { ok: false, error: { code: "UNAUTHORIZED", message: "Требуется вход" } },
+    { status: 401 },
+  );
+}
+
 const COLLECTION_KEY = "study:library-media";
 const ALLOWLIST_TTL_MS = 5 * 60 * 1000;
 const ALLOWLIST_TIMEOUT_MS = 8000;
@@ -65,7 +80,7 @@ function bearerToken(request: NextRequest): string {
 
 /** Allowlist ключей B2 из content_collections:study:library-media (через воркер API). */
 async function fetchAllowedKeys(token: string): Promise<Set<string>> {
-  if (!token) throw new Error("content collections: нет токена");
+  if (!token) throw new UnauthorizedError("content collections: нет токена");
   const origin = apiOrigin();
   if (!origin) throw new Error("content collections: origin не настроен");
   const response = await fetch(`${origin}/content-collections/${encodeURIComponent(COLLECTION_KEY)}`, {
@@ -73,6 +88,7 @@ async function fetchAllowedKeys(token: string): Promise<Set<string>> {
     cache: "no-store",
     signal: AbortSignal.timeout(ALLOWLIST_TIMEOUT_MS),
   });
+  if (response.status === 401) throw new UnauthorizedError("content collections: 401");
   if (!response.ok) throw new Error(`content collections: ${response.status}`);
   const payload = (await response.json()) as CollectionResponse;
   const rows = payload?.data?.items;
@@ -153,10 +169,13 @@ export async function GET(
   const { key: segments } = await params;
   // ключи бакета содержат «/» — склеиваем сегменты catch-all
   const key = segments.map((segment) => decodeURIComponent(segment)).join("/");
+  const token = bearerToken(request);
+  if (!token) return unauthorizedResponse();
   let allowed: Set<string>;
   try {
-    allowed = await allowedKeys(bearerToken(request));
-  } catch {
+    allowed = await allowedKeys(token);
+  } catch (error) {
+    if (error instanceof UnauthorizedError) return unauthorizedResponse();
     return Response.json(
       { ok: false, error: { code: "STORAGE_UNAVAILABLE", message: "Облачное хранилище временно недоступно" } },
       { status: 503 },
