@@ -568,14 +568,14 @@
    "title": "Судьба наблюдений B-045, B-060/B-073, B-071, B-077",
    "kind": "audit",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 1,
-   "notes": "B-045/B-060/B-073/B-077 в коде не воспроизводятся (MiniQuizBlock.tsx:145-153, useTestBank.ts:151-161, RunHeader.tsx:62-78); B-071 — нужна сверка прод-БД | wave9"
+   "notes": "pack-80: B-045 (MiniQuizBlock disabled/итог) и B-060/B-073/B-077 (RunHeader timer) закрыты/уже-ок; B-071 — нужен SQL по questions.answer в прод-БД → У-646b"
   },
   {
    "id": "У-641",
@@ -1268,28 +1268,28 @@
    "title": "Массовые данные SRS 500 / база 3290",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "READY",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-12: тестов на объём нет; нужны фикстуры 500 карточек и скролл базы | wave9"
+   "notes": "pack-80: loadCards — один .limit(limit) (вызовы 2000/5000) → потолок 1000 строк; 9 SRS-тестов без фикстур 500; 3290 — только в доке; нужно count(exact)/пагинация + тесты"
   },
   {
    "id": "У-650",
    "title": "Проверка уведомлений ДЗ/объявлений/заявок",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "READY",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-12: Telegram для ДЗ реализован (homework/shared.ts:34), тест доставки нет; e-mail рассылок нет вовсе | wave9"
+   "notes": "pack-80: dueHomeworkReminders не в cron; нет in-app вставок kind=homework; нет уведомления старосте о заявке в группу (staff/01-groups.ts:182-197, block8/03-join-requests.ts); объявление — только site_content; тесты доставки TG не покрыты"
   },
   {
    "id": "MIGRATE-1",
@@ -1906,6 +1906,20 @@
    "source": "pack-69 20.12",
    "attempts": 0,
    "notes": "банк статикой /content/histology/tests-by-week.json; нужен маршрут/чтение и показ по занятиям"
+  },
+  {
+   "id": "У-646b",
+   "title": "B-071: SQL-проверка эталона «карбоновая кислота|спирт» в прод-БД",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-80 20.12",
+   "attempts": 0,
+   "notes": "questions.answer для CH₃COOH; answer-equivalence.ts:1-110 без классов кислота/спирт"
   }
  ]
 }

@@ -74,3 +74,4 @@
 | 2026-12-20 02:05 | coordinator | pack-65/MIGRATE-13 + pack-81/У-509 | — | — | влито | поиск лекций из collections; permissions один источник; 49/49 и 17/17 |
 | 2026-12-20 02:12 | coordinator | pack-79/У-388 | — | — | влито | один /subjects на главной и в каталоге; vitest home+catalog 93/93 |
 | 2026-12-20 02:20 | coordinator | pack-83/У-612+BL-5 | — | — | влито | free-next.mjs переписан (5/5 фикстур), доки; BL-5 → BLOCKED (нужен выбор варианта)
+| 2026-12-20 02:28 | coordinator | pack-80 (аудит) | — | — | влито | docs/AUDIT-OBSERVATIONS-SRS-NOTIF; У-646 DONE, B-071→У-646b, У-649 и У-650 READY с фактами
