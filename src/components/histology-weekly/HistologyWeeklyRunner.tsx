@@ -113,7 +113,7 @@ export function HistologyWeeklyRunner({
           <p className="text-4xl font-extrabold">
             {score} / {total}
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             верно · {total} {weeklyPlural(total, "вопрос", "вопроса", "вопросов")} занятия
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -121,7 +121,7 @@ export function HistologyWeeklyRunner({
               type="button"
               onClick={restart}
               data-testid="weekly-restart"
-              className="min-h-[44px] rounded-xl bg-slate-900 px-4 text-sm font-bold text-white"
+              className="min-h-[44px] rounded-xl bg-[var(--primary-solid)] px-4 text-sm font-bold text-[var(--on-primary)]"
             >
               Пройти заново
             </button>
@@ -136,7 +136,7 @@ export function HistologyWeeklyRunner({
         </div>
       ) : (
         <>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--muted)]">
             Вопрос {index + 1} из {total} · верно {score}
           </p>
           <div className="card p-4">
@@ -174,11 +174,11 @@ export function HistologyWeeklyRunner({
                             : state === "bad"
                               ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]"
                               : state === "picked"
-                                ? "border-indigo-400 bg-indigo-50"
-                                : "border-slate-200")
+                                ? "border-[var(--primary)] bg-[var(--primary-soft)]"
+                                : "border-[var(--border)]")
                         }
                       >
-                        <span className="font-bold text-slate-500">{optionLetter(optionIndex)}</span>
+                        <span className="font-bold text-[var(--muted)]">{optionLetter(optionIndex)}</span>
                         <span>{option}</span>
                       </button>
                     );
@@ -216,7 +216,7 @@ export function HistologyWeeklyRunner({
                     onClick={() => setShowReference(true)}
                     disabled={openText.trim().length < 3}
                     data-testid="weekly-show-reference"
-                    className="min-h-[44px] rounded-xl bg-slate-900 px-4 text-sm font-bold text-white disabled:opacity-40"
+                    className="min-h-[44px] rounded-xl bg-[var(--primary-solid)] px-4 text-sm font-bold text-[var(--on-primary)] disabled:opacity-40"
                   >
                     Сверить с эталоном
                   </button>
@@ -224,7 +224,7 @@ export function HistologyWeeklyRunner({
                   <div className="space-y-2">
                     <p
                       data-testid="weekly-reference"
-                      className="rounded-xl bg-slate-50 p-2 text-sm text-slate-700"
+                      className="rounded-xl bg-[var(--surface-muted)] p-2 text-sm text-[var(--on-surface)]"
                     >
                       <span className="font-bold">Эталон: </span>
                       {question.answer}
@@ -275,7 +275,7 @@ export function HistologyWeeklyRunner({
                     onClick={check}
                     disabled={!picked.length || checked}
                     data-testid="weekly-check"
-                    className="min-h-[44px] rounded-xl bg-slate-900 px-4 text-sm font-bold text-white disabled:opacity-40"
+                    className="min-h-[44px] rounded-xl bg-[var(--primary-solid)] px-4 text-sm font-bold text-[var(--on-primary)] disabled:opacity-40"
                   >
                     Проверить
                   </button>
