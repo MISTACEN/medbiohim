@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { nextConfigRedirects } from "./src/lib/navigation-map";
 
 /**
  * Browser always calls same-origin /api/v1/* on the Vercel deployment.
@@ -179,27 +180,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // У-323: единственный список редиректов — реестр алиасов в
+  // src/lib/navigation-map.ts (ALIAS_REDIRECTS, у каждой записи deprecatedAt).
   async redirects() {
-    return [
-      // Тренажёры больше не отдельный раздел: все упражнения живут во вкладке
-      // предмета, поэтому старые ссылки ведут сразу туда.
-      { source: "/trainers", destination: "/subjects/histology?tab=trainers", permanent: false },
-      { source: "/me", destination: "/settings", permanent: false },
-      // Help и changelog объединены: «Что нового» — вкладка страницы помощи.
-      // /changelog — живая страница (src/app/changelog/page.tsx), редирект не нужен.
-      // Тьютор — вкладка хаба «Инструменты», а не отдельный экран: чат был
-      // продублирован на двух адресах.
-      { source: "/tutor", destination: "/tools?tab=tutor", permanent: false },
-      // /constructors — старая копия конструктора материалов (/builder).
-      { source: "/constructors", destination: "/builder", permanent: false },
-      // Учебный план — блок «План» страницы «Учёба».
-      { source: "/curriculum", destination: "/study#plan", permanent: false },
-      // Аттестации — вкладка «Экзамен · Аттестации» страницы предмета и раздел
-      // помощи; глобального маршрута не было, ссылка из интерфейса вела в 404.
-      { source: "/certifications", destination: "/attestations", permanent: false },
-      // «Что нового» — вкладка страницы помощи; прямой адрес раньше отдавал 404.
-      { source: "/whats-new", destination: "/help?tab=news", permanent: false },
-    ];
+    return nextConfigRedirects();
   },
 };
 

@@ -423,24 +423,92 @@ export type DuplicateResolution = {
 };
 
 /**
+ * У-323: единый реестр алиасов навигации (LEGACY_REDIRECTS).
+ *
+ * Раньше часть старых адресов редиректила тонкая `page.tsx`, а часть —
+ * блок `redirects()` в `next.config.ts`; списки нигде не сверялись и не
+ * хранили дату снятия адреса. Теперь источник один — `ALIAS_REDIRECTS`:
+ * у каждой записи есть `destination`, `permanent`, дата `deprecatedAt`
+ * (когда адрес признан устаревшим) и `delivery` — где отдаётся редирект
+ * (тонкая страница, `next.config.ts` или оба места). `next.config.ts`
+ * строит свой блок `redirects()` из `nextConfigRedirects()`, поэтому
+ * добавить редирект в обход реестра больше нельзя (это ловит тест).
+ */
+export type AliasDelivery = "page" | "next-config" | "both";
+
+export type AliasRedirectEntry = {
+  /** Старый адрес. */
+  source: string;
+  /** Канонический адрес. */
+  destination: string;
+  permanent: boolean;
+  /** Дата, когда адрес признан устаревшим и занесён в реестр (YYYY-MM-DD). */
+  deprecatedAt: string;
+  /** Где отдаётся редирект: тонкая страница, next.config или оба места. */
+  delivery: AliasDelivery;
+};
+
+/** Дата фиксации адресов в реестре (волна 10, 20.12.2026). */
+const ALIAS_RECORDED_AT = "2026-12-20";
+
+/** Все старые адреса: и тонкие страницы, и редиректы next.config. */
+export const ALIAS_REDIRECTS: readonly AliasRedirectEntry[] = [
+  { source: "/academic", destination: "/study#plan", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "page" },
+  { source: "/curriculum", destination: "/study#plan", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "both" },
+  { source: "/assignments", destination: "/study#assignments", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "page" },
+  { source: "/atlas", destination: "/subjects/histology", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "page" },
+  {
+    source: "/chemistry/lab",
+    destination: "/subjects/chemistry_organic_physical?tab=chem&section=lab",
+    permanent: false,
+    deprecatedAt: ALIAS_RECORDED_AT,
+    delivery: "page",
+  },
+  {
+    source: "/chemistry",
+    destination: "/subjects/chemistry_organic_physical?tab=chem",
+    permanent: false,
+    deprecatedAt: ALIAS_RECORDED_AT,
+    delivery: "page",
+  },
+  { source: "/constructors", destination: "/builder", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "both" },
+  { source: "/embryology", destination: "/subjects/histology?tab=materials", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "page" },
+  { source: "/english", destination: "/subjects/english?tab=english", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "page" },
+  { source: "/latin", destination: "/subjects/latin?tab=latin", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "page" },
+  {
+    source: "/periodic",
+    destination: "/subjects/chemistry_organic_physical?tab=chem&section=elements",
+    permanent: false,
+    deprecatedAt: ALIAS_RECORDED_AT,
+    delivery: "page",
+  },
+  { source: "/trainers", destination: "/subjects/histology?tab=trainers", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "both" },
+  { source: "/tutor", destination: "/tools?tab=tutor", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "both" },
+  // Эти три адреса отдаются только next.config.ts — тонких page.tsx у них нет.
+  { source: "/me", destination: "/settings", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "next-config" },
+  { source: "/certifications", destination: "/attestations", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "next-config" },
+  { source: "/whats-new", destination: "/help?tab=news", permanent: false, deprecatedAt: ALIAS_RECORDED_AT, delivery: "next-config" },
+];
+
+/**
  * Старые адреса-дубли, которые уже отдают редирект (`next.config` не нужен:
  * у каждого свой тонкий page.tsx). Тест сверяет цель с исходником редиректа.
  */
-export const LEGACY_REDIRECTS: Readonly<Record<string, string>> = {
-  "/academic": "/study#plan",
-  "/curriculum": "/study#plan",
-  "/assignments": "/study#assignments",
-  "/atlas": "/subjects/histology",
-  "/chemistry/lab": "/subjects/chemistry_organic_physical?tab=chem&section=lab",
-  "/chemistry": "/subjects/chemistry_organic_physical?tab=chem",
-  "/constructors": "/builder",
-  "/embryology": "/subjects/histology?tab=materials",
-  "/english": "/subjects/english?tab=english",
-  "/latin": "/subjects/latin?tab=latin",
-  "/periodic": "/subjects/chemistry_organic_physical?tab=chem&section=elements",
-  "/trainers": "/subjects/histology?tab=trainers",
-  "/tutor": "/tools?tab=tutor",
-};
+export const LEGACY_REDIRECTS: Readonly<Record<string, string>> = Object.fromEntries(
+  ALIAS_REDIRECTS.filter((entry) => entry.delivery !== "next-config").map((entry) => [entry.source, entry.destination]),
+);
+
+/** Блок redirects() для next.config.ts — строится только из реестра алиасов. */
+export function nextConfigRedirects(): Array<{ source: string; destination: string; permanent: boolean }> {
+  return ALIAS_REDIRECTS
+    .filter((entry) => entry.delivery === "next-config" || entry.delivery === "both")
+    .map(({ source, destination, permanent }) => ({ source, destination, permanent }));
+}
+
+/** Запись реестра по старому адресу. */
+export function aliasRedirectFor(source: string): AliasRedirectEntry | undefined {
+  return ALIAS_REDIRECTS.find((entry) => entry.source === source);
+}
 
 export const DUPLICATE_RESOLUTIONS: readonly DuplicateResolution[] = [
   ...Object.entries(LEGACY_REDIRECTS).map(

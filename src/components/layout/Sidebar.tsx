@@ -8,11 +8,11 @@ import Link from "next/link";
 import { SiteFeedbackButton } from "./SiteFeedbackButton";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ClipboardList, Shield, Search, MoreHorizontal, ChevronDown } from "lucide-react";
+import { Shield, Search, MoreHorizontal, ChevronDown } from "lucide-react";
 import clsx from "clsx";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { canEnterAdminConsole, canUseTeacherWorkspace } from "@/shared/permissions";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
+import { canSeeNavItem } from "@/lib/navigation-manifest";
 import {
   PRIMARY_NAV,
   MORE_NAV,
@@ -36,8 +36,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   // Директива владельца: учитель работает только в кабинете — студенческие
   // разделы из меню убираем полностью, «Главной» для него становится /teacher.
   const teacherWorkspace = user?.role === "teacher";
-  const visibleNavItems: SiteNavItem[] = teacherWorkspace
-    ? [{ href: "/teacher", label: "Кабинет преподавателя", icon: ClipboardList }]
+  const teacherItem = ACCOUNT_NAV.find((item) => item.href === "/teacher");
+  const visibleNavItems: SiteNavItem[] = teacherWorkspace && teacherItem
+    ? [teacherItem]
     : filterByAccess(PRIMARY_NAV, keys);
   const visibleMoreItems = teacherWorkspace ? [] : filterByAccess(MORE_NAV, keys);
   const displayName = user?.name || "Гость";
@@ -56,9 +57,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   // Admin-консоль — только admin. Teacher и moderator работают в своих
   // пространствах: скрытие пункта не заменяет серверную проверку.
-  const showAdmin = canEnterAdminConsole([user?.role]);
-  // Кабинет преподавателя — teacher и admin; модератор работает в Мастерской.
-  const showTeacher = canUseTeacherWorkspace([user?.role]);
+  // Видимость пунктов по ролям задаёт манифест (canSeeNavItem).
 
   // C8: «Ещё» раскрыто по умолчанию, если активен один из его разделов.
   const moreActive = MORE_NAV.some((item) =>
@@ -182,9 +181,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <div className="shrink-0 border-t border-white/10 px-3 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <ul className="space-y-1">
           {ACCOUNT_NAV
-            .filter((item) => !item.adminOnly || showAdmin)
-            .filter((item) => !item.starostaOnly || user?.groupRole === "starosta")
-            .filter((item) => !item.teacherOnly || showTeacher)
+            .filter((item) => canSeeNavItem(item, user))
             .filter((item) => !item.moduleKey || !keys || keys.has(item.moduleKey))
             .map((item) => {
               const active = pathname.startsWith(item.href);

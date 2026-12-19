@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import { ACCOUNT_NAV, MORE_NAV, PRIMARY_NAV, SITE_NAV_HREFS } from "@/components/layout/nav-config";
 
 import {
+  ALIAS_REDIRECTS,
   DUPLICATE_RESOLUTIONS,
   LEARNING_FLOW,
   LEARNING_SURFACES,
@@ -20,6 +21,7 @@ import {
   PAGE_TRANSITIONS,
   PAGE_TRANSITION_PATTERNS,
   SITE_IA,
+  aliasRedirectFor,
   canonicalHref,
   duplicateResolution,
   duplicateSurfaces,
@@ -30,10 +32,12 @@ import {
   isLearningSurface,
   learningSurface,
   matchRoutePattern,
+  nextConfigRedirects,
   normalizeRoute,
   transitionTargets,
   transitionsFor,
 } from "../navigation-map";
+import nextConfig from "../../../next.config";
 
 const appDir = join(process.cwd(), "src", "app");
 
@@ -264,5 +268,49 @@ describe("нормализация адресов", () => {
   it("все пункты ИА набраны уникальными id", () => {
     const ids = iaItems().map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("У-323 — реестр алиасов с deprecatedAt", () => {
+  it("все редиректы next.config есть в реестре алиасов", async () => {
+    const redirects = (await nextConfig.redirects?.()) ?? [];
+    expect(redirects.length).toBe(7);
+    for (const redirect of redirects) {
+      const entry = aliasRedirectFor(redirect.source);
+      expect(entry, `${redirect.source} нет в ALIAS_REDIRECTS`).toBeDefined();
+      expect(entry?.destination).toBe(redirect.destination);
+      expect(entry?.permanent).toBe(Boolean(redirect.permanent));
+      expect(entry?.deprecatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it("next.config строит redirects только из реестра и не теряет записи", async () => {
+    const redirects = (await nextConfig.redirects?.()) ?? [];
+    const fromRegistry = ALIAS_REDIRECTS.filter(
+      (entry) => entry.delivery === "next-config" || entry.delivery === "both",
+    );
+    expect(nextConfigRedirects()).toEqual(
+      fromRegistry.map(({ source, destination, permanent }) => ({ source, destination, permanent })),
+    );
+    const configSources = new Set(redirects.map((redirect) => redirect.source));
+    for (const entry of fromRegistry) {
+      expect(configSources.has(entry.source), `${entry.source} не отдаётся next.config`).toBe(true);
+    }
+  });
+
+  it("у каждой записи реестра есть deprecatedAt, цель и уникальный источник", () => {
+    const sources = ALIAS_REDIRECTS.map((entry) => entry.source);
+    expect(new Set(sources).size).toBe(sources.length);
+    for (const entry of ALIAS_REDIRECTS) {
+      expect(entry.source.startsWith("/")).toBe(true);
+      expect(entry.destination.startsWith("/")).toBe(true);
+      expect(entry.deprecatedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(Number.isNaN(Date.parse(entry.deprecatedAt))).toBe(false);
+      expect(["page", "next-config", "both"]).toContain(entry.delivery);
+    }
+    // Тонкие страницы и next.config вместе покрывают весь реестр.
+    const pageBacked = Object.keys(LEGACY_REDIRECTS);
+    const configBacked = nextConfigRedirects().map((redirect) => redirect.source);
+    expect(new Set([...pageBacked, ...configBacked])).toEqual(new Set(sources));
   });
 });

@@ -7,7 +7,7 @@ import { ClipboardList, MoreHorizontal, Search, UserRound, X } from "lucide-reac
 import clsx from "clsx";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useModuleAccess } from "@/hooks/useModuleAccess";
-import { canEnterAdminConsole, canUseTeacherWorkspace } from "@/shared/permissions";
+import { canSeeNavItem } from "@/lib/navigation-manifest";
 import {
   ACCOUNT_NAV,
   MORE_NAV,
@@ -35,25 +35,22 @@ export function MobileNav() {
   // Директива владельца: учитель видит только рабочее место и профиль —
   // студенческая нижняя навигация для него скрыта полностью.
   const teacherWorkspace = user?.role === "teacher";
-  const showAdmin = canEnterAdminConsole([user?.role]);
-  const showTeacher = canUseTeacherWorkspace([user?.role]);
+  const teacherItem = ACCOUNT_NAV.find((item) => item.href === "/teacher");
+  const settingsItem = ACCOUNT_NAV.find((item) => item.href === "/settings");
 
   const primary: SiteNavItem[] = teacherWorkspace
     ? [
-        { href: "/teacher", label: "Кабинет", icon: ClipboardList },
-        { href: "/settings", label: "Профиль", icon: UserRound },
+        // Подписи «Кабинет» и «Профиль» берутся из short манифеста.
+        ...(teacherItem ? [{ ...teacherItem, icon: ClipboardList }] : []),
+        ...(settingsItem ? [{ ...settingsItem, icon: UserRound }] : []),
       ]
     : filterByAccess(PRIMARY_NAV, keys);
 
   const sheetItems: SiteNavItem[] = teacherWorkspace
     ? []
-    : [
-        ...filterByAccess(MORE_NAV, keys),
-        ...filterByAccess(ACCOUNT_NAV, keys)
-          .filter((item) => !item.adminOnly || showAdmin)
-          .filter((item) => !item.teacherOnly || showTeacher)
-          .filter((item) => !item.starostaOnly || user?.groupRole === "starosta"),
-      ];
+    : [...filterByAccess(MORE_NAV, keys), ...filterByAccess(ACCOUNT_NAV, keys)]
+        .filter((item) => item.mobile)
+        .filter((item) => canSeeNavItem(item, user));
 
   const shownItems = filterByQuery(sheetItems, query);
 

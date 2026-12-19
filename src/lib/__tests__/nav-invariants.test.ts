@@ -26,7 +26,7 @@ const read = (...parts: string[]) => readFileSync(join(ROOT, ...parts), "utf8");
 const exists = (file: string) => existsSync(join(APP_DIR, file));
 
 const MENUS = [
-  { name: "меню сайта", file: ["src", "components", "layout", "nav-config.ts"], min: 20 },
+  { name: "меню сайта", file: ["src", "lib", "navigation-manifest.ts"], min: 20 },
   { name: "админка", file: ["src", "components", "admin", "AdminNav.tsx"], min: 30 },
   { name: "палитра Ctrl+K", file: ["src", "components", "search", "HeaderSearch.tsx"], min: 10 },
 ] as const;
