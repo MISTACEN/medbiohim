@@ -3,9 +3,9 @@
   "generator": "tools/knowledge/build_index.mjs",
   "sourcesCount": 170,
   "stats": {
-    "chunks": 10269,
+    "chunks": 10277,
     "shards": 40,
-    "bytes": 14759931,
+    "bytes": 14767282,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 653,
@@ -20,7 +20,7 @@
     "docxDuplicateFiles": 5,
     "docxCoversSkipped": 2,
     "portalFiles": 92,
-    "portalQuestions": 1949,
+    "portalQuestions": 1957,
     "portalTickets": 1177,
     "portalCheatChunks": 5,
     "portalLectureChunks": 1497,
@@ -52,8 +52,8 @@
     {
       "corpus": "portal",
       "files": 92,
-      "chunks": 4822,
-      "chars": 3080622
+      "chunks": 4830,
+      "chars": 3082852
     },
     {
       "corpus": "material",
@@ -66,8 +66,8 @@
     {
       "group": "public/content/portals/figures",
       "pattern": "*",
-      "count": 116,
-      "bytes": 2542681,
+      "count": 113,
+      "bytes": 2260757,
       "reason": "изображения: текстового слоя нет (подписи — в JSON портала)"
     },
     {
@@ -524,12 +524,12 @@
       "bytes": 41287
     },
     "public/content/portals/mc-chem-archive-l4.json": {
-      "sha256": "d3dcca8d54407c6eac3ce9d8ca4c7b3a0698adad59320b01ee55dbeec0431a55",
-      "bytes": 61798
+      "sha256": "f1240a7a098b3c81192e10121bf893d6cc82783a493b8d9c7483568dd2a1eaef",
+      "bytes": 61822
     },
     "public/content/portals/mc-chem-archive-l6.json": {
-      "sha256": "f384fad3098bcf59fc4f802202ac05031293d0ece0e4962fb90996592bded1f2",
-      "bytes": 87087
+      "sha256": "c85bcb6103f0076494cb5d6506ec41dd6debb1e51313df68267937819322be57",
+      "bytes": 87075
     },
     "public/content/portals/mc-chem-archive-l7.json": {
       "sha256": "3689debde6f8a1a87802a48de4bbafe10b1292b36d31a6226bb6129f577c6ce2",
@@ -568,8 +568,8 @@
       "bytes": 29271
     },
     "public/content/portals/mc-chem-archive-t-prochie-razdely.json": {
-      "sha256": "4d83099c50d4fad2fac0bd5d1f7179b990622e013585c30eff4a15bff16ed226",
-      "bytes": 63292
+      "sha256": "d16dbbeca645e590e9a671f431ed33dbe4347772bbf133bafb98d28aace46781",
+      "bytes": 63294
     },
     "public/content/portals/mc-chem-archive-t-sintez-lekarstvennyh-veschestv.json": {
       "sha256": "b7d28c25a007c717227bfc428727f6eb16b074ac5c6536aff6227405d569f6ca",
@@ -592,8 +592,8 @@
       "bytes": 18771
     },
     "public/content/portals/mc-chem-book-3-11.json": {
-      "sha256": "061ba80ba9ae0902b3ae0c4b555677e5e3fd12a80a18ec0a63c0ce691e9a560f",
-      "bytes": 12448
+      "sha256": "29d23ddf37acd007178ade80922c4e8ae8a2455bfb853806e16233b9b571ac96",
+      "bytes": 13942
     },
     "public/content/portals/mc-chem-book-3-12.json": {
       "sha256": "7df726bd54c8555a35a8ae2d926b6012dede974a693ba3486f221e42ffa7adf1",
@@ -652,8 +652,8 @@
       "bytes": 5610
     },
     "public/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
-      "sha256": "d7c6fd91b6188bc2447d94b595a93e164a45fc44b7bd82d9e5428bc1649f1365",
-      "bytes": 23917
+      "sha256": "391b04657e58e6bf3e9c62ecea908c7b35a182c08833dafe4cae3fba4602e8ac",
+      "bytes": 23918
     },
     "public/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json": {
       "sha256": "e442b54efc311aadefe0feb387dd4008b648f827e410515ca8321878562b9b3b",
@@ -684,8 +684,8 @@
       "bytes": 2181
     },
     "public/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json": {
-      "sha256": "448be38ed1acba30f5efc713079f35fbf1bf08b60e8a6992ce6c6edc777b993b",
-      "bytes": 14817
+      "sha256": "2d31ddc3db241a80b2f0710acc6357dde3b5a1409d476fa42f48d4bb27a83717",
+      "bytes": 20547
     },
     "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json": {
       "sha256": "9ab4f83e555ae7882ad3cb8e0e74b29864c6065ad4e30556d71274be827a6b15",
@@ -949,8 +949,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2498,
-      "bytes": 3381101,
+      "chunks": 2506,
+      "bytes": 3388452,
       "shards": [
         {
           "id": "lectures",
@@ -977,22 +977,22 @@
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 546830,
-          "chunks": 461
+          "bytes": 549163,
+          "chunks": 464
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 546642,
-          "chunks": 609
+          "bytes": 549371,
+          "chunks": 610
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 545398,
-          "chunks": 586
+          "bytes": 547687,
+          "chunks": 590
         }
       ]
     },

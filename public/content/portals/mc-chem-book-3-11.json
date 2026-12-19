@@ -6,7 +6,7 @@
   "topic": "Сборник ДВГМУ · тема 3.11",
   "status": "draft",
   "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.11 — на стр. с.94–с.98.",
-  "count": 26,
+  "count": 28,
   "questions": [
     {
       "id": 9,
@@ -304,6 +304,42 @@
       "acceptedAnswers": [
         "Пиррольный"
       ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 27,
+      "kind": "text",
+      "text": "Установите соответствие. Название: 27) тиазол; 28) фуран. Формулы А–Д — на рисунке ниже.",
+      "answer": "27 — Д; 28 — А",
+      "acceptedAnswers": [
+        "27 — Д; 28 — А",
+        "27—Д;28—А",
+        "27-Д;28-А"
+      ],
+      "note": "Ключ otvety.md (стр. 121, тема 3.11): 27 — Д, 28 — А. Рисунок привязан: t3.11-p78-q27-28.webp.",
+      "image": "/content/portals/figures/chem-p1/t3.11-p78-q27-28.webp",
+      "imageWidth": 1193,
+      "imageHeight": 269,
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 29,
+      "kind": "text",
+      "text": "Установите соответствие. Название: 29) фурфурол; 30) пиррол. Формулы А–Д — на рисунке ниже.",
+      "answer": "29 — А; 30 — Г",
+      "acceptedAnswers": [
+        "29 — А; 30 — Г",
+        "29—А;30—Г",
+        "29-А;30-Г"
+      ],
+      "note": "Ключ otvety.md (стр. 121, тема 3.11): 29 — А, 30 — Г. Рисунок привязан: t3.11-p78-q29-30.webp.",
+      "image": "/content/portals/figures/chem-p1/t3.11-p78-q29-30.webp",
+      "imageWidth": 1193,
+      "imageHeight": 406,
       "page": null,
       "selfCheck": false,
       "answer_source": "methodichka-2026-12-14"
