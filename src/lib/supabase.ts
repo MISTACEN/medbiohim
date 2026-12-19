@@ -3,12 +3,11 @@
  * Uses anon key only - never service_role.
  */
 
-const SUPABASE_URL = (
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  "https://gnobvyjywtqbdfeejxmf.supabase.co"
-).replace(/\/$/, "");
+// Проект автора не подставляется: без NEXT_PUBLIC_SUPABASE_URL адрес пуст,
+// а OAuth/magic link отвечают понятной ошибкой (нужен свой Supabase-проект).
+const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/$/, "");
 
-const SUPABASE_ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+const SUPABASE_ANON = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "").trim();
 
 export function getSupabaseUrl() {
   return SUPABASE_URL;
@@ -17,6 +16,9 @@ export function getSupabaseUrl() {
 /** Redirect browser to Google OAuth via Supabase. */
 export function startGoogleOAuth(redirectTo?: string) {
   if (typeof window === "undefined") return;
+  if (!SUPABASE_URL) {
+    throw new Error("NEXT_PUBLIC_SUPABASE_URL не задан — Google OAuth недоступен");
+  }
   const appOrigin =
     process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || window.location.origin;
   const redirect = redirectTo || `${appOrigin}/auth/callback`;
@@ -73,6 +75,9 @@ export async function startMagicLink(email: string): Promise<{ ok: true } | { ok
     process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
     (typeof window !== "undefined" ? window.location.origin : "");
   const redirectTo = `${appOrigin}/auth/callback`;
+  if (!SUPABASE_URL) {
+    return { ok: false, error: "NEXT_PUBLIC_SUPABASE_URL не задан — вход по ссылке недоступен" };
+  }
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
       method: "POST",

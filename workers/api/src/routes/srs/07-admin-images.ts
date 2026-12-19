@@ -1,6 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { getCallerRoles } from "../../lib/caller-roles";
+import { isValidCardImageUrl } from "./image-url";
 import { UUID } from "./shared";
 import type { SrsRouter } from "./types";
 
@@ -74,8 +75,13 @@ export function registerAdminImageRoutes(srs: SrsRouter) {
       } catch {}
 
       const imageUrl = String(payload?.image_url || "").trim();
-      if (!imageUrl || imageUrl.length >= 500 || (!imageUrl.startsWith("/content/") && !imageUrl.startsWith("https://"))) {
-        const { body, status } = fail("VALIDATION_ERROR", "Неверный URL изображения (требуется /content/ или https, длина < 500)", 400, rid);
+      if (!isValidCardImageUrl(imageUrl)) {
+        const { body, status } = fail(
+          "VALIDATION_ERROR",
+          "Неверный URL изображения (требуется https://, /content/… или ключ бакета content/…, library/…, study/…, длина < 500)",
+          400,
+          rid,
+        );
         return c.json(body, status as 400);
       }
 

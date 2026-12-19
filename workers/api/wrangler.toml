@@ -25,6 +25,9 @@
 #        holds the bot token, so the token never has to be copied here.
 #   Without either, the route answers 503 TELEGRAM_NOT_CONFIGURED.
 #   APP_ORIGIN (e.g. https://medbiohim.vercel.app)
+#   MEDIA_BASE_URL — база публичного бакета медиа
+#     (https://<project>.supabase.co/storage/v1/object/public/content-mirror),
+#     приоритетнее APP_ORIGIN для статики /library/... (docs/architecture/STATIC-FREE-PLAN-2026-12-19.md §2)
 # Never put secrets in this file.
 
 name = "medbiohim-api"
@@ -45,6 +48,10 @@ crons = ["17 3 * * *"]
 
 [vars]
 APP_ENV = "production"
+# Статика /library/... (медиа-контракт §2): MEDIA_BASE_URL приоритетнее APP_ORIGIN;
+# MEDIA_BASE_URL пуст → используется APP_ORIGIN.
+APP_ORIGIN = "https://medbiohim.vercel.app"
+MEDIA_BASE_URL = ""
 CORS_ORIGINS = "https://medbiohim.vercel.app,http://localhost:3000"
 UPSTASH_BLOB_PUBLIC_BASE_URL = "https://b8a4f9f853fa.blob.upstash.io"
 # Mini App initData verification is delegated to the bot Worker (it owns the bot token).
@@ -75,7 +82,7 @@ service = "medbiohim-telegram"
 [env.production]
 name = "medbiohim-api"
 workers_dev = false
-vars = { APP_ENV = "production", CORS_ORIGINS = "https://medbiohim.vercel.app,http://localhost:3000", UPSTASH_BLOB_PUBLIC_BASE_URL = "https://b8a4f9f853fa.blob.upstash.io", TELEGRAM_BOT_VERIFY_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-initdata", TELEGRAM_BOT_VERIFY_WIDGET_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-widget", TELEGRAM_BOT_USERNAME = "MEDBIOCHIM_bot", TELEGRAM_BOT_VERIFY_INGEST_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-ingest", AI_SORT_PROVIDER = "cloudflare", CLOUDFLARE_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8" }
+vars = { APP_ENV = "production", APP_ORIGIN = "https://medbiohim.vercel.app", MEDIA_BASE_URL = "", CORS_ORIGINS = "https://medbiohim.vercel.app,http://localhost:3000", UPSTASH_BLOB_PUBLIC_BASE_URL = "https://b8a4f9f853fa.blob.upstash.io", TELEGRAM_BOT_VERIFY_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-initdata", TELEGRAM_BOT_VERIFY_WIDGET_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-widget", TELEGRAM_BOT_USERNAME = "MEDBIOCHIM_bot", TELEGRAM_BOT_VERIFY_INGEST_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-ingest", AI_SORT_PROVIDER = "cloudflare", CLOUDFLARE_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8" }
 
 [env.production.ai]
 binding = "AI"

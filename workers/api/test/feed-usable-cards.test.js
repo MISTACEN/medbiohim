@@ -27,11 +27,12 @@ test("снимок на статике сайта считается изобр�
   // У-997 (пак 3): статика вынесена в image-fallback.ts — маршрут зовёт staticImageRedirect.
   const fallback = await source("../src/routes/trainers/image-fallback.ts");
   assert.match(fallback, /preparation\.imageStatic|prep\?\.imageStatic|imageStatic/);
-  assert.match(image, /staticImageRedirect\(prep, siteOrigin\)/);
-  // Редирект ведёт на origin сайта: `/library/...` лежит только там, а домен
-  // воркера отдавал 404 и «Изображение недоступно».
-  assert.match(image, /c\.env\.APP_ORIGIN \|\| "https:\/\/medbiohim\.vercel\.app"/);
+  assert.match(image, /staticImageRedirect\(prep, mediaBase\)/);
+  // Редирект ведёт на базу медиа из env воркера (MEDIA_BASE_URL → APP_ORIGIN):
+  // `/library/...` — ключ бакета, зашитого хоста автора в коде нет.
+  assert.match(image, /mediaBaseFromEnv\(c\.env\)/);
   assert.match(image, /c\.redirect\(staticTarget, 302\)/);
+  assert.doesNotMatch(image, /medbiohim\.vercel\.app/);
   assert.doesNotMatch(image, /new URL\(c\.req\.url\)\.origin/);
 
   const model = await source("../src/routes/diagnosticum/model.ts");

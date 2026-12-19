@@ -3,7 +3,7 @@ import { createAnonClient, createServiceClient } from "../../lib/supabase";
 import { userPreparationImageResponse } from "./user-image";
 import { BlobError } from "@upstash/blob";
 import { getBlobBucket, trainerImageCandidateKeys, findHistologyDriveItem, imageContentType, safeObjectKey } from "./shared";
-import { cleanImageFallback, staticImageRedirect } from "./image-fallback";
+import { cleanImageFallback, mediaBaseFromEnv, staticImageRedirect } from "./image-fallback";
 
 import type { TrainersRouter } from "./types";
 import { fetchWithTimeout } from "../../lib/fetch-with-timeout";
@@ -96,9 +96,10 @@ trainers.get("/feed/:id/image", async (c) => {
     const prep = (card.preparation as Record<string, any> | null) || null;
 
     // Снимки на статике сайта: `imageStatic` — путь `/library/...`, `imageUrl` —
-    // полный URL на сайт. Абсолютный URL раньше уезжал в ключи Blob и давал 404.
-    const siteOrigin = String(c.env.APP_ORIGIN || "https://medbiohim.vercel.app").replace(/\/+$/, "");
-    const staticTarget = staticImageRedirect(prep, siteOrigin);
+    // полный URL. База медиа — из env воркера (MEDIA_BASE_URL → APP_ORIGIN);
+    // без базы хелпер возвращает null, и маршрут идёт дальше к Blob/404.
+    const mediaBase = mediaBaseFromEnv(c.env);
+    const staticTarget = staticImageRedirect(prep, mediaBase);
     if (staticTarget) {
       return c.redirect(staticTarget, 302);
     }
@@ -185,7 +186,7 @@ trainers.get("/feed/:id/image", async (c) => {
     if (!candidates.length) {
       // Снимок может лежать только на статике сайта (чистый скан EM, у которого
       // подписанного файла нет в Blob): лучше отдать его, чем 404.
-      const staticFallback = cleanImageFallback(prep, siteOrigin);
+      const staticFallback = cleanImageFallback(prep, mediaBase);
       if (staticFallback) return c.redirect(staticFallback, 302);
       console.warn("[trainer-image] missing/invalid preparation image path", { cardId: card.id });
       const { body, status } = fail("MEDIA_URL_UNAVAILABLE", "Для изображения не задан корректный ключ хранилища", 503, rid);
@@ -243,7 +244,7 @@ trainers.get("/feed/:id/image", async (c) => {
       // Ни Drive, ни Blob не отдали снимок: если у карточки есть чистый скан
       // на статике сайта, отдаём его вместо 404 (три электронограммы с
       // `has_clean_image: true` и админские бонус-карточки).
-      const staticFallback = cleanImageFallback(prep, siteOrigin);
+      const staticFallback = cleanImageFallback(prep, mediaBase);
       if (staticFallback) return c.redirect(staticFallback, 302);
       console.warn("[trainer-image] object not found", { cardId: card.id, candidates });
       const { body, status } = fail("MEDIA_NOT_FOUND", "Файл изображения отсутствует в Upstash Blob", 404, rid);

@@ -126,6 +126,12 @@ export type Env = {
   // App
   APP_ENV?: string;
   APP_ORIGIN?: string;
+  /**
+   * База публичного бакета медиа (docs/architecture/STATIC-FREE-PLAN-2026-12-19.md §2):
+   * `https://<project>.supabase.co/storage/v1/object/public/content-mirror`.
+   * Приоритет для статики `/library/...`: MEDIA_BASE_URL → APP_ORIGIN → пусто.
+   */
+  MEDIA_BASE_URL?: string;
   CORS_ORIGINS?: string;
 };
 
