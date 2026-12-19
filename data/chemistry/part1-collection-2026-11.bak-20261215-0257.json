@@ -608,10 +608,10 @@
         {
           "number": 31,
           "numberTo": 32,
-          "stem": "Установите соответствие. Класс соединений: 31) простой эфир; 32) ангидрид кислоты. Формула представителя: А. H₃C-CH₂-O-CH(CH₃)₂; Б. (CH₃- CH₂CO)₂O; В. CH₃-CH(OH)-CH₂(OH); Г. CH₃-CH₃; Д. HCONH₂",
+          "stem": "Установите соответствие. Класс соединений: 31) простой эфир; 32) ангидрид кислоты. Формула представителя: А. H₃C-CH₂-O-CH(CH₃)₂; Б. (CH₃-CH₂CO)₂O; В. CH₃-CH(OH)-CH₂(OH); Г. CH₃-CH₃; Д. HCONH₂",
           "options": [
             "А. H₃C-CH₂-O-CH(CH₃)₂",
-            "Б. (CH₃- CH₂CO)₂O",
+            "Б. (CH₃-CH₂CO)₂O",
             "В. CH₃-CH(OH)-CH₂(OH)",
             "Г. CH₃-CH₃",
             "Д. HCONH₂"
@@ -623,7 +623,7 @@
             },
             {
               "n": 32,
-              "text": "ангидрид кислоты. Формула представителя: А. H₃C-CH₂-O-CH(CH₃)₂; Б. (CH₃- CH₂CO)₂O; В. CH₃-CH(OH)-CH₂(OH); Г. CH₃-CH₃; Д. HCONH₂"
+              "text": "ангидрид кислоты. Формула представителя: А. H₃C-CH₂-O-CH(CH₃)₂; Б. (CH₃-CH₂CO)₂O; В. CH₃-CH(OH)-CH₂(OH); Г. CH₃-CH₃; Д. HCONH₂"
             }
           ],
           "answer": "31 — А; 32 — Б",
@@ -4289,7 +4289,7 @@
           "left": [
             {
               "n": 1,
-              "text": "CH₃-CH(•)-CH₃ (свободная валентность у среднего атома)"
+              "text": "CH₃-CH•-CH₃ (свободная валентность у среднего атома)"
             },
             {
               "n": 2,
@@ -13590,12 +13590,12 @@
         {
           "number": 47,
           "numberTo": 48,
-          "stem": "Установите соответствие. Полученное соединение: 47) изобутиловый спирт; 48) бутанон. Субстрат и реагенты: А. (CH₃)₂C=CH₂ + KMnO₄, H₂SO₄; Б. (CH₃)₂CHCH=O + NaBH₄; В. CH₃CH₂CH(OH)CH₃ + LiAlH₄; Г. CH₃COCH₂CH₃ + K₂Cr₂O₇(H⁺); Д. CH₃CH(OH)CH₂CH₃ + K₂Cr₂O₇, H₂SO₄",
+          "stem": "Установите соответствие. Полученное соединение: 47) изобутиловый спирт; 48) бутанон. Субстрат и реагенты: А. (CH₃)₂C=CH₂ + KMnO₄, H₂SO₄; Б. (CH₃)₂CHCH=O + NaBH₄; В. CH₃CH₂CH(OH)CH₃ + LiAlH₄; Г. CH₃COCH₂CH₃ + K₂Cr₂O₇ (H⁺); Д. CH₃CH(OH)CH₂CH₃ + K₂Cr₂O₇, H₂SO₄",
           "options": [
             "А. (CH₃)₂C=CH₂ + KMnO₄, H₂SO₄",
             "Б. (CH₃)₂CHCH=O + NaBH₄",
             "В. CH₃CH₂CH(OH)CH₃ + LiAlH₄",
-            "Г. CH₃COCH₂CH₃ + K₂Cr₂O₇(H⁺)",
+            "Г. CH₃COCH₂CH₃ + K₂Cr₂O₇ (H⁺)",
             "Д. CH₃CH(OH)CH₂CH₃ + K₂Cr₂O₇, H₂SO₄"
           ],
           "left": [
@@ -13605,7 +13605,7 @@
             },
             {
               "n": 48,
-              "text": "бутанон. Субстрат и реагенты: А. (CH₃)₂C=CH₂ + KMnO₄, H₂SO₄; Б. (CH₃)₂CHCH=O + NaBH₄; В. CH₃CH₂CH(OH)CH₃ + LiAlH₄; Г. CH₃COCH₂CH₃ + K₂Cr₂O₇(H⁺); Д. CH₃CH(OH)CH₂CH₃ + K₂Cr₂O₇, H₂SO₄"
+              "text": "бутанон. Субстрат и реагенты: А. (CH₃)₂C=CH₂ + KMnO₄, H₂SO₄; Б. (CH₃)₂CHCH=O + NaBH₄; В. CH₃CH₂CH(OH)CH₃ + LiAlH₄; Г. CH₃COCH₂CH₃ + K₂Cr₂O₇ (H⁺); Д. CH₃CH(OH)CH₂CH₃ + K₂Cr₂O₇, H₂SO₄"
             }
           ],
           "answer": "47 — Б; 48 — Д",
@@ -15891,7 +15891,7 @@
             "C₁₇H₃₁-COOK",
             "C₁₇H₃₃-COOH",
             "(C₁₇H₃₅COO)₂Pb",
-            "(C₁₇H₃₃- COO)₂Ca"
+            "(C₁₇H₃₃-COO)₂Ca"
           ],
           "left": [],
           "answer": "1",

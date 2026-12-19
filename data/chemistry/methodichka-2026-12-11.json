@@ -810,7 +810,7 @@
       },
       {
        "left": "диальдегид",
-       "right": "HOС-СОН"
+       "right": "HOC-COH"
       },
       {
        "left": "амид",
@@ -834,7 +834,7 @@
       },
       {
        "left": "аминоспирт",
-       "right": "HOС-СООН"
+       "right": "HOC-COOH"
       },
       {
        "left": "алкин",
@@ -882,7 +882,7 @@
       },
       {
        "left": "спирт (двухатомный)",
-       "right": "HOС-СОН"
+       "right": "HOC-COH"
       },
       {
        "left": "кислота (одноосновная)",
@@ -1876,24 +1876,24 @@
       },
       {
        "index": 2,
-       "label": "CH₃СОН"
+       "label": "CH₃COH"
       },
       {
        "index": 3,
-       "label": "CH₂Cl-СОН"
+       "label": "CH₂Cl-COH"
       },
       {
        "index": 4,
-       "label": "CH₃-CHCl-СОН"
+       "label": "CH₃-CHCl-COH"
       },
       {
        "index": 5,
-       "label": "CH₂Cl-CH₂-СОН"
+       "label": "CH₂Cl-CH₂-COH"
       }
      ],
      "pairs": [],
      "answer_raw": "4",
-     "answer": "CH₃-CHCl-СОН",
+     "answer": "CH₃-CHCl-COH",
      "answer_how": "номер → вариант"
     },
     {
@@ -15726,7 +15726,7 @@
       },
       {
        "left": "",
-       "right": "CH₃COCH₂CH₃+K₂Cr₂O₇(H⁺)"
+       "right": "CH₃COCH₂CH₃+K₂Cr₂O₇ (H⁺)"
       },
       {
        "left": "",
@@ -18342,7 +18342,7 @@
      "num": 17,
      "num_to": null,
      "kind": "mcq",
-     "text": "В спектре ПМР два синглета при 2.2 (3Н) и 4.0 (2Н) м. д. имеет галогеналкан",
+     "text": "В спектре ПМР два синглета при 2.2 (3H) и 4.0 (2H) м. д. имеет галогеналкан",
      "options": [
       {
        "index": 1,

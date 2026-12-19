@@ -208,7 +208,7 @@
   ],
   "right": [
    "Формула представителя",
-   "А. HOС-СОН",
+   "А. HOC-COH",
    "Б. CH₃-CH₂COOH",
    "В. CH₃-CH(OH)-CH₂(OH)",
    "Г. CH₃-CH₃",
@@ -226,7 +226,7 @@
   ],
   "right": [
    "Формула представителя",
-   "А. HOС-СООН",
+   "А. HOC-COOH",
    "Б. CH₃-CH₂CONH₂",
    "В. CH≡CH",
    "Г. CH₃-CH(OH)-CH₂(OH)",
@@ -262,7 +262,7 @@
   ],
   "right": [
    "Формула представителя",
-   "А. HOС-СОН",
+   "А. HOC-COH",
    "Б. CH₃-CH₂COOH",
    "В. CH₃-CH(OH)-CH₂(OH)",
    "Г. CH₃-CH₃",
@@ -354,7 +354,7 @@
    "Соединение",
    "А. CH₃-CH₂-NO",
    "Б. CH₂=CH-CH₂-CH₂OH",
-   "В. CH₃-CO-СОН",
+   "В. CH₃-CO-COH",
    "Г. CH₃-C=CH-OCH₃",
    "Д. CH₃OCH₃"
   ]
@@ -388,9 +388,9 @@
   ],
   "right": [
    "Соединение",
-   "А. CH₃-CH₂-СОН",
-   "Б. CH₂=CH-CH₂-СОН",
-   "В. CH≡CH-СОН",
+   "А. CH₃-CH₂-COH",
+   "Б. CH₂=CH-CH₂-COH",
+   "В. CH≡CH-COH",
    "Г. [CH₂=CH-OH]",
    "Д. CH₃-CO-CH₃"
   ]
@@ -3012,7 +3012,7 @@
    "А. (CH₃)₂C=CH₂+KMnO₄, H₂SO₄",
    "Б. (CH₃)₂CHCH=O+NaBH₄",
    "В. CH₃CH₂CH(OH)CH₃+LiAlH₄",
-   "Г. CH₃COCH₂CH₃+K₂Cr₂O₇(H⁺)",
+   "Г. CH₃COCH₂CH₃+K₂Cr₂O₇ (H⁺)",
    "Д. CH₃CH(OH)CH₂CH₃+K₂Cr₂O₇, H₂SO₄"
   ]
  },
