@@ -26,6 +26,35 @@ function exploration(guide: GuideRow): string {
 type BuiltPart = { part: QuestionPart; correct: string[]; accept?: string[] };
 
 /**
+ * Связное «утверждение» для вариантов: не обрубок вроде «Хвост» или «Ядро» —
+ * минимум три слова и 18 символов. Экспортируется для теста (У-030).
+ */
+export const informativeFact = (fact: string): boolean =>
+  fact.trim().split(/\s+/).filter(Boolean).length >= 3 && fact.trim().length >= 18;
+
+/**
+ * Обманки для оси «утверждения»: чужие факты из переданных групп (сначала тот же
+ * раздел, если он есть), только связные формулировки и без повторов верных.
+ * Экспортируется для теста (У-030).
+ */
+export function statementOptions(
+  facts: string[],
+  groups: GuideRow[][],
+  random: () => number,
+): string[] {
+  const pool = new Set<string>();
+  for (const group of groups) {
+    for (const item of group) {
+      for (const fact of stringList(item.mistakes)) {
+        if (!informativeFact(fact) || facts.includes(fact)) continue;
+        pool.add(fact);
+      }
+    }
+  }
+  return sample(Array.from(pool), 2, random);
+}
+
+/**
  * Собирает вопрос и ключ ответа для выбранного режима. Общие рамки задания
  * (карточка с картинкой, пул обманок, подписи структур) уже посчитаны в
  * `buildQuestion`; здесь — только оси режима.
@@ -107,28 +136,10 @@ export function buildModeQuestion(input: {
     };
   };
 
-  // Раньше обманкой могло стать любое чужое «утверждение», включая обрубки вроде
-  // «Хвост» или «Ядро»: они выдавали себя формой, а не содержанием. Берём только
-  // связные формулировки и сначала из того же раздела — там ошибка правдоподобнее.
-  const informativeFact = (fact: string) =>
-    fact.trim().split(/\s+/).filter(Boolean).length >= 3 && fact.trim().length >= 18;
-  const statementOptions = (facts: string[], groups: GuideRow[][]): string[] => {
-    const pool = new Set<string>();
-    for (const group of groups) {
-      for (const item of group) {
-        for (const fact of stringList(item.mistakes)) {
-          if (!informativeFact(fact) || facts.includes(fact)) continue;
-          pool.add(fact);
-        }
-      }
-    }
-    return sample(Array.from(pool), 2, random);
-  };
-
   const statementsPart = (): (BuiltPart & { explanation: string }) | null => {
     const facts = stringList(guide.mistakes).slice(0, 3);
     if (facts.length < 2) return null;
-    const fakes = statementOptions(facts, [sameSection, others]);
+    const fakes = statementOptions(facts, [sameSection, others], random);
     if (!fakes.length) return null;
     const sealed = sealOptions(
       [
