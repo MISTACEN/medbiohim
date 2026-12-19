@@ -71,3 +71,4 @@
 | 2026-12-20 01:25 | orphans | pack-70 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (495 с) | done | У-081: −3 сироты, манифест 472, бакет синхронизирован; architecture-fitness 6/6 |
 | 2026-12-20 01:40 | coordinator | munito-glm 429 ×5 (pack-72/73/74/76/84) | — | — | частично влито | pack-72 nav /tests, pack-73 plural, pack-76 question-types (дописан импорт); tsc ок, 233/233; переотправлены pack-74, 84, нов pack-85 (доделать У-114/115/520) |
 | 2026-12-20 01:55 | coordinator | волна 8 часть 2: pack-60,61,62,63,66,69,71 | — | — | влито 580fe267 | M1 401, M2a/M2b поведенческие тесты (43 теста), M3 unhide, У-030, У-040b, У-042; media 6/6, workers 43/43 |
+| 2026-12-20 02:05 | coordinator | pack-65/MIGRATE-13 + pack-81/У-509 | — | — | влито | поиск лекций из collections; permissions один источник; 49/49 и 17/17 |

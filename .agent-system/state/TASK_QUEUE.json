@@ -820,14 +820,14 @@
    "title": "Единый источник permissions (клиент/воркер)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-07: убрал workshop.publish у teacher (src/shared/permissions/index.ts), парсер EQUAL 6/6; полное сведение блокировано тестом workers/api/test/permissions.test.js (regex по исходнику) и tools/permissions-matrix.mjs | wave9"
+   "notes": "pack-81: workers/api/src/lib/permissions.ts реэкспортирует src/shared/permissions (ROLES/Capability/capabilitiesFor/hasCapability/canManage*), серверные хелперы на месте; тест 17/17; остаётся src/lib/admin/access.ts как вторая клиентская модель"
   },
   {
    "id": "У-517",
@@ -1632,14 +1632,14 @@
    "title": "Служебная статика: search, em-captions, bonus-manifest, colloquium, loadTicketBankIndex",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
    "attempts": 0,
-   "notes": "pack-65"
+   "notes": "pack-65: loadTicketBankIndex + PortalTicketBankIndex удалены (0 вызовов); search/model.ts читает lecture-set:* из content_collections (9 наборов) вместо lectures-search-index.json, ошибка → []; em-captions/bonus-manifest остаются (админские) → MIGRATE-5; vitest search+portals 49/49"
   },
   {
    "id": "MIGRATE-14",
