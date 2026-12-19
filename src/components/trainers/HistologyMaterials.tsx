@@ -25,6 +25,7 @@ import { listHistologySourceFiles, listSubjectMaterials, listTrainerFeed } from 
 import { ImageLightbox } from "@/components/media/ImageLightbox";
 import { describeApiError } from "@/lib/errors";
 import { SkeletonCards } from "@/components/ui/Skeleton";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 type Item = any;
 
@@ -304,6 +305,17 @@ export default function HistologyMaterials() {
   const [feedError, setFeedError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Доступность модалок материалов (A11Y-MODALS): окно загрузки фото и
+  // просмотрщик документа/файла. Фото-просмотрщик (ImageLightbox) ведёт свой хук.
+  const photoDialogRef = useDialogA11y<HTMLDivElement>({
+    open: active?.kind === "photo" && !photo,
+    onEscape: () => setActive(null),
+  });
+  const materialDialogRef = useDialogA11y<HTMLDivElement>({
+    open: Boolean(active) && active?.kind !== "photo",
+    onEscape: () => setActive(null),
+  });
 
   useEffect(() => {
     if (!hasToken()) {
@@ -591,6 +603,8 @@ export default function HistologyMaterials() {
         ) : (
           createPortal(
             <div
+              ref={photoDialogRef}
+              tabIndex={-1}
               className="fixed inset-0 flex items-center justify-center p-6 text-sm text-white"
               style={{ zIndex: 2147483000, width: "100vw", height: "100dvh", background: "rgba(15,23,42,0.92)" }}
               role="dialog"
@@ -609,7 +623,7 @@ export default function HistologyMaterials() {
           )
         )
       ) : active ? (
-        <div className="fixed inset-0 z-[70] bg-slate-950/70 p-3 backdrop-blur-sm sm:p-5" onMouseDown={() => setActive(null)}>
+        <div ref={materialDialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={String(active.title || "Материал")} className="fixed inset-0 z-[70] bg-slate-950/70 p-3 backdrop-blur-sm sm:p-5" onMouseDown={() => setActive(null)}>
           <div className="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-2xl !bg-slate-100 shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
             <header className="flex items-start justify-between gap-3 border-b !bg-white px-4 py-4 sm:px-5">
               <div className="min-w-0">

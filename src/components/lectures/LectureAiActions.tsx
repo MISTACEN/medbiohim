@@ -14,6 +14,7 @@ import { aiChat, lectureCheatsheet, lecturePodcast, lectureSlides, type LectureS
 import { describeApiError } from "@/lib/errors";
 import { LectureRenderer } from "@/components/lectures/LectureRenderer";
 import { AI_PRESETS, buildPresetMessage, presetById, type AiPresetId } from "@/lib/ai/presets";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 const ICONS: Record<AiPresetId, LucideIcon> = {
   mnemonic: Brain,
@@ -68,6 +69,12 @@ export default function LectureAiActions({
     setSlidesMounted(true);
     return () => setSlidesMounted(false);
   }, []);
+
+  // Доступность полноэкранного просмотра слайдов (A11Y-MODALS).
+  const slidesDialogRef = useDialogA11y<HTMLDivElement>({
+    open: slidesMounted && slidesOpen && Boolean(slides),
+    onEscape: () => setSlidesOpen(false),
+  });
 
   useEffect(() => {
     if (!slidesOpen) return;
@@ -348,7 +355,7 @@ export default function LectureAiActions({
       {/* Полноэкранный просмотрщик слайдов: стрелки, клавиатура, Esc, печать.
           Портал — как в TrainerImageViewer, чтобы перекрыть шапку и навбар. */}
       {slidesMounted && slidesOpen && slides ? createPortal(
-        <div className="fixed inset-0 z-[70] flex flex-col bg-slate-950 text-white" role="dialog" aria-modal="true" aria-label="Презентация по лекции">
+        <div ref={slidesDialogRef} tabIndex={-1} className="fixed inset-0 z-[70] flex flex-col bg-slate-950 text-white" role="dialog" aria-modal="true" aria-label="Презентация по лекции">
           <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <span className="min-w-0 truncate text-sm text-white/70">{slides.title || title}</span>
             <div className="flex items-center gap-2">

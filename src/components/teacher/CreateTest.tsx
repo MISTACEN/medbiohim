@@ -10,6 +10,7 @@ import { FilePlus2, Loader2 } from "lucide-react";
 import { describeApiError } from "@/lib/errors";
 import { createTeacherTest, teacherSubjects } from "@/lib/api/teacher";
 import { listMyQuestions } from "@/lib/api/myQuestions";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 type BankQuestion = { id: string; text: string; kind?: string; topic?: string };
 
@@ -26,6 +27,12 @@ export function CreateTestButton({ onCreated }: { onCreated?: () => void }) {
   const [loading, setLoading] = useState(false);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+
+  // Доступность модалки (A11Y-MODALS): Escape, Tab-ловушка, возврат фокуса.
+  const dialogRef = useDialogA11y<HTMLDivElement>({
+    open,
+    onEscape: () => setOpen(false),
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -93,7 +100,7 @@ export function CreateTestButton({ onCreated }: { onCreated?: () => void }) {
         <FilePlus2 className="h-4 w-4" /> Создать из банка
       </button>
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
+        <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Свой тест из личного банка">
           <div className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[var(--card)] p-5 shadow-xl">
             <h3 className="text-lg font-bold">Свой тест из личного банка</h3>
             <p className="page-subtitle">

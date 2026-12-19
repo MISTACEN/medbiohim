@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FilePlus2, ImagePlus, Loader2, Plus, Trash2 } from "lucide-react";
 import { listSubjectMaterials, listTrainerFeed, type SubjectMaterial, type TrainerCard } from "@/lib/content-api";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 type Subject = { slug: string; name: string };
 type LearningItem = {
@@ -59,6 +60,12 @@ export function LectureLearningEditor({value,onChange,subject}:Props) {
   const [loadingTrainer,setLoadingTrainer] = useState(false);
   const [picker,setPicker] = useState<"methodic"|"file"|"preparation"|"electronogram"|null>(null);
   const [query,setQuery] = useState("");
+
+  // Доступность окна выбора связи (A11Y-MODALS).
+  const pickerDialogRef = useDialogA11y<HTMLDivElement>({
+    open: Boolean(picker),
+    onEscape: () => setPicker(null),
+  });
 
   useEffect(()=>{ setLocal(cloneValue(value)); },[value]);
 
@@ -185,7 +192,7 @@ export function LectureLearningEditor({value,onChange,subject}:Props) {
       </div>
     </div>
 
-    {picker&&<div className="fixed inset-0 z-[10002] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true">
+    {picker&&<div ref={pickerDialogRef} tabIndex={-1} className="fixed inset-0 z-[10002] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true" aria-label="Добавить связь">
       <div className="max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white p-5 shadow-2xl">
         <div className="flex items-center justify-between"><div><div className="text-xs font-bold uppercase tracking-wider text-indigo-600">Добавить связь</div><h3 className="text-lg font-extrabold">{picker==="methodic"?"Методичка":picker==="file"?"Файл / схема":picker==="preparation"?"Микропрепарат":"Электронограмма"}</h3></div><button type="button" onClick={()=>setPicker(null)} className="rounded-xl p-2 hover:bg-slate-100">×</button></div>
         <input value={query} onChange={(e)=>setQuery(e.target.value)} className="mt-4 w-full rounded-xl border p-3 text-sm" placeholder="Поиск по названию, теме, препарату…"/>

@@ -16,6 +16,7 @@ import { resolveLectureSubjectKey, submoduleOf } from "@/lib/lectures/submodules
 import { readChemPanelOpen, writeChemPanelOpen } from "@/lib/lectures/chemPanelState";
 import { resetPrintScope } from "@/lib/chemistry/export";
 import { lectureChemContext } from "@/lib/chemistry/lectureContext";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 // Химический модуль (таблица Менделеева, лаборатории, балансировщик реакций)
 // открывается кнопкой в правом нижнем углу поверх лекции — держим его вне
@@ -152,6 +153,13 @@ export function LectureView({
     chemButtonRef.current?.focus();
   }, []);
 
+  // Доступность выдвижной панели химического модуля (A11Y-MODALS): Escape,
+  // Tab-ловушка, возврат фокуса, `inert` для фона и блокировка прокрутки.
+  const chemDialogRef = useDialogA11y<HTMLDivElement>({
+    open: chemMounted,
+    onEscape: closeChem,
+  });
+
   // Открыли панель на одной лекции — она же ждёт нас на следующей.
   useEffect(() => {
     if (!readChemPanelOpen()) return;
@@ -163,21 +171,8 @@ export function LectureView({
     if (chemCloseTimer.current !== null) window.clearTimeout(chemCloseTimer.current);
   }, []);
 
-  // Escape закрывает панель, фон не прокручивается под ней, фокус уходит в панель.
-  useEffect(() => {
-    if (!chemMounted) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeChem();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    chemPanelRef.current?.focus();
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [chemMounted, closeChem]);
+  // Escape, блокировку прокрутки, фокус и Tab-ловушку панели ведёт
+  // `useDialogA11y` (выше); отдельный слушатель Escape больше не нужен.
 
   useEffect(() => {
     if (typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 640px)").matches) {
@@ -471,6 +466,8 @@ export function LectureView({
         typeof document !== "undefined" &&
         createPortal(
         <div
+          ref={chemDialogRef}
+          tabIndex={-1}
           data-chem-print-root=""
           className="fixed inset-0 z-50 flex justify-end"
           role="dialog"
@@ -489,6 +486,7 @@ export function LectureView({
           <aside
             ref={chemPanelRef}
             tabIndex={-1}
+            data-dialog-autofocus=""
             // Фон именно --background, а не --card: в части тем --card полупрозрачный
             // (rgba 0.74–0.9), и сквозь панель читалась лекция под оверлеем.
             className={

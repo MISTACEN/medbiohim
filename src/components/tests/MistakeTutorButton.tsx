@@ -16,6 +16,7 @@ import {
   mistakePromptText,
   type MistakeTutorInput,
 } from "@/lib/mistake-tutor";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -49,14 +50,11 @@ export function MistakeTutorButton({
 
   const base: MistakeTutorInput = { question, myAnswer, correctAnswer, explanation, options, subjectName };
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  // Доступность диалога (A11Y-MODALS): Escape, Tab-ловушка, возврат фокуса.
+  const dialogRef = useDialogA11y<HTMLElement>({
+    open,
+    onEscape: () => setOpen(false),
+  });
 
   useEffect(() => {
     if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
@@ -97,6 +95,8 @@ export function MistakeTutorButton({
       {open && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center" role="presentation" onClick={() => setOpen(false)}>
           <section
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Разбор ошибки с ИИ"

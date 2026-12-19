@@ -12,6 +12,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 const CATEGORIES = [
   { value: "content", label: "Ошибка в материалах" },
@@ -30,6 +31,13 @@ export function SiteFeedbackButton() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
+
+  // Доступность модалки (A11Y-MODALS): Escape, Tab-ловушка, возврат фокуса
+  // на кнопку-открыватель и блокировка прокрутки — общий `useDialogA11y`.
+  const dialogRef = useDialogA11y<HTMLDivElement>({
+    open,
+    onEscape: () => setOpen(false),
+  });
 
   // Кнопка адресована студентам: у персонала есть админ-инструменты.
   if (!user || user.role === "teacher" || user.role === "admin" || user.role === "moderator") {
@@ -76,7 +84,7 @@ export function SiteFeedbackButton() {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true">
+        <div ref={dialogRef} tabIndex={-1} className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label="Жалоба на ошибку на сайте">
           <div className="w-full max-w-md space-y-3 rounded-t-2xl bg-[var(--card)] p-5 shadow-2xl sm:rounded-2xl">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold">
@@ -106,6 +114,7 @@ export function SiteFeedbackButton() {
               ))}
             </div>
             <textarea
+              data-dialog-autofocus
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               className="min-h-24 w-full rounded-xl border p-3 text-sm"

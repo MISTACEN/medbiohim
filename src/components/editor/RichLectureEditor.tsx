@@ -13,6 +13,7 @@ import { LectureBlocksOutline } from "@/components/editor/LectureBlocksOutline";
 import { LectureRenderer } from "@/components/lectures/LectureRenderer";
 import { structureLectureMarkdown } from "@/lib/lectures/structureMarkdown";
 import { chemicalFormulaHtml } from "@/lib/chemistry/formula";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 type Subject = { slug: string; name: string };
 type Attachment = {
@@ -343,6 +344,17 @@ export function RichLectureEditor({
   const [rawEditId, setRawEditId] = useState("");
   const [rawEditKind, setRawEditKind] = useState<BlockKind>("mermaid");
   const [rawEdit, setRawEdit] = useState("");
+
+  // Доступность обоих модальных окон редактора (A11Y-MODALS): Escape, Tab-ловушка,
+  // возврат фокуса на кнопку-открыватель.
+  const blockDialogRef = useDialogA11y<HTMLDivElement>({
+    open: Boolean(block),
+    onEscape: () => setBlock(null),
+  });
+  const rawEditDialogRef = useDialogA11y<HTMLDivElement>({
+    open: Boolean(rawEditId),
+    onEscape: () => setRawEditId(""),
+  });
 
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -922,7 +934,7 @@ export function RichLectureEditor({
         {uploadError&&<div role="alert" className="mt-2 flex items-start gap-2 rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-3 py-2 text-xs text-[var(--status-critical-fg)]"><span className="min-w-0 flex-1">{uploadError}</span><button type="button" onClick={()=>setUploadError("")} aria-label="Закрыть сообщение об ошибке" className="font-semibold">×</button></div>}
       </div>
 
-      {block&&<div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true">
+      {block&&<div ref={blockDialogRef} tabIndex={-1} className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true" aria-label="Создать блок">
         <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/20 bg-white p-5 shadow-2xl">
           <div className="flex items-center justify-between gap-3"><div><div className="text-xs font-bold uppercase tracking-wider text-indigo-600">{BLOCK_LABELS[block]}</div><h3 className="mt-1 text-lg font-extrabold text-slate-900">Создать блок</h3></div><button type="button" onClick={()=>setBlock(null)} className="rounded-xl p-2 hover:bg-slate-100"><X className="h-5 w-5"/></button></div>
 
@@ -991,7 +1003,7 @@ export function RichLectureEditor({
         </div>
       </div>}
 
-      {rawEditId&&<div className="fixed inset-0 z-[10001] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true">
+      {rawEditId&&<div ref={rawEditDialogRef} tabIndex={-1} className="fixed inset-0 z-[10001] flex items-center justify-center bg-slate-950/60 p-3" role="dialog" aria-modal="true" aria-label="Редактировать блок">
         <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
           <div className="flex items-center justify-between"><div><div className="text-xs font-bold uppercase tracking-wider text-indigo-600">{BLOCK_LABELS[rawEditKind]}</div><h3 className="text-lg font-extrabold">Редактировать блок</h3></div><button type="button" onClick={()=>setRawEditId("")} className="rounded-xl p-2 hover:bg-slate-100"><X className="h-5 w-5"/></button></div>
           <textarea value={rawEdit} onChange={(event)=>setRawEdit(event.target.value)} rows={20} className="mt-4 w-full rounded-xl border p-3 font-mono text-xs"/>

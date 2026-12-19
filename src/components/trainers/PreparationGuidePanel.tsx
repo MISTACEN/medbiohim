@@ -7,6 +7,7 @@ import { describeApiError } from "@/lib/errors";
 import { srsAddTrainerCard } from "@/lib/features-api";
 // Ф3-07: источник и честный статус проверки методички.
 import { guideSourceLines, guideVerification } from "@/components/trainers/guide-verification";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 /**
  * Ф3-07: блок «Источник» и плашка статуса проверки.
@@ -91,6 +92,12 @@ export function PreparationGuidePanel({
   // пользуются атлас, разбор и тренировка по карточкам.
   const [repeat, setRepeat] = useState<"idle" | "busy" | "saved" | "exists">("idle");
 
+  // Доступность панели-методички (A11Y-MODALS): Escape, Tab-ловушка, возврат фокуса.
+  const dialogRef = useDialogA11y<HTMLDivElement>({
+    open: true,
+    onEscape: onClose,
+  });
+
   useEffect(() => {
     let alive = true;
     setLoading(true);
@@ -128,6 +135,8 @@ export function PreparationGuidePanel({
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className="fixed inset-0 flex items-end justify-center bg-slate-950/60 p-0 sm:items-center sm:p-6"
       style={{ zIndex: 2147483100 }}
       role="dialog"

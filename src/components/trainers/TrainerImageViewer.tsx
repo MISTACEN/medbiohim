@@ -10,6 +10,7 @@ import { toCaptionMarks, type CaptionMark } from "@/shared/diagnosticum/caption-
 import { toHotspotMarks } from "@/shared/histology/hotspot-marks";
 import { CaptionMarksLayer } from "@/components/trainers/CaptionMarksLayer";
 import { HotspotLayer } from "@/components/trainers/HotspotLayer";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 /** Указатель на изображении: доли 0–1 от ширины/высоты картинки. */
 export type TrainerHotspot = { x: number; y: number; label: string; structure?: string };
@@ -126,10 +127,22 @@ export function TrainerImageViewer({
     return () => { alive = false; };
   }, [id, images]);
 
-  if (!mounted) return null;
-
   const activeImage = activeImageId ? images.find((image) => image.id === activeImageId) || null : null;
   const activeSrc = activeImage ? imageUrls[activeImage.id] || null : src;
+
+  // Доступность состояний загрузки/недоступности (A11Y-MODALS). Основной
+  // просмотр идёт через `ImageLightbox`, где хук подключён к его окну.
+  const loadingDialogRef = useDialogA11y<HTMLDivElement>({
+    open: mounted && loading && !activeImageId,
+    onEscape: onClose,
+  });
+  const unavailableDialogRef = useDialogA11y<HTMLDivElement>({
+    open: mounted && !(loading && !activeImageId) && !activeSrc,
+    onEscape: onClose,
+  });
+
+  if (!mounted) return null;
+
   const activeHotspots = activeImage ? (activeImage.hotspots || []) : hotspots;
   const activeCaption = activeImage?.caption || "";
   const hotspotMarks = toHotspotMarks(activeHotspots);
@@ -274,6 +287,8 @@ export function TrainerImageViewer({
   if (loading && !activeImageId) {
     return createPortal(
       <div
+        ref={loadingDialogRef}
+        tabIndex={-1}
         className="fixed inset-0 flex items-center justify-center p-6 text-sm text-white"
         style={{ zIndex: 2147483000, width: "100vw", height: "100dvh", background: "rgba(15,23,42,0.92)" }}
         role="dialog"
@@ -290,6 +305,8 @@ export function TrainerImageViewer({
   if (!activeSrc) {
     return createPortal(
       <div
+        ref={unavailableDialogRef}
+        tabIndex={-1}
         className="fixed inset-0 flex items-center justify-center p-6 text-center text-white"
         style={{ zIndex: 2147483000, width: "100vw", height: "100dvh", background: "rgba(15,23,42,0.92)" }}
         role="dialog"

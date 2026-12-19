@@ -23,6 +23,7 @@ import { saveExamSessionId } from "@/components/trainers/diagnosticum-exam-stora
 import { groupAtlasCards, guideForCard, indexGuides, type PreparationGuide } from "@/lib/histologyAtlas";
 import { describeApiError } from "@/lib/errors";
 import { SkeletonCard } from "@/components/ui/Skeleton";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 import { compareRu } from "@/lib/collation";
 import type { AnswerRow } from "@/components/trainers/histologyFormat";
 
@@ -82,6 +83,12 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
   // Методички препаратов: разбор показывает их прямо в карточке тренажёра,
   // поэтому индекс гидов грузим один раз на всю сессию.
   const [guideIndex, setGuideIndex] = useState<Map<string, PreparationGuide> | null>(null);
+
+  // Доступность модалки «Атлас препаратов» (A11Y-MODALS).
+  const atlasDialogRef = useDialogA11y<HTMLDivElement>({
+    open: atlasOpen,
+    onEscape: () => setAtlasOpen(false),
+  });
 
   useEffect(() => {
     let alive = true;
@@ -504,6 +511,8 @@ function HistologyTrainerInner({ embedded = false }: { embedded?: boolean }) {
 
       {atlasOpen && (
         <div
+          ref={atlasDialogRef}
+          tabIndex={-1}
           className="fixed inset-0 z-50 flex bg-slate-950/55"
           role="dialog"
           aria-modal="true"

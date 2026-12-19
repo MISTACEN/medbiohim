@@ -10,6 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, Minus, Plus, RotateCcw, X } from "lucide-react";
+import { useDialogA11y } from "@/components/ui/dialogA11y";
 
 type Props = {
   src?: string;
@@ -71,7 +72,6 @@ export function ImageLightbox({
   const [mounted, setMounted] = useState(false);
   const [dragging, setDragging] = useState(false);
 
-  const viewerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -138,6 +138,10 @@ export function ImageLightbox({
     resetView();
     onClose?.();
   };
+
+  // Доступность окна просмотра (A11Y-MODALS): Escape, Tab-ловушка, возврат
+  // фокуса на кнопку-открыватель. Хук использует тот же узел, что и fullscreen.
+  const dialogRef = useDialogA11y<HTMLDivElement>({ open, onEscape: close });
 
   /**
    * Zoom around the exact pointer/touch position, not only around the center.
@@ -250,7 +254,7 @@ export function ImageLightbox({
   }, [open, zoom]);
 
   async function enterFullscreen() {
-    const element = viewerRef.current;
+    const element = dialogRef.current;
     if (!element) return;
 
     try {
@@ -442,7 +446,8 @@ export function ImageLightbox({
     open && mounted
       ? createPortal(
           <div
-            ref={viewerRef}
+            ref={dialogRef}
+            tabIndex={-1}
             className="fixed inset-0 z-[2147483000] flex min-h-[100dvh] w-full items-center justify-center p-1.5 text-white sm:p-3"
             style={{
               backgroundColor: "rgba(3, 7, 18, 0.96)",
