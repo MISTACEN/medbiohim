@@ -4,6 +4,7 @@
 import ChemPlan from "@/components/subjects/ChemPlan";
 import { PlanTab } from "@/components/subjects/PlanTab";
 import { SubjectAssignments } from "@/components/subjects/SubjectAssignments";
+import { HistologyWeeklyTests } from "@/components/histology-weekly/HistologyWeeklyTests";
 import SubjectModules from "@/components/subjects/SubjectModules";
 import SubjectSimulations from "@/components/labs/SubjectSimulations";
 import { DB_FIRST_PLAN_SLUGS } from "@/lib/subject-plan-static";
@@ -104,6 +105,13 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
       {/* Унификация: физиология и гистология показывают единый DB-TestsHub
           (банки + «Полные тесты»); статический PhysiologyTests/HistologyTests
           больше не рендерим (одни и те же вопросы дважды). */}
+      {/* У-042b: тесты по занятиям — вопросы банков гистологии, разложенные по
+          18 занятиям плана (public/content/histology/tests-by-week.json). */}
+      {tab === "tests" && slug === "histology" && (
+        <div className="mb-4">
+          <HistologyWeeklyTests />
+        </div>
+      )}
       {tab === "tests" && (
         <SubjectAssignments subjectId={subject?.id || subjectId} />
       )}
