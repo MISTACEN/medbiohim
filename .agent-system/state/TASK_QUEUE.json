@@ -1590,14 +1590,14 @@
    "title": "Воркер без статики: env-хост, ключи бакета, обязательный SUPABASE_URL",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
-   "attempts": 0,
-   "notes": "pack-39 (додекабрябезлимит)"
+   "attempts": 1,
+   "notes": "pack-39: mediaBaseFromEnv (MEDIA_BASE_URL→APP_ORIGIN→\"\"), libraryAssetKey, traversal отвергается; image-fallback/03-image без зашитого хоста; srs/image-url.ts (ключи content/ library/ study/, https, /content/); supabase.ts без дефолта gnobvy...; workers check 1182/1182; oauth 4/4; остались medbiohim.vercel.app в 10 чужих файлах → MIGRATE-16"
   },
   {
    "id": "MIGRATE-11",
@@ -1668,6 +1668,20 @@
    "source": "pack-36 19.12",
    "attempts": 0,
    "notes": "pack-36 шаг 8"
+  },
+  {
+   "id": "MIGRATE-16",
+   "title": "Оставшиеся medbiohim.vercel.app в 10 файлах → env",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-39 19.12",
+   "attempts": 0,
+   "notes": "workers/api/src/middleware/origin.ts:48, jobs/exam-agent.ts:54, routes/auth/01-session.ts:162, routes/settings/identities.ts:21, routes/telegram-trainer/shared.ts:148; src/components/settings/useSettingsData.ts:333, src/components/layout/FallbackBanner.tsx:14, src/lib/seo.ts:6, src/lib/university/oziz.ts:21 + тест-фикстуры (oauth, card-duplicates, deep-link, study-overview-trigger); wrangler APP_ORIGIN/CORS_ORIGINS — норм"
   }
  ]
 }
