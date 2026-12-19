@@ -39,6 +39,7 @@ import { HashScroll } from "@/components/study/HashScroll";
 import { StudyShortcuts } from "@/components/study/StudyShortcuts";
 import { LazyBelowFold } from "@/components/study/LazyBelowFold";
 import { LeagueCard } from "@/components/study/LeagueCard";
+import { MistakeLog } from "@/components/study/MistakeLog";
 import { PrepChecklist } from "@/components/study/PrepChecklist";
 import { PrepPlan } from "@/components/study/PrepPlan";
 import { PresenceBadge } from "@/components/study/PresenceBadge";
@@ -106,6 +107,11 @@ export default function StudyPage() {
           <section id="timeline" className="scroll-mt-24">
             <AgendaTimeline agenda={hub.agenda} loading={hub.agendaLoading} onPrep={hub.setPrepTarget} onPlan={hub.setPlanTarget} />
           </section>
+          {hub.ready ? (
+            <section id="mistakes" className="scroll-mt-24" aria-label="Дневник ошибок">
+              <MistakeLog />
+            </section>
+          ) : null}
         </div>
 
         {hub.ready ? (
