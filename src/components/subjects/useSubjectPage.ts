@@ -8,18 +8,10 @@
  * `?tab=`/`#hash`, оптимистичный цикл статуса темы, открытие лекции и материала,
  * навигация разделов и подразделов.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { useSearchParams } from "next/navigation";
-import type { ComponentType } from "react";
 import {
-  ClipboardList,
-  FileQuestion,
-  FlaskConical,
-  FolderOpen,
-  Globe,
-  GraduationCap,
-  ListChecks,
-  TrendingUp,
+  ClipboardList, FileQuestion, FlaskConical, FolderOpen, Globe, GraduationCap, ListChecks, TrendingUp,
 } from "lucide-react";
 import {
   getLecture,
@@ -35,23 +27,13 @@ import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import { platformsForSubject } from "@/data/external-platforms";
 import { LIBRARY_FILES } from "@/lib/library";
 import {
-  ATTESTATION_SUBNAV,
-  GROUP_DEFAULT,
-  GROUP_OF,
-  MATERIAL_SUBNAV,
-  NAV_LABELS,
-  practiceNavLabel,
-  PRACTICE_SUBNAV,
-  TEST_SUBNAV,
-  isTabId,
-  navIdsFor,
-  normalizeTab,
-  openFailureMessage,
-  type GroupId,
-  type TabId,
+  ATTESTATION_SUBNAV, GROUP_DEFAULT, GROUP_OF, MATERIAL_SUBNAV, NAV_LABELS, practiceNavLabel,
+  PRACTICE_SUBNAV, TEST_SUBNAV, isTabId, navIdsFor, normalizeTab, openFailureMessage,
+  type GroupId, type TabId,
 } from "@/components/subjects/tabs-config";
 import { loadSubjectAux, loadSubjectCore, SubjectNotFoundError, type Module, type Subject, type SubjectCoreLoad } from "@/components/subjects/subject-loaders";
 import { submoduleForSubject } from "@/modules/subjects";
+import { useSubjectCardSnapshot, useSubjectRouteId } from "@/components/subjects/useSubjectCardSnapshot";
 import { legacyPortalConfig } from "@/lib/portalContent";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -63,11 +45,7 @@ export type { Module, Subject } from "@/components/subjects/subject-loaders";
 
 /** Личный статус темы: клик по чипу переводит его по циклу. */
 const TOPIC_STATUS_CYCLE: Record<string, string> = {
-  pending: "in_progress",
-  in_progress: "passed",
-  passed: "failed",
-  failed: "retake_needed",
-  retake_needed: "pending",
+  pending: "in_progress", in_progress: "passed", passed: "failed", failed: "retake_needed", retake_needed: "pending",
 };
 
 export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) {
@@ -89,11 +67,11 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   // Прогресс по темам плана: «сдано / не сдано / отработка» на вкладке «План».
   const [planProgress, setPlanProgress] = useState<any | null>(null);
   const [topicBusy, setTopicBusy] = useState<string | null>(null);
-  const [resourceErrors, setResourceErrors] = useState<Record<string, string>>({});
+  const { snapshot, resourceErrors, resetFor: resetSnapshotFor, applyCore: applyCoreSnapshot, applyAux: applyAuxSnapshot, setResourceError, clearResourceError } = useSubjectCardSnapshot();
+  const routeId = useSubjectRouteId(params);
   const [subjectId, setSubjectId] = useState("");
   const [tab, setTab] = useState<TabId>("plan");
-  // Тип работы в разделе «Аттестации» (?kind=). Хранится рядом с tab, чтобы
-  // панель получала его сразу и не ждала перерисовки от replaceState.
+  // Тип работы в разделе «Аттестации» (?kind=) — рядом с tab, без ожидания replaceState.
   const [attestationKind, setAttestationKind] = useState<string>(() => searchParams.get("kind") || "");
   // Материалы: модальное чтение без перехода со страницы предмета.
   const [activeMaterial, setActiveMaterial] = useState<any | null>(null);
@@ -169,7 +147,33 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     [params, authLoading, user?.groupId],
   );
 
-  // Этап 1: применяем готовое ядро к состояниям страницы.
+  // У-281: смена предмета в маршруте — данные, ошибки и читалки прошлого не остаются.
+  useEffect(() => {
+    if (!routeId) return;
+    // Маршрут может быть id или slug предмета — оба признака значат «уже загружен».
+    if (coreLoad?.ready && (coreLoad.subjectId === routeId || coreLoad.slug === routeId)) return;
+    setSubjectId(routeId);
+    setSubjectMissing(false);
+    setSubject(null);
+    setModules([]);
+    setTopicItems([]);
+    setPlan(null);
+    setTests([]);
+    setGradebook([]);
+    setMaterials([]);
+    setMaterialsRich([]);
+    setLectures([]);
+    setProgress(null);
+    setPlanProgress(null);
+    setTopicBusy(null);
+    setActiveLecture(null);
+    setActiveMaterial(null);
+    setLectureError("");
+    setMaterialError("");
+    resetSnapshotFor(routeId, "");
+  }, [routeId, coreLoad, resetSnapshotFor]);
+
+  // Этап 1: применяем готовое ядро к состояниям страницы и к снапшоту (У-280).
   useEffect(() => {
     if (!coreLoad?.ready) return;
     setSubjectId(coreLoad.subjectId);
@@ -179,8 +183,8 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     setTopicItems(coreLoad.topicItems || []);
     setPlan(coreLoad.plan);
     setTests(coreLoad.tests);
-    setResourceErrors(coreLoad.resourceErrors);
-  }, [coreLoad]);
+    applyCoreSnapshot(coreLoad);
+  }, [coreLoad, applyCoreSnapshot]);
 
   const auxSubjectId = coreLoad?.ready ? coreLoad.subjectId : "";
   const auxSlug = coreLoad?.ready ? coreLoad.slug : "";
@@ -201,7 +205,8 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     if (mr.ok) setMaterialsRich(mr.data.items || []);
     if (ll.ok) setLectures(ll.data.items || []);
     if (pp.ok) setPlanProgress(pp.data || null);
-  }, [auxLoad]);
+    applyAuxSnapshot(auxLoad);
+  }, [auxLoad, applyAuxSnapshot]);
 
   const error = coreError;
   // P-01: `ready` не выставляется на ошибке, и проверка `loading` в странице
@@ -250,9 +255,7 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   const topicProgressById = new Map<string, any>(
     ((planProgress?.items || []) as any[]).map((item) => [String(item.topic_id), item]),
   );
-  const planSummary = planProgress?.summary as
-    | { total: number; passed: number; in_progress: number; failed_or_retake: number; unopened_materials?: number }
-    | undefined;
+  const planSummary = planProgress?.summary as { total: number; passed: number; in_progress: number; failed_or_retake: number; unopened_materials?: number } | undefined;
 
   // Занятия плана API в едином виде для ленты «План»: ближайшее занятие сверху,
   // прошедшие — свёрнуты. Счётчики тестов и экзаменационных вопросов темы
@@ -295,13 +298,9 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
             }
           : currentData,
       );
-      setResourceErrors((current) => ({ ...current, topicProgress: describeApiError(res.error) }));
+      setResourceError("topicProgress", describeApiError(res.error));
     } else {
-      setResourceErrors((current) => {
-        const next = { ...current };
-        delete next.topicProgress;
-        return next;
-      });
+      clearResourceError("topicProgress");
     }
     setTopicBusy(null);
   }
@@ -535,6 +534,7 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     planSummary,
     planSessions,
     topicBusy,
+    snapshot,
     resourceErrors,
     subjectLibrary,
     subjectLectures,
