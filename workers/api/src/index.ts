@@ -102,6 +102,7 @@ import workshop from "./routes/workshop";
 import adminWorkshopConvert from "./routes/admin-workshop-convert";
 import adminAiUsage from "./routes/admin-ai-usage";
 import adminAiEvents from "./routes/admin-ai-events";
+import flags from "./routes/admin-flags";
 import mentor from "./routes/mentor";
 import diagnosticum from "./routes/diagnosticum";
 import colloquium from "./routes/colloquium";
@@ -345,6 +346,8 @@ v1.route("/external-platforms", externalPlatforms);
 v1.route("/questions", gatedModule("subjects", questionComments));
 // Блок 8: инвайт-ссылки в группы (с подтверждением старосты) + тревожная кнопка.
 v1.route("/", block8);
+// У-768: feature flags (app_flags) — GET /flags (requireAuth), GET/PATCH /admin/flags (strict admins).
+v1.route("/", flags);
 v1.route("/mentor", mentor); // Bridge API для PdfMentor (SSO, документы, контекст)
 v1.route("/diagnosticum", diagnosticum);
 v1.route("/colloquium", colloquium);
