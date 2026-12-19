@@ -848,14 +848,14 @@
    "title": "Service-role: 156 обработчиков, 15 без видимого user_id",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-75 (munito-glm) — read-only аудит"
+   "notes": "pack-75: docs/AUDIT-SERVICE-ROLE-2026-12-20.md — 120 файлов с service-клиентом, 15 без user_id: high 0 (cron/public-read или гвард выше); medium 3: labs/shared.ts:19, trainers/mine-publication.ts:22,59,77, trainers/03-image.ts:19,288"
   },
   {
    "id": "HARDEN-1",
