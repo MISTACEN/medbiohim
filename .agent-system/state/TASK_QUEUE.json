@@ -582,14 +582,14 @@
    "title": "Регресс по 12 сценариям после деплоя",
    "kind": "audit",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 1,
-   "notes": "pack-74 (munito-glm)"
+   "notes": "pack-74: scripts/qa-regress-12.mjs — 12 GET-проб × 2 хоста (Vercel/Layero), 24 OK / 0 FAIL; --dry; /trainers/diagnosticum и /settings вместо /diagnostics и /profile; docs/QA-REGRESS-12-2026-12-20.md; авторизованные R-03…R-11 и ручной R-12 — в доке"
   },
   {
    "id": "У-833",
@@ -610,14 +610,14 @@
    "title": "DoD беты: 7 критериев",
    "kind": "audit",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 1,
-   "notes": "pack-74 (munito-glm)"
+   "notes": "pack-74: DoD беты 6/7 полных, 7-й частичный (PDF = печать из браузера, серверного генератора нет); доказательства: реестр 216 (open 0), контраст 6 тем 0 провалов, 26/26 a11y/темы, 7/7 mobile, 6/6 subject-layout, 5/5 docx, 9/9 lecture-pdf; живые браузерные замеры DoD-2/3/5/6 от 06–12.12"
   },
   {
    "id": "A11Y-MODALS",

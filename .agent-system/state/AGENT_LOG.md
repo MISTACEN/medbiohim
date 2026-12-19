@@ -79,3 +79,4 @@
 | 2026-12-20 02:40 | coordinator | pack-77/У-280+281, pack-64/MIGRATE-16 | — | — | влито f28266c3 | SubjectSnapshot + сброс subjectId; env-дефолты; baseline 478/400 |
 | 2026-12-20 02:55 | coordinator | pack-78/У-465 + pack-67/У-751b + хвост валидатора | — | — | влито | /cohort/resolve-group (53/53); формулы 101→3; валидатор 17/17 |
 | 2026-12-20 03:10 | coordinator | pack-68/У-386+У-769 | — | — | влито | perf:lighthouse + Sentry-клиент; error-boundaries подключены; tsc 0 |
+| 2026-12-20 03:20 | coordinator | pack-74/У-641+У-636 | — | — | влито | qa-regress-12 24/24; DoD беты 6/7 |
