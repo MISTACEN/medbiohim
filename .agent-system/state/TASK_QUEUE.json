@@ -1682,6 +1682,34 @@
    "source": "pack-39 19.12",
    "attempts": 0,
    "notes": "workers/api/src/middleware/origin.ts:48, jobs/exam-agent.ts:54, routes/auth/01-session.ts:162, routes/settings/identities.ts:21, routes/telegram-trainer/shared.ts:148; src/components/settings/useSettingsData.ts:333, src/components/layout/FallbackBanner.tsx:14, src/lib/seo.ts:6, src/lib/university/oziz.ts:21 + тест-фикстуры (oauth, card-duplicates, deep-link, study-overview-trigger); wrangler APP_ORIGIN/CORS_ORIGINS — норм"
+  },
+  {
+   "id": "REVIEWER-1",
+   "title": "Ревьюер: независимое ревью коммитов main за 19.12",
+   "kind": "qa",
+   "priority": "P1",
+   "status": "TESTING",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "Full Development Mode 19.12",
+   "attempts": 0,
+   "notes": "pack-57 (read-only): регрессии, безопасность, тесты, форк-совместимость"
+  },
+  {
+   "id": "QA-1",
+   "title": "QA-прогон: полная проверка сборки/тестов на main",
+   "kind": "qa",
+   "priority": "P1",
+   "status": "TESTING",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "Full Development Mode 19.12",
+   "attempts": 0,
+   "notes": "pack-58 (read-only): npm scripts, workers check, прод-доступность"
   }
  ]
 }

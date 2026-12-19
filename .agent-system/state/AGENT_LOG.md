@@ -53,3 +53,4 @@
 | 2026-12-19 22:58 | coordinator | wave6 (13 детей) | додекабрябезлимит | Full Development Mode | dispatched | pack-40..49, 52..54, 56: MIGRATE-9/12/14, У-749/750/751/752/753/754/755/768/040, B-277 остаток, KROV-1 |
 | 2026-12-19 23:01 | media_route | pack-38 (переотправлен) | додекабрябезлимит | deepseek-v4.1-flash-1214-free (747 с) | done | MIGRATE-11: /api/media без fs, allowlist из collections, тест 5/5 (добавлен include в vitest.config.mts) |
 | 2026-12-19 23:06 | worker_nostatic | pack-39 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (983 с) | done | MIGRATE-10: env-хост медиа, ключи бакета, supabase без дефолта; workers 1182/1182; осталось 10 файлов с хостем → MIGRATE-16 |
+| 2026-12-19 23:15 | coordinator | wave7: Ревьюер (pack-57) + QA (pack-58) | додекабрябезлимит | роли Full Development Mode | dispatched | независимое ревью и QA-прогон main |
