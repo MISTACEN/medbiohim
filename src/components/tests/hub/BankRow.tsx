@@ -13,6 +13,7 @@ import Link from "next/link";
 import { BookOpenCheck, ChevronRight, Clock, Repeat } from "lucide-react";
 
 import { preparationHref, type TestItem } from "@/components/tests/tests-hub-model";
+import { pluralRu } from "@/lib/plural";
 
 export function BankRow({
   test,
@@ -50,9 +51,9 @@ export function BankRow({
           {test.maxAttempts != null && (
             <span className="inline-flex items-center gap-1">
               <Repeat aria-hidden="true" className="h-3.5 w-3.5" />
-              {/* «до 3» читалось как «до третьего»: после «до» нужен родительный
-                  падеж множественного числа, он один для всех чисел. */}
-              до {test.maxAttempts} попыток
+              {/* После «до» — родительный падеж: «до 1 попытки», «до 3 попыток»
+                  (мн. ч. после 1/21/… — родительный ед. ч., У-116). */}
+              до {test.maxAttempts} {pluralRu(test.maxAttempts, ["попытки", "попыток", "попыток"])}
             </span>
           )}
           {showSubject && test.subjectName && (
