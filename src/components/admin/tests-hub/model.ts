@@ -1,4 +1,5 @@
 import type { AdminDbRow } from "@/lib/api";
+import { QUESTION_TYPES as QUESTION_TYPE_REGISTRY } from "@/lib/question-types";
 
 /**
  * Общая модель страниц admin/tests-hub: банк вопросов и сборщик тестов,
@@ -56,11 +57,32 @@ export const QUESTION_TYPES: Array<[string, string]> = [
 // правые части и порядок эталона задаются в поле «Ответ» через «|».
 // В базе исторически встречается и написание `matching` — оба значения
 // проверяются сервером одинаково.
-export const CLOSED_TYPES = new Set(["mcq", "multiple", "ordering", "match", "matching"]);
-export const CORRECT_TYPES = new Set(["mcq", "multiple"]);
+// Наборы ниже больше не копируют канон вручную: они собираются из реестра
+// `@/lib/question-types` по алиасам закрытых типов (У-519/У-520).
+/** Все алиасы (канонические id + легаси-написания) типов реестра. */
+function aliasesOf(...ids: string[]): Set<string> {
+  return new Set(
+    QUESTION_TYPE_REGISTRY
+      .filter((descriptor) => ids.includes(descriptor.id))
+      .flatMap((descriptor) => [descriptor.id, ...descriptor.aliases]),
+  );
+}
+
+export const CLOSED_TYPES = aliasesOf(
+  "single_choice",
+  "multiple_choice",
+  "true_false",
+  "numeric",
+  "ordering",
+  "matching",
+  "cloze",
+  "image_hotspot",
+  "lab_experiment",
+);
+export const CORRECT_TYPES = aliasesOf("single_choice", "multiple_choice");
 /** Типы, где нужен редактор вариантов (но не отметка «правильный»). */
-export const OPTION_TYPES = new Set(["mcq", "multiple", "ordering", "match", "matching"]);
-export const MATCH_TYPES = new Set(["match", "matching"]);
+export const OPTION_TYPES = aliasesOf("single_choice", "multiple_choice", "ordering", "matching");
+export const MATCH_TYPES = aliasesOf("matching");
 
 /** Сколько пар ждёт вопрос-соответствие: правые части эталона через «|». */
 export function matchPairCount(answer: string): number {

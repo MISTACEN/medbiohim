@@ -5,19 +5,21 @@
  * результата). В контрольной попытке флага нет — определять мультивыбор по нему
  * нельзя (ANSWER-FLAGS-LEAK-2026-12-05).
  */
+import { resolveQuestionType } from "@/lib/question-types";
+
 export type QuestionOption = string | { key?: unknown; label?: unknown; correct?: boolean };
 
 /** Типы вопросов, где ответ — набор вариантов, а не один. */
-const MULTI_CHOICE_TYPES = new Set(["multi", "multiple", "multi_choice", "multi-choice", "multi_select", "multi-select"]);
-
 /**
  * Мультивыбор по метаданным вопроса: явный `multi`, `allow_multiple` или тип.
  * Флаги `correct` не используются — сервер больше не отдаёт их до проверки.
+ * Тип сверяется с единым реестром `@/lib/question-types` (У-520), а не с
+ * локальной копией списка алиасов.
  */
 export function questionAllowsMultiple(q: any): boolean {
   if (q?.multi === true) return true;
   if (q?.allow_multiple === true) return true;
-  return MULTI_CHOICE_TYPES.has(String(q?.type ?? "").trim().toLowerCase());
+  return resolveQuestionType(String(q?.type ?? "").trim().toLowerCase())?.id === "multiple_choice";
 }
 
 /** Мультивыбор с учётом серверного вердикта: несколько верных ключей — тоже он. */

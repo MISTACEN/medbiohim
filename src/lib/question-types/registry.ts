@@ -28,7 +28,7 @@ export const QUESTION_TYPES: readonly QuestionTypeDescriptor[] = [
     shortLabel: "Несколько ответов",
     kind: "closed",
     grading: "closed",
-    aliases: ["multiple", "multi", "multi_choice", "multi-choice", "multiple_choice", "multiple-choice"],
+    aliases: ["multiple", "multi", "multi_choice", "multi-choice", "multiple_choice", "multiple-choice", "multi_select", "multi-select"],
     inActivityModel: true,
   },
   {
