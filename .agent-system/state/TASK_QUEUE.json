@@ -344,14 +344,14 @@
    "title": "Микро-сессии 5 вопросов + streak",
    "kind": "feature",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "спецификация pack-11: preferences.daily_micro_session, GET/PATCH /study-prep/micro-session, MinuteSessionCard"
+   "notes": "pack-47: routes/study-prep/micro-session-routes.ts (GET/PATCH /micro-session, preferences.daily_micro_session, 3/5/10, серия); MinuteSessionCard в section#day-goal на /study; тесты: воркер 14/14, study 118/118"
   },
   {
    "id": "У-754",
@@ -372,14 +372,14 @@
    "title": "Чек-лист «перед зачётом»",
    "kind": "feature",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "спецификация pack-11: GET /study-prep/checklist из weak_topics + ближайшая аттестация, ExamChecklist"
+   "notes": "pack-47: routes/study-prep/checklist-routes.ts (GET /checklist: weak_topics <70% + nearest_event + темы события, generated_by rules); ExamChecklist в правой колонке /study; без миграций"
   },
   {
    "id": "У-462",
