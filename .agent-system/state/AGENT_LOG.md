@@ -59,3 +59,4 @@
 | 2026-12-19 23:32 | coordinator | pack-46/У-752 + pack-56/У-040 | — | — | влито | дневник ошибок (16 тестов) и 13 лаб-шаблонов; architecture-fitness 6/6 |
 | 2026-12-19 23:40 | coordinator | прод-применение | — | pg | ok | 3 миграции (question_text_key с md5-индексом, app_flags, community_quarantine); lab_templates --apply → 14 строк; text_key nulls=0 |
 | 2026-12-19 23:50 | coordinator | pack-41/MIGRATE-12 | — | — | влито | планы из API в 5 местах, статика мёртва; тесты 9/9; architecture-fitness 6/6 |
+| 2026-12-19 23:58 | coordinator | pack-44/У-751 | — | — | влито | валидатор формул: 101 ошибка (38 формул) из 14364 вхождений; тест 11/11; У-751b в очередь |

@@ -218,14 +218,14 @@
    "title": "Валидатор формул на импорте (кириллические похожие, баланс, валентность-warning)",
    "kind": "feature",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "спецификация pack-10: переиспользовать parseFormula (balance.ts:217), MASSES из chem-formula.ts; 3-4 ч"
+   "notes": "pack-44: src/lib/chemistry/formula-check.ts (homoglyph/bracket/unparsed/zero-mass + valence warning), tools/chem/validate_formulas.mjs --dry, test 11/11; отчёт: 60 файлов, 14364 вхождения/2084 уникальных, ошибок 101 (38 формул): homoglyph 32, bracket 13, unparsed 53, zero-mass 3; valence-warning 2593; битый JSON data/chemistry/figure-candidates-2026-12-14.json (Unexpected end of JSON)"
   },
   {
    "id": "У-762",
@@ -1724,6 +1724,20 @@
    "source": "pack-56 19.12",
    "attempts": 0,
    "notes": "SubjectPracticePanels.tsx:47 передаёт slug предмета (chemistry/organic_chemistry/inorganic_chemistry) в subject_area → 0; check в 20261213120000_labs_public_tables.sql:14 не допускает chemistry, шаблоны заведены как biochemistry"
+  },
+  {
+   "id": "У-751b",
+   "title": "Исправить 101 ошибку формул по отчёту валидатора (38 уникальных) + битый figure-candidates JSON",
+   "kind": "content",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-44 19.12",
+   "attempts": 0,
+   "notes": "homoglyph 32 (13): кириллица в формулах (matching-2026-12-11 HOС-СОН, methodichka CH₃СОН); bracket 13 (5); unparsed 53 (21) (colloquium q-025); zero-mass 3 (Pd — нет в MASSES); валидатор: node tools/chem/validate_formulas.mjs --dry; битый data/chemistry/figure-candidates-2026-12-14.json"
   }
  ]
 }
