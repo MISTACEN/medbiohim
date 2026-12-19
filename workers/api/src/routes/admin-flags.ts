@@ -104,8 +104,9 @@ flags.patch("/admin/flags/:key", requireAuth, async (c) => {
   }
 
   if (hasRollout) {
-    const pct = Number(input.rollout_pct);
-    if (!Number.isInteger(pct) || pct < 0 || pct > 100) {
+    // pack-61: Number(null)=0 и Number(true)=1 проходили как «целое» — требуем именно число.
+    const pct = input.rollout_pct;
+    if (typeof pct !== "number" || !Number.isInteger(pct) || pct < 0 || pct > 100) {
       return error(c, rid, 422, "VALIDATION_ERROR", "rollout_pct — целое число от 0 до 100");
     }
     row.rollout_pct = pct;
