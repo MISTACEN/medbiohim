@@ -1,6 +1,4 @@
 import { NextRequest } from "next/server";
-import fs from "node:fs";
-import path from "node:path";
 
 /**
  * Раздача облачной медиа-библиотеки из Backblaze B2 (бакет приватный).
@@ -8,22 +6,91 @@ import path from "node:path";
  * GET /api/media/<object_key> → 302 на подписанный B2 download URL
  * (b2_get_download_authorization, токен на 1 час).
  *
- * Безопасность: ключи только из allowlist `public/content/library-media.json` —
- * произвольные ключи бакета и листинг недоступны. Ключи бакета в браузер
+ * Безопасность: ключи только из allowlist — набора `study:library-media`
+ * из `content_collections` (его читает воркер API тем же токеном, что пришёл
+ * с запросом: Authorization или HttpOnly-кука mb_at). Файл
+ * `public/content/library-media.json` остаётся только сидом импортёра.
+ * Произвольные ключи бакета и листинг недоступны. Ключи бакета в браузер
  * не попадают: подписание целиком на сервере.
  */
 
-type LibraryMedia = {
-  items: Array<{ key: string }>;
+type LibraryMediaItem = { key: string };
+
+type CollectionResponse = {
+  ok?: boolean;
+  data?: { items?: Array<{ data?: Partial<LibraryMediaItem> | null }> };
 };
 
 type DownloadAuth = { url: string; expiresAt: number };
 
-let cachedAuth: { token: DownloadAuth; prefix: string } | null = null;
+const DEFAULT_CLOUDFLARE_API_ORIGIN = "https://medbiohim-api.ryazansevegor.workers.dev/api/v1";
+const COLLECTION_KEY = "study:library-media";
+const ALLOWLIST_TTL_MS = 5 * 60 * 1000;
+const ALLOWLIST_TIMEOUT_MS = 8000;
 
-function readManifest(): LibraryMedia["items"] {
-  const file = path.join(process.cwd(), "public", "content", "library-media.json");
-  return (JSON.parse(fs.readFileSync(file, "utf8")) as LibraryMedia).items;
+let cachedAuth: { token: DownloadAuth; prefix: string } | null = null;
+let cachedAllowlist: { keys: Set<string>; expiresAt: number } | null = null;
+
+function secureCloudflareOrigin(value: string): string {
+  try {
+    const url = new URL(value.trim());
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      !url.pathname.replace(/\/$/, "").endsWith("/api/v1")
+    ) {
+      return "";
+    }
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return "";
+  }
+}
+
+function apiOrigin(): string {
+  return secureCloudflareOrigin(process.env.CLOUDFLARE_API_ORIGIN || DEFAULT_CLOUDFLARE_API_ORIGIN);
+}
+
+/** Тот же путь токена, что у /api/v1: Bearer из заголовка или HttpOnly-кука mb_at. */
+function bearerToken(request: NextRequest): string {
+  const value = request.headers.get("authorization") || "";
+  if (value.startsWith("Bearer ")) {
+    const token = value.slice(7).trim();
+    if (token) return token;
+  }
+  return request.cookies.get("mb_at")?.value || "";
+}
+
+/** Allowlist ключей B2 из content_collections:study:library-media (через воркер API). */
+async function fetchAllowedKeys(token: string): Promise<Set<string>> {
+  if (!token) throw new Error("content collections: нет токена");
+  const origin = apiOrigin();
+  if (!origin) throw new Error("content collections: origin не настроен");
+  const response = await fetch(`${origin}/content-collections/${encodeURIComponent(COLLECTION_KEY)}`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(ALLOWLIST_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`content collections: ${response.status}`);
+  const payload = (await response.json()) as CollectionResponse;
+  const rows = payload?.data?.items;
+  if (!payload?.ok || !Array.isArray(rows)) throw new Error("content collections: некорректный ответ");
+  const keys = new Set<string>();
+  for (const row of rows) {
+    const key = row?.data?.key;
+    if (typeof key === "string" && key) keys.add(key);
+  }
+  return keys;
+}
+
+async function allowedKeys(token: string): Promise<Set<string>> {
+  if (cachedAllowlist && cachedAllowlist.expiresAt > Date.now()) return cachedAllowlist.keys;
+  const keys = await fetchAllowedKeys(token);
+  cachedAllowlist = { keys, expiresAt: Date.now() + ALLOWLIST_TTL_MS };
+  return keys;
 }
 
 function envRequired(): { keyId: string; applicationKey: string; bucket: string } {
@@ -81,17 +148,25 @@ async function downloadAuth(key: string): Promise<DownloadAuth> {
 }
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ key: string[] }> },
 ) {
   const { key: segments } = await params;
   // ключи бакета содержат «/» — склеиваем сегменты catch-all
   const key = segments.map((segment) => decodeURIComponent(segment)).join("/");
+  let allowed: Set<string>;
   try {
-    const allowed = readManifest().some((item) => item.key === key);
-    if (!allowed) {
-      return Response.json({ ok: false, error: { code: "NOT_FOUND", message: "Файл не найден" } }, { status: 404 });
-    }
+    allowed = await allowedKeys(bearerToken(request));
+  } catch {
+    return Response.json(
+      { ok: false, error: { code: "STORAGE_UNAVAILABLE", message: "Облачное хранилище временно недоступно" } },
+      { status: 503 },
+    );
+  }
+  if (!allowed.has(key)) {
+    return Response.json({ ok: false, error: { code: "NOT_FOUND", message: "Файл не найден" } }, { status: 404 });
+  }
+  try {
     const auth = await downloadAuth(key);
     return Response.redirect(auth.url, 302);
   } catch (error) {

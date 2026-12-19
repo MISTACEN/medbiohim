@@ -24,6 +24,8 @@ export default defineConfig({
             "src/lib/__tests__/**/*.test.ts",
             "src/lib/documents/__tests__/**/*.test.ts",
             "src/lib/chemistry/__tests__/**/*.test.ts",
+            // MIGRATE-11: route handler /api/media (Next) — allowlist из content_collections.
+            "src/app/api/**/__tests__/**/*.test.ts",
           ],
           exclude: ["src/lib/__tests__/api.test.ts", "src/lib/__tests__/api-retest.test.ts", "src/lib/__tests__/session.test.ts"],
         },
