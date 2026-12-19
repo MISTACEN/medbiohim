@@ -82,3 +82,59 @@ test("заголовки блоков идут через .section-title", () =>
   const hero = readFileSync(join(SRC, "components/tests-hub/catalog/TestsPageHero.tsx"), "utf8");
   assert.match(hero, /className="page-title/);
 });
+
+/* ── У-172: хардкод-палитра во всём src — храповик ───────────────────────
+   Тест выше считает только 6 переведённых подкаталогов (312/320). Здесь —
+   весь src (src/app, src/components, src/lib, src/modules…): новый
+   `bg-blue-500`, `#fff` или `rgba(...)` где угодно валит тест. Счёт снят по
+   факту 20.12.2026, цель — снижать, расти нельзя. Комментарии тоже
+   считаются — консервативно. Те же два шаблона включает ESLint
+   (eslint.config.mjs: medbiohim/no-raw-palette-class и no-color-literal,
+   уровень warn — чтобы старый код не ломал `npm run lint`). */
+const HARDCODED_PALETTE = {
+  classes: {
+    label: "сырые классы палитры Tailwind",
+    re: /(?<![\w-])(?:hover:|focus:|active:|focus-visible:|group-hover:|dark:)?(?:bg|text|border(?:-[trblxy])?|from|via|to|ring(?:-offset)?|fill|stroke|decoration|outline|divide|placeholder|accent|caret)-(?:slate|indigo|blue|emerald|amber|rose|red|green|gray|grey|zinc|violet|purple|teal|orange|pink|sky|cyan|lime|yellow|fuchsia|neutral|stone)-(?:50|[1-9]00)(?:\/[0-9]+)?(?![\w-])/g,
+    baseline: 4076,
+  },
+  hex: {
+    label: "hex-литералы",
+    re: /(?<![\w-])#[0-9a-fA-F]{3,8}(?![\w-])/g,
+    baseline: 276,
+  },
+  cssFns: {
+    label: "rgb()/hsl()-литералы",
+    re: /(?<![\w-])(?:rgba?|hsla?)\s*\(/g,
+    baseline: 40,
+  },
+};
+
+test("хардкод-палитра во всём src не растёт (У-172)", () => {
+  const totals = {};
+  const worst = {};
+  for (const key of Object.keys(HARDCODED_PALETTE)) {
+    totals[key] = 0;
+    worst[key] = [];
+  }
+  for (const file of sourceFiles()) {
+    const text = readFileSync(file, "utf8");
+    for (const [key, { re }] of Object.entries(HARDCODED_PALETTE)) {
+      const hits = text.match(re);
+      if (!hits) continue;
+      totals[key] += hits.length;
+      worst[key].push([file.replace(ROOT, "").replace(/\\/g, "/"), hits.length]);
+    }
+  }
+  const failures = [];
+  for (const [key, { label, baseline }] of Object.entries(HARDCODED_PALETTE)) {
+    if (totals[key] <= baseline) continue;
+    worst[key].sort((a, b) => b[1] - a[1]);
+    const top = worst[key].slice(0, 3).map(([f, n]) => `${f} (${n})`).join(", ");
+    failures.push(`${label}: ${totals[key]} при baseline ${baseline} (+${totals[key] - baseline}); больше всего: ${top}`);
+  }
+  assert.deepEqual(
+    failures,
+    [],
+    `хардкод-палитра выросла — переведите на токены темы (text-[var(--text)], bg-[var(--card)], --primary-soft, --status-*-bg) или обоснуйте причину:\n${failures.join("\n")}`,
+  );
+});

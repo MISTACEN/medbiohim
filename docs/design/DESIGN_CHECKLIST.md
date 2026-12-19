@@ -5,10 +5,10 @@
 ## Обязательные гейты (координатор, на интегрированном дереве)
 
 - [ ] `npm run typecheck`
-- [ ] `npm run lint` (0 errors; ~60 предупреждений — норма, не гонять)
+- [ ] `npm run lint` (0 errors; предупреждения — норма: базовые + хардкод-палитра У-172 из `eslint.config.mjs`)
 - [ ] `npx vitest run` — компонентные тесты
 - [ ] `node --test test/architecture-fitness.test.mjs` — бюджеты строк, циклы импортов
-- [ ] `node --test test/theme-contrast.test.mjs test/dark-theme-surfaces.test.mjs test/status-tokens.test.mjs`
+- [ ] `node --test test/theme-contrast.test.mjs test/dark-theme-surfaces.test.mjs test/status-tokens.test.mjs test/design-contract.test.mjs` (включая храповик хардкод-палитры У-172 и светлые подложки У-174)
 - [ ] `npx next build` — CSS-модули, импорты, которых не видит `tsc`
 - [ ] `npm run predeploy:audit` — локальный аналог CI
 

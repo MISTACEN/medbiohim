@@ -96,6 +96,20 @@
    эффекты `{{eff:key}}`.
 10. **Глобальные правила печати/скрытия — в обычный `.css`**, не в `.module.css`
     (`next build` падает `Selector … is not pure`).
+11. **Новая хардкод-палитра запрещена (У-172).** Сырые классы Tailwind (`bg-blue-500`,
+    `text-slate-700`…) и цветовые литералы (`#fff`, `rgb()`, `hsl()`) в `src/**` — только
+    уменьшать: храповик `test/design-contract.test.mjs` → «хардкод-палитра во всём src не
+    растёт (У-172)» (baseline 4076 классов / 276 hex / 40 rgb|hsl на 20.12.2026; счёт
+    считается по тексту файлов, включая комментарии). ESLint (`eslint.config.mjs`,
+    `medbiohim/no-raw-palette-class` и `medbiohim/no-color-literal`, уровень `warn`)
+    показывает каждое вхождение в редакторе и в логе `npm run lint`; ошибок он не даёт,
+    жёсткий гейт — тест.
+12. **Светлые подложки в `src/app` и `src/components` (У-174).** Литеральный
+    `bg-<цвет>-50/100/200` без `dark:`-пары и не перекрашенный слоем `.dark :where(...)`
+    из `globals.css` — дефект тёмной темы. `test/dark-theme-surfaces.test.mjs` держит
+    список файлов-исключений с причиной (`LIGHT_SURFACE_BASELINE`, счёт-храповик) и
+    `INLINE_COLOR_BASELINE` для hex/rgb в `style={{…}}`: новый файл в список не попадёт —
+    сначала токены (`--status-*-bg/fg`, `--primary-soft`, `--surface*`).
 
 ## 4. Где смотреть дальше
 
