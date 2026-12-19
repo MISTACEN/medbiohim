@@ -1,7 +1,8 @@
 /**
  * Статические календарно-тематические планы кафедр (файлы в public/content).
- * Раньше карта сидела в src/app/subjects/[id]/page.tsx — вынесена в lib,
- * чтобы и страница предмета, и общий план /academic использовали один источник.
+ * Legacy: рантайм планы читает из API (/subject-plans, /subject-plans/:slug).
+ * Карта и fetchStaticPlan оставлены только для обратной совместимости и
+ * тестов; страницы и компоненты их больше не вызывают.
  */
 export const SUBJECT_STATIC_PLANS: Record<string, string> = {
   organic_chemistry: "chem/plan-organic-2025-2026.json",
@@ -13,9 +14,9 @@ export const SUBJECT_STATIC_PLANS: Record<string, string> = {
 };
 
 /**
- * Слаги, для которых недели плана в site_content — источник истины: страница
- * плана берёт их из API /subject-plans/:slug, а статический JSON остаётся
- * только фолбэком. Правка такого плана в БД применяется без деплоя.
+ * Слаги, для которых план кафедры (недели из site_content) — источник истины:
+ * страницы берут их из API /subject-plans/:slug, статический JSON не читается.
+ * Правка такого плана в БД применяется без деплоя.
  *
  * Все планы в БД дополнены лабораторными и контрольными (см.
  * tools/content/sync_plan_extras.mjs), поэтому переключение не обедняет вкладку.
@@ -29,7 +30,7 @@ export const DB_FIRST_PLAN_SLUGS = new Set([
   "informatics",
 ]);
 
-/** Загружает JSON плана кафедры из public/content (отмена через AbortSignal). */
+/** Legacy: загрузка JSON плана кафедры из public/content (рантайм не вызывает). */
 import { fetchContentJson } from "./content-json";
 
 export async function fetchStaticPlan(file: string, signal?: AbortSignal): Promise<unknown> {

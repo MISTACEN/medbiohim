@@ -6,7 +6,7 @@ import { PlanTab } from "@/components/subjects/PlanTab";
 import { SubjectAssignments } from "@/components/subjects/SubjectAssignments";
 import SubjectModules from "@/components/subjects/SubjectModules";
 import SubjectSimulations from "@/components/labs/SubjectSimulations";
-import { DB_FIRST_PLAN_SLUGS, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
+import { DB_FIRST_PLAN_SLUGS } from "@/lib/subject-plan-static";
 import type { TabId } from "@/components/subjects/tabs-config";
 import dynamic from "next/dynamic";
 
@@ -64,14 +64,13 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
 
   return (
     <>
-      {tab === "plan" && SUBJECT_STATIC_PLANS[slug] && (
+      {tab === "plan" && DB_FIRST_PLAN_SLUGS.has(slug) && (
         <ChemPlan
-          planFile={SUBJECT_STATIC_PLANS[slug]}
           subjectSlug={slug}
-          apiPlan={DB_FIRST_PLAN_SLUGS.has(slug) ? plan : undefined}
+          apiPlan={plan}
         />
       )}
-      {tab === "plan" && !SUBJECT_STATIC_PLANS[slug] && (
+      {tab === "plan" && !DB_FIRST_PLAN_SLUGS.has(slug) && (
         <PlanTab
           plan={plan}
           resourceErrors={resourceErrors}

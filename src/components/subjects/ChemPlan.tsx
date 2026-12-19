@@ -12,25 +12,23 @@ import {
 import {
   formatPlanDateShort,
   normalizeApiPlan,
-  normalizeStaticPlan,
   splitPlanSessions,
   type NormalizedSubjectPlan,
 } from "@/lib/subject-plan-next";
-import { fetchStaticPlan } from "@/lib/subject-plan-static";
+import { getSubjectPlan } from "@/lib/api";
 
 /**
- * Календарно-тематические планы кафедр со стендов (файлы в public/content):
+ * Календарно-тематические планы кафедр из API (/subject-plans/:slug):
  * лекции, практические и лабораторные занятия с датами, синхронизированными
  * с расписанием. Сверху — крупное ближайшее занятие, прошедшие свёрнуты.
+ * Статический JSON public/content не читается.
  * Связки: тема → материалы, препараты → тренажёр/практика, ДЗ → /homework,
  * тесты → вкладка тестов, контрольные → аттестации предмета.
  */
 export default function ChemPlan({
-  planFile,
   subjectSlug,
   apiPlan,
 }: {
-  planFile: string;
   subjectSlug?: string;
   /** План из БД (payload site_content через API /subject-plans/:slug). */
   apiPlan?: unknown;
@@ -40,9 +38,9 @@ export default function ChemPlan({
 
   useEffect(() => {
     let alive = true;
-    // Источник истины — недели из БД: их правка в site_content не требует
-    // деплоя. Статический JSON остаётся фолбэком, пока в БД плана нет
-    // (и для страниц без авторизации).
+    // Источник истины — план из API: правка в site_content не требует деплоя.
+    // Если родитель уже передал план (apiPlan), отдельный запрос не нужен;
+    // иначе догружаем его по слагу. Статический JSON не используется.
     const fromApi = normalizeApiPlan(apiPlan);
     if (fromApi) {
       setPlan(fromApi);
@@ -51,13 +49,39 @@ export default function ChemPlan({
         alive = false;
       };
     }
-    fetchStaticPlan(planFile)
-      .then((raw) => alive && setPlan(normalizeStaticPlan(raw)))
-      .catch((e) => alive && setError(String(e?.message || e)));
+    if (!subjectSlug) {
+      setPlan(null);
+      setError("план не опубликован");
+      return () => {
+        alive = false;
+      };
+    }
+    getSubjectPlan(subjectSlug)
+      .then((res: any) => {
+        if (!alive) return;
+        if (!res?.ok) {
+          setPlan(null);
+          setError(String(res?.error?.message || "сервер не ответил"));
+          return;
+        }
+        const loaded = normalizeApiPlan(res.data?.plan || res.data);
+        if (!loaded) {
+          setPlan(null);
+          setError("план не опубликован");
+          return;
+        }
+        setPlan(loaded);
+        setError(null);
+      })
+      .catch((e: any) => {
+        if (!alive) return;
+        setPlan(null);
+        setError(String(e?.message || e));
+      });
     return () => {
       alive = false;
     };
-  }, [planFile, apiPlan]);
+  }, [subjectSlug, apiPlan]);
 
   if (error) {
     return (

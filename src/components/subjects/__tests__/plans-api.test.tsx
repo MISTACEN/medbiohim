@@ -1,0 +1,132 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { invalidateApiCache } from "@/lib/api/cache";
+
+/**
+ * MIGRATE-12: планы кафедр читаются из API (/subject-plans), а не из
+ * статических файлов /content/…/plan-…json. Здесь fetch подменён и
+ * проверяется, что путь статики не запрашивается вовсе.
+ */
+
+import GlobalNextSession from "../GlobalNextSession";
+import ChemPlan from "../ChemPlan";
+
+const okResponse = (data: unknown) =>
+  new Response(JSON.stringify({ ok: true, data }), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+
+const errorResponse = (status: number, code: string, message: string) =>
+  new Response(JSON.stringify({ ok: false, error: { code, message } }), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+
+const urlsOf = (mock: { mock: { calls: unknown[][] } }) => mock.mock.calls.map(([input]) => String(input));
+
+beforeEach(() => {
+  invalidateApiCache();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  invalidateApiCache();
+});
+
+describe("GlobalNextSession: планы из bulk API", () => {
+  it("запрашивает /subject-plans?slugs= и не трогает /content/", async () => {
+    const fetchMock = vi.fn(async () =>
+      okResponse({
+        items: [
+          {
+            slug: "optics",
+            available: true,
+            plan: {
+              subject: "Оптика, атомная физика",
+              subject_slug: "optics",
+              weeks: [{ week: 1, date: "2099-01-10", lecture: "Основы фотометрии" }],
+            },
+          },
+        ],
+      })
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<GlobalNextSession />);
+
+    expect(await screen.findByText(/Ближайшее занятие · Оптика, атомная физика/)).toBeInTheDocument();
+    const urls = urlsOf(fetchMock);
+    expect(urls.some((url) => url.includes("/api/v1/subject-plans?slugs="))).toBe(true);
+    expect(urls.filter((url) => url.includes("/content/"))).toEqual([]);
+  });
+
+  it("при отказе API скрывает блок и не падает", async () => {
+    const fetchMock = vi.fn(async () => errorResponse(403, "FORBIDDEN", "Нет доступа"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { container } = render(<GlobalNextSession />);
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(screen.queryByText(/Ищем ближайшее занятие/)).not.toBeInTheDocument()
+    );
+    expect(container.textContent).toBe("");
+    expect(urlsOf(fetchMock).filter((url) => url.includes("/content/"))).toEqual([]);
+  });
+});
+
+describe("ChemPlan: план из API /subject-plans/:slug", () => {
+  it("без apiPlan догружает план из API и не читает статику", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).includes("/api/v1/subject-plans/optics")) {
+        return okResponse({
+          plan: {
+            subject: "Оптика, атомная физика",
+            subject_slug: "optics",
+            weeks: [{ week: 1, date: "2099-01-10", lecture: "Основы фотометрии" }],
+          },
+          available: true,
+        });
+      }
+      return errorResponse(404, "NOT_FOUND", "Не найдено");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<ChemPlan subjectSlug="optics" />);
+
+    expect(await screen.findByText(/Оптика, атомная физика · план кафедры/)).toBeInTheDocument();
+    const urls = urlsOf(fetchMock);
+    expect(urls.some((url) => url.includes("/api/v1/subject-plans/optics"))).toBe(true);
+    expect(urls.filter((url) => url.includes("/content/"))).toEqual([]);
+  });
+
+  it("с переданным apiPlan не делает сетевых запросов", async () => {
+    const fetchMock = vi.fn(() => Promise.reject(new Error("network down")));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <ChemPlan
+        subjectSlug="optics"
+        apiPlan={{
+          subject: "Оптика, атомная физика",
+          subject_slug: "optics",
+          weeks: [{ week: 1, date: "2099-01-10", lecture: "Основы фотометрии" }],
+        }}
+      />
+    );
+
+    expect(await screen.findByText(/Оптика, атомная физика · план кафедры/)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("при отказе API показывает пустое состояние, а не падает", async () => {
+    const fetchMock = vi.fn(async () => errorResponse(403, "FORBIDDEN", "Нет доступа"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<ChemPlan subjectSlug="optics" />);
+
+    expect(await screen.findByText(/Не удалось загрузить план кафедры/)).toBeInTheDocument();
+    expect(urlsOf(fetchMock).filter((url) => url.includes("/content/"))).toEqual([]);
+  });
+});

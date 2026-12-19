@@ -32,6 +32,15 @@ vi.mock("@/components/auth/AuthProvider", () => ({
 
 vi.mock("@/lib/api", () => ({
   getLecture: vi.fn(async () => ({ ok: false })),
+  getSubjectPlan: vi.fn(async () => ({
+    ok: true,
+    data: {
+      plan: {
+        subject: "Физиология",
+        weeks: [{ week: 1, date: "2099-01-10", lecture: "Введение" }],
+      },
+    },
+  })),
   markMaterialOpened: vi.fn(async () => ({ ok: true })),
   setTopicProgress: vi.fn(async () => ({ ok: true })),
   listExamQuestions: vi.fn(async () => ({ ok: true, data: { items: [], topics: [], total: 0 } })),

@@ -5,11 +5,11 @@ import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { getLecture, type Lecture } from "@/lib/api";
+import { getLecture, getSubjectPlan, type Lecture } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
-import { fetchStaticPlan, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
-import { normalizeStaticPlan } from "@/lib/subject-plan-next";
+import { DB_FIRST_PLAN_SLUGS } from "@/lib/subject-plan-static";
+import { sessionsFromApiPlanWeeks } from "@/lib/subject-plan-next";
 import { readLecture, saveLecture, savedAtLabel } from "@/lib/offline-lecture";
 import { LectureAbstractCard } from "@/components/lecture/LectureAbstractCard";
 
@@ -56,17 +56,25 @@ export default function LectureViewPage() {
     enabled: Boolean(id),
   });
 
-  // Номер занятия ищем в кафедральном плане по lecture_id: API лекции не отдаёт
-  // поле topic, поэтому без этого ссылка «Лекция + тест по теме» не рисуется.
+  // Номер занятия ищем в плане предмета из API (/subject-plans/:slug) по
+  // lecture_id: API лекции не отдаёт поле topic, поэтому без этого ссылка
+  // «Лекция + тест по теме» не рисуется. Статический JSON не читается.
   const subjectSlug = String((lec as { subject_slug?: string } | null)?.subject_slug || "");
   const { data: lessonNumber } = useApiRequest<number | null>(async (signal) => {
-    const file = SUBJECT_STATIC_PLANS[subjectSlug];
-    if (!file) return null; // enabled уже требует слаг и id
-    const raw = await fetchStaticPlan(file, signal);
-    const session = normalizeStaticPlan(raw).sessions.find(
-      (entry) => String(entry.lecture?.lectureId || "") === id
-    );
-    return session?.lecture?.num ?? session?.num ?? null;
+    if (!subjectSlug || !id || !DB_FIRST_PLAN_SLUGS.has(subjectSlug)) return null;
+    try {
+      const res = await getSubjectPlan(subjectSlug, undefined, undefined, { signal });
+      if (!res?.ok) return null;
+      const payload = res.data?.plan || res.data;
+      const weeks = Array.isArray(payload?.weeks) ? payload.weeks : payload?.items;
+      const sessions = sessionsFromApiPlanWeeks(weeks);
+      const session = sessions.find(
+        (entry) => String(entry.lecture?.lectureId || "") === id
+      );
+      return session?.lecture?.num ?? session?.num ?? null;
+    } catch {
+      return null;
+    }
   }, [subjectSlug, id], { enabled: Boolean(subjectSlug && id) });
 
   if (loading) return <div className="card p-6 text-sm text-[var(--muted)]">Загрузка лекции…</div>;

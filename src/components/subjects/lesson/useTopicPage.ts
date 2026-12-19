@@ -9,8 +9,8 @@
  * нужны лекция и тест рядом, без переключения вкладок и без поиска нужного
  * теста среди двадцати.
  *
- * Источники: статический план кафедры (public/content/<slug>/plan-*.json) для
- * названия и даты занятия, каталог API лекций (без тела — У-377) и детальный
+ * Источники: план предмета из API (/subject-plans/:slug) для названия и даты
+ * занятия, каталог API лекций (без тела — У-377) и детальный
  * GET /lectures/:id за текстом, API тестов предмета. Ничего не выдумываем:
  * если лекции или теста по теме нет, страница честно об этом пишет.
  */
@@ -21,10 +21,9 @@ import { useLectureBody } from "./useLectureBody";
 import { listSubjectsCatalog } from "@/lib/api";
 import { listTests } from "@/lib/api/tests";
 import { getSubjectPlan } from "@/lib/api/subjects";
-import { fetchStaticPlan, SUBJECT_STATIC_PLANS } from "@/lib/subject-plan-static";
+import { DB_FIRST_PLAN_SLUGS } from "@/lib/subject-plan-static";
 import { selectTopicTests } from "@/lib/topic-tests";
 import {
-  normalizeStaticPlan,
   parsePlanDate,
   sessionsFromApiPlanWeeks,
   type PlanSession,
@@ -46,9 +45,6 @@ export function useTopicPage() {
   const [lectures, setLectures] = useState<LectureRow[]>([]);
   const [tests, setTests] = useState<TestRow[]>([]);
   const [sessions, setSessions] = useState<PlanSession[]>([]);
-  // Кафедральный план нужен и тогда, когда показываем план БД: только в нём
-  // лежит явная привязка занятия к тесту.
-  const [staticSessions, setStaticSessions] = useState<PlanSession[]>([]);
   const [planNote, setPlanNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -106,8 +102,8 @@ export function useTopicPage() {
         );
       setTests(testItems);
 
-      // Нумерация занятий берётся из плана в БД — его же показывает вкладка
-      // «План». Статический план кафедры остаётся запасным источником.
+      // Нумерация занятий и явная привязка теста (test_id недели) берутся
+      // из плана в API /subject-plans/:slug — статический JSON не читается.
       let sessionsFromApi: PlanSession[] = [];
       try {
         const planRes = await getSubjectPlan(slug);
@@ -121,35 +117,13 @@ export function useTopicPage() {
       }
       if (cancelled) return;
 
-      // Кафедральный план читаем всегда: в нём подписан test_id занятия, тогда
-      // как план БД отдаёт только даты и темы. Даты и названия по-прежнему
-      // берём из плана БД, если он есть.
-      const file = SUBJECT_STATIC_PLANS[slug];
-      let staticSessionsResult: PlanSession[] = [];
-      if (file) {
-        try {
-          const raw = await fetchStaticPlan(file);
-          if (cancelled) return;
-          const normalized = normalizeStaticPlan(raw);
-          staticSessionsResult = normalized.sessions;
-          setStaticSessions(staticSessionsResult);
-          if (!sessionsFromApi.length) {
-            setSessions(normalized.sessions);
-            setPlanNote(normalized.note || "");
-          }
-        } catch {
-          if (!sessionsFromApi.length) {
-            setPlanNote("План кафедры недоступен — ниже только лекции и тесты.");
-            setSessions([]);
-          }
-        }
-      } else if (!sessionsFromApi.length) {
-        setPlanNote("Для этого предмета нет плана кафедры.");
-        setSessions([]);
-      }
+      setSessions(sessionsFromApi);
       if (sessionsFromApi.length) {
-        setSessions(sessionsFromApi);
         setPlanNote("");
+      } else if (DB_FIRST_PLAN_SLUGS.has(slug)) {
+        setPlanNote("План кафедры недоступен — ниже только лекции и тесты.");
+      } else {
+        setPlanNote("Для этого предмета нет плана кафедры.");
       }
 
       if (!cancelled && !lectureRes?.ok && testItems.length === 0) {
@@ -251,10 +225,10 @@ export function useTopicPage() {
   const explicitTestIds = useMemo(() => {
     const lectureId = String(lecture?.id || "");
     const linked = lectureId
-      ? staticSessions.filter((session) => String(session.lecture?.lectureId || "") === lectureId)
-      : staticSessions.filter((session) => session.num === week || session.lecture?.num === week);
+      ? sessions.filter((session) => String(session.lecture?.lectureId || "") === lectureId)
+      : sessions.filter((session) => session.num === week || session.lecture?.num === week);
     return linked.map((session) => session.testId).filter((id): id is string => Boolean(id));
-  }, [lecture, staticSessions, week]);
+  }, [lecture, sessions, week]);
 
   // Химический предмет — по той же эвристике, что и вкладка chem на странице
   // предмета (/chem|хим/). Второй признак покрывает переход по UUID-слагу:

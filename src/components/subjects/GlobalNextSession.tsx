@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, Loader2 } from "lucide-react";
 import { NextSessionCard, type PlanTimelineLinks } from "@/components/subjects/PlanTimeline";
-import { normalizeStaticPlan, splitPlanSessions, type PlanSession } from "@/lib/subject-plan-next";
-import { SUBJECT_STATIC_PLANS, fetchStaticPlan } from "@/lib/subject-plan-static";
+import { normalizeApiPlan, splitPlanSessions, type NormalizedSubjectPlan, type PlanSession } from "@/lib/subject-plan-next";
+import { DB_FIRST_PLAN_SLUGS } from "@/lib/subject-plan-static";
+import { getSubjectPlansBulk } from "@/lib/api";
 
 type SubjectNext = {
   slug: string;
@@ -16,8 +17,9 @@ type SubjectNext = {
 
 /**
  * Ближайшее занятие по всем предметам сразу — блок вверху /academic.
- * Данные берутся из статических планов кафедр (public/content), поэтому блок
- * не зависит от расписания пользователя: «ближайшее» считается по датам плана.
+ * Планы кафедр приходят из API (/subject-plans?slugs=…, один запрос на все
+ * предметы), поэтому блок не зависит от расписания пользователя: «ближайшее»
+ * считается по датам плана. Статический JSON public/content не читается.
  */
 export default function GlobalNextSession() {
   const [next, setNext] = useState<SubjectNext | null>(null);
@@ -29,11 +31,24 @@ export default function GlobalNextSession() {
     const controller = new AbortController();
     (async () => {
       try {
-        const results = await Promise.all(
-          Object.entries(SUBJECT_STATIC_PLANS).map(async ([slug, file]) => {
-            const plan = normalizeStaticPlan(await fetchStaticPlan(file, controller.signal));
-            return { slug, plan };
-          })
+        const slugs = [...DB_FIRST_PLAN_SLUGS];
+        const res = await getSubjectPlansBulk(
+          slugs.map((slug) => ({ slug })),
+          { signal: controller.signal }
+        );
+        if (!alive || controller.signal.aborted) return;
+        if (!res?.ok) {
+          // Планы кафедр недоступны (сеть/сервер) — блок скрываем, как раньше.
+          setFailed(true);
+          setLoading(false);
+          return;
+        }
+        const items = Array.isArray(res.data?.items) ? res.data.items : [];
+        const results: Array<{ slug: string; plan: NormalizedSubjectPlan }> = items.flatMap(
+          (item: { slug?: string; plan?: unknown }) => {
+            const plan = normalizeApiPlan(item?.plan);
+            return plan ? [{ slug: String(item?.slug || plan.slug || ""), plan }] : [];
+          }
         );
         if (!alive) return;
         // Для каждого предмета берём его ближайшее занятие, затем выбираем
