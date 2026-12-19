@@ -174,11 +174,14 @@ describe("страница предмета: один уровень вклад�
     await waitFor(() => expect(screen.getByRole("heading", { name: "ЦНС" })).toBeInTheDocument());
   });
 
-  it("с последней вкладки стрелка вправо уходит на первую", async () => {
+  it("с последней вкладки стрелка вправо уходит на первую доступную", async () => {
     await mountPage();
     fireEventKey(screen.getByRole("tab", { name: "Прогресс" }), "ArrowRight");
-    await waitFor(() => expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "subject-tab-plan"));
-    expect(window.location.search).toBe("?tab=plan");
+    // У-279: в этой фикстуре у предмета нет плана/тестов/прогресса — пустые
+    // разделы disabled, поэтому «первая» = первая доступная (Занятия),
+    // а не «План». Пустые разделы по-прежнему объявляются, но не активны.
+    await waitFor(() => expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "subject-tab-lessons"));
+    expect(window.location.search).toBe("?tab=lessons");
   });
 });
 

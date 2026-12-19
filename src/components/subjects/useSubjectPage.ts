@@ -27,12 +27,12 @@ import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import { platformsForSubject } from "@/data/external-platforms";
 import { LIBRARY_FILES } from "@/lib/library";
 import {
-  ATTESTATION_SUBNAV, GROUP_DEFAULT, GROUP_OF, MATERIAL_SUBNAV, NAV_LABELS, practiceNavLabel,
+  ATTESTATION_SUBNAV, GROUP_DEFAULT, GROUP_OF, MATERIAL_SUBNAV, NAV_LABELS,
   PRACTICE_SUBNAV, TEST_SUBNAV, isTabId, navIdsFor, normalizeTab, openFailureMessage,
   type GroupId, type TabId,
 } from "@/components/subjects/tabs-config";
 import { loadSubjectAux, loadSubjectCore, SubjectNotFoundError, type Module, type Subject, type SubjectCoreLoad } from "@/components/subjects/subject-loaders";
-import { submoduleForSubject } from "@/modules/subjects";
+import { submoduleForSubject, subjectManifest, subjectTabLabel } from "@/modules/subjects";
 import { useSubjectCardSnapshot, useSubjectRouteId } from "@/components/subjects/useSubjectCardSnapshot";
 import { legacyPortalConfig } from "@/lib/portalContent";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -335,14 +335,15 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   // subject's own slug/name first so banks and linked views don't get filtered
   // by that UUID.
   const slug = resolveSubjectSlug(subject?.slug || "", subject?.name) || resolveSubjectSlug(subjectId, subject?.name);
-  const histology = slug === "histology" || /гистол.*цитол|цитол.*гистол/i.test(subject?.name || "");
-  // Подмодуль предмета берём из реестра (src/modules/subjects/registry.json).
-  // Регулярка по названию осталась запасным вариантом для предметов, которых в
-  // реестре ещё нет: раньше она одна решала, показывать ли «Структуры».
+  // У-282: источник истины для признаков предмета — манифест (У-275/У-282),
+  // а не slug-развилки. Неизвестный slug → безопасный минимум манифеста.
+  const manifest = subjectManifest(slug);
+  // Гистология — предмет-тренажёр (trainer); химия — отдельный kind в манифесте
+  // и подмодуль в реестре (registry.json покрывает неорганическую химию, чей
+  // `kind` в манифесте — question_bank).
   const subjectSubmodule = submoduleForSubject(slug);
-  const chemistry =
-    subjectSubmodule?.slug === "chemistry" ||
-    (!subjectSubmodule && /chem|хим/i.test(`${slug || ""} ${subject?.name || ""}`));
+  const histology = manifest.practice.kind === "trainer";
+  const chemistry = manifest.practice.kind === "chemistry" || subjectSubmodule?.slug === "chemistry";
   const latin = /lat|латин/i.test(`${slug || ""} ${subject?.name || ""}`) && !chemistry;
   const english =
     /engl|иностран/i.test(`${slug || ""} ${subject?.name || ""}`) && !chemistry && !latin;
@@ -451,30 +452,34 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
     attestations: ClipboardList,
     progress: TrendingUp,
   };
-  // Раздел может отсутствовать у предмета (нет данных), но порядок один для
-  // всех — см. NAV_ORDER в tabs-config.
-  const navEnabled: Record<GroupId, boolean> = {
-    plan: true,
-    lessons: slug === "physiology",
-    tests: true,
-    materials: true,
-    practice: true,
-    portal: Boolean(portal || externalPlatforms.length),
-    attestations: true,
-    progress: true,
-  };
-  // B-169: набор разделов одинаков у всех предметов; navEnabled ниже решает,
-  // что показать ВНУТРИ раздела без данных.
+  // У-279: пустые разделы не кликабельны. Берём снапшот секций (У-280) — он
+  // знает, что загружено и пусто; пока загрузка не завершена — ничего не
+  // блокируем (иначе вкладки мигали бы disabled до прихода данных).
+  const ready = Boolean(coreLoad?.ready);
+  const emptySections = new Set<GroupId>();
+  if (ready) {
+    const sec = snapshot.sections;
+    if (sec.plan?.status === "empty") emptySections.add("plan");
+    if (sec.tests?.status === "empty") emptySections.add("tests");
+    if (sec.progress?.status === "empty") emptySections.add("progress");
+    const materialsSecs = [sec.lectures, sec.materials, sec.materialsRich].filter(Boolean);
+    if (materialsSecs.length === 3 && materialsSecs.every((s) => s?.status === "empty")) {
+      emptySections.add("materials");
+    }
+    // Занятия ведутся только у предметов с feature lessons (физиология) —
+    // признак из манифеста (У-282), а не slug-сравнение.
+    if (!manifest.features.lessons) emptySections.add("lessons");
+    if (!portal && externalPlatforms.length === 0) emptySections.add("portal");
+  }
+  // B-169: набор разделов одинаков у всех предметов; пустой раздел просто
+  // не кликабелен (У-279).
   const nav = navIdsFor().map((id) => ({
     id,
-    // B-168: подпись «Практики» называет её содержимое у этого предмета.
-    label:
-      id === "portal"
-        ? portal?.tabLabel || NAV_LABELS.portal
-        : id === "practice"
-          ? practiceNavLabel(slug)
-          : NAV_LABELS[id],
+    // B-168: подпись «Практики» называет её содержимое у этого предмета —
+    // из манифеста (У-282), а не из slug-развилки.
+    label: id === "portal" ? portal?.tabLabel || NAV_LABELS.portal : id === "practice" ? subjectTabLabel(slug, "practice") : NAV_LABELS[id],
     Icon: NAV_ICONS[id],
+    disabled: emptySections.has(id),
   }));
   const group = GROUP_OF[tab];
   const subnav: { id: TabId; label: string }[] =

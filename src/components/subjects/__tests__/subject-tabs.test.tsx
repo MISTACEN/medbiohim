@@ -193,3 +193,54 @@ describe("шапка и страница предмета держат конт�
     expect(page).toContain("scroll-mt-24");
   });
 });
+
+describe("У-279: пустые разделы не кликабельны", () => {
+  const DISABLED_NAV: SubjectTabItem[] = [
+    { id: "plan", label: "План", Icon: CalendarDays },
+    { id: "tests", label: "Тесты", Icon: FileQuestion, disabled: true },
+    { id: "progress", label: "Прогресс", Icon: TrendingUp },
+  ];
+
+  function DisabledHarness() {
+    const [active, setActive] = useState<GroupId>("plan");
+    return <SubjectTabs nav={DISABLED_NAV} active={active} onSelect={setActive} />;
+  }
+
+  it("пустой раздел: disabled, aria-disabled, tabindex -1, не открывается", () => {
+    render(<DisabledHarness />);
+    const disabled = screen.getByRole("tab", { name: "Тесты" });
+    expect(disabled).toBeDisabled();
+    expect(disabled).toHaveAttribute("aria-disabled", "true");
+    expect(disabled).toHaveAttribute("tabindex", "-1");
+    expect(disabled).toHaveAttribute("aria-selected", "false");
+
+    fireEvent.click(disabled);
+    // Клик ничего не открывает: План остаётся активным.
+    expect(screen.getByRole("tab", { name: "План" })).toHaveAttribute("aria-selected", "true");
+    expect(disabled).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("стрелки пропускают пустой раздел и уводят фокус", () => {
+    render(<DisabledHarness />);
+    fireEvent.keyDown(screen.getByRole("tab", { name: "План" }), { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: "Прогресс" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Прогресс" })).toHaveFocus();
+
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Прогресс" }), { key: "ArrowLeft" });
+    expect(screen.getByRole("tab", { name: "План" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("активный пустой раздел не занимает tabindex 0", () => {
+    // Тесты выбраны, но они пустые: ни одна вкладка не получает tabIndex 0
+    // (в roving tabindex активная-но-пустая не должна становиться целью Tab).
+    render(
+      <SubjectTabs
+        nav={DISABLED_NAV}
+        active="tests"
+        onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByRole("tab", { name: "Тесты" })).toHaveAttribute("tabindex", "-1");
+    expect(screen.getByRole("tab", { name: "План" })).toHaveAttribute("tabindex", "-1");
+  });
+});

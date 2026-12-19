@@ -22,7 +22,13 @@ import {
 import { nextTabIndex, tabScrollEdges, tabScrollOverflows, type ScrollEdges } from "@/components/subjects/tab-nav";
 import type { GroupId } from "@/components/subjects/tabs-config";
 
-export type SubjectTabItem = { id: GroupId; label: string; Icon: ComponentType<{ className?: string }> };
+export type SubjectTabItem = {
+  id: GroupId;
+  label: string;
+  Icon: ComponentType<{ className?: string }>;
+  /** У-279: раздел пустой — не кликабелен. */
+  disabled?: boolean;
+};
 
 /** Панель одна на все вкладки: aria-controls всегда ведёт на существующий узел. */
 export const SUBJECT_PANEL_ID = "subject-panel";
@@ -83,16 +89,38 @@ export function SubjectTabs({
     measure();
   }, [active, measure]);
 
+  // У-279: клавиатура избегает disabled (пустых) вкладок — стрелки и Home/End
+  // прыгают на ближайшую доступную, а не на пустую.
+  function nextEnabledTarget(next: number, key: string): number | null {
+    if (!nav[next]?.disabled) return next;
+    if (key === "Home") {
+      for (let i = 0; i < nav.length; i++) if (!nav[i]?.disabled) return i;
+      return null;
+    }
+    if (key === "End") {
+      for (let i = nav.length - 1; i >= 0; i--) if (!nav[i]?.disabled) return i;
+      return null;
+    }
+    const dir = key === "ArrowLeft" ? -1 : 1;
+    for (let step = 1; step < nav.length; step++) {
+      const j = (next + dir * step + nav.length * 2) % nav.length;
+      if (!nav[j]?.disabled) return j;
+    }
+    return null;
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = nextTabIndex(index, event.key, nav.length);
     if (next == null) return; // Tab/Enter/Space остаются браузеру
+    const target = nextEnabledTarget(next, event.key);
+    if (target == null) return; // все разделы пустые — ничего не открываем
     event.preventDefault();
-    const target = nav[next];
-    if (!target) return;
-    onSelect(target.id);
+    const targetItem = nav[target];
+    if (!targetItem) return;
+    onSelect(targetItem.id);
     // Фокус переезжает вместе с выбором: вкладки отрисованы всегда,
     // поэтому узел уже существует.
-    const node = typeof document !== "undefined" ? document.getElementById(subjectTabId(target.id)) : null;
+    const node = typeof document !== "undefined" ? document.getElementById(subjectTabId(targetItem.id)) : null;
     if (node instanceof HTMLElement) node.focus();
   }
 
@@ -108,7 +136,7 @@ export function SubjectTabs({
         data-overflows={overflows ? "true" : "false"}
         className="mobile-scroll-x -mx-1.5 flex flex-nowrap gap-2 overflow-x-auto p-1.5 md:flex-wrap"
       >
-        {nav.map(({ id, label: itemLabel, Icon }, index) => {
+        {nav.map(({ id, label: itemLabel, Icon, disabled }, index) => {
           const selected = active === id;
           return (
             <button
@@ -118,8 +146,12 @@ export function SubjectTabs({
               role="tab"
               aria-selected={selected}
               aria-controls={SUBJECT_PANEL_ID}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onSelect(id)}
+              aria-disabled={disabled ? "true" : undefined}
+              disabled={disabled || undefined}
+              tabIndex={selected && !disabled ? 0 : -1}
+              onClick={() => {
+                if (!disabled) onSelect(id);
+              }}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={
                 "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] " +
@@ -128,7 +160,8 @@ export function SubjectTabs({
                    же даёт 3.4–4.0:1 — берём --primary-dark и --on-primary. */
                 (selected
                   ? "border-[var(--primary)] bg-[var(--primary-dark)] text-[var(--on-primary)] shadow-sm"
-                  : "border-[var(--border)] bg-[var(--card)] text-[var(--text)] hover:bg-[var(--primary-soft)]")
+                  : "border-[var(--border)] bg-[var(--card)] text-[var(--text)]") +
+                  (disabled ? " cursor-not-allowed opacity-50" : " hover:bg-[var(--primary-soft)]")
               }
             >
               <Icon className="h-4 w-4" />
