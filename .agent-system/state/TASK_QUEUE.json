@@ -1513,7 +1513,7 @@
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 1,
-   "notes": "questions.media и JSON ссылаются на /content/...; копии в content-mirror есть; DML-миграция с бэкапом (125 строк) + замена путей"
+   "notes": "решение 19.12: вариант B′ — ключ бакета в данных, URL из env (MIGRATE-8..9)"
   },
   {
    "id": "MIGRATE-5",

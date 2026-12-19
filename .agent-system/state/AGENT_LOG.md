@@ -49,3 +49,4 @@
 | 2026-12-19 03:05 | chem_b277_text | pack-34 | munito-glm | zai-org/glm-5.3-flash (372 с) | done → 7eba29d3 | +69 text-вопросов, +15 картинок; банки 112→181; осталось 19 (14 table + 5 мультивыбор); тесты 22/22, индекс пересобран |
 | 2026-12-19 03:10 | knowledge_api + координатор | pack-35 (упал на 429 munito) | munito-glm → доделано вручную | glm-5.3-flash (520 с) | done → 44551c38 | MIGRATE-3: knowledge_shards 41 строка в прод-БД, GET /api/v1/knowledge работает, клиент API-first |
 | 2026-12-19 03:16 | diag_tests | pack-32 | додекабрябезлимит2 | glm-5.3-flash-free (2902 с) | done → d4d47358 | тесты диагностикума 21/21, trainers 124/124 |
+| 2026-12-19 22:42 | static_audit | pack-36 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1481 с) | completed | MIGRATE-8 инвентарь: 31 литерал /content/ в 15 файлах, 14 позиций без API, медиа 145+34+63+116, /library 578 файлов 133 МБ, план 8 шагов → docs/architecture/STATIC-FREE-PLAN-2026-12-19.md |
