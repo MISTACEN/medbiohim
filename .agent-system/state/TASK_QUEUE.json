@@ -456,14 +456,14 @@
    "title": "Перевести банк/билеты/тесты/практику на @/lib/question-types",
    "kind": "refactor",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-76 частично: алиасы multiple_choice, answers.ts, admin/tests-hub/model → @/lib/question-types; остаток — pack-85"
+   "notes": "pack-85: isChoiceQuestion/practice/model.ts, questions/bank-kind.ts, SubjectQuestionBank, test-prep/view.ts → resolveQuestionType; 3 новых теста; vitest 67 файлов/349; KINDS оставлены как API-контракт; остаток (admin tests-hub, AnswerTypeEditor, university/import) → У-520b"
   },
   {
    "id": "У-521",
@@ -708,28 +708,28 @@
    "title": "Мобильный набор из манифеста, /tests отсутствует, скролл 360px",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-72 частично: /tests в MORE_NAV + тест паритета (17fdeb42); скролл 360px — доделывает pack-85"
+   "notes": "pack-85: скролл 360px уже закрыт (globals.css html overflow-x:hidden ≤1023, body/main clip); координатор исправил globals.css:756 — литеральные \\n → строки: .schedule-month-layout > *{min-width:0} и overflow:hidden снова работают"
   },
   {
    "id": "У-115",
    "title": "Длинные фильтры в select/шит, мёртвый .app-shell",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-73 (munito-glm)"
+   "notes": "pack-85: .app-shell удалён из globals.css (rg app-shell → пусто); длинные значения фильтров — truncate+title в 5 местах (TestsHub, QuestionFilters, PracticeFilters, BankQuestions)"
   },
   {
    "id": "У-116",
@@ -1934,6 +1934,20 @@
    "source": "pack-82 20.12",
    "attempts": 0,
    "notes": "импорты 11–15.12.2026: 12-15 → 428, 12-12 → 254, 12-11 → 55, 11-17 → 1; смежно: гистология 200 живых с темой без module_id, физиология 3"
+  },
+  {
+   "id": "У-520b",
+   "title": "У-520 остаток: словари типов в админке/импорте (tests-hub model, AnswerTypeEditor, university/import)",
+   "kind": "refactor",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-85 20.12",
+   "attempts": 0,
+   "notes": "useTestQuestions.ts:133,146; TestQuestionModal.tsx:94,97 (mcq/multiple/short); AnswerTypeEditor.tsx:27-35,86-108,149 (TYPE_LABELS); university/import/model.ts:132,154-155 (conformity нет в реестре); менять осторожно — контракт с БД/разбором импорта"
   }
  ]
 }
