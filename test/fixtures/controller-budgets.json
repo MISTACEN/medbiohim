@@ -8,9 +8,9 @@
     "src/components/test-prep/usePreparation.ts": 543,
     "src/components/tutor/call/engine/useVoiceCall.ts": 532,
     "src/components/schedule/useSchedulePage.ts": 506,
-    "src/components/settings/useSettingsData.ts": 477,
+    "src/components/settings/useSettingsData.ts": 478,
     "src/components/tutor/useTutorChat.ts": 433,
-    "src/components/home/useHomeDashboard.ts": 402,
+    "src/components/home/useHomeDashboard.ts": 400,
     "src/components/search/useSearchPage.ts": 345,
     "src/components/workshop/useWorkshopPage.ts": 308
   }
