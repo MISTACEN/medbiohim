@@ -588,5 +588,100 @@
    "reason": "нарезка пустая (аудит 2026-12-02)",
    "file": "t3.13-p90-q54.webp"
   }
- ]
+ ],
+ "audit_2026_12_20": {
+  "task": "pack-84 (У-034 + У-080)",
+  "doc": "docs/CHEM-OPEN-QUESTIONS-2026-12-20.md",
+  "checked": "2026-12-20",
+  "db_touched": false,
+  "source": "read-only SELECT 2026-12-20, public.questions (chemistry_organic_physical); снимок .tmp/chem-eyes-20261216/questions.json",
+  "open_audit": {
+   "draft_open": 198,
+   "answer_present": 198,
+   "answer_kind": {
+    "text": 159,
+    "number": 34,
+    "see_figure": 5
+   },
+   "groups": {
+    "text_answer_can_explain": 160,
+    "need_figure_variant_number": 35,
+    "answer_only_key_figure": 3
+   },
+   "need_figure_split": {
+    "total": 61,
+    "open": 35,
+    "mcq": 26
+   },
+   "explanation_in_db": {
+    "chem_part1_open": 1,
+    "dvgmu_2016_p1_copies": 28
+   },
+   "media_in_db": {
+    "chem_part1_open": 40,
+    "dvgmu_2016_p1_copies": 38
+   },
+   "published_dvgmu_copies": 100
+  },
+  "u080": {
+   "status": "needsFigure",
+   "key_fragment": {
+    "file": "docs/methodichki/metodichka-1-zadaniya/img/m1-p115-otv48.png",
+    "public": "public/library/chem-methodichka/m1-p115-otv48.webp",
+    "what": "рисунок-эталон из ключа (стр. 115): три проекции Ньюмена для заданий 48, 49, 50",
+    "usable_as_question_media": false,
+    "why": "это ответ, а не условие; на карточке вопроса media показывается до ответа — прикрепление раскроет эталон"
+   },
+   "questions": [
+    {
+     "source_key": "dvgmu-2016-p1-3.1:48",
+     "id": "2c331a8b-909c-47ac-acf7-e6592f3d6cc1",
+     "theme": "3.1",
+     "printedNumber": 48,
+     "draft_key": "chem-part1-t3_1-q026",
+     "status": "needsFigure",
+     "db": {
+      "type": "open",
+      "is_published": true,
+      "archived": false,
+      "media": 0,
+      "explanation": false
+     },
+     "reason": "условия-рисунка в сборнике нет (задание «нарисуйте проекционную формулу»); эталон дан рисунком в ключе; в банках mc-chem*.json вопроса нет — только БД"
+    },
+    {
+     "source_key": "dvgmu-2016-p1-3.1:49",
+     "id": "06ba230a-15f4-48e6-9165-72bf9c22b05b",
+     "theme": "3.1",
+     "printedNumber": 49,
+     "draft_key": "chem-part1-t3_1-q027",
+     "status": "needsFigure",
+     "db": {
+      "type": "open",
+      "is_published": true,
+      "archived": false,
+      "media": 0,
+      "explanation": false
+     },
+     "reason": "то же, что 3.1:48"
+    },
+    {
+     "source_key": "dvgmu-2016-p1-3.1:50",
+     "id": "3f7a2c2e-46e5-461f-b8e8-2d230ea7c448",
+     "theme": "3.1",
+     "printedNumber": 50,
+     "draft_key": "chem-part1-t3_1-q028",
+     "status": "needsFigure",
+     "db": {
+      "type": "open",
+      "is_published": false,
+      "archived": true,
+      "media": 0,
+      "explanation": true
+     },
+     "reason": "снят с публикации 2026-12-13; explanation: «В ключе ответ дан рисунком (проекция Ньюмена); рисунок вырезан из скана и приложен к заданию», но media пуст — рисунок к вопросу не прикреплён"
+    }
+   ]
+  }
+ }
 }
