@@ -118,7 +118,7 @@ test("нераспарсенная формула получает ошибку 
 });
 
 test("формула с элементом вне MASSES даёт zero-mass", () => {
-  const palladium = checkFormula("Pd");
+  const palladium = checkFormula("Og");
   assert.equal(palladium.ok, false);
   assert.ok(issueTypes(palladium).includes("zero-mass"));
   assert.equal(palladium.mass, 0);

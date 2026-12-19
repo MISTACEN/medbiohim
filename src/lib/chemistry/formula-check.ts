@@ -320,6 +320,8 @@ function decideCandidate(rawToken: string): CandidateDecision | null {
   const raw = trimProseBrackets(rawToken);
   if (raw.length < 2 || raw.length > 48) return null;
   if (NOT_FORMULAS.has(raw)) return null;
+  // ПМР-интегралы вида «(3H)», «(2H+2H)» — не формулы (У-751b, pack-67).
+  if (/^\(\d+H(\+\d+H)?\)$/.test(raw)) return null;
   // Идентификаторы и диапазоны вида «II-52», «B34-7» — не формулы.
   if (/[0-9][-–][0-9]/.test(raw)) return null;
   // Надстрочная цифра в начале — изотопная метка (⁷O), не брутто-формула.
@@ -447,8 +449,8 @@ export function valenceWarning(elements: Record<string, number>, charge = 0): st
   return null;
 }
 
-const TOKEN_CHARS = /[A-Za-zА-Яа-яЁё0-9₀-₉⁰-⁹⁺⁻()[\]]/;
-const NEXT_TOKEN_CHAR = /[A-Za-zА-Яа-яЁё0-9₀-₉⁰-⁹([]/;
+const TOKEN_CHARS = /[A-Za-zА-Яа-яЁё0-9₀-₉⁰-⁹¹²³⁺⁻()[\]]/;
+const NEXT_TOKEN_CHAR = /[A-Za-zА-Яа-яЁё0-9₀-₉⁰-⁹¹²³([]/;
 
 /**
  * Извлекает из текста токены, похожие на химические формулы.
