@@ -2453,22 +2453,6 @@
       "uploaded_at": "2026-11-30T09:16:57.313Z"
     },
     {
-      "path": "public/content/portals/figures/chem-p1/t1.2-p10-q15.webp",
-      "storage_path": "content/portals/figures/chem-p1/t1.2-p10-q15.webp",
-      "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.2-p10-q15.webp",
-      "size": 26798,
-      "sha1": "1a91f651d22a43a8f31dabefde728b44376f1ea3",
-      "uploaded_at": "2026-11-30T09:16:57.313Z"
-    },
-    {
-      "path": "public/content/portals/figures/chem-p1/t1.2-p10-q17.webp",
-      "storage_path": "content/portals/figures/chem-p1/t1.2-p10-q17.webp",
-      "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.2-p10-q17.webp",
-      "size": 74228,
-      "sha1": "b3f3bc55ea4bd5f6f52f2a725eff5509c28769c5",
-      "uploaded_at": "2026-11-30T09:16:57.313Z"
-    },
-    {
       "path": "public/content/portals/figures/chem-p1/t1.3-p14-q18-19.webp",
       "storage_path": "content/portals/figures/chem-p1/t1.3-p14-q18-19.webp",
       "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t1.3-p14-q18-19.webp",
@@ -3122,14 +3106,6 @@
       "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p58-q36-37.webp",
       "size": 8560,
       "sha1": "4911a05774d171b8d42dba62db46de292faf5475",
-      "uploaded_at": "2026-11-30T09:16:57.313Z"
-    },
-    {
-      "path": "public/content/portals/figures/chem-p1/t3.7-p59-q42-formulas.webp",
-      "storage_path": "content/portals/figures/chem-p1/t3.7-p59-q42-formulas.webp",
-      "url": "https://gnobvyjywtqbdfeejxmf.supabase.co/storage/v1/object/public/content-mirror/content/portals/figures/chem-p1/t3.7-p59-q42-formulas.webp",
-      "size": 35162,
-      "sha1": "8c38d654298eb24e3424d927228405e0bc7be0ba",
       "uploaded_at": "2026-11-30T09:16:57.313Z"
     },
     {
