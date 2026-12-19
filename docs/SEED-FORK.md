@@ -142,6 +142,7 @@ Read-only: считает файлы репозитория и делает `SEL
   `sync_organic_plan` правит ещё и статический JSON в репозитории;
   `upload_library` удаляет строки `materials` для цельных атласов перед
   регистрацией частей.
+- **Лабораторные (`lab_templates`)**: в сиде шаблоны лежат в `data/labs/lab-templates.json` и размечены только `biochemistry` (4 — химия), `physiology` (5), `histology` (4); слагов химии в `subject_area` нет. `GET /labs/templates?subject=` принимает slug предмета и маппит `chemistry`, `organic_chemistry`, `inorganic_chemistry`, `chemistry_organic_physical` → `biochemistry` (`workers/api/src/routes/labs/01-templates.ts`), остальные значения — как есть.
 - **`import_probability_exam`** читает файлы относительно текущего каталога —
   запускайте сид через `npm run seed` / `node tools/seed/run.mjs` из корня
   репозитория (оркестратор выставляет `cwd` = корень).

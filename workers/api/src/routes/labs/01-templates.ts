@@ -4,12 +4,34 @@ import { MISSING_RELATION, labsQuery } from "./shared";
 
 import type { LabsRouter } from "./types";
 
+/**
+ * У-040b: в карточке предмета в `/labs/templates?subject=` уходит slug предмета
+ * (`chemistry`, `organic_chemistry`, `inorganic_chemistry`,
+ * `chemistry_organic_physical`), а `lab_templates.subject_area` допускает только
+ * `physiology|biochemistry|histology|anatomy|pharmacology` (check в
+ * 20261213120000_labs_public_tables.sql). Шаблоны химии заведены как
+ * `biochemistry`, поэтому фильтр по слагу химии возвращал 0 — маппим слаги
+ * химии в `biochemistry`, остальные значения пропускаем как есть.
+ */
+export const CHEMISTRY_SUBJECT_SLUGS: readonly string[] = [
+  "chemistry",
+  "organic_chemistry",
+  "inorganic_chemistry",
+  "chemistry_organic_physical",
+];
+
+export function resolveLabSubjectArea(subject: string | null | undefined): string | undefined {
+  const slug = String(subject ?? "").trim();
+  if (!slug) return undefined;
+  return CHEMISTRY_SUBJECT_SLUGS.includes(slug.toLowerCase()) ? "biochemistry" : slug;
+}
+
 export function registerTemplateRoutes(labs: LabsRouter) {
 labs.get("/templates", requireAuth, async (c) => {
   const rid = requestId();
   
   try {
-    const subject = c.req.query("subject");
+    const subject = resolveLabSubjectArea(c.req.query("subject"));
     const difficulty = c.req.query("difficulty");
     
     if (difficulty && !['beginner', 'intermediate', 'advanced'].includes(difficulty)) {
