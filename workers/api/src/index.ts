@@ -25,6 +25,7 @@ import groups from "./routes/groups";
 import schedule from "./routes/schedule";
 import scheduleIcal from "./routes/schedule-ical";
 import scheduleFeed from "./routes/schedule-feed";
+import scheduleResolve from "./routes/schedule-resolve";
 import lessonPlan from "./routes/lesson-plan";
 import curriculum from "./routes/curriculum";
 import homework from "./routes/homework";
@@ -234,6 +235,8 @@ v1.route("/groups", studentOnly(groups));
 v1.route("/schedule", gatedModule("schedule", schedule));
 v1.route("/schedule", gatedModule("schedule", scheduleIcal));
 v1.route("/schedule", gatedModule("schedule", scheduleFeed));
+// У-465: резолвер группы для старосты — без moduleGate (иначе teacher/староста 403)
+v1.route("/cohort", scheduleResolve);
 v1.route("/lesson-plan", studentOnly(lessonPlan));
 v1.route("/curriculum", studentOnly(curriculum));
 // Alias: some clients call /plans — map to curriculum (avoid 501)

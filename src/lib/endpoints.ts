@@ -409,7 +409,7 @@ export const endpoints = {
     schedule: (): string => "/admin/schedule",
     scheduleImport: (): string => "/admin/schedule/import",
     // Резолвер когорты (Блок 5): «МБХ 201» → стабильная группа по году поступления.
-    scheduleResolveGroup: (label: string): string => withQuery("/admin/schedule/resolve-group", "label=" + encodeURIComponent(label)),
+    scheduleResolveGroup: (label: string): string => withQuery("/cohort/resolve-group", "label=" + encodeURIComponent(label)),
     // Блок 1 бэклога: Workshop → банк вопросов (draft/convert/reject).
     workshopQuestionDraft: (id: string): string => `/admin/workshop-questions/${enc(id)}/draft`,
     workshopQuestionConvert: (id: string): string => `/admin/workshop-questions/${enc(id)}/convert`,
