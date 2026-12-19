@@ -14,6 +14,8 @@
  * ссылки можно показывать без запроса к API.
  */
 
+import { mediaUrl } from "./media-url";
+
 export type ManualLink = { title: string; href: string };
 
 export type LectureLink = { id: string; title: string; href: string };
@@ -29,31 +31,31 @@ export type QuestionLinkInput = {
 export const COLLOQUIUM_MANUALS: Record<string, ManualLink> = {
   vozbudimye: {
     title: "Вводное занятие. Физиология возбудимых систем",
-    href: "/library/physiology/vozbudimye-sistemy.docx",
+    href: mediaUrl("/library/physiology/vozbudimye-sistemy.docx"),
   },
   cns: {
     title: "Физиология ЦНС",
-    href: "/library/physiology/cns.doc",
+    href: mediaUrl("/library/physiology/cns.doc"),
   },
   krov: {
     title: "Физиология крови и эндокринной системы",
-    href: "/library/physiology/krov-endokrin.doc",
+    href: mediaUrl("/library/physiology/krov-endokrin.doc"),
   },
   dyhanie: {
     title: "Физиология дыхания и выделения",
-    href: "/library/physiology/dyhanie-vydelenie.doc",
+    href: mediaUrl("/library/physiology/dyhanie-vydelenie.doc"),
   },
   pishchevarenie: {
     title: "Физиология пищеварения и обмена веществ",
-    href: "/library/physiology/pishchevarenie-obmen.docx",
+    href: mediaUrl("/library/physiology/pishchevarenie-obmen.docx"),
   },
   serdce: {
     title: "Физиология системы кровообращения",
-    href: "/library/physiology/serdce-sosudistaya.doc",
+    href: mediaUrl("/library/physiology/serdce-sosudistaya.doc"),
   },
   sensornye: {
     title: "Сенсорные системы и ВНД",
-    href: "/library/physiology/sensornye-vnd.doc",
+    href: mediaUrl("/library/physiology/sensornye-vnd.doc"),
   },
 };
 

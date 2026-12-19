@@ -19,13 +19,14 @@ import { markLectureQuizSolved, readLectureProgress, readBlockProgress, setBaseD
 import { splitLectureBlocks } from "@/lib/lectureProgress";
 // У-382: тяжёлые блоки грузятся по требованию (ленивые обёртки — отдельный модуль).
 import { ExamModePanel, LeukocyteDifferentialTrainer } from "@/components/lectures/lazy-blocks";
+import { mediaHtml, mediaMarkdown, mediaUrl } from "@/lib/media-url";
 
 type KatexApi = { render: (tex: string, el: HTMLElement, opts: object) => void };
 type MermaidApi = { initialize: (opts: object) => void; run: (opts: object) => Promise<void> };
 
-function winLibs(): { katex?: KatexApi; mermaid?: MermaidApi } {
-  return window as unknown as { katex?: KatexApi; mermaid?: MermaidApi };
-}
+/** Markdown → HTML лекции; локальные картинки переводятся на базу медиа (пустой env — как есть). */
+const mdHtml = (md: string) => mediaHtml(mdToHtml(mediaMarkdown(md)));
+function winLibs(): { katex?: KatexApi; mermaid?: MermaidApi } { return window as unknown as { katex?: KatexApi; mermaid?: MermaidApi }; }
 
 type ChartSpec = {
   type?: string;
@@ -34,7 +35,6 @@ type ChartSpec = {
   values?: number[];
   unit?: string;
 };
-
 
 type FoldSection = { title: string; md: string };
 
@@ -174,7 +174,7 @@ function ImageBlock({ raw }: { raw: string }) {
         if (cardResult.ok) setCard(cardResult.data?.item || null);
       });
     } else {
-      setResolvedUrl(data.url || null);
+      setResolvedUrl(data.url ? mediaUrl(data.url) || null : null);
       if (!data.url) setFailed(true);
     }
     return () => { cancelled = true; };
@@ -321,7 +321,7 @@ function AlgoCard({ raw, lectureId }: { raw: string; lectureId?: string }) {
 
 function DeepCard({ raw }: { raw: string }) {
   const [html, setHtml] = useState("");
-  useEffect(() => { setHtml(mdToHtml(raw)); }, [raw]);
+  useEffect(() => { setHtml(mdHtml(raw)); }, [raw]);
   return (
     <section className="my-6 overflow-hidden rounded-2xl border-2 border-violet-300 bg-violet-50/70 shadow-sm dark:border-violet-500/40 dark:bg-violet-500/10">
       <div className="border-b border-violet-200 bg-white/60 px-4 py-3 dark:border-violet-500/30 dark:bg-transparent">
@@ -388,7 +388,7 @@ export function LectureRenderer({ markdown, html, lectureId, activeBlock }: {
   // Markdown — единый источник рендера: и редактор, и страница студента
   // показывают один и тот же разбор. HTML остаётся фолбэком для старых импортов.
   const safeHtml = useMemo(
-    () => (!markdown || !markdown.trim()) && html ? sanitizeLectureHtml(html) : "",
+    () => (!markdown || !markdown.trim()) && html ? mediaHtml(sanitizeLectureHtml(html)) : "",
     [markdown, html]
   );
   // Some content-import paths stored Markdown with one extra escaping layer
@@ -534,7 +534,7 @@ export function LectureRenderer({ markdown, html, lectureId, activeBlock }: {
   const singleGroup = showSingle ? pageBlocks[activeBlock as number] : null;
   function renderPart(p: (typeof parts)[number], key: string) {
     if (p.kind === "md") {
-      return <div key={key} className="prose prose-slate max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: mdToHtml(p.content) }} />;
+      return <div key={key} className="prose prose-slate max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: mdHtml(p.content) }} />;
     }
     if (p.kind === "chart") {
       try {
@@ -627,7 +627,7 @@ export function LectureRenderer({ markdown, html, lectureId, activeBlock }: {
             const inner = (
               <>
                 {g.md.trim() ? (
-                  <div className="prose prose-slate max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: mdToHtml(g.md) }} />
+                  <div className="prose prose-slate max-w-none dark:prose-invert" dangerouslySetInnerHTML={{ __html: mdHtml(g.md) }} />
                 ) : null}
                 {g.blocks.map((p, pi) => renderPart(p, gi + "-" + pi))}
               </>

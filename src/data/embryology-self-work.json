@@ -1831,7 +1831,7 @@
     "electronograms": [
       {
         "id": "ec-sperm",
-        "imageUrl": "/library/lectures/gistologiya/elektronogrammy/13-spermatozoid.png",
+        "imageUrl": "/library/lectures/gistologiya/elektronogrammy/13-spermatozoid.jpg",
         "caption": "Электронограмма. Сперматозоид",
         "prompt": "Определите половую клетку на электронограмме и подпишите структуры 1–9.",
         "labels": [
@@ -1914,7 +1914,7 @@
       },
       {
         "id": "ec-ovum",
-        "imageUrl": "/library/lectures/gistologiya/elektronogrammy/12-yajcekletka.png",
+        "imageUrl": "/library/lectures/gistologiya/elektronogrammy/12-yajcekletka.jpg",
         "caption": "Электронограмма. Яйцеклетка",
         "prompt": "Определите половую клетку на электронограмме и подпишите структуры 1–8.",
         "labels": [

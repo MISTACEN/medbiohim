@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpen, Loader2, Search, X } from "lucide-react";
 import { LectureRenderer } from "@/components/lectures/LectureRenderer";
 import { loadLectureSet, type PortalLectureSet } from "@/lib/portalContent";
+import { mediaHtml } from "@/lib/media-url";
 import { normalizeLectureTitle } from "@/shared/lectures/lecture-title";
 
 type LectureSetId = "bio" | "math" | "chem" | "chem-organic" | "phys" | "latin" | "english" | "history" | "hist";
@@ -169,7 +170,7 @@ export default function ArchiveLectures({ setId, sets }: Props) {
           ) : (
             <div className="mb-3" />
           )}
-          <LectureRenderer markdown="" html={active.html} />
+          <LectureRenderer markdown="" html={mediaHtml(active.html)} />
         </article>
       )}
     </section>

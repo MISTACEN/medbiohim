@@ -8,6 +8,8 @@
  * список файлов не расходился в двух местах.
  */
 
+import { mediaUrl } from "./media-url";
+
 export type LibraryFile = {
   title: string;
   href: string;
@@ -18,14 +20,14 @@ export type LibraryFile = {
 };
 
 export const LIBRARY_FILES: LibraryFile[] = [
-  { title: "Вводное занятие. Физиология возбудимых систем", href: "/library/physiology/vozbudimye-sistemy.docx", type: "Word · практические занятия", subject: "Физиология", subject_slug: "physiology" },
-  { title: "Физиология ЦНС", href: "/library/physiology/cns.doc", type: "Word · практические работы и самоподготовка", subject: "Физиология", subject_slug: "physiology" },
-  { title: "Физиология крови и эндокринной системы", href: "/library/physiology/krov-endokrin.doc", type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
-  { title: "Физиология системы кровообращения", href: "/library/physiology/serdce-sosudistaya.doc", type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
-  { title: "Физиология дыхания и выделения", href: "/library/physiology/dyhanie-vydelenie.doc", type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
-  { title: "Физиология пищеварения и обмена веществ", href: "/library/physiology/pishchevarenie-obmen.docx", type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
-  { title: "Сенсорные системы и ВНД", href: "/library/physiology/sensornye-vnd.doc", type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
-  { title: "Агаджанян Н.А. Основы физиологии человека, том 1", href: "/library/physiology/agadzhanyan-fiziologiya-t1.pdf", type: "PDF · учебник", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Вводное занятие. Физиология возбудимых систем", href: mediaUrl("/library/physiology/vozbudimye-sistemy.docx"), type: "Word · практические занятия", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Физиология ЦНС", href: mediaUrl("/library/physiology/cns.doc"), type: "Word · практические работы и самоподготовка", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Физиология крови и эндокринной системы", href: mediaUrl("/library/physiology/krov-endokrin.doc"), type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Физиология системы кровообращения", href: mediaUrl("/library/physiology/serdce-sosudistaya.doc"), type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Физиология дыхания и выделения", href: mediaUrl("/library/physiology/dyhanie-vydelenie.doc"), type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Физиология пищеварения и обмена веществ", href: mediaUrl("/library/physiology/pishchevarenie-obmen.docx"), type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Сенсорные системы и ВНД", href: mediaUrl("/library/physiology/sensornye-vnd.doc"), type: "Word · методичка", subject: "Физиология", subject_slug: "physiology" },
+  { title: "Агаджанян Н.А. Основы физиологии человека, том 1", href: mediaUrl("/library/physiology/agadzhanyan-fiziologiya-t1.pdf"), type: "PDF · учебник", subject: "Физиология", subject_slug: "physiology" },
 ];
 
 /* —— Матчинг запроса ——

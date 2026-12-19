@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { Check, Circle, Loader2, Printer, TriangleAlert } from "lucide-react";
+import { mediaUrl } from "@/lib/media-url";
 
 export type Electronogram = {
   n: number;
@@ -43,8 +44,8 @@ function EmImage({ file, alt, width, height, sizes, className }: { file: string;
 }
 
 export function emSrc(file: string): string {
-  if (/\.svg$/i.test(file)) return `/study/img/${file}`;
-  return `/study/img/${file.replace(/\.png$/i, ".jpg")}`;
+  const name = /\.svg$/i.test(file) ? file : file.replace(/\.png$/i, ".jpg");
+  return mediaUrl(`study/img/${name}`);
 }
 
 function readKnow(): Record<string, boolean> {

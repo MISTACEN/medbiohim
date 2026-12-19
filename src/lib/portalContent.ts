@@ -201,6 +201,7 @@ export function legacyTestFeedAvailable(slug?: string | null): boolean {
 
 import { fetchContentJson } from "./content-json";
 import { fetchTestBank, fetchTestsCatalog, loadCollection, restoreCollectionPayload } from "./collectionContent";
+import { mediaUrl } from "./media-url";
 
 export { restoreCollectionPayload };
 
@@ -283,7 +284,7 @@ function mapLegacyQuestion(q: any): PortalMcQuestion | null {
     ? q.answer_indexes.map(Number).filter(Number.isInteger)
     : [];
   const answer = typeof q?.answer === "string" ? q.answer : "";
-  const media = Array.isArray(q?.media) && q.media[0]?.url ? String(q.media[0].url) : undefined;
+  const media = Array.isArray(q?.media) && q.media[0]?.url ? mediaUrl(String(q.media[0].url)) || undefined : undefined;
   const selfCheck = q?.answer_status === "missing" || q?.has_answer === false;
   if (selfCheck) {
     return {

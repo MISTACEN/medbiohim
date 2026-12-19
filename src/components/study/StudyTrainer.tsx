@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Check, Clock, Loader2, RotateCcw, TriangleAlert } from "lucide-react";
 import { krGrade } from "@/lib/study/plan";
+import { mediaUrl } from "@/lib/media-url";
 import { readJson } from "@/components/study/study-hub-model";
 import { loadCollection } from "@/lib/collectionContent";
 type Em = { n: number; id: string; name: string; file: string; labels: string; theory: string };
@@ -25,14 +26,12 @@ type RunItem = { q: Question; correct: boolean | null };
 type Run = { items: RunItem[]; index: number; kr: boolean; left: number; phase: Phase; byTimer: boolean; emRating: "full" | "base" | "none" | null; emIndex: number | null };
 
 const LS_PREFIX = "study.trainer.";
-const emImage = (file: string) => `/study/img/${file.replace(/\.png$/i, ".jpg")}`;
+const emImage = (file: string) => mediaUrl(`study/img/${file.replace(/\.png$/i, ".jpg")}`);
 
 function writeJson(key: string, value: unknown) {
   try {
     localStorage.setItem(LS_PREFIX + key, JSON.stringify(value));
-  } catch {
-    /* приватный режим — прогресс просто не сохранится */
-  }
+  } catch { /* приватный режим — прогресс просто не сохранится */ }
 }
 
 function shuffle<T>(items: T[]): T[] {

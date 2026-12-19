@@ -10,6 +10,7 @@ import {
   type PortalMcIndexEntry,
   type PortalMcQuestion,
 } from "@/lib/portalContent";
+import { mediaUrl } from "@/lib/media-url";
 
 function normalizeAnswer(value: string) {
   return value
@@ -199,7 +200,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                     <h3 className="font-semibold text-slate-800">{qi + 1}. {q.text}</h3>
                     {q.image && (
                       <img
-                        src={q.image}
+                        src={mediaUrl(q.image)}
                         alt={`Иллюстрация к вопросу ${qi + 1}`}
                         width={q.imageWidth}
                         height={q.imageHeight}

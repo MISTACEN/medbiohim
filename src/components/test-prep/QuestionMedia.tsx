@@ -9,6 +9,7 @@
  */
 
 import Image from "next/image";
+import { mediaUrl } from "@/lib/media-url";
 
 export type QuestionMediaItem = {
   url?: string;
@@ -28,7 +29,7 @@ export function QuestionMedia({ media, className }: { media?: QuestionMediaItem[
       {items.map((item, index) => (
         <figure key={index} className="overflow-hidden rounded-xl border border-[var(--border)] bg-white">
           <Image
-            src={String(item.url)}
+            src={mediaUrl(item.url)}
             alt={String(item.alt || item.label || "Рисунок к вопросу")}
             width={Number(item.width) || 1000}
             height={Number(item.height) || 700}
