@@ -402,10 +402,18 @@ app.onError((err, c) => {
 // продолжают видеть приложение), а воркер получает ещё и cron-обработчик.
 const appWithCron = Object.assign(app, {
   async scheduled(
-    _controller: ScheduledController,
+    controller: ScheduledController,
     env: Env,
     ctx: ExecutionContext
   ): Promise<void> {
+    // У-650: в wrangler.toml два триггера — ночной «17 3 * * *» (суточные джобы)
+    // и почасовой «17 * * * *» (напоминания о ДЗ). Cloudflare вызывает scheduled
+    // отдельно на каждый сработавший cron; пустой controller.cron (ручной вызов
+    // в тестах/локалке) гоняет всё, как раньше.
+    const cron = controller?.cron || "";
+    const isNightly = cron === "" || cron === "17 3 * * *";
+    const isHourly = cron === "" || cron === "17 * * * *";
+    if (isNightly) {
     ctx.waitUntil(
       (async () => {
         // Импорт внутри обработчика: код удаления не грузится на каждый запрос.
@@ -446,6 +454,18 @@ const appWithCron = Object.assign(app, {
         console.log("[exam-agent] результат", JSON.stringify(result));
       })()
     );
+    }
+    if (isHourly) {
+      ctx.waitUntil(
+        (async () => {
+          // У-650: напоминания о ДЗ и «догоняющие» in-app уведомления kind=homework.
+          // Джоба идемпотентна по payload.key — повтор тика не дублирует.
+          const { runHomeworkReminderSweep } = await import("./jobs/homework-reminders");
+          const result = await runHomeworkReminderSweep(env);
+          console.log("[homework-reminders] результат", JSON.stringify(result));
+        })()
+      );
+    }
   },
 });
 

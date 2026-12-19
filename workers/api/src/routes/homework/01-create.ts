@@ -4,6 +4,7 @@ import { smartPasteParse } from "../../lib/smart-paste";
 
 import { UUID, relation, notifyGroupNewHomework } from "./shared";
 import { buildPersonalStatuses, withPersonalStatus } from "./personal-status";
+import { notifyHomeworkAssigned } from "../../lib/notifications";
 
 import type { HomeworkRouter } from "./types";
 
@@ -153,6 +154,9 @@ homework.post("/", requireAuth, async (c) => {
     if (data && data.group_id) {
       // FA1: уведомление группы — вне основного ответа.
       try { notifyGroupNewHomework(c.env, c.executionCtx, data as any, db); } catch { /* не влияет на ответ */ }
+      // У-650: in-app kind=homework участникам группы сразу при создании ДЗ
+      // (дедуп по payload.key — почасовая джоба не продублирует).
+      try { await notifyHomeworkAssigned(db, data as any, { actorId: user.id }); } catch { /* не влияет на ответ */ }
     }
     return c.json(ok({ item: data }, rid), 201);
   } catch (error) {

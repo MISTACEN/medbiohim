@@ -1,6 +1,7 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
+import { notifyJoinRequestStarostas } from "../../lib/notifications";
 import { err } from "./shared";
 
 import type { Block8Router } from "./types";
@@ -90,12 +91,29 @@ block8.post("/invites/:token/join", requireAuth, async (c) => {
         .update({ status: "pending", decided_by: null, decided_at: null, invite_id: row.id, created_at: new Date().toISOString() })
         .eq("id", (existing as any).id);
       if (updateError) throw updateError;
+      // У-650: переоткрытая заявка — старосте(ам) новое in-app уведомление.
+      try {
+        await notifyJoinRequestStarostas(service, {
+          groupId: row.group_id,
+          requestId: String((existing as any).id),
+          applicantId: userId,
+        });
+      } catch { /* не влияет на ответ */ }
       return c.json(ok({ status: "pending", created: false }, rid), 200);
     }
-    const { error: insertError } = await service
+    const { data: createdRequest, error: insertError } = await service
       .from("group_join_requests")
-      .insert({ group_id: row.group_id, user_id: userId, invite_id: row.id, status: "pending" });
+      .insert({ group_id: row.group_id, user_id: userId, invite_id: row.id, status: "pending" })
+      .select("id")
+      .maybeSingle();
     if (insertError) throw insertError;
+    try {
+      await notifyJoinRequestStarostas(service, {
+        groupId: row.group_id,
+        requestId: createdRequest?.id ? String(createdRequest.id) : null,
+        applicantId: userId,
+      });
+    } catch { /* не влияет на ответ */ }
     await service.from("group_invites").update({ uses: Number(row.uses || 0) + 1 }).eq("id", row.id);
     return c.json(ok({ status: "pending", created: true }, rid), 201);
   } catch (joinError) {
