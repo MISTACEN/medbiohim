@@ -1156,28 +1156,28 @@
    "title": "Судьба 5 вопросов mc-orgchem-chem-kinetics без module_id",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-11: topic=Физхимия, module_id NULL; план CHEM-SUBJECT-CLEANUP-PLAN-2026-12-02 — UPDATE не нужны; проверить на проде | wave9"
+   "notes": "pack-82: 5 вопросов mc-orgchem-chem-kinetics уже имеют module_id 3dfb946f-… (topic 8d5fc4a3…); старое «module_id NULL» устарело; блок 1 черновика 0 строк"
   },
   {
    "id": "У-084",
    "title": "Сверить module_id: 1147 vs 738/1152",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-11: цифра не воспроизводится; пересчитать count по прод-БД (scripts/backfill_topics.sql — только topic) | wave9"
+   "notes": "pack-82: химия 67f64120: живых 2091 = 1348 module + 5 (теперь 0 после применения) + 738 без темы; счётчики 1147/1152 не воспроизводятся (~20 срезов); 738 в старых доках — «к темам»"
   },
   {
    "id": "У-039",
@@ -1920,6 +1920,20 @@
    "source": "pack-80 20.12",
    "attempts": 0,
    "notes": "проверено координатором в прод-БД: вопрос 9fd4f5fc (Установите соответствие Формула→Класс): left 1:CH₃COOH 2:CH₂(OH)-CH(OH)-CH₂(OH); answer «карбоновая кислота|спирт» — ВЕРНО (кислота, спирт); бага нет"
+  },
+  {
+   "id": "У-084b",
+   "title": "738 живых вопросов химии без темы и модуля (portal_mc:*) — маппинг на темы",
+   "kind": "content",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-82 20.12",
+   "attempts": 0,
+   "notes": "импорты 11–15.12.2026: 12-15 → 428, 12-12 → 254, 12-11 → 55, 11-17 → 1; смежно: гистология 200 живых с темой без module_id, физиология 3"
   }
  ]
 }
