@@ -463,7 +463,7 @@
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-76 (munito-glm)"
+   "notes": "pack-76 частично: алиасы multiple_choice, answers.ts, admin/tests-hub/model → @/lib/question-types; остаток — pack-85"
   },
   {
    "id": "У-521",
@@ -715,7 +715,7 @@
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-72 (munito-glm)"
+   "notes": "pack-72 частично: /tests в MORE_NAV + тест паритета (17fdeb42); скролл 360px — доделывает pack-85"
   },
   {
    "id": "У-115",
@@ -736,14 +736,14 @@
    "title": "Падежи: BankRow.tsx:55 «до 1 попыток», 12 локальных plural",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-73 (munito-glm)"
+   "notes": "pack-73: BankRow → plural, тест «1 попытка»; vitest tests/test-prep/admin 233/233"
   },
   {
    "id": "У-117",
