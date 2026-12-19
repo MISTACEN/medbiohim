@@ -51,6 +51,7 @@ import examQuestions from "./routes/exam-questions";
 import league from "./routes/league";
 import my from "./routes/my";
 import questions from "./routes/questions";
+import questionFixes from "./routes/question-fixes";
 import questionOfDay from "./routes/question-of-day";
 import questionsPractice from "./routes/questions-practice";
 import questionsConfidence from "./routes/questions-confidence";
@@ -350,6 +351,8 @@ v1.route("/attestations", gatedModule("attestations", attestations));
 v1.route("/integrations", integrations);
 v1.route("/external-platforms", externalPlatforms);
 v1.route("/questions", gatedModule("subjects", questionComments));
+// У-773: «Предложить исправление» из вопроса (POST /questions/:id/suggest-fix, GET /questions/:id/fixes).
+v1.route("/questions", gatedModule("subjects", questionFixes));
 // Блок 8: инвайт-ссылки в группы (с подтверждением старосты) + тревожная кнопка.
 v1.route("/", block8);
 // У-768: feature flags (app_flags) — GET /flags (requireAuth), GET/PATCH /admin/flags (strict admins).

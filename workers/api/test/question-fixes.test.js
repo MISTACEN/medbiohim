@@ -124,7 +124,7 @@ function fakeDb(state) {
 async function loadRoutes(state) {
   if (!state.db) state.db = fakeDb(state);
   globalThis.__MBH_FIXES__ = state;
-  const { default: routes } = await import("../src/routes/questions.ts");
+  const { default: routes } = await import("../src/routes/question-fixes.ts");
   const app = new Hono();
   app.route("/api/v1/questions", routes);
   return app;
@@ -284,15 +284,15 @@ test("GET fixes: не админу — 403, админу — 200 со списк
 });
 
 test("контракт: маршрут на месте, таблица и миграция с RLS, UI ходит через реестр", async () => {
-  const route = await source("../src/routes/questions.ts");
-  assert.match(route, /questions\.post\("\/:id\/suggest-fix", requireAuth/);
-  assert.match(route, /questions\.get\("\/:id\/fixes", requireAdmin/);
+  const route = await source("../src/routes/question-fixes.ts");
+  assert.match(route, /fixes\.post\("\/:id\/suggest-fix", requireAuth/);
+  assert.match(route, /fixes\.get\("\/:id\/fixes", requireAdmin/);
   assert.match(route, /\.from\("question_fixes"\)/);
   assert.match(route, /status: "open"/);
-  // Регистрация не требуется: роутер questions уже смонтирован в index.ts.
+  // Роутер question-fixes смонтирован в index.ts рядом с questions (бюджет файла).
   const index = await source("../src/index.ts");
-  assert.match(index, /import questions from "\.\/routes\/questions"/);
-  assert.match(index, /v1\.route\("\/questions", gatedModule\("subjects", questions\)\)/);
+  assert.match(index, /import questionFixes from "\.\/routes\/question-fixes"/);
+  assert.match(index, /v1\.route\("\/questions", gatedModule\("subjects", questionFixes\)\)/);
 
   const migration = await source("../../../database/migrations/20261220draft_question_fixes.sql");
   assert.match(migration, /create table if not exists public\.question_fixes/);
