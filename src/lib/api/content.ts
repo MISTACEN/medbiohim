@@ -86,6 +86,8 @@ export async function answerPracticeQuestion(questionId: string, payload: { sele
   });
 }
 export async function reportQuestion(questionId: string, category: string, message = ""): Promise<any> { return api(endpoints.content.questionReport(questionId), { method: "POST", body: JSON.stringify({ reason: category, comment: message }) }) as any; }
+/** У-773: предложить исправление вопроса — какое поле и на какое значение. */
+export async function suggestQuestionFix(questionId: string, payload: { field: "text" | "option" | "answer" | "explanation"; optionIndex?: number; proposed: string; comment?: string }): Promise<any> { return api(endpoints.content.questionSuggestFix(questionId), { method: "POST", body: JSON.stringify(payload) }) as any; }
 export async function listQuestionComments(questionId: string) { return api<any>(endpoints.content.questionComments(questionId)); }
 export async function addQuestionComment(questionId: string, body: string) { return api<any>(endpoints.content.questionComments(questionId), { method: "POST", body: JSON.stringify({ body }) }); }
 export async function deleteQuestionComment(commentId: string) { return api<any>(endpoints.content.questionComment(commentId), { method: "DELETE" }); }

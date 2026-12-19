@@ -179,6 +179,8 @@ export const endpoints = {
     questions: (query?: string): string => withQuery("/questions", query),
     question: (id: string): string => `/questions/${enc(id)}`,
     questionReport: (id: string): string => `/questions/${enc(id)}/report`,
+    // У-773: предложить исправление вопроса (поле + значение + комментарий).
+    questionSuggestFix: (id: string): string => `/questions/${enc(id)}/suggest-fix`,
     questionComments: (questionId: string): string => `/questions/${enc(questionId)}/comments`,
     questionComment: (commentId: string): string => `/questions/comments/${enc(commentId)}`,
     questionsSubjects: (): string => "/questions/subjects",

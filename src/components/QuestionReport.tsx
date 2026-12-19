@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Flag } from "lucide-react";
 import { reportQuestion } from "@/lib/api";
+import { SuggestFix } from "@/components/SuggestFix";
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { Button, Modal } from "@/components/ui";
 import { describeApiError } from "@/lib/errors";
@@ -21,7 +22,10 @@ export function QuestionReport({questionId}:{questionId:string}){
   setBusy(false);
  }
  return <div className="mt-2"><LoadingBar active={busy} />
+  <div className="flex flex-wrap items-center gap-3">
   <button type="button" onClick={()=>setOpen(true)} className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-[var(--status-critical-fg)]"><Flag className="h-3.5 w-3.5"/>Сообщить об ошибке</button>
+  <SuggestFix questionId={questionId} />
+  </div>
   {open&&<Modal open onClose={()=>setOpen(false)} labelledBy="question-report-title">
     <h2 id="question-report-title" className="text-lg font-bold">Сообщить об ошибке</h2>
     {done?<div className="mt-4 rounded-xl bg-[var(--status-ok-bg)] p-4 text-sm text-[var(--status-ok-fg)]">✓ Сообщение отправлено. Спасибо!</div>:<>
