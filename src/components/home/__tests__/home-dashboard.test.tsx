@@ -130,4 +130,23 @@ describe("useHomeDashboard: cookie-сессия вместо hasToken()", () => 
     expect(apiMocks.getDashboard).toHaveBeenCalledTimes(1);
     expect(refresh).toHaveBeenCalledTimes(1);
   });
+
+  it("У-388: один запрос /subjects — каталог главной из того же ответа", async () => {
+    authMock.state = {
+      user: { id: "u1", name: "Студент", role: "student", course: 2, semester: 4, groups: [] },
+      loading: false,
+      refresh: authMock.state.refresh,
+    };
+    apiMocks.listSubjects.mockResolvedValue(
+      ok([{ id: "s1", name: "Физиология", slug: "physiology", course_number: 2, semester: 4, control_type: "exam" }]),
+    );
+
+    const { result } = renderHook(() => useHomeDashboard());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    expect(apiMocks.listSubjects).toHaveBeenCalledTimes(1);
+    expect(apiMocks.listSubjectsCatalog).not.toHaveBeenCalled();
+    expect(result.current.subjectsView).toHaveLength(1);
+    expect(result.current.subjectsView[0].control?.label).toBe("Экзамен");
+  });
 });

@@ -13,7 +13,6 @@ import {
   getDashboard,
   getScheduleMeta,
   listSubjects,
-  listSubjectsCatalog,
   type AcademicState,
   type Dashboard,
 } from "@/lib/api";
@@ -76,11 +75,12 @@ export function useHomeDashboard() {
       // с куками. Настоящему гостю защищённые запросы не нужны вовсе.
       if (authLoading || !user) return EMPTY_BUNDLE;
       try {
-        const [dashRes, academicRes, subjectsRes, catalogRes, metaRes] = await Promise.all([
+        // У-388: один запрос /subjects вместо двух (/subjects + /subjects-catalog).
+        // Каталог главной — те же строки ответа: control_type/slug едут в них же.
+        const [dashRes, academicRes, subjectsRes, metaRes] = await Promise.all([
           getDashboard({ signal }),
           getAcademicState({ signal }),
           listSubjects(user?.course, user?.semester, { signal }),
-          listSubjectsCatalog({ signal }),
           getScheduleMeta(undefined, undefined, { signal }),
         ]);
 
@@ -124,10 +124,21 @@ export function useHomeDashboard() {
 
         let subjects: SubjectCard[] = [];
         let subjectsError: string | null = null;
+        // Каталог предметов для главной (control_type/slug по id) — производная от
+        // того же ответа /subjects, без второго запроса. При ошибке списка оба
+        // блока пустые, как и раньше.
+        const catalog: Record<string, CatalogRow> = {};
         if (subjectsRes.ok) {
-          const raw = subjectsRes.data as { items?: SubjectCard[] } | SubjectCard[];
-          const items = Array.isArray(raw) ? raw : Array.isArray(raw.items) ? raw.items : [];
-          subjects = items
+          const raw = subjectsRes.data as { items?: unknown[] } | unknown[] | null;
+          const items = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+          for (const item of items) {
+            if (item && typeof item === "object") {
+              const row = item as Record<string, unknown>;
+              const id = String(row.id || "");
+              if (id) catalog[id] = row as unknown as CatalogRow;
+            }
+          }
+          subjects = (items as SubjectCard[])
             .map((item) => ({
               id: String(item.id || ""),
               name: String(item.name || "Предмет"),
@@ -138,19 +149,6 @@ export function useHomeDashboard() {
             .filter((item) => item.id);
         } else {
           subjectsError = describeApiError(subjectsRes.error) || "Предметы временно недоступны";
-        }
-
-        // Каталог предметов: нужен только control_type/slug по id — не критичен,
-        // при ошибке главная просто показывает предметы без бейджей аттестации.
-        const catalog: Record<string, CatalogRow> = {};
-        if (catalogRes.ok) {
-          const raw = catalogRes.data as { items?: CatalogRow[] } | CatalogRow[] | null;
-          const items = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
-          for (const item of items) {
-            if (item && typeof item === "object" && typeof item.id === "string" && item.id) {
-              catalog[item.id] = item;
-            }
-          }
         }
 
         // Окна экзаменационных сессий курса/семестра пользователя — для дат

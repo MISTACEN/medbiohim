@@ -3,7 +3,7 @@
 /** Каталог предметов: фильтры курса/семестра, поиск, группировка по категориям. */
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { listSubjects, listSubjectsCatalog } from "@/lib/api";
+import { listSubjects } from "@/lib/api";
 import { getScheduleMeta } from "@/lib/api/schedule";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -46,50 +46,42 @@ export function useCatalogPage() {
 
   const { data, loading } = useApiRequest<{ items: Item[]; tools: Tool[]; note: string | null }>(async () => {
     try {
-      const [cat, r] = await Promise.all([
-        listSubjectsCatalog(),
-        listSubjects(
-          course === "" ? undefined : course,
-          semester === "" ? undefined : semester
-        ),
-      ]);
-      const catalogMeta = cat.ok ? (cat.data as { items?: Item[]; tools?: Tool[] }) : null;
-      const tools = catalogMeta?.tools || [];
+      // У-388: один запрос /subjects на страницу каталога. Второй запрос
+      // (/subjects-catalog) удалён: он отдавал тот же список строк без
+      // category/icon/blurb/tools, а категорию и так считает subjectCategory.
+      const r = await listSubjects(
+        course === "" ? undefined : course,
+        semester === "" ? undefined : semester
+      );
 
       // Гость: /api/v1/subjects закрыт сессией. Раньше это выглядело как
       // «Ничего не найдено» — теперь страница честно предлагает войти.
       const gate = !r.ok && (r.error?.code === "UNAUTHORIZED" || r.error?.code === "FORBIDDEN");
       setNeedsAuth(gate);
-      if (gate) return { items: [], tools, note: null };
+      if (gate) return { items: [], tools: [], note: null };
 
       if (r.ok && (r.data.items || []).length > 0) {
-        const byName = new Map((catalogMeta?.items || []).map((x) => [x.name.toLowerCase(), x]));
         return {
-          tools,
+          tools: [],
           note: null,
           // B-015: дубли одного предмета в БД не должны давать две карточки.
           items: dedupeSubjects(
-            (r.data.items || []).map((s: any) => {
-              const meta = byName.get((s.name || "").toLowerCase());
-              return {
-                ...s,
-                category: meta?.category || subjectCategory(s.name, s.slug),
-                icon: meta?.icon,
-                blurb: meta?.blurb,
-                slug: s.slug || meta?.slug || s.id,
-              };
-            })
+            (r.data.items || []).map((s: any) => ({
+              ...s,
+              category: subjectCategory(s.name, s.slug),
+              slug: s.slug || s.id,
+            }))
           ),
         };
       }
-      if (cat.ok) {
+      if (r.ok) {
         return {
           items: [],
-          tools,
+          tools: [],
           note: "Для выбранного курса и семестра данные из основной БД недоступны. Устаревший каталог не подставляется.",
         };
       }
-      return { items: [], tools, note: r.ok ? "Пусто" : describeApiError(r.error) };
+      return { items: [], tools: [], note: describeApiError(r.error) };
     } catch {
       return { items: [], tools: [], note: "Не удалось загрузить предметы" };
     }
