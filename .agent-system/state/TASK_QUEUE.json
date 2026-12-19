@@ -1604,14 +1604,14 @@
    "title": "Next-роут /api/media без файла в репозитории",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
    "attempts": 0,
-   "notes": "pack-38 переотправлен (додекабрябезлимит) после 404 glm-free"
+   "notes": "pack-38: route.ts:27-99 — allowlist из GET /content-collections/study:library-media (Bearer или кука mb_at), кэш 5 мин, 503 STORAGE_UNAVAILABLE без деталей, 404 вне allowlist; readFileSync в src/app нет; тест src/app/api/media/__tests__/route.test.ts 5/5 (включён в unit-проект vitest.config.mts); tsc ок; architecture-fitness 6/6. Следствие: без логина /api/media/<key> → 503 (раньше файл отдавался по allowlist)"
   },
   {
    "id": "MIGRATE-12",
