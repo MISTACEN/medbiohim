@@ -22,12 +22,40 @@ const adminParitySource = async () => (await Promise.all(
 
 test("worker permissions: teacher не получает административные capabilities", async () => {
   const lib = await source("../src/lib/permissions.ts");
-  assert.match(lib, /ADMIN_CAPABILITIES/);
-  assert.match(lib, /teacher: TEACHER_CAPABILITIES/);
-  assert.match(lib, /"admin\.groups\.manage"/);
+  const shared = await source("../../../src/shared/permissions/index.ts");
+  // У-509: матрица ролей — в shared, воркер её реэкспортирует.
+  assert.match(lib, /from "\.\.\/\.\.\/\.\.\/\.\.\/src\/shared\/permissions\/index\.ts"/);
+  assert.match(shared, /ADMIN_CAPABILITIES/);
+  assert.match(shared, /teacher: TEACHER_CAPABILITIES/);
+  assert.match(shared, /"admin\.groups\.manage"/);
   assert.match(lib, /export function canAdminister/);
   assert.match(lib, /export async function requireAdmin/);
   assert.match(lib, /export async function requireCapability/);
+});
+
+test("У-509: permissions — один источник правды (клиент и воркер)", async () => {
+  const lib = await source("../src/lib/permissions.ts");
+  const shared = await source("../../../src/shared/permissions/index.ts");
+  const reexport = /export \{[\s\S]*?\} from "\.\.\/\.\.\/\.\.\/\.\.\/src\/shared\/permissions\/index\.ts"/;
+  const block = lib.match(reexport);
+  assert.ok(block, "воркер реэкспортирует shared/permissions");
+  for (const name of [
+    "ROLES", "canManageGroups", "canManageGlobalCatalog", "canUseTeacherWorkspace",
+    "capabilitiesFor", "hasCapability", "Capability", "Role",
+  ]) {
+    assert.match(block[0], new RegExp(`\\b${name}\\b`), `${name}: реэкспорт из shared`);
+  }
+  // Матрица «роль → capability» в воркере не дублируется.
+  assert.doesNotMatch(lib, /CAPABILITIES_BY_ROLE/);
+  assert.doesNotMatch(lib, /export const ROLES/);
+  assert.doesNotMatch(lib, /export type Capability/);
+  // Единый источник действительно задаёт роли и запрет workshop для teacher.
+  const teacherBlock = shared.slice(
+    shared.indexOf("const TEACHER_CAPABILITIES"),
+    shared.indexOf("const MODERATOR_CAPABILITIES"),
+  );
+  assert.ok(teacherBlock.length > 0, "shared: блок TEACHER_CAPABILITIES найден");
+  assert.doesNotMatch(teacherBlock, /"workshop\.publish"/);
 });
 
 test("groups: создание группы и членство — только admin", async () => {
@@ -83,7 +111,7 @@ test("homework: преподаватель видит сдачи только в
 });
 
 test("workshop: преподаватель не получает capability и не обходит раздел", async () => {
-  const permissions = await source("../src/lib/permissions.ts");
+  const permissions = await source("../../../src/shared/permissions/index.ts");
   const teacherBlock = permissions.slice(
     permissions.indexOf("const TEACHER_CAPABILITIES"),
     permissions.indexOf("const MODERATOR_CAPABILITIES"),
