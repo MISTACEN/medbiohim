@@ -3,9 +3,9 @@
   "generator": "tools/knowledge/build_index.mjs",
   "sourcesCount": 170,
   "stats": {
-    "chunks": 10258,
+    "chunks": 10269,
     "shards": 40,
-    "bytes": 14749979,
+    "bytes": 14759931,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 653,
@@ -20,7 +20,7 @@
     "docxDuplicateFiles": 5,
     "docxCoversSkipped": 2,
     "portalFiles": 92,
-    "portalQuestions": 1938,
+    "portalQuestions": 1949,
     "portalTickets": 1177,
     "portalCheatChunks": 5,
     "portalLectureChunks": 1497,
@@ -52,8 +52,8 @@
     {
       "corpus": "portal",
       "files": 92,
-      "chunks": 4811,
-      "chars": 3077475
+      "chunks": 4822,
+      "chars": 3080622
     },
     {
       "corpus": "material",
@@ -600,8 +600,8 @@
       "bytes": 16751
     },
     "public/content/portals/mc-chem-book-3-13.json": {
-      "sha256": "932a68b2b386ac555ce9b25a65300aa9977f4786bcc0cbfbb339b8296caff3f6",
-      "bytes": 17798
+      "sha256": "b3167f08433095681f45842c55e745acceb8a3936a1e5b1f21a803d7b0aef5cc",
+      "bytes": 26336
     },
     "public/content/portals/mc-chem-book-3-4.json": {
       "sha256": "f27c58a6627ff56432134a2b3b56defe111ebd3d49a1d35d4dfd07f3cad7494a",
@@ -949,8 +949,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2487,
-      "bytes": 3371149,
+      "chunks": 2498,
+      "bytes": 3381101,
       "shards": [
         {
           "id": "lectures",
@@ -977,22 +977,22 @@
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 543703,
-          "chunks": 457
+          "bytes": 546830,
+          "chunks": 461
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 543383,
-          "chunks": 604
+          "bytes": 546642,
+          "chunks": 609
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 541832,
-          "chunks": 584
+          "bytes": 545398,
+          "chunks": 586
         }
       ]
     },
