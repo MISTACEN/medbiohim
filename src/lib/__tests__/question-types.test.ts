@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   gradeQuestion,
+  isKnownQuestionType,
   normalizeQuestion,
   questionTypeLabel,
   resolveQuestionType,
@@ -61,6 +62,13 @@ describe("реестр типов", () => {
     expect(resolveQuestionType("theory")?.id).toBe("open_text");
     expect(resolveQuestionType("sequence")?.id).toBe("ordering");
     expect(resolveQuestionType("nope")).toBeUndefined();
+  });
+
+  it("знает легаси-написание conformity (У-520b): это соответствие", () => {
+    expect(resolveQuestionType("conformity")?.id).toBe("matching");
+    expect(resolveQuestionType("conformity")?.kind).toBe("closed");
+    expect(questionTypeLabel("conformity")).toBe("Соответствие");
+    expect(isKnownQuestionType("conformity")).toBe(true);
   });
 
   it("не выдаёт ноль проверки для типов без детерминированной проверки", () => {

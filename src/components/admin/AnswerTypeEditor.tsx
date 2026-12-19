@@ -13,6 +13,7 @@ import { Loader2, Save } from "lucide-react";
 import { adminUpdateBankQuestion } from "@/lib/api";
 import { QuestionVersions } from "@/components/admin/QuestionVersions";
 import { describeApiError } from "@/lib/errors";
+import { questionTypeLabel, resolveQuestionType } from "@/lib/question-types";
 
 export type BankQuestionForEditor = {
   id: string;
@@ -24,15 +25,35 @@ export type BankQuestionForEditor = {
   solution_steps?: Array<{ text: string; keywords: string[] }> | null;
 };
 
-export const TYPE_LABELS: Record<string, string> = {
+/**
+ * Типы банка вопросов, которые умеет менять редактор. Значения — как они лежат
+ * в БД (легаси-написания), поэтому список остаётся явным; подписи берём из
+ * реестра `@/lib/question-types`, кроме тех, где у админки своя формулировка.
+ */
+export const BANK_QUESTION_TYPES = ["mcq", "short_answer", "long_answer", "open", "theory", "matching", "practical"] as const;
+
+/** Админские подписи, сознательно отличные от коротких подписей реестра. */
+const BANK_TYPE_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
   mcq: "Выбор вариантов",
   short_answer: "Короткий ответ",
   long_answer: "Развёрнутый ответ",
   open: "Открытый (без автопроверки)",
-  theory: "Теория",
-  matching: "Соответствие",
-  practical: "Практика",
 };
+
+export const TYPE_LABELS: Record<string, string> = Object.fromEntries(
+  BANK_QUESTION_TYPES.map((value) => [value, BANK_TYPE_LABEL_OVERRIDES[value] ?? questionTypeLabel(value)]),
+);
+
+/** `long_answer` реестр не знает (см. вопрос в отчёте У-520b) — проверяем по имени. */
+const LONG_ANSWER = "long_answer";
+
+function isSingleChoice(type: string): boolean {
+  return resolveQuestionType(type)?.id === "single_choice";
+}
+
+function isShortText(type: string): boolean {
+  return resolveQuestionType(type)?.id === "short_text";
+}
 
 function stepsToText(steps?: Array<{ text: string; keywords: string[] }> | null): string {
   return (steps || []).map((step) => `${step.text} | ${(step.keywords || []).join(", ")}`).join("\n");
@@ -83,11 +104,11 @@ export default function AnswerTypeEditor({ question, onSaved }: {
       type,
       text: question.text,
       // Для mcq эталон и варианты не трогаем: страница редактирует только тип.
-      answer: type === "mcq" ? String(question.answer || "") : answer,
-      options: type === "mcq" ? question.options || [] : [],
+      answer: isSingleChoice(type) ? String(question.answer || "") : answer,
+      options: isSingleChoice(type) ? question.options || [] : [],
     };
-    if (type === "short_answer") payload.answer_pattern = { any_order: anyOrder };
-    if (type === "long_answer") payload.solution_steps = textToSteps(stepsText);
+    if (isShortText(type)) payload.answer_pattern = { any_order: anyOrder };
+    if (type === LONG_ANSWER) payload.solution_steps = textToSteps(stepsText);
     if (reason.trim()) payload.change_note = reason.trim().slice(0, 300);
     const result: any = await adminUpdateBankQuestion(question.id, payload);
     setBusy(false);
@@ -105,10 +126,10 @@ export default function AnswerTypeEditor({ question, onSaved }: {
   const pendingSnapshot = {
     type,
     text: question.text,
-    answer: type === "mcq" ? String(question.answer || "") : answer,
+    answer: isSingleChoice(type) ? String(question.answer || "") : answer,
     options: Array.isArray(question.options) ? question.options : [],
-    answer_pattern: type === "short_answer" ? { any_order: anyOrder } : null,
-    solution_steps: type === "long_answer" ? textToSteps(stepsText) : null,
+    answer_pattern: isShortText(type) ? { any_order: anyOrder } : null,
+    solution_steps: type === LONG_ANSWER ? textToSteps(stepsText) : null,
   };
 
   return (
@@ -121,7 +142,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
         </select>
       </label>
 
-      {type === "short_answer" && (
+      {isShortText(type) && (
         <>
           <label className="block text-sm font-semibold">Эталон (строка цифр или слово)
             <input value={answer} onChange={(event) => setAnswer(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border)] px-3" placeholder="234165" data-testid="short-answer" />
@@ -133,7 +154,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
         </>
       )}
 
-      {type === "long_answer" && (
+      {type === LONG_ANSWER && (
         <label className="block text-sm font-semibold">Шаги эталона — по строке на шаг: «текст | признаки»
           <textarea
             value={stepsText}
@@ -146,7 +167,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
         </label>
       )}
 
-      {type === "mcq" && <p className="text-sm text-slate-500">Варианты и эталон не меняются — здесь только тип.</p>}
+      {isSingleChoice(type) && <p className="text-sm text-slate-500">Варианты и эталон не меняются — здесь только тип.</p>}
 
       <label className="block text-sm font-semibold">Причина правки (в журнал версий)
         <input

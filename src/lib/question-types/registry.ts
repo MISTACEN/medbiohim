@@ -82,7 +82,7 @@ export const QUESTION_TYPES: readonly QuestionTypeDescriptor[] = [
     shortLabel: "Соответствие",
     kind: "closed",
     grading: "closed",
-    aliases: ["matching", "match"],
+    aliases: ["matching", "match", "conformity"],
     inActivityModel: true,
   },
   {

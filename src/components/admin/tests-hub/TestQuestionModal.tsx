@@ -4,7 +4,7 @@ import { Check, CheckCircle2, Plus, Trash2, X } from "lucide-react";
 
 import { BackdropLockNote, Button, Modal } from "@/components/ui";
 import { QuestionVersions } from "@/components/admin/QuestionVersions";
-import { QUESTION_TYPES, OPTION_TYPES, MATCH_TYPES } from "./model";
+import { QUESTION_TYPES, OPTION_TYPES, MATCH_TYPES, CORRECT_TYPES, SINGLE_CHOICE_TYPES, ORDERING_TYPES, OPEN_TYPES } from "./model";
 import type { QuestionDraft } from "./model";
 import type { TestQuestionsController } from "./useTestQuestions";
 
@@ -81,7 +81,7 @@ export function TestQuestionModal({ page, draft }: Props) {
             <div className="flex items-center justify-between gap-2">
               <div className="text-sm font-bold text-slate-900">
                 {MATCH_TYPES.has(draft.type) ? "Левые части пар" : "Варианты ответа"}
-                {draft.type === "ordering" && <span className="ml-2 text-xs font-normal text-slate-500">порядок правильного ответа задаётся в поле «Ответ» ниже</span>}
+                {ORDERING_TYPES.has(draft.type) && <span className="ml-2 text-xs font-normal text-slate-500">порядок правильного ответа задаётся в поле «Ответ» ниже</span>}
                 {MATCH_TYPES.has(draft.type) && <span className="ml-2 text-xs font-normal text-slate-500">правые части перечисляются через «|» в поле «Ответ» ниже, в том же порядке</span>}
               </div>
               <button type="button" className="rounded-xl border bg-slate-50 px-3 py-1.5 text-xs font-bold" onClick={addOption}>
@@ -91,10 +91,10 @@ export function TestQuestionModal({ page, draft }: Props) {
             <div className="mt-3 space-y-2">
               {draft.options.map((option, index) => (
                 <div key={index} className="flex items-center gap-2">
-                  {(draft.type === "mcq" || draft.type === "multiple") && (
+                  {CORRECT_TYPES.has(draft.type) && (
                     <button
                       type="button"
-                      role={draft.type === "mcq" ? "radio" : "checkbox"}
+                      role={SINGLE_CHOICE_TYPES.has(draft.type) ? "radio" : "checkbox"}
                       aria-checked={option.correct}
                       aria-label={"Пометить вариант " + (index + 1) + " правильным"}
                       className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm font-bold transition " + (option.correct ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-slate-200 bg-white text-slate-400 hover:bg-slate-50")}
@@ -135,7 +135,7 @@ export function TestQuestionModal({ page, draft }: Props) {
             placeholder={
               MATCH_TYPES.has(draft.type)
                 ? "Правые части пар через «|» — в порядке левых частей: Мотивация|Речь|Память"
-                : draft.type === "open"
+                : OPEN_TYPES.has(draft.type)
                   ? "Эталон ответа и пояснение для проверки"
                   : "Например: 2 или пояснение к правильным вариантам"
             }

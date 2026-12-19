@@ -1,4 +1,18 @@
 /** Нормализация JSON из Bridge в пакет импорта (без React). */
+import { resolveQuestionType, type QuestionTypeId } from "@/lib/question-types";
+
+/**
+ * Типы вопросов, которые импорт сохраняет открытыми: в выгрузке тест-платформы
+ * у них нет вариантов, пригодных для автопроверки. Вид типа берётся из реестра
+ * `@/lib/question-types`, поэтому легаси-написания `conformity` и `sequence`
+ * читаются так же, как `matching` и `ordering`.
+ */
+const IMPORT_OPEN_TYPE_IDS: readonly QuestionTypeId[] = ["open_text", "numeric", "ordering", "matching"];
+
+export function importTypeIsOpen(rawType: string): boolean {
+  const descriptor = resolveQuestionType(rawType);
+  return Boolean(descriptor && IMPORT_OPEN_TYPE_IDS.includes(descriptor.id));
+}
 
 export type SubjectRow = {
   id: string;
@@ -128,7 +142,7 @@ export function normalizeQuestion(raw: RawQuestion, bundleSource: SourceMeta, bu
     .filter((option) => option.label.length > 0);
 
   const rawType = (asText(raw.type) || asText(raw.question_type)).toLowerCase();
-  const openByType = ["open", "text", "number", "sequence", "matching", "conformity"].includes(rawType);
+  const openByType = importTypeIsOpen(rawType);
   const correctFromField = parseCorrectIndexes(raw.correct, options.length);
   for (const index of correctFromField) {
     if (options[index]) options[index].correct = true;

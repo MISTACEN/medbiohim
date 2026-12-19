@@ -9,7 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminContentArchive, adminDbList, adminUpdateBankQuestion, hasToken, type AdminDbRow } from "@/lib/api";
 import { describeApiError } from "@/lib/errors";
 import { useConfirm } from "@/components/ui/ConfirmDialog";
-import { CORRECT_TYPES, MATCH_TYPES, OPTION_TYPES, draftToPayload, matchPairCount, toDraft, type QuestionDraft, type QuestionOption } from "./model";
+import { CORRECT_TYPES, MATCH_TYPES, OPTION_TYPES, SINGLE_CHOICE_TYPES, draftToPayload, matchPairCount, toDraft, type QuestionDraft, type QuestionOption } from "./model";
 
 export type TestQuestionsController = ReturnType<typeof useTestQuestions>;
 
@@ -130,7 +130,7 @@ export function useTestQuestions() {
         return { ...option, ...patch };
       });
       // Одиночный выбор: правильный только один — как чекбокс-радио.
-      if (prev.type === "mcq" && patch.correct === true) {
+      if (SINGLE_CHOICE_TYPES.has(prev.type) && patch.correct === true) {
         return { ...prev, options: options.map((option, i) => (i === index ? option : { ...option, correct: false })) };
       }
       return { ...prev, options };
@@ -143,7 +143,7 @@ export function useTestQuestions() {
       if (d.options.length < 2) return "Нужно минимум 2 варианта ответа.";
       if (d.options.some((option) => !option.label.trim())) return "Заполни текст каждого варианта (или удали пустые).";
       if (!d.options.some((option) => option.correct)) return "Пометьте хотя бы один вариант как правильный.";
-      if (d.type === "mcq" && d.options.filter((option) => option.correct).length !== 1) return "Для одиночного выбора должен быть ровно один правильный вариант.";
+      if (SINGLE_CHOICE_TYPES.has(d.type) && d.options.filter((option) => option.correct).length !== 1) return "Для одиночного выбора должен быть ровно один правильный вариант.";
     }
     // Ф4-02: соответствие без пар нечем проверять на сервере; число правых
     // частей должно совпасть с числом левых, иначе пара теряется молча.

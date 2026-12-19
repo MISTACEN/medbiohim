@@ -83,6 +83,12 @@ export const CORRECT_TYPES = aliasesOf("single_choice", "multiple_choice");
 /** Типы, где нужен редактор вариантов (но не отметка «правильный»). */
 export const OPTION_TYPES = aliasesOf("single_choice", "multiple_choice", "ordering", "matching");
 export const MATCH_TYPES = aliasesOf("matching");
+/** Одиночный выбор: правильный вариант ровно один (переключатель-радио). */
+export const SINGLE_CHOICE_TYPES = aliasesOf("single_choice");
+/** Установка порядка: порядок эталона задаётся цифрами в поле «Ответ». */
+export const ORDERING_TYPES = aliasesOf("ordering");
+/** Открытые типы: эталон — текст или критерии, вариантов ответа нет. */
+export const OPEN_TYPES = aliasesOf("open_text", "formula", "clinical_case", "structure_formula");
 
 /** Сколько пар ждёт вопрос-соответствие: правые части эталона через «|». */
 export function matchPairCount(answer: string): number {
