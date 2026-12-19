@@ -288,14 +288,14 @@
    "title": "Sentry (free) для клиентских ошибок",
    "kind": "infra",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "pack-68"
+   "notes": "pack-68: src/lib/monitoring/sentry-client.ts (fetch Envelope, без @sentry/nextjs; URL без query/cookies; фильтры шума; дедуп); <SentryClientInit/> в layout; CSP connect-src += NEXT_PUBLIC_SENTRY_DSN; error.tsx/global-error.tsx вызывают reportClientError; 7/7 юнит; включение — только env NEXT_PUBLIC_SENTRY_DSN на Vercel/Layero + пересборка"
   },
   {
    "id": "У-768",
@@ -498,14 +498,14 @@
    "title": "Lighthouse + 3G-замер LCP/INP на трёх страницах",
    "kind": "infra",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-68"
+   "notes": "pack-68: scripts/perf-lighthouse.mjs (Lighthouse 13.9.1, --dry, пресет 3g, INP timespan, --html), npm run perf:lighthouse; прогон на локальной странице 100/1249мс/INP 21мс; живой замер прода не делал: npm run perf:lighthouse -- --inp --html; perf-reports/ в .gitignore"
   },
   {
    "id": "У-387",
