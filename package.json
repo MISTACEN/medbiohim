@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "seed": "node tools/seed/run.mjs",
     "predeploy:audit": "node scripts/predeploy-audit.mjs",
     "test": "node --test \"test/**/*.test.mjs\" \"tools/knowledge/__tests__/*.test.mjs\" \"tools/knowledge-src/__tests__/*.test.mjs\"",
     "test:knowledge": "node --test \"tools/knowledge/__tests__/*.test.mjs\"",
