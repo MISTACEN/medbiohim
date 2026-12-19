@@ -211,7 +211,7 @@
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "pack-43: question-key.ts (JS↔SQL 0/9772), миграция 20261219230000_question_text_key.sql (не применена), tools/questions/backfill_text_key.mjs --dry: дублей 913 групп/2857 строк (активных 156/604); vitest 13/13"
+   "notes": "pack-43: question-key.ts (JS↔SQL 0/9772), миграция 20261219230000_question_text_key.sql (не применена), tools/questions/backfill_text_key.mjs --dry: дублей 913 групп/2857 строк (активных 156/604); vitest 13/13 | миграция ПРИМЕНЕНА 19.12: индекс заменён на (subject_id, md5(text_key)) — первый прогон упал 11112>8191 байт; text_key nulls=0, групп дублей 913"
   },
   {
    "id": "У-751",
@@ -309,7 +309,7 @@
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "pack-49: миграция 20261219190000_app_flags.sql (не применена), lib/flags.ts (fnv1a rollout, кэш 60с; 13 тестов), routes/admin-flags.ts (GET /flags, GET/PATCH /admin/flags strict admins) — смонтирован в index.ts (v1.route(\"/\", flags)); workers 1187/1187; isFlagEnabled пока никем не вызывается"
+   "notes": "pack-49: миграция 20261219190000_app_flags.sql (не применена), lib/flags.ts (fnv1a rollout, кэш 60с; 13 тестов), routes/admin-flags.ts (GET /flags, GET/PATCH /admin/flags strict admins) — смонтирован в index.ts (v1.route(\"/\", flags)); workers 1187/1187; isFlagEnabled пока никем не вызывается | миграция ПРИМЕНЕНА 19.12 (app_flags создана, 0 строк)"
   },
   {
    "id": "У-750",
@@ -323,7 +323,7 @@
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "pack-45: hidden_at, RPC community_quarantine_if_threshold (3+ open), фильтр ленты, 404 HIDDEN, уведомления; миграция 20261219230000_community_quarantine.sql (не применена); workers check 1189/1189; снятие карантина модератором не реализовано"
+   "notes": "pack-45: hidden_at, RPC community_quarantine_if_threshold (3+ open), фильтр ленты, 404 HIDDEN, уведомления; миграция 20261219230000_community_quarantine.sql (не применена); workers check 1189/1189; снятие карантина модератором не реализовано | миграция ПРИМЕНЕНА 19.12 (hidden_at + rpc community_quarantine_if_threshold)"
   },
   {
    "id": "У-752",
@@ -1205,7 +1205,7 @@
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-56: data/labs/lab-templates.json (13 шаблонов: biochemistry 4, physiology 5, histology 4, из лекций и плана), tools/labs/seed_templates.mjs --dry/--apply; --dry ок; --apply не запускался (таблица lab_templates пуста)"
+   "notes": "pack-56: data/labs/lab-templates.json (13 шаблонов: biochemistry 4, physiology 5, histology 4, из лекций и плана), tools/labs/seed_templates.mjs --dry/--apply; --dry ок; --apply не запускался (таблица lab_templates пуста) | --apply выполнен 19.12: в lab_templates 14 строк (biochemistry 5, physiology 5, histology 4)"
   },
   {
    "id": "У-041",
@@ -1710,6 +1710,20 @@
    "source": "Full Development Mode 19.12",
    "attempts": 0,
    "notes": "pack-58 (read-only): npm scripts, workers check, прод-доступность"
+  },
+  {
+   "id": "У-040b",
+   "title": "Лаб-шаблоны химии не видны: slug предмета ≠ subject_area (нужен маппинг)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-56 19.12",
+   "attempts": 0,
+   "notes": "SubjectPracticePanels.tsx:47 передаёт slug предмета (chemistry/organic_chemistry/inorganic_chemistry) в subject_area → 0; check в 20261213120000_labs_public_tables.sql:14 не допускает chemistry, шаблоны заведены как biochemistry"
   }
  ]
 }

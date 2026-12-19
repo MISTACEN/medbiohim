@@ -57,3 +57,4 @@
 | 2026-12-19 23:20 | coordinator | волна 6: интеграция 9 паков | — | — | влито | pack-37/43/45/48/49/52/53/54/56 → eaf72230 + 3 коммита; MIGRATE-8/14, У-040/749/750/754/768, KROV-1, B-277(192/199) |
 | 2026-12-19 23:20 | qa+reviewer | pack-57, pack-58 | додекабрябезлимит | steer | в работе | обновлены: ревью волны 6 и QA-прогон на HEAD eaf72230 |
 | 2026-12-19 23:32 | coordinator | pack-46/У-752 + pack-56/У-040 | — | — | влито | дневник ошибок (16 тестов) и 13 лаб-шаблонов; architecture-fitness 6/6 |
+| 2026-12-19 23:40 | coordinator | прод-применение | — | pg | ok | 3 миграции (question_text_key с md5-индексом, app_flags, community_quarantine); lab_templates --apply → 14 строк; text_key nulls=0 |

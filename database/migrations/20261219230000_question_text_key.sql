@@ -41,8 +41,11 @@ update public.questions
    set text_key = public.medbiohim_question_text_key(text)
  where text_key is null;
 
+-- md5(text_key): длинный нормализованный текст не влезает в btree-строку (8191 байт —
+-- первый прогон на проде упал с «index row requires 11112 bytes»); равенство text_key
+-- при поиске дублей остаётся точным, индекс лишь ускоряет сравнение по хэшу.
 create index if not exists questions_subject_text_key_idx
-  on public.questions (subject_id, text_key);
+  on public.questions (subject_id, (md5(text_key)));
 
 comment on column public.questions.text_key is
   'У-749: нормализованный текст вопроса (medbiohim_question_text_key), индекс (subject_id, text_key) ищет дубли между банками';
