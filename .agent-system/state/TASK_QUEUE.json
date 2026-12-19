@@ -1618,14 +1618,14 @@
    "title": "Планы: 4 места статики → /subject-plans?slugs=",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
    "attempts": 0,
-   "notes": "pack-41 (додекабрябезлимит)"
+   "notes": "pack-41: GlobalNextSession → bulk /subject-plans?slugs=; useTopicPage → /subject-plans/:slug (test_id из API); ChemPlan → API (проп planFile убран); lectures/[id] → API-план; SubjectStudyPanels → DB_FIRST_PLAN_SLUGS; fetchStaticPlan/SUBJECT_STATIC_PLANS мертвы (0 вызовов) — удалить в MIGRATE-15; тесты 42 файла/220, новые 9/9, tsc ок, architecture-fitness 6/6"
   },
   {
    "id": "MIGRATE-13",
