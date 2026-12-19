@@ -62,3 +62,10 @@
 
 knowledge (`knowledge_shards`, 41), collections (68), tests/questions (254/9626), plans (6 слагов),
 lectures (105), attestations (chem 6 + physiology 5), preparations (52), materials, exams, tickets.
+
+## Ход выполнения (20.12)
+
+- MIGRATE-8 (`pack-37`) — mediaUrl + 10 читателей — влито.
+- MIGRATE-9 (`pack-40` + координатор) — `normalize_media_paths.mjs --apply`: 508 объектов (96,3 МБ) в `content-mirror`, БД 622 строки → ключи (questions 561, site_content 45, content_collection_items 16); повторный `--dry` — 0 вне бакета. **После `npm run seed` из `public/content` пути снова станут `/...` → запускать `node tools/media/normalize_media_paths.mjs --apply`.**
+- MIGRATE-10/11 — влито; MIGRATE-12 — планы из API влито; MIGRATE-14 — `npm run seed`.
+- Осталось: MIGRATE-13 (служебная статика), MIGRATE-15 (убрать fallback, `public/content` → `seeds/`, удалить `fetchStaticPlan`), MIGRATE-16 (хост автора в 10 файлах), MIGRATE-7 (финал).

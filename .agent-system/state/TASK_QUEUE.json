@@ -1506,14 +1506,14 @@
    "title": "Медиа из БД: chem/images 125 + physiology 34 + lectures-assets 63 → публичные URL Storage",
    "kind": "infra",
    "priority": "P1",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 1,
-   "notes": "решение 19.12: вариант B′ — ключ бакета в данных, URL из env (MIGRATE-8..9)"
+   "notes": "закрыт через MIGRATE-8/9: ключ бакета в данных + NEXT_PUBLIC_MEDIA_BASE_URL; 508 объектов дозалиты; медиа читаются через mediaUrl"
   },
   {
    "id": "MIGRATE-5",
@@ -1576,14 +1576,14 @@
    "title": "Медиа в бакет + нормализация путей (145+34+63+237)",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
    "attempts": 0,
-   "notes": "pack-40 (додекабрябезлимит): tools/media/normalize_media_paths.mjs --dry, расширить mirror на public/library и study/img"
+   "notes": "pack-40 + координатор: --dry 820 ключей / 508 нет в бакете (96,3 МБ); --apply → загружено 508/508 (0 ошибок), БД: 622 строки (questions 561, site_content 45, content_collection_items 16) → ключи; повторный --dry: нет в бакете 0, DB уже ключи 843; PhysiologyPractice (5 href) и DigestViewer (img) через mediaUrl; .gitignore backups; vitest physiology 105/105. ВАЖНО: seed из public/content вернёт «/»-пути → после seed запускать normalize --apply"
   },
   {
    "id": "MIGRATE-10",
