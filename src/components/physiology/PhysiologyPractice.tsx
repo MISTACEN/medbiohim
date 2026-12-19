@@ -1,5 +1,6 @@
 "use client";
 
+import { mediaUrl } from "@/lib/media-url";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -274,7 +275,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <a
-              href={index.reference.url}
+              href={mediaUrl(index.reference.url)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-indigo-300"
@@ -327,7 +328,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             {index.manuals.map((item) => (
               <a
                 key={item.slug}
-                href={item.source_url}
+                href={mediaUrl(item.source_url)}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-3 rounded-xl border bg-slate-50 p-3 text-sm transition hover:border-indigo-300 hover:bg-white"
@@ -489,7 +490,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
         )}
 
         <a
-          href={manual.source.url}
+          href={mediaUrl(manual.source.url)}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:border-indigo-300"
@@ -530,7 +531,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
               <FileQuestion className="h-3 w-3" /> {plural(lesson.situational.length, "задача", "задачи", "задач")}
             </Chip>
             <a
-              href={manual.source.url}
+              href={mediaUrl(manual.source.url)}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200"
@@ -736,7 +737,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
           <Chip tone="indigo">{plural(manual.lessons.length, "занятие", "занятия", "занятий")}</Chip>
           <Chip tone="emerald">{plural(manual.stats.questions, "тест", "теста", "тестов")}</Chip>
           <a
-            href={manual.source.url}
+            href={mediaUrl(manual.source.url)}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200"

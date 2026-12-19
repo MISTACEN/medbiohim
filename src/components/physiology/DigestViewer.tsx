@@ -8,6 +8,7 @@
  * показ: вопросы, задачи, практикум, ситуационные задачи, эссе и тестовые блоки
  * с количеством вопросов. Ничего не пишет.
  */
+import { mediaUrl } from "@/lib/media-url";
 import { useEffect, useMemo, useState } from "react";
 import { buildVersionedUrl } from "@/lib/build-version";
 import { loadCollection } from "@/lib/collectionContent";
@@ -103,7 +104,7 @@ export function DigestViewer({ topic }: { topic: string }) {
                             {item.images.map((src) => (
                               <img
                                 key={src}
-                                src={src}
+                                src={mediaUrl(src)}
                                 alt=""
                                 loading="lazy"
                                 className="mt-1 max-h-56 rounded-xl border border-[var(--border)]"
