@@ -77,7 +77,8 @@ router.get("/:subject/:section", requireAuth, async (c) => {
       .select("payload,sha256")
       .eq("subject", subject)
       .eq("section", section)
-      .order("shard", { ascending: true });
+      .order("shard", { ascending: true })
+      .limit(1);
     if (error) throw new Error(error.message || "knowledge shard unavailable");
     if (!data || data.length === 0) {
       const { body, status } = fail("NOT_FOUND", "Раздел не найден в индексе знаний", 404, rid);

@@ -17,7 +17,9 @@ export function getSupabaseUrl() {
 export function startGoogleOAuth(redirectTo?: string) {
   if (typeof window === "undefined") return;
   if (!SUPABASE_URL) {
-    throw new Error("NEXT_PUBLIC_SUPABASE_URL не задан — Google OAuth недоступен");
+    // Форк без своего Supabase: не роняем onClick, а сообщаем в консоль и выходим.
+    console.warn("NEXT_PUBLIC_SUPABASE_URL не задан — Google OAuth недоступен");
+    return;
   }
   const appOrigin =
     process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || window.location.origin;

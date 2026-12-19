@@ -51,6 +51,8 @@ function collectionResponse(keys: string[]) {
 type FetchHandler = (url: string, init?: RequestInit) => Response | Promise<Response>;
 
 function stubFetch(collection: FetchHandler) {
+  // H2 ревью: зашитого воркера автора больше нет — тест задаёт свой origin.
+  vi.stubEnv("CLOUDFLARE_API_ORIGIN", "https://api.test.invalid/api/v1");
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.includes("/content-collections/")) return collection(url, init);

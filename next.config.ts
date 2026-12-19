@@ -8,6 +8,17 @@ import type { NextConfig } from "next";
  */
 const BUILD_FINGERPRINT = process.env.VERCEL_GIT_COMMIT_SHA || process.env.MEDBIOHIM_BUILD || "local";
 
+function mediaRemotePatterns() {
+  const raw = process.env.NEXT_PUBLIC_MEDIA_BASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:") return [];
+    return [{ protocol: "https" as const, hostname: u.hostname, pathname: "/storage/v1/object/public/**" }];
+  } catch {
+    return [];
+  }
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Не отдаём X-Powered-By и включаем сжатие ответов на уровне Next.
@@ -18,6 +29,9 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 31,
+    // MIGRATE-8: mediaUrl() отдаёт внешний URL бакета при NEXT_PUBLIC_MEDIA_BASE_URL —
+    // без remotePatterns next/image падал бы с Invalid src prop.
+    remotePatterns: mediaRemotePatterns(),
   },
   // Keep build worker fan-out bounded on free/low-memory CI runners.
   experimental: { cpus: 1 },

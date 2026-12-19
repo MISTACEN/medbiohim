@@ -23,7 +23,6 @@ type CollectionResponse = {
 
 type DownloadAuth = { url: string; expiresAt: number };
 
-const DEFAULT_CLOUDFLARE_API_ORIGIN = "https://medbiohim-api.ryazansevegor.workers.dev/api/v1";
 const COLLECTION_KEY = "study:library-media";
 const ALLOWLIST_TTL_MS = 5 * 60 * 1000;
 const ALLOWLIST_TIMEOUT_MS = 8000;
@@ -51,7 +50,7 @@ function secureCloudflareOrigin(value: string): string {
 }
 
 function apiOrigin(): string {
-  return secureCloudflareOrigin(process.env.CLOUDFLARE_API_ORIGIN || DEFAULT_CLOUDFLARE_API_ORIGIN);
+  return secureCloudflareOrigin(process.env.CLOUDFLARE_API_ORIGIN || "");
 }
 
 /** Тот же путь токена, что у /api/v1: Bearer из заголовка или HttpOnly-кука mb_at. */

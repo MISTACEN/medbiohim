@@ -51,7 +51,7 @@ flags.get("/flags", requireAuth, async (c) => {
     return await listFlags(c, rid, "flags:list");
   } catch (cause) {
     logFailure("flags:list", cause);
-    return error(c, rid, 503, "DB_UNAVAILABLE", `Не удалось загрузить флаги: ${MIGRATION_HINT}`);
+    return error(c, rid, 503, "DB_UNAVAILABLE", "Флаги временно недоступны");
   }
 });
 
@@ -63,7 +63,7 @@ flags.get("/admin/flags", requireAuth, async (c) => {
     return await listFlags(c, rid, "admin:flags:list");
   } catch (cause) {
     logFailure("admin:flags:list", cause);
-    return error(c, rid, 503, "DB_UNAVAILABLE", `Не удалось загрузить флаги: ${MIGRATION_HINT}`);
+    return error(c, rid, 503, "DB_UNAVAILABLE", "Флаги временно недоступны");
   }
 });
 
@@ -137,7 +137,7 @@ flags.patch("/admin/flags/:key", requireAuth, async (c) => {
     return c.json(ok({ item: data }, rid));
   } catch (cause) {
     logFailure("admin:flags:set", cause);
-    return error(c, rid, 503, "DB_UNAVAILABLE", `Флаг не сохранён: ${MIGRATION_HINT}`);
+    return error(c, rid, 503, "DB_UNAVAILABLE", "Флаг временно недоступен");
   }
 });
 

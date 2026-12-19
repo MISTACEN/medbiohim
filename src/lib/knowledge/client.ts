@@ -17,6 +17,7 @@ import type {
 } from "./types";
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
+import { hasSessionMarker } from "@/lib/auth/session";
 
 export const MANIFEST_URL = "/content/knowledge/manifest.json";
 export const SHARD_BASE_URL = "/content/knowledge/";
@@ -156,6 +157,8 @@ export function shardUrl(file: string): string {
  * уходит в статический файл, поведение прежнее.
  */
 async function readApiJson<T>(path: string, timeoutMs: number): Promise<T | null> {
+  // Гость: API знаний за requireAuth — не шлём запрос (иначе лишний 401 → refresh → статика).
+  if (!hasSessionMarker()) return null;
   try {
     const result = await api<T>(path, { timeoutMs: Math.max(timeoutMs, 8_000) });
     return result.ok ? (result.data ?? null) : null;
