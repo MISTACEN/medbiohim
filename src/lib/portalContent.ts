@@ -362,7 +362,6 @@ export type PortalTicketItem = {
   has_answer?: boolean;
 };
 export type PortalTicketBank = { subject_slug: string; subject: string; count: number; items: PortalTicketItem[] };
-export type PortalTicketBankIndex = { banks: { subject_slug: string; subject: string; count: number }[] };
 
 export async function loadTicketBank(slug?: string | null): Promise<PortalTicketBank | null> {
   if (!slug) return null;
@@ -373,13 +372,6 @@ export async function loadTicketBank(slug?: string | null): Promise<PortalTicket
     );
   } catch {
     return null;
-  }
-}
-export async function loadTicketBankIndex(): Promise<PortalTicketBankIndex> {
-  try {
-    return await getJson<PortalTicketBankIndex>("/content/portals/ticket-banks/index.json");
-  } catch {
-    return { banks: [] };
   }
 }
 

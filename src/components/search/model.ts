@@ -3,6 +3,8 @@
 import {
   BookOpen, ClipboardCheck, FileQuestion, FileText, GraduationCap, Layers, Library, Microscope,
 } from "lucide-react";
+import { api } from "@/lib/api/client";
+import { endpoints } from "@/lib/endpoints";
 import type { SearchHit, SearchSuggestion } from "@/lib/features-api";
 import { subjectTitle } from "@/lib/lectures/submodules";
 import { normalizeLibraryText, searchLibrary } from "@/lib/library";
@@ -145,21 +147,87 @@ export function librarySuggestions(query: string): SearchSuggestion[] {
   }));
 }
 
-/** Конспекты портала: лёгкий индекс (id/предмет/название/ссылка), грузится один раз. */
+/**
+ * Конспекты портала: лёгкий индекс (id/предмет/название/ссылка), грузится один раз.
+ *
+ * Источник — API наборов `content_collections` (`lecture-set:<setId>`), а не
+ * статический `/content/lectures-search-index.json`. При недоступности API
+ * список пустой: статический файл больше не читается.
+ */
 export type LectureSearchItem = { id: string; setId: string; subject: string; title: string; href: string };
 let lectureIndexCache: LectureSearchItem[] | null = null;
 
+/** Наборы архивных конспектов и ссылки на вкладку «Портал» предмета. */
+const LECTURE_SETS: Array<{ setId: string; subject: string; href: string }> = [
+  { setId: "chem", subject: "Химия", href: "/subjects/organic_chemistry?tab=portal" },
+  { setId: "chem-organic", subject: "Органическая химия", href: "/subjects/organic_chemistry?tab=portal" },
+  { setId: "bio", subject: "Биология", href: "/subjects/biology?tab=portal" },
+  { setId: "math", subject: "Математика", href: "/subjects/math?tab=portal" },
+  { setId: "phys", subject: "Физика", href: "/subjects/physics?tab=portal" },
+  { setId: "hist", subject: "Гистология, цитология и эмбриология", href: "/subjects/histology?tab=portal" },
+  { setId: "history", subject: "История", href: "/subjects/history?tab=portal" },
+  { setId: "latin", subject: "Латынь", href: "/latin" },
+  { setId: "english", subject: "Английский", href: "/english" },
+];
+
+type CollectionResponse = {
+  collection?: { metadata?: { rest?: unknown; source_keys?: unknown } };
+  items?: Array<{ data?: unknown }>;
+};
+
+/** Достаёт элементы набора из ответа `/content-collections/:key` (как restoreCollectionPayload). */
+function collectionItems(payload: CollectionResponse | null | undefined): Array<{ id?: unknown; title?: unknown }> {
+  const rows = Array.isArray(payload?.items) ? payload.items.map((row) => row?.data) : [];
+  const meta = payload?.collection?.metadata;
+  const rest = meta?.rest && typeof meta.rest === "object" && !Array.isArray(meta.rest)
+    ? (meta.rest as Record<string, unknown>)
+    : null;
+  const sourceKeys = Array.isArray(meta?.source_keys) ? meta.source_keys.map(String) : [];
+  if (rest) {
+    const restKeys = new Set(Object.keys(rest));
+    const missing = sourceKeys.filter((key) => !restKeys.has(key));
+    if (missing.length === 1) {
+      const value = rest[missing[0]];
+      if (Array.isArray(value)) return value as Array<{ id?: unknown; title?: unknown }>;
+      return rows as Array<{ id?: unknown; title?: unknown }>;
+    }
+  }
+  if (rows.length === 1) {
+    const only = rows[0] as { items?: unknown } | null;
+    if (only && Array.isArray(only.items)) return only.items as Array<{ id?: unknown; title?: unknown }>;
+  }
+  return rows as Array<{ id?: unknown; title?: unknown }>;
+}
+
 export async function loadLectureIndex(): Promise<LectureSearchItem[]> {
   if (lectureIndexCache) return lectureIndexCache;
-  try {
-    const response = await fetch("/content/lectures-search-index.json", { cache: "no-cache" });
-    if (!response.ok) return [];
-    const data = (await response.json()) as { items: LectureSearchItem[] };
-    lectureIndexCache = data.items ?? [];
-  } catch {
-    lectureIndexCache = [];
-  }
-  return lectureIndexCache;
+  const lists = await Promise.all(
+    LECTURE_SETS.map(async (set) => {
+      try {
+        const result = await api<CollectionResponse>(
+          endpoints.content.contentCollection(`lecture-set:${set.setId}`),
+        );
+        if (!result.ok) return [];
+        return collectionItems(result.data)
+          .filter((item) => item && item.id != null && item.title != null)
+          .map((item) => ({
+            id: `${set.setId}:${String(item.id)}`,
+            setId: set.setId,
+            subject: set.subject,
+            title: String(item.title),
+            href: set.href,
+          }));
+      } catch {
+        return [];
+      }
+    }),
+  );
+  const items = lists
+    .flat()
+    .sort((a, b) => a.subject.localeCompare(b.subject, "ru") || a.title.localeCompare(b.title, "ru"));
+  if (!items.length) return [];
+  lectureIndexCache = items;
+  return items;
 }
 
 export function searchLectures(items: LectureSearchItem[], query: string): LectureSearchItem[] {
