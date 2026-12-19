@@ -12,6 +12,7 @@ import { HomeSignedOut } from "@/components/home/HomeSignedOut";
 import NextStepCard from "@/components/home/NextStepCard";
 import { homeWidgets } from "@/components/home/HomeWidgets";
 import { useHomeDashboard } from "@/components/home/useHomeDashboard";
+import { ContinueCard } from "@/components/tests/hub/ContinueCard";
 import { defaultHomeLayout } from "@/lib/home-layout";
 
 export default function DashboardPage() {
@@ -54,6 +55,11 @@ export default function DashboardPage() {
       <HomeStateBanner firstVisit={firstVisit} emptyWeek={emptyWeek} />
 
       <HomeHero page={page} />
+
+      {/* У-763: незавершённая попытка — первой строкой после шапки, как в хабе
+          тестов. Гость сюда не доходит (выше HomeSignedOut); без попытки
+          карточка ничего не рендерит и места не занимает. */}
+      <ContinueCard />
 
       <NextStepCard />
 
