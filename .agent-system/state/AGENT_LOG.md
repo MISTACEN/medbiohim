@@ -68,3 +68,4 @@
 | 2026-12-20 01:00 | coordinator | wave8 (17 детей) + автономия | — | — | запущено | packs 60..76; cron 2790af900651 каждые 45 мин; max_concurrent_children 35 |
 | 2026-12-20 01:12 | coordinator | wave9 (8 детей) | додекабрябезлимит/munito-glm | параллельно с wave8 (итого 25 из 35) | dispatched | pack-77..84: У-280/281, У-465, У-388, У-646/649/650, У-509, У-083/084, У-612/BL-5, У-080/034 |
 | 2026-12-20 01:20 | svcaudit | pack-75 | munito-glm | zai-org/glm-5.3-flash (490 с) | done | У-610: high 0, medium 3; отчёт в docs/ |
+| 2026-12-20 01:25 | orphans | pack-70 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (495 с) | done | У-081: −3 сироты, манифест 472, бакет синхронизирован; architecture-fitness 6/6 |

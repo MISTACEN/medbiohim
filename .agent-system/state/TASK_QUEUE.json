@@ -1128,14 +1128,14 @@
    "title": "Химия: 7 нарезок-сирот (решение есть, файлы на диске)",
    "kind": "content",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-70"
+   "notes": "pack-70: удалены 3 нарезки (t1.2-p10-q15/q17, t3.7-p59-q42-formulas) + записи манифеста (475→472), в бакете content-mirror тоже удалены (DELETE 200); 4 «привязать» ждут импорта вопросов 1.3:18–31 и 3.11:27–30 → У-081b; переобрезка t3.8-p63-q50"
   },
   {
    "id": "У-082",
@@ -1878,6 +1878,20 @@
    "source": "pack-75 20.12",
    "attempts": 0,
    "notes": "workers/api/src/routes/labs/shared.ts:19 (service-клиент без user-фильтра), trainers/mine-publication.ts:22,59,77 (cardId без проверки владельца), trainers/03-image.ts:19,288 (публичная выдача — осознанно, imageId scoped)"
+  },
+  {
+   "id": "У-081b",
+   "title": "Химия: импорт match-вопросов 1.3:18–31/3.11:27–30 и привязка 4 нарезок + переобрезка 3.8:50",
+   "kind": "content",
+   "priority": "P2",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-70 20.12",
+   "attempts": 0,
+   "notes": "data/chemistry/drafts/chem-1.3-missing-pairs.json; файлы нарезок на месте (t1.3-p15-q28-29, q30-31, t3.11-p78-q29-30, t3.8-p63-q50)"
   }
  ]
 }
