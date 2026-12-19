@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated": "2026-11-21",
+  "updated": "2026-12-19",
   "rules": {
     "appPageLimit": 200,
     "routeFileLimit": 400,
@@ -9,17 +9,17 @@
     "libLimit": 600
   },
   "budgets": {
-    "src/components/lectures/LeukocyteDifferentialTrainer.tsx": 1012,
-    "src/components/editor/RichLectureEditor.tsx": 1005,
+    "src/components/editor/RichLectureEditor.tsx": 1017,
+    "src/components/lectures/LeukocyteDifferentialTrainer.tsx": 985,
     "src/components/physiology/PhysiologyPractice.tsx": 918,
-    "src/components/tests/TestsHub.tsx": 821,
     "src/components/admin/AdminDatabaseConsole.tsx": 782,
-    "src/components/admin/TrainerCardEditor.tsx": 620,
-    "src/components/lectures/ExamModePanel.tsx": 752,
     "src/components/lectures/LectureRenderer.tsx": 712,
-    "src/components/study/StudyTrainer.tsx": 688,
-    "src/components/trainers/HistologyMaterials.tsx": 670,
-    "src/components/media/ImageLightbox.tsx": 666,
+    "src/components/study/StudyTrainer.tsx": 687,
+    "src/components/trainers/HistologyMaterials.tsx": 684,
+    "src/components/tests/TestsHub.tsx": 677,
+    "src/components/media/ImageLightbox.tsx": 671,
+    "src/components/lectures/ExamModePanel.tsx": 655,
+    "src/components/admin/TrainerCardEditor.tsx": 618,
     "src/lib/learning/modules.ts": 779,
     "src/lib/sim/biochem.ts": 700,
     "src/lib/study/program.ts": 616,
