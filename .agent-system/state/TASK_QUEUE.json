@@ -148,14 +148,14 @@
    "title": "ESLint/фитнес-тест на запрет хардкод-палитры",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: eslint.config.mjs 2 правила; храповик 6 подкаталогов 312/320 | wave10 pack-99 | wave10 pack-99: не выполнен (munito 429) — ESLint/фитнес-правило запрета хардкод-палитры с храповиком"
+   "notes": "pack-99 a7fd199d: eslint.config.mjs плагин paletteGuard (no-raw-palette-class, no-color-literal, warn) + test/design-contract.test.mjs храповик 4076 классов/276 hex/40 rgb|hsl; docs обновлены; eslint 0 errors на Sidebar, 75 warn на HomeWidgets"
   },
   {
    "id": "У-173",
@@ -176,14 +176,14 @@
    "title": "Baseline-исключения dark-theme теста на src/app + src/components",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: гейты покрывают 6/14 файлов и settings; src/app не покрыт | wave10 pack-99 | wave10 pack-99: не выполнен (munito 429) — baseline dark-theme-surfaces на src/app + src/components"
+   "notes": "pack-99: test/dark-theme-surfaces.test.mjs — baseline LIGHT_SURFACE 22 файла/32 вхождения и INLINE_COLOR 10 файлов/49 литералов (src/app + src/components); оба теста зелёные, проба-файл ловится"
   },
   {
    "id": "У-748",
@@ -260,14 +260,14 @@
    "title": "«Предложить исправление» из вопроса (текст/вариант/ключ)",
    "kind": "feature",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 2,
-   "notes": "есть только жалоба QuestionReport.tsx; нужен контракт на POST /questions/:id/report и админская форма | wave10 pack-92 | wave10 pack-92: не выполнен (qwen 429) — переназначить; зона: workers routes/questions*.ts + src/components/QuestionReport.tsx + черновик миграции question_fixes"
+   "notes": "pack-92 e4ef29fe + a7fd199d: POST /questions/:id/suggest-fix + GET /:id/fixes (admin) в routes/question-fixes.ts (вынесено из questions.ts: 474→395), миграция-черновик 20261220draft_question_fixes.sql (НЕ применена), модалка SuggestFix в QuestionReport; тесты 8 воркер + 5 dom; typecheck 0"
   },
   {
    "id": "У-608",
@@ -400,14 +400,14 @@
    "title": "8+ реализаций админ-guard свести к lib/permissions",
    "kind": "refactor",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 2,
-   "notes": "pack-01: middleware/auth.ts:34, lib/permissions.ts:188+, admin/shared.ts:29-49, admin-parity/shared.ts, admin-database.ts, admin-account.ts, admin-schedule/shared.ts, admin-workshop-convert.ts; семантика расходится | wave10 pack-94 | wave10 pack-94: не выполнен (tokenrouter 429) — 8 реализаций admin-guard → lib/permissions, без расширения прав"
+   "notes": "pack-94 39d4b0c3: 8 реализаций админ-guard → lib/permissions (callerRoles/canAdminister/requireAdmin/hasCapability workshop.moderate); права не расширены; admin-guards 9/9 + смежные 103/103; вне зоны остались access.ts:59, group-library-rules.ts:87, content-access.ts:30"
   },
   {
    "id": "У-464",
@@ -624,14 +624,14 @@
    "title": "15 чужих модалок без Escape/focus-trap (audit pack-19)",
    "kind": "a11y",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 2,
-   "notes": "RichLectureEditor.tsx:925,994; LectureLearningEditor.tsx:188; SiteFeedbackButton.tsx:79; CreateTest.tsx:96; HistologyMaterials.tsx:596; HistologyTrainer.tsx:508; PreparationGuidePanel.tsx:133; TrainerImageViewer.tsx:279,295; MobileNav.tsx:88; MistakeTutorButton.tsx:100; ImageLightbox.tsx:459; LectureAiActions.tsx:351; LectureView.tsx:476 | wave10 pack-93 | wave10 pack-93: не выполнен (qwen 429) — 12 файлов из списка + хук useDialogA11y; MobileNav уже тронут pack-86"
+   "notes": "pack-93 e27e7907: 12 модалок на useDialogA11y (role=dialog, aria-modal, Escape, focus-trap, возврат фокуса), MobileNav не тронут; a11y-modals 3/9 + смежные 7 файлов/24 теста; tsc 0; бюджет RichLectureEditor 1017/HistologyMaterials 684/ImageLightbox 671"
   },
   {
    "id": "PACK19",
@@ -1120,8 +1120,8 @@
    "contract": "",
    "checks": [],
    "source": "BLOCKERS",
-   "attempts": 2,
-   "notes": "pack-13: 8 команд (verify-hosts, smoke, route-smoke, smoke-deploy, offline-token-check, test:e2e:pages, playwright smoke/roles, regression-postdeploy) на оба хоста | wave10 pack-98 | wave10 pack-98: не выполнен (cloudflare 429) — docs/ACCEPTANCE-MATRIX-2026-12-20.md; 8 команд + qa-regress-12 (24/24 в pack-74)"
+   "attempts": 3,
+   "notes": "wave11 pack-98 снова упал: cloudflare 10k neurons/день исчерпаны (4006). Сделать на tokenrouter (додекабрябезлимит); зона только docs/ACCEPTANCE-MATRIX-2026-12-20.md, qa-regress-12.mjs уже влит"
   },
   {
    "id": "У-081",
