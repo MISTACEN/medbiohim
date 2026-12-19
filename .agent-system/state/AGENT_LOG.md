@@ -63,3 +63,6 @@
 | 2026-12-20 00:05 | qa | pack-58 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1071 с) | done | QA-прогон: ядро зелёное, 2 бюджетных падения исправлены координатором; прод build 8c447d3 |
 | 2026-12-20 00:12 | coordinator | pack-47/У-753+У-755 | — | — | влито | study-prep micro-session + checklist; вставлены в /study компактно (198 строк); workers 1212/1212, study 118/118, бюджеты 7/7 |
 | 2026-12-20 00:25 | coordinator | pack-40/MIGRATE-9 + MIGRATE-4 | — | — | влито + --apply | 508 объектов (96,3 МБ) в content-mirror; 622 строки БД нормализованы; 0 ключей вне бакета |
+| 2026-12-20 00:55 | reviewer | pack-57 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (2122 с) | done | high 2, medium 5, low 8: H1 порог карантина, H2 воркер автора в роутах, M1 401/503 /api/media, M2 source-тесты, M3 unhide, M4 OAuth throw, M5 remotePatterns, L1..L8 |
+| 2026-12-20 01:00 | coordinator | фиксы ревью H1,H2,M4,M5,L1,L3,L4,L7 + миграция карантина | — | — | влито 9b2f4a5f | tsc ок, 48 тестов ok, миграция 20261220100000 применена на прод |
+| 2026-12-20 01:00 | coordinator | wave8 (17 детей) + автономия | — | — | запущено | packs 60..76; cron 2790af900651 каждые 45 мин; max_concurrent_children 35 |

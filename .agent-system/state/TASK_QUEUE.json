@@ -288,14 +288,14 @@
    "title": "Sentry (free) для клиентских ошибок",
    "kind": "infra",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "план pack-08: @sentry/nextjs, SENTRY_DSN в Vercel; серверная телеметрия уже в api-error-log.ts (миграция-черновик)"
+   "notes": "pack-68"
   },
   {
    "id": "У-768",
@@ -442,28 +442,28 @@
    "title": "Нормализация закрытых вопросов: убрать копии канона",
    "kind": "refactor",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-02: orderFromAnswer (src/lib/question-types/normalize.ts:144-152), testQuestionFingerprint (tests/shared.ts:36-53), normalizeQuestion в tools/content/import_mc_tests.mjs:67-105, optionOrder.ts:41-43, grade.ts как паритет"
+   "notes": "pack-76 (munito-glm)"
   },
   {
    "id": "У-520",
    "title": "Перевести банк/билеты/тесты/практику на @/lib/question-types",
    "kind": "refactor",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-02: tests-hub/bank/model.ts:56-67, TicketQuestionCard.tsx:27-42, test-prep/answers.ts:17-90, TopicPractice.tsx:32,419, SubjectQuestionBank.tsx:478-503"
+   "notes": "pack-76 (munito-glm)"
   },
   {
    "id": "У-521",
@@ -498,14 +498,14 @@
    "title": "Lighthouse + 3G-замер LCP/INP на трёх страницах",
    "kind": "infra",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-03: lighthouse нет в package.json; нужен devDep + scripts/perf-lighthouse.mjs + docs/PERF-LIGHTHOUSE-2026-12.md"
+   "notes": "pack-68"
   },
   {
    "id": "У-387",
@@ -582,14 +582,14 @@
    "title": "Регресс по 12 сценариям после деплоя",
    "kind": "audit",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 1,
-   "notes": "12 R-строк (4/4 test pass), но e2e — скелеты с skip без SMOKE_BASE_URL/E2E_LOCAL; не покрыты билет, SRS, группа, настройки"
+   "notes": "pack-74 (munito-glm)"
   },
   {
    "id": "У-833",
@@ -610,14 +610,14 @@
    "title": "DoD беты: 7 критериев",
    "kind": "audit",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 1,
-   "notes": "pack-14: 6 из 7 полных (S1-S2, 390px, Tab, контраст, тёмная тема, 8/8 вкладок); критерий 7 частично — нет серверной PDF-сборки (есть docx + печать)"
+   "notes": "pack-74 (munito-glm)"
   },
   {
    "id": "A11Y-MODALS",
@@ -708,42 +708,42 @@
    "title": "Мобильный набор из манифеста, /tests отсутствует, скролл 360px",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-08: module.json nav не читается; /tests (order 40) нет в nav-config; тест только 375 чипсы"
+   "notes": "pack-72 (munito-glm)"
   },
   {
    "id": "У-115",
    "title": "Длинные фильтры в select/шит, мёртвый .app-shell",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-08: TestsHub.tsx:459, PracticeFilters.tsx:53, ChemistryArea.tsx:75, SubjectTabs.tsx:109, SettingsAnchors.tsx:59; globals.css:1108 мёртвый"
+   "notes": "pack-73 (munito-glm)"
   },
   {
    "id": "У-116",
    "title": "Падежи: BankRow.tsx:55 «до 1 попыток», 12 локальных plural",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-08: pluralRu в src/lib/plural.ts; 12 копий и ~20 зашитых строк"
+   "notes": "pack-73 (munito-glm)"
   },
   {
    "id": "У-117",
@@ -848,14 +848,14 @@
    "title": "Service-role: 156 обработчиков, 15 без видимого user_id",
    "kind": "audit",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-07: 70 явный user-scope, 69 admin-гейт, 15 кандидатов (9 каталог, 2 media, 3 helper, 1 ложное); утечек не найдено"
+   "notes": "pack-75 (munito-glm) — read-only аудит"
   },
   {
    "id": "HARDEN-1",
@@ -1128,14 +1128,14 @@
    "title": "Химия: 7 нарезок-сирот (решение есть, файлы на диске)",
    "kind": "content",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-11: docs/CHEM-ORPHAN-FIGURES-2026-12-02.md — 3 удалить (t1.2-p10-q15/q17, t3.7-p59-q42-formulas), 4 привязать (1.3:28-31, 3.11:29-30, переобрезать 3.8:50); нарезок 114 файла; 7↔13 сводить с БД"
+   "notes": "pack-70"
   },
   {
    "id": "У-082",
@@ -1226,14 +1226,14 @@
    "title": "Гистология: тесты по занятиям плана",
    "kind": "content",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-10: атлас/диагностикум (213 карточек, 52 гайда)/27 лекций/32 банка (1868 вопросов) есть; опубликованных тестов по 18 неделям плана нет"
+   "notes": "pack-69"
   },
   {
    "id": "У-647",
@@ -1408,14 +1408,14 @@
    "title": "Тренажёр-разбор: утверждения/подсказка №2",
    "kind": "content",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-03: подсказка №2 переписана (grading.ts:73-79), обманки через informativeFact (model-questions.ts:110-152); нужен тест на statementOptions и закрытие строки реестра"
+   "notes": "pack-71"
   },
   {
    "id": "У-031",
@@ -1632,14 +1632,14 @@
    "title": "Служебная статика: search, em-captions, bonus-manifest, colloquium, loadTicketBankIndex",
    "kind": "infra",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
    "attempts": 0,
-   "notes": "pack-36 шаг 6; отложено — пересечение с pack-37 по portalContent.ts"
+   "notes": "pack-65"
   },
   {
    "id": "MIGRATE-14",
@@ -1674,14 +1674,14 @@
    "title": "Оставшиеся medbiohim.vercel.app в 10 файлах → env",
    "kind": "infra",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-39 19.12",
    "attempts": 0,
-   "notes": "workers/api/src/middleware/origin.ts:48, jobs/exam-agent.ts:54, routes/auth/01-session.ts:162, routes/settings/identities.ts:21, routes/telegram-trainer/shared.ts:148; src/components/settings/useSettingsData.ts:333, src/components/layout/FallbackBanner.tsx:14, src/lib/seo.ts:6, src/lib/university/oziz.ts:21 + тест-фикстуры (oauth, card-duplicates, deep-link, study-overview-trigger); wrangler APP_ORIGIN/CORS_ORIGINS — норм"
+   "notes": "pack-64"
   },
   {
    "id": "REVIEWER-1",
@@ -1716,28 +1716,154 @@
    "title": "Лаб-шаблоны химии не видны: slug предмета ≠ subject_area (нужен маппинг)",
    "kind": "bug",
    "priority": "P1",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-56 19.12",
    "attempts": 0,
-   "notes": "SubjectPracticePanels.tsx:47 передаёт slug предмета (chemistry/organic_chemistry/inorganic_chemistry) в subject_area → 0; check в 20261213120000_labs_public_tables.sql:14 не допускает chemistry, шаблоны заведены как biochemistry"
+   "notes": "pack-66"
   },
   {
    "id": "У-751b",
    "title": "Исправить 101 ошибку формул по отчёту валидатора (38 уникальных) + битый figure-candidates JSON",
    "kind": "content",
    "priority": "P2",
-   "status": "READY",
+   "status": "TESTING",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-44 19.12",
    "attempts": 0,
-   "notes": "homoglyph 32 (13): кириллица в формулах (matching-2026-12-11 HOС-СОН, methodichka CH₃СОН); bracket 13 (5); unparsed 53 (21) (colloquium q-025); zero-mass 3 (Pd — нет в MASSES); валидатор: node tools/chem/validate_formulas.mjs --dry; битый data/chemistry/figure-candidates-2026-12-14.json"
+   "notes": "pack-67"
+  },
+  {
+   "id": "REV-H1",
+   "title": "Карантин: порог p_threshold обходился одной жалобой",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "исправлено координатором: миграция 20261220100000_quarantine_threshold_fix.sql применена (impl + обёртка; не-service_role порог=3)"
+  },
+  {
+   "id": "REV-H2",
+   "title": "Next-роуты: убрать дефолтный воркер автора",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "исправлено: DEFAULT_CLOUDFLARE_API_ORIGIN удалён из api/media и api/v1; пусто → 503; тест media обновлён (stubEnv)"
+  },
+  {
+   "id": "REV-M1",
+   "title": "/api/media: 401 гостю вместо 503",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "TESTING",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "pack-60"
+  },
+  {
+   "id": "REV-M2a",
+   "title": "Поведенческие тесты knowledge-route и admin-flags",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "TESTING",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "pack-61"
+  },
+  {
+   "id": "REV-M2b",
+   "title": "Поведенческие тесты community-quarantine и worker-scope-hardening",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "TESTING",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "pack-62"
+  },
+  {
+   "id": "REV-M3",
+   "title": "Снятие карантина: админ-очередь hidden_at + unhide",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "TESTING",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "pack-63"
+  },
+  {
+   "id": "REV-M4",
+   "title": "startGoogleOAuth без throw",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "исправлено: console.warn + return; оставить для UI сообщение — не критично"
+  },
+  {
+   "id": "REV-M5",
+   "title": "next/image remotePatterns для Supabase Storage",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "исправлено: mediaRemotePatterns() в next.config.ts; tsc ок"
+  },
+  {
+   "id": "AUTONOMY-1",
+   "title": "Автономный цикл: cron каждые 45 мин Full Development Mode",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "review pack-57 20.12",
+   "attempts": 0,
+   "notes": "cronjob 2790af900651 (every 45m, deliver inbox); max_concurrent_children 35; брифы wave8 (17 паков)"
   }
  ]
 }
