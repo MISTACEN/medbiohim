@@ -4,9 +4,10 @@ import fs from "node:fs/promises";
 
 const route = await fs.readFile(new URL("../src/app/api/v1/[...path]/route.ts", import.meta.url), "utf8");
 
-test("Vercel production API proxy targets the canonical Cloudflare Worker", () => {
-  assert.match(route, /DEFAULT_CLOUDFLARE_API_ORIGIN = "https:\/\/medbiohim-api\.ryazansevegor\.workers\.dev\/api\/v1"/);
-  assert.match(route, /process\.env\.CLOUDFLARE_API_ORIGIN \|\| DEFAULT_CLOUDFLARE_API_ORIGIN/);
+test("Vercel production API proxy targets Cloudflare Worker из env (без зашитого хоста автора)", () => {
+  // MIGRATE-16: дефолт с хостом автора удалён — форк задаёт CLOUDFLARE_API_ORIGIN сам.
+  assert.doesNotMatch(route, /ryazansevegor|workers\.dev/);
+  assert.match(route, /process\.env\.CLOUDFLARE_API_ORIGIN/);
   assert.match(route, /x-medbiohim-proxy", "cloudflare-only"/);
   assert.doesNotMatch(route, /SPACEWEB_API_ORIGIN|SAFE_SPACEWEB_ORIGIN|spaceweb-fallback|api-shadow/);
 });
