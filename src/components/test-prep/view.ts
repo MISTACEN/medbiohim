@@ -1,5 +1,6 @@
 /** Производные значения текущего вопроса: режим ввода, вердикт и счёт. */
 import { displayOptionEntries } from "@/components/questions/optionOrder";
+import { resolveQuestionType } from "@/lib/question-types";
 import {
   correctKeys,
   etalonDisplay,
@@ -77,7 +78,9 @@ export function questionView(args: {
 }): QuestionView {
   const { q, questions, idx, answers, grading, checked, checking, experience } = args;
   // Соответствие: варианты — левые части, ответ — правые в том же порядке.
-  const isMatch = q.type === "match" || q.type === "matching";
+  // Тип разбирает реестр `@/lib/question-types` (У-520): «match» и «matching» —
+  // один и тот же тип, локальная копия списка больше не нужна.
+  const isMatch = resolveQuestionType(q.type)?.id === "matching";
   // У соответствий из методички в `options` лежит ОБЕ колонки: правые помечены
   // `side:"right"`. Для строк вопроса и списка выбора они не годятся, поэтому
   // делим здесь, один раз, и дальше работаем как раньше.
@@ -109,7 +112,7 @@ export function questionView(args: {
   // нейтральное «Проверяем…» вместо мгновенного «неверно».
   const isChecking = !!checking[q.id];
   // Пропуски: ответ «a|b|c» → по инпуту на каждый пропуск.
-  const isCloze = q.type === "cloze" || q.type === "fill_blanks" || q.type === "fill-blanks";
+  const isCloze = resolveQuestionType(q.type)?.id === "cloze";
   const clozeBlanks = isCloze
     ? String(q.answer || serverGrading?.answer_display || "").split("|").map((part) => part.trim()).filter(Boolean).length || 1
     : 0;
@@ -141,12 +144,10 @@ export function questionView(args: {
   // is_closed приходит с сервера; старые ответы API без него разбираем по типу.
   // Если закрытый вопрос остался без вариантов, даём текстовое поле, чтобы
   // вопрос вообще можно было ответить (и отправить на ручную проверку).
+  // Открытые типы (open / theory / problem / practical / case …) перечисляет
+  // реестр `@/lib/question-types` (У-520) — тот же набор, что у сервера.
   const isOpen = (q.is_closed == null
-    ? q.type === "open" ||
-      q.type === "problem" ||
-      q.type === "theory" ||
-      q.type === "practical" ||
-      options.length === 0
+    ? resolveQuestionType(q.type)?.kind === "open" || options.length === 0
     : !q.is_closed || options.length === 0) && !isCloze && !isMatch;
   const correctKeysList = correctKeys(q, serverGrading);
   const correctOptionKeys = new Set(correctKeysList);

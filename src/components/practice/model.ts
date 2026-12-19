@@ -1,4 +1,5 @@
 import { resolveSubjectSlug } from "@/lib/subjectSlug";
+import { resolveQuestionType } from "@/lib/question-types";
 
 export type SubjectOption = {
   id: string;
@@ -54,8 +55,12 @@ export function optionIsCorrect(option: any) {
 export function isChoiceQuestion(question: any) {
   const type = String(question?.type || "").trim().toLowerCase();
   const options = Array.isArray(question?.options) ? question.options : [];
-  if (["open", "text", "short_answer", "short-answer", "theory"].includes(type)) return false;
-  if (["mc", "mcq", "single", "single_choice", "single-choice", "multiple_choice", "multiple-choice"].includes(type)) {
+  // Тип сверяется с единым реестром `@/lib/question-types` (У-520), а не с
+  // локальной копией списков алиасов: открытые типы — не выбор вариантов,
+  // одиночный и множественный выбор — выбор, когда варианты есть.
+  const descriptor = resolveQuestionType(type);
+  if (descriptor?.kind === "open") return false;
+  if (descriptor?.id === "single_choice" || descriptor?.id === "multiple_choice") {
     return options.length > 0;
   }
   // Unknown types: a single option is usually a placeholder such as

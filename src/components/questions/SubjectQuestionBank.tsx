@@ -11,6 +11,7 @@ import { PageJump } from "@/components/questions/QuestionBankPager";
 import { loadTicketBank, type PortalTicketBank } from "@/lib/portalContent";
 import { PracticeOverlay } from "@/components/questions/PracticeOverlay";
 import { KindFilter, TopicFilter, type TopicGroup } from "@/components/questions/QuestionFilters";
+import { bankKind, bankTypeLabel } from "@/components/questions/bank-kind";
 import { useTopicPractice } from "@/components/questions/useTopicPractice";
 
 const PAGE_SIZE = 20;
@@ -30,11 +31,6 @@ function optionText(option: any) {
   if (option == null) return "";
   if (typeof option === "string") return plain(option);
   return plain(option.text ?? option.label ?? option.value ?? option.title ?? "");
-}
-
-function typeLabel(type?: string | null) {
-  const map: Record<string, string> = { mcq: "Тест", mc: "Тест", open: "Открытый", theory: "Теория" };
-  return map[String(type || "")] || "";
 }
 
 /** «Спросить ИИ»: копируем формулировку вопроса в буфер и открываем DeepSeek —
@@ -67,8 +63,7 @@ function ArchiveBankView({ bank }: { bank: PortalTicketBank }) {
 
   const filtered = useMemo(() => {
     return bank.items.filter((it) => {
-      const t = String(it.type || "").toLowerCase();
-      if (kind && (kind === "mcq" ? !["mcq", "mc"].includes(t) : t !== kind)) return false;
+      if (kind && bankKind(it.type) !== kind) return false;
       if (!search) return true;
       return (
         String(it.text || "").toLowerCase().includes(search) ||
@@ -92,9 +87,8 @@ function ArchiveBankView({ bank }: { bank: PortalTicketBank }) {
   const kindCounts = useMemo(() => {
     const counts: Record<string, number> = { "": bank.items.length, mcq: 0, open: 0, theory: 0 };
     for (const it of bank.items) {
-      const t = String(it.type || "").toLowerCase();
-      if (["mcq", "mc"].includes(t)) counts.mcq += 1;
-      else if (t in counts) counts[t] += 1;
+      const key = bankKind(it.type);
+      if (key) counts[key] += 1;
     }
     return counts;
   }, [bank]);
@@ -146,8 +140,8 @@ function ArchiveBankView({ bank }: { bank: PortalTicketBank }) {
                 <div className="p-4">
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                     <span className="rounded-full bg-[var(--background)] px-2 py-0.5 font-semibold text-[var(--muted)]">№ {from + index}</span>
-                    {typeLabel(item.type) && (
-                      <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">{typeLabel(item.type)}</span>
+                    {bankTypeLabel(item.type) && (
+                      <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">{bankTypeLabel(item.type)}</span>
                     )}
                     {item.topic && <span className="rounded-full bg-[var(--background)] px-2 py-0.5 font-semibold text-[var(--muted)]">{String(item.topic)}</span>}
                     {!answer && !item.has_answer && <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">без эталона</span>}
@@ -482,8 +476,8 @@ export default function SubjectQuestionBank({
                     <div className="p-4">
                       <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                         <span className="rounded-full bg-[var(--background)] px-2 py-0.5 font-semibold text-[var(--muted)]">№ {from + index}</span>
-                        {typeLabel(item.type) && (
-                          <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">{typeLabel(item.type)}</span>
+                        {bankTypeLabel(item.type) && (
+                          <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">{bankTypeLabel(item.type)}</span>
                         )}
                         {item.topic && <span className="rounded-full bg-[var(--background)] px-2 py-0.5 font-semibold text-[var(--muted)]">{String(item.topic)}</span>}
                         {!item.has_answer && answer === "" && (

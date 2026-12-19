@@ -156,8 +156,11 @@ export function TopicFilter({
       <select
         value={value}
         onChange={(event) => pick(event.target.value)}
-        className="min-h-[36px] rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--muted)] outline-none"
+        className="min-h-[36px] max-w-[12rem] truncate rounded-full border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-bold text-[var(--muted)] outline-none"
         aria-label="Фильтр по теме"
+        // Длинное название темы не должно растягивать полосу фильтров:
+        // ширина ограничена, полный текст — в подсказке (У-115).
+        title={selected?.title || "Все темы"}
       >
         <option value="">{needle ? `Темы: ${found}` : "Все темы"}</option>
         {visibleGroups.map((group) => (

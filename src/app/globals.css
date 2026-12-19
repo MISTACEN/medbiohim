@@ -753,7 +753,13 @@ html[data-theme="aero-glass"] .text-slate-500 {
   .schedule-semester-metrics{grid-template-columns:1fr 1fr;padding:14px}.schedule-semester-progress{margin:0 14px 14px}.schedule-semester-timeline{padding:0 14px 14px}
   .schedule-semester-week{grid-template-columns:1fr;padding:10px}.schedule-semester-week-track{order:3}.schedule-semester-week-info{grid-column:auto;flex-wrap:wrap}
 }
-\n.schedule-month-layout > *{min-width:0;}\n.schedule-month-cell,.schedule-month-weekday{overflow:hidden;}\n.schedule-month-events{min-width:0;}\n.schedule-mini-event{min-width:0;max-width:100%;}\n@media (min-width:1200px){.schedule-month-cell{min-height:116px;padding:7px}.schedule-mini-event{font-size:8px;padding:3px 5px}.schedule-mini-event b{font-size:7px}.schedule-month-side{padding:18px}}\n
+
+.schedule-month-layout > *{min-width:0;}
+.schedule-month-cell,.schedule-month-weekday{overflow:hidden;}
+.schedule-month-events{min-width:0;}
+.schedule-mini-event{min-width:0;max-width:100%;}
+@media (min-width:1200px){.schedule-month-cell{min-height:116px;padding:7px}.schedule-mini-event{font-size:8px;padding:3px 5px}.schedule-mini-event b{font-size:7px}.schedule-month-side{padding:18px}}
+
 /* —— Lecture authoring studio —— */
 .lecture-editor-shell{border:1px solid var(--border);border-radius:18px;background:var(--card);overflow:hidden;box-shadow:0 10px 28px rgba(15,23,42,.06)}
 .lecture-editor-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:8px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,color-mix(in srgb,var(--primary-soft) 30%,var(--card)),var(--card))}
@@ -1154,7 +1160,7 @@ button {
 }
 @media (max-width: 767px) {
   body { background-attachment: scroll; }
-  .app-shell, main { padding-bottom: max(88px, calc(76px + env(safe-area-inset-bottom))); }
+  main { padding-bottom: max(88px, calc(76px + env(safe-area-inset-bottom))); }
 }
 @media (min-width: 768px) {
   body { min-width: 320px; }

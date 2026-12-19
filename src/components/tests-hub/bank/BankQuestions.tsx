@@ -41,7 +41,7 @@ export function BankQuestions({ page }: Props) {
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <label className="text-sm font-semibold text-[var(--muted)]">
           Тема занятия
-          <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} className="mt-1 block w-full rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm font-normal sm:min-w-[320px]">
+          <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} title={topicFilter === "all" ? "Все темы" : topicFilter} className="mt-1 block w-full max-w-full truncate rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm font-normal sm:min-w-[320px] sm:max-w-[22rem]">
             <option value="all">Все темы</option>
             {topicOptions.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
           </select>

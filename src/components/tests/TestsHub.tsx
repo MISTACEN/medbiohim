@@ -510,11 +510,16 @@ export function TestsHub({
         {showModuleFilter && (
           <details className="mt-2 border-t border-[var(--border)] pt-2">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-slate-600">
-              <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
+              <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
               {/* Пробел текстовым узлом во flex-контейнере не работает: он
                   схлопывается, и в заголовке было «Разделы:все(8)» (B-111). */}
-              <span>Разделы: {moduleFilter === "all" ? "все" : modules.find((m) => m.key === moduleFilter)?.title}</span>
-              <span className="font-normal text-[var(--muted)]">({modules.length})</span>
+              <span
+                className="min-w-0 truncate"
+                title={moduleFilter === "all" ? "Все разделы" : modules.find((m) => m.key === moduleFilter)?.title}
+              >
+                Разделы: {moduleFilter === "all" ? "все" : modules.find((m) => m.key === moduleFilter)?.title}
+              </span>
+              <span className="shrink-0 font-normal text-[var(--muted)]">({modules.length})</span>
             </summary>
             <div className="mt-2 flex flex-wrap gap-1.5">
               <button
@@ -534,14 +539,16 @@ export function TestsHub({
                   key={module.key}
                   type="button"
                   onClick={() => setModuleFilter(module.key)}
+                  title={module.title}
                   className={
-                    "inline-flex items-center min-h-11 rounded-full border px-3.5 py-1 text-xs font-bold transition " +
+                    "inline-flex min-h-11 max-w-full min-w-0 items-center gap-1 rounded-full border px-3.5 py-1 text-xs font-bold transition " +
                     (moduleFilter === module.key
                       ? "border-indigo-500 bg-indigo-50 text-indigo-800"
                       : "border-[var(--border)] text-slate-600 hover:border-indigo-300")
                   }
                 >
-                  {module.title} <span className="font-normal opacity-70">{module.count}</span>
+                  <span className="truncate">{module.title}</span>{" "}
+                  <span className="shrink-0 font-normal opacity-70">{module.count}</span>
                 </button>
               ))}
             </div>

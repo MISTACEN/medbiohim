@@ -86,16 +86,17 @@ export function PracticeFilters({
                 key={subject.id || subject.slug}
                 type="button"
                 onClick={() => onSelectSubject(subject)}
+                title={subject.label}
                 className={
-                  "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition " +
+                  "inline-flex min-h-10 max-w-full min-w-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition " +
                   (active
                     ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
                     : "border-[var(--border)] bg-[var(--card)] text-slate-700 hover:border-indigo-300")
                 }
               >
-                {subject.label}
+                <span className="truncate">{subject.label}</span>
                 {typeof count === "number" && (
-                  <span className={"rounded-full px-2 py-0.5 text-xs " + (active ? "bg-white/20" : "bg-slate-100 text-slate-600")}>
+                  <span className={"shrink-0 rounded-full px-2 py-0.5 text-xs " + (active ? "bg-white/20" : "bg-slate-100 text-slate-600")}>
                     {count}
                   </span>
                 )}
