@@ -39,7 +39,7 @@ import { HashScroll } from "@/components/study/HashScroll";
 import { StudyShortcuts } from "@/components/study/StudyShortcuts";
 import { LazyBelowFold } from "@/components/study/LazyBelowFold";
 import { LeagueCard } from "@/components/study/LeagueCard";
-import { MistakeLog } from "@/components/study/MistakeLog";
+import { MistakeLog } from "@/components/study/MistakeLog"; import { MinuteSessionCard } from "@/components/study/MinuteSessionCard"; import { ExamChecklist } from "@/components/study/ExamChecklist";
 import { PrepChecklist } from "@/components/study/PrepChecklist";
 import { PrepPlan } from "@/components/study/PrepPlan";
 import { PresenceBadge } from "@/components/study/PresenceBadge";
@@ -98,7 +98,7 @@ export default function StudyPage() {
         <div className="space-y-5 lg:col-span-2">
           {hub.ready ? (
             <section id="day-goal" className="scroll-mt-24" aria-label="Серия, цель дня и XP">
-              <DailyGoalCard data={aside.summary.data} loading={aside.summary.loading} />
+              <DailyGoalCard data={aside.summary.data} loading={aside.summary.loading} /> <MinuteSessionCard />
             </section>
           ) : null}
           <section id="today" className="scroll-mt-24">
@@ -120,7 +120,7 @@ export default function StudyPage() {
               primary={
                 <>
                   <div><PresenceBadge presence={aside.presence.data} loading={aside.presence.loading} /></div>
-                  <WeakTopics academic={hub.academic} />
+                  <WeakTopics academic={hub.academic} /> <ExamChecklist />
                   <SrsDueCard summary={aside.srs.data} loading={aside.srs.loading} />
                   <LeagueCard data={aside.league.data} loading={aside.league.loading} />
                   <RecentActivity items={aside.activity.data ?? []} loading={aside.activity.loading} error={aside.activity.error} />

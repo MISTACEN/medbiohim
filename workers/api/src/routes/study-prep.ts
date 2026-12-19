@@ -19,11 +19,15 @@ import type { AuthVariables } from "../middleware/auth";
 import planRoutes from "./study-prep/plan-routes";
 import questRoutes from "./study-prep/quest-routes";
 import dailyGoalRoutes from "./study-prep/daily-goal-routes";
+import microSessionRoutes from "./study-prep/micro-session-routes";
+import checklistRoutes from "./study-prep/checklist-routes";
 
 const studyPrep = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 studyPrep.route("/", planRoutes);
 studyPrep.route("/", questRoutes);
 studyPrep.route("/", dailyGoalRoutes);
+studyPrep.route("/", microSessionRoutes);
+studyPrep.route("/", checklistRoutes);
 
 export { PREP_KINDS, prepReadinessForEvents } from "./study-prep/planning";
 
