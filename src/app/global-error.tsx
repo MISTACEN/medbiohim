@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportClientError } from "@/lib/monitoring/sentry-client";
 
 /**
  * Последний рубеж: сбой в корневом layout. Заменяет собой весь документ,
@@ -15,6 +16,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     console.error("[app] критическая ошибка", error.digest || "", error.message);
+    reportClientError(error, { source: "react-boundary", extra: { digest: error.digest } });
   }, [error]);
 
   return (

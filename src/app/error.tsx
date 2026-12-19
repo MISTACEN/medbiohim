@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
+import { reportClientError } from "@/lib/monitoring/sentry-client";
 
 /**
  * Ошибка рендера внутри приложения. Показывает понятный текст и действие,
@@ -17,6 +18,7 @@ export default function AppError({
 }) {
   useEffect(() => {
     console.error("[app] ошибка рендера", error.digest || "", error.message);
+    reportClientError(error, { source: "react-boundary", extra: { digest: error.digest } });
   }, [error]);
 
   return (

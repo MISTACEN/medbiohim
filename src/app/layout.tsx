@@ -12,6 +12,7 @@ import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { AuthHashCatcher } from "@/components/auth/AuthHashCatcher";
 import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { OfflineIndicator } from "@/components/pwa/OfflineIndicator";
+import { SentryClientInit } from "@/lib/monitoring/sentry-client";
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 // F5: self-hosted Inter вместо блокирующего @import Google Fonts; кириллица
@@ -77,6 +78,8 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <a href="#main" className="skip-link">Перейти к содержимому</a>
+        {/* У-769: перехват window.onerror/unhandledrejection → Sentry (NEXT_PUBLIC_SENTRY_DSN). */}
+        <SentryClientInit />
         <PwaRegister />
         <OfflineIndicator />
         <ThemeProvider>

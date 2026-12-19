@@ -81,3 +81,4 @@ data/vault-graph-*.json
 # Сканы химии, сконвертированные из HEIC (воспроизводимо: tools/ocr/heic_to_jpg.py)
 data/chem-scans/
 tools/media/backups/
+perf-reports/

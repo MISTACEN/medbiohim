@@ -43,6 +43,10 @@ function contentSecurityPolicy(): string {
   const supabaseOrigin = httpsOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL);
   const apiOrigin = httpsOrigin(process.env.CLOUDFLARE_API_ORIGIN);
   const mediaOrigin = httpsOrigin(process.env.NEXT_PUBLIC_MEDIA_BASE_URL);
+  // У-769: клиентские ошибки уходят напрямую в Sentry Envelope API (fetch из
+  // src/lib/monitoring/sentry-client.ts) — ingest-хост DSN должен быть в connect-src.
+  // Пустой/невалидный DSN → "" и CSP не меняется.
+  const sentryOrigin = httpsOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN);
   const supabaseConnect = supabaseOrigin
     ? [supabaseOrigin, supabaseOrigin.replace(/^https:/, "wss:")]
     : ["https://*.supabase.co", "wss://*.supabase.co"];
@@ -55,6 +59,7 @@ function contentSecurityPolicy(): string {
     "https://cdn.jsdelivr.net",
     "https://pubchem.ncbi.nlm.nih.gov",
     "https://cdnjs.cloudflare.com",
+    sentryOrigin,
   ]
     .filter(Boolean)
     .join(" ");
@@ -76,24 +81,6 @@ function contentSecurityPolicy(): string {
     "form-action 'self'",
     "object-src 'none'",
   ].join("; ");
-}
-
-/**
- * У-769: клиентские ошибки уходят напрямую в Sentry Envelope API (`fetch` из
- * src/lib/monitoring/sentry-client.ts), поэтому ingest-хост DSN должен быть
- * разрешён в connect-src. Пока `NEXT_PUBLIC_SENTRY_DSN` не задан, список пуст
- * и CSP не меняется.
- */
-function sentryConnectSources() {
-  const raw = process.env.NEXT_PUBLIC_SENTRY_DSN || "";
-  try {
-    const u = new URL(raw);
-    if (u.protocol !== "https:") return "";
-    // DSN: https://<key>@<host>/<project_id> — конверты идут на тот же хост.
-    return ` https://${u.hostname}${u.port ? `:${u.port}` : ""}`;
-  } catch {
-    return "";
-  }
 }
 
 const nextConfig: NextConfig = {
