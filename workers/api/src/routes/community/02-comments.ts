@@ -19,6 +19,7 @@ community.get("/posts/:id/comments", requireAuth, async (c) => {
     if (access.error === "db") { const { body, status } = fail("DB_UNAVAILABLE", "Комментарии недоступны", 503, rid); return c.json(body, status as 503); }
     if (access.error === "not_found") { const { body, status } = fail("NOT_FOUND", "Пост не найден", 404, rid); return c.json(body, status as 404); }
     if (access.error === "forbidden") { const { body, status } = fail("FORBIDDEN", "Вы не состоите в этой группе", 403, rid); return c.json(body, status as 403); }
+    if (access.error === "hidden") { const { body, status } = fail("HIDDEN", "Пост скрыт до проверки модератором", 404, rid); return c.json(body, status as 404); }
     const { data, error } = await supabase
       .from("community_comments")
       .select("id,post_id,user_id,body,created_at,updated_at,users(full_name)")
@@ -68,6 +69,7 @@ community.post("/posts/:id/comments", requireAuth, async (c) => {
     if (access.error === "db") { const { body, status } = fail("DB_UNAVAILABLE", "Не удалось прокомментировать", 503, rid); return c.json(body, status as 503); }
     if (access.error === "not_found") { const { body, status } = fail("NOT_FOUND", "Пост не найден", 404, rid); return c.json(body, status as 404); }
     if (access.error === "forbidden") { const { body, status } = fail("FORBIDDEN", "Вы не состоите в этой группе", 403, rid); return c.json(body, status as 403); }
+    if (access.error === "hidden") { const { body, status } = fail("HIDDEN", "Пост скрыт до проверки модератором", 404, rid); return c.json(body, status as 404); }
     const { data, error } = await supabase
       .from("community_comments")
       .insert({ post_id: postId, user_id: user.id, body: text })

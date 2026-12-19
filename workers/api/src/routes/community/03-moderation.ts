@@ -1,6 +1,6 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
-import { assertPostAccess, GROUP_ID } from "./shared";
+import { assertPostAccess, notifyPostQuarantined, QUARANTINE_THRESHOLD, GROUP_ID } from "./shared";
 
 import type { CommunityRouter } from "./types";
 
@@ -64,6 +64,7 @@ community.post("/posts/:id/report", requireAuth, async (c) => {
     if (access.error === "db") { const { body, status } = fail("DB_UNAVAILABLE", "Не удалось отправить жалобу", 503, rid); return c.json(body, status as 503); }
     if (access.error === "not_found") { const { body, status } = fail("NOT_FOUND", "Пост не найден", 404, rid); return c.json(body, status as 404); }
     if (access.error === "forbidden") { const { body, status } = fail("FORBIDDEN", "Вы не состоите в этой группе", 403, rid); return c.json(body, status as 403); }
+    if (access.error === "hidden") { const { body, status } = fail("HIDDEN", "Пост скрыт до проверки модератором", 404, rid); return c.json(body, status as 404); }
     const { data, error } = await supabase
       .from("community_reports")
       .insert({ post_id: postId, reporter_user_id: user.id, reason })
@@ -79,7 +80,23 @@ community.post("/posts/:id/report", requireAuth, async (c) => {
       const { body, status } = fail("DB_UNAVAILABLE", "Не удалось отправить жалобу", 503, rid);
       return c.json(body, status as 503);
     }
-    return c.json(ok({ report: data }, rid), 201);
+    // У-750: после жалобы проверяем порог (3+ открытых) и скрываем пост.
+    // Ошибка RPC не отменяет уже принятую жалобу.
+    let quarantined = false;
+    try {
+      const { data: hidden, error: rpcError } = await supabase.rpc("community_quarantine_if_threshold", {
+        p_post_id: postId,
+        p_threshold: QUARANTINE_THRESHOLD,
+      });
+      if (rpcError) console.error("[community:quarantine]", rpcError);
+      else quarantined = hidden === true;
+    } catch (quarantineError) {
+      console.error("[community:quarantine]", quarantineError);
+    }
+    if (quarantined) {
+      await notifyPostQuarantined(c, access.post || { id: postId });
+    }
+    return c.json(ok({ report: data, quarantined }, rid), 201);
   } catch {
     const { body, status } = fail("DB_UNAVAILABLE", "Не удалось отправить жалобу", 503, rid);
     return c.json(body, status as 503);

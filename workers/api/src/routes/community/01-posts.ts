@@ -36,6 +36,8 @@ community.get("/posts", requireAuth, async (c) => {
     query = groupId ? query.eq("group_id", groupId) : query.is("group_id", null);
     // Скрытые модератором посты (is_deleted) не должны оставаться в ленте.
     query = query.eq("is_deleted", false);
+    // У-750: посты в карантине (3+ жалоб) скрыты до проверки.
+    query = query.is("hidden_at", null);
     const { data, error } = await query;
     if (error) {
       const { body, status } = fail("DB_UNAVAILABLE", "Сообщество недоступно", 503, rid);
