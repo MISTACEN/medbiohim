@@ -1,16 +1,39 @@
-# RUN_CHECKPOINT — 2026-12-20 01:00 (Full Development Mode)
+# RUN_CHECKPOINT — 2026-12-20 05:50 (Full Development Mode, цикл 01:01 → 05:50)
 
-## Влито за сессию 19–20.12
-- MIGRATE-1/2/3/4/8/9/10/11/12/14, BL-4, B-277 (192/199), У-040/040b(в работе), У-749/750/751/752/753/754/755/768, KROV-1, pack-26 ссылки, QA-1 (pack-58).
-- Прод-БД: knowledge_shards (41), attestation:physiology:* (5), question_text_key (913 групп дублей), app_flags, community_quarantine (+ фикс H1), lab_templates (14), медиа-ключи в БД (622 строки) и 508 объектов в бакете content-mirror.
-- Ревью pack-57: H1/H2/M4/M5/L1/L3/L4/L7 исправлены координатором (9b2f4a5f).
+## Итог цикла
+- **Очередь:** DONE 107, READY 10, TESTING 7, BLOCKED 12, BACKLOG 2 (было DONE 78 / READY 16 / TESTING 16 / BACKLOG 15).
+- **Влито за цикл (wave10 → wave12, 14 паков):**
+  - pack-86 У-321+322+323 navigation-manifest + ALIAS_REDIRECTS (c9fd8380)
+  - pack-87 У-610b scoped service-role в mine-publication (9aa6e924)
+  - pack-88 У-649 loadCards пагинация range() (38ae3c90)
+  - pack-89 У-650 уведомления homework/group_join + почасовой cron (28aead25 + 2b39be8f)
+  - pack-90 У-648 тест экзамена диагностикума 10/10 (333b342a)
+  - pack-91 У-763 ContinueCard на главной + answer-draft test-prep (4021ebfd)
+  - pack-92 У-773 «Предложить исправление» (e4ef29fe, routes/question-fixes.ts 48d5e6ce)
+  - pack-93 A11Y-MODALS 12 модалок на useDialogA11y (e27e7907)
+  - pack-94 У-463 админ-guard → lib/permissions (39d4b0c3)
+  - pack-95 MIGRATE-5 админ-манифесты из site_content (6451be69)
+  - pack-96 У-279+У-282 пустые вкладки disabled, subjectManifest (3c8dffb8)
+  - pack-97 У-613 qa-accounts-cleanup.mjs dry-run (bb675f12)
+  - pack-99 У-172+У-174 ESLint paletteGuard + тёмная тема baseline (a7fd199d)
+  - pack-100 MIGRATE-7 инвентарь 1861 файл / 179,1 МБ (99c05901)
+  - pack-101 BL-7 матрица приёмки двух хостов (a149e426)
+  - pack-102 У-042b тесты по занятиям гистологии (307f219c)
+  - pack-103 У-081b химия: match 1.3/3.11 + нарезки + переобрезка (76dd5e43)
+  - pack-104 У-520b словари типов → реестр (5172825c)
+- **Проверки на HEAD 531a1f6a:** tsc 0, workers typecheck 0, architecture-fitness 6/6, design-contract+dark-theme 8/8; точечные: nav 1657, subjects 115, workers admin-guards 103, srs 29, notifications 33+46, question-fixes 8+5, a11y 24, SuggestFix 5, test-question-types 40, history-weekly 6, chem 34.
 
-## В работе (wave8, 17 детей, deleg_a7e40468)
-pack-60..76: M1 401 /api/media, M2a/M2b поведенческие тесты, M3 unhide, MIGRATE-16/13, У-040b, У-751b, У-386/769, У-042, У-081, У-030, У-114/115/116, У-641/636, У-610, У-519/520.
+## Что осталось (READY 10 / BACKLOG 2)
+- READY: У-139 (axe/jsx-a11y — нужны зависимости в package.json), У-611 (леджер миграций — нужно решение, какой каталог эталонный), У-039 (импорт бонус-набора/ИИ-генерация), У-001/У-022/У-023/У-032 (эталоны и посев тестов — нужны источники), У-080/У-034 (контент химии: 3.1:48–50 и разборы 198), У-084b (738 живых вопросов химии без темы/модуля).
+- BACKLOG: У-173 (codemod палитры, 413 файлов), MIGRATE-15 (гейт 0 запросов /content/**).
 
-## Автономия
-- cron 2790af900651 «MEDBIOHIM Full Development Mode — автономный цикл», каждые 45 мин, deliver inbox.
-- max_concurrent_children = 35.
+## Блокеры — нужны решения владельца
+- BL-3 (часы физика/мат), У-031, У-035, У-078/079, У-117, У-464, У-608, У-614, B-277 (10 табличных), BL-5 (Vercel bot-protection/тестовые аккаунты для e2e), MIGRATE-6, У-611 (каталог-эталон), У-084b (решение по маппингу), У-520b хвост (легаси short/long_answer — править канон integrations/cloudflare-api).
+- Провайдеры к 06:00: жив tokenrouter (додекабрябезлимит, 1214-free); **munito 5/5 моделей — дневной лимит 429**, **cloudflare — 10k neurons/день исчерпаны (4006)**. До сброса (00:00 UTC = 10:00 +10) волны только на tokenrouter.
 
-## Блокеры (нужны решения владельца)
-BL-3 (часы физика/мат), У-031, У-035, У-078/079, У-117, У-464, У-608, У-614, B-277 (10 табличных), MIGRATE-6/15 (гейт static-free), У-611/612/613 (QA-учётки, .next, ledger).
+## Замечания по интеграции
+- pack-98 (BL-7) дважды падал на cloudflare; с третьей попытки (tokenrouter, pack-101) выполнен.
+- design-contract храповик У-172: новый код histology-weekly переведён на токены (531a1f6a), иначе +11.
+- loc-budgets пересчитан `audit-loc --write`: RichLectureEditor 1017, HistologyMaterials 684, ImageLightbox 671 (+ ряд уменьшений).
+- questions.ts вынесен suggest-fix → routes/question-fixes.ts (бюджет ≤ 400 соблюдён).
+- leftover: `docs/QA-REGRESS-12-2026-12-20.md` (pack-74) уже влит ранее; BL-6 хвост в offline-token-check.mjs/ auth-cookies (422→401) — не сделан.

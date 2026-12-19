@@ -1114,14 +1114,14 @@
    "title": "Матрица приёмки на двух хостах",
    "kind": "qa",
    "priority": "P1",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 3,
-   "notes": "wave11 pack-98 снова упал: cloudflare 10k neurons/день исчерпаны (4006). Сделать на tokenrouter (додекабрябезлимит); зона только docs/ACCEPTANCE-MATRIX-2026-12-20.md, qa-regress-12.mjs уже влит"
+   "notes": "pack-101 a149e426: docs/ACCEPTANCE-MATRIX-2026-12-20.md (253 строки: 8 команд × 2 хоста, qa-regress-12 24/24 OK, smoke 5/5 оба хоста с timeout 20s, route-smoke 84/0). Read-only слой подтверждён; e2e/авторизованные R-03…R-11 не выполнены — BL-5 (нужны env-аккаунты/bypass); Layero X-Medbiohim-Build: local"
   },
   {
    "id": "У-081",
@@ -1884,28 +1884,28 @@
    "title": "Химия: импорт match-вопросов 1.3:18–31/3.11:27–30 и привязка 4 нарезок + переобрезка 3.8:50",
    "kind": "content",
    "priority": "P2",
-   "status": "BACKLOG",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-70 20.12",
    "attempts": 0,
-   "notes": "data/chemistry/drafts/chem-1.3-missing-pairs.json; файлы нарезок на месте (t1.3-p15-q28-29, q30-31, t3.11-p78-q29-30, t3.8-p63-q50)"
+   "notes": "pack-103 76dd5e43: match 1.3:18–31 (+6 mcq близнецов, эталоны по otvety.md), 3.11:27–30 (+2), привязка 4 нарезок (t1.3-p15-q28-29, q30-31, t3.11-p78-q29-30, t3.8-p63-q50), переобрезка t3.8-p63-q50 1193×400; индекс знаний 41 файл актуален; 34/34; БД не трогалась"
   },
   {
    "id": "У-042b",
    "title": "Подключить tests-by-week.json в UI (страница плана/StageTrainer)",
    "kind": "feature",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-69 20.12",
    "attempts": 0,
-   "notes": "банк статикой /content/histology/tests-by-week.json; нужен маршрут/чтение и показ по занятиям"
+   "notes": "pack-102 307f219c: src/lib/histology-weekly.ts + src/components/histology-weekly (HistologyWeeklyTests/Runner), секция на вкладке tests гистологии в SubjectStudyPanels (18 занятий, 668 вопросов, мультивыбор и открытые с самооценкой); 6 тестов; tsc 0; опционально — засеять content_collections histology:tests-by-week"
   },
   {
    "id": "У-646b",
@@ -1940,14 +1940,14 @@
    "title": "У-520 остаток: словари типов в админке/импорте (tests-hub model, AnswerTypeEditor, university/import)",
    "kind": "refactor",
    "priority": "P3",
-   "status": "READY",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-85 20.12",
    "attempts": 0,
-   "notes": "useTestQuestions.ts:133,146; TestQuestionModal.tsx:94,97 (mcq/multiple/short); AnswerTypeEditor.tsx:27-35,86-108,149 (TYPE_LABELS); university/import/model.ts:132,154-155 (conformity нет в реестре); менять осторожно — контракт с БД/разбором импорта"
+   "notes": "pack-104 5172825c: алиас conformity→matching в реестре, наборы SINGLE_CHOICE/ORDERING/OPEN в tests-hub/TestQuestionModal/AnswerTypeEditor/university-import; 40/40; остались легаси short/long_answer (нужен канон integrations/cloudflare-api)"
   }
  ]
 }
