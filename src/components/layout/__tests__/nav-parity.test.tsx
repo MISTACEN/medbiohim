@@ -81,6 +81,26 @@ describe("паритет навигации десктоп ↔ телефон (�
     expect([...mobileHrefs].sort()).toEqual([...studentVisibleHrefs].sort());
   });
 
+  // У-114: хаб /tests был в маршрутах, но не в манифесте навигации — пункт
+  // не должен снова потеряться ни на десктопе, ни на телефоне.
+  it("хаб тестов /tests есть в меню и на десктопе, и на телефоне", () => {
+    expect(studentVisibleHrefs).toContain("/tests");
+    render(
+      <>
+        <Sidebar />
+        <MobileNav />
+      </>,
+    );
+    const aside = screen.getByRole("complementary");
+    fireEvent.click(within(aside).getByRole("button", { name: /Ещё/ }));
+    expect(within(aside).getByRole("link", { name: "Тесты" })).toBeInTheDocument();
+
+    const bottom = screen.getByRole("navigation", { name: "Основная навигация" });
+    fireEvent.click(within(bottom).getByRole("button", { name: /Ещё/ }));
+    const sheet = screen.getByRole("dialog", { name: "Ещё разделы" });
+    expect(within(sheet).getByRole("link", { name: "Тесты" })).toBeInTheDocument();
+  });
+
   it("поиск в «Ещё» на десктопе и телефоне даёт одинаковый результат", () => {
     render(
       <>

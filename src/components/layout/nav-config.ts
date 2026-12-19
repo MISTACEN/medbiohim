@@ -22,6 +22,7 @@ import {
   Wrench,
   Layers,
   ClipboardList,
+  ListChecks,
   Settings,
   Bell,
   Bookmark,
@@ -52,6 +53,9 @@ export const PRIMARY_NAV: SiteNavItem[] = [
 
 /** Второстепенные разделы — раскрываются в «Ещё». */
 export const MORE_NAV: SiteNavItem[] = [
+  // У-114: хаб тестов существовал (/tests), но в манифесте навигации его не
+  // было — на телефоне раздел был недостижим из меню.
+  { href: "/tests", label: "Тесты", icon: ListChecks, moduleKey: "tests" },
   { href: "/community", label: "Сообщество", icon: Users, moduleKey: "community" },
   // ДЗ было только в мобильном списке — при переходе на общий список пункт
   // не должен потеряться (У-107/У-108).
