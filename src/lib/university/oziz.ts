@@ -18,7 +18,8 @@ const CACHE_TTL_MS = 30 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 12_000;
 const MAX_CATEGORY_PAGES = 12;
 const MAX_COURSES = 300;
-const USER_AGENT = "MEDBIOHIM/1.0 (+https://medbiohim.vercel.app; public catalog reader)";
+// MIGRATE-16: без адреса автора в UA — только имя читателя.
+const USER_AGENT = "MEDBIOHIM/1.0 (public catalog reader)";
 
 export type OzizResponse = {
   ok: boolean;

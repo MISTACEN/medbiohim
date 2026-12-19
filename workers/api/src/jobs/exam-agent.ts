@@ -44,6 +44,9 @@ export async function notifyPlanReport(
   if (!questions.length) return false;
 
   const subject = String(plan.subject_slug || "предмет");
+  // Ссылка на план — только из env (APP_ORIGIN); пусто → строки нет.
+  const appOrigin = String(env.APP_ORIGIN || "").trim().replace(/\/+$/, "");
+  const studyUrl = appOrigin ? `${appOrigin}/study` : "";
   const body = [
     `🎯 Двойник разобрал ${questions.length} ${plural(questions.length, "вопрос", "вопроса", "вопросов")} на сегодня`,
     `Предмет: ${subject}`,
@@ -51,7 +54,7 @@ export async function notifyPlanReport(
     ...questions.slice(0, MAX_REPORT_QUESTIONS).map((q: string, i: number) => `${i + 1}. ${q.slice(0, 120)}`),
     questions.length > MAX_REPORT_QUESTIONS ? `… и ещё ${questions.length - MAX_REPORT_QUESTIONS}` : "",
     "",
-    "Открыть план: https://medbiohim.vercel.app/study",
+    studyUrl ? `Открыть план: ${studyUrl}` : "",
   ]
     .filter((line, index) => line !== "" || index < 4)
     .join("\n");

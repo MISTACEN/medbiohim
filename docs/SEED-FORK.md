@@ -28,6 +28,29 @@ Supabase. Остальные переменные из `.env.example` (Gemini, B
 Перед `--apply` оркестратор проверяет, что для выбранных шагов есть нужные
 переменные (иначе выходит с кодом 1 и ничего не запускает).
 
+### Адреса своего домена вместо хоста автора (MIGRATE-16)
+
+Хост автора (его домены `*.vercel.app`, `*.workers.dev` и `*.supabase.co`) в
+коде не зашит: адреса сайта, API и медиа берутся из env.
+К сиду эти переменные не относятся, но без них форк работает в вырожденном
+режиме — где какая живёт и что будет, если она пуста:
+
+| Переменная | Где живёт | Зачем | Пусто → |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` / Vercel → Environment Variables | Браузер и SSR: Supabase Auth; `connect-src`/`img-src` и `remotePatterns` в `next.config.ts` | Supabase-клиент отвечает понятной ошибкой; в CSP остаётся только `https://*.supabase.co` + `wss://*.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | там же | Публичный anon-ключ браузера | Вход и OAuth недоступны |
+| `SUPABASE_URL` | Vercel + Worker (секрет) | Серверные роуты: GoTrue, Data API, прокси `/api/v1` | Серверные вызовы без адреса Supabase → ошибка конфигурации |
+| `SUPABASE_SERVICE_KEY` (читаются также `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`) | только Worker (секрет) | `service_role` для Storage/сида и фоновых задач воркера | Шаги сида со `env: storage` не запускаются; ночной агент выходит с `no_service_role` |
+| `DB_URL` | `.env.local` | Postgres-строка своего проекта для шагов с `env: db` | Шаги с `env: db` не запускаются |
+| `CLOUDFLARE_API_ORIGIN` | Vercel (build env) | Прокси `/api/v1/*` → Worker (адрес с суффиксом `/api/v1`); `connect-src` в CSP — берётся только origin | Прокси отвечает 502 `UPSTREAM`; в CSP источник Worker не добавляется |
+| `APP_ORIGIN` | Worker `wrangler.toml [vars]` / Dashboard | Origin приложения: ссылки в письмах и Telegram, `redirect_to` при привязке входа, фолбэк `CORS_ORIGINS`, доверенный Origin у мутаций, база `/library/...` если нет `MEDIA_BASE_URL` | Ссылки на сайт не строятся: кнопка «Открыть подготовку» не добавляется, привязка Google → 503 `APP_ORIGIN_NOT_CONFIGURED`; мутации с любым Origin отклоняются (если пуст и `CORS_ORIGINS`) |
+| `CORS_ORIGINS` | Worker `wrangler.toml [vars]` | Белый список Origin для CORS и origin guard | Берётся `APP_ORIGIN`; оба пусты → браузерные мутации с любым Origin получают 403 `CROSS_ORIGIN_BLOCKED` |
+| `MEDIA_BASE_URL` | Worker `wrangler.toml [vars]` | Публичная база бакета для редиректов `/library/...` (приоритетнее `APP_ORIGIN`) | База берётся из `APP_ORIGIN`; обе пусты → редирект на медиа не строится |
+| `NEXT_PUBLIC_MEDIA_BASE_URL` | Vercel (build env) | Браузерная база медиа (`mediaUrl()`), `remotePatterns` и `img-src` в CSP | Медиа идёт относительными путями `/library/...`; в `remotePatterns`/CSP берётся `NEXT_PUBLIC_SUPABASE_URL` |
+| `NEXT_PUBLIC_SITE_URL` | Vercel (build env) | Канонический адрес для SEO (`src/lib/seo.ts`) | Фолбэк на `NEXT_PUBLIC_APP_URL`, затем `http://localhost:3000` |
+| `NEXT_PUBLIC_APP_URL` | Vercel (build env) | Абсолютные ссылки в браузере; фолбэк для `NEXT_PUBLIC_SITE_URL` | Используется `window.location.origin` |
+| `NEXT_PUBLIC_FALLBACK_MIRROR_URL` | Vercel (build env) | Адрес(а) зеркала для баннера резервного канала (можно через запятую) | Зеркало неизвестно → баннер не показывается |
+
 ## 2. Бакеты Storage
 
 | Бакет | public | Кто создаёт | Что кладётся |

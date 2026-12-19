@@ -2,8 +2,16 @@ import type { Metadata } from "next";
 import { resolveSubjectSlug, subjectDisplayName } from "@/lib/subjectSlug";
 
 export const SITE_NAME = "Медбиохим";
-/** Canonical public origin; override in Vercel if the alias changes. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://medbiohim.vercel.app").replace(/\/$/, "");
+/**
+ * Canonical public origin; override in Vercel if the alias changes.
+ * MIGRATE-16: хост автора не подставляется. Пусто → нейтральный localhost,
+ * чтобы `new URL(SITE_URL)` в layout.tsx не падал на сборке форка.
+ */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  "http://localhost:3000"
+).replace(/\/$/, "");
 export const DEFAULT_DESCRIPTION =
   "Образовательная платформа от студентов для студентов: расписание, задания, тесты, материалы";
 

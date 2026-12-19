@@ -19,6 +19,83 @@ function mediaRemotePatterns() {
   }
 }
 
+/** https-origin из env; пусто/невалидно/не https → "" (источник не добавляется). */
+function httpsOrigin(value: string | undefined): string {
+  try {
+    const u = new URL(String(value || "").trim());
+    return u.protocol === "https:" ? u.origin : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * CSP (MIGRATE-16): внешние источники только из env, хост автора не зашит.
+ *  - Supabase (REST + Realtime) — из NEXT_PUBLIC_SUPABASE_URL (или SUPABASE_URL):
+ *    https-origin и парный wss-origin. Переменная не задана на сборке →
+ *    остаётся только общий wildcard `*.supabase.co`, чтобы не отрезать браузер
+ *    от своего проекта; конкретный хост автора не подставляется.
+ *  - Worker API — из CLOUDFLARE_API_ORIGIN (берётся только origin, путь /api/v1
+ *    в connect-src не нужен).
+ *  - Медиа — из NEXT_PUBLIC_MEDIA_BASE_URL (img-src).
+ */
+function contentSecurityPolicy(): string {
+  const supabaseOrigin = httpsOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL);
+  const apiOrigin = httpsOrigin(process.env.CLOUDFLARE_API_ORIGIN);
+  const mediaOrigin = httpsOrigin(process.env.NEXT_PUBLIC_MEDIA_BASE_URL);
+  const supabaseConnect = supabaseOrigin
+    ? [supabaseOrigin, supabaseOrigin.replace(/^https:/, "wss:")]
+    : ["https://*.supabase.co", "wss://*.supabase.co"];
+  const connectSrc = [
+    "'self'",
+    "https://vercel.live",
+    ...supabaseConnect,
+    apiOrigin,
+    "https://unpkg.com",
+    "https://cdn.jsdelivr.net",
+    "https://pubchem.ncbi.nlm.nih.gov",
+    "https://cdnjs.cloudflare.com",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const imgSrc = ["'self'", "data:", "blob:", "https:", supabaseOrigin, mediaOrigin]
+    .filter(Boolean)
+    .join(" ");
+  return [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com",
+    "style-src 'self' 'unsafe-inline'",
+    `img-src ${imgSrc}`,
+    "font-src 'self' data:",
+    `connect-src ${connectSrc}`,
+    "media-src 'self' https: blob:",
+    "worker-src 'self' blob:",
+    "frame-src 'self' https://vercel.live https://www.youtube.com https://www.youtube-nocookie.com https://rutube.ru https://vk.com",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join("; ");
+}
+
+/**
+ * У-769: клиентские ошибки уходят напрямую в Sentry Envelope API (`fetch` из
+ * src/lib/monitoring/sentry-client.ts), поэтому ingest-хост DSN должен быть
+ * разрешён в connect-src. Пока `NEXT_PUBLIC_SENTRY_DSN` не задан, список пуст
+ * и CSP не меняется.
+ */
+function sentryConnectSources() {
+  const raw = process.env.NEXT_PUBLIC_SENTRY_DSN || "";
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:") return "";
+    // DSN: https://<key>@<host>/<project_id> — конверты идут на тот же хост.
+    return ` https://${u.hostname}${u.port ? `:${u.port}` : ""}`;
+  } catch {
+    return "";
+  }
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Не отдаём X-Powered-By и включаем сжатие ответов на уровне Next.
@@ -92,8 +169,7 @@ const nextConfig: NextConfig = {
           // frame-ancestors, а не полный отказ от inline.
           {
             key: "Content-Security-Policy",
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://vercel.live https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://vercel.live https://gnobvyjywtqbdfeejxmf.supabase.co wss://gnobvyjywtqbdfeejxmf.supabase.co https://*.supabase.co https://unpkg.com https://cdn.jsdelivr.net https://pubchem.ncbi.nlm.nih.gov https://cdnjs.cloudflare.com; media-src 'self' https: blob:; worker-src 'self' blob:; frame-src 'self' https://vercel.live https://www.youtube.com https://www.youtube-nocookie.com https://rutube.ru https://vk.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+            value: contentSecurityPolicy(),
           },
           {
             key: "X-Frame-Options",

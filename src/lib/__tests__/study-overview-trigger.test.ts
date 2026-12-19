@@ -67,11 +67,11 @@ describe("overviewTrigger", () => {
 describe("countBootRequests", () => {
   it("считает уникальные пары метод+путь /api/v1 и не считает статику", () => {
     const samples = [
-      { url: "https://medbiohim.vercel.app/api/v1/academic/state" },
+      { url: "https://app.example.test/api/v1/academic/state" },
       { url: "/api/v1/academic/state" }, // тот же запрос вторым вызовом
       { url: "/api/v1/progress?scope=1" },
       { url: "/api/v1/progress?scope=2" }, // query не отличает запрос
-      { url: "https://medbiohim.vercel.app/_next/static/chunk.js" },
+      { url: "https://app.example.test/_next/static/chunk.js" },
       { url: "/api/v1/srs/due", method: "post" },
       { url: "/api/v1/srs/due", method: "GET" },
     ];

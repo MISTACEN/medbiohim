@@ -145,4 +145,11 @@ export function guardInternal(c: any): boolean {
   return constantTimeEqual(c.req.header("x-medbiohim-internal") || "", secret);
 }
 
-export const SITE_STUDY_URL = "https://medbiohim.vercel.app/study";
+/**
+ * Ссылка на /study в Telegram-кнопках: только из env (APP_ORIGIN), хост автора
+ * не подставляется (MIGRATE-16). Пусто → "" — вызывающий код кнопку не добавляет.
+ */
+export function siteStudyUrl(env: Env): string {
+  const origin = String(env.APP_ORIGIN || "").trim().replace(/\/+$/, "");
+  return origin ? `${origin}/study` : "";
+}

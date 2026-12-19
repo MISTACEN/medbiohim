@@ -14,7 +14,7 @@ import {
 describe("normalizeImageKey", () => {
   it("сводит абсолютную ссылку и путь статики к одному ключу", () => {
     const absolute = normalizeImageKey(
-      "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg",
+      "https://app.example.test/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg",
     );
     const relative = normalizeImageKey("/library/lectures/gistologiya/Preparaty-Bonus/ct-elastic-cartilage/shot-01.jpg");
     expect(absolute).toBe("library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg");
@@ -63,7 +63,7 @@ describe("pickCanonical", () => {
 describe("findDuplicateCards", () => {
   const cards = [
     { id: "feed-prep-bonus-ct-elastic-cartilage-01", image: "/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg", createdAt: "2026-11-25T10:00:00Z" },
-    { id: "feed-admin-3e09528693ef", image: "https://medbiohim.vercel.app/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg", createdAt: "2026-11-29T05:49:11Z" },
+    { id: "feed-admin-3e09528693ef", image: "https://app.example.test/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg", createdAt: "2026-11-29T05:49:11Z" },
     { id: "feed-prep-unique", image: "/content/histology/5_Фотографии препаратов/Кровь.jpg", createdAt: "2026-11-25T10:00:00Z" },
     { id: "feed-prep-no-image", image: "", createdAt: "2026-11-25T10:00:00Z" },
     { id: "feed-prep-no-image-2", image: null, createdAt: "2026-11-25T10:00:00Z" },
@@ -87,7 +87,7 @@ describe("findDuplicateCards", () => {
     const same = "/library/a.jpg";
     const groups = findDuplicateCards([
       { id: "feed-prep-1", image: same },
-      { id: "feed-prep-2", image: `https://medbiohim.vercel.app${same}` },
+      { id: "feed-prep-2", image: `https://app.example.test${same}` },
       { id: "feed-admin-1", image: same },
     ]);
     expect(groups[0].canonicalId).toBe("feed-prep-1");
@@ -100,8 +100,8 @@ describe("findSelfDuplicateImages", () => {
     const key = "library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg";
     const dupes = findSelfDuplicateImages({
       id: "feed-admin-1",
-      image: `https://medbiohim.vercel.app/${key}`,
-      extraImages: [`https://medbiohim.vercel.app/${key}`, key, "/library/other.jpg"],
+      image: `https://app.example.test/${key}`,
+      extraImages: [`https://app.example.test/${key}`, key, "/library/other.jpg"],
     });
     expect(dupes).toEqual([key]);
   });
@@ -147,7 +147,7 @@ describe("questionSignature / findSameQuestionGroups", () => {
   it("один и тот же вопрос и один снимок — sameImage", () => {
     const groups = findSameQuestionGroups([
       { id: "feed-prep-1", image: "/library/a.jpg", question },
-      { id: "feed-prep-2", image: "https://medbiohim.vercel.app/library/a.jpg", question },
+      { id: "feed-prep-2", image: "https://app.example.test/library/a.jpg", question },
     ]);
     expect(groups[0].sameImage).toBe(true);
   });

@@ -3,24 +3,31 @@
 /**
  * Баннер резервного канала (C3 Layero-контура): основной API (/api/v1)
  * недоступен N запросов подряд — показываем ссылку на резервное зеркало.
- * Зеркало определяется динамически: другой домен из пары
- * vercel.app ↔ layero.app, ссылка ведёт на ТЕКУЩИЙ путь (пользователь
- * продолжает с того же места). NEXT_PUBLIC_FALLBACK_MIRROR_URL перекрывает.
+ * Зеркало задаётся только env (MIGRATE-16): NEXT_PUBLIC_FALLBACK_MIRROR_URL —
+ * абсолютный адрес, можно несколько через запятую. Ссылка ведёт на ТЕКУЩИЙ
+ * путь (пользователь продолжает с того же места). Зашитого списка доменов
+ * автора нет: пусто → зеркало неизвестно, баннер не показывается.
  * События канала — mbh:api-channel-down/up из src/lib/api/client.ts.
  */
 import { useEffect, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 
-const KNOWN_MIRRORS = ["https://medbiohim.vercel.app", "https://medbiohim.layero.app"];
+/** Настроенные зеркала: без хвостового слеша, пустые пропущены. */
+function mirrorList(): string[] {
+  return (process.env.NEXT_PUBLIC_FALLBACK_MIRROR_URL || "")
+    .split(",")
+    .map((item) => item.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}
 
 function dynamicMirror(): string {
-  const env = process.env.NEXT_PUBLIC_FALLBACK_MIRROR_URL || "";
-  if (env) return env;
-  if (typeof window === "undefined") return "";
+  const mirrors = mirrorList();
+  if (!mirrors.length) return "";
+  if (typeof window === "undefined") return mirrors[0];
   const current = window.location.origin;
-  if (!KNOWN_MIRRORS.includes(current)) return "";
-  const other = KNOWN_MIRRORS.find((m) => m !== current) || "";
-  return other ? other + window.location.pathname + window.location.search : "";
+  const other = mirrors.find((m) => m !== current) || "";
+  if (!other) return "";
+  return other + window.location.pathname + window.location.search;
 }
 
 export function FallbackBanner() {

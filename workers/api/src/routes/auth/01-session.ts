@@ -159,10 +159,12 @@ auth.post("/recover", async (c) => {
 
   try {
     const client = createAnonClient(c.env);
-    const origin = (c.env.APP_ORIGIN || "").replace(/\/$/, "") || "https://medbiohim.vercel.app";
-    await client.auth.resetPasswordForEmail(String(body.email).trim().toLowerCase(), {
-      redirectTo: `${origin}/auth/callback`,
-    });
+    // Только env (MIGRATE-16): APP_ORIGIN пуст → redirectTo не передаём,
+    // Supabase возьмёт Site URL своего проекта; хост автора не подставляется.
+    const origin = String(c.env.APP_ORIGIN || "").trim().replace(/\/+$/, "");
+    await client.auth.resetPasswordForEmail(String(body.email).trim().toLowerCase(),
+      origin ? { redirectTo: `${origin}/auth/callback` } : {}
+    );
   } catch {
     // still return sent:true to avoid email enumeration
   }

@@ -18,7 +18,18 @@ export async function startIdentityLink(c: any) {
     const { body, status } = fail("VALIDATION_ERROR", "Провайдер не поддерживается", 400, rid);
     return c.json(body, status as 400);
   }
-  const fallbackOrigin = c.env.APP_ORIGIN || "https://medbiohim.vercel.app";
+  // Только env (MIGRATE-16): пустой APP_ORIGIN → понятная ошибка конфигурации,
+  // хост автора не подставляется (возврат на чужой домен не имеет смысла).
+  const fallbackOrigin = String(c.env.APP_ORIGIN || "").trim().replace(/\/+$/, "");
+  if (!fallbackOrigin) {
+    const { body, status } = fail(
+      "APP_ORIGIN_NOT_CONFIGURED",
+      "Адрес приложения не настроен (APP_ORIGIN) — привязка способа входа недоступна",
+      503,
+      rid
+    );
+    return c.json(body, status as 503);
+  }
   // Возвращаем пользователя туда, где он нажал кнопку: иначе Supabase
   // открывает корень сайта, и «Google привязан» негде показать.
   let redirectTo = defaultLinkRedirect(fallbackOrigin);

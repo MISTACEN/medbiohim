@@ -40,16 +40,13 @@ function normalizeOrigin(value: string): string {
 }
 
 /**
- * Origin приложения по умолчанию — тот же, что уже используется в
- * `routes/auth/01-session.ts`. Нужен, чтобы забытый CORS_ORIGINS не превращал
- * guard в открытые двери: при отсутствии переменных прод-домен всё равно
- * сверяется.
+ * Доверенные origin'ы приложения: CORS_ORIGINS, затем APP_ORIGIN.
+ * Хост автора не подставляется (MIGRATE-16): если обе переменные пусты,
+ * список доверенных origin'ов пуст и браузерные мутации с любым Origin
+ * отклоняются (fail-closed), а не пропускаются на «дефолтный» домен.
  */
-const DEFAULT_APP_ORIGIN = "https://medbiohim.vercel.app";
-
-/** Доверенные origin'ы приложения: CORS_ORIGINS, затем APP_ORIGIN, затем дефолт. */
 function trustedOrigins(env: Env): string[] {
-  return (env.CORS_ORIGINS || env.APP_ORIGIN || DEFAULT_APP_ORIGIN)
+  return (env.CORS_ORIGINS || env.APP_ORIGIN || "")
     .split(",")
     .map(normalizeOrigin)
     .filter(Boolean);

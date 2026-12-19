@@ -6,9 +6,9 @@ describe("isOAuthCallbackHash", () => {
   it("не принимает query-ошибку за OAuth-возврат", () => {
     // Именно эта ссылка уходила в бесконечную перезагрузку: перехватчик видел
     // error=… в query и снова редиректил на /login?error=…
-    expect(isOAuthCallbackHash("https://medbiohim.vercel.app/login?error=access_denied")).toBe(false);
-    expect(isOAuthCallbackHash("https://medbiohim.vercel.app/settings?error_description=denied")).toBe(false);
-    expect(isOAuthCallbackHash("https://medbiohim.vercel.app/auth/callback?error=access_denied")).toBe(false);
+    expect(isOAuthCallbackHash("https://app.example.test/login?error=access_denied")).toBe(false);
+    expect(isOAuthCallbackHash("https://app.example.test/settings?error_description=denied")).toBe(false);
+    expect(isOAuthCallbackHash("https://app.example.test/auth/callback?error=access_denied")).toBe(false);
   });
 
   it("принимает hash-ответ OAuth с токенами или ошибкой", () => {

@@ -56,8 +56,8 @@ describe("У-784: buildDeepLink", () => {
   });
 
   it("строит абсолютный URL при переданном origin", () => {
-    expect(buildDeepLink(URL_ID, "control", 100, "https://medbiohim.vercel.app/")).toBe(
-      `https://medbiohim.vercel.app/tests/preparation/${URL_ID}?experience=control&count=100`,
+    expect(buildDeepLink(URL_ID, "control", 100, "https://app.example.test/")).toBe(
+      `https://app.example.test/tests/preparation/${URL_ID}?experience=control&count=100`,
     );
   });
 

@@ -1,6 +1,6 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { createServiceClient } from "../../lib/supabase";
-import { TRAINER_LINKED_LIMIT, escapeHtml, stableHash, isoDate, loadActiveChallenges, guardInternal, SITE_STUDY_URL } from "./shared";
+import { TRAINER_LINKED_LIMIT, escapeHtml, stableHash, isoDate, loadActiveChallenges, guardInternal, siteStudyUrl } from "./shared";
 
 import type { TrainerRouter } from "./types";
 
@@ -164,10 +164,12 @@ telegramTrainer.get("/internal/trainer/agent-morning", async (c) => {
           ...lines,
           open.length > 5 ? `\n…и ещё ${open.length - 5}` : "",
         ].filter(Boolean).join("\n");
+        const studyUrl = siteStudyUrl(c.env);
         chats.push({
           chat_id: telegramUserId,
           html,
-          keyboard: [{ text: "📘 Открыть подготовку", url: SITE_STUDY_URL }],
+          // Кнопка «Открыть подготовку» — только когда APP_ORIGIN задан (MIGRATE-16).
+          keyboard: studyUrl ? [{ text: "📘 Открыть подготовку", url: studyUrl }] : [],
         });
       }
     }

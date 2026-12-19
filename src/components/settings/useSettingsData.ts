@@ -330,7 +330,8 @@ export function useSettingsData() {
 
   async function onLink(provider: string) {
     setBusy("link-" + provider); setErr(null);
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://medbiohim.vercel.app";
+    // MIGRATE-16: хост автора не подставляется; вне браузера origin пуст.
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
     const r = await startLinkIdentity(provider, `${origin}/auth/callback?linked=google`);
     setBusy(null);
     if (!r.ok) {
