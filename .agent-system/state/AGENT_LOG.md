@@ -77,3 +77,4 @@
 | 2026-12-20 02:28 | coordinator | pack-80 (аудит) | — | — | влито | docs/AUDIT-OBSERVATIONS-SRS-NOTIF; У-646 DONE, B-071→У-646b, У-649 и У-650 READY с фактами
 | 2026-12-20 02:40 | coordinator | pack-82/У-083+У-084 + применён черновик module_id | — | — | влито + прод | block2 5 строк, block3 100 строк → живых без модуля с темой 0; осталось 738 без темы → У-084b |
 | 2026-12-20 02:40 | coordinator | pack-77/У-280+281, pack-64/MIGRATE-16 | — | — | влито f28266c3 | SubjectSnapshot + сброс subjectId; env-дефолты; baseline 478/400 |
+| 2026-12-20 02:55 | coordinator | pack-78/У-465 + pack-67/У-751b + хвост валидатора | — | — | влито | /cohort/resolve-group (53/53); формулы 101→3; валидатор 17/17 |

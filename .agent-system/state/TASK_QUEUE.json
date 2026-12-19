@@ -428,14 +428,14 @@
    "title": "/admin/schedule/resolve-group доступен старосте — перенести из /admin",
    "kind": "security",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-01: 01-resolve.ts:9-13, index.ts:327, endpoints.ts:408; алиас на один релиз | wave9"
+   "notes": "pack-78: resolveGroupHandler в routes/schedule-resolve.ts, GET /cohort/resolve-group (requireAuth, canResolveCohort: staff или активный starosta), /admin/schedule/resolve-group алиас; конверт fail().body; тест 5/5 + guards/contracts/permissions 53/53; index.ts + endpoints.ts обновлены координатором"
   },
   {
    "id": "У-519",
@@ -1730,14 +1730,14 @@
    "title": "Исправить 101 ошибку формул по отчёту валидатора (38 уникальных) + битый figure-candidates JSON",
    "kind": "content",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-44 19.12",
    "attempts": 0,
-   "notes": "pack-67"
+   "notes": "pack-67 + хвост координатора: 101→3 ошибок (остались 3 bracket = обрезанные стемы в дифф-артефакте answers-diff); валидатор: ПМР-интегралы (nH) не формулы, ¹²³ в TOKEN_CHARS; Pd в MASSES, тест-страж → Og; битый figure-candidates → .broken; chem-formula-validator 17/17"
   },
   {
    "id": "REV-H1",
