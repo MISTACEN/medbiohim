@@ -526,14 +526,14 @@
    "title": "Один запрос /subjects вместо двух на главной и в каталоге",
    "kind": "perf",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-03: при заданных course/semester listSubjects и listSubjectsCatalog дают 2 запроса с разным query; useHomeDashboard.ts:82-83, useCatalogPage.ts:49-55 | wave9"
+   "notes": "pack-79: useHomeDashboard — каталог главной из ответа listSubjects (listSubjectsCatalog убран из Promise.all); useCatalogPage — один listSubjects(course,semester); тесты home+catalog 93/93 (в т.ч. новый «один запрос /subjects»); listSubjectsCatalog (15 мест) остался обёрткой с кэшем"
   },
   {
    "id": "У-389",
