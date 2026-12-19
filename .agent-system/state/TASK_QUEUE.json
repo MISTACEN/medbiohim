@@ -204,14 +204,14 @@
    "title": "Дедуп вопросов: общий ключ src/shared/questions/question-key.ts + text_key",
    "kind": "feature",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "спецификация pack-10 готова: нормализация=SQL KEY, индекс (subject_id,text_key), бэкфилл; 22 расхождения — отдельный отчёт"
+   "notes": "pack-43: question-key.ts (JS↔SQL 0/9772), миграция 20261219230000_question_text_key.sql (не применена), tools/questions/backfill_text_key.mjs --dry: дублей 913 групп/2857 строк (активных 156/604); vitest 13/13"
   },
   {
    "id": "У-751",
@@ -302,28 +302,28 @@
    "title": "Feature flags в БД (app_flags + lib/flags.ts + admin route)",
    "kind": "feature",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "план pack-08: миграция app_flags, кэш 60s, rollout_pct хэш; миграции применяет maintainer"
+   "notes": "pack-49: миграция 20261219190000_app_flags.sql (не применена), lib/flags.ts (fnv1a rollout, кэш 60с; 13 тестов), routes/admin-flags.ts (GET /flags, GET/PATCH /admin/flags strict admins) — смонтирован в index.ts (v1.route(\"/\", flags)); workers 1187/1187; isFlagEnabled пока никем не вызывается"
   },
   {
    "id": "У-750",
    "title": "Карантин контента: 3+ жалобы → скрыть до проверки",
    "kind": "feature",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "план pack-08: community_reports уже считает; колонка community_posts.hidden_at + rpc quarantine_if_threshold"
+   "notes": "pack-45: hidden_at, RPC community_quarantine_if_threshold (3+ open), фильтр ленты, 404 HIDDEN, уведомления; миграция 20261219230000_community_quarantine.sql (не применена); workers check 1189/1189; снятие карантина модератором не реализовано"
   },
   {
    "id": "У-752",
@@ -358,14 +358,14 @@
    "title": "Socratic-подсказки (2 шага, потом разбор)",
    "kind": "feature",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "спецификация pack-11: socratic-hints.ts + SocraticHints в TestRunner; эталон не раскрывать до сдачи"
+   "notes": "pack-48: socratic-hints.ts (hintForStep 1..2, answer не читается), SocraticHints в TestRunner; тесты: lib 13 + dom; vitest src/lib+components/tests 1871/1871"
   },
   {
    "id": "У-755",
@@ -1044,14 +1044,14 @@
    "title": "Физиология krov-endokrin.json: q229-233 битые options, q235 дубль, q256 регистр",
    "kind": "content",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1/3 19.12",
    "attempts": 1,
-   "notes": "pack-02 нашёл: public/content/physiology/krov-endokrin.json:4845-4914; эталон — docs/CHEM-FIXES-2026-12-09.sql:11-24 (α/β)"
+   "notes": "pack-53: q228-233 options α/β по источнику, q235 дубль исправлен, q256 латиница; portal-content 11/11, JSON 394 вопроса, defects 0; q257 остался (нужно уточнение по источнику)"
   },
   {
    "id": "BL-6",
@@ -1198,14 +1198,14 @@
    "title": "Каталог шаблонов лабораторных пуст у всех 3 предметов",
    "kind": "content",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-10: labs/01-templates.ts + миграция 20261213120000 есть, но ни одной строки lab_templates"
+   "notes": "pack-56: data/labs/lab-templates.json (13 шаблонов: biochemistry 4, physiology 5, histology 4, из лекций и плана), tools/labs/seed_templates.mjs --dry/--apply; --dry ок; --apply не запускался (таблица lab_templates пуста)"
   },
   {
    "id": "У-041",
@@ -1380,14 +1380,14 @@
    "title": "Химия 3.4/3.10–3.13: книжные банки (34 из 199), в БД ~90%",
    "kind": "content",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "BLOCKED",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 2,
-   "notes": "pack-31 9121bfcc (+78 choice) + 36866910 (5 картинок) + pack-34 7eba29d3 (+69 text, 15 картинок): банки 3.4/3.10–3.13 = 181 из 199 пунктов оцифровки (52/36/26/35/32), индекс знаний актуален; осталось 19: 14 таблиц на соответствие (склейка OCR в источнике) + 5 мультивыбор 3.13 — нужна ручная сверка"
+   "notes": "pack-52: 3.13 +11 мультивыборных (банк 32→43, всего 192 из 199); осталось 10 табличных (table склеена OCR: 3.4 №44/70, 3.10 №49/80, 3.11 №18/26, 3.12 №16, 3.13 №33/51-табл./59) — нужна ручная сверка с книгой"
   },
   {
    "id": "У-080",
@@ -1562,14 +1562,14 @@
    "title": "Медиа-контракт: src/lib/media-url.ts + применить в читателях",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
-   "attempts": 0,
-   "notes": "pack-37 (додекабрябезлимит): mediaUrl + NEXT_PUBLIC_MEDIA_BASE_URL; читатели по pack-36 шаг 1"
+   "attempts": 1,
+   "notes": "pack-37: media-url.ts (9 тестов), применён в 10 читателях (QuestionMedia, portalContent, LegacyMCTests, Electronograms, StudyTrainer, library.ts, colloquium-links, LectureRenderer, ArchiveLectures), 2 битых пути → jpg; vitest 68/347, tsc ок; при непустом NEXT_PUBLIC_MEDIA_BASE_URL нужны images.remotePatterns в next.config"
   },
   {
    "id": "MIGRATE-9",
@@ -1646,14 +1646,14 @@
    "title": "npm run seed для форка (tools/seed/run.mjs + docs/SEED-FORK.md)",
    "kind": "infra",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
    "attempts": 0,
-   "notes": "pack-54 (додекабрябезлимит)"
+   "notes": "pack-54: tools/seed/run.mjs (16 шагов, --dry/--apply/--only), package.json scripts.seed, docs/SEED-FORK.md; --dry ок; --apply не запускался; upload_library зашит UUID histology"
   },
   {
    "id": "MIGRATE-15",
