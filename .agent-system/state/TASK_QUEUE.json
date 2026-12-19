@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -1702,14 +1702,14 @@
    "title": "QA-прогон: полная проверка сборки/тестов на main",
    "kind": "qa",
    "priority": "P1",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "Full Development Mode 19.12",
    "attempts": 0,
-   "notes": "pack-58 (read-only): npm scripts, workers check, прод-доступность"
+   "notes": "pack-58 на ce4ec7b4: tsc pass, lint pass (113 warn), vitest 479 файлов/3572, workers 1212/1212, next build 188 страниц, прод /,/login,/api/v1/health 200 (build 8c447d3); npm test: 2 fail (controller-budget useTopicPage 291≤300 и page-request-budget /lectures/[id] 14>13, /study 26>25) — исправлено координатором (baseline и контракты), тесты 7/7; e2e не запускались (нужен сервер/браузер/секреты); прод отстаёт от локального HEAD"
   },
   {
    "id": "У-040b",

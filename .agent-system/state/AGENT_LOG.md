@@ -60,3 +60,4 @@
 | 2026-12-19 23:40 | coordinator | прод-применение | — | pg | ok | 3 миграции (question_text_key с md5-индексом, app_flags, community_quarantine); lab_templates --apply → 14 строк; text_key nulls=0 |
 | 2026-12-19 23:50 | coordinator | pack-41/MIGRATE-12 | — | — | влито | планы из API в 5 местах, статика мёртва; тесты 9/9; architecture-fitness 6/6 |
 | 2026-12-19 23:58 | coordinator | pack-44/У-751 | — | — | влито | валидатор формул: 101 ошибка (38 формул) из 14364 вхождений; тест 11/11; У-751b в очередь |
+| 2026-12-20 00:05 | qa | pack-58 | додекабрябезлимит | deepseek-v4.1-flash-1214-free (1071 с) | done | QA-прогон: ядро зелёное, 2 бюджетных падения исправлены координатором; прод build 8c447d3 |
