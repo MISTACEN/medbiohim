@@ -12,6 +12,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { callerRoles } from "../lib/permissions";
 import { createServiceClient } from "../lib/supabase";
 import { runAccountDeletionSweep, serviceRoleConfigured, DELETION_SWEEP_LIMIT } from "../jobs/account-deletion";
 
@@ -26,17 +27,7 @@ async function requireAdminRole(c: any): Promise<boolean> {
   const rid = requestId();
   try {
     const user = c.get("user");
-    const { data, error: queryError } = await c
-      .get("supabase")
-      .from("user_roles")
-      .select("roles(code)")
-      .eq("user_id", user.id)
-      .limit(20);
-    if (queryError) throw queryError;
-    const codes = (data || []).map((row: any) => {
-      const role = Array.isArray(row.roles) ? row.roles[0] : row.roles;
-      return String(role?.code || "");
-    });
+    const codes = await callerRoles(c.get("supabase"), user.id);
     if (codes.includes("admin")) return true;
     c.res = error(c, rid, 403, "FORBIDDEN", "Удаление аккаунтов доступно только администратору");
     return false;

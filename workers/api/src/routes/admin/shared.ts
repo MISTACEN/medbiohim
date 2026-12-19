@@ -5,6 +5,7 @@ import type { Env } from "../../env";
 import type { AuthVariables } from "../../middleware/auth";
 
 import { bodyJson } from "../../lib/request-body";
+import { callerRoles } from "../../lib/permissions";
 
 export { bodyJson };
 
@@ -29,12 +30,7 @@ export function error(c: any, rid: string, status: number, code: string, message
 export async function hasRole(c: any, allowed: string[]) {
   const user = c.get("user");
   const db = c.get("supabase");
-  const { data, error: queryError } = await db.from("user_roles").select("roles(code)").eq("user_id", user.id).limit(20);
-  if (queryError) throw queryError;
-  const codes = (data || []).map((row: any) => {
-    const role = Array.isArray(row.roles) ? row.roles[0] : row.roles;
-    return String(role?.code || "");
-  });
+  const codes = await callerRoles(db, user.id);
   return codes.some((role: string) => allowed.includes(role));
 }
 export async function gate(c: any, allowed = MANAGERS) {

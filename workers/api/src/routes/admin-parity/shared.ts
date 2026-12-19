@@ -4,6 +4,7 @@ import { fail, requestId } from "../../lib/response";
 import type { AuthVariables } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
 import { QUESTION_VERSION_FIELDS } from "../../lib/question-versions";
+import { callerRoles } from "../../lib/permissions";
 
 export type ParityApp = Hono<{ Bindings: Env; Variables: AuthVariables }>;
 
@@ -31,12 +32,7 @@ export function dbFor(c: any) {
 
 export async function roleCodes(c: any): Promise<string[]> {
   const user = c.get("user");
-  const { data, error } = await c.get("supabase").from("user_roles").select("roles(code)").eq("user_id", user.id).limit(20);
-  if (error) throw error;
-  return (data || []).map((row: any) => {
-    const role = Array.isArray(row.roles) ? row.roles[0] : row.roles;
-    return String(role?.code || "").toLowerCase();
-  }).filter(Boolean);
+  return callerRoles(c.get("supabase"), user.id);
 }
 
 export async function gate(c: any, allowed: string[] = ADMIN_ONLY): Promise<boolean> {

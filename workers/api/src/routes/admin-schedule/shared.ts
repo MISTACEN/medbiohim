@@ -1,12 +1,13 @@
 
 import { getCallerRoles } from "../../lib/caller-roles";
+import { callerRoles } from "../../lib/permissions";
 
 export { getCallerRoles };
 
 export async function isAdmin(c: any): Promise<boolean> {
   const db = c.get("supabase");
   const user = c.get("user");
-  const roles = await getCallerRoles(db, user.id);
+  const roles = await callerRoles(db, user.id);
   return roles.includes("admin");
 }
 

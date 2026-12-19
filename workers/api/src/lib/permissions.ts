@@ -125,6 +125,12 @@ async function resolveRoles(c: Ctx): Promise<string[] | null> {
   }
 }
 
+/** Контекстная проверка администратора. Fail-closed: при сбое БД — false. */
+export async function isAdmin(c: Ctx): Promise<boolean> {
+  const roles = await resolveRoles(c);
+  return roles !== null && canAdminister(roles);
+}
+
 /** Только администратор. При отказе ответ уже записан в `c.res`. */
 export async function requireAdmin(c: Ctx): Promise<boolean> {
   const roles = await resolveRoles(c);

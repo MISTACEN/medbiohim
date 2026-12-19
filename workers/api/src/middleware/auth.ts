@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import type { Env } from "../env";
 import { verifyBearerUser, createUserClient } from "../lib/supabase";
 import { fail } from "../lib/response";
+import { canAdminister, roleCodesFromRows } from "../lib/permissions";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type AuthVariables = {
@@ -45,8 +46,8 @@ export async function requireAdmin(c: Context<{ Bindings: Env; Variables: AuthVa
       .select("roles(code)")
       .eq("user_id", verified.user.id)
       .limit(20);
-    const roles = (roleRows || []).map((r: any) => String(r?.roles?.code || r?.roles || "")).filter(Boolean);
-    if (error || !roles.includes("admin")) {
+    const roles = roleCodesFromRows(roleRows);
+    if (error || !canAdminister(roles)) {
       const { body, status } = fail("FORBIDDEN", "Требуются права администратора", 403, rid);
       return c.json(body, status as 403);
     }

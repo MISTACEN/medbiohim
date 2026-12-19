@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { requireAdmin } from "../lib/permissions";
 import { createServiceClient } from "../lib/supabase";
 
 const dbAdmin = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
@@ -12,29 +13,9 @@ const ALLOWED_TABLES = new Set([
   "site_content", "presence_heartbeats", "trainer_feed_cards", "community_posts",
 ]);
 
-async function isAdmin(c: any): Promise<boolean> {
-  const user = c.get("user");
-  const db = c.get("supabase");
-  const { data, error } = await db.from("user_roles").select("roles(code)").eq("user_id", user.id).limit(20);
-  if (error) throw error;
-  return (data || []).some((row: any) => {
-    const role = Array.isArray(row.roles) ? row.roles[0] : row.roles;
-    return String(role?.code || "").toLowerCase() === "admin";
-  });
-}
 
-async function gateAdmin(c: any, rid: string): Promise<boolean> {
-  try {
-    if (await isAdmin(c)) return true;
-    const { body, status } = fail("FORBIDDEN", "Недостаточно прав", 403, rid);
-    c.res = c.json(body, status as 403);
-    return false;
-  } catch {
-    const { body, status } = fail("ROLE_CHECK_UNAVAILABLE", "Не удалось проверить права", 503, rid);
-    c.res = c.json(body, status as 503);
-    return false;
-  }
-}
+
+
 
 function sanitizeTable(name: string): string | null {
   const t = String(name || "").trim();
@@ -44,7 +25,7 @@ function sanitizeTable(name: string): string | null {
 
 dbAdmin.get("/connections", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   const hasService = Boolean((c.env.SUPABASE_SERVICE_ROLE_KEY || c.env.SUPABASE_SERVICE_KEY || c.env.SUPABASE_SECRET_KEY)?.trim());
   let host: string | null = null;
   try { host = new URL(String(c.env.SUPABASE_URL || "").trim()).host; } catch { /* */ }
@@ -53,7 +34,7 @@ dbAdmin.get("/connections", requireAuth, async (c) => {
 
 dbAdmin.put("/connections/:id", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") === "supabase_primary") {
     const { body, status } = fail("FORBIDDEN", "Основное подключение настраивается через env", 403, rid);
     return c.json(body, status as 403);
@@ -64,7 +45,7 @@ dbAdmin.put("/connections/:id", requireAuth, async (c) => {
 
 dbAdmin.post("/connections/:id/test", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);
@@ -83,7 +64,7 @@ dbAdmin.post("/connections/:id/test", requireAuth, async (c) => {
 
 dbAdmin.get("/:id/tables", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);
@@ -94,7 +75,7 @@ dbAdmin.get("/:id/tables", requireAuth, async (c) => {
 
 dbAdmin.get("/:id/schema/:table", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);
@@ -120,7 +101,7 @@ dbAdmin.get("/:id/schema/:table", requireAuth, async (c) => {
 
 dbAdmin.get("/:id/rows/:table", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);
@@ -169,7 +150,7 @@ dbAdmin.get("/:id/rows/:table", requireAuth, async (c) => {
 
 dbAdmin.post("/:id/rows/:table", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);
@@ -202,7 +183,7 @@ dbAdmin.post("/:id/rows/:table", requireAuth, async (c) => {
 
 dbAdmin.patch("/:id/rows/:table", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);
@@ -241,7 +222,7 @@ dbAdmin.patch("/:id/rows/:table", requireAuth, async (c) => {
 
 dbAdmin.delete("/:id/rows/:table", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);
@@ -274,7 +255,7 @@ dbAdmin.delete("/:id/rows/:table", requireAuth, async (c) => {
 
 dbAdmin.post("/:id/sql", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await gateAdmin(c, rid))) return c.res;
+  if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
     return c.json(body, status as 404);

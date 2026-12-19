@@ -14,6 +14,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { callerRoles, hasCapability } from "../lib/permissions";
 import { draftQuestionsFromItem, validateConvertedQuestions } from "../lib/question-convert";
 
 const adminConvert = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
@@ -21,19 +22,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 
 /** Только админы и модераторы: конвертация пишет в прод-банк вопросов. */
 async function isModerator(c: any): Promise<boolean> {
-  const db = c.get("supabase");
-  const user = c.get("user");
-  const { data, error } = await db.from("user_roles").select("roles(code)").eq("user_id", user.id).limit(25);
-  if (error) return false;
-  const codes: string[] = [];
-  for (const row of data || []) {
-    const roleRows = Array.isArray(row?.roles) ? row.roles : row?.roles ? [row.roles] : [];
-    for (const role of roleRows) {
-      const code = String(role?.code || "").toLowerCase().trim();
-      if (code) codes.push(code);
-    }
+  try {
+    const roles = await callerRoles(c.get("supabase"), c.get("user").id);
+    return hasCapability(roles, "workshop.moderate");
+  } catch {
+    return false;
   }
-  return codes.some((code) => code === "admin" || code === "moderator");
 }
 
 async function loadConvertibleItem(c: any, itemId: string) {
