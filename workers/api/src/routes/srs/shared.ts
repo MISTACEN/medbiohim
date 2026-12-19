@@ -90,15 +90,31 @@ export async function subjectNames(supabase: any): Promise<Map<string, string>> 
   return names;
 }
 
+/**
+ * У-649: один .limit(limit) больше не работает — Supabase режет ответ на
+ * 1000 строк, и при 2000/5000 карточках вызов возвращал лишь первую страницу
+ * (stats, exam-plan и ensure считали/строили план по половине колоды).
+ * Читаем постранично range(from, to) до исчерпания или потолка `limit` —
+ * честные 500/1500/2000/5000 карточек теперь доезжают до вызывающего.
+ */
 export async function loadCards(supabase: any, userId: string, limit: number): Promise<SrsRow[]> {
-  const { data, error } = await supabase
-    .from("srs_cards")
-    .select(CARD_FIELDS)
-    .eq("user_id", userId)
-    .order("due_at", { ascending: true })
-    .limit(limit);
-  if (error) throw error;
-  return (data || []) as SrsRow[];
+  const PAGE = 1000;
+  const rows: SrsRow[] = [];
+  for (let from = 0; from < limit; from += PAGE) {
+    const to = Math.min(from + PAGE - 1, limit - 1);
+    const { data, error } = await supabase
+      .from("srs_cards")
+      .select(CARD_FIELDS)
+      .eq("user_id", userId)
+      .order("due_at", { ascending: true })
+      .range(from, to);
+    if (error) throw error;
+    const page = (data || []) as SrsRow[];
+    rows.push(...page);
+    // Страница неполная — больше строк нет.
+    if (page.length < PAGE) break;
+  }
+  return rows;
 }
 
 export function filterCards(
