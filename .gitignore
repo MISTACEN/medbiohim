@@ -83,5 +83,3 @@ data/chem-scans/
 tools/media/backups/
 perf-reports/
 
-# Отчёты Lighthouse (У-386): JSON ~0,5 МБ на маршрут, генерируются заново
-perf-reports/

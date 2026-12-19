@@ -81,3 +81,4 @@
 | 2026-12-20 03:10 | coordinator | pack-68/У-386+У-769 | — | — | влито | perf:lighthouse + Sentry-клиент; error-boundaries подключены; tsc 0 |
 | 2026-12-20 03:20 | coordinator | pack-74/У-641+У-636 | — | — | влито | qa-regress-12 24/24; DoD беты 6/7 |
 | 2026-12-20 03:35 | coordinator | pack-85/У-114+115+520 + фикс CSS \n | — | — | влито | truncate+title, resolveQuestionType, schedule CSS ожил; 349/349 |
+| 2026-12-20 02:02 | coordinator | wave10 (15 детей, packs 86..100) | додекабрябезлимит/standard/alt/munito-ds/munito-kolibri/lite | dispatched | У-321/322/323, У-610b, У-649, У-650, У-648, У-763, У-773, A11Y-MODALS, У-463, MIGRATE-5, У-279/282, У-613, BL-7, У-172/174, MIGRATE-7 |
