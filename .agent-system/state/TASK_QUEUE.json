@@ -778,14 +778,14 @@
    "title": "Освободить .next для локальной сборки",
    "kind": "audit",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-09: портов 3000/3001 нет, можно rm -rf .next (координатор) | wave9"
+   "notes": "pack-83: scripts/free-next.mjs (check/--force/--help, отказ при запущенном next, PowerShell Get-CimInstance вместо wmic), 5 фикстурных сценариев; реальный .next (1.8 ГБ) не удалял — node scripts/free-next.mjs --force по команде; docs/DEV-LOCAL-BUILD-2026-12-20.md"
   },
   {
    "id": "У-613",
@@ -1100,14 +1100,14 @@
    "title": "test:e2e:pages и Vercel bot-protection",
    "kind": "qa",
    "priority": "P2",
-   "status": "TESTING",
+   "status": "BLOCKED",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 1,
-   "notes": "pack-13: локальная сборка + E2E_BASE, браузерная сессия для прода, VERCEL_AUTOMATION_BYPASS_SECRET для CI | wave9"
+   "notes": "pack-83: 403 Vercel на test:e2e:pages 20.12 не воспроизводится (17 STOPS + /login → 200); найдено Playwright 1.64.1 без chromium_headless_shell-1248 (headless:true падает, с channel chromium работает); варианты: E2E_BASE стенд без защиты / VERCEL_AUTOMATION_BYPASS_SECRET / отдельный домен; нужен выбор владельца; доки docs/QA-E2E-PAGES-2026-12-20.md"
   },
   {
    "id": "BL-7",
