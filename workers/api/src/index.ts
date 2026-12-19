@@ -104,6 +104,7 @@ import adminWorkshopConvert from "./routes/admin-workshop-convert";
 import adminAiUsage from "./routes/admin-ai-usage";
 import adminAiEvents from "./routes/admin-ai-events";
 import flags from "./routes/admin-flags";
+import adminContentExtras from "./routes/admin-content-extras";
 import mentor from "./routes/mentor";
 import diagnosticum from "./routes/diagnosticum";
 import colloquium from "./routes/colloquium";
@@ -340,6 +341,8 @@ v1.route("/admin", adminAccount);
 // Журнал ИИ-вызовов: маршрут, провайдер, модель, задержка, результат + лимиты.
 v1.route("/admin", adminAiUsage);
 v1.route("/admin", adminAiEvents);
+// MIGRATE-5: манифесты админки (em-captions, bonus-manifest) из site_content — strict admins.
+v1.route("/admin", adminContentExtras);
 v1.route("/histology", histology);
 v1.route("/preparations", preparations); // методические карточки микропрепаратов (атлас/диагностикум)
 v1.route("/labs", labs);

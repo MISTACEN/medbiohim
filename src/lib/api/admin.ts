@@ -13,6 +13,8 @@ export async function adminOverview(): Promise<any> { return api(endpoints.admin
 /** Сводка журнала ИИ-вызовов (days 1-90, default 7): totals + разрезы по дню/функции/провайдеру. */
 export async function adminAiUsage(days = 7): Promise<any> { return api(endpoints.admin.aiUsage(`days=${days}`)) as any; }
 export async function adminUpdateSite(site: Record<string, unknown>): Promise<any> { return api(endpoints.admin.site(), { method: "PUT", body: JSON.stringify(site) }) as any; }
+/** MIGRATE-5: манифест админского экрана (em-captions | bonus-manifest) из site_content. */
+export async function adminContentManifest(slug: "em-captions" | "bonus-manifest"): Promise<any> { return api(endpoints.admin.contentManifest(slug)) as any; }
 
 export async function adminDatabaseConnections(): Promise<any> {
   return api(endpoints.admin.databaseConnections()) as any;

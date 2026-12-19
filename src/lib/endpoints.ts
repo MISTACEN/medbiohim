@@ -339,6 +339,8 @@ export const endpoints = {
     presence: (within: string | number): string => `/admin/presence?within=${enc(String(within))}`,
     overview: (): string => "/admin/overview",
     site: (): string => "/admin/site",
+    // MIGRATE-5: служебные манифесты админки (em-captions, bonus-manifest) из site_content.
+    contentManifest: (slug: string): string => `/admin/content/${enc(slug)}`,
     aiUsage: (query?: string): string => withQuery("/admin/ai-usage", query),
     users: (query?: string): string => withQuery("/admin/users", query),
     userRoles: (): string => "/admin/users/roles",

@@ -16,12 +16,27 @@
 import { useEffect, useMemo, useState } from "react";
 import { ImageOff, Plus, Trash2 } from "lucide-react";
 import { getTrainerImageUrl } from "@/lib/api";
-import { adminGetTrainerCard, adminUpdateTrainerCard } from "@/lib/api/admin";
+import { adminContentManifest, adminGetTrainerCard, adminUpdateTrainerCard } from "@/lib/api/admin";
 import { describeApiError } from "@/lib/errors";
 
 type ManifestFile = { file: string; paragraphs?: string[] };
 type ManifestRow = { file: string; card_id: string; card_name: string; status: string };
 type Manifest = { files: ManifestFile[]; matching: ManifestRow[] };
+
+/**
+ * MIGRATE-5: манифест из БД (GET /admin/content/em-captions → site_content),
+ * статика — только запасной путь, пока строка в site_content не заведена.
+ */
+async function loadCaptionsManifest(): Promise<Manifest> {
+  try {
+    const res = await adminContentManifest("em-captions");
+    const payload = res?.ok ? res.data?.payload : null;
+    if (payload && Array.isArray(payload.files) && Array.isArray(payload.matching)) return payload as Manifest;
+  } catch { /* ниже — статический запасной путь */ }
+  const response = await fetch("/content/em-captions.json", { cache: "no-store" });
+  if (!response.ok) throw new Error(String(response.status));
+  return (await response.json()) as Manifest;
+}
 
 type RowState = {
   cardId: string;
@@ -59,8 +74,7 @@ export function EmCaptionsBulk() {
 
   useEffect(() => {
     let alive = true;
-    void fetch("/content/em-captions.json", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+    void loadCaptionsManifest()
       .then((data: Manifest) => {
         if (!alive) return;
         setRows(

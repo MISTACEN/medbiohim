@@ -9,7 +9,7 @@
  * отдельным шагом, чтобы нельзя было случайно залить дубли.
  */
 import { useEffect, useMemo, useState } from "react";
-import { adminListTrainerCards } from "@/lib/api/admin";
+import { adminContentManifest, adminListTrainerCards } from "@/lib/api/admin";
 import { buildVersionedUrl } from "@/lib/build-version";
 
 type BonusImage = { role: string; file: string };
@@ -32,10 +32,20 @@ export function BonusImportPreview() {
 
   useEffect(() => {
     let alive = true;
+    // MIGRATE-5: манифест из БД (GET /admin/content/bonus-manifest → site_content),
+    // статика — запасной путь, пока строки в site_content нет.
+    const manifestPromise = (async () => {
+      try {
+        const res = await adminContentManifest("bonus-manifest");
+        const payload = res?.ok ? res.data?.payload : null;
+        if (payload && Array.isArray(payload.preparations)) return payload as Manifest;
+      } catch { /* ниже — статический запасной путь */ }
+      const response = await fetch(buildVersionedUrl("/content/bonus-manifest.json"), { cache: "force-cache" });
+      if (!response.ok) throw new Error(String(response.status));
+      return (await response.json()) as Manifest;
+    })();
     void Promise.all([
-      fetch(buildVersionedUrl("/content/bonus-manifest.json"), { cache: "force-cache" }).then((response) =>
-        response.ok ? response.json() : Promise.reject(new Error(String(response.status))),
-      ),
+      manifestPromise,
       adminListTrainerCards("limit=500").catch(() => null),
     ])
       .then(([data, list]) => {
