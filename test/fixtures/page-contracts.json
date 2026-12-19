@@ -564,9 +564,9 @@
     "/lectures/[id]": {
       "page": "src/app/lectures/[id]/page.tsx",
       "auth": "user",
-      "maxRequests": 13,
+      "maxRequests": 14,
       "status": "baseline",
-      "note": "baseline +1: просмотрщик снимка лениво читает подписи структур caption_points при открытии (п. 30 кампании)"
+      "note": "baseline +2: caption_points (п. 30) + план занятия из API (MIGRATE-12, 19.12)"
     },
     "/lectures/[id]/learn": {
       "page": "src/app/lectures/[id]/learn/page.tsx",
@@ -732,9 +732,9 @@
     "/study": {
       "page": "src/app/study/page.tsx",
       "auth": "user",
-      "maxRequests": 25,
+      "maxRequests": 26,
       "status": "baseline",
-      "note": "baseline +1: legacy MC читает каталог и банки через /tests (2026-12-15)"
+      "note": "baseline +2: legacy MC /tests (15.12) + дневник ошибок /tests/mistakes (У-752, 19.12)"
     },
     "/study/import": {
       "page": "src/app/study/import/page.tsx",

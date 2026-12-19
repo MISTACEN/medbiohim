@@ -12,7 +12,6 @@
     "src/components/tutor/useTutorChat.ts": 433,
     "src/components/home/useHomeDashboard.ts": 402,
     "src/components/search/useSearchPage.ts": 345,
-    "src/components/subjects/lesson/useTopicPage.ts": 317,
     "src/components/workshop/useWorkshopPage.ts": 308
   }
 }
