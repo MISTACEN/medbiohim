@@ -1,6 +1,7 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { effectiveCourse, groupDisplayName } from "../../lib/groupIdentity";
+import { notifyJoinRequestStarostas } from "../../lib/notifications";
 import { UUID, MANAGERS, dbFor, rolesOf, membershipsOf, isStarostaOf, error, notifyUser } from "./shared";
 
 import { FIX_TABLES, describeValue, isFixTarget } from "../../lib/quickfix";
@@ -182,18 +183,28 @@ staff.post("/groups/:id/join-requests", requireAuth, async (c) => {
   let input: any = {};
   try { input = await c.req.json(); } catch {}
   const db = dbFor(c);
-  const { data: group } = await db.from("groups").select("id,is_active").eq("id", groupId).maybeSingle();
+  const { data: group } = await db.from("groups").select("id,name,code,is_active").eq("id", groupId).maybeSingle();
   if (!group || group.is_active === false) return error(c, rid, 404, "NOT_FOUND", "Группа не найдена");
   const { data: membership } = await db.from("group_memberships").select("group_id")
     .eq("user_id", c.get("user").id).eq("is_active", true).limit(1);
   if ((membership || []).length) return error(c, rid, 409, "ALREADY_IN_GROUP", "Сначала выйдите из текущей группы");
-  const { error: insertError } = await db.from("group_join_requests").insert({
-    group_id: groupId, user_id: c.get("user").id, message: input.message ? String(input.message).slice(0, 500) : null,
-  });
+  const message = input.message ? String(input.message).slice(0, 500) : null;
+  const { data: created, error: insertError } = await db.from("group_join_requests")
+    .insert({ group_id: groupId, user_id: c.get("user").id, message })
+    .select("id").maybeSingle();
   if (insertError) {
     if (String((insertError as any).code) === "23505") return error(c, rid, 409, "ALREADY_REQUESTED", "Заявка уже отправлена");
     return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось отправить заявку");
   }
+  // У-650: староста(ы) группы узнают о заявке сразу, а не только при открытии
+  // раздела. Хелпер идемпотентен по id заявки и не ломает ответ при сбое.
+  await notifyJoinRequestStarostas(db, {
+    groupId,
+    groupName: (group as any).name || (group as any).code || null,
+    requestId: (created as any)?.id ?? null,
+    applicantId: c.get("user").id,
+    message,
+  });
   return c.json(ok({ created: true }, rid), 201);
 });
 

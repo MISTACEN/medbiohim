@@ -17,6 +17,7 @@ import {
   planHomeworkReminders,
   reminderKey,
   reminderText,
+  userReminderKey,
 } from "../src/lib/homework-reminders.ts";
 
 // Срок 20.12 в 23:59 по Владивостоку (+10) — это 20.12 13:59 UTC.
@@ -88,6 +89,17 @@ test("уже отправленный ключ повторно не возвр�
   assert.deepEqual(dueHomeworkReminders([HW], { now, sent: ["h-1:2"] }), []);
   // Чужой ключ не мешает.
   assert.equal(dueHomeworkReminders([HW], { now, sent: new Set(["h-1:24"]) }).length, 1);
+});
+
+test("личный ключ отправки: один и тот же срок — разным студентам разный ключ (У-650)", () => {
+  const [reminder] = dueHomeworkReminders([HW], { now: "2026-12-20T12:00:00Z" });
+  assert.equal(userReminderKey("u-1", reminder), "homework-reminder:u-1:h-1:2");
+  assert.equal(userReminderKey("u-2", reminder), "homework-reminder:u-2:h-1:2");
+  assert.equal(userReminderKey("u-1", "h-1:24"), "homework-reminder:u-1:h-1:24");
+  // Чистая функция глушит совпавший ключ; личные ключи двух студентов не равны,
+  // поэтому отметка одного не скрывает напоминание другому в джобе.
+  assert.equal(dueHomeworkReminders([HW], { now: "2026-12-20T12:00:00Z", sent: [reminder.key] }).length, 0);
+  assert.notEqual(userReminderKey("u-1", reminder.key), userReminderKey("u-2", reminder.key));
 });
 
 test("свои смещения и окно доставки уважаются", () => {

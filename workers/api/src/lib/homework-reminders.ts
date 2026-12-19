@@ -61,6 +61,18 @@ export function reminderKey(homeworkId: string, offsetHours: number): string {
   return `${homeworkId}:${offsetHours}`;
 }
 
+/**
+ * Ключ «этому студенту это напоминание уже отправлено» (У-650).
+ *
+ * Само напоминание общее для группы (`reminderKey`), но доставка личная:
+ * один и тот же `homework_id:offset` уходит каждому несдавшему свой раз, и
+ * отметка об отправке хранится в `notifications.payload.key` адресата.
+ */
+export function userReminderKey(userId: string, reminder: Pick<HomeworkReminder, "key"> | string): string {
+  const key = typeof reminder === "string" ? reminder : reminder.key;
+  return `homework-reminder:${userId}:${key}`;
+}
+
 /** Все напоминания по заданиям, включая уже прошедшие по времени. */
 function buildReminders(
   homeworks: ReminderHomeworkRow[] | null | undefined,

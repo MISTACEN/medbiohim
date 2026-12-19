@@ -2,6 +2,7 @@ import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { canAdminister, callerRoles } from "../../lib/permissions";
 import { createServiceClient } from "../../lib/supabase";
+import { notifyJoinDecision } from "../../lib/notifications";
 import { UUID, err } from "./shared";
 
 import type { Block8Router } from "./types";
@@ -106,6 +107,13 @@ block8.post("/groups/join-requests/:id/decide", requireAuth, async (c) => {
       .update({ status: decision === "approve" ? "approved" : "rejected", decided_by: userId, decided_at: now })
       .eq("id", requestIdParam);
     if (decideError) throw decideError;
+    // У-650: студент узнаёт решение по своей заявке (в staff-маршруте это уже
+    // было, здесь — нет). Сбой уведомления не отменяет сохранённое решение.
+    await notifyJoinDecision(service, {
+      userId: String(joinRequest.user_id),
+      approved: decision === "approve",
+      note: typeof input?.note === "string" ? input.note.slice(0, 500) : null,
+    });
     return c.json(ok({ status: decision === "approve" ? "approved" : "rejected" }, rid));
   } catch (decideError) {
     console.error("[block8:join-decide]", decideError);
