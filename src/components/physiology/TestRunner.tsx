@@ -17,6 +17,7 @@ import {
 } from "@/lib/physiologyContent";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
+import { SocraticHints } from "@/components/tests/SocraticHints";
 import PracticeBodyBlock from "./PracticeBodyBlock";
 
 export default function TestRunner({
@@ -353,6 +354,12 @@ export default function TestRunner({
             </div>
           )}
         </div>
+      )}
+
+      {/* У-754: до проверки — только подсказки по шагам; разбор ниже появляется
+          после сдачи ответа и ключ раньше времени не раскрывает. */}
+      {questionGraded && !checked && (
+        <SocraticHints className="mt-3" question={question} checked={checked} />
       )}
 
       {/* Непонятный вопрос — спросить ИИ сразу, до ответа: он объяснит смысл и
