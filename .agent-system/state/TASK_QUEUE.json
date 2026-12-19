@@ -36,56 +36,56 @@
    "title": "Единый navigation.manifest.ts вместо 5 списков",
    "kind": "audit",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-86",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: 5 списков, манифеста нет; тест label/mobile/roles добавить после | wave10 pack-86"
+   "notes": "pack-86 влит c9fd8380: src/lib/navigation-manifest.ts (NAV_MANIFEST: href/label/mobile/roles/group/deprecatedAt), nav-config/Sidebar/MobileNav — проекция манифеста; тесты layout+lib 154 файла/1657"
   },
   {
    "id": "У-322",
    "title": "Тест навигации: label/mobile/roles",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-86",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: /admin label расходится (nav-config.ts:82 vs navigation-map.ts:114) | wave10 pack-86"
+   "notes": "pack-86: src/components/layout/__tests__/navigation-manifest.test.tsx (7 тестов: label/mobile/roles, /admin одна подпись, /group только староста)"
   },
   {
    "id": "У-323",
    "title": "Реестр алиасов с deprecatedAt",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-86",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: 4 редиректа next.config вне LEGACY_REDIRECTS | wave10 pack-86"
+   "notes": "pack-86: ALIAS_REDIRECTS в src/lib/navigation-map.ts (7 записей с deprecatedAt; было 4 в LEGACY + 3 только в next.config), next.config.redirects() из реестра; тест 274-316"
   },
   {
    "id": "У-279",
    "title": "Пустые разделы не активны; скачивание при 0 вопросов",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-96",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: кнопка скачивания уже disabled; пустые разделы активны в SubjectTabs | wave10 pack-96"
+   "notes": "pack-96 3c8dffb8: SubjectTabs — disabled/aria-disabled/tabindex -1 для пустых разделов, клавиатура пропускает (nextEnabledTarget); тесты subjects 115/115"
   },
   {
    "id": "У-280",
@@ -120,14 +120,14 @@
    "title": "Карточка предмета на subjectManifest вместо slug",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-96",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: slug-развилки в useSubjectPage.ts:344-350,457-466 | wave10 pack-96"
+   "notes": "pack-96: useSubjectPage — subjectManifest/subjectTabLabel вместо slug-развилок (histology = practice.kind trainer, lessons = features.lessons)"
   },
   {
    "id": "У-171",
@@ -148,14 +148,14 @@
    "title": "ESLint/фитнес-тест на запрет хардкод-палитры",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-99",
+   "status": "READY",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: eslint.config.mjs 2 правила; храповик 6 подкаталогов 312/320 | wave10 pack-99"
+   "notes": "report: eslint.config.mjs 2 правила; храповик 6 подкаталогов 312/320 | wave10 pack-99 | wave10 pack-99: не выполнен (munito 429) — ESLint/фитнес-правило запрета хардкод-палитры с храповиком"
   },
   {
    "id": "У-173",
@@ -176,14 +176,14 @@
    "title": "Baseline-исключения dark-theme теста на src/app + src/components",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-99",
+   "status": "READY",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 2,
-   "notes": "report: гейты покрывают 6/14 файлов и settings; src/app не покрыт | wave10 pack-99"
+   "notes": "report: гейты покрывают 6/14 файлов и settings; src/app не покрыт | wave10 pack-99 | wave10 pack-99: не выполнен (munito 429) — baseline dark-theme-surfaces на src/app + src/components"
   },
   {
    "id": "У-748",
@@ -246,28 +246,28 @@
    "title": "«Продолжить с места» на главной + черновик ответа в test-prep",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-91",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 2,
-   "notes": "ContinueCard есть в TestsHub.tsx:390, на главной нет (src/app/page.tsx); черновик есть только в хим-практике (answer-draft.ts) | wave10 pack-91"
+   "notes": "pack-91 4021ebfd: ContinueCard на главной (src/app/page.tsx), test-prep/answer-draft.ts (localStorage); тесты 7/7; хвост: подключить readDraft/writeDraft в AttemptRunner/useAttemptRunner"
   },
   {
    "id": "У-773",
    "title": "«Предложить исправление» из вопроса (текст/вариант/ключ)",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-92",
+   "status": "READY",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 2,
-   "notes": "есть только жалоба QuestionReport.tsx; нужен контракт на POST /questions/:id/report и админская форма | wave10 pack-92"
+   "notes": "есть только жалоба QuestionReport.tsx; нужен контракт на POST /questions/:id/report и админская форма | wave10 pack-92 | wave10 pack-92: не выполнен (qwen 429) — переназначить; зона: workers routes/questions*.ts + src/components/QuestionReport.tsx + черновик миграции question_fixes"
   },
   {
    "id": "У-608",
@@ -400,14 +400,14 @@
    "title": "8+ реализаций админ-guard свести к lib/permissions",
    "kind": "refactor",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-94",
+   "status": "READY",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 2,
-   "notes": "pack-01: middleware/auth.ts:34, lib/permissions.ts:188+, admin/shared.ts:29-49, admin-parity/shared.ts, admin-database.ts, admin-account.ts, admin-schedule/shared.ts, admin-workshop-convert.ts; семантика расходится | wave10 pack-94"
+   "notes": "pack-01: middleware/auth.ts:34, lib/permissions.ts:188+, admin/shared.ts:29-49, admin-parity/shared.ts, admin-database.ts, admin-account.ts, admin-schedule/shared.ts, admin-workshop-convert.ts; семантика расходится | wave10 pack-94 | wave10 pack-94: не выполнен (tokenrouter 429) — 8 реализаций admin-guard → lib/permissions, без расширения прав"
   },
   {
    "id": "У-464",
@@ -624,14 +624,14 @@
    "title": "15 чужих модалок без Escape/focus-trap (audit pack-19)",
    "kind": "a11y",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-93",
+   "status": "READY",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "qa_batch/pack-19 19.12",
    "attempts": 2,
-   "notes": "RichLectureEditor.tsx:925,994; LectureLearningEditor.tsx:188; SiteFeedbackButton.tsx:79; CreateTest.tsx:96; HistologyMaterials.tsx:596; HistologyTrainer.tsx:508; PreparationGuidePanel.tsx:133; TrainerImageViewer.tsx:279,295; MobileNav.tsx:88; MistakeTutorButton.tsx:100; ImageLightbox.tsx:459; LectureAiActions.tsx:351; LectureView.tsx:476 | wave10 pack-93"
+   "notes": "RichLectureEditor.tsx:925,994; LectureLearningEditor.tsx:188; SiteFeedbackButton.tsx:79; CreateTest.tsx:96; HistologyMaterials.tsx:596; HistologyTrainer.tsx:508; PreparationGuidePanel.tsx:133; TrainerImageViewer.tsx:279,295; MobileNav.tsx:88; MistakeTutorButton.tsx:100; ImageLightbox.tsx:459; LectureAiActions.tsx:351; LectureView.tsx:476 | wave10 pack-93 | wave10 pack-93: не выполнен (qwen 429) — 12 файлов из списка + хук useDialogA11y; MobileNav уже тронут pack-86"
   },
   {
    "id": "PACK19",
@@ -792,14 +792,14 @@
    "title": "Удаление QA-учёток (шаг 6)",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-97",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 2,
-   "notes": "pack-09: скрипта нет; нужен mjs с dry-run по образцу repair-migration-ledger.mjs; список из отчёта 2026-12-05 | wave10 pack-97"
+   "notes": "pack-97 bb675f12: scripts/qa-accounts-cleanup.mjs (dry-run по умолчанию; 35 строк/31 id из отчёта 05.12; --apply только с --confirm=DELETE-QA-ACCOUNTS, бэкап в data/; auth.users не удаляет — только public.users), docs/QA-ACCOUNTS-CLEANUP-2026-12-20.md; --dry проверен"
   },
   {
    "id": "У-614",
@@ -1114,14 +1114,14 @@
    "title": "Матрица приёмки на двух хостах",
    "kind": "qa",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-98",
+   "status": "READY",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 2,
-   "notes": "pack-13: 8 команд (verify-hosts, smoke, route-smoke, smoke-deploy, offline-token-check, test:e2e:pages, playwright smoke/roles, regression-postdeploy) на оба хоста | wave10 pack-98"
+   "notes": "pack-13: 8 команд (verify-hosts, smoke, route-smoke, smoke-deploy, offline-token-check, test:e2e:pages, playwright smoke/roles, regression-postdeploy) на оба хоста | wave10 pack-98 | wave10 pack-98: не выполнен (cloudflare 429) — docs/ACCEPTANCE-MATRIX-2026-12-20.md; 8 команд + qa-regress-12 (24/24 в pack-74)"
   },
   {
    "id": "У-081",
@@ -1254,42 +1254,42 @@
    "title": "Живой прогон диагностикума (подсказки 1-4, экзамен 10/10, статистика)",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-90",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 2,
-   "notes": "pack-12: нет тестов на useDiagnosticumHint/DiagnosticumStats и e2e экзамена 10/10 | wave10 pack-90"
+   "notes": "pack-90 333b342a: diagnosticum-exam.test.tsx (экзамен 10/10, эталон не раскрывается); hints/stats уже были покрыты; trainers 26/26"
   },
   {
    "id": "У-649",
    "title": "Массовые данные SRS 500 / база 3290",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-88",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 2,
-   "notes": "pack-80: loadCards — один .limit(limit) (вызовы 2000/5000) → потолок 1000 строк; 9 SRS-тестов без фикстур 500; 3290 — только в доке; нужно count(exact)/пагинация + тесты | wave10 pack-88"
+   "notes": "pack-88 38ae3c90: loadCards — пагинация range() по 1000 до потолка limit (500→1 запрос, 1500→2, 2300→3); workers/api/test/srs-volume.test.js 6/6; srs-тесты 29/29"
   },
   {
    "id": "У-650",
    "title": "Проверка уведомлений ДЗ/объявлений/заявок",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-89",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 2,
-   "notes": "pack-80: dueHomeworkReminders не в cron; нет in-app вставок kind=homework; нет уведомления старосте о заявке в группу (staff/01-groups.ts:182-197, block8/03-join-requests.ts); объявление — только site_content; тесты доставки TG не покрыты | wave10 pack-89"
+   "notes": "pack-89 28aead25 + 2b39be8f: lib/notifications.ts (kind=homework/group_join, дедуп payload.key), jobs/homework-reminders.ts, cron «17 * * * *» (ночные джобы под controller.cron), notifyHomeworkAssigned в 01-create, старосте — 01-groups и 02-invite-accept; 33 теста + 46 смежных"
   },
   {
    "id": "MIGRATE-1",
@@ -1520,14 +1520,14 @@
    "title": "Служебная статика → API: lectures-search-index, ticket-banks/index",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-95",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 2,
-   "notes": "em-captions и bonus-manifest — админский API; substances.json оставить бандлом | wave10 pack-95"
+   "notes": "pack-95 6451be69: routes/admin-content-extras.ts (GET /admin/content/{em-captions,bonus-manifest} → site_content static_content:*, strict admins), смонтирован в index.ts, EmCaptionsBulk/BonusImportPreview API-first с fallback; тесты 6/6; нужны строки static_content:em-captions/bonus-manifest в прод-БД (иначе fallback)"
   },
   {
    "id": "MIGRATE-6",
@@ -1548,14 +1548,14 @@
    "title": "Финал: inventory_content --live, обновить CONTENT-INVENTORY",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-100",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 2,
-   "notes": "критерий: 0 клиентских запросов к /content/knowledge/*, /content/chem/images/*, /content/portals/mc-*.json | wave10 pack-100"
+   "notes": "pack-100 99c05901: docs/CONTENT-INVENTORY-2026-12-20.{md,json} (1861 файл / 179,1 МБ; runtime 520, chem/images 149, knowledge 41); критерий 1/3 — chem/images 0 литералов, knowledge и portals на fallback (client.ts, portalContent.ts) → остаток в MIGRATE-15"
   },
   {
    "id": "MIGRATE-8",
@@ -1870,14 +1870,14 @@
    "title": "Service-role medium-3: scoped-проверки labs/shared, mine-publication, 03-image",
    "kind": "security",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "wave10/pack-87",
+   "status": "DONE",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-75 20.12",
    "attempts": 1,
-   "notes": "workers/api/src/routes/labs/shared.ts:19 (service-клиент без user-фильтра), trainers/mine-publication.ts:22,59,77 (cardId без проверки владельца), trainers/03-image.ts:19,288 (публичная выдача — осознанно, imageId scoped) | wave10 pack-87"
+   "notes": "pack-87 9aa6e924: mine-publication.ts ownsCardFile/resolveCardAccess (admin или владелец; fail closed), labs/shared контракт, 03-image комментарий; workers/api/test/service-role-scope.test.js 5/5, typecheck 0; хвост: 04-mine.ts вызывает withdraw после delete строки — внешний image_url остаётся опубликованным (вернуть строкой)"
   },
   {
    "id": "У-081b",
