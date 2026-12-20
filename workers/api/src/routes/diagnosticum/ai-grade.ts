@@ -10,7 +10,7 @@
  * Ответ модели разбирается терпимо: маленькие модели добавляют «Ответ:» и точки,
  * поэтому ищем слово ДА/НЕТ/НЕЗНАЮ в любом месте, а JSON поддерживаем отдельно.
  */
-import { geminiGenerate, geminiModels } from "../../lib/gemini.ts";
+import { geminiGenerate, geminiModels, geminiProxyBase } from "../../lib/gemini.ts";
 
 export type AiEnv = {
   AI?: unknown;
@@ -18,6 +18,7 @@ export type AiEnv = {
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
   GEMINI_VERCEL_PROXY_URL?: string;
+  GEMINI_VERCEL_PROXY_SECRET?: string;
   AI_BACKEND_REGION?: string;
   AI_TEXT_GRADING?: string;
 };
@@ -196,6 +197,7 @@ async function viaGemini(input: {
   // ответил»: geminiGenerate перебирает живые модели и называет причину.
   const call = await geminiGenerate({
     key: input.env.GEMINI_API_KEY,
+    env: input.env,
     models: geminiModels(input.env.GEMINI_MODEL),
     system: SYSTEM,
     parts: [{ text: userPrompt(input) }],
@@ -331,13 +333,15 @@ export async function aiRunText(input: {
   // Регион больше не блокирует Gemini: прямой вызов с ключом работает и из RU
   // (проверено живым generateContent), прокси нужен только когда Google
   // действительно недоступен — это ловит сама ошибка вызова, а не флаг.
+  // Через прокси ключ воркеру не нужен: его держит Vercel.
   const key = String(input.env.GEMINI_API_KEY || "").trim();
-  if (!key) {
+  if (!key && !geminiProxyBase(input.env)) {
     return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
   }
 
   const call = await geminiGenerate({
     key,
+    env: input.env,
     models: geminiModels(input.env.GEMINI_MODEL),
     system: input.system,
     parts: [{ text: input.user }],

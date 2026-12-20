@@ -27,6 +27,55 @@ export type GeminiPart = { text: string } | { inline_data: { mime_type: string; 
 
 export type GeminiResult = { text: string; error: string };
 
+/** Окружение воркера, нужное Gemini: ключ и/или Vercel-прокси региона RU. */
+export type GeminiEnv = {
+  GEMINI_API_KEY?: string;
+  GEMINI_VERCEL_PROXY_URL?: string;
+  GEMINI_VERCEL_PROXY_SECRET?: string;
+};
+
+/**
+ * Vercel-прокси (`src/app/api/ai/gemini/route.ts`): маршрут держит
+ * `GEMINI_API_KEY` у себя, воркер зовёт его по общему секрету
+ * (`Authorization: Bearer <GEMINI_VERCEL_PROXY_SECRET>`) и с OpenAI-подобным
+ * body `{ model, temperature, max_tokens, messages }` — тот же контракт, что у
+ * `tools/ai/check_providers.mjs` (`geminiProbe`) и у гейта `media.ts`
+ * (`proxyReady`): пары URL+секрет должно хватать обеим сторонам.
+ *
+ * Односторонняя настройка (URL без секрета — маршрут ответит 401, секрет без
+ * URL — звать некуда) или строка, не разбирающаяся как http(s)-URL, считаются
+ * «прокси нет»: запрос уходит в Google напрямую, как до P-189. Так поломанная
+ * конфигурация не превращается в молчаливый отказ.
+ */
+export function geminiProxyBase(env?: GeminiEnv): { base: string; secret: string } | null {
+  const base = String(env?.GEMINI_VERCEL_PROXY_URL || "").trim().replace(/\/+$/, "");
+  const secret = String(env?.GEMINI_VERCEL_PROXY_SECRET || "").trim();
+  if (!base || !secret) return null;
+  try {
+    const url = new URL(base);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  } catch {
+    return null;
+  }
+  return { base, secret };
+}
+
+/** Части Gemini body → формат контента сообщений прокси-маршрута. */
+type ProxyContentPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } };
+
+function proxyContent(parts: GeminiPart[]): ProxyContentPart[] {
+  return parts.map((part) =>
+    "text" in part
+      ? { type: "text" as const, text: part.text }
+      : {
+          type: "image_url" as const,
+          image_url: { url: `data:${part.inline_data.mime_type};base64,${part.inline_data.data}` },
+        },
+  );
+}
+
 /**
  * Один вызов Gemini с перебором моделей.
  *
@@ -34,9 +83,14 @@ export type GeminiResult = { text: string; error: string };
  * ключ отклонён, перебор бессмыслен. Ошибка возвращается по-русски, с именем
  * модели и HTTP-кодом: раньше отказ провайдера тонул в «fetch failed» и
  * выглядел как таймаут.
+ *
+ * При настроенном `env.GEMINI_VERCEL_PROXY_URL`+`_SECRET` запрос идёт через
+ * прокси (P-189): Google-ключ воркера наружу не слётся вообще, авторизация —
+ * только заголовок секрета.
  */
 export async function geminiGenerate(input: {
   key?: string;
+  env?: GeminiEnv;
   models: string[];
   parts: GeminiPart[];
   system?: string;
@@ -46,8 +100,9 @@ export async function geminiGenerate(input: {
   /** Абсолютный дедлайн (мс): не начинать новую модель, если время вышло. */
   deadlineMs?: number;
 }): Promise<GeminiResult> {
-  const key = String(input.key || "").trim();
-  if (!key) return { text: "", error: "Gemini не настроен: нет GEMINI_API_KEY" };
+  const proxy = geminiProxyBase(input.env);
+  const key = String(input.key || input.env?.GEMINI_API_KEY || "").trim();
+  if (!key && !proxy) return { text: "", error: "Gemini не настроен: нет GEMINI_API_KEY" };
   const notes: string[] = [];
   for (const model of input.models) {
     const perModel = input.timeoutMs ?? 10_000;
@@ -56,31 +111,56 @@ export async function geminiGenerate(input: {
       notes.push(`на модель «${model}» не осталось времени`);
       break;
     }
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     try {
-      const response = await fetchWithTimeout(url, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
+      let url: string;
+      let headers: Record<string, string>;
+      let body: string;
+      if (proxy) {
+        // P-189: воркер → Vercel-прокси → Google. Google-ключ не покидает
+        // Vercel, авторизация — только общий секрет.
+        url = proxy.base;
+        headers = { "content-type": "application/json", authorization: `Bearer ${proxy.secret}` };
+        const messages: Array<{ role: string; content: unknown }> = [];
+        if (input.system) messages.push({ role: "system", content: input.system });
+        messages.push({ role: "user", content: proxyContent(input.parts) });
+        body = JSON.stringify({
+          model,
+          temperature: input.temperature ?? 0,
+          max_tokens: input.maxTokens,
+          messages,
+        });
+      } else {
+        url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+        headers = { "content-type": "application/json", "x-goog-api-key": key };
+        body = JSON.stringify({
           ...(input.system ? { systemInstruction: { parts: [{ text: input.system }] } } : {}),
           contents: [{ role: "user", parts: input.parts }],
           generationConfig: { temperature: input.temperature ?? 0, maxOutputTokens: input.maxTokens },
-        }),
+        });
+      }
+      const response = await fetchWithTimeout(url, {
+        method: "POST",
+        headers,
+        body,
         timeoutMs: Math.min(perModel, left),
       });
       if (!response.ok) {
-        console.error("[ai:gemini]", model, response.status);
+        console.error("ai:gemini", proxy ? "proxy" : "direct", model, response.status);
         notes.push(`модель Gemini «${model}» недоступна (HTTP ${response.status})`);
         if (response.status === 401 || response.status === 403) break;
         continue;
       }
       const payload = (await response.json().catch(() => null)) as {
         candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+        /** Формат Vercel-прокси (`src/app/api/ai/gemini/route.ts`): `{ text, model }`. */
+        text?: string;
       } | null;
-      const text = (payload?.candidates?.[0]?.content?.parts || [])
-        .map((part) => String(part?.text || ""))
-        .join("")
-        .trim();
+      const text = proxy
+        ? String(payload?.text || "").trim()
+        : (payload?.candidates?.[0]?.content?.parts || [])
+            .map((part) => String(part?.text || ""))
+            .join("")
+            .trim();
       if (text) return { text, error: "" };
       notes.push(`модель Gemini «${model}» вернула пустой ответ`);
     } catch (error) {

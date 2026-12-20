@@ -87,6 +87,7 @@ function geminiVisionPrompt(): string {
 async function geminiVision(env: Env, base64: string, mime: string, deadline: number): Promise<VisionAttempt> {
   const call = await geminiGenerate({
     key: env.GEMINI_API_KEY,
+    env,
     models: geminiVisionModels(env),
     parts: [{ inline_data: { mime_type: mime, data: base64 } }, { text: geminiVisionPrompt() }],
     maxTokens: 8000,
