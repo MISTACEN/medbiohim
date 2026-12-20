@@ -68,7 +68,9 @@ jobs:
             assert.equal(manifest.host_permissions, undefined, "extension must not request host permissions");
             assert.equal(manifest.background.service_worker, "background.js");
             assert.match(html, /sidepanel\.js/);
-            assert.match(script, /https:\/\/medbiohim\.vercel\.app/);
+            assert.match(script, /chrome\.storage\.sync/);
+            assert.match(script, /appOrigin/);
+            assert.doesNotMatch(script, /medbiohim\.vercel\.app/, "extension must not hardcode the author host");
             assert.doesNotMatch(script, /chrome\.cookies|chrome\.history|localStorage|sessionStorage/);
             console.log("Extension manifest and minimal-permission checks configured.");
           '
