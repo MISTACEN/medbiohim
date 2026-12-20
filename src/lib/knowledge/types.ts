@@ -30,7 +30,7 @@ export type KnowledgeChunk = {
 export type KnowledgeShardRef = {
   id: string;
   title: string;
-  /** Путь относительно `/content/knowledge/`, например `physiology/cns.json`. */
+  /** Путь файла шарда в каталоге индекса знаний, например `physiology/cns.json`. */
   file: string;
   bytes?: number;
   chunks?: number;

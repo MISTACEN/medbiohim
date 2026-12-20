@@ -11,7 +11,11 @@ import path from "node:path";
 
 import type { KnowledgeChunk, KnowledgeManifest, KnowledgeShard } from "../types";
 
-export const MANIFEST_ROUTE = "/content/knowledge/manifest.json";
+// MIGRATE-15 Wave 3: мокаем транспорт API, поэтому и маршруты берём из
+// прод-модуля (`endpoints`), а не дублируем литералы путей.
+import { endpoints } from "@/lib/endpoints";
+
+export const MANIFEST_ROUTE = endpoints.content.knowledgeManifest();
 
 const LECTURES = [
   { file: "cardio-01.md", shard: "cardio", section: "Кровообращение" },
@@ -145,7 +149,7 @@ export function buildKnowledgeIndex(): KnowledgeFixture {
 }
 
 export function shardRoute(id: string): string {
-  return `/content/knowledge/physiology/${id}.json`;
+  return endpoints.content.knowledgeShard("physiology", id);
 }
 
 /** Маршруты для мока fetch: манифест + все шарды стенда. */
@@ -155,31 +159,37 @@ export function routesOf(fixture: KnowledgeFixture): Record<string, unknown> {
   return routes;
 }
 
-export type FakeResponse = {
-  ok: boolean;
-  status: number;
-  json(): Promise<unknown>;
-  text(): Promise<string>;
-};
+export type ApiLike = (
+  path: string,
+  options?: { timeoutMs?: number }
+) => Promise<
+  | { ok: true; data: unknown; requestId: string }
+  | { ok: false; error: { code: string; message: string }; requestId: string }
+>;
+
+/** «Сервер молчит до таймаута» — транспорт вернул ошибку TIMEOUT. */
+export const HANG = Symbol("hang");
 
 /**
- * Мок fetch по маршрутам. Строка в маршруте — «сырое» тело (для битого JSON),
- * объект — нормальный JSON, отсутствие маршрута — 404.
+ * Мок транспорта `api()` по маршрутам `endpoints.content.*`.
+ * Объект — успешный ответ `data`; строка — мусор вместо JSON (BAD_RESPONSE);
+ * отсутствие маршрута — 404 NOT_FOUND; `HANG` — таймаут по `timeoutMs`.
  */
-export function serveJson(
-  routes: Record<string, unknown>
-): (url: string, init?: RequestInit) => Promise<FakeResponse> {
-  return async (url: string) => {
-    const body = routes[String(url)];
-    if (body === undefined) {
-      return { ok: false, status: 404, json: async () => null, text: async () => "" };
+export function serveApi(routes: Record<string, unknown>): ApiLike {
+  return async (path, options) => {
+    const body = routes[path];
+    if (body === (HANG as unknown)) {
+      const ms = options?.timeoutMs ?? 25;
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      return { ok: false, error: { code: "TIMEOUT", message: "timeout" }, requestId: "test" };
     }
-    const raw = typeof body === "string" ? body : JSON.stringify(body);
-    return {
-      ok: true,
-      status: 200,
-      json: async () => JSON.parse(raw) as unknown,
-      text: async () => raw,
-    };
+    if (body === undefined) {
+      return { ok: false, error: { code: "NOT_FOUND", message: "нет записи" }, requestId: "test" };
+    }
+    if (typeof body === "string") {
+      // Мусор вместо JSON: транспорт не смог разобрать тело → BAD_RESPONSE.
+      return { ok: false, error: { code: "BAD_RESPONSE", message: "битый ответ" }, requestId: "test" };
+    }
+    return { ok: true, data: body, requestId: "test" };
   };
 }

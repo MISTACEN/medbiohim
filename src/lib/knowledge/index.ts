@@ -16,7 +16,6 @@ export {
   loadSubjectShards,
   loadAllShards,
   resetKnowledgeCache,
-  shardUrl,
 } from "./client";
 export {
   searchKnowledge,

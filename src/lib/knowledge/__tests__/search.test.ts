@@ -10,31 +10,48 @@ import {
   tokenize,
 } from "../index";
 import type { KnowledgeChunk, KnowledgeManifest } from "../types";
-import { buildKnowledgeIndex, MANIFEST_ROUTE, routesOf, serveJson, shardRoute } from "./fixtures";
+import {
+  buildKnowledgeIndex,
+  HANG,
+  MANIFEST_ROUTE,
+  routesOf,
+  serveApi,
+  shardRoute,
+} from "./fixtures";
+
+// MIGRATE-15 Wave 3: клиент читает индекс только через API (`knowledge_shards`),
+// поэтому мокается транспорт `@/lib/api/client`, а не глобальный fetch.
+const apiMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/client", () => ({ api: apiMock }));
+// Тьютор всегда про сессию: маркер «была сессия» включён по умолчанию.
+const session = vi.hoisted(() => ({ hasMarker: true }));
+vi.mock("@/lib/auth/session", () => ({ hasSessionMarker: () => session.hasMarker }));
 
 // Индекс собирается из настоящих лекций physiology: cardio-01, resp-01, digest-01.
 const fixture = buildKnowledgeIndex();
 const routes = routesOf(fixture);
 
-let fetchMock: ReturnType<typeof vi.fn>;
-
-function calledUrls(): string[] {
-  return fetchMock.mock.calls.map((call) => String(call[0]));
+function calledApis(): string[] {
+  return apiMock.mock.calls.map((call) => String(call[0]));
 }
 
 function jsonWarnSpy(): ReturnType<typeof vi.spyOn> {
   return vi.spyOn(console, "warn").mockImplementation(() => undefined);
 }
 
+/** Подменить таблицу маршрутов (отдельные тесты живут ломанным индексом). */
+function serve(next: Record<string, unknown>): void {
+  apiMock.mockImplementation(serveApi(next) as never);
+}
+
 beforeEach(() => {
   resetKnowledgeCache();
-  fetchMock = vi.fn();
-  fetchMock.mockImplementation(serveJson(routes));
-  vi.stubGlobal("fetch", fetchMock);
+  session.hasMarker = true;
+  apiMock.mockReset();
+  apiMock.mockImplementation(serveApi(routes) as never);
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -132,26 +149,25 @@ describe("searchKnowledge(): BM25 на реальном тексте лекци�
 });
 
 describe("загрузка шардов и кэш", () => {
-  it("повторный loadShard не перезапрашивает файл", async () => {
+  it("повторный loadShard не перезапрашивает шард", async () => {
     const first = await loadShard("physiology", "cardio");
     const second = await loadShard("physiology", "cardio");
 
     expect(first).not.toBeNull();
     expect(second).toBe(first);
-    const shardCalls = calledUrls().filter((url) => url === shardRoute("cardio"));
+    const shardCalls = calledApis().filter((path) => path === shardRoute("cardio"));
     expect(shardCalls).toHaveLength(1);
     // манифест тоже один раз
-    expect(calledUrls().filter((url) => url === MANIFEST_ROUTE)).toHaveLength(1);
+    expect(calledApis().filter((path) => path === MANIFEST_ROUTE)).toHaveLength(1);
   });
 
   it("повторный поиск не ходит в сеть", async () => {
     const options = { subject: "physiology", query: "потенциал действия пейсмекера" } as const;
-
     await searchKnowledge(options);
-    const afterFirst = calledUrls().length;
+    const afterFirst = calledApis().length;
     await searchKnowledge(options);
 
-    expect(calledUrls().length).toBe(afterFirst);
+    expect(calledApis().length).toBe(afterFirst);
   });
 
   it("параллельные вызовы делят один запрос манифеста", async () => {
@@ -162,18 +178,22 @@ describe("загрузка шардов и кэш", () => {
       searchKnowledge({ subject: "physiology", query: "дыхание" }),
     ]);
 
-    expect(calledUrls().filter((url) => url === MANIFEST_ROUTE)).toHaveLength(1);
-    expect(calledUrls().filter((url) => url === shardRoute("resp"))).toHaveLength(1);
+    expect(calledApis().filter((path) => path === MANIFEST_ROUTE)).toHaveLength(1);
+    expect(calledApis().filter((path) => path === shardRoute("resp"))).toHaveLength(1);
+  });
+
+  it("передаёт timeoutMs в транспорт API", async () => {
+    await loadManifest({ timeoutMs: 123 });
+    expect(apiMock).toHaveBeenCalledWith(MANIFEST_ROUTE, expect.objectContaining({ timeoutMs: 123 }));
   });
 });
 
 describe("устойчивость к отсутствию и порче индекса", () => {
   it("нет манифеста — пустой результат без исключения и без warn", async () => {
     const warn = jsonWarnSpy();
-    fetchMock.mockImplementation(serveJson({}));
+    serve({});
 
     const results = await searchKnowledge({ subject: "physiology", query: "потенциал действия" });
-
     expect(results).toEqual([]);
     expect(warn).not.toHaveBeenCalled();
     expect(await loadManifest()).toBeNull();
@@ -181,9 +201,7 @@ describe("устойчивость к отсутствию и порче инд�
 
   it("битый JSON шарда — пусто и один warn на весь сеанс", async () => {
     const warn = jsonWarnSpy();
-    fetchMock.mockImplementation(
-      serveJson({ [MANIFEST_ROUTE]: fixture.manifest, [shardRoute("cardio")]: "{ это не json" })
-    );
+    serve({ [MANIFEST_ROUTE]: fixture.manifest, [shardRoute("cardio")]: "{ это не json" });
 
     const first = await searchKnowledge({
       subject: "physiology",
@@ -203,7 +221,7 @@ describe("устойчивость к отсутствию и порче инд�
 
   it("битый манифест — пусто и один warn", async () => {
     const warn = jsonWarnSpy();
-    fetchMock.mockImplementation(serveJson({ [MANIFEST_ROUTE]: "<html>404</html>" }));
+    serve({ [MANIFEST_ROUTE]: "<html>404</html>" });
 
     expect(await searchKnowledge({ subject: "physiology", query: "сердце" })).toEqual([]);
     expect(await searchKnowledge({ subject: "physiology", query: "кровь" })).toEqual([]);
@@ -212,7 +230,7 @@ describe("устойчивость к отсутствию и порче инд�
 
   it("манифест без нужного раздела — пусто, без warn", async () => {
     const warn = jsonWarnSpy();
-    fetchMock.mockImplementation(serveJson({ [MANIFEST_ROUTE]: fixture.manifest }));
+    serve({ [MANIFEST_ROUTE]: fixture.manifest });
 
     expect(await loadShard("physiology", "no-such-section")).toBeNull();
     expect(await loadShard("histology", "cns")).toBeNull();
@@ -220,14 +238,7 @@ describe("устойчивость к отсутствию и порче инд�
   });
 
   it("таймаут запроса возвращает null и не бросает", async () => {
-    fetchMock.mockImplementation(
-      (_url: string, init?: RequestInit) =>
-        new Promise((_resolve, reject) => {
-          init?.signal?.addEventListener("abort", () =>
-            reject(new DOMException("Aborted", "AbortError"))
-          );
-        })
-    );
+    serve({ [MANIFEST_ROUTE]: HANG });
 
     const startedAt = Date.now();
     const manifest = await loadManifest({ timeoutMs: 25 });
@@ -236,12 +247,19 @@ describe("устойчивость к отсутствию и порче инд�
     expect(Date.now() - startedAt).toBeLessThan(2_000);
   });
 
-  it("передаёт в fetch AbortSignal с таймаутом", async () => {
-    await loadManifest();
+  it("гость (нет сессии) не ходит в API знаний — сразу «нет данных»", async () => {
+    session.hasMarker = false;
+    resetKnowledgeCache();
 
-    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(init.signal).toBeInstanceOf(AbortSignal);
-    expect(init.headers).toMatchObject({ Accept: "application/json" });
+    const results = await searchKnowledge({ subject: "physiology", query: "кровь" });
+    expect(results).toEqual([]);
+    expect(apiMock).not.toHaveBeenCalled();
+    expect(await loadManifest()).toBeNull();
+  });
+
+  it("вошедший — ходит через API-транспорт, а не в статику", async () => {
+    await loadManifest();
+    expect(calledApis()).toContain(MANIFEST_ROUTE);
   });
 });
 
@@ -313,7 +331,7 @@ function queryFrom(chunk: KnowledgeChunk): string {
 
 describe("раздел из нескольких шардов", () => {
   it("находит чанк из второй части при поиске в разделе", async () => {
-    fetchMock.mockImplementation(serveJson(partedRoutes()));
+    serve(partedRoutes());
     const target = cardioParts.second[0];
 
     const results = await searchKnowledge({
@@ -329,9 +347,8 @@ describe("раздел из нескольких шардов", () => {
   });
 
   it("ищет по предмету, не теряя части", async () => {
-    fetchMock.mockImplementation(serveJson(partedRoutes()));
+    serve(partedRoutes());
     const target = cardioParts.second[0];
-
     const shards = await loadSubjectShards("physiology");
     expect(shards).toHaveLength(2);
 
@@ -345,8 +362,7 @@ describe("раздел из нескольких шардов", () => {
   });
 
   it("loadSectionShards склеивает все части и кэширует раздел целиком", async () => {
-    fetchMock.mockImplementation(serveJson(partedRoutes()));
-
+    serve(partedRoutes());
     const first = await loadSectionShards("physiology", "cardio");
     expect(first.map((shard) => shard.chunks.length)).toEqual([
       cardioParts.first.length,
@@ -356,9 +372,9 @@ describe("раздел из нескольких шардов", () => {
     // Со страницы части 2 — тот же кэш, без новых запросов.
     const viaPart = await loadSectionShards("physiology", "cardio-2");
     expect(viaPart).toBe(first);
-    expect(calledUrls().filter((url) => url === shardRoute("cardio"))).toHaveLength(1);
-    expect(calledUrls().filter((url) => url === shardRoute("cardio-2"))).toHaveLength(1);
-    expect(calledUrls().filter((url) => url === MANIFEST_ROUTE)).toHaveLength(1);
+    expect(calledApis().filter((path) => path === shardRoute("cardio"))).toHaveLength(1);
+    expect(calledApis().filter((path) => path === shardRoute("cardio-2"))).toHaveLength(1);
+    expect(calledApis().filter((path) => path === MANIFEST_ROUTE)).toHaveLength(1);
 
     // `loadShard` остаётся однокардовым: только для совместимости.
     const single = await loadShard("physiology", "cardio");
@@ -366,7 +382,7 @@ describe("раздел из нескольких шардов", () => {
   });
 
   it("параллельные вызовы делят запросы частей и манифеста", async () => {
-    fetchMock.mockImplementation(serveJson(partedRoutes()));
+    serve(partedRoutes());
 
     await Promise.all([
       loadSectionShards("physiology", "cardio"),
@@ -374,14 +390,14 @@ describe("раздел из нескольких шардов", () => {
       searchKnowledge({ subject: "physiology", sectionId: "cardio", query: "потенциал действия" }),
     ]);
 
-    expect(calledUrls().filter((url) => url === MANIFEST_ROUTE)).toHaveLength(1);
-    expect(calledUrls().filter((url) => url === shardRoute("cardio"))).toHaveLength(1);
-    expect(calledUrls().filter((url) => url === shardRoute("cardio-2"))).toHaveLength(1);
+    expect(calledApis().filter((path) => path === MANIFEST_ROUTE)).toHaveLength(1);
+    expect(calledApis().filter((path) => path === shardRoute("cardio"))).toHaveLength(1);
+    expect(calledApis().filter((path) => path === shardRoute("cardio-2"))).toHaveLength(1);
   });
 
   it("битая вторая часть — первая продолжает искать, без исключения", async () => {
     const warn = jsonWarnSpy();
-    fetchMock.mockImplementation(serveJson(partedRoutes("{ это не json")));
+    serve(partedRoutes("{ это не json"));
     const target = cardioParts.first[0];
 
     const results = await searchKnowledge({
@@ -401,9 +417,7 @@ describe("раздел из нескольких шардов", () => {
   it("второй части нет в манифесте — раздел из одной части работает", async () => {
     const manifest = partedManifest(cardioParts);
     manifest.subjects.physiology.shards = manifest.subjects.physiology.shards.slice(0, 1);
-    fetchMock.mockImplementation(
-      serveJson({ [MANIFEST_ROUTE]: manifest, [shardRoute("cardio")]: { chunks: cardioParts.first } })
-    );
+    serve({ [MANIFEST_ROUTE]: manifest, [shardRoute("cardio")]: { chunks: cardioParts.first } });
     const target = cardioParts.first[0];
 
     const results = await searchKnowledge({
@@ -413,14 +427,13 @@ describe("раздел из нескольких шардов", () => {
       minScoreRatio: 0,
       limit: 10,
     });
-
     expect(results.map((item) => item.id)).toContain(target.id);
-    expect(calledUrls().filter((url) => url === shardRoute("cardio-2"))).toHaveLength(0);
+    expect(calledApis().filter((path) => path === shardRoute("cardio-2"))).toHaveLength(0);
   });
 
   it("нет манифеста — поиск в разделе даёт пусто и не бросает", async () => {
     const warn = jsonWarnSpy();
-    fetchMock.mockImplementation(serveJson({}));
+    serve({});
 
     expect(
       await searchKnowledge({
@@ -434,9 +447,8 @@ describe("раздел из нескольких шардов", () => {
   });
 
   it("пустая вторая часть не ломает корпус и IDF", async () => {
-    fetchMock.mockImplementation(serveJson(partedRoutes({ chunks: [] })));
+    serve(partedRoutes({ chunks: [] }));
     const target = cardioParts.first[0];
-
     const shards = await loadSectionShards("physiology", "cardio");
     expect(shards).toHaveLength(2);
     expect(shards[1].chunks).toEqual([]);
@@ -448,7 +460,6 @@ describe("раздел из нескольких шардов", () => {
       minScoreRatio: 0,
       limit: 10,
     });
-
     expect(results.length).toBeGreaterThan(0);
     for (const item of results) {
       expect(Number.isFinite(item.score)).toBe(true);

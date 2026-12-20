@@ -1,12 +1,18 @@
 /**
  * Загрузка индекса знаний: манифест и шарды по требованию.
  *
- * Индекс — статика в `public/content/knowledge/`. Клиент держит разобранные
- * шарды в памяти на время сессии: страница предмета тянет только свой раздел,
- * повторный поиск по тому же разделу не ходит в сеть.
+ * MIGRATE-15 Wave 3: индекс читается только через API —
+ * `/api/v1/knowledge/manifest` и `/api/v1/knowledge/:subject/:section`
+ * (таблица `knowledge_shards`, наполняет
+ * `tools/knowledge/import_knowledge_db.mjs`). Статика `public/content/knowledge/**`
+ * клиентом больше не читается (она остаётся источником сборки индекса).
  *
- * Любая проблема (нет файла, битый JSON, таймаут) превращается в «нет данных»:
- * поиск по материалам — вспомогательная функция, ронять из-за неё ответ нельзя.
+ * Клиент держит разобранные шарды в памяти на время сессии: страница предмета
+ * тянет только свой раздел, повторный поиск по тому же разделу не ходит в сеть.
+ *
+ * Любая проблема (записи нет, битый JSON, таймаут, БД недоступна) превращается
+ * в «нет данных»: поиск по материалам — вспомогательная функция, ронять из-за
+ * неё ответ нельзя (тьютор отвечает без источников).
  */
 
 import type {
@@ -18,9 +24,6 @@ import type {
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { hasSessionMarker } from "@/lib/auth/session";
-
-export const MANIFEST_URL = "/content/knowledge/manifest.json";
-export const SHARD_BASE_URL = "/content/knowledge/";
 
 const DEFAULT_MANIFEST_TIMEOUT_MS = 5_000;
 const DEFAULT_SHARD_TIMEOUT_MS = 8_000;
@@ -103,73 +106,33 @@ function isShard(value: unknown): value is KnowledgeShard {
   return isRecord(value) && Array.isArray(value.chunks) && value.chunks.every(isChunk);
 }
 
-/**
- * AbortSignal с таймаутом. В браузере и в jsdom доступен `AbortSignal.timeout`,
- * но в старых движках его нет — тогда собираем вручную.
- */
-export function timeoutSignal(ms: number): AbortSignal | undefined {
-  if (typeof AbortSignal === "undefined") return undefined;
-  if (typeof AbortSignal.timeout === "function") return AbortSignal.timeout(ms);
-  if (typeof AbortController === "undefined") return undefined;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ms);
-  // В Node таймер не должен держать процесс живым (в браузере unref нет).
-  const handle = timer as unknown as { unref?: () => void };
-  handle.unref?.();
-  return controller.signal;
-}
-
 type JsonResult =
   | { ok: true; data: unknown }
   | { ok: false; reason: "missing" | "network" | "bad-json" };
 
-async function fetchJson(url: string, timeoutMs: number): Promise<JsonResult> {
-  let response: Response;
+/**
+ * Читение одной записи индекса из API (`knowledge_shards`, MIGRATE-3/MIGRATE-15).
+ * Любой отказ (гость, не вошли, 404, битый ответ, сеть) возвращает `null`-
+ * эквивалент — вызывающая сторона отвечает без источников, поведение щадящее.
+ */
+async function readApiJson(path: string, timeoutMs: number): Promise<JsonResult> {
+  // Гость: API знаний за requireAuth — не шлём запрос (иначе лишний 401 → refresh).
+  if (!hasSessionMarker()) return { ok: false, reason: "missing" };
   try {
-    response = await fetch(url, {
-      headers: { Accept: "application/json" },
-      signal: timeoutSignal(timeoutMs),
-    });
+    const result = await api<unknown>(path, { timeoutMs });
+    if (result.ok) return { ok: true, data: result.data ?? null };
+    const code = String(result.error?.code || "");
+    if (code === "BAD_RESPONSE") return { ok: false, reason: "bad-json" };
+    if (code === "NOT_FOUND") return { ok: false, reason: "missing" };
+    return { ok: false, reason: "network" };
   } catch {
-    // Сеть, отмена, таймаут — для поиска это одно и то же «данных нет».
     return { ok: false, reason: "network" };
   }
-
-  if (!response.ok) return { ok: false, reason: "missing" };
-
-  try {
-    return { ok: true, data: (await response.json()) as unknown };
-  } catch {
-    return { ok: false, reason: "bad-json" };
-  }
-}
-
-/** Путь шарда из манифеста → URL на сайте. */
-export function shardUrl(file: string): string {
-  const clean = file.replace(/^\/+/, "");
-  if (clean.startsWith("content/knowledge/")) return `/${clean}`;
-  return `${SHARD_BASE_URL}${clean}`;
 }
 
 /**
- * Чтение из API (knowledge_shards, MIGRATE-3): API first, статика — fallback.
- * Любой отказ (не вошли, 404, сеть) возвращает `null` — вызывающая сторона
- * уходит в статический файл, поведение прежнее.
- */
-async function readApiJson<T>(path: string, timeoutMs: number): Promise<T | null> {
-  // Гость: API знаний за requireAuth — не шлём запрос (иначе лишний 401 → refresh → статика).
-  if (!hasSessionMarker()) return null;
-  try {
-    const result = await api<T>(path, { timeoutMs: Math.max(timeoutMs, 8_000) });
-    return result.ok ? (result.data ?? null) : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Манифест индекса. `null` — индекса нет (ещё не собран, не задеплоен) или
- * он битый; вызывающая сторона просто не ищет по материалам.
+ * Манифест индекса. `null` — индекса нет (ещё не загружен в БД), он битый или
+ * API недоступно; вызывающая сторона просто не ищет по материалам.
  */
 export async function loadManifest(options: LoadOptions = {}): Promise<KnowledgeManifest | null> {
   const cached = manifestEntry;
@@ -179,17 +142,8 @@ export async function loadManifest(options: LoadOptions = {}): Promise<Knowledge
   const timeoutMs = options.timeoutMs ?? DEFAULT_MANIFEST_TIMEOUT_MS;
   const task = (async (): Promise<KnowledgeManifest | null> => {
     try {
-      // MIGRATE-3: сначала API (таблица knowledge_shards), статика — fallback.
-      const apiValue = await readApiJson<KnowledgeManifest>(
-        endpoints.content.knowledgeManifest(),
-        timeoutMs
-      );
-      if (apiValue && isManifest(apiValue)) {
-        manifestEntry = { value: apiValue, at: Date.now() };
-        return apiValue;
-      }
-
-      const result = await fetchJson(MANIFEST_URL, timeoutMs);
+      const path = endpoints.content.knowledgeManifest();
+      const result = await readApiJson(path, timeoutMs);
       let value: KnowledgeManifest | null = null;
 
       if (result.ok) {
@@ -197,14 +151,14 @@ export async function loadManifest(options: LoadOptions = {}): Promise<Knowledge
           value = result.data;
         } else {
           warnOnce(
-            `manifest:shape:${MANIFEST_URL}`,
-            "knowledge: manifest.json имеет неожиданный формат — поиск по материалам отключён"
+            `manifest:shape:${path}`,
+            "knowledge: манифест индекса имеет неожиданный формат — поиск по материалам отключён"
           );
         }
       } else if (result.reason === "bad-json") {
         warnOnce(
-          `manifest:json:${MANIFEST_URL}`,
-          "knowledge: manifest.json не разбирается как JSON — поиск по материалам отключён"
+          `manifest:json:${path}`,
+          "knowledge: манифест индекса не разбирается как JSON — поиск по материалам отключён"
         );
       }
 
@@ -220,8 +174,8 @@ export async function loadManifest(options: LoadOptions = {}): Promise<Knowledge
 }
 
 /**
- * Один шард: с диска при первом обращении, дальше из памяти.
- * `null` — раздела нет в манифесте, файл не найден или битый.
+ * Один шард: по требованию, дальше из памяти.
+ * `null` — раздела нет в манифесте, записи нет или она битая.
  */
 export async function loadShard(
   subject: string,
@@ -245,15 +199,8 @@ export async function loadShard(
         return null;
       }
 
-      const url = shardUrl(ref.file);
-      // MIGRATE-3: API first, статика — fallback (как у манифеста).
-      const apiShard = await readApiJson<KnowledgeShard>(
-        endpoints.content.knowledgeShard(subject, sectionId),
-        timeoutMs
-      );
-      const result = apiShard && isShard(apiShard)
-        ? ({ ok: true, data: apiShard } as JsonResult)
-        : await fetchJson(url, timeoutMs);
+      const path = endpoints.content.knowledgeShard(subject, sectionId);
+      const result = await readApiJson(path, timeoutMs);
       let value: KnowledgeShard | null = null;
 
       if (result.ok) {
@@ -261,13 +208,13 @@ export async function loadShard(
           value = result.data;
         } else {
           warnOnce(
-            `shard:shape:${url}`,
+            `shard:shape:${path}`,
             `knowledge: шард ${ref.file} имеет неожиданный формат — раздел пропущен`
           );
         }
       } else if (result.reason === "bad-json") {
         warnOnce(
-          `shard:json:${url}`,
+          `shard:json:${path}`,
           `knowledge: шард ${ref.file} не разбирается как JSON — раздел пропущен`
         );
       }

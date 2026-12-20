@@ -2,12 +2,16 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 
 import { loadSectionShards, resetKnowledgeCache, searchKnowledge } from "../index";
 import type { KnowledgeManifest, KnowledgeShard } from "../types";
+import { endpoints } from "@/lib/endpoints";
 
 /**
  * Реестр разделов коллоквиума называет раздел `krov`, а индекс — `krov-endokrin`.
  * Пока алиаса не было, тьютор с открытым разделом крови получал пустую выдачу:
  * точного имени `krov` в манифесте нет. Тест держит оба случая — «продолжение
  * имени» находится, а чужой раздел (`cns-motor`) не подмешивается.
+ *
+ * MIGRATE-15 Wave 3: индекс приходит из API, поэтому мокается транспорт
+ * `api()`, а не глобальный fetch.
  */
 const manifest: KnowledgeManifest = {
   version: 1,
@@ -32,30 +36,35 @@ function chunk(id: string, text: string, section: string): KnowledgeShard["chunk
   };
 }
 
-const shards: Record<string, KnowledgeShard> = {
-  "/content/knowledge/manifest.json": { chunks: [] } as never,
-  "/content/knowledge/physiology/krov-endokrin.json": { chunks: [chunk("k1", "Гемоглобин переносит кислород, эритроциты крови", "krov-endokrin")] },
-  "/content/knowledge/physiology/cns-motor.json": { chunks: [chunk("c1", "Мотонейрон управляет мышечным волокном", "cns-motor")] },
+const MANIFEST_PATH = endpoints.content.knowledgeManifest();
+const shards: Record<string, unknown> = {
+  [MANIFEST_PATH]: manifest,
+  [endpoints.content.knowledgeShard("physiology", "krov-endokrin")]: {
+    chunks: [chunk("k1", "Гемоглобин переносит кислород, эритроциты крови", "krov-endokrin")],
+  },
+  [endpoints.content.knowledgeShard("physiology", "cns-motor")]: {
+    chunks: [chunk("c1", "Мотонейрон управляет мышечным волокном", "cns-motor")],
+  },
 };
 
-let fetchMock: ReturnType<typeof vi.fn>;
+const apiMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/client", () => ({ api: apiMock }));
+vi.mock("@/lib/auth/session", () => ({ hasSessionMarker: () => true }));
 
 beforeEach(() => {
   resetKnowledgeCache();
-  fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-    const url = String(input).replace(/^.*\/content\/knowledge/, "/content/knowledge");
-    if (url.endsWith("/manifest.json")) {
-      return new Response(JSON.stringify(manifest), { status: 200, headers: { "content-type": "application/json" } });
+  apiMock.mockReset();
+  apiMock.mockImplementation(async (path: string) => {
+    const body = shards[path];
+    if (body === undefined) {
+      return { ok: false, error: { code: "NOT_FOUND", message: "нет записи" }, requestId: "test" };
     }
-    const body = shards[url];
-    if (!body) return new Response("not found", { status: 404 });
-    return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+    return { ok: true, data: body, requestId: "test" };
   });
-  vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => {
-  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("раздел в реестре и в индексе называются по-разному", () => {
