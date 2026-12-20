@@ -250,8 +250,11 @@ if (existsSync(proxyPathForHeaders)) {
     fail("proxy 502 response may expose internal upstream exception details");
   }
 
-  if (text.includes('const CLOUDFLARE_UPSTREAM = secureCloudflareOrigin(process.env.CLOUDFLARE_API_ORIGIN || DEFAULT_CLOUDFLARE_API_ORIGIN)') &&
-      text.includes('https://medbiohim-api.ryazansevegor.workers.dev/api/v1') &&
+  // Ревью H2 + MIGRATE-16: хост по умолчанию и hosts автора удалены — origin только из env CLOUDFLARE_API_ORIGIN,
+  // без зашитого DEFAULT_* и без .workers.dev в исходнике прокси.
+  if (text.includes('const CLOUDFLARE_UPSTREAM = secureCloudflareOrigin(process.env.CLOUDFLARE_API_ORIGIN || "")') &&
+      !text.includes('DEFAULT_CLOUDFLARE_API_ORIGIN') &&
+      !text.includes('.workers.dev') &&
       !text.includes('medbiohim-api-shadow') &&
       text.includes('url.protocol !== "https:"') &&
       text.includes('url.username || url.password')) {
