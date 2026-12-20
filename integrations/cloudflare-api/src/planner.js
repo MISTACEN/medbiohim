@@ -1,6 +1,6 @@
 import { authenticateSupabaseRequest } from "./supabase-auth.js";
 import { createB2DownloadUrls } from "./b2-download.js";
-import { normalizeQuestion, publicOptions, gradeClosedAnswer, shuffleQuestionOptions } from "./question-format.js";
+import { normalizeQuestion, publicOptions, gradeClosedAnswer, shuffleQuestionOptions, matchRightsOf } from "./question-format.js";
 // Открытый ответ: короткий — детерминированно, развёрнутый — самопроверка.
 import { assessExtendedAnswer, classifyOpenAnswer, gradeShortOpenAnswer } from "./open-answer.js";
 
@@ -814,9 +814,8 @@ function publicPreparationQuestion(snapshot, completed) {
     allow_multiple: question.allow_multiple,
     requires_order: question.order_indexes.length > 0,
     // Соответствие: правые части нужны до проверки — это условие задания.
-    match_rights: question.type === "matching" || question.type === "match"
-      ? [...new Set(String(question.answer || "").split("|").map((part) => part.trim()).filter(Boolean))]
-      : [],
+    // У-519b: набор типов-соответствий берём из канона (matchRightsOf).
+    match_rights: matchRightsOf(question),
     has_answer: Boolean(String(question.answer || "").trim()),
     // Режим проверки открытого ответа: `short` — автозачёт по нормализации,
     // `extended` — самопроверка. Это форма эталона, а не сам эталон.

@@ -91,15 +91,21 @@ export function registerQuestions(admin: AdminApp) {
     // там нет, и апдейт падал бы на касте. Проверяем ровно то, что принимает БД.
     // Тип — enum question_type: держим список ровно как в БД, иначе апдейт
     // падает на касте. short/long появились в миграциях 2026121323…235000.
+    // У-519b: это НЕ канон типов (question-format.js OPEN_TYPES/CLOSED_TYPES) —
+    // список равен enum public.question_type (matching/ordering добавлены
+    // миграциями 20261202000000 и 20261216010000). Сворачивать к канону нельзя:
+    // CLOSED_TYPES канона шире и содержит значения, которых в enum нет.
     if (!["mcq","open","problem","theory","practical","matching","short_answer","long_answer","ordering"].includes(type)) {
       return error(c, rid, 422, "VALIDATION_ERROR", "Недопустимый тип вопроса для банка: " + type);
     }
-    if (type === "mcq" || type === "multiple") {
+    // «mcq» в enum — одиночный выбор (multiple в enum нет, до этой ветки он не
+    // доходит: отсеян проверкой выше), поэтому ниже требуется ровно один верный вариант.
+    if (type === "mcq") {
       if (!Array.isArray(options) || options.length < 2 || options.length > 30) return error(c, rid, 422, "VALIDATION_ERROR", "Нужно от 2 до 30 вариантов ответа");
       options = options.map((option: any) => typeof option === "string" ? { label: option.trim(), correct: false } : { label: String(option?.label || "").trim(), correct: option?.correct === true });
       if (options.some((option: any) => !option.label) || !options.some((option: any) => option.correct)) return error(c, rid, 422, "VALIDATION_ERROR", "Укажите текст вариантов и хотя бы один правильный ответ");
       if (options.some((option: any) => option.label.length > 500)) return error(c, rid, 422, "VALIDATION_ERROR", "Текст варианта ответа не должен превышать 500 символов");
-      if (type === "mcq" && options.filter((option: any) => option.correct).length !== 1) return error(c, rid, 422, "VALIDATION_ERROR", "Для одиночного выбора должен быть один правильный вариант");
+      if (options.filter((option: any) => option.correct).length !== 1) return error(c, rid, 422, "VALIDATION_ERROR", "Для одиночного выбора должен быть один правильный вариант");
     } else if (type === "ordering") {
       // «Расположите в порядке» (У-816): варианты — элементы ряда без флага верного,
       // правильная последовательность — в `answer` цифрами 1..N (как у ряда в mcq:

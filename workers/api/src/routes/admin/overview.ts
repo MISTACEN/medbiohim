@@ -106,6 +106,11 @@ async function readAll(
         if (!questionIds.has(qid)) issues.push({ type: "orphan_question_link", test_id: tid, question_id: qid });
       }
       for (const test of tests.data || []) if ((test as any).is_published && !(test as any).archived_at && !(counts[String((test as any).id)] > 0)) issues.push({ type: "published_test_without_questions", id: (test as any).id, title: (test as any).title || "" });
+      // У-519b: список ["mc","mcq","case"] — это НЕ таксономия типов вопросов из канона
+      // (integrations/cloudflare-api/src/question-format.js): там "case" — открытый тип,
+      // а "mc"/"mcq" — закрытые. Здесь проверяется только узкий исторический набор типов
+      // exam_questions, у которых обязателен эталон; расширение до CLOSED_TYPES дало бы
+      // ложные «без ответа» на чужих типах банка. Оставляем как есть.
       for (const question of exam.data || []) if (!String((question as any).answer || "").trim() && ["mc","mcq","case"].includes(String((question as any).type || ""))) issues.push({ type: "published_exam_question_without_answer", id: (question as any).id, subject_slug: (question as any).subject_slug || null });
       return c.json(ok({ ok: issues.length === 0, issues: issues.slice(0, 500), count: issues.length, checked: { tests: tests.data?.length || 0, questions: questions.data?.length || 0, test_questions: links.data?.length || 0, exam_questions: exam.data?.length || 0 } }, rid));
     } catch (dbError) { console.error("[admin]", dbError); return error(c, rid, 503, "VALIDATION_FAILED", "Не удалось проверить данные"); }

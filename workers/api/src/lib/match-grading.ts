@@ -14,6 +14,8 @@
  * менять их нужно вместе.
  */
 
+import { MATCH_TYPES } from "../../../../integrations/cloudflare-api/src/question-format.js";
+
 export type MatchGrade = {
   /** Есть ли у вопроса эталон: без него проверять нечего. */
   supported: boolean;
@@ -26,8 +28,7 @@ export type MatchGrade = {
   feedback: string;
 };
 
-const MATCH_TYPES = new Set(["match", "matching"]);
-
+// У-519b: набор типов-соответствий — из канона (question-format.js), не своя копия.
 export function isMatchQuestionType(type: unknown): boolean {
   return MATCH_TYPES.has(String(type ?? "").trim().toLowerCase());
 }

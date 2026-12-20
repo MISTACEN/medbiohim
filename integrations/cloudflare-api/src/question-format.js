@@ -18,14 +18,16 @@
  * было использовать и в Worker, и в тестах Node.
  */
 
-const OPEN_TYPES = new Set([
+// Канон типов вопроса: эти три набора — единственный источник правды.
+// Воркер и легаси-планировщик импортируют их отсюда, чтобы не держать копий.
+export const OPEN_TYPES = new Set([
   "open", "text", "open_text", "short_answer", "short_text", "short-text",
   "short-answer", "theory", "problem", "practical", "case", "clinical_case",
   "clinical-case", "preparation", "ticket", "essay", "task", "main",
   "formula", "structure_formula", "structure-formula",
 ]);
 
-const CLOSED_TYPES = new Set([
+export const CLOSED_TYPES = new Set([
   "mcq", "mc", "multiple", "multi", "multiple_choice", "multiple-choice",
   "multi_choice", "multi-choice", "single", "single_choice", "single-choice",
   "closed", "choice", "test", "quiz", "ordering", "true_false", "true-false",
@@ -35,7 +37,7 @@ const CLOSED_TYPES = new Set([
 // Вопросы, где ответ — не выбор ключей, а текст по пропускам.
 const CLOZE_TYPES = new Set(["cloze", "fill_blanks", "fill-blanks"]);
 // Соответствие: answer — «правая1|правая2|…» в порядке левых вариантов.
-const MATCH_TYPES = new Set(["match", "matching"]);
+export const MATCH_TYPES = new Set(["match", "matching"]);
 
 const LETTER_KEYS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ".split("");
 

@@ -53,3 +53,9 @@ export function gradeClosedAnswer(
 ): { is_correct: boolean | null; selected_keys: string[]; correct_keys: string[] };
 export function gradeOpenAnswer(expected: unknown, given: unknown): boolean | null;
 export const questionFormatTypes: { open: string[]; closed: string[] };
+
+/** Канон типов вопроса (У-519b): единственный источник для воркера и планировщика. */
+export const OPEN_TYPES: ReadonlySet<string>;
+export const CLOSED_TYPES: ReadonlySet<string>;
+export const MATCH_TYPES: ReadonlySet<string>;
+export function matchRightsOf(question: { type?: string | null; answer?: unknown }): string[];
