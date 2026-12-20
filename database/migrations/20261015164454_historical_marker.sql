@@ -1,4 +1,0 @@
--- Historical migration 20261015164454.
--- Applied to production before the repository cleanup; body is not in this tree.
--- Restored as a marker so the migration tool sees it in the ledger.
--- No-op: nothing to execute.

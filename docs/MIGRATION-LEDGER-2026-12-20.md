@@ -320,3 +320,64 @@ rows with ledger-repair-2026-12-20 after validation: 0
    api_error_log, subject_active_slug_unique); ledger их не отмечает.
 7. Починить двойной каталог в политике: `supabase/migrations` — заморозить (или удалить после п.3-4);
    Supabase Preview не делать обязательным чеком.
+
+## 10. Сделано — pack-135 (У-611b, 2026-12-20)
+
+Файловые операции (`cp -n`), без коммита, без `git mv`, без применения миграций и записей в ledger.
+Base HEAD на старте: `2f6d03ae0160865543e2f8997e905172552e2def` (`main`).
+
+- **Скопированы в `database/migrations/` 16 файлов из `supabase/migrations/`** (все — реальный SQL,
+  md5 копии = md5 источника; существующие файлы не перезаписывались, конфликтов имён не было):
+  - 15 версий из §4.2: `20261105090000_teacher_assignments.sql`, `20261106100000_module_access.sql`,
+    `20261106120000_teacher_catalog.sql`, `20261107090000_test_assignments.sql`,
+    `20261107130000_result_detail_levels.sql`, `20261108100000_manual_grading_status.sql`,
+    `20261108120000_block8_invites_sos.sql`, `20261108140000_prep_experience.sql`,
+    `20261108160000_assignment_rls_recursion.sql`, `20261124120000_questions_media.sql`,
+    `20261130120000_answer_match_tolerance.sql`, `20261202000000_question_type_matching.sql`,
+    `20261203210000_diagnosticum_labels_mode.sql`, `20261204001000_training_labels_mode.sql`,
+    `20261205120000_test_retest.sql`;
+  - `20261212120000_test_answer_ordering.sql` (44-я строка черновика repair, §4.1.B).
+- **Переименованы (копия под версией ledger, содержимое побайтно то же; оригиналы в `supabase/migrations`
+  оставлены — их удалит координатор через `git rm`):**
+  - `supabase/migrations/20261016130000_homework_attachments_atomic_rpc.sql` →
+    `database/migrations/20261015165138_homework_attachments_atomic_rpc.sql` (md5 `c5000b7e18676ca10ff6587471d68332`);
+  - `supabase/migrations/20261016120000_homework_student_member_scope.sql` →
+    `database/migrations/20261015164454_homework_student_member_scope.sql` (md5 `e01cdb80f12a6f340bee878b5e90c77a`);
+  - **коллизия версий (не перезапись):** в `database/migrations/` уже есть заглушки
+    `20261015165138_historical_marker.sql` и `20261015164454_historical_marker.sql` (тела нет) — они не
+    тронуты, теперь на версию по 2 файла (заглушка + реальный SQL, см. §4.3); заменить заглушку реальным
+    SQL или удалить (`git rm`) — решение координатора/maintainer'а.
+- **Не тронуто:** 5 неприменённых db-миграций (`20261216140000`, `20261216140200`, `20261217120000`,
+  `20261217130000`, `20261217140000`), 3 sb-черновика (`20261107150000_labs_public_api_views.sql`,
+  `20261209120000_questions_rls_answer_grants.sql`, `20261209130000_disputed_question_queue.sql`), 5 заглушек
+  версий, дублирующих `supabase/migrations` (`20261013171940`, `20261015113039`, `20261015113044`, `20261016160523`,
+  `20261104140959`).
+- **`node scripts/check-migration-ledger.mjs` — до операций:** `remote 288, local 277, remote_only 16, local_only 5`
+  (черновик repair уже применён до этого пака; 16 `remote_only` = 15 из §4.2 + `20261212120000`).
+- **`node scripts/check-migration-ledger.mjs` — после операций (exit 0):**
+
+```
+{
+  "remote": 288,
+  "local": 293,
+  "remote_only": 0,
+  "local_only": 5,
+  "remote_only_sample": [],
+  "local_only_sample": [
+    "20261216140000",
+    "20261216140200",
+    "20261217120000",
+    "20261217130000",
+    "20261217140000"
+  ]
+}
+```
+
+  Совпадает с ожиданием §6: `remote 288 / local 293 / remote_only 0 / local_only 5`; остаточные 5
+  `local_only` — неприменённые (честные, метить нельзя).
+- **Каталоги:** `database/migrations` — 434 файла (415 до + 18 этого пака + 1 черновик
+  `20261220draft_chem_explanations.sql` от соседнего пака); 14-значных файлов 280 → 298 (277 → 293
+  уникальных версий); `supabase/migrations` — 26 файлов без изменений.
+- **Осталось координатору:** `git rm` 2 оригиналов в `supabase/migrations` (`20261016130000_*`,
+  `20261016120000_*`) и решение по 2 заглушкам `*_historical_marker.sql` (заменить/удалить); коммит —
+  не делался.
