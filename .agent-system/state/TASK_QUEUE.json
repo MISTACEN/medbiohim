@@ -3172,14 +3172,17 @@
    "title": "Подключить answer-draft (readDraft/writeDraft) в PreparationRunner",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-222",
-   "files": [],
+   "files": [
+    "src/components/test-prep/OtherAnswers.tsx",
+    "src/components/test-prep/__tests__/answer-draft-wiring.test.tsx"
+   ],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-222: OpenAnswer восстановление/автосохранение/очистка черновика + статус «Черновик сохранён»; тесты 9/9, test-prep 201/201"
   },
   {
    "id": "У-016",
