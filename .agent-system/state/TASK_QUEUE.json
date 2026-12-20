@@ -3413,14 +3413,14 @@
    "title": "OS-эпик: Workflow Layer — задачи/автоматизации/процессы/история (6 jobs, 2 cron есть; движка нет)",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-232",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-232: GET /api/v1/jobs (requireAdmin) + /admin/jobs + JobsPanel (статусы ok/pending/stale/idle/unknown/skipped/error по следам в БД, cron 17 3 * * * / 17 * * * *), тесты worker 9/9, vitest 6/6; смонтирован"
   },
   {
    "id": "OS-APP-CONSTRUCTOR",
@@ -3735,8 +3735,8 @@
    "title": "Разбить jobs-status.ts (601) до бюджета ≤400 и смонтировать /jobs (после pack-232)",
    "kind": "refactor",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "IN_PROGRESS",
+   "owner": "pack-249",
    "files": [],
    "contract": "",
    "checks": [],

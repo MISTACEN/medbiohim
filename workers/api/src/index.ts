@@ -63,6 +63,7 @@ import contentLinksRoutes from "./routes/content-links";
 import favorites from "./routes/favorites";
 import notes from "./routes/notes";
 import workspaces from "./routes/workspaces";
+import jobsStatus from "./routes/jobs-status";
 import notifications from "./routes/notifications";
 import announcements from "./routes/announcements";
 import contentChangelog from "./routes/content-changelog";
@@ -296,6 +297,7 @@ v1.get("/bookmarks", (c) => favorites.fetch(rewriteRequest(c.req.raw, "/"), c.en
 v1.post("/bookmarks/toggle", (c) => favorites.fetch(rewriteRequest(c.req.raw, "/toggle"), c.env));
 v1.route("/notes", studentOnly(notes));
 v1.route("/workspaces", gatedModule("subjects", workspaces));
+v1.route("/", jobsStatus);
 v1.route("/search", gatedModule("search", search));
 v1.route("/trainings", gatedModule("subjects", trainings));
 v1.route("/trainers", gatedModule("subjects", trainers));
