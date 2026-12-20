@@ -2,7 +2,7 @@
  * Поиск названий веществ в тексте вопроса.
  *
  * Тест показывает названия («глицериновый альдегид», «бутендиовая кислота»),
- * а студент не видит структуру. Словарь `public/content/chem/substances.json`
+ * а студент не видит структуру. Словарь `src/data/chem-substances.json`
  * даёт SMILES и брутто-формулу, этот модуль находит названия в произвольном
  * тексте — с падежными формами, но без совпадений внутри других слов.
  *
@@ -15,7 +15,7 @@
  * - самое длинное совпадение выигрывает: «глицериновый альдегид» не даёт
  *   ложного «глицерин».
  */
-import rawSubstances from "../../../public/content/chem/substances.json" with { type: "json" };
+import rawSubstances from "@/data/chem-substances.json" with { type: "json" };
 
 export type SubstanceRecord = {
   name: string;
@@ -174,7 +174,7 @@ type Candidate = { entry: SubstanceRecord; start: number; end: number; words: nu
  * Названия веществ из текста в порядке появления.
  *
  * `substances` нужен тестам и будущим наборам; по умолчанию — курсовая
- * словарная база из `public/content/chem/substances.json`.
+ * словарная база из `src/data/chem-substances.json`.
  */
 export function findSubstances(text: string, substances?: SubstanceRecord[]): FoundSubstance[] {
   if (!text) return [];

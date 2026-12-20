@@ -1,4 +1,4 @@
-import rawSubstances from "../../../public/content/chem/substances.json" with { type: "json" };
+import rawSubstances from "@/data/chem-substances.json" with { type: "json" };
 
 /**
  * Русский словарь веществ: название → SMILES.
