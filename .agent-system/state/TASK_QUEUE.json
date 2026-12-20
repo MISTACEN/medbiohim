@@ -2150,14 +2150,14 @@
    "title": "MIGRATE-15 Wave 5: удалить legacy fetchStaticPlan",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-140",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave14 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-140: удалён fetchStaticPlan + импорт fetchContentJson из subject-plan-static.ts; SUBJECT_STATIC_PLANS не используется; DB_FIRST_PLAN_SLUGS (4 импорта) оставлен; tsc 0, vitest subjects+lib 172 файла/1757, гейт 69→68"
   },
   {
    "id": "MIGRATE-15-W3",

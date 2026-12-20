@@ -118,3 +118,4 @@
 | 2026-12-20 16:20 | coordinator | pack-132/У-139c влит (theme-contrast 20/20); откатан висячий var в HomeWidgets | — | — | — | — |
 | 2026-12-20 16:30 | coordinator | import_collections --only=manifest: --apply (2 коллекции в прод); pack-131 (MIGRATE-6b) выдан | — | — | — | — |
 | 2026-12-20 17:00 | coordinator | wave14: 14 паков (133-146) запущены — У-080b, У-519b, У-611b, У-001c, У-084b, MIGRATE-15 W1-W5+W1A, parser, docs, palette A | — | — | — | живые: tokenrouter, rad-hal2, g2-lite |
+| 2026-12-20 17:10 | coordinator | pack-140/MIGRATE-15-W5 влит (гейт 69→68) | — | — | — | — |
