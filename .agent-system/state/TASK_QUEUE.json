@@ -3721,14 +3721,14 @@
    "title": "Разбить GroupLibraryPanel.tsx (887) до бюджета ≤600",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-244",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave25 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-244: GroupLibraryPanel 887→228, вынесены UploadForm/MaterialCard/ShareControls/AccessControls/IdListEditor/Utils (все ≤290); library 16/16, design 4/4, tsc 0"
   },
   {
    "id": "REFACTOR-LOC-JOBS",
