@@ -40,7 +40,7 @@ export function useLectureOpener(
 export function PracticeLecture({ lecture, onBack }: { lecture: PracticeLectureRecord; onBack: () => void }) {
   if (!String(lecture?.body_markdown || "").trim()) {
     return (
-      <div className="card flex items-center gap-3 p-6 text-sm text-slate-500">
+      <div className="card flex items-center gap-3 p-6 text-sm text-[var(--muted)]">
         <Loader2 className="h-5 w-5 animate-spin text-indigo-500" /> Открываем лекцию «{lecture?.title}»…
       </div>
     );

@@ -38,23 +38,23 @@ export function PreviewFinished({ view }: { view: TeacherPreviewView }) {
                   ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]/50"
                   : verdict === "wrong"
                     ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]/40"
-                    : "border-slate-200 bg-white")
+                    : "border-[var(--border)] bg-white")
               }
             >
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-[var(--muted)]">
                 Вопрос {index + 1} · {questionTypeLabelFull(question.type)}
               </div>
               <ChemRichText text={question.text} className="mt-1 font-medium" />
               <div className="mt-2">
-                <span className="text-slate-500">Ответ: </span>
+                <span className="text-[var(--muted)]">Ответ: </span>
                 {question.is_closed ? (
-                  given.length ? given.map(labelOf).join("; ") : <span className="italic text-slate-400">нет ответа</span>
+                  given.length ? given.map(labelOf).join("; ") : <span className="italic text-[var(--muted)]">нет ответа</span>
                 ) : (
-                  (view.answers[question.id] || "").trim() || <span className="italic text-slate-400">нет ответа</span>
+                  (view.answers[question.id] || "").trim() || <span className="italic text-[var(--muted)]">нет ответа</span>
                 )}
               </div>
               <div className="mt-1">
-                <span className="text-slate-500">Эталон: </span>
+                <span className="text-[var(--muted)]">Эталон: </span>
                 <span className="font-semibold text-[var(--status-ok-fg)]">
                   {question.is_closed
                     ? etalonKeys.map(labelOf).join("; ") || "—"
@@ -62,7 +62,7 @@ export function PreviewFinished({ view }: { view: TeacherPreviewView }) {
                 </span>
               </div>
               {question.answer_resolution ? (
-                <div className="mt-1 text-xs text-slate-500">{question.answer_resolution}</div>
+                <div className="mt-1 text-xs text-[var(--muted)]">{question.answer_resolution}</div>
               ) : null}
             </div>
           );

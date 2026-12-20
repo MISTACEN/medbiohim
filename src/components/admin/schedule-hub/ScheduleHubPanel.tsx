@@ -56,7 +56,7 @@ export function ScheduleHubPanel() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {meta.periods.map((p) => <div key={p.id} className="rounded-xl border bg-slate-50 px-3 py-2 text-xs" title={p.notes || ""}><b>{p.title}</b> · {p.start_date}{p.end_date ? ` — ${p.end_date}` : ""}</div>)}
+        {meta.periods.map((p) => <div key={p.id} className="rounded-xl border bg-[var(--surface-muted)] px-3 py-2 text-xs" title={p.notes || ""}><b>{p.title}</b> · {p.start_date}{p.end_date ? ` — ${p.end_date}` : ""}</div>)}
       </div>
 
       <div className="flex flex-wrap items-end gap-3">

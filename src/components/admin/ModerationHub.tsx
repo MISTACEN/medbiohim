@@ -58,7 +58,7 @@ export function ModerationHub() {
             aria-pressed={tab === "atlas"}
             className={
               "rounded-xl border px-3 py-1.5 text-sm font-semibold " +
-              (tab === "atlas" ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-slate-600")
+              (tab === "atlas" ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-[var(--muted)]")
             }
           >
             Заявки в атлас{atlasPending !== null ? ` · ${atlasPending}` : ""}
@@ -69,7 +69,7 @@ export function ModerationHub() {
             aria-pressed={tab === "workshop"}
             className={
               "rounded-xl border px-3 py-1.5 text-sm font-semibold " +
-              (tab === "workshop" ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-slate-600")
+              (tab === "workshop" ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-[var(--muted)]")
             }
           >
             Мастерская{workshopPending !== null ? ` · ${workshopPending}` : ""}
@@ -80,13 +80,13 @@ export function ModerationHub() {
             aria-pressed={tab === "fixes"}
             className={
               "rounded-xl border px-3 py-1.5 text-sm font-semibold " +
-              (tab === "fixes" ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-slate-600")
+              (tab === "fixes" ? "border-indigo-300 bg-indigo-50 text-indigo-800" : "border-[var(--border)] bg-white text-[var(--muted)]")
             }
           >
             Запросы старост и фиксы
           </button>
         </div>
-        <div className="flex items-center gap-2 text-xs text-slate-500">
+        <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
           <span>всего в очереди: {total}</span>
           <button type="button" onClick={() => void loadCounts()} className="rounded-xl border px-2 py-1">
             обновить
@@ -100,15 +100,15 @@ export function ModerationHub() {
 
       {tab === "workshop" ? (
         <div className="card space-y-2 p-4 text-sm">
-          <p className="font-semibold text-slate-800">Мастерская: очередь публикаций</p>
-          <p className="text-slate-600">
+          <p className="font-semibold text-[var(--text)]">Мастерская: очередь публикаций</p>
+          <p className="text-[var(--muted)]">
             Очередь, жалобы и режим модерации живут в отдельной панели — она уже умеет
             версии и скрытие. Открываем её из общего входа, чтобы не дублировать код.
           </p>
           <Link href="/admin/workshop" className="inline-flex rounded-xl bg-indigo-600 px-3 py-1.5 font-semibold text-white">
             Открыть панель Мастерской
           </Link>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[var(--muted)]">
             Если счётчик не показан — у роли нет доступа к панели модерации.
           </p>
         </div>

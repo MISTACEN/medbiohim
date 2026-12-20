@@ -34,18 +34,16 @@ export function BonusImportPreview() {
 
   useEffect(() => {
     let alive = true;
-    // MIGRATE-5: манифест из БД (GET /admin/content/bonus-manifest → site_content),
-    // статика — запасной путь, пока строки в site_content нет.
-    const manifestPromise = (async () => {
-      try {
-        const res = await adminContentManifest("bonus-manifest");
-        const payload = res?.ok ? res.data?.payload : null;
-        if (payload && Array.isArray(payload.preparations)) return payload as Manifest;
-      } catch { /* ниже — статический запасной путь */ }
-      const response = await fetch(buildVersionedUrl("/content/bonus-manifest.json"), { cache: "force-cache" });
-      if (!response.ok) throw new Error(String(response.status));
-      return (await response.json()) as Manifest;
-    })();
+      // MIGRATE-15: манифест из БД (GET /admin/content/bonus-manifest → site_content),
+      // статика — запасной путь, пока строки в site_content нет.
+      const manifestPromise = (async () => {
+        try {
+          const res = await adminContentManifest("bonus-manifest");
+          const payload = res?.ok ? res.data?.payload : null;
+          if (payload && Array.isArray(payload.preparations)) return payload as Manifest;
+        } catch { /* манифест недоступен */ }
+        throw new Error("Манифест bonus-manifest недоступен (API)");
+      })();
     void Promise.all([
       manifestPromise,
       adminListTrainerCards("limit=500").catch(() => null),
@@ -88,13 +86,13 @@ export function BonusImportPreview() {
   const inBank = rows.filter((row) => row.cardId).length;
 
   if (error) return <p className="text-sm text-[var(--status-critical-fg)]">{error}</p>;
-  if (!manifest) return <p className="text-sm text-slate-500">Читаю манифест…</p>;
+  if (!manifest) return <p className="text-sm text-[var(--muted)]">Читаю манифест…</p>;
 
   return (
     <div className="space-y-3">
       <div className="card flex flex-wrap items-center gap-3 p-4 text-sm">
-        <span className="font-semibold text-slate-800">Бонус-набор</span>
-        <span className="text-slate-500">
+        <span className="font-semibold text-[var(--text)]">Бонус-набор</span>
+        <span className="text-[var(--muted)]">
           препаратов: {manifest.preparations.length} · файлов: {manifest.totals?.files ?? "—"} · микро:{" "}
           {manifest.totals?.micro ?? "—"}
         </span>
@@ -104,15 +102,15 @@ export function BonusImportPreview() {
         <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 text-xs font-bold text-[var(--status-warn-fg)]">
           новых: {rows.length - inBank}
         </span>
-        <span className="text-xs text-slate-500">публикация — отдельным шагом, здесь только предпросмотр</span>
+        <span className="text-xs text-[var(--muted)]">публикация — отдельным шагом, здесь только предпросмотр</span>
       </div>
 
       <ul className="space-y-1.5">
         {rows.map((row) => (
           <li key={row.slug} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm">
-            <span className="w-10 text-xs text-slate-400">{row.exam}</span>
-            <span className="min-w-52 flex-1 font-medium text-slate-800">{row.name}</span>
-            <span className="text-xs text-slate-500">{row.images} файл(ов) · микро {row.micro}</span>
+            <span className="w-10 text-xs text-[var(--muted)]">{row.exam}</span>
+            <span className="min-w-52 flex-1 font-medium text-[var(--text)]">{row.name}</span>
+            <span className="text-xs text-[var(--muted)]">{row.images} файл(ов) · микро {row.micro}</span>
             {row.cardId ? (
               <span className="rounded-full bg-[var(--status-ok-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-ok-fg)]">
                 в банке

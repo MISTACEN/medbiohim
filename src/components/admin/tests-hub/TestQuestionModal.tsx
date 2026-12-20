@@ -77,14 +77,14 @@ export function TestQuestionModal({ page, draft }: Props) {
         </div>
 
         {(OPTION_TYPES.has(draft.type)) && (
-          <section className="mt-4 rounded-2xl border border-slate-200 p-3">
+          <section className="mt-4 rounded-2xl border border-[var(--border)] p-3">
             <div className="flex items-center justify-between gap-2">
-              <div className="text-sm font-bold text-slate-900">
+              <div className="text-sm font-bold text-[var(--text)]">
                 {MATCH_TYPES.has(draft.type) ? "Левые части пар" : "Варианты ответа"}
-                {ORDERING_TYPES.has(draft.type) && <span className="ml-2 text-xs font-normal text-slate-500">порядок правильного ответа задаётся в поле «Ответ» ниже</span>}
-                {MATCH_TYPES.has(draft.type) && <span className="ml-2 text-xs font-normal text-slate-500">правые части перечисляются через «|» в поле «Ответ» ниже, в том же порядке</span>}
+                {ORDERING_TYPES.has(draft.type) && <span className="ml-2 text-xs font-normal text-[var(--muted)]">порядок правильного ответа задаётся в поле «Ответ» ниже</span>}
+                {MATCH_TYPES.has(draft.type) && <span className="ml-2 text-xs font-normal text-[var(--muted)]">правые части перечисляются через «|» в поле «Ответ» ниже, в том же порядке</span>}
               </div>
-              <button type="button" className="rounded-xl border bg-slate-50 px-3 py-1.5 text-xs font-bold" onClick={addOption}>
+              <button type="button" className="rounded-xl border bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-bold" onClick={addOption}>
                 <Plus className="mr-1 inline h-3.5 w-3.5" />{MATCH_TYPES.has(draft.type) ? "Добавить пару" : "Добавить вариант"}
               </button>
             </div>
@@ -97,13 +97,13 @@ export function TestQuestionModal({ page, draft }: Props) {
                       role={SINGLE_CHOICE_TYPES.has(draft.type) ? "radio" : "checkbox"}
                       aria-checked={option.correct}
                       aria-label={"Пометить вариант " + (index + 1) + " правильным"}
-                      className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm font-bold transition " + (option.correct ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-slate-200 bg-white text-slate-400 hover:bg-slate-50")}
+                      className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm font-bold transition " + (option.correct ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-[var(--border)] bg-white text-[var(--muted)] hover:bg-[var(--surface-muted)]")}
                       onClick={() => updateOption(index, { correct: !option.correct })}
                     >
                       <Check className="h-4 w-4" />
                     </button>
                   )}
-                  <span className="w-6 shrink-0 text-center text-xs text-slate-400">{index + 1}</span>
+                  <span className="w-6 shrink-0 text-center text-xs text-[var(--muted)]">{index + 1}</span>
                   <input
                     className="input min-w-0 flex-1"
                     value={option.label}
@@ -121,7 +121,7 @@ export function TestQuestionModal({ page, draft }: Props) {
                 </div>
               ))}
               {!draft.options.length && (
-                <div className="rounded-xl bg-slate-50 p-3 text-center text-sm text-slate-500">Вариантов нет — добавьте хотя бы два.</div>
+                <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-center text-sm text-[var(--muted)]">Вариантов нет — добавьте хотя бы два.</div>
               )}
             </div>
           </section>

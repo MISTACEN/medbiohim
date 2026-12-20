@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { BookMarked, ChevronDown, FileText, Loader2, ScrollText } from "lucide-react";
 import { LectureRenderer } from "@/components/lectures/LectureRenderer";
 import { loadChemSdf, type PortalSdf } from "@/lib/portalContent";
+import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
 
 type Mode = "cheat" | "tests" | "tickets";
 
@@ -35,7 +36,7 @@ function TestsView({ tests }: { tests: PortalSdf["tests"] }) {
             }}
             className={
               "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (testId === t.id ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+              (testId === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             {t.title}
@@ -50,14 +51,14 @@ function TestsView({ tests }: { tests: PortalSdf["tests"] }) {
               const answered = pick != null;
               return (
                 <article key={q.id} className="card p-4">
-                  <h3 className="font-semibold text-slate-800">{qi + 1}. {q.text.replace(/^\d+\.\s*/, "")}</h3>
+                  <h3 className="font-semibold text-[var(--text)]">{qi + 1}. {q.text.replace(/^\d+\.\s*/, "")}</h3>
                   <div className="mt-3 grid gap-2">
                     {q.options.map((opt, oi) => {
-                      let cls = "border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40";
+                      let cls = "border-[var(--border)] hover:border-indigo-300 hover:bg-indigo-50/40";
                       if (answered) {
                         if (oi === q.correct) cls = "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]";
                         else if (oi === pick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
-                        else cls = "border-slate-200 opacity-70";
+                        else cls = "border-[var(--border)] opacity-70";
                       }
                       return (
                         <button
@@ -72,14 +73,17 @@ function TestsView({ tests }: { tests: PortalSdf["tests"] }) {
                     })}
                   </div>
                   {answered && q.explanation && (
-                    <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">{q.explanation}</p>
+                    /* У-080b: разбор может содержать рисунок `![подпись](адрес)` — общий рендер. */
+                    <div className="mt-3 rounded-xl bg-[var(--surface-muted)] p-3 text-xs leading-relaxed text-[var(--muted)]">
+                      <ExplanationBody text={String(q.explanation)} className="block whitespace-pre-wrap" />
+                    </div>
                   )}
                 </article>
               );
             })}
           </div>
           <div className="sticky bottom-4 flex items-center justify-between gap-3 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur">
-            <span className="text-sm font-semibold text-slate-600">Верных ответов: {correctCount} из {test.questions.length}</span>
+            <span className="text-sm font-semibold text-[var(--muted)]">Верных ответов: {correctCount} из {test.questions.length}</span>
             <button
               type="button"
               onClick={() => setPicks({})}
@@ -109,7 +113,7 @@ function TicketsView({ tickets }: { tickets: PortalSdf["tickets"] }) {
             onClick={() => setExpanded(t.id)}
             className={
               "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (ticket?.id === t.id ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+              (ticket?.id === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             {t.title}
@@ -123,12 +127,12 @@ function TicketsView({ tickets }: { tickets: PortalSdf["tickets"] }) {
             return (
               <article key={i} className="card p-4">
                 <div className="flex items-start justify-between gap-3">
-                  <pre className="flex-1 whitespace-pre-wrap font-sans text-sm text-slate-700">{item.q}</pre>
+                  <pre className="flex-1 whitespace-pre-wrap font-sans text-sm text-[var(--text)]">{item.q}</pre>
                   {item.solution && (
                     <button
                       type="button"
                       onClick={() => setOpen((o) => ({ ...o, [`${ticket.id}:${i}`]: !o[`${ticket.id}:${i}`] }))}
-                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200"
+                      className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] hover:bg-[var(--surface-muted)]"
                     >
                       <ChevronDown className={"size-3.5 transition " + (isOpen ? "rotate-180" : "")} />
                       {isOpen ? "Скрыть" : "Решение"}
@@ -136,8 +140,8 @@ function TicketsView({ tickets }: { tickets: PortalSdf["tickets"] }) {
                   )}
                 </div>
                 {isOpen && item.solution && (
-                  <div className="mt-3 rounded-xl bg-slate-50 p-3">
-                    <pre className="whitespace-pre-wrap font-sans text-sm text-slate-600">{item.solution}</pre>
+                  <div className="mt-3 rounded-xl bg-[var(--surface-muted)] p-3">
+                    <pre className="whitespace-pre-wrap font-sans text-sm text-[var(--muted)]">{item.solution}</pre>
                   </div>
                 )}
               </article>
@@ -169,7 +173,7 @@ export default function ChemSdf() {
   if (error) return <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>;
   if (!data) {
     return (
-      <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+      <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
         <Loader2 className="size-4 animate-spin" /> Загружаем шпаргалку и тесты…
       </div>
     );
@@ -179,7 +183,7 @@ export default function ChemSdf() {
     <section className="space-y-4">
       <div className="card p-5">
         <h2 className="text-lg font-bold">{data.subject}</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Шпаргалка из {stats?.cheatSections ?? 0} разделов, {stats?.tests ?? 0} теста ({stats?.questions ?? 0} вопросов с пояснениями)
           {" "}и {stats?.tickets ?? 0} билетов рубежного контроля.
         </p>
@@ -191,7 +195,7 @@ export default function ChemSdf() {
               onClick={() => setMode(id)}
               className={
                 "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (mode === id ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+                (mode === id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               <IconC className="size-3.5" /> {label}

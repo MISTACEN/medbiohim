@@ -7,7 +7,7 @@ import { hasToken } from "@/lib/api";
 import { useContentPackagePanel } from "@/components/admin/panels/useContentPackagePanel";
 
 function Stat({ label, value }: { label: string; value: number }) {
-  return <div className="card"><div className="text-xs uppercase text-slate-400">{label}</div><div className="text-2xl font-bold text-indigo-600">{value}</div></div>;
+  return <div className="card"><div className="text-xs uppercase text-[var(--muted)]">{label}</div><div className="text-2xl font-bold text-indigo-600">{value}</div></div>;
 }
 
 export function ContentPackagePanel() {
@@ -19,7 +19,7 @@ export function ContentPackagePanel() {
   } = panel;
 
   if (!hasToken()) {
-    return <div className="card mx-auto mt-10 max-w-md p-8 text-center"><p className="text-slate-600">Войдите под admin.</p><Link href="/login" className="btn-primary mt-4 inline-flex">Войти</Link></div>;
+    return <div className="card mx-auto mt-10 max-w-md p-8 text-center"><p className="text-[var(--muted)]">Войдите под admin.</p><Link href="/login" className="btn-primary mt-4 inline-flex">Войти</Link></div>;
   }
 
   return (
@@ -31,12 +31,12 @@ export function ContentPackagePanel() {
       </header>
 
       <div className="card grid gap-4 md:grid-cols-2">
-        <label className="rounded-2xl border-2 border-dashed border-slate-200 p-5">
-          <div className="flex items-center gap-3"><FileJson className="h-6 w-6 text-indigo-600" /><div><div className="font-semibold">JSON-пакет</div><div className="text-xs text-slate-500">Готовый histology_import_bundle.json</div></div></div>
+        <label className="rounded-2xl border-2 border-dashed border-[var(--border)] p-5">
+          <div className="flex items-center gap-3"><FileJson className="h-6 w-6 text-indigo-600" /><div><div className="font-semibold">JSON-пакет</div><div className="text-xs text-[var(--muted)]">Готовый histology_import_bundle.json</div></div></div>
           <input type="file" accept=".json,application/json" className="mt-4 block w-full text-sm" onChange={(e) => { const f = e.target.files?.[0] || null; setBundleFile(f); void prepareManifest(f); }} />
         </label>
-        <label className="rounded-2xl border-2 border-dashed border-slate-200 p-5">
-          <div className="flex items-center gap-3"><FileArchive className="h-6 w-6 text-[var(--status-ok-fg)]" /><div><div className="font-semibold">Исходный ZIP</div><div className="text-xs text-slate-500">features.zip с Word и фотографиями</div></div></div>
+        <label className="rounded-2xl border-2 border-dashed border-[var(--border)] p-5">
+          <div className="flex items-center gap-3"><FileArchive className="h-6 w-6 text-[var(--status-ok-fg)]" /><div><div className="font-semibold">Исходный ZIP</div><div className="text-xs text-[var(--muted)]">features.zip с Word и фотографиями</div></div></div>
           <input type="file" accept=".zip,application/zip" className="mt-4 block w-full text-sm" onChange={(e) => setZipFile(e.target.files?.[0] || null)} />
         </label>
       </div>
@@ -56,8 +56,8 @@ export function ContentPackagePanel() {
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
           Импортировать всё
         </button>
-        {busy && <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-indigo-600 transition-all" style={{ width: progress + "%" }} /></div>}
-        {status && <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700">{status}</div>}
+        {busy && <div className="h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]"><div className="h-full bg-indigo-600 transition-all" style={{ width: progress + "%" }} /></div>}
+        {status && <div className="rounded-xl bg-[var(--surface-muted)] p-4 text-sm text-[var(--text)]">{status}</div>}
         {result && <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">{Object.entries(result).map(([k,v]) => <div key={k} className="rounded-xl border bg-[var(--status-ok-bg)] p-3"><div className="text-[11px] uppercase text-[var(--status-ok-fg)]">{k}</div><div className="text-xl font-bold text-[var(--status-ok-fg)]">{String(v)}</div></div>)}</div>}
         {result && <div className="flex items-center gap-2 text-sm font-semibold text-[var(--status-ok-fg)]"><CheckCircle2 className="h-5 w-5" /> Контент сохранён, оригиналы привязаны к файлам.</div>}
       </div>
@@ -66,7 +66,7 @@ export function ContentPackagePanel() {
         Весь этот пакет помечается специальностью <strong>МБХ</strong>. Это не UI-фильтр: backend проверяет specialty через активную группу пользователя. «Стом. гистология» из архива также остаётся внутри МБХ.
       </div>
 
-      {!bundleFile || !zipFile ? <p className="text-xs text-slate-500">Для запуска нужны оба файла: сгенерированный JSON-манифест и исходный ZIP.</p> : null}
+      {!bundleFile || !zipFile ? <p className="text-xs text-[var(--muted)]">Для запуска нужны оба файла: сгенерированный JSON-манифест и исходный ZIP.</p> : null}
     </main>
   );
 }

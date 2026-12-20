@@ -62,12 +62,12 @@ export function DigestViewer({ topic }: { topic: string }) {
   }, [digest]);
 
   if (error) return <p className="text-sm text-[var(--status-critical-fg)]">{error}</p>;
-  if (!digest) return <p className="text-sm text-slate-500">Загружаю методичку…</p>;
+  if (!digest) return <p className="text-sm text-[var(--muted)]">Загружаю методичку…</p>;
 
   return (
     <div className="space-y-3">
       {totals ? (
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-[var(--muted)]">
           занятий: {totals.lessons} · пунктов: {totals.items}
         </p>
       ) : null}
@@ -82,7 +82,7 @@ export function DigestViewer({ topic }: { topic: string }) {
               aria-expanded={open}
               className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left"
             >
-              <span className="text-sm font-bold text-slate-900">{lesson.title}</span>
+              <span className="text-sm font-bold text-[var(--text)]">{lesson.title}</span>
               <span className="shrink-0 text-xs font-semibold text-indigo-600">
                 {open ? "Свернуть" : `${lesson.sections.length} разд.`}
               </span>
@@ -91,14 +91,14 @@ export function DigestViewer({ topic }: { topic: string }) {
               <div className="space-y-3 border-t border-[var(--border)] px-4 py-3">
                 {lesson.sections.map((section, index) => (
                   <div key={`${lesson.number}-${index}`}>
-                    <h3 className="text-sm font-semibold text-slate-800">
+                    <h3 className="text-sm font-semibold text-[var(--text)]">
                       {KIND_LABEL[section.kind] || section.title}
-                      <span className="ml-2 text-xs font-normal text-slate-400">{section.items.length}</span>
+                      <span className="ml-2 text-xs font-normal text-[var(--muted)]">{section.items.length}</span>
                     </h3>
-                    <ol className="mt-1 space-y-1.5 text-sm text-slate-700">
+                    <ol className="mt-1 space-y-1.5 text-sm text-[var(--text)]">
                       {section.items.map((item, itemIndex) => (
                         <li key={itemIndex} className="flex gap-2">
-                          <span className="shrink-0 text-xs text-slate-400">{item.number ?? "—"}</span>
+                          <span className="shrink-0 text-xs text-[var(--muted)]">{item.number ?? "—"}</span>
                           <span>
                             {item.text}
                             {item.images.map((src) => (

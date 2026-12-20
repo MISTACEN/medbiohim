@@ -97,7 +97,7 @@ export default function ArchiveLectures({ setId, sets }: Props) {
   if (error) return <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>;
   if (!set) {
     return (
-      <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+      <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
         <Loader2 className="size-4 animate-spin" /> Загружаем лекции…
       </div>
     );
@@ -111,7 +111,7 @@ export default function ArchiveLectures({ setId, sets }: Props) {
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <BookOpen className="size-5 text-indigo-500" /> {set.subject || "Конспекты"} · конспекты
         </h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-[var(--muted)]">
           Архивные конспекты по предмету. Задания, прогресс и озвучка — в разделе{" "}
           <Link href="/lectures" className="font-semibold text-indigo-600 hover:text-indigo-500">
             «Лекции»
@@ -120,7 +120,7 @@ export default function ArchiveLectures({ setId, sets }: Props) {
         </p>
         {set.items.length > 6 ? (
           <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-3 py-2 dark:bg-slate-900">
-            <Search className="size-4 shrink-0 text-slate-400" />
+            <Search className="size-4 shrink-0 text-[var(--muted)]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -133,7 +133,7 @@ export default function ArchiveLectures({ setId, sets }: Props) {
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="Очистить поиск"
-                className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-full p-1 text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--muted)]"
               >
                 <X className="size-4" />
               </button>
@@ -148,22 +148,22 @@ export default function ArchiveLectures({ setId, sets }: Props) {
               onClick={() => setActiveId(t.id)}
               className={
                 "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (active?.id === t.id ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+                (active?.id === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               {t.title.replace(/^Тема \d+\.\s*/, "").replace(/^Лекция \d+:\s*/, "")}
             </button>
           ))}
           {filtered.length === 0 ? (
-            <p className="text-sm text-slate-500">По запросу «{query}» конспектов нет.</p>
+            <p className="text-sm text-[var(--muted)]">По запросу «{query}» конспектов нет.</p>
           ) : null}
         </div>
       </div>
       {active && (
         <article className="card p-5">
-          <h3 className="mb-1 text-base font-bold text-slate-800">{active.title}</h3>
+          <h3 className="mb-1 text-base font-bold text-[var(--text)]">{active.title}</h3>
           {active.source || active.note ? (
-            <p className="mb-3 text-xs text-slate-500">
+            <p className="mb-3 text-xs text-[var(--muted)]">
               {active.source ? <>Источник: {active.source}. </> : null}
               {active.note}
             </p>

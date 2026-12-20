@@ -144,7 +144,7 @@ export default function ChemPlan({
                   "rounded-xl border p-3 " +
                   (c.date && split.nextDate && c.date >= split.nextDate
                     ? "border-[var(--status-warn-border)] bg-[var(--status-warn-bg)]/50"
-                    : "border-slate-100")
+                    : "border-[var(--border)]")
                 }
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">

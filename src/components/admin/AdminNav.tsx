@@ -143,7 +143,7 @@ export function AdminNav() {
         <AdminSearch sections={sections} />
         {sections.map((section) => (
           <div key={section.title} className="pb-1">
-            <div className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">{section.title}</div>
+            <div className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">{section.title}</div>
             {section.items.map(({ href, label, icon: Icon, desc }) => {
               const active = isAdminRoute(pathname, href);
               return (
@@ -151,7 +151,7 @@ export function AdminNav() {
                   key={href}
                   href={href}
                   title={desc}
-                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${active ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-50"}`}
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${active ? "bg-indigo-50 text-indigo-700" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]"}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
                   <span className="truncate">{label}</span>
@@ -168,7 +168,7 @@ export function AdminNav() {
         <AdminSearch sections={sections} />
         {sections.map((section) => (
           <div key={section.title}>
-            <div className="px-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{section.title}</div>
+            <div className="px-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">{section.title}</div>
             <div className="flex flex-wrap gap-1.5">
               {section.items.map(({ href, label, short, icon: Icon }) => {
                 const active = isAdminRoute(pathname, href);
@@ -176,7 +176,7 @@ export function AdminNav() {
                   <Link
                     key={href}
                     href={href}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${active ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700"}`}
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${active ? "border-indigo-600 bg-indigo-600 text-white" : "border-[var(--border)] bg-white text-[var(--text)]"}`}
                   >
                     <Icon className="h-4 w-4" />
                     {short || label}

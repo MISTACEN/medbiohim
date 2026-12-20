@@ -79,13 +79,13 @@ export function AuditPanel() {
       {/* Загрузка и пустота взаимоисключающие (B-182): иначе «читаем» и
           «записей нет» висят на экране одновременно. */}
       {loading && rows.length === 0 && (
-        <div role="status" aria-live="polite" className="card text-sm text-slate-500">
+        <div role="status" aria-live="polite" className="card text-sm text-[var(--muted)]">
           Читаем журнал…
         </div>
       )}
 
       {rows.length === 0 && !loading && (
-        <div className="card text-sm text-slate-500">
+        <div className="card text-sm text-[var(--muted)]">
           Записей нет. Журнал наполняется, когда контент правят через админку, архивируют или перемещают.
         </div>
       )}
@@ -94,7 +94,7 @@ export function AuditPanel() {
         <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="border-b bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr className="border-b bg-[var(--surface-muted)] text-left text-xs uppercase tracking-wide text-[var(--muted)]">
                 <th className="px-3 py-2 font-semibold">Когда</th>
                 <th className="px-3 py-2 font-semibold">Объект</th>
                 <th className="px-3 py-2 font-semibold">Версия</th>
@@ -110,16 +110,16 @@ export function AuditPanel() {
                 return (
                   <Fragment key={row.id}>
                     <tr className="border-b last:border-0 align-top">
-                      <td className="whitespace-nowrap px-3 py-2 text-slate-600">{auditFormatTime(row.created_at)}</td>
+                      <td className="whitespace-nowrap px-3 py-2 text-[var(--muted)]">{auditFormatTime(row.created_at)}</td>
                       <td className="px-3 py-2">
                         <div className="font-semibold">{AUDIT_TABLE_LABEL[row.table_name] || row.table_name}</div>
-                        <div className="text-xs text-slate-500" title={object.title}>{object.label}</div>
+                        <div className="text-xs text-[var(--muted)]" title={object.title}>{object.label}</div>
                       </td>
                       <td className="px-3 py-2">№{row.version_no ?? "—"}</td>
                       <td className="px-3 py-2">
                         <div>{row.actor_name || "неизвестно"}</div>
-                        <div className="text-xs text-slate-500">{AUDIT_SOURCE_LABEL[String(row.source)] || row.source || "—"}</div>
-                        {row.note && <div className="mt-0.5 max-w-[240px] text-xs text-slate-600" title={row.note}>«{row.note}»</div>}
+                        <div className="text-xs text-[var(--muted)]">{AUDIT_SOURCE_LABEL[String(row.source)] || row.source || "—"}</div>
+                        {row.note && <div className="mt-0.5 max-w-[240px] text-xs text-[var(--muted)]" title={row.note}>«{row.note}»</div>}
                       </td>
                       <td className="px-3 py-2 text-right">
                         <div className="flex justify-end gap-2">
@@ -158,13 +158,13 @@ export function AuditPanel() {
                             ) : (
                               <div className="space-y-1">
                                 {detail.version?.note && (
-                                  <p className="text-xs text-slate-700" data-testid="audit-note">
+                                  <p className="text-xs text-[var(--text)]" data-testid="audit-note">
                                     <span className="font-semibold">Причина правки:</span> {detail.version.note}
                                   </p>
                                 )}
                                 <AuditDiffTable detail={detail} />
                                 {detail.truncated && (
-                                  <p className="text-[11px] text-slate-500">Длинные значения показаны сокращённо.</p>
+                                  <p className="text-[11px] text-[var(--muted)]">Длинные значения показаны сокращённо.</p>
                                 )}
                               </div>
                             )
@@ -183,7 +183,7 @@ export function AuditPanel() {
 
       {total > AUDIT_PAGE_SIZE && (
         <div className="flex items-center justify-between gap-3 text-sm">
-          <span className="text-slate-500">{offset + 1}–{offset + rows.length} из {total}</span>
+          <span className="text-[var(--muted)]">{offset + 1}–{offset + rows.length} из {total}</span>
           <div className="flex gap-2">
             <button type="button" className="btn-secondary" disabled={!hasPrev || loading} onClick={() => void load(table, Math.max(offset - AUDIT_PAGE_SIZE, 0))}>
               Назад

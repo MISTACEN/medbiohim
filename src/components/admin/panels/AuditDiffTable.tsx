@@ -13,12 +13,12 @@ export function AuditDiffTable({ detail }: { detail: AuditDetail }) {
     return JSON.stringify(before) !== JSON.stringify(after);
   });
   if (!changed.length) {
-    return <p className="text-xs text-slate-500">Эта версия совпадает с текущей записью — откатывать нечего.</p>;
+    return <p className="text-xs text-[var(--muted)]">Эта версия совпадает с текущей записью — откатывать нечего.</p>;
   }
   return (
     <table className="w-full text-xs">
       <thead>
-        <tr className="text-left text-slate-500">
+        <tr className="text-left text-[var(--muted)]">
           <th className="py-1 pr-3 font-semibold">Поле</th>
           <th className="py-1 pr-3 font-semibold">В версии №{detail.version.version_no ?? "—"}</th>
           <th className="py-1 font-semibold">Сейчас</th>
@@ -26,8 +26,8 @@ export function AuditDiffTable({ detail }: { detail: AuditDetail }) {
       </thead>
       <tbody>
         {changed.map((key) => (
-          <tr key={key} className="border-t border-slate-200 align-top">
-            <td className="py-1 pr-3 font-mono text-[11px] text-slate-600">{key}</td>
+          <tr key={key} className="border-t border-[var(--border)] align-top">
+            <td className="py-1 pr-3 font-mono text-[11px] text-[var(--muted)]">{key}</td>
             <td className="py-1 pr-3 text-[var(--status-ok-fg)]">{auditFormatValue(detail.snapshot[key])}</td>
             <td className="py-1 text-[var(--status-critical-fg)]">{auditFormatValue((detail.current || {})[key])}</td>
           </tr>

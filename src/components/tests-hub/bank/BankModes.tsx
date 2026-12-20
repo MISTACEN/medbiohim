@@ -47,7 +47,7 @@ export function BankModes({ modeLinks, questionCount, progress, answered, total,
         <Link href={modeLinks.exam} className="rounded-xl border bg-slate-900 px-4 py-4 text-white">
           <Play className="h-5 w-5" />
           <div className="mt-2 font-semibold">Экзамен</div>
-          <div className="mt-1 text-xs text-slate-300">без показа эталонов до конца</div>
+          <div className="mt-1 text-xs text-[var(--muted)]">без показа эталонов до конца</div>
         </Link>
         <Link href={modeLinks.sequential} className="rounded-xl border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-4 py-4">
           <RotateCcw className="h-5 w-5 text-[var(--status-ok-fg)]" />

@@ -121,8 +121,8 @@ function toPayload(form: Form) {
 }
 
 const field =
-  "mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1.5 text-sm text-slate-800";
-const label = "text-[11px] font-semibold uppercase tracking-wide text-slate-400";
+  "mt-1 w-full rounded-xl border border-[var(--border)] bg-white px-2 py-1.5 text-sm text-[var(--text)]";
+const label = "text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]";
 
 export function PreparationGuideEditor() {
   const [items, setItems] = useState<Guide[]>([]);
@@ -178,7 +178,7 @@ export function PreparationGuideEditor() {
       <div className="card space-y-2 p-3">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-[var(--muted)]" />
             <input
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
@@ -193,7 +193,7 @@ export function PreparationGuideEditor() {
               setMessage("");
               setError("");
             }}
-            className="rounded-xl border border-[var(--border)] p-1.5 text-slate-600 hover:border-indigo-200"
+            className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-indigo-200"
             title="Новая карточка"
           >
             <Plus className="h-4 w-4" />
@@ -211,14 +211,14 @@ export function PreparationGuideEditor() {
               }}
               className={
                 "block w-full rounded-xl px-2 py-1.5 text-left text-sm " +
-                (form.key === item.key ? "bg-indigo-50 font-semibold text-indigo-800" : "text-slate-700 hover:bg-slate-50")
+                (form.key === item.key ? "bg-indigo-50 font-semibold text-indigo-800" : "text-[var(--text)] hover:bg-[var(--surface-muted)]")
               }
             >
               {item.name || item.key}
-              <span className="block text-[11px] text-slate-400">{item.key}</span>
+              <span className="block text-[11px] text-[var(--muted)]">{item.key}</span>
             </button>
           ))}
-          {!visible.length ? <p className="px-2 py-3 text-xs text-slate-400">Карточек нет.</p> : null}
+          {!visible.length ? <p className="px-2 py-3 text-xs text-[var(--muted)]">Карточек нет.</p> : null}
         </div>
       </div>
 
@@ -321,7 +321,7 @@ export function PreparationGuideEditor() {
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Сохранить
           </button>
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-[var(--muted)]">
             Сохранение по ключу: повторная запись обновляет карточку, дубля не будет.
           </span>
         </div>

@@ -188,7 +188,7 @@ export function telegramCategoryClass(category: string | null | undefined) {
   if (category === "homework") return "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)] border-[var(--status-ok-border)]";
   if (category === "material_candidate") return "bg-sky-50 text-sky-700 border-sky-200";
   if (category === "schedule") return "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] border-[var(--status-warn-border)]";
-  return "bg-slate-50 text-slate-600 border-slate-200";
+  return "bg-[var(--surface-muted)] text-[var(--muted)] border-[var(--border)]";
 }
 
 export function telegramHomeworkId(message: TelegramMessageRow): string | null {
@@ -259,7 +259,7 @@ export function telegramDraftHasMissing(missing: string[] | null | undefined): b
 
 export function telegramDraftStatusClass(status: string | null | undefined): string {
   if (status === "confirmed") return "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)] border-[var(--status-ok-border)]";
-  if (status === "rejected") return "bg-slate-100 text-slate-500 border-slate-200";
+  if (status === "rejected") return "bg-[var(--surface-muted)] text-[var(--muted)] border-[var(--border)]";
   return "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] border-[var(--status-warn-border)]";
 }
 

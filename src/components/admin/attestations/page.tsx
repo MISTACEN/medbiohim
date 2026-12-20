@@ -15,7 +15,7 @@ export default function AdminAttestationsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-16">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-900">
+        <Link href="/admin" className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--muted)] hover:text-[var(--text)]">
           <ArrowLeft className="h-4 w-4" /> В центр управления
         </Link>
         <button
@@ -32,7 +32,7 @@ export default function AdminAttestationsPage() {
           <ClipboardList className="h-4 w-4" /> Конструктор
         </div>
         <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight">Аттестации</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Коллоквиум, экзамен, зачёт, тест или контрольная по любому предмету. Этапы, теория, тесты с проверкой и задачи с эталоном.
         </p>
       </header>

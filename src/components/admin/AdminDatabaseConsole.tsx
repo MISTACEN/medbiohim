@@ -470,8 +470,8 @@ export default function AdminDatabaseConsole() {
         <aside className="card h-fit p-3">
           <div className="flex items-center justify-between gap-2 px-2 pb-3">
             <div>
-              <div className="text-xs font-bold uppercase tracking-wide text-slate-400">Подключения</div>
-              <div className="text-sm font-semibold text-slate-900">{connections.length} профиля</div>
+              <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Подключения</div>
+              <div className="text-sm font-semibold text-[var(--text)]">{connections.length} профиля</div>
             </div>
             <button type="button" onClick={startNewConnection} className="rounded-xl border bg-white p-2 text-indigo-600" title="Новое подключение">
               <Plus className="h-4 w-4" />
@@ -485,14 +485,14 @@ export default function AdminDatabaseConsole() {
                   type="button"
                   key={connection.id}
                   onClick={() => setSelectedId(connection.id)}
-                  className={"w-full rounded-xl border px-3 py-3 text-left transition " + (selectedId === connection.id ? "border-indigo-300 bg-indigo-50" : "border-transparent hover:border-slate-200 hover:bg-slate-50")}
+                  className={"w-full rounded-xl border px-3 py-3 text-left transition " + (selectedId === connection.id ? "border-indigo-300 bg-indigo-50" : "border-transparent hover:border-[var(--border)] hover:bg-[var(--surface-muted)]")}
                 >
                   <div className="flex items-center gap-2">
                     {connection.driver === "mysql" ? <Server className="h-4 w-4 text-orange-500" /> : <Database className="h-4 w-4 text-indigo-500" />}
                     <span className="min-w-0 flex-1 truncate text-sm font-bold">{connection.label}</span>
                   </div>
-                  <div className="mt-1 truncate text-[11px] text-slate-500">{connection.host}{connection.port ? ":" + connection.port : ""} · {connection.database_name}</div>
-                  <div className={"mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold " + (status.good ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-slate-100 text-slate-500")}>
+                  <div className="mt-1 truncate text-[11px] text-[var(--muted)]">{connection.host}{connection.port ? ":" + connection.port : ""} · {connection.database_name}</div>
+                  <div className={"mt-2 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold " + (status.good ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-[var(--surface-muted)] text-[var(--muted)]")}>
                     {status.good ? <CheckCircle2 className="h-3 w-3" /> : <XCircle className="h-3 w-3" />}
                     {status.text}
                   </div>
@@ -510,7 +510,7 @@ export default function AdminDatabaseConsole() {
                   <Database className="h-5 w-5 text-indigo-600" />
                   <h2 className="text-lg font-extrabold">Управление базой данных</h2>
                 </div>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   {currentConnection?.label || "Подключение"} · {currentConnection?.driver?.toUpperCase() || ""}
                   {currentConnection?.host ? " · " + currentConnection.host : ""}
                   {currentConnection?.port ? ":" + currentConnection.port : ""}
@@ -540,7 +540,7 @@ export default function AdminDatabaseConsole() {
                   key={id}
                   type="button"
                   onClick={() => setMode(id)}
-                  className={"inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold " + (mode === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700")}
+                  className={"inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold " + (mode === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-[var(--border)] bg-white text-[var(--text)]")}
                 >
                   <Icon className="h-4 w-4" />
                   {label}
@@ -555,7 +555,7 @@ export default function AdminDatabaseConsole() {
             currentConnection?.builtin ? (
               <section className="card p-5">
                 <h3 className="font-bold">Основная БД</h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   Основная база данных MEDBIOHIM. Реквизиты подключения хранятся только на сервере и намеренно не редактируются из браузера.
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -578,13 +578,13 @@ export default function AdminDatabaseConsole() {
 
           {mode === "data" ? (
             <section className="card overflow-hidden">
-              <div className="border-b bg-slate-50 p-4">
+              <div className="border-b bg-[var(--surface-muted)] p-4">
                 <div className="flex flex-wrap gap-2">
-                  <select value={table} onChange={(e) => setTable(e.target.value)} className="min-w-[240px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+                  <select value={table} onChange={(e) => setTable(e.target.value)} className="min-w-[240px] flex-1 rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm">
                     <option value="">Выберите таблицу</option>
                     {tables.map((item) => <option key={item.table_name} value={item.table_name}>{item.table_name} {item.estimated_rows != null ? "· " + Number(item.estimated_rows).toLocaleString("ru-RU") : ""}</option>)}
                   </select>
-                  <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Поиск по строкам…" className="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm" />
+                  <input value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} placeholder="Поиск по строкам…" className="min-w-[220px] flex-1 rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm" />
                   <button type="button" className="btn-secondary inline-flex items-center gap-2" onClick={() => void loadTableData()} disabled={!table || busy}>
                     <RefreshCw className="h-4 w-4" /> Обновить
                   </button>
@@ -596,21 +596,21 @@ export default function AdminDatabaseConsole() {
                   </button>
                 </div>
                 {table ? (
-                  <div className="mt-3 text-xs text-slate-500">
+                  <div className="mt-3 text-xs text-[var(--muted)]">
                     Таблица: <b>{table}</b> · PK: <b>{pks.length ? pks.join(" + ") : "нет"}</b> · показано {rows.length}
                   </div>
                 ) : null}
               </div>
 
               {busy && !rows.length ? (
-                <div className="flex min-h-[280px] items-center justify-center text-sm text-slate-500"><Loader2 className="mr-2 h-5 w-5 animate-spin" />Загрузка данных…</div>
+                <div className="flex min-h-[280px] items-center justify-center text-sm text-[var(--muted)]"><Loader2 className="mr-2 h-5 w-5 animate-spin" />Загрузка данных…</div>
               ) : table && rows.length ? (
                 <div className="overflow-auto">
                   <table className="min-w-full text-xs">
-                    <thead className="sticky top-0 z-10 bg-slate-100">
+                    <thead className="sticky top-0 z-10 bg-[var(--surface-muted)]">
                       <tr>
                         {columns.map((column) => <th key={column.column_name} className="whitespace-nowrap border-b border-r px-3 py-2 text-left">{column.column_name}{column.is_primary_key ? <span className="ml-1 text-indigo-500">PK</span> : null}</th>)}
-                        <th className="sticky right-0 border-b bg-slate-100 px-3">Действия</th>
+                        <th className="sticky right-0 border-b bg-[var(--surface-muted)] px-3">Действия</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -622,7 +622,7 @@ export default function AdminDatabaseConsole() {
                                 disabled={column.is_primary_key}
                                 value={display(row[column.column_name])}
                                 onChange={(e) => setCell(index, column.column_name, e.target.value)}
-                                className="min-h-9 min-w-[150px] resize-y bg-transparent px-3 py-2 outline-none focus:bg-indigo-50 disabled:text-slate-400"
+                                className="min-h-9 min-w-[150px] resize-y bg-transparent px-3 py-2 outline-none focus:bg-indigo-50 disabled:text-[var(--muted)]"
                               />
                             </td>
                           ))}
@@ -640,12 +640,12 @@ export default function AdminDatabaseConsole() {
                   </table>
                 </div>
               ) : table ? (
-                <div className="p-10 text-center text-sm text-slate-500">Строк нет или поиск ничего не нашёл.</div>
+                <div className="p-10 text-center text-sm text-[var(--muted)]">Строк нет или поиск ничего не нашёл.</div>
               ) : (
-                <div className="p-10 text-center text-sm text-slate-500">Выберите таблицу.</div>
+                <div className="p-10 text-center text-sm text-[var(--muted)]">Выберите таблицу.</div>
               )}
 
-              <div className="flex items-center justify-between gap-3 border-t bg-slate-50 px-4 py-3 text-xs">
+              <div className="flex items-center justify-between gap-3 border-t bg-[var(--surface-muted)] px-4 py-3 text-xs">
                 <span>Страница {page} · шаг {pageSize}</span>
                 <div className="flex gap-2">
                   <button type="button" className="rounded-xl border bg-white px-3 py-1.5" disabled={page <= 1 || busy} onClick={() => setPage((value) => Math.max(1, value - 1))}>Назад</button>
@@ -657,16 +657,16 @@ export default function AdminDatabaseConsole() {
 
           {mode === "schema" ? (
             <section className="card overflow-hidden">
-              <div className="border-b bg-slate-50 px-4 py-3">
-                <select value={table} onChange={(e) => setTable(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+              <div className="border-b bg-[var(--surface-muted)] px-4 py-3">
+                <select value={table} onChange={(e) => setTable(e.target.value)} className="rounded-xl border border-[var(--border)] bg-white px-3 py-2 text-sm">
                   {tables.map((item) => <option key={item.table_name} value={item.table_name}>{item.table_name}</option>)}
                 </select>
               </div>
-              {schemaBusy ? <div className="p-10 text-center text-sm text-slate-500"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div> : (
+              {schemaBusy ? <div className="p-10 text-center text-sm text-[var(--muted)]"><Loader2 className="mx-auto h-5 w-5 animate-spin" /></div> : (
                 <div className="overflow-auto">
                   <table className="min-w-full text-sm">
-                    <thead className="bg-slate-100 text-xs"><tr><th className="px-3 py-2 text-left">Колонка</th><th className="px-3 py-2 text-left">Тип</th><th className="px-3 py-2 text-left">NULL</th><th className="px-3 py-2 text-left">По умолчанию</th><th className="px-3 py-2 text-left">Ключ</th></tr></thead>
-                    <tbody>{columns.map((column) => <tr key={column.column_name} className="border-t"><td className="px-3 py-2 font-semibold">{column.column_name}</td><td className="px-3 py-2 text-slate-600">{column.data_type} {column.udt_name && column.udt_name !== column.data_type ? "· " + column.udt_name : ""}</td><td className="px-3 py-2">{column.is_nullable}</td><td className="px-3 py-2 text-xs text-slate-500">{column.column_default || "—"}</td><td className="px-3 py-2">{column.is_primary_key ? <span className="rounded-full bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-700">PRIMARY KEY</span> : "—"}</td></tr>)}</tbody>
+                    <thead className="bg-[var(--surface-muted)] text-xs"><tr><th className="px-3 py-2 text-left">Колонка</th><th className="px-3 py-2 text-left">Тип</th><th className="px-3 py-2 text-left">NULL</th><th className="px-3 py-2 text-left">По умолчанию</th><th className="px-3 py-2 text-left">Ключ</th></tr></thead>
+                    <tbody>{columns.map((column) => <tr key={column.column_name} className="border-t"><td className="px-3 py-2 font-semibold">{column.column_name}</td><td className="px-3 py-2 text-[var(--muted)]">{column.data_type} {column.udt_name && column.udt_name !== column.data_type ? "· " + column.udt_name : ""}</td><td className="px-3 py-2">{column.is_nullable}</td><td className="px-3 py-2 text-xs text-[var(--muted)]">{column.column_default || "—"}</td><td className="px-3 py-2">{column.is_primary_key ? <span className="rounded-full bg-indigo-50 px-2 py-1 text-xs font-bold text-indigo-700">PRIMARY KEY</span> : "—"}</td></tr>)}</tbody>
                   </table>
                 </div>
               )}
@@ -678,7 +678,7 @@ export default function AdminDatabaseConsole() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-bold">SQL Editor</h3>
-                  <p className="text-xs text-slate-500">Один оператор за запуск. SELECT/EXPLAIN/SHOW выполняются сразу; изменение схемы или данных требует подтверждения.</p>
+                  <p className="text-xs text-[var(--muted)]">Один оператор за запуск. SELECT/EXPLAIN/SHOW выполняются сразу; изменение схемы или данных требует подтверждения.</p>
                 </div>
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--status-critical-fg)]">
                   <input type="checkbox" checked={confirmDanger} onChange={(e) => setConfirmDanger(e.target.checked)} />
@@ -692,7 +692,7 @@ export default function AdminDatabaseConsole() {
                   <button type="button" className="font-semibold text-[var(--status-critical-fg)]" onClick={() => { clearDraft(SQL_DRAFT_KEY); setSqlDraftOffer(null); }}>Удалить</button>
                 </div>
               )}
-              <textarea value={sql} onChange={(e) => setSql(e.target.value)} className="mt-3 min-h-[260px] w-full rounded-2xl border border-slate-200 bg-slate-950 p-4 font-mono text-sm text-white outline-none" spellCheck={false} />
+              <textarea value={sql} onChange={(e) => setSql(e.target.value)} className="mt-3 min-h-[260px] w-full rounded-2xl border border-[var(--border)] bg-slate-950 p-4 font-mono text-sm text-white outline-none" spellCheck={false} />
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" className="btn-primary inline-flex items-center gap-2" onClick={() => void runSql()} disabled={busy || !sql.trim()}>
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
@@ -703,10 +703,10 @@ export default function AdminDatabaseConsole() {
               </div>
               {sqlResult ? (
                 <div className="mt-4 overflow-auto rounded-2xl border">
-                  <div className="border-b bg-slate-50 px-3 py-2 text-xs text-slate-500">Результат: {sqlResult.command} · строк {sqlResult.row_count}{sqlResult.affected_rows != null ? " · изменено " + sqlResult.affected_rows : ""}</div>
+                  <div className="border-b bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--muted)]">Результат: {sqlResult.command} · строк {sqlResult.row_count}{sqlResult.affected_rows != null ? " · изменено " + sqlResult.affected_rows : ""}</div>
                   {sqlResult.columns?.length ? (
-                    <table className="min-w-full text-xs"><thead className="bg-slate-100"><tr>{sqlResult.columns.map((name: string) => <th key={name} className="whitespace-nowrap border-b px-3 py-2 text-left">{name}</th>)}</tr></thead><tbody>{(sqlResult.rows || []).map((row: RowData, index: number) => <tr key={index} className="border-t">{sqlResult.columns.map((name: string) => <td key={name} className="max-w-[420px] border-r px-3 py-2 align-top whitespace-pre-wrap">{display(row[name])}</td>)}</tr>)}</tbody></table>
-                  ) : <div className="p-4 text-sm text-slate-600">Команда выполнена.</div>}
+                    <table className="min-w-full text-xs"><thead className="bg-[var(--surface-muted)]"><tr>{sqlResult.columns.map((name: string) => <th key={name} className="whitespace-nowrap border-b px-3 py-2 text-left">{name}</th>)}</tr></thead><tbody>{(sqlResult.rows || []).map((row: RowData, index: number) => <tr key={index} className="border-t">{sqlResult.columns.map((name: string) => <td key={name} className="max-w-[420px] border-r px-3 py-2 align-top whitespace-pre-wrap">{display(row[name])}</td>)}</tr>)}</tbody></table>
+                  ) : <div className="p-4 text-sm text-[var(--muted)]">Команда выполнена.</div>}
                 </div>
               ) : null}
             </section>
@@ -717,7 +717,7 @@ export default function AdminDatabaseConsole() {
       {showNew ? (
         <div className="fixed inset-0 z-[100] bg-slate-950/60 p-3 backdrop-blur-sm" onMouseDown={() => setShowNew(false)}>
           <div className="mx-auto mt-[8vh] max-w-3xl rounded-2xl bg-white p-5 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
-            <div className="flex items-start justify-between gap-3"><div><h3 className="text-lg font-extrabold">Добавить строку</h3><p className="text-xs text-slate-500">JSON-объект. Поля с DEFAULT можно не передавать.</p></div><button type="button" className="rounded-xl p-2 hover:bg-slate-100" aria-label="Закрыть окно добавления строки" onClick={() => setShowNew(false)}><XCircle className="h-5 w-5" aria-hidden="true" /></button></div>
+            <div className="flex items-start justify-between gap-3"><div><h3 className="text-lg font-extrabold">Добавить строку</h3><p className="text-xs text-[var(--muted)]">JSON-объект. Поля с DEFAULT можно не передавать.</p></div><button type="button" className="rounded-xl p-2 hover:bg-[var(--surface-muted)]" aria-label="Закрыть окно добавления строки" onClick={() => setShowNew(false)}><XCircle className="h-5 w-5" aria-hidden="true" /></button></div>
             <textarea value={newJson} onChange={(e) => setNewJson(e.target.value)} className="mt-4 min-h-[260px] w-full rounded-2xl border bg-slate-950 p-4 font-mono text-sm text-white" spellCheck={false} />
             <div className="mt-3 flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={() => setShowNew(false)}>Отмена</button><button type="button" className="btn-primary" onClick={() => void insertRow()} disabled={busy}>Добавить</button></div>
           </div>
@@ -729,7 +729,7 @@ export default function AdminDatabaseConsole() {
 }
 
 function Info({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl border bg-slate-50 p-3"><div className="text-[11px] uppercase tracking-wide text-slate-400">{label}</div><div className="mt-1 text-sm font-semibold text-slate-800">{value}</div></div>;
+  return <div className="rounded-xl border bg-[var(--surface-muted)] p-3"><div className="text-[11px] uppercase tracking-wide text-[var(--muted)]">{label}</div><div className="mt-1 text-sm font-semibold text-[var(--text)]">{value}</div></div>;
 }
 
 function ConnectionPanel({
@@ -752,11 +752,11 @@ function ConnectionPanel({
     <section className="card p-5">
       <div className="flex items-start gap-3">
         <Settings2 className="mt-0.5 h-5 w-5 text-indigo-600" />
-        <div><h3 className="font-bold">{isNew ? "Новое подключение" : "Настройка подключения"}</h3><p className="mt-1 text-sm text-slate-500">Пароль никогда не показывается обратно в браузер. Пустой пароль при редактировании сохраняет ранее сохранённый секрет.</p></div>
+        <div><h3 className="font-bold">{isNew ? "Новое подключение" : "Настройка подключения"}</h3><p className="mt-1 text-sm text-[var(--muted)]">Пароль никогда не показывается обратно в браузер. Пустой пароль при редактировании сохраняет ранее сохранённый секрет.</p></div>
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <label className="text-sm font-semibold">Название<input value={draft.label || ""} onChange={(e) => set("label", e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
-        <label className="text-sm font-semibold">ID / slug<input value={draft.slug || ""} onChange={(e) => set("slug", e.target.value)} disabled={!isNew} className="mt-1 w-full rounded-xl border px-3 py-2 disabled:bg-slate-100" /></label>
+        <label className="text-sm font-semibold">ID / slug<input value={draft.slug || ""} onChange={(e) => set("slug", e.target.value)} disabled={!isNew} className="mt-1 w-full rounded-xl border px-3 py-2 disabled:bg-[var(--surface-muted)]" /></label>
         <label className="text-sm font-semibold">Драйвер<select value={draft.driver || "pgsql"} onChange={(e) => set("driver", e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="pgsql">PostgreSQL</option><option value="mysql">MySQL 8</option></select></label>
         <label className="text-sm font-semibold">Хост<input value={draft.host || ""} onChange={(e) => set("host", e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
         <label className="text-sm font-semibold">Порт<input type="number" value={draft.port || ""} onChange={(e) => set("port", e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
@@ -765,7 +765,7 @@ function ConnectionPanel({
         <label className="text-sm font-semibold">Пароль<input type="password" value={draft.password || ""} onChange={(e) => set("password", e.target.value)} placeholder={isNew ? "Введите пароль" : draft.password_configured === "true" ? "••••••••  сохранён" : "Введите пароль"} className="mt-1 w-full rounded-xl border px-3 py-2" autoComplete="new-password" /></label>
         {draft.driver === "pgsql" ? <label className="text-sm font-semibold">SSL mode<select value={draft.sslmode || "require"} onChange={(e) => set("sslmode", e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="require">require</option><option value="prefer">prefer</option><option value="disable">disable</option></select></label> : null}
         <label className="text-sm font-semibold">Кодировка<input value={draft.charset || (draft.driver === "pgsql" ? "UTF8" : "utf8mb4")} onChange={(e) => set("charset", e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2" /></label>
-        <label className="flex items-end gap-2 rounded-xl border bg-slate-50 px-3 py-2 text-sm font-semibold"><input type="checkbox" checked={draft.enabled !== "false"} onChange={(e) => set("enabled", e.target.checked ? "true" : "false")} /> Подключение активно</label>
+        <label className="flex items-end gap-2 rounded-xl border bg-[var(--surface-muted)] px-3 py-2 text-sm font-semibold"><input type="checkbox" checked={draft.enabled !== "false"} onChange={(e) => set("enabled", e.target.checked ? "true" : "false")} /> Подключение активно</label>
       </div>
       <div className="mt-4 rounded-2xl border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] p-3 text-xs leading-5 text-[var(--status-warn-fg)]">
         Для сохранения пароля backend использует server-side DB_CREDENTIALS_KEY. В репозитории секретов нет; пароль сохраняется только в зашифрованном виде.

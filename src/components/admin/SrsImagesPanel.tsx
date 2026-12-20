@@ -76,18 +76,18 @@ export function SrsImagesPanel() {
       ) : null}
 
       {loading ? (
-        <div className="card flex items-center justify-center p-12 text-slate-400">
+        <div className="card flex items-center justify-center p-12 text-[var(--muted)]">
           <Loader2 className="h-6 w-6 animate-spin mr-2" /> Загрузка карточек…
         </div>
       ) : cards.length === 0 ? (
         <div className="card text-center py-12 space-y-2">
           <CheckCircle2 className="h-12 w-12 text-[var(--success)] mx-auto" />
-          <h2 className="text-lg font-bold text-slate-900">Все карточки с фото</h2>
-          <p className="text-sm text-slate-500">Нет SRS-карточек, нуждающихся в привязке изображений.</p>
+          <h2 className="text-lg font-bold text-[var(--text)]">Все карточки с фото</h2>
+          <p className="text-sm text-[var(--muted)]">Нет SRS-карточек, нуждающихся в привязке изображений.</p>
         </div>
       ) : (
         <div className="space-y-4">
-          <p className="text-sm font-semibold text-slate-600">
+          <p className="text-sm font-semibold text-[var(--muted)]">
             Карточек без фото: {cards.length}
           </p>
           {cards.map((card) => {
@@ -101,15 +101,15 @@ export function SrsImagesPanel() {
                     <span className="badge inline-block mb-1 text-xs font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">
                       {card.subject_slug || "общая"} {card.topic ? `· ${card.topic}` : ""}
                     </span>
-                    <h3 className="text-sm font-bold text-slate-900">{card.front}</h3>
-                    <p className="text-xs text-slate-600 mt-1">Ответ: <strong className="text-slate-800">{card.back}</strong> {card.source_key ? `(ключ: ${card.source_key})` : ""}</p>
+                    <h3 className="text-sm font-bold text-[var(--text)]">{card.front}</h3>
+                    <p className="text-xs text-[var(--muted)] mt-1">Ответ: <strong className="text-[var(--text)]">{card.back}</strong> {card.source_key ? `(ключ: ${card.source_key})` : ""}</p>
                   </div>
                 </div>
 
                 <div className="space-y-2 border-t border-[var(--border)] pt-3">
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1">
-                      <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+                      <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-[var(--muted)]" />
                       <input
                         value={searchByCard[card.id] ?? ""}
                         onChange={(e) => setSearchByCard({ ...searchByCard, [card.id]: e.target.value })}
@@ -129,8 +129,8 @@ export function SrsImagesPanel() {
                         className="group relative flex flex-col items-center rounded-xl border border-[var(--border)] p-2 text-left hover:border-indigo-400 hover:bg-indigo-50/50 transition disabled:opacity-50"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img loading="lazy" decoding="async" src={prep.image_url} alt={prep.name} className="h-20 w-full rounded-xl object-cover bg-slate-100" />
-                        <span className="mt-1.5 text-[11px] font-semibold text-slate-800 line-clamp-2 w-full text-center">
+                        <img loading="lazy" decoding="async" src={prep.image_url} alt={prep.name} className="h-20 w-full rounded-xl object-cover bg-[var(--surface-muted)]" />
+                        <span className="mt-1.5 text-[11px] font-semibold text-[var(--text)] line-clamp-2 w-full text-center">
                           {prep.name}
                         </span>
                         {busyId === card.id ? (
@@ -141,7 +141,7 @@ export function SrsImagesPanel() {
                       </button>
                     ))}
                     {!candidates.length ? (
-                      <p className="col-span-full py-4 text-center text-xs text-slate-400">Препараты не найдены.</p>
+                      <p className="col-span-full py-4 text-center text-xs text-[var(--muted)]">Препараты не найдены.</p>
                     ) : null}
                   </div>
                 </div>

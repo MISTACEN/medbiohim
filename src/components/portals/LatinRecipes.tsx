@@ -37,7 +37,7 @@ export default function LatinRecipes({ embedded = false }: { embedded?: boolean 
   if (error) return <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>;
   if (!data) {
     return (
-      <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+      <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
         <Loader2 className="size-4 animate-spin" /> Загружаем рецепты…
       </div>
     );
@@ -49,11 +49,11 @@ export default function LatinRecipes({ embedded = false }: { embedded?: boolean 
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <Languages className="size-5 text-indigo-500" /> {data.subject}
         </h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Все 100 рецептов с латинскими формулировками: сборы, мази, настойки, инъекции, свечи, плёнки и химические элементы.
         </p>
         <div className="relative mt-3">
-          <Search className="absolute left-2.5 top-2.5 size-4 text-slate-400" />
+          <Search className="absolute left-2.5 top-2.5 size-4 text-[var(--muted)]" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -67,7 +67,7 @@ export default function LatinRecipes({ embedded = false }: { embedded?: boolean 
             onClick={() => setGroup("")}
             className={
               "rounded-full px-2.5 py-1 text-xs font-semibold " +
-              (!group ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:bg-slate-100")
+              (!group ? "bg-indigo-100 text-indigo-700" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             Все ({data.recipes.length})
@@ -81,7 +81,7 @@ export default function LatinRecipes({ embedded = false }: { embedded?: boolean 
                 onClick={() => setGroup(g.id === group ? "" : g.id)}
                 className={
                   "rounded-full px-2.5 py-1 text-xs font-semibold " +
-                  (group === g.id ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:bg-slate-100")
+                  (group === g.id ? "bg-indigo-100 text-indigo-700" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")
                 }
               >
                 {g.label} ({count})
@@ -92,7 +92,7 @@ export default function LatinRecipes({ embedded = false }: { embedded?: boolean 
       </section>
 
       {!embedded && filtered.length === 0 && (
-        <div className="card p-5 text-sm text-slate-500">Ничего не найдено.</div>
+        <div className="card p-5 text-sm text-[var(--muted)]">Ничего не найдено.</div>
       )}
 
       {/* Номера рецептов повторяются между наборами (82–84 есть и в химических
@@ -100,11 +100,11 @@ export default function LatinRecipes({ embedded = false }: { embedded?: boolean 
       <div className="grid gap-3 sm:grid-cols-2">
         {filtered.map((r) => (
           <article key={`${r.group}-${r.num}`} className="card p-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
+            <div className="flex items-center justify-between text-xs text-[var(--muted)]">
               <span className="font-bold uppercase tracking-wide">№ {r.num} · {labelOf(r.group)}</span>
               {r.isNew && <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-bold text-indigo-600">новый</span>}
             </div>
-            <div className="mt-2 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 font-mono text-[13px] leading-relaxed text-slate-700">
+            <div className="mt-2 whitespace-pre-wrap rounded-xl bg-[var(--surface-muted)] p-3 font-mono text-[13px] leading-relaxed text-[var(--text)]">
               {r.lines.join("\n")}
             </div>
           </article>

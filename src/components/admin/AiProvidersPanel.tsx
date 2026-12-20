@@ -368,7 +368,7 @@ export function AiProvidersPanel() {
         <>
           <section className="card flex flex-wrap items-start justify-between gap-4" aria-label="Сводка доступности">
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                 Доступно провайдеров
               </div>
               <div className="mt-1 flex items-baseline gap-2">
@@ -426,7 +426,7 @@ export function AiProvidersPanel() {
                   ИИ-провайдеры: настроен ли ключ, доступен ли сейчас, модель и причина недоступности
                 </caption>
                 <thead>
-                  <tr className="text-xs uppercase tracking-wide text-slate-400">
+                  <tr className="text-xs uppercase tracking-wide text-[var(--muted)]">
                     <th scope="col" className="px-4 py-3 font-semibold">Провайдер</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Ключ настроен</th>
                     <th scope="col" className="px-4 py-3 font-semibold">Доступен сейчас</th>
@@ -441,7 +441,7 @@ export function AiProvidersPanel() {
                       <tr key={row.id} className="border-t border-[var(--border)] align-top" data-testid={`provider-${row.id}`}>
                         <td className="px-4 py-3">
                           <div className="font-semibold text-[var(--text)]">{row.label}</div>
-                          <div className="font-mono text-[11px] text-slate-400">{row.id}</div>
+                          <div className="font-mono text-[11px] text-[var(--muted)]">{row.id}</div>
                         </td>
                         <td className="px-4 py-3">
                           <span className={row.configured ? "badge-success" : "badge-neutral"}>
@@ -477,9 +477,9 @@ export function AiProvidersPanel() {
                       <span className={badge.className}>{badge.label}</span>
                     </div>
                     <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
-                      <dt className="text-slate-400">Ключ</dt>
+                      <dt className="text-[var(--muted)]">Ключ</dt>
                       <dd className="text-[var(--text)]">{row.configured ? "есть" : "нет"}</dd>
-                      <dt className="text-slate-400">Модель</dt>
+                      <dt className="text-[var(--muted)]">Модель</dt>
                       <dd className="truncate font-mono text-[var(--text)]" title={row.model || ""}>
                         {row.model || "—"}
                       </dd>

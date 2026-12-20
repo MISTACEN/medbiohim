@@ -166,7 +166,7 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
   return (
     <div className="space-y-1 px-1 pt-1">
       <div className="relative">
-        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
         <input
           ref={inputRef}
           type="search"
@@ -180,7 +180,7 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
           }}
           placeholder="Поиск по разделам…"
           aria-label="Поиск по разделам админ-панели"
-          className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-8 text-sm text-slate-700 placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="w-full rounded-xl border border-[var(--border)] bg-white py-1.5 pl-8 pr-8 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
         />
         {query && (
           <button
@@ -190,7 +190,7 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
               setQuery("");
               inputRef.current?.focus();
             }}
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-xl p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-xl p-1 text-[var(--muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--muted)]"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -199,7 +199,7 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
 
       {visible.length > 0 && (
         <div data-testid={normalize(query) ? "admin-search-results" : "admin-search-recent"}>
-          <div className="flex items-center gap-1 px-2 pb-0.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="flex items-center gap-1 px-2 pb-0.5 pt-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
             {normalize(query) ? (
               <>Найдено: {hits.length}</>
             ) : (
@@ -215,11 +215,11 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
                 key={item.href}
                 href={item.href}
                 title={item.desc}
-                className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-semibold text-[var(--muted)] hover:bg-[var(--surface-muted)]"
               >
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                <span className="shrink-0 text-[11px] font-normal text-slate-400">{sectionTitle}</span>
+                <span className="shrink-0 text-[11px] font-normal text-[var(--muted)]">{sectionTitle}</span>
               </Link>
             );
           })}
@@ -227,7 +227,7 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
       )}
 
       {!visible.length && normalize(query) && (
-        <p className="px-2 py-1.5 text-xs text-slate-500" role="status">
+        <p className="px-2 py-1.5 text-xs text-[var(--muted)]" role="status">
           Ничего не найдено
         </p>
       )}

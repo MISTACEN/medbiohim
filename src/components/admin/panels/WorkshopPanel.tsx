@@ -21,10 +21,10 @@ export function WorkshopPanel() {
 
   // Пока роли не загрузились, это загрузка, а не отказ в доступе (P-104).
   if (!authReady) {
-    return <div className="card p-8 text-center text-sm text-slate-600">Проверяем доступ…</div>;
+    return <div className="card p-8 text-center text-sm text-[var(--muted)]">Проверяем доступ…</div>;
   }
   if (!canModerate) {
-    return <div className="card p-8 text-center text-sm text-slate-600">Раздел доступен модераторам и администраторам.</div>;
+    return <div className="card p-8 text-center text-sm text-[var(--muted)]">Раздел доступен модераторам и администраторам.</div>;
   }
 
   return (
@@ -48,7 +48,7 @@ export function WorkshopPanel() {
             {settings.moderation_mode === "manual" ? "Ручная проверка" : "Открытая публикация"}
           </span>
         </div>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-[var(--muted)]">
           Открытая публикация удобна по умолчанию. Ручной режим включайте, если появились материалы с чужими данными
           или дубли: тогда каждый новый материал ждёт проверки.
         </p>
@@ -61,11 +61,11 @@ export function WorkshopPanel() {
               Ручная проверка
             </button>
           </div>
-        ) : <p className="text-xs text-slate-500">Переключать режим может только администратор.</p>}
+        ) : <p className="text-xs text-[var(--muted)]">Переключать режим может только администратор.</p>}
       </section>
 
       {loading ? (
-        <div className="card flex items-center gap-2 p-6 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Загружаем очередь…</div>
+        <div className="card flex items-center gap-2 p-6 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" />Загружаем очередь…</div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           <WorkshopQueue

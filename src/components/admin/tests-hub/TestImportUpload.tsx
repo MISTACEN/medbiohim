@@ -32,8 +32,8 @@ export function TestImportUpload({ page }: { page: TestImportController }) {
           className="card border-2 border-dashed border-indigo-200 bg-indigo-50/50 p-12 text-center hover:border-indigo-300 transition-colors"
         >
           <Upload className="mx-auto mb-4 h-16 w-16 text-indigo-400" />
-          <h3 className="text-lg font-semibold text-slate-700">Загрузить тест из DOCX</h3>
-          <p className="mt-2 text-sm text-slate-500">
+          <h3 className="text-lg font-semibold text-[var(--text)]">Загрузить тест из DOCX</h3>
+          <p className="mt-2 text-sm text-[var(--muted)]">
             Перетащите файл сюда или нажмите кнопку ниже
           </p>
           <label className={`btn-primary mt-6 inline-flex cursor-pointer ${loading ? "pointer-events-none opacity-50" : ""}`}>
@@ -46,13 +46,13 @@ export function TestImportUpload({ page }: { page: TestImportController }) {
             />
           </label>
           <div className="mt-8 rounded-xl bg-white p-4 text-left">
-            <h4 className="font-semibold text-slate-700">Формат файла:</h4>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600">
+            <h4 className="font-semibold text-[var(--text)]">Формат файла:</h4>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[var(--muted)]">
               <li><b>Вопросы</b> начинаются с цифры и точки: <code>1. Текст вопроса</code></li>
               <li><b>Правильный ответ</b> помечается <code>@1.</code>, <code>@2.</code> и т.д.</li>
               <li><b>Неправильные ответы</b> помечаются <code>#1.</code>, <code>#2.</code></li>
             </ul>
-            <div className="mt-3 rounded bg-slate-100 p-3 text-xs">
+            <div className="mt-3 rounded bg-[var(--surface-muted)] p-3 text-xs">
               <pre className="whitespace-pre-wrap">{`1. Какой символ используется для правильного ответа?
 @1. Правильный вариант
 #2. Неправильный вариант

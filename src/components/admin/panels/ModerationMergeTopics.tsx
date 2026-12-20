@@ -28,7 +28,7 @@ export function ModerationMergeTopics({
         <button type="button" onClick={onApply} disabled={busy === "merge"} className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm font-semibold">Объединить</button>
       </div>
       {merge.preview && (
-        <p className="rounded-xl bg-slate-50 p-3 text-sm">Переместится тестов: <b>{merge.preview.tests}</b>, вопросов: <b>{merge.preview.questions}</b>. Исходная тема уйдёт в архив.</p>
+        <p className="rounded-xl bg-[var(--surface-muted)] p-3 text-sm">Переместится тестов: <b>{merge.preview.tests}</b>, вопросов: <b>{merge.preview.questions}</b>. Исходная тема уйдёт в архив.</p>
       )}
     </section>
   );

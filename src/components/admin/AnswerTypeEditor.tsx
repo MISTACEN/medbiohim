@@ -120,7 +120,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
     onSaved?.();
   }
 
-  if (!question) return <p className="text-sm text-slate-500">Выберите вопрос слева.</p>;
+  if (!question) return <p className="text-sm text-[var(--muted)]">Выберите вопрос слева.</p>;
 
   // У-804: то, что сейчас в форме, — чтобы панель версий показала diff правок до сохранения.
   const pendingSnapshot = {
@@ -134,7 +134,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-700">{String(question.text).replace(/<[^>]*>/g, " ")}</p>
+      <p className="text-sm text-[var(--text)]">{String(question.text).replace(/<[^>]*>/g, " ")}</p>
 
       <label className="block text-sm font-semibold">Тип ответа
         <select value={type} onChange={(event) => setType(event.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--border)] px-3" data-testid="answer-type">
@@ -167,7 +167,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
         </label>
       )}
 
-      {isSingleChoice(type) && <p className="text-sm text-slate-500">Варианты и эталон не меняются — здесь только тип.</p>}
+      {isSingleChoice(type) && <p className="text-sm text-[var(--muted)]">Варианты и эталон не меняются — здесь только тип.</p>}
 
       <label className="block text-sm font-semibold">Причина правки (в журнал версий)
         <input
@@ -180,7 +180,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
         />
       </label>
 
-      {note && <p className="text-sm text-slate-700">{note}</p>}
+      {note && <p className="text-sm text-[var(--text)]">{note}</p>}
 
       <button type="button" onClick={() => void save()} disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50" data-testid="save-answer-type">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Сохранить

@@ -16,7 +16,7 @@ import dynamic from "next/dynamic";
 // подтягиваются только когда вкладка реально выбрана.
 const tabLoading = () => (
   <div className="space-y-3 py-6" aria-label="Загрузка вкладки">
-    <div className="h-9 w-48 animate-pulse rounded-xl bg-slate-200" />
+    <div className="h-9 w-48 animate-pulse rounded-xl bg-[var(--surface-muted)]" />
     <div className="card h-40 animate-pulse" />
   </div>
 );

@@ -4,6 +4,7 @@ import { Pencil, X } from "lucide-react";
 
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
+import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { QuestionReport } from "@/components/QuestionReport";
 import { correctOf, isMatchQuestionType, keyOf, labelOf, type BankQuestion } from "./model";
@@ -164,7 +165,8 @@ export function BankQuestions({ page }: Props) {
               {showAnswers && q.explanation && (
                 <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 text-sm">
                   <div className="text-xs font-bold uppercase tracking-wide text-[var(--muted)]">Разбор</div>
-                  <ChemRichText text={String(q.explanation)} className="mt-1 space-y-1" />
+                  {/* У-080b: разбор может содержать рисунок `![подпись](адрес)` — общий рендер. */}
+                  <ExplanationBody text={String(q.explanation)} className="mt-1 space-y-1" />
                 </div>
               )}
 

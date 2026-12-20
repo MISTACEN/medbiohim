@@ -85,8 +85,8 @@ export function GroupInvites({ groupId }: { groupId: string }) {
         {items.map((invite) => {
           const active = !invite.revoked_at && (!invite.expires_at || Date.parse(invite.expires_at) > Date.now());
           return (
-            <div key={invite.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-2 text-xs">
-              <span className={"rounded-full px-2 py-0.5 font-semibold " + (active ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-slate-200 text-slate-500")}>
+            <div key={invite.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--surface-muted)] p-2 text-xs">
+              <span className={"rounded-full px-2 py-0.5 font-semibold " + (active ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-[var(--surface-muted)] text-[var(--muted)]")}>
                 {active ? "активна" : "отозвана"}
               </span>
               <code className="min-w-0 flex-1 truncate">{inviteUrl(invite.token)}</code>

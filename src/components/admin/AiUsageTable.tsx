@@ -59,7 +59,7 @@ export function SplitTable({ title, rows, labels, formatters }: { title: string;
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
-            <tr className="text-xs uppercase tracking-wide text-slate-400">
+            <tr className="text-xs uppercase tracking-wide text-[var(--muted)]">
               {["", "Вызовов", "OK", "Ошибки", "Лимит", "Средняя", "p95"].map((h) => (
                 <th key={h} className="px-3 py-2 font-semibold">{h}</th>
               ))}

@@ -84,16 +84,16 @@ export function OpenAnswersReview() {
       {items.map((item) => (
         <div key={item.kind + "-" + item.id} className="card space-y-2 p-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">{item.user_name}</span>
+            <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--text)]">{item.user_name}</span>
             <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">{item.test_title ?? "тест"}</span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">
+            <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[var(--muted)]">
               {item.kind === "attempt" ? "попытка назначения" : "сессия подготовки"}
             </span>
             {item.answered_at && (
               <span className="text-[var(--muted)]">{new Date(item.answered_at).toLocaleString("ru-RU")}</span>
             )}
           </div>
-          <div className="rounded-xl bg-slate-50 p-3 text-sm">
+          <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-sm">
             <div className="font-semibold">{item.question_text}</div>
             {item.etalon && (
               <div className="mt-1 text-xs text-[var(--status-ok-fg)]">Эталон: {item.etalon}</div>

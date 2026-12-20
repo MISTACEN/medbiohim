@@ -43,9 +43,9 @@ export function GroupsPanel() {
       {note && <div className="rounded-xl bg-[var(--status-ok-bg)] px-3 py-2 text-sm text-[var(--status-ok-fg)]">{note}</div>}
 
       {loading ? (
-        <div className="card flex items-center gap-2 p-6 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" />Загружаем…</div>
+        <div className="card flex items-center gap-2 p-6 text-sm text-[var(--muted)]"><Loader2 className="h-4 w-4 animate-spin" />Загружаем…</div>
       ) : !selected ? (
-        <div className="card p-6 text-sm text-slate-500">Групп нет — создайте первую.</div>
+        <div className="card p-6 text-sm text-[var(--muted)]">Групп нет — создайте первую.</div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           <GroupsSettingsSection

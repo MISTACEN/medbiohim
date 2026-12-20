@@ -26,8 +26,8 @@ export function AdminTestBuilder({ page }: { page: AdminTestsController }) {
       <div className="card max-h-[96vh] w-full max-w-6xl overflow-y-auto">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
           <div>
-            <div className="flex items-center gap-2"><CopyPlus className="h-5 w-5 text-indigo-600" /><h2 className="text-xl font-black text-slate-900">Сборщик тестов</h2></div>
-            <p className="mt-1 text-sm text-slate-500">Собери один тест или сразу несколько вариантов из выбранного пула вопросов.</p>
+            <div className="flex items-center gap-2"><CopyPlus className="h-5 w-5 text-indigo-600" /><h2 className="text-xl font-black text-[var(--text)]">Сборщик тестов</h2></div>
+            <p className="mt-1 text-sm text-[var(--muted)]">Собери один тест или сразу несколько вариантов из выбранного пула вопросов.</p>
           </div>
           <button type="button" className="rounded-xl border bg-white p-2" onClick={() => setBuilderOpen(false)} title="Закрыть"><X className="h-4 w-4" /></button>
         </div>
@@ -63,25 +63,25 @@ export function AdminTestBuilder({ page }: { page: AdminTestsController }) {
 
             <section className="rounded-2xl border bg-white p-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <div><div className="text-sm font-black text-slate-900">Пул вопросов</div><div className="text-xs text-slate-500">Выбрано: <b>{selectedCount}</b> · на вариант: <b>{perTest}</b> · вариантов: <b>{variants}</b></div></div>
+                <div><div className="text-sm font-black text-[var(--text)]">Пул вопросов</div><div className="text-xs text-[var(--muted)]">Выбрано: <b>{selectedCount}</b> · на вариант: <b>{perTest}</b> · вариантов: <b>{variants}</b></div></div>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" className="rounded-xl border bg-slate-50 px-3 py-2 text-xs font-bold" onClick={selectVisibleQuestions}>Выбрать показанные</button>
+                  <button type="button" className="rounded-xl border bg-[var(--surface-muted)] px-3 py-2 text-xs font-bold" onClick={selectVisibleQuestions}>Выбрать показанные</button>
                   <button type="button" className="rounded-xl border bg-white px-3 py-2 text-xs font-bold" onClick={clearSelectedQuestions}>Очистить выбор</button>
                 </div>
               </div>
-              <div className="mt-3 flex gap-2"><div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" /><input className="input w-full pl-9" value={builderQuestionSearch} onChange={(e) => setBuilderQuestionSearch(e.target.value)} placeholder="Искать по тексту вопроса…" /></div></div>
+              <div className="mt-3 flex gap-2"><div className="relative min-w-0 flex-1"><Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--muted)]" /><input className="input w-full pl-9" value={builderQuestionSearch} onChange={(e) => setBuilderQuestionSearch(e.target.value)} placeholder="Искать по тексту вопроса…" /></div></div>
               <div className="mt-3 max-h-[360px] space-y-2 overflow-y-auto pr-1">
                 {builderPool.map((item, index) => {
                   const id = String(item.id);
                   const selected = selectedQuestionIds.includes(id);
                   return (
-                    <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition " + (selected ? "border-indigo-300 bg-indigo-50" : "border-slate-200 bg-white hover:bg-slate-50")}>
+                    <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition " + (selected ? "border-indigo-300 bg-indigo-50" : "border-[var(--border)] bg-white hover:bg-[var(--surface-muted)]")}>
                       <input type="checkbox" checked={selected} onChange={() => toggleQuestion(id)} className="mt-1" />
-                      <span className="min-w-0 flex-1"><span className="text-[10px] font-bold uppercase tracking-wide text-slate-400">#{index + 1} · {String(item.type ?? "question")}</span><span className="mt-1 block leading-5 text-slate-800">{questionText(item)}</span></span>
+                      <span className="min-w-0 flex-1"><span className="text-[10px] font-bold uppercase tracking-wide text-[var(--muted)]">#{index + 1} · {String(item.type ?? "question")}</span><span className="mt-1 block leading-5 text-[var(--text)]">{questionText(item)}</span></span>
                     </label>
                   );
                 })}
-                {!builderPool.length && <div className="rounded-xl bg-slate-50 p-5 text-center text-sm text-slate-500">Вопросы по выбранным условиям не найдены.</div>}
+                {!builderPool.length && <div className="rounded-xl bg-[var(--surface-muted)] p-5 text-center text-sm text-[var(--muted)]">Вопросы по выбранным условиям не найдены.</div>}
               </div>
             </section>
           </div>
@@ -97,13 +97,13 @@ export function AdminTestBuilder({ page }: { page: AdminTestsController }) {
               </div>
             </section>
 
-            <section className="rounded-2xl border bg-slate-50 p-4">
-              <div className="flex items-center gap-2 text-sm font-black text-slate-900"><RefreshCcw className="h-4 w-4" /> Новый тест</div>
-              <p className="mt-2 text-xs leading-5 text-slate-600">Кнопка «Сброс» очищает название, предмет, тему, настройки и весь выбранный пул. Это удобно перед сборкой другого теста.</p>
+            <section className="rounded-2xl border bg-[var(--surface-muted)] p-4">
+              <div className="flex items-center gap-2 text-sm font-black text-[var(--text)]"><RefreshCcw className="h-4 w-4" /> Новый тест</div>
+              <p className="mt-2 text-xs leading-5 text-[var(--muted)]">Кнопка «Сброс» очищает название, предмет, тему, настройки и весь выбранный пул. Это удобно перед сборкой другого теста.</p>
             </section>
 
             <div className="sticky bottom-0 space-y-2 rounded-2xl border bg-white p-3 shadow-lg">
-              <button type="button" className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-bold text-slate-700" disabled={builderBusy} onClick={resetBuilder}><RefreshCcw className="mr-2 inline h-4 w-4" />Сброс для нового теста</button>
+              <button type="button" className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] px-4 py-3 text-sm font-bold text-[var(--text)]" disabled={builderBusy} onClick={resetBuilder}><RefreshCcw className="mr-2 inline h-4 w-4" />Сброс для нового теста</button>
               <button type="button" className="btn-primary w-full" disabled={builderBusy} onClick={() => void buildTests()}>{builderBusy ? <Loader2 className="mr-2 inline h-4 w-4 animate-spin" /> : <CopyPlus className="mr-2 inline h-4 w-4" />}Собрать {variants === 1 ? "тест" : variants + " теста"}</button>
             </div>
           </aside>

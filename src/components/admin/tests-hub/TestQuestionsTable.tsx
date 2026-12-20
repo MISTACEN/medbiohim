@@ -22,7 +22,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
       render: (row) => (
         <div className="max-w-[46rem]">
           <div className="line-clamp-2 leading-snug" title={String(row.text || "")}>{String(row.text || "")}</div>
-          {row.topic_id ? <div className="mt-1 text-xs text-slate-400">тема привязана</div> : <div className="mt-1 text-xs text-[var(--status-warn-fg)]">без темы</div>}
+          {row.topic_id ? <div className="mt-1 text-xs text-[var(--muted)]">тема привязана</div> : <div className="mt-1 text-xs text-[var(--status-warn-fg)]">без темы</div>}
         </div>
       ),
     },
@@ -30,7 +30,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
       key: "type",
       header: "Тип",
       sortValue: (row) => String(row.type || ""),
-      render: (row) => <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{String(row.type || "—")}</span>,
+      render: (row) => <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs">{String(row.type || "—")}</span>,
     },
     {
       key: "actions",
@@ -109,7 +109,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
       />
 
       {/* B-183: банк читается страницами, а не целиком до первого рендера. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-3 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted)]">
         <span>Загружено {rows.length} из {total || rows.length} · фильтры действуют по загруженным строкам</span>
         {rows.length < total ? (
           <button

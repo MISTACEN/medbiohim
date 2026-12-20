@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { HelpCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
+import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
 import {
   createMyQuestion,
   deleteMyQuestion,
@@ -156,7 +157,7 @@ export function MyQuestionBank() {
       {note && <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       {loading && (
-        <div className="flex items-center gap-2 p-4 text-sm text-slate-500">
+        <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка…
         </div>
       )}
@@ -173,9 +174,9 @@ export function MyQuestionBank() {
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap gap-1.5 text-xs">
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">{KIND_LABEL[question.kind] || question.kind}</span>
+                    <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--text)]">{KIND_LABEL[question.kind] || question.kind}</span>
                     {question.topic && <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">{question.topic}</span>}
-                    {question.subject_slug && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">{question.subject_slug}</span>}
+                    {question.subject_slug && <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--muted)]">{question.subject_slug}</span>}
                   </div>
                   <ChemRichText text={question.text} className="font-medium" />
                   {question.kind !== "open" && (
@@ -187,7 +188,7 @@ export function MyQuestionBank() {
                   {question.explanation && (
                     <div className="mt-1 text-xs text-[var(--muted)]">
                       <span className="font-semibold">Пояснение: </span>
-                      <ChemRichText text={question.explanation} className="inline" />
+                      <ExplanationBody text={String(question.explanation)} className="inline" />
                     </div>
                   )}
                 </div>
@@ -278,7 +279,7 @@ export function MyQuestionBank() {
                     <button
                       type="button"
                       onClick={() => setDraft({ ...draft, options: draft.options.filter((_, i) => i !== index) })}
-                      className="rounded-xl border px-2 py-1 text-xs text-slate-500"
+                      className="rounded-xl border px-2 py-1 text-xs text-[var(--muted)]"
                       title="Убрать вариант"
                     >
                       ×
@@ -314,12 +315,12 @@ export function MyQuestionBank() {
             placeholder="Пояснение к ответу (необязательно)"
           />
 
-          <div className="space-y-2 rounded-xl border border-dashed border-slate-300 p-3">
-            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Предпросмотр у студента</div>
+          <div className="space-y-2 rounded-xl border border-dashed border-[var(--border)] p-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">Предпросмотр у студента</div>
             <ChemRichText text={draft.text} className="text-sm font-medium" />
             {draft.options.filter((option) => option.trim()).map((option, index) => (
               <div key={index} className="flex items-start gap-2 text-sm">
-                <span className="text-slate-400">{String.fromCharCode(65 + index)}.</span>
+                <span className="text-[var(--muted)]">{String.fromCharCode(65 + index)}.</span>
                 <ChemRichText text={option} />
               </div>
             ))}
@@ -332,7 +333,7 @@ export function MyQuestionBank() {
             {draft.explanation.trim() && (
               <div className="text-xs text-[var(--muted)]">
                 <span className="font-semibold">Пояснение: </span>
-                <ChemRichText text={draft.explanation} className="inline" />
+                <ExplanationBody text={draft.explanation} className="inline" />
               </div>
             )}
           </div>

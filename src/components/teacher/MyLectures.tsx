@@ -157,7 +157,7 @@ export function MyLectures() {
       {note && <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       {loading && (
-        <div className="flex items-center gap-2 p-4 text-sm text-slate-500">
+        <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка…
         </div>
       )}
@@ -177,8 +177,8 @@ export function MyLectures() {
                   <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
                     {lecture.subject_slug || "без предмета"}
                   </span>
-                  {lecture.topic && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">{lecture.topic}</span>}
-                  <span className={"rounded-full px-2 py-0.5 font-semibold " + (lecture.status === "published" ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-slate-100 text-slate-600")}>
+                  {lecture.topic && <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--text)]">{lecture.topic}</span>}
+                  <span className={"rounded-full px-2 py-0.5 font-semibold " + (lecture.status === "published" ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-[var(--surface-muted)] text-[var(--muted)]")}>
                     {lecture.status === "published" ? "опубликовано" : lecture.status || "черновик"}
                   </span>
                 </div>

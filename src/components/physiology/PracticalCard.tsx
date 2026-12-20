@@ -18,19 +18,19 @@ export default function PracticalCard({
   const Heading = level;
   return (
     <article className="rounded-xl border bg-white p-4">
-      <Heading className="text-sm font-bold text-slate-900">
+      <Heading className="text-sm font-bold text-[var(--text)]">
         Работа {work.number}. {work.title}
       </Heading>
       {work.protocol && (
-        <details className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <details className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3">
           <summary className="cursor-pointer text-xs font-bold text-indigo-700">Протокол и вывод</summary>
           {work.short && (
             <p className="mt-2 text-xs font-semibold text-[var(--status-ok-fg)]">{work.short}</p>
           )}
-          <p className="mt-1 text-sm leading-6 text-slate-800">{work.protocol}</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--text)]">{work.protocol}</p>
         </details>
       )}
-      <div className="mt-2 space-y-2 text-sm leading-6 text-slate-700">
+      <div className="mt-2 space-y-2 text-sm leading-6 text-[var(--text)]">
         {work.body.map((paragraph, position) => (
           <PracticeBodyBlock key={position} text={paragraph} />
         ))}

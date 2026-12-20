@@ -28,11 +28,11 @@ export function ModerationPanel() {
   // Пока capabilities не пришли, это загрузка, а не отказ: админ не должен
   // видеть «доступен модераторам» первую секунду (P-104).
   if (!capabilities && loading) {
-    return <div className="card p-8 text-center text-sm text-slate-600">Проверяем доступ…</div>;
+    return <div className="card p-8 text-center text-sm text-[var(--muted)]">Проверяем доступ…</div>;
   }
   if (!capabilities) {
     return (
-      <div className="card space-y-3 p-8 text-center text-sm text-slate-600">
+      <div className="card space-y-3 p-8 text-center text-sm text-[var(--muted)]">
         <p>Не удалось проверить доступ к разделу.</p>
         {error && <p className="text-xs text-[var(--status-warn-fg)]">{error}</p>}
         <button type="button" className="btn-secondary inline-flex items-center gap-2" onClick={() => void load()}>Повторить</button>
@@ -40,7 +40,7 @@ export function ModerationPanel() {
     );
   }
   if (!capabilities?.can?.moderate) {
-    return <div className="card p-8 text-center text-sm text-slate-600">Раздел доступен модераторам и администраторам.</div>;
+    return <div className="card p-8 text-center text-sm text-[var(--muted)]">Раздел доступен модераторам и администраторам.</div>;
   }
 
   return (

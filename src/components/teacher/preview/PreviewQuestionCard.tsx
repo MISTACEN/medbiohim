@@ -27,8 +27,8 @@ export function PreviewQuestionCard({ view }: { view: TeacherPreviewView }) {
           {String(view.idx + 1).padStart(2, "0")}
         </span>
         <div>
-          <div className="text-sm font-bold text-slate-700">{questionTypeLabelFull(q.type)}</div>
-          {q.topic_title && <div className="text-xs text-slate-400">{q.topic_title}</div>}
+          <div className="text-sm font-bold text-[var(--text)]">{questionTypeLabelFull(q.type)}</div>
+          {q.topic_title && <div className="text-xs text-[var(--muted)]">{q.topic_title}</div>}
         </div>
       </div>
       <ChemRichText text={q.text} className="text-lg font-semibold" />

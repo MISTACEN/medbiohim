@@ -67,12 +67,12 @@ export function AnnouncementsList({
                   {a.pinned && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-600">Закреплено</span>}
                   {a.title}
                 </b>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-600">{a.body}</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-[var(--muted)]">{a.body}</p>
                 <div className="mt-1 flex gap-3 text-xs">
                   <button type="button" className="text-indigo-600" onClick={() => onStartEdit(a)}>
                     Изменить
                   </button>
-                  <button type="button" className="text-slate-600" disabled={busy === "pin-" + a.id} onClick={() => onTogglePinned(a)}>
+                  <button type="button" className="text-[var(--muted)]" disabled={busy === "pin-" + a.id} onClick={() => onTogglePinned(a)}>
                     {a.pinned ? "Открепить" : "Закрепить"}
                   </button>
                   <button type="button" className="text-[var(--status-critical-fg)]" aria-label={`Удалить объявление «${a.title}»`} onClick={() => onDelete(a)}>
@@ -83,7 +83,7 @@ export function AnnouncementsList({
             )}
           </div>
         ))}
-        {announcements.length === 0 && <div className="py-3 text-sm text-slate-500">Объявлений пока нет.</div>}
+        {announcements.length === 0 && <div className="py-3 text-sm text-[var(--muted)]">Объявлений пока нет.</div>}
       </div>
     </div>
   );

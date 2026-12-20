@@ -26,7 +26,7 @@ export function AccessModulesList({
         </button>
       </div>
       {loading ? (
-        <div className="flex items-center gap-2 p-4 text-sm text-slate-500">
+        <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка…
         </div>
       ) : (
@@ -37,7 +37,7 @@ export function AccessModulesList({
                 <span className="font-semibold">{module.title}</span>
                 <span className="ml-2 text-xs text-[var(--muted)]">{module.key}</span>
                 {!module.is_active && (
-                  <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">отключён</span>
+                  <span className="ml-2 rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-xs font-semibold text-[var(--muted)]">отключён</span>
                 )}
               </div>
               <button

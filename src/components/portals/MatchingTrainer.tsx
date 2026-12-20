@@ -79,13 +79,13 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-[var(--muted)]">
           10 случайных характеристик по таблице «{test.title}». Варианты подобраны из похожих видов.
         </p>
         <button
           type="button"
           onClick={restart}
-          className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] hover:bg-[var(--surface-muted)]"
         >
           <RotateCcw className="size-3.5" /> Другой вариант
         </button>
@@ -96,15 +96,15 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
           const pick = picks[q.key];
           return (
             <article key={q.key} className="card p-4">
-              <div className="text-xs text-slate-400">Вопрос {qi + 1} · {q.columnLabel}</div>
-              <h3 className="mt-0.5 font-semibold text-slate-800">{q.prompt}</h3>
+              <div className="text-xs text-[var(--muted)]">Вопрос {qi + 1} · {q.columnLabel}</div>
+              <h3 className="mt-0.5 font-semibold text-[var(--text)]">{q.prompt}</h3>
               <div className="mt-3 grid gap-2">
                 {q.options.map((opt, oi) => {
-                  let cls = "border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40";
+                  let cls = "border-[var(--border)] hover:border-indigo-300 hover:bg-indigo-50/40";
                   if (checked) {
                     if (oi === q.correct) cls = "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]";
                     else if (oi === pick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
-                    else cls = "border-slate-200 opacity-60";
+                    else cls = "border-[var(--border)] opacity-60";
                   } else if (pick === oi) {
                     cls = "border-indigo-400 bg-indigo-50";
                   }
@@ -116,7 +116,7 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
                       onClick={() => setPicks((p) => ({ ...p, [q.key]: oi }))}
                       className={"flex items-start gap-2 rounded-xl border px-3 py-2 text-left text-sm transition " + cls}
                     >
-                      <span className="mt-0.5 text-xs font-bold text-slate-400">{String.fromCharCode(65 + oi)}</span>
+                      <span className="mt-0.5 text-xs font-bold text-[var(--muted)]">{String.fromCharCode(65 + oi)}</span>
                       <span className="flex-1">{opt}</span>
                       {checked && oi === q.correct && <CheckCircle2 className="size-4 shrink-0 text-[var(--status-ok-fg)]" />}
                       {checked && pick === oi && oi !== q.correct && <XCircle className="size-4 shrink-0 text-[var(--status-critical-fg)]" />}
@@ -130,7 +130,7 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
       </div>
 
       <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur">
-        <span className="text-sm font-semibold text-slate-600">
+        <span className="text-sm font-semibold text-[var(--muted)]">
           {checked
             ? `Результат: ${correctCount} из ${questions.length}`
             : `Отвечено ${answered} из ${questions.length}`}
@@ -167,19 +167,19 @@ function KrQuizView({ test }: { test: PortalMatchingTest }) {
   const correctCount = questions.reduce((n, q, i) => n + (picks[i] === q.correct ? 1 : 0), 0);
 
   if (!questions.length) {
-    return <div className="card p-5 text-sm text-slate-500">В этом наборе нет вопросов контрольной.</div>;
+    return <div className="card p-5 text-sm text-[var(--muted)]">В этом наборе нет вопросов контрольной.</div>;
   }
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-[var(--muted)]">
           Вопросы контрольной по набору «{test.title}». Ответ проверяется сразу.
         </p>
         <button
           type="button"
           onClick={() => setPicks({})}
-          className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] hover:bg-[var(--surface-muted)]"
         >
           <RotateCcw className="size-3.5" /> Сбросить
         </button>
@@ -192,11 +192,11 @@ function KrQuizView({ test }: { test: PortalMatchingTest }) {
           return (
             <fieldset key={`${qi}-${q.text.slice(0, 16)}`} className="card p-4">
               <legend className="mb-2 flex w-full flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-[var(--muted)]">
                   Вопрос {qi + 1}
                   {q.species ? ` · ${q.species}` : ""}
                 </span>
-                <span className="font-semibold text-slate-800">{q.text}</span>
+                <span className="font-semibold text-[var(--text)]">{q.text}</span>
               </legend>
               <div className="grid gap-2">
                 {q.options.map((opt, oi) => {
@@ -243,7 +243,7 @@ function KrQuizView({ test }: { test: PortalMatchingTest }) {
       </div>
 
       <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur">
-        <span className="text-sm font-semibold text-slate-600">
+        <span className="text-sm font-semibold text-[var(--muted)]">
           Отвечено {answered} из {questions.length}
           {answered > 0 ? ` · верно ${correctCount}` : ""}
         </span>
@@ -298,7 +298,7 @@ export default function MatchingTrainer() {
   if (error) return <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>;
   if (!bank) {
     return (
-      <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+      <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
         <Loader2 className="size-4 animate-spin" /> Загружаем тренажёры…
       </div>
     );
@@ -324,7 +324,7 @@ export default function MatchingTrainer() {
     setRevealed(new Set());
   }
 
-  if (!test) return <div className="card p-5 text-sm text-slate-500">Тренажёр не найден.</div>;
+  if (!test) return <div className="card p-5 text-sm text-[var(--muted)]">Тренажёр не найден.</div>;
 
   return (
     <div className="space-y-4">
@@ -332,7 +332,7 @@ export default function MatchingTrainer() {
         <h2 className="flex items-center gap-2 text-lg font-bold">
           <Table2 className="size-5 text-indigo-500" /> {bank.subject}
         </h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Выберите колонку, которую хотите проверить: её ячейки скроются, а клик по ним откроет ответ. Или пройдите экзамен с вариантами.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -341,7 +341,7 @@ export default function MatchingTrainer() {
             onClick={() => setMode("table")}
             className={
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (mode === "table" ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+              (mode === "table" ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             <Table2 className="size-3.5" /> Таблица
@@ -351,7 +351,7 @@ export default function MatchingTrainer() {
             onClick={() => setMode("exam")}
             className={
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (mode === "exam" ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+              (mode === "exam" ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             <GraduationCap className="size-3.5" /> Экзамен
@@ -362,7 +362,7 @@ export default function MatchingTrainer() {
               onClick={() => setMode("kr")}
               className={
                 "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (mode === "kr" ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+                (mode === "kr" ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               <ListChecks className="size-3.5" /> Контрольная · {test.quiz?.length}
@@ -377,7 +377,7 @@ export default function MatchingTrainer() {
               onClick={() => setTestId(t.id)}
               className={
                 "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (testId === t.id ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+                (testId === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               {t.title}
@@ -395,7 +395,7 @@ export default function MatchingTrainer() {
           <section className="card p-4">
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 min-w-56">
-                <Search className="absolute left-2.5 top-2.5 size-4 text-slate-400" />
+                <Search className="absolute left-2.5 top-2.5 size-4 text-[var(--muted)]" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -403,7 +403,7 @@ export default function MatchingTrainer() {
                   className="w-full rounded-xl border bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-indigo-400"
                 />
               </div>
-              <span className="text-xs text-slate-400">{rows.length} из {test.rows.length}</span>
+              <span className="text-xs text-[var(--muted)]">{rows.length} из {test.rows.length}</span>
             </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
               {test.columns.map((c) => {
@@ -418,7 +418,7 @@ export default function MatchingTrainer() {
                       "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition " +
                       (isHidden
                         ? "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] hover:bg-[var(--status-warn-bg)]"
-                        : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+                        : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
                     }
                   >
                     {isHidden ? <EyeOff className="size-3" /> : <Eye className="size-3" />} {c.label}
@@ -431,9 +431,9 @@ export default function MatchingTrainer() {
           <div className="card overflow-x-auto p-0">
             <table className="w-full min-w-[52rem] border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b bg-slate-50">
+                <tr className="border-b bg-[var(--surface-muted)]">
                   {test.columns.map((c) => (
-                    <th key={c.key} className="px-3 py-2.5 text-xs font-bold text-slate-500">
+                    <th key={c.key} className="px-3 py-2.5 text-xs font-bold text-[var(--muted)]">
                       <button
                         type="button"
                         onClick={() => hideAllExcept(c.key)}
@@ -455,7 +455,7 @@ export default function MatchingTrainer() {
                         const isHiddenCol = hidden.has(c.key);
                         const isOpen = !isHiddenCol || revealed.has(`${realIdx}:${c.key}`);
                         return (
-                          <td key={c.key} className={"px-3 py-2.5 " + (ci === 0 ? "font-semibold text-slate-800" : "text-slate-600")}>
+                          <td key={c.key} className={"px-3 py-2.5 " + (ci === 0 ? "font-semibold text-[var(--text)]" : "text-[var(--muted)]")}>
                             {isOpen ? (
                               <span className="whitespace-pre-wrap">{row[c.key]}</span>
                             ) : (

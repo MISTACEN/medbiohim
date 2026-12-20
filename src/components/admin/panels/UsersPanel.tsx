@@ -80,7 +80,7 @@ export function UsersPanel() {
           );
         })}
         {!loading && users.length === 0 && (
-          <div className="card text-sm text-slate-500">
+          <div className="card text-sm text-[var(--muted)]">
             {applied || roleFilter || groupFilter ? "Никого не нашли — измените фильтры." : "Пользователей пока нет."}
           </div>
         )}
@@ -90,7 +90,7 @@ export function UsersPanel() {
 
       {total > 0 && (
         <div className="flex items-center justify-between gap-3 text-sm">
-          <span className="text-slate-500">
+          <span className="text-[var(--muted)]">
             {offset + 1}–{offset + shown} из {total}
           </span>
           <div className="flex gap-2">

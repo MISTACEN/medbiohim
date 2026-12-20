@@ -125,7 +125,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
   if (error) return <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>;
   if (!index) {
     return (
-      <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+      <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
         <Loader2 className="size-4 animate-spin" /> Загружаем тесты…
       </div>
     );
@@ -167,13 +167,13 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
             setActiveId(null);
             setQuestions(null);
           }}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-700"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--muted)] hover:text-[var(--text)]"
         >
           <ChevronLeft className="size-4" /> Ко всем тестам
         </button>
 
         {!questions && (
-          <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+          <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
             <Loader2 className="size-4 animate-spin" /> Загружаем тест…
           </div>
         )}
@@ -197,7 +197,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                   !isChecked && pick !== undefined && !isSelfCheckQuestion(q) && !q.needsFigure;
                 return (
                   <article key={String(q.id)} className="card p-4">
-                    <h3 className="font-semibold text-slate-800">{qi + 1}. {q.text}</h3>
+                    <h3 className="font-semibold text-[var(--text)]">{qi + 1}. {q.text}</h3>
                     {q.image && (
                       <img
                         src={mediaUrl(q.image)}
@@ -205,7 +205,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                         width={q.imageWidth}
                         height={q.imageHeight}
                         loading="lazy"
-                        className="mt-3 max-h-80 max-w-full rounded-xl border border-slate-200 bg-white"
+                        className="mt-3 max-h-80 max-w-full rounded-xl border border-[var(--border)] bg-white"
                       />
                     )}
                     {q.needsFigure ? (
@@ -216,18 +216,18 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                         Откройте PDF и сверьтесь с заданием; здесь ответ не оценивается.
                       </p>
                     ) : isSelfCheckQuestion(q) ? (
-                      <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                      <div className="mt-3 rounded-xl border border-[var(--border)] bg-slate-50/60 p-3">
                         {(q.options ?? []).length > 0 && (
-                          <ul className="mb-3 grid gap-1.5 text-sm text-slate-700">
+                          <ul className="mb-3 grid gap-1.5 text-sm text-[var(--text)]">
                             {q.options.map((opt, oi) => (
                               <li key={oi} className="flex items-start gap-2">
-                                <span className="mt-0.5 text-xs font-bold text-slate-400">{String.fromCharCode(65 + oi)}</span>
+                                <span className="mt-0.5 text-xs font-bold text-[var(--muted)]">{String.fromCharCode(65 + oi)}</span>
                                 <span>{opt}</span>
                               </li>
                             ))}
                           </ul>
                         )}
-                        <p className="text-xs text-slate-600">
+                        <p className="text-xs text-[var(--muted)]">
                           {(q.options ?? []).length > 0
                             ? "Вопрос для самопроверки: эталона в источнике нет — выберите вариант сами и сверьтесь с конспектом."
                             : "Вопрос для самопроверки: вариантов и эталона в источнике нет — сформулируйте ответ сами и сверьтесь с конспектом."}
@@ -247,7 +247,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                             "mt-2 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
                             (pick === SELF_CHECK_MARK
                               ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
-                              : "border-slate-300 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50/40")
+                              : "border-[var(--border)] text-[var(--muted)] hover:border-indigo-300 hover:bg-indigo-50/40")
                           }
                         >
                           {pick === SELF_CHECK_MARK ? "Отмечено: ответил сам" : "Ответил сам — отметить"}
@@ -264,12 +264,12 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                           placeholder="Введите ответ"
                           autoComplete="off"
                           className={
-                            "w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50 " +
+                            "w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:bg-[var(--surface-muted)] " +
                             (isChecked
                               ? isQuestionCorrect(q, pick)
                                 ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]"
                                 : "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]"
-                              : "border-slate-200")
+                              : "border-[var(--border)]")
                           }
                         />
                         {isChecked && (
@@ -283,11 +283,11 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                       {(q.options ?? []).map((opt, oi) => {
                         const isPick = pick === oi;
                         const isCorrect = q.correct === oi;
-                        let cls = "border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40";
+                        let cls = "border-[var(--border)] hover:border-indigo-300 hover:bg-indigo-50/40";
                         if (isChecked) {
                           if (isCorrect) cls = "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]";
                           else if (isPick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
-                          else cls = "border-slate-200 opacity-70";
+                          else cls = "border-[var(--border)] opacity-70";
                         } else if (isPick) {
                           cls = "border-indigo-400 bg-indigo-50";
                         }
@@ -299,7 +299,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                             onClick={() => setPicks((p) => ({ ...p, [String(q.id)]: oi }))}
                             className={"flex items-start gap-2 rounded-xl border px-3 py-2 text-left text-sm transition " + cls}
                           >
-                            <span className="mt-0.5 text-xs font-bold text-slate-400">{String.fromCharCode(65 + oi)}</span>
+                            <span className="mt-0.5 text-xs font-bold text-[var(--muted)]">{String.fromCharCode(65 + oi)}</span>
                             <span className="flex-1">{opt}</span>
                             {isChecked && isCorrect && <CheckCircle2 className="size-4 shrink-0 text-[var(--status-ok-fg)]" />}
                             {isChecked && isPick && !isCorrect && <XCircle className="size-4 shrink-0 text-[var(--status-critical-fg)]" />}
@@ -318,7 +318,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                       </button>
                     )}
                     {isChecked && q.answer && (
-                      <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                      <p className="mt-3 rounded-xl bg-[var(--surface-muted)] p-3 text-xs text-[var(--muted)]">
                         {q.kind === "text" ? "Эталонный ответ: " : "Ответ: "}
                         <RichChemText text={q.answer} />
                       </p>
@@ -340,7 +340,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
               className="sticky flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur"
               style={{ bottom: "calc(62px + max(8px, env(safe-area-inset-bottom, 0px)) + 8px)" }}
             >
-              <span className="text-sm font-semibold text-slate-600">
+              <span className="text-sm font-semibold text-[var(--muted)]">
                 {scored.length > 0
                   ? `Отвечено ${answeredCount} из ${scored.length} · проверено ${checkedCount}${
                     checkedCount ? ` (верно ${correctCount})` : ""
@@ -377,13 +377,13 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       {tests.length === 0 && (
-        <div className="card p-5 text-sm text-slate-500 sm:col-span-2">Тесты для этого предмета пока не загружены.</div>
+        <div className="card p-5 text-sm text-[var(--muted)] sm:col-span-2">Тесты для этого предмета пока не загружены.</div>
       )}
       {tests.map((t) => (
         <button key={t.id} type="button" onClick={() => open(t.id)} className="card p-4 text-left transition hover:border-indigo-300">
-          <div className="text-xs text-slate-400">{t.subject}{t.topic ? ` · ${t.topic}` : ""}</div>
-          <div className="mt-1 font-semibold text-slate-800">{t.title}</div>
-          <div className="mt-1 text-xs text-slate-500">{t.count} вопросов</div>
+          <div className="text-xs text-[var(--muted)]">{t.subject}{t.topic ? ` · ${t.topic}` : ""}</div>
+          <div className="mt-1 font-semibold text-[var(--text)]">{t.title}</div>
+          <div className="mt-1 text-xs text-[var(--muted)]">{t.count} вопросов</div>
         </button>
       ))}
     </div>

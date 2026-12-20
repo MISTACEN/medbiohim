@@ -28,14 +28,10 @@ type Manifest = { files: ManifestFile[]; matching: ManifestRow[] };
  * статика — только запасной путь, пока строка в site_content не заведена.
  */
 async function loadCaptionsManifest(): Promise<Manifest> {
-  try {
-    const res = await adminContentManifest("em-captions");
-    const payload = res?.ok ? res.data?.payload : null;
-    if (payload && Array.isArray(payload.files) && Array.isArray(payload.matching)) return payload as Manifest;
-  } catch { /* ниже — статический запасной путь */ }
-  const response = await fetch("/content/em-captions.json", { cache: "no-store" });
-  if (!response.ok) throw new Error(String(response.status));
-  return (await response.json()) as Manifest;
+  const res = await adminContentManifest("em-captions");
+  const payload = res?.ok ? res.data?.payload : null;
+  if (payload && Array.isArray(payload.files) && Array.isArray(payload.matching)) return payload as Manifest;
+  throw new Error("Манифест em-captions недоступен (API)");
 }
 
 type RowState = {
@@ -190,14 +186,14 @@ export function EmCaptionsBulk() {
     setNotice(`Записано карточек: ${written} из ${changed.length}`);
   }
 
-  if (loading) return <p role="status" aria-live="polite" className="text-sm text-slate-500">Загружаю манифест…</p>;
+  if (loading) return <p role="status" aria-live="polite" className="text-sm text-[var(--muted)]">Загружаю манифест…</p>;
   if (error && !rows.length) return <p className="text-sm text-[var(--status-critical-fg)]">{error}</p>;
 
   return (
     <section className="card space-y-3 p-4" aria-labelledby="em-captions-heading">
       <div>
         <h2 id="em-captions-heading" className="text-lg font-bold">Карточки и подписи</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Снимок карточки и подписи можно править здесь же. «Применить» пишет только
           изменённые строки; строчки, которых нет в архиве, остаются как есть.
         </p>
@@ -214,7 +210,7 @@ export function EmCaptionsBulk() {
         >
           {applying ? "Записываю…" : `Применить изменения (${changed.length})`}
         </button>
-        <span className="text-xs text-slate-500" role="status" aria-live="polite">
+        <span className="text-xs text-[var(--muted)]" role="status" aria-live="polite">
           карточек: {rows.length} · проверено: {loaded} · изменятся: {changed.length}
           {protectedRows.length ? ` · защищено (архив короче): ${protectedRows.length}` : ""}
         </span>
@@ -223,7 +219,7 @@ export function EmCaptionsBulk() {
       {error ? <p className="text-sm text-[var(--status-critical-fg)]">{error}</p> : null}
 
       {!rows.length ? (
-        <p className="rounded-xl border border-dashed px-3 py-4 text-sm text-slate-500">
+        <p className="rounded-xl border border-dashed px-3 py-4 text-sm text-[var(--muted)]">
           В манифесте нет карточек, сверенных с банком: проверьте `public/content/em-captions.json`.
         </p>
       ) : (
@@ -235,15 +231,15 @@ export function EmCaptionsBulk() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img loading="lazy" decoding="async" src={row.imageUrl} alt={`Снимок: ${row.name}`} className="h-16 w-24 shrink-0 rounded-xl object-cover" />
                 ) : (
-                  <div className="flex h-16 w-24 shrink-0 flex-col items-center justify-center rounded-xl bg-slate-100 text-[10px] text-slate-400">
+                  <div className="flex h-16 w-24 shrink-0 flex-col items-center justify-center rounded-xl bg-[var(--surface-muted)] text-[10px] text-[var(--muted)]">
                     <ImageOff className="h-4 w-4" aria-hidden="true" />
                     <span>{row.current === null ? "снимок при загрузке" : "нет снимка"}</span>
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-800">{row.name}</span>
-                    <span className="text-xs text-slate-500">
+                    <span className="font-semibold text-[var(--text)]">{row.name}</span>
+                    <span className="text-xs text-[var(--muted)]">
                       {row.current === null
                         ? "не проверено"
                         : row.saved
@@ -255,12 +251,12 @@ export function EmCaptionsBulk() {
                               : "совпадает"}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-slate-400">{row.file}</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--muted)]">{row.file}</p>
                 </div>
               </div>
 
               <div className="mt-2 space-y-1">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Подписи из архива</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Подписи из архива</p>
                 {row.next.map((line, index) => (
                   <div key={index} className="flex items-center gap-2">
                     <input
@@ -268,30 +264,30 @@ export function EmCaptionsBulk() {
                       onChange={(event) => editCaption(row.cardId, index, event.target.value)}
                       aria-label={`Подпись ${index + 1} для ${row.name}`}
                       placeholder="Текст подписи"
-                      className="w-full rounded-xl border border-[var(--border)] px-2 py-1 text-xs text-slate-800"
+                      className="w-full rounded-xl border border-[var(--border)] px-2 py-1 text-xs text-[var(--text)]"
                     />
                     <button
                       type="button"
                       onClick={() => removeCaption(row.cardId, index)}
                       aria-label={`Удалить подпись ${index + 1} для ${row.name}`}
-                      className="rounded p-1 text-slate-400 hover:text-red-600"
+                      className="rounded p-1 text-[var(--muted)] hover:text-red-600"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ))}
-                {!row.next.length ? <p className="text-xs text-slate-400">В архиве нет текста — добавьте строку.</p> : null}
+                {!row.next.length ? <p className="text-xs text-[var(--muted)]">В архиве нет текста — добавьте строку.</p> : null}
                 <button
                   type="button"
                   onClick={() => addCaption(row.cardId)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 text-[11px] font-semibold text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
+                  className="inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:border-indigo-300 hover:text-indigo-600"
                 >
                   <Plus className="h-3 w-3" /> Добавить строку
                 </button>
               </div>
 
               {row.current?.length ? (
-                <p className="mt-1 text-xs text-slate-400">сейчас в карточке: {row.current.join(" · ")}</p>
+                <p className="mt-1 text-xs text-[var(--muted)]">сейчас в карточке: {row.current.join(" · ")}</p>
               ) : null}
               {row.error ? <p className="text-xs text-[var(--status-critical-fg)]">{row.error}</p> : null}
             </li>

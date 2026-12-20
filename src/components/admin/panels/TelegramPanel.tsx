@@ -19,8 +19,8 @@ export function TelegramPanel() {
   return <div className="space-y-6">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Telegram → задания</h1>
-        <p className="mt-1 text-sm text-gray-500">GigaChat сортирует сообщения, задания попадают в выбранную учебную группу.</p>
+        <h1 className="text-2xl font-bold text-[var(--text)]">Telegram → задания</h1>
+        <p className="mt-1 text-sm text-[var(--muted)]">GigaChat сортирует сообщения, задания попадают в выбранную учебную группу.</p>
       </div>
       <div className="flex gap-2">
         <button onClick={() => void reload(chatFilter)} disabled={busy} className="inline-flex items-center gap-2 rounded-xl border bg-white px-3 py-2 text-sm disabled:opacity-50">
@@ -55,7 +55,7 @@ export function TelegramPanel() {
       </div>
     </div>
 
-    {(error || note) && <div className={"rounded-xl border bg-white p-3 text-sm " + (error ? "text-[var(--status-critical-fg)]" : "text-gray-700")}>{error || note}</div>}
+    {(error || note) && <div className={"rounded-xl border bg-white p-3 text-sm " + (error ? "text-[var(--status-critical-fg)]" : "text-[var(--text)]")}>{error || note}</div>}
 
     <TelegramChats
       chats={chats}
@@ -83,7 +83,7 @@ export function TelegramPanel() {
       chatTitle={chatTitle}
     />
 
-    <div className="rounded-xl border bg-slate-50 p-4 text-sm text-gray-600">
+    <div className="rounded-xl border bg-[var(--surface-muted)] p-4 text-sm text-[var(--muted)]">
       <b>Важно:</b> для автоматического чтения обычных сообщений учебной группы Telegram бот должен получать все сообщения. Privacy Mode по умолчанию ограничивает такие обновления; для этого сценария его нужно отключить в @BotFather или добавить бота администратором.
     </div>
   </div>;

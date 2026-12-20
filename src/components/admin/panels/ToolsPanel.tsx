@@ -67,9 +67,9 @@ export function ToolsPanel() {
       </header>
 
       {transport && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-white/80 px-4 py-3 text-xs text-slate-600" role="status" aria-live="polite">
-          <span className="font-semibold text-slate-800">Маршрут API</span>
-          <span className="rounded-full bg-slate-100 px-2 py-1 font-semibold text-slate-700">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-white/80 px-4 py-3 text-xs text-[var(--muted)]" role="status" aria-live="polite">
+          <span className="font-semibold text-[var(--text)]">Маршрут API</span>
+          <span className="rounded-full bg-[var(--surface-muted)] px-2 py-1 font-semibold text-[var(--text)]">
             {transport.source === "cloudflare" ? "Cloudflare Worker" :
               transport.source === "spaceweb" ? "SpaceWeb PHP" :
               transport.source === "spaceweb-fallback" ? "Аварийный SpaceWeb fallback" :
@@ -77,8 +77,8 @@ export function ToolsPanel() {
               "Cloudflare недоступен"}
           </span>
           {transport.fallback && <span className="font-medium text-[var(--status-warn-fg)]">Основной запрос не обслужен Cloudflare; использован резервный маршрут.</span>}
-          <span className="text-slate-500">Последний запрос: <code>{transport.path}</code></span>
-          <span className="text-slate-400">{new Date(transport.at).toLocaleTimeString()}</span>
+          <span className="text-[var(--muted)]">Последний запрос: <code>{transport.path}</code></span>
+          <span className="text-[var(--muted)]">{new Date(transport.at).toLocaleTimeString()}</span>
         </div>
       )}
 
@@ -97,7 +97,7 @@ export function ToolsPanel() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold ${tab === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold ${tab === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-[var(--border)] bg-white text-[var(--text)] hover:bg-[var(--surface-muted)]"}`}
           >
             <Icon className="h-4 w-4" />
             {label}
@@ -129,9 +129,9 @@ export function ToolsPanel() {
                   className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] px-3 py-2 text-sm"
                   title={row.key}
                 >
-                  <span className="font-semibold text-slate-800">{row.label}</span>
+                  <span className="font-semibold text-[var(--text)]">{row.label}</span>
                   <span className="flex items-center gap-2">
-                    <span className="text-xs text-slate-500">{row.value}</span>
+                    <span className="text-xs text-[var(--muted)]">{row.value}</span>
                     <span className={"rounded-full px-2 py-0.5 text-[11px] font-bold " + healthToneClass(row.tone)}>
                       {HEALTH_TONE_LABEL[row.tone]}
                     </span>
@@ -140,14 +140,14 @@ export function ToolsPanel() {
               ))}
             </ul>
           ) : (
-            <p className="rounded-xl border border-dashed px-3 py-4 text-sm text-slate-500">
+            <p className="rounded-xl border border-dashed px-3 py-4 text-sm text-[var(--muted)]">
               Ответа от /health пока нет — нажмите «Проверить снова».
             </p>
           )}
           <button type="button" className="btn-secondary" onClick={() => void load()}>Проверить снова</button>
           <details className="rounded-xl border border-[var(--border)] px-3 py-2">
-            <summary className="cursor-pointer text-xs font-semibold text-slate-500">Технические детали (JSON)</summary>
-            <pre className="mt-2 overflow-auto rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+            <summary className="cursor-pointer text-xs font-semibold text-[var(--muted)]">Технические детали (JSON)</summary>
+            <pre className="mt-2 overflow-auto rounded-xl bg-[var(--surface-muted)] p-3 text-xs text-[var(--muted)]">
               {JSON.stringify(backendHealth || { status: "нет ответа" }, null, 2)}
             </pre>
           </details>
@@ -155,16 +155,16 @@ export function ToolsPanel() {
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="font-semibold">Сейчас онлайн</div>
-                <div className="text-xs text-slate-500">heartbeat за последние 3 минуты</div>
+                <div className="text-xs text-[var(--muted)]">heartbeat за последние 3 минуты</div>
               </div>
               <div className="text-2xl font-bold text-[var(--status-ok-fg)]">{presence.length}</div>
             </div>
             {presence.length > 0 && (
               <div className="mt-3 space-y-2">
                 {presence.slice(0, 12).map((x:any) => (
-                  <div key={String(x.user_id || x.id)} className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-sm">
+                  <div key={String(x.user_id || x.id)} className="flex items-center justify-between rounded-xl bg-[var(--surface-muted)] px-3 py-2 text-sm">
                     <span className="truncate">{String(x.name || x.email || x.user_id)}</span>
-                    <span className="ml-3 text-xs text-slate-500">{String(x.role || "")}</span>
+                    <span className="ml-3 text-xs text-[var(--muted)]">{String(x.role || "")}</span>
                   </div>
                 ))}
               </div>

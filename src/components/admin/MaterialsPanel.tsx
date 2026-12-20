@@ -139,12 +139,12 @@ export function MaterialsPanel({ onMessage }: Props) {
             </option>
           ))}
         </select>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-[var(--muted)]">
           До 12 МБ · файл сразу становится материалом-черновиком.
         </span>
       </div>
 
-      <div className="text-xs text-slate-500">
+      <div className="text-xs text-[var(--muted)]">
         Всего материалов: {items.length} · опубликовано: {items.filter((item) => item.is_published).length}
       </div>
 
@@ -176,7 +176,7 @@ export function MaterialsPanel({ onMessage }: Props) {
               ) : (
                 <div className="font-medium line-clamp-2">{String(item.title || "Без названия")}</div>
               )}
-              <div className="mt-1 text-xs text-slate-500">
+              <div className="mt-1 text-xs text-[var(--muted)]">
                 {typeLabel(String(item.type || ""))}
                 {subjectName(item) ? ` · ${subjectName(item)}` : ""}
                 {fileName(item) ? ` · ${fileName(item)}` : ""}
@@ -186,7 +186,7 @@ export function MaterialsPanel({ onMessage }: Props) {
                   className={
                     item.is_published
                       ? "rounded-full bg-[var(--status-ok-bg)] px-2 py-0.5 text-[var(--status-ok-fg)]"
-                      : "rounded-full bg-slate-100 px-2 py-0.5 text-slate-600"
+                      : "rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[var(--muted)]"
                   }
                 >
                   {item.is_published ? "опубликован" : "черновик"}
@@ -220,7 +220,7 @@ export function MaterialsPanel({ onMessage }: Props) {
         })}
       </div>
 
-      {items.length === 0 && <div className="text-sm text-slate-500">Материалов пока нет.</div>}
+      {items.length === 0 && <div className="text-sm text-[var(--muted)]">Материалов пока нет.</div>}
       {dialog}
     </div>
   );

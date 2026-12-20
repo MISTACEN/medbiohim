@@ -23,7 +23,7 @@ export function WorkshopQueue({
   return (
     <section className="card p-4">
       <h2 className="mb-3 flex items-center gap-2 font-bold"><ShieldCheck className="h-4 w-4" />На проверке ({queue.length})</h2>
-      {queue.length === 0 ? <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-slate-500">Очередь пуста.</p> : (
+      {queue.length === 0 ? <p className="rounded-xl border border-dashed border-[var(--border)] p-6 text-center text-sm text-[var(--muted)]">Очередь пуста.</p> : (
         <div className="space-y-3">
           {queue.map((item) => (
             <article key={item.id} className="rounded-xl border border-[var(--border)] p-3">
@@ -35,7 +35,7 @@ export function WorkshopQueue({
                     {Number(item.report_count) > 0 && <span className="rounded-full bg-[var(--status-critical-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-critical-fg)]">жалоб: {item.report_count}</span>}
                   </div>
                   <Link href="/workshop" className="mt-1 block truncate font-bold hover:text-indigo-600">{item.title}</Link>
-                  <p className="text-xs text-slate-500">{formatWorkshopDate(item.created_at)} · v{item.version_no}</p>
+                  <p className="text-xs text-[var(--muted)]">{formatWorkshopDate(item.created_at)} · v{item.version_no}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   <button type="button" onClick={() => onModerate(item.id, "approve")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-xl bg-[var(--status-ok-fg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--status-solid-ink)]"><Check className="h-3.5 w-3.5" />Одобрить</button>

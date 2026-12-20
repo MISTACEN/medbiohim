@@ -106,7 +106,7 @@ export function DiagnosticumSetsAdmin() {
         >
           {busy ? "Сохраняю…" : "Сохранить"}
         </button>
-        <span className="text-xs text-slate-500">позиций: {items.length}</span>
+        <span className="text-xs text-[var(--muted)]">позиций: {items.length}</span>
       </div>
 
       {notice ? <p className="text-sm text-[var(--status-ok-fg)]">{notice}</p> : null}
@@ -115,7 +115,7 @@ export function DiagnosticumSetsAdmin() {
       <ul className="space-y-1.5">
         {items.map((item, index) => (
           <li key={`${item.key}-${index}`} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-1.5 text-sm">
-            <span className="w-10 shrink-0 text-xs text-slate-400">{index + 1}</span>
+            <span className="w-10 shrink-0 text-xs text-[var(--muted)]">{index + 1}</span>
             <input
               value={item.exam}
               onChange={(event) =>
@@ -170,7 +170,7 @@ export function DiagnosticumSetsAdmin() {
         >
           Добавить позицию
         </button>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-[var(--muted)]">
           ключ сверяется с методичками при сохранении — без методички позиция не пройдёт
         </span>
       </div>

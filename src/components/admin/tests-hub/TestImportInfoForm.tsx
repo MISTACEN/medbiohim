@@ -67,7 +67,7 @@ export function TestImportInfoForm({ page }: { page: TestImportController }) {
             id="published"
             checked={attestation.is_published || false}
             onChange={(e) => updateAttestationField("is_published", e.target.checked)}
-            className="h-4 w-4 rounded border-gray-300"
+            className="h-4 w-4 rounded border-[var(--border)]"
           />
           <label htmlFor="published" className="text-sm">Опубликовать сразу после создания</label>
         </div>

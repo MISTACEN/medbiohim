@@ -30,7 +30,7 @@ export default function VariantBuiltList({
               {test.title || "Вариант"}
               {test.variant ? ` · вариант ${test.variant}` : ""}
               {test.question_count ? ` · ${test.question_count} заданий` : ""}{" "}
-              <span className="text-xs text-slate-400">{test.id.slice(0, 8)}</span>
+              <span className="text-xs text-[var(--muted)]">{test.id.slice(0, 8)}</span>
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <select

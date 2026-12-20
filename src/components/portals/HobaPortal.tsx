@@ -109,7 +109,7 @@ export default function HobaPortal() {
   if (error) return <div className="card p-5 text-sm text-[var(--status-critical-fg)]">{error}</div>;
   if (!theory) {
     return (
-      <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+      <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
         <Loader2 className="size-4 animate-spin" /> Загружаем материалы неорганической химии…
       </div>
     );
@@ -122,7 +122,7 @@ export default function HobaPortal() {
     <div className="space-y-4">
       <section className="card p-5">
         <h2 className="text-lg font-bold">{subject}</h2>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-[var(--muted)]">
           Коллоквиум: {theory.items.length} теоретических вопросов
           {practical ? `, ${practical.items.length} практических` : ""}
           {tasks ? `, ${tasks.items.length} задач с решениями` : ""}. Курс {theory.course}, семестр {theory.semester}.
@@ -147,7 +147,7 @@ export default function HobaPortal() {
                 }}
                 className={
                   "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                  (mode === id ? "bg-indigo-100 text-indigo-700" : "bg-slate-100 text-slate-500 hover:bg-slate-200")
+                  (mode === id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
                 }
               >
                 <IconC className="size-3.5" /> {label}
@@ -161,7 +161,7 @@ export default function HobaPortal() {
       <section className="card p-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-56">
-            <Search className="absolute left-2.5 top-2.5 size-4 text-slate-400" />
+            <Search className="absolute left-2.5 top-2.5 size-4 text-[var(--muted)]" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -190,7 +190,7 @@ export default function HobaPortal() {
             <button
               type="button"
               onClick={() => setTopic("")}
-              className={"rounded-full px-2.5 py-1 text-xs font-semibold " + (!topic ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:bg-slate-100")}
+              className={"rounded-full px-2.5 py-1 text-xs font-semibold " + (!topic ? "bg-indigo-100 text-indigo-700" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")}
             >
               Все темы
             </button>
@@ -201,7 +201,7 @@ export default function HobaPortal() {
                 onClick={() => setTopic(t === topic ? "" : t)}
                 className={
                   "rounded-full px-2.5 py-1 text-xs font-semibold " +
-                  (topic === t ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:bg-slate-100")
+                  (topic === t ? "bg-indigo-100 text-indigo-700" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")
                 }
               >
                 {t}
@@ -214,7 +214,7 @@ export default function HobaPortal() {
 
       {mode === "extra" && (
         <div className="grid gap-3">
-          {!extra && <div className="card p-5 text-sm text-slate-500">Загружаем оценочные материалы…</div>}
+          {!extra && <div className="card p-5 text-sm text-[var(--muted)]">Загружаем оценочные материалы…</div>}
           {extra && (
             <>
               <ExtraCard
@@ -241,7 +241,7 @@ export default function HobaPortal() {
 
       {mode !== "extra" && (
       <div className="grid gap-3">
-        {filtered.length === 0 && <div className="card p-5 text-sm text-slate-500">Ничего не найдено.</div>}
+        {filtered.length === 0 && <div className="card p-5 text-sm text-[var(--muted)]">Ничего не найдено.</div>}
         {filtered.map((item: any) => {
           const open = reveal.revealed.has(item.id);
           const isTask = mode === "tasks";
@@ -249,29 +249,29 @@ export default function HobaPortal() {
             <article key={item.id} className="card p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[var(--muted)]">
                     {[item.number ? `№ ${item.number}` : "", item.topic, isTask && item.type ? item.type : ""]
                       .filter(Boolean)
                       .join(" · ")}
                   </div>
-                  <h3 className="mt-0.5 font-semibold text-slate-800">
+                  <h3 className="mt-0.5 font-semibold text-[var(--text)]">
                     {isTask ? item.title || "Задача" : item.question}
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => reveal.toggle(item.id)}
-                  className="shrink-0 inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200"
+                  className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] hover:bg-[var(--surface-muted)]"
                 >
                   <ChevronDown className={"size-3.5 transition " + (open ? "rotate-180" : "")} />
                   {open ? "Скрыть" : "Ответ"}
                 </button>
               </div>
               {isTask && item.problem && (
-                <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{item.problem}</p>
+                <p className="mt-2 whitespace-pre-wrap text-sm text-[var(--muted)]">{item.problem}</p>
               )}
               {open && (
-                <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3">
+                <div className="mt-3 space-y-2 rounded-xl bg-[var(--surface-muted)] p-3">
                   {isTask && item.formulas?.length ? (
                     <div className="flex flex-wrap gap-1.5">
                       {item.formulas.map((f: string, i: number) => (
@@ -281,7 +281,7 @@ export default function HobaPortal() {
                   ) : null}
                   <ChemRichText text={isTask ? item.solution || "" : item.answer} asHtml />
                   {(isTask ? item.explanation : item.explanation) ? (
-                    <p className="border-t pt-2 text-xs text-slate-500">{item.explanation}</p>
+                    <p className="border-t pt-2 text-xs text-[var(--muted)]">{item.explanation}</p>
                   ) : null}
                 </div>
               )}
@@ -313,21 +313,21 @@ function ExtraCard({
     <article className="card p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="font-semibold text-slate-800">{title}</h3>
-          <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>
+          <h3 className="font-semibold text-[var(--text)]">{title}</h3>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">{subtitle}</p>
         </div>
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="shrink-0 inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200"
+          className="shrink-0 inline-flex items-center gap-1 rounded-full bg-[var(--surface-muted)] px-3 py-1.5 text-xs font-bold text-[var(--muted)] hover:bg-[var(--surface-muted)]"
         >
           <ChevronDown className={"size-3.5 transition " + (open ? "rotate-180" : "")} />
           {open ? "Скрыть" : "Открыть"}
         </button>
       </div>
       {open && (
-        <div className="mt-3 rounded-xl bg-slate-50 p-3">
+        <div className="mt-3 rounded-xl bg-[var(--surface-muted)] p-3">
           <ChemRichText text={html} asHtml />
         </div>
       )}

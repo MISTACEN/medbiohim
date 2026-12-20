@@ -64,15 +64,15 @@ export function TestImportReview({ page, parsedTest }: Props) {
             <h3 className="mb-3 font-semibold">Детали</h3>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-slate-500">Источник:</span>
+                <span className="text-[var(--muted)]">Источник:</span>
                 <b className="text-right">{parsedTest.sourceName}</b>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Всего вопросов:</span>
+                <span className="text-[var(--muted)]">Всего вопросов:</span>
                 <b className="text-right">{parsedTest.questions.length}</b>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Разбрано:</span>
+                <span className="text-[var(--muted)]">Разбрано:</span>
                 <b className="text-right">{new Date(parsedTest.parsedAt).toLocaleTimeString()}</b>
               </div>
             </div>

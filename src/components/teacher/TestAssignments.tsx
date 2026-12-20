@@ -239,7 +239,7 @@ export function TestAssignments() {
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
 
       {loading && (
-        <div className="flex items-center gap-2 p-4 text-sm text-slate-500">
+        <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка…
         </div>
       )}
@@ -262,7 +262,7 @@ export function TestAssignments() {
                     <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
                       {item.individual ? "персонально" : item.group_name || "группа"}
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
+                    <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--text)]">
                       прошли {item.completed} / {item.students_targeted}
                     </span>
                     {item.avg_percent != null && (
@@ -276,17 +276,17 @@ export function TestAssignments() {
                       </span>
                     )}
                     {item.due_at && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+                      <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--muted)]">
                         до {new Date(item.due_at).toLocaleDateString("ru-RU")}
                       </span>
                     )}
                     {item.max_attempts != null && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+                      <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--muted)]">
                         попыток: {item.max_attempts}
                       </span>
                     )}
                     {item.question_count != null && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+                      <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--muted)]">
                         вопросов: {item.question_count}
                       </span>
                     )}
@@ -331,8 +331,8 @@ export function TestAssignments() {
                 </div>
               </div>
 {analytics?.id === item.id && (
-              <div className="rounded-xl border border-[var(--border)] bg-slate-50 p-3 text-sm">
-                <div className="mb-1.5 text-xs font-semibold text-slate-600">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-sm">
+                <div className="mb-1.5 text-xs font-semibold text-[var(--muted)]">
                   Вопросы от худшего к лучшему · отвечали {analytics.unique_students} чел.
                 </div>
                 {analytics.items.length === 0 ? (
@@ -341,13 +341,13 @@ export function TestAssignments() {
                   <ul className="space-y-1">
                     {analytics.items.map((question) => (
                       <li key={question.question_id} className="flex items-center gap-2">
-                        <span className="w-6 text-xs text-slate-400">{question.order}.</span>
+                        <span className="w-6 text-xs text-[var(--muted)]">{question.order}.</span>
                         <span className="min-w-0 flex-1 truncate">{question.text || "—"}</span>
                         <span
                           className={
                             "rounded-full px-2 py-0.5 text-xs font-bold " +
                             (question.correct_percent == null
-                              ? "bg-slate-100 text-slate-500"
+                              ? "bg-[var(--surface-muted)] text-[var(--muted)]"
                               : question.correct_percent >= 70
                                 ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
                                 : question.correct_percent >= 40
@@ -407,13 +407,13 @@ export function TestAssignments() {
           </div>
           {target === "students" ? (
             <div>
-              <div className="mb-1 text-xs font-semibold text-slate-600">Студенты вашей области</div>
+              <div className="mb-1 text-xs font-semibold text-[var(--muted)]">Студенты вашей области</div>
               {students.length === 0 ? (
-                <div className="rounded-xl bg-slate-50 p-3 text-sm text-[var(--muted)]">Студентов пока нет.</div>
+                <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-sm text-[var(--muted)]">Студентов пока нет.</div>
               ) : (
                 <div className="max-h-40 space-y-1 overflow-y-auto rounded-xl border p-2">
                   {students.map((student) => (
-                    <label key={student.id} className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm hover:bg-slate-50">
+                    <label key={student.id} className="flex cursor-pointer items-center gap-2 rounded-xl px-2 py-1 text-sm hover:bg-[var(--surface-muted)]">
                       <input
                         type="checkbox"
                         checked={studentIds.includes(student.id)}
@@ -449,9 +449,9 @@ export function TestAssignments() {
             </div>
           ) : (
           <div>
-            <div className="mb-1 text-xs font-semibold text-slate-600">{groupsFallback ? "Группы (все активные — вы администратор)" : "Группы (только назначенные вам)"}</div>
+            <div className="mb-1 text-xs font-semibold text-[var(--muted)]">{groupsFallback ? "Группы (все активные — вы администратор)" : "Группы (только назначенные вам)"}</div>
             {(overview?.groups?.length ?? 0) === 0 ? (
-              <div className="rounded-xl bg-slate-50 p-3 text-sm text-[var(--muted)]">
+              <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-sm text-[var(--muted)]">
                 Вам не назначено ни одной группы — попросите администратора в разделе «Преподаватели».
               </div>
             ) : (
@@ -496,7 +496,7 @@ export function TestAssignments() {
           )}
           {topics.length > 0 && (
             <div>
-              <div className="mb-1 text-xs font-semibold text-slate-600">
+              <div className="mb-1 text-xs font-semibold text-[var(--muted)]">
                 Темы (необязательно · не выбрано — весь банк теста)
               </div>
               <div className="flex flex-wrap gap-2">
@@ -520,7 +520,7 @@ export function TestAssignments() {
           )}
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="text-sm">
-              <span className="block text-xs font-semibold text-slate-600">Лимит времени, мин</span>
+              <span className="block text-xs font-semibold text-[var(--muted)]">Лимит времени, мин</span>
               <input
                 type="number"
                 min={1}
@@ -532,7 +532,7 @@ export function TestAssignments() {
               />
             </label>
             <label className="text-sm">
-              <span className="block text-xs font-semibold text-slate-600">Попыток</span>
+              <span className="block text-xs font-semibold text-[var(--muted)]">Попыток</span>
               <input
                 type="number"
                 min={1}
@@ -544,7 +544,7 @@ export function TestAssignments() {
               />
             </label>
             <label className="text-sm">
-              <span className="block text-xs font-semibold text-slate-600">Вопросов из банка</span>
+              <span className="block text-xs font-semibold text-[var(--muted)]">Вопросов из банка</span>
               <input
                 type="number"
                 min={1}

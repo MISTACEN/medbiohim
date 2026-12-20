@@ -11,7 +11,7 @@ export function AdminTestsTable({ page }: { page: AdminTestsController }) {
 
   if (loading) {
     return (
-      <div className="card flex items-center gap-2 p-5 text-sm text-slate-500">
+      <div className="card flex items-center gap-2 p-5 text-sm text-[var(--muted)]">
         <Loader2 className="h-4 w-4 animate-spin" /> Загружаю тесты и банк вопросов…
       </div>
     );
@@ -36,7 +36,7 @@ export function AdminTestsTable({ page }: { page: AdminTestsController }) {
           ))}
         </tbody>
       </table>
-      {!filtered.length && <div className="p-8 text-center text-sm text-slate-500">Тестов не найдено.</div>}
+      {!filtered.length && <div className="p-8 text-center text-sm text-[var(--muted)]">Тестов не найдено.</div>}
     </div>
   );
 }

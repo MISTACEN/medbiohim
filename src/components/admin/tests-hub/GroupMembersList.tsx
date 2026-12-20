@@ -19,15 +19,15 @@ type Props = {
 /** Раскрытый состав группы: список студентов, перевод, удаление, добавление по email. */
 export function GroupMembersList({ id, list, membersBusy, activeGroups, onMove, onRemove, addEmail, setAddEmail, onAdd }: Props) {
   return (
-    <div className="mt-2 space-y-2 rounded-xl bg-slate-50 p-3">
-      {membersBusy === id && !list && <div className="text-xs text-slate-500">Загружаем состав…</div>}
+    <div className="mt-2 space-y-2 rounded-xl bg-[var(--surface-muted)] p-3">
+      {membersBusy === id && !list && <div className="text-xs text-[var(--muted)]">Загружаем состав…</div>}
       {(list || []).map((m) => (
         <div key={m.user_id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <div>
             <b>{m.name}</b>
-            {m.email && <div className="text-xs text-slate-500">{m.email}</div>}
+            {m.email && <div className="text-xs text-[var(--muted)]">{m.email}</div>}
             {(m.course_number || m.semester) && (
-              <div className="text-xs text-slate-400">{[m.course_number && `${m.course_number} курс`, m.semester && `${m.semester} сем`].filter(Boolean).join(" · ")}</div>
+              <div className="text-xs text-[var(--muted)]">{[m.course_number && `${m.course_number} курс`, m.semester && `${m.semester} сем`].filter(Boolean).join(" · ")}</div>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -49,7 +49,7 @@ export function GroupMembersList({ id, list, membersBusy, activeGroups, onMove, 
           </div>
         </div>
       ))}
-      {list && list.length === 0 && <div className="text-xs text-slate-500">В группе пока никого нет.</div>}
+      {list && list.length === 0 && <div className="text-xs text-[var(--muted)]">В группе пока никого нет.</div>}
       <form className="flex gap-2 border-t pt-2" onSubmit={onAdd}>
         <input
           value={addEmail[id] || ""}

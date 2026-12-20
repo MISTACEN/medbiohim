@@ -133,7 +133,7 @@ export function PreparationSubmissions() {
               aria-pressed={status === tab.id}
               className={
                 "rounded-xl px-3 py-1.5 text-sm font-semibold " +
-                (status === tab.id ? "bg-indigo-50 text-indigo-700" : "text-slate-500")
+                (status === tab.id ? "bg-indigo-50 text-indigo-700" : "text-[var(--muted)]")
               }
             >
               {tab.label}
@@ -166,9 +166,9 @@ export function PreparationSubmissions() {
             <li key={item.id} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)]">
               {item.image ? (
                 // eslint-disable-next-line @next/next/no-img-element -- подписанная ссылка без известных размеров
-                <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="h-52 w-full bg-slate-50 object-contain" />
+                <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="h-52 w-full bg-[var(--surface-muted)] object-contain" />
               ) : (
-                <div className="flex h-52 items-center justify-center bg-slate-50 text-xs text-[var(--muted)]">Нет снимка</div>
+                <div className="flex h-52 items-center justify-center bg-[var(--surface-muted)] text-xs text-[var(--muted)]">Нет снимка</div>
               )}
               <div className="space-y-2 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -184,7 +184,7 @@ export function PreparationSubmissions() {
                   </p>
                 </div>
                 {item.description ? (
-                  <p className="whitespace-pre-line text-sm leading-6 text-slate-700">{item.description}</p>
+                  <p className="whitespace-pre-line text-sm leading-6 text-[var(--text)]">{item.description}</p>
                 ) : null}
 
                 {item.submission_status === "pending" ? (
@@ -218,7 +218,7 @@ export function PreparationSubmissions() {
                       </div>
                     ) : approveFor === item.id ? (
                       <div className="space-y-2">
-                        <label className="block text-xs font-semibold text-slate-600">
+                        <label className="block text-xs font-semibold text-[var(--muted)]">
                           Методичка препарата
                           <select
                             value={guideKey}
@@ -284,7 +284,7 @@ export function PreparationSubmissions() {
                     Открыть карточку в атласе →
                   </Link>
                 ) : item.moderation_note ? (
-                  <p className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">{item.moderation_note}</p>
+                  <p className="rounded-xl bg-[var(--surface-muted)] px-3 py-2 text-xs text-[var(--muted)]">{item.moderation_note}</p>
                 ) : null}
               </div>
             </li>

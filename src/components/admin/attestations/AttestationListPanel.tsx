@@ -23,13 +23,13 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
       </div>
 
       {loading && (
-        <div className="flex items-center gap-2 p-6 text-sm text-slate-500">
+        <div className="flex items-center gap-2 p-6 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка…
         </div>
       )}
       {listError && <div className="p-6 text-sm text-[var(--status-critical-fg)]">{listError}</div>}
       {!loading && !listError && filtered.length === 0 && (
-        <div className="p-10 text-center text-sm text-slate-400">Аттестаций пока нет. Создайте первую.</div>
+        <div className="p-10 text-center text-sm text-[var(--muted)]">Аттестаций пока нет. Создайте первую.</div>
       )}
 
       <ul className="divide-y divide-[var(--border)]">
@@ -39,7 +39,7 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
             <div className="min-w-0 flex-1">
               <button type="button" onClick={() => void openExisting(item)} className="block text-left">
                 <span className="block text-sm font-semibold text-[var(--text)] hover:text-indigo-600">{item.title}</span>
-                <span className="mt-0.5 block text-[11px] text-slate-400">
+                <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
                   {ATTESTATION_TYPE_LABELS[item.type]} · {item.subject_name || item.subject_slug} · {item.stages_count} этап(ов) ·{" "}
                   {item.items_count} материал(ов) · {item.is_published ? "опубликовано" : "черновик"}
                 </span>
@@ -48,7 +48,7 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
             <div className="flex items-center gap-1">
               <Link
                 href={`/subjects/${item.subject_slug}/attestations/${item.slug}`}
-                className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-slate-500 hover:text-indigo-600"
+                className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-[var(--muted)] hover:text-indigo-600"
                 aria-label={`Открыть «${item.title}»`}
               >
                 <Eye className="h-4 w-4" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
               <button
                 type="button"
                 onClick={() => void remove(item)}
-                className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-slate-400 hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]"
+                className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-[var(--muted)] hover:border-[var(--status-critical-border)] hover:text-[var(--status-critical-fg)]"
                 aria-label={`Удалить «${item.title}»`}
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />

@@ -91,9 +91,9 @@ export function ModerationFixForm({
         <button type="button" onClick={onApply} disabled={busy === "apply" || !preview?.length} className="btn-primary inline-flex items-center gap-2 text-sm">{busy === "apply" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Применить</button>
       </div>
       {preview && (
-        <div className="rounded-xl bg-slate-50 p-3 text-sm">
+        <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-sm">
           <b>Что изменится:</b>
-          {preview.length === 0 ? <p className="mt-1 text-slate-500">Изменений нет.</p> : (
+          {preview.length === 0 ? <p className="mt-1 text-[var(--muted)]">Изменений нет.</p> : (
             <ul className="mt-2 space-y-1">
               {preview.map((change) => (
                 <li key={change.field}><span className="font-semibold">{change.label}:</span> {formatModerationValue(change.before)} → {formatModerationValue(change.after)}</li>

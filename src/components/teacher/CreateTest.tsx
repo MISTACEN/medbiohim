@@ -110,7 +110,7 @@ export function CreateTestButton({ onCreated }: { onCreated?: () => void }) {
             {note && <div className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50 p-2.5 text-sm text-indigo-800">{note}</div>}
             {error && <div className="mt-2 rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-2.5 text-sm text-[var(--status-critical-fg)]">{error}</div>}
             {loading && (
-              <div className="mt-3 flex items-center gap-2 text-sm text-slate-500">
+              <div className="mt-3 flex items-center gap-2 text-sm text-[var(--muted)]">
                 <Loader2 className="h-4 w-4 animate-spin" /> Загрузка банка…
               </div>
             )}
@@ -146,12 +146,12 @@ export function CreateTestButton({ onCreated }: { onCreated?: () => void }) {
                 />
                 <div className="max-h-64 space-y-1.5 overflow-y-auto">
                   {filtered.length === 0 && (
-                    <div className="rounded-xl bg-slate-50 p-3 text-sm text-[var(--muted)]">
+                    <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-sm text-[var(--muted)]">
                       Личный банк пуст — добавьте вопросы в разделе «Личный банк вопросов».
                     </div>
                   )}
                   {filtered.map((question) => (
-                    <label key={question.id} className="flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-sm hover:bg-slate-50">
+                    <label key={question.id} className="flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 text-sm hover:bg-[var(--surface-muted)]">
                       <input
                         type="checkbox"
                         checked={selected.has(question.id)}

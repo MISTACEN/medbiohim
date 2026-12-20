@@ -37,8 +37,6 @@ export function SystemHealth() {
     // (B-018) стоил 7 890 мс. Параллельный запуск даёт время самого медленного
     // запроса; порядок карточек ниже сохранён, чтобы экран не «прыгал».
     const emptyJson = { status: 0, body: null, source: "" };
-    const manifestProbe: Promise<{ ok: boolean; status: number }> = fetch("/content/em-captions.json", { method: "HEAD" })
-      .catch(() => ({ ok: false, status: 0 }));
     const [overview, cards, sessions, stats, manifest, atlas] = await Promise.all([
       getJson<ApiResult<{ migrated?: boolean; total_guides?: number; total_cards?: number; sections?: unknown[] }>>(
         "/api/v1/diagnosticum",
@@ -48,7 +46,9 @@ export function SystemHealth() {
       getJson<ApiResult<{ answered?: number; legacy?: { available?: boolean; total?: number } }>>(
         "/api/v1/diagnosticum/stats",
       ).catch(() => emptyJson),
-      manifestProbe,
+      // MIGRATE-15: манифест проверяем по API (GET /admin/content/em-captions →
+      // content_collections), а не HEAD-пробником статики /content/em-captions.json.
+      getJson<ApiResult<{ slug?: string }>>("/api/v1/admin/content/em-captions").catch(() => emptyJson),
       getJson<unknown>("/api/v1/trainers/feed?subject=histology&specialty=mbh&catalog=1&limit=1").catch(() => emptyJson),
     ]);
     const next: Check[] = [];
@@ -93,11 +93,12 @@ export function SystemHealth() {
           : `HTTP ${stats.status}`,
     });
 
+    const manifestOk = manifest.status === 200 && manifest.body?.ok === true;
     next.push({
       id: "manifest",
       title: "Манифест подписей ЭМ",
-      status: manifest.ok ? "ok" : "warn",
-      detail: manifest.ok ? "отдаётся статикой" : `HTTP ${manifest.status}`,
+      status: manifestOk ? "ok" : "warn",
+      detail: manifestOk ? "из content_collections" : `HTTP ${manifest.status}`,
     });
 
     next.push({
@@ -134,7 +135,7 @@ export function SystemHealth() {
         >
           {busy ? "Проверяю…" : "Проверить снова"}
         </button>
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-[var(--muted)]">
           {checkedAt ? `проверено: ${checkedAt}` : "ещё не проверялось"}
         </span>
       </div>
@@ -142,19 +143,19 @@ export function SystemHealth() {
       <ul className="space-y-2">
         {checks.map((check) => (
           <li key={check.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm">
-            <span className="font-semibold text-slate-800">{check.title}</span>
+            <span className="font-semibold text-[var(--text)]">{check.title}</span>
             <span className="flex items-center gap-2">
-              <span className="text-xs text-slate-500">{check.detail}</span>
+              <span className="text-xs text-[var(--muted)]">{check.detail}</span>
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${tone(check.status)}`}>
                 {check.status === "ok" ? "ок" : check.status === "warn" ? "внимание" : "сбой"}
               </span>
             </span>
           </li>
         ))}
-        {!checks.length && !busy ? <li className="text-sm text-slate-500">нет данных</li> : null}
+        {!checks.length && !busy ? <li className="text-sm text-[var(--muted)]">нет данных</li> : null}
       </ul>
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-[var(--muted)]">
         Ledger миграций и деплой живут вне браузера: паритет проверяется
         `scripts/check-migration-ledger.mjs`, история деплоя — в GitHub Actions и Vercel.
       </p>

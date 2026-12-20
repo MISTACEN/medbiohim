@@ -18,7 +18,7 @@ import {
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { SocraticHints } from "@/components/tests/SocraticHints";
-import PracticeBodyBlock from "./PracticeBodyBlock";
+import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
 
 export default function TestRunner({
   group,
@@ -162,23 +162,23 @@ export default function TestRunner({
     return (
       <div className="card p-6">
         <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">Результат</p>
-        <p className="mt-2 text-3xl font-extrabold text-slate-900">
+        <p className="mt-2 text-3xl font-extrabold text-[var(--text)]">
           {score} / {gradedCount}
         </p>
-        <p className="mt-1 text-sm text-slate-600">{percent}% верных ответов</p>
+        <p className="mt-1 text-sm text-[var(--muted)]">{percent}% верных ответов</p>
         {total > gradedCount && (
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[var(--muted)]">
             Без оценки: {total - gradedCount} вопросов без ключа в источнике — они шли режимом разбора.
           </p>
         )}
-        <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--surface-muted)]">
           <div className="h-full rounded-full bg-indigo-500" style={{ width: `${percent}%` }} />
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">
             <RotateCcw className="h-4 w-4" /> Пройти снова
           </button>
-          <button type="button" onClick={onExit} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <button type="button" onClick={onExit} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-muted)]">
             <ArrowLeft className="h-4 w-4" /> К тестам
           </button>
         </div>
@@ -192,17 +192,17 @@ export default function TestRunner({
         <button type="button" onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline">
           <ArrowLeft className="h-4 w-4" /> К списку тестов
         </button>
-        <span className="text-xs font-semibold text-slate-500">
+        <span className="text-xs font-semibold text-[var(--muted)]">
           {gradedCount > 0 ? `Верно: ${score} · ` : ""}
           Вопрос {index + 1} из {total}
         </span>
       </div>
 
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-100">
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--surface-muted)]">
         <div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${((index + 1) / total) * 100}%` }} />
       </div>
 
-      <p className="mt-4 text-base font-semibold leading-7 text-slate-900">
+      <p className="mt-4 text-base font-semibold leading-7 text-[var(--text)]">
         {question.text}
         {question.restored && (
           <span
@@ -214,7 +214,7 @@ export default function TestRunner({
         )}
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-2">
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-[var(--muted)]">
           {questionGraded
             ? matchQuestion
               ? "Для каждого пункта слева отметьте номера подходящих вариантов"
@@ -245,14 +245,14 @@ export default function TestRunner({
       <div className="mt-3 grid gap-2">
         {matchQuestion ? (
           <>
-            <div className="rounded-xl bg-slate-50 p-3 text-sm leading-5 text-slate-700">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <div className="rounded-xl bg-[var(--surface-muted)] p-3 text-sm leading-5 text-[var(--text)]">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">
                 {matchQuestion.match.headers?.[1] ?? "Варианты"}
               </p>
               <ol className="mt-1 space-y-0.5">
                 {matchQuestion.match.right.map((option, optionIndex) => (
                   <li key={optionIndex}>
-                    <span className="font-bold text-slate-500">{optionIndex + 1})</span> {option}
+                    <span className="font-bold text-[var(--muted)]">{optionIndex + 1})</span> {option}
                   </li>
                 ))}
               </ol>
@@ -262,8 +262,8 @@ export default function TestRunner({
               const chosen = matchPicks[letter] ?? [];
               const expected = expectedMatch[letter] ?? [];
               return (
-                <div key={letter} className="rounded-xl border border-slate-200 p-3">
-                  <p className="text-sm font-semibold leading-5 text-slate-900">
+                <div key={letter} className="rounded-xl border border-[var(--border)] p-3">
+                  <p className="text-sm font-semibold leading-5 text-[var(--text)]">
                     <span className="mr-1 font-extrabold text-indigo-600">{letter}.</span>
                     {leftItem}
                   </p>
@@ -288,7 +288,7 @@ export default function TestRunner({
                                 ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
                                 : selected
                                   ? "border-indigo-500 bg-indigo-50 text-indigo-700"
-                                  : "border-slate-200 text-slate-600 hover:border-indigo-300")
+                                  : "border-[var(--border)] text-[var(--muted)] hover:border-indigo-300")
                           }
                         >
                           {number}
@@ -341,16 +341,15 @@ export default function TestRunner({
       )}
 
       {checked && (question.explanation || question.short) && (
-        <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+        <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3">
           <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-700">Разбор</p>
           {question.short && (
-            <p className="mt-1 text-sm font-semibold leading-6 text-slate-900">{question.short}</p>
+            <p className="mt-1 text-sm font-semibold leading-6 text-[var(--text)]">{question.short}</p>
           )}
           {question.explanation && (
-            <div className="mt-1 space-y-2 text-sm leading-6 text-slate-700">
-              {question.explanation.split(/\n{2,}/).map((paragraph, index) => (
-                <PracticeBodyBlock key={index} text={paragraph} />
-              ))}
+            <div className="mt-1 space-y-2 text-sm leading-6 text-[var(--text)]">
+              {/* У-080b: разбор может содержать рисунок `![подпись](адрес)` — общий рендер. */}
+              <ExplanationBody text={question.explanation} className="block whitespace-pre-wrap" />
             </div>
           )}
         </div>
@@ -426,7 +425,7 @@ export default function TestRunner({
           </button>
         )}
         {gradedCount === 0 && (
-          <span className="self-center text-xs text-slate-500">
+          <span className="self-center text-xs text-[var(--muted)]">
             В источнике нет машиночитаемого ключа к этому блоку — режим разбора без оценки.
           </span>
         )}
