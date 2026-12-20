@@ -1990,6 +1990,20 @@
    "source": "pack-125 20.12",
    "attempts": 0,
    "notes": "pack-126: gemini.ts — GeminiEnv/geminiProxyBase; прокси при обоих URL+SECRET (POST на URL, Authorization Bearer, body {model,temperature,max_tokens,messages}, ответ {text}), Google-ключ через прокси не шлётся; иначе прямой Google; media.ts/ai-grade.ts передают env; gemini-proxy 8/8, ai-vision-fallback 7/7, tsc 0"
+  },
+  {
+   "id": "У-039c",
+   "title": "BonusImportPreview: счётчик «в банке» по card.name и source_key; trainer-cards source_key + limit 500",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-129",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-111 20.12",
+   "attempts": 0,
+   "notes": "pack-129: BonusImportPreview.tsx — card.name + запасной preparation, сопоставление по source_key (regex histology-bonus-<slug>-NN → slug) → slug → имя; trainer-cards.ts:73-97 — source_key в SELECT/элементе, limit max 500; bonus-import-preview.test.tsx 3/3; trainer-card-v2 6/6; workers typecheck 0"
   }
  ]
 }
