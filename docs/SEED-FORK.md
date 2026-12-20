@@ -22,9 +22,9 @@
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Рантайм приложения (браузер/SSR); самому сиду не нужна. |
 
 Пример: `cp .env.example .env.local` и заполнить значениями своего проекта
-Supabase. **Переменных сида в `.env.example` нет** — `DB_URL` и
-`SUPABASE_SERVICE_KEY` (а также `NEXT_PUBLIC_MEDIA_BASE_URL`; при необходимости
-и серверный дубль `SUPABASE_ANON_KEY`) допишите в `.env.local` вручную:
+Supabase. Плейсхолдеры `DB_URL`, `SUPABASE_SERVICE_KEY`, `NEXT_PUBLIC_MEDIA_BASE_URL` и
+`NEXT_PUBLIC_SENTRY_DSN` уже есть в `.env.example` (с 20.12.2026, pack-159) —
+заполните их в `.env.local`:
 
 ```dotenv
 DB_URL=<строка подключения Postgres своего проекта, sslmode=require>
@@ -98,15 +98,15 @@ NEXT_PUBLIC_MEDIA_BASE_URL=https://<project>.supabase.co/storage/v1/object/publi
 | 11 | `upload_lectures_physiology` | `tools/physiology/upload_lectures.mjs` | storage | то же для `public/content/lectures/physiology/*.md`. |
 | 12 | `seed_preparation_guides` | `tools/trainers/seed_preparation_guides.mjs` | db | `preparation_guides` + `preparation_structures` из `public/content/histology/preparation-guides-part2.json` и `preparation-structures-new.json` (dry 20.12.2026: 33 пособия / 170 структур). |
 | 13 | `import_knowledge_db` | `tools/knowledge/import_knowledge_db.mjs` | db | `knowledge_shards`: строка манифеста (`subject='_manifest'`) и все шарды из `subjects[*].shards[]` `public/content/knowledge/manifest.json` (в репозитории манифест + 41 шард = 42 строки). |
-| 14 | `mirror_static_content` | `tools/content/mirror_static_content.mjs` | db+storage | бакет `content-mirror`: `public/content/**` → `content/…`, `public/library/**` → `library/…`, `public/study/img/**` → `study/img/…` + манифесты `content-manifest.json`, `library-manifest.json`, `study-img-manifest.json`. `site_content: static_content:*` не пишется (MIGRATE-6/B′, с 2026-12-20; прежнее поведение — под флагом `--legacy-site-content`, оркестратор его не передаёт). |
+| 14 | `mirror_static_content` | `tools/content/mirror_static_content.mjs` | storage | бакет `content-mirror`: `public/content/**` → `content/…`, `public/library/**` → `library/…`, `public/study/img/**` → `study/img/…` + манифесты `content-manifest.json`, `library-manifest.json`, `study-img-manifest.json`. `site_content: static_content:*` не пишется (MIGRATE-6/B′, с 2026-12-20; прежнее поведение — под флагом `--legacy-site-content`, оркестратор его не передаёт). |
 | 15 | `sync_lecture_media` | `tools/media/sync_to_supabase_storage.mjs` | storage | бакет `lecture-media`: зеркало `public/library/lectures/**` + `media-manifest.json`. |
 | 16 | `upload_library` | `tools/histology/upload_library.mjs` | db+storage | бакет `histology` + строки `materials` (предмет histology): атласы, учебники, видеолекции. |
 
 `env` — что оркестратор проверяет перед `--apply` (таблица `STEPS` в
 `tools/seed/run.mjs`; `db` = `DB_URL`, `storage` = `SUPABASE_URL` +
-`SUPABASE_SERVICE_KEY`/`SUPABASE_SECRET_KEY`). У шага 14 `DB_URL` проверяется
-всегда, хотя сам `mirror_static_content.mjs` подключается к БД только при
-`--legacy-site-content`.
+`SUPABASE_SERVICE_KEY`/`SUPABASE_SECRET_KEY`). У шага 14 объявлен только `storage`:
+`DB_URL` нужен, лишь если вручную запустить `mirror_static_content.mjs` с
+`--legacy-site-content` (оркестратор флаг не передаёт, pack-159).
 
 Ориентиры объёмов — из `docs/CONTENT-INVENTORY-2026-12-15.md` (прод на 2026-12-15):
 `content_collections` 68 / 1946 элементов, `tests` 254, `questions` 9626,

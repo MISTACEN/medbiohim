@@ -183,14 +183,15 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "knowledge_shards: манифест и все шарды из refs public/content/knowledge/manifest.json",
+      "knowledge_shards: манифест и все шарды из subjects[*].shards[] public/content/knowledge/manifest.json",
   },
   {
     id: "mirror_static_content",
     group: "media",
     script: "tools/content/mirror_static_content.mjs",
     args: [],
-    env: ["db", "storage"],
+    // DB_URL нужен только при --legacy-site-content (оркестратор флаг не передаёт) — по умолчанию бакет.
+    env: ["storage"],
     expect:
       "бакет content-mirror (public): копия public/content/** по ключам content/… + манифест; " +
       "site_content не пишется (MIGRATE-6/B′)",

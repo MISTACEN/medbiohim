@@ -124,3 +124,4 @@
 | 2026-12-20 17:50 | coordinator | MIGRATE-6 закрыт: deploy API success (5716880a), cleanup SQL применён (site_content 181→46, static_content 0) | — | — | — | — |
 | 2026-12-20 18:20 | coordinator | волна 14-15 влита целиком: pack-133,134,136,137,138,141,143,144,145,147,148,150,151,152,153 + verify-1,3,4,5; применены batch2 (28) и chem_topic_map (360): exam no_ans 405, chem with_module 1713 | — | — | — | — |
 | 2026-12-20 18:30 | coordinator | wave16: 9 паков (146 повтор, verify-2/6 повтор, QA-01/09/07/03, У-039d, envseed) | — | — | — | — |
+| 2026-12-20 18:55 | coordinator | pack-159 DONE: .env.example + run.mjs; SEED-FORK поправлен | — | — | — | — |

@@ -2514,14 +2514,14 @@
    "title": ".env.example и run.mjs — хвосты SEED-FORK (env DB_URL/SERVICE_KEY/SENTRY, шаг 14 env, expect шага 13)",
    "kind": "docs",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-159",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave16 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-159: .env.example — DB_URL, SUPABASE_SERVICE_KEY, NEXT_PUBLIC_MEDIA_BASE_URL, NEXT_PUBLIC_SENTRY_DSN (плейсхолдеры, без секретов); run.mjs шаг 14 env=[\"storage\"], expect шага 13 subjects[*].shards[]; SEED-FORK.md обновлён (24-36, 101, 108-110)"
   }
  ]
 }
