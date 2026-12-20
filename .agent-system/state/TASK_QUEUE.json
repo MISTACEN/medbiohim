@@ -2234,14 +2234,14 @@
    "title": "MIGRATE-15 Wave 1 (админ-экраны): em-captions и bonus-manifest без статики",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-146",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave14 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-146: EmCaptionsBulk/BonusImportPreview уже без статики (2bc5e4db), тесты переведены на adminContentManifest; SystemHealth тест пиннит /api/v1/admin/content/em-captions; admin 100/100; гейт: components/admin 0. BonusImportPreview.tsx целиком уйдёт с fixами У-039d (pack-158)"
   },
   {
    "id": "MIGRATE-15-W6",

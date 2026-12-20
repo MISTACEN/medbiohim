@@ -127,3 +127,4 @@
 | 2026-12-20 18:55 | coordinator | pack-159 DONE: .env.example + run.mjs; SEED-FORK поправлен | — | — | — | — |
 | 2026-12-20 19:05 | coordinator | pack-156 (QA-07 CLS) DONE: 3 файла study; 118/118, tsc 0 | — | — | — | — |
 | 2026-12-20 19:15 | coordinator | verify-2 (находки→P-189b/pack-160), verify-6 clean | — | — | — | — |
+| 2026-12-20 19:25 | coordinator | pack-146 (W1A admin static) DONE | — | — | — | — |
