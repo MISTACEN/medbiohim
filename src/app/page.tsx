@@ -21,6 +21,12 @@ export default function DashboardPage() {
   if (page.authLoading || page.loading) {
     return (
       <div className="space-y-6">
+        {/* QA-09: у главной первый кадр (SSR/ожидание сессии) отдавал только
+            скелетоны — ни одного h1 ни для скринридера, ни для краулера, который
+            не дождётся гидрации. sr-only заголовок живёт только в этом
+            состоянии: после гидрации его сменяет h1 из HomeSignedOut
+            («Медбиохим») или HomeHero («Привет, …»), второй h1 не появляется. */}
+        <h1 className="sr-only">Главная — Медбиохим</h1>
         <SkeletonCards count={3} />
       </div>
     );

@@ -2472,14 +2472,14 @@
    "title": "QA-09: главная / без SSR h1 (h1 только после гидрации)",
    "kind": "a11y",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-155",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "batch 20.12",
    "attempts": 0,
-   "notes": "docs/QA-DEFECTS-RECHECK QA-09: src/app/page.tsx:22-27, HomeSignedOut.tsx:13, HomeHero.tsx:33; /tests fixed"
+   "notes": "pack-155: sr-only h1 в ветке загрузки src/app/page.tsx:23-29; тест home-page-h1 (SSR: 1 h1 в любом состоянии); tsc 0, a11y-landmarks 4/4, design-contract 4/4"
   },
   {
    "id": "QA-06",
