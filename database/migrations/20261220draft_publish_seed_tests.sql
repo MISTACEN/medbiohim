@@ -1,0 +1,64 @@
+-- DRAFT 2026-12-20 — У-032 (pack-107): публикация посева тестов 6 предметов.
+-- НЕ ПРИМЕНЯТЬ: черновик для решения владельца. Прод-БД в рамках задачи была
+-- открыта только на чтение (SELECT); все UPDATE/INSERT закомментированы.
+--
+-- Состояние на 2026-12-20 (прод, SELECT):
+--   Все 7 банков full:* уже is_published = true (см. docs/SEED-TESTS-PUBLISH-2026-12-20.md).
+--   Публикация НЕ является оставшейся работой. Блокер — курс-гейт старта попытки:
+--   RPC public.medbiohim_start_test_attempt при
+--     subject.course_number <> group.course_number
+--     И отсутствия активной пары (schedules, schedule_entries) «группа × предмет»
+--   отвечает 403 INVALID_SUBJECT_CONTEXT «Предмет не относится к курсу выбранной группы».
+--   В проде 4 группы, из них активных 2 («МБХ 201», курс 2) и («МБ-301», курс 4, без участников),
+--   ещё 2 неактивны. Пять банков (курс 1: Биология ×2, История России, Матан, Неорг. химия)
+--   не стартуют ни у одной действующей группы; Физика и Математика (курс 2) стартуют у «МБХ 201».
+--
+-- Пути решения (нужно одно из):
+--   A) Завести реальную группу 1-го курса и/или группы по расписанию (данные владельца).
+--   B) Привязать действующие группы к предметам 1-го курса через расписание —
+--      тогда ветка NOT EXISTS в RPC пропускает старт. Пример для «МБХ 201»:
+--
+-- BEGIN;
+--
+--   -- 1. Проверка перед применением (preflight): 0 записей расписания для этих пар.
+--   SELECT s.name AS subject, g.name AS grp, count(se.id) AS schedule_entries
+--     FROM subjects s
+--     JOIN tests t  ON t.subject_id = s.id AND t.source_key LIKE 'full:%'
+--     JOIN groups g ON g.is_active AND g.code = 'МБХ-201'
+--     LEFT JOIN schedules sch ON sch.group_id = g.id AND sch.is_active
+--     LEFT JOIN schedule_entries se ON se.schedule_id = sch.id
+--          AND se.subject_id = s.id AND coalesce(se.is_cancelled, false) = false
+--    GROUP BY 1, 2
+--    ORDER BY 1;
+--   -- ожидается: 6 строк (по предметам курса-гейта), schedule_entries = 0
+--
+--   -- 2. Сам фикс — активному расписанию группы добавить пары по предметам.
+--   --    Раскомментировать только после решения владельца (какие группы реально
+--      --    изучают эти предметы).
+--   -- INSERT INTO schedule_entries (schedule_id, subject_id, is_cancelled)
+--   -- SELECT sch.id, s.id, false
+--   --   FROM subjects s
+--   --   JOIN groups g ON g.is_active AND g.code = 'МБХ-201'
+--   --   JOIN schedules sch ON sch.group_id = g.id AND sch.is_active
+--   --  WHERE s.is_active
+--   --    AND s.course_number IS DISTINCT FROM g.course_number
+--   --    AND s.slug IN ('biology', 'history', 'математический_анализ',
+--   --                   'inorganic_chemistry')  -- предметы банков full:*
+--   --  ON CONFLICT DO NOTHING;
+--
+--   -- 3. Проверка после (postflight): schedule_entries = 1+ по каждой паре.
+--   SELECT s.name AS subject, count(se.id) AS schedule_entries
+--     FROM subjects s
+--     JOIN groups g ON g.is_active AND g.code = 'МБХ-201'
+--     LEFT JOIN schedules sch ON sch.group_id = g.id AND sch.is_active
+--     LEFT JOIN schedule_entries se ON se.schedule_id = sch.id
+--          AND se.subject_id = s.id AND coalesce(se.is_cancelled, false) = false
+--    WHERE s.slug IN ('biology', 'history', 'математический_анализ', 'inorganic_chemistry')
+--    GROUP BY 1 ORDER BY 1;
+--
+-- ROLLBACK;
+--
+-- Отдельная мелочь (не блокер, но заметно): в двух банках остались закрытые вопросы —
+--   «Математика — полный тест»: 13 вопросов is_published = false и archived;
+--   «Паразитология — полный тест»: 30 из 246 архивированы (216 показываются).
+--   Их публикация — отдельное решение (вопросы без эталонов не публиковать).
