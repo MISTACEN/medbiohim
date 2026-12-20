@@ -2430,14 +2430,14 @@
    "title": "QA-01: materials file-url говорит available, /file → 404 (47 vuz:* без file_id); проверить логику candidates",
    "kind": "bug",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-154",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "batch 20.12",
    "attempts": 0,
-   "notes": "docs/QA-DEFECTS-RECHECK-2026-12-20.md QA-01: workers/api/src/routes/materials/02-file.ts:69,82-180, shared.ts:139; живой прод: file-url 200 available=true candidates 6, file 404 FILE_NOT_FOUND; 531 published, file_id пуст у всех, 47 vuz:* без external_url"
+   "notes": "pack-154: единый resolveMaterialFileSource (shared.ts) для file-url и /file: vuz:*/id:* не путь → available:false, candidates 0, SOURCE_KEY_UNRESOLVED; /file 404 FILE_NOT_LINKED; external_url только наш origin; encodeURI x-mbh-blob-key (и в histology.ts); materials-file-contract 6/6, 65/65, typecheck 0. После деплоя проверить id 112cd8b2 на проде"
   },
   {
    "id": "QA-03",

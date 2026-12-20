@@ -130,3 +130,4 @@
 | 2026-12-20 19:25 | coordinator | pack-146 (W1A admin static) DONE | — | — | — | — |
 | 2026-12-20 19:35 | coordinator | pack-155 (QA-09 SSR h1) DONE | — | — | — | — |
 | 2026-12-20 19:45 | coordinator | pack-158 (У-039d BonusImportPreview) DONE | — | — | — | — |
+| 2026-12-20 19:55 | coordinator | pack-154 (QA-01 materials file-url) DONE | — | — | — | — |

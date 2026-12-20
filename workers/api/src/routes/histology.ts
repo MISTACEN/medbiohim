@@ -145,7 +145,7 @@ histology.get("/source-file", requireAuth, async (c) => {
         "content-disposition": `inline; filename="${asciiFilename}"`,
         "cache-control": "private, max-age=300",
         "x-request-id": rid,
-        "x-mbh-blob-key": hit.key,
+        "x-mbh-blob-key": encodeURI(hit.key),
       },
     });
   } catch (e) {
