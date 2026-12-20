@@ -28,6 +28,7 @@ import scheduleFeed from "./routes/schedule-feed";
 import scheduleResolve from "./routes/schedule-resolve";
 import lessonPlan from "./routes/lesson-plan";
 import curriculum from "./routes/curriculum";
+import curriculumPlan from "./routes/curriculum-plan";
 import homework from "./routes/homework";
 import assignments from "./routes/assignments";
 import topics from "./routes/topics";
@@ -241,6 +242,7 @@ v1.route("/schedule", gatedModule("schedule", scheduleFeed));
 v1.route("/cohort", scheduleResolve);
 v1.route("/lesson-plan", studentOnly(lessonPlan));
 v1.route("/curriculum", studentOnly(curriculum));
+v1.route("/curriculum-plan", studentOnly(curriculumPlan));
 // Alias: some clients call /plans — map to curriculum (avoid 501)
 v1.get("/plans", (c) => curriculum.fetch(rewriteRequest(c.req.raw, "/"), c.env));
 v1.route("/homeworks", studentOnly(homework));

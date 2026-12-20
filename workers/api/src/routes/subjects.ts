@@ -29,7 +29,7 @@ export function slugify(raw: string): string {
   const slug = transliterated.replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100);
   return slug || `subject-${Date.now().toString(36)}`;
 }
-function slugVariants(raw: string): string[] {
+export function slugVariants(raw: string): string[] {
   const variants = [raw];
   const alias = SLUG_ALIASES[raw];
   if (alias) variants.push(alias);
