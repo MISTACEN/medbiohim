@@ -6,6 +6,7 @@ import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { RichChemText } from "@/components/chemistry/RichChemText";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { answerDisplay, optionLabel } from "@/components/test-prep/answers";
+import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
 import { SelfCheck, type SelfAssessment } from "@/components/test-prep/SelfCheck";
 import { MatchBreakdown } from "@/components/test-prep/MatchBreakdown";
 import { OralRubricCard } from "@/components/test-prep/OralRubricCard";
@@ -173,11 +174,9 @@ export function AnswerVerdict({
               </div>
               {explanationOpen ? (
                 <div data-testid="explanation-panel">
-                  <RichChemText
-                    text={String(q.explanation)}
-                    className="mt-1 block whitespace-pre-wrap"
-                    renderText={(chunk, key) => <ChemRichText key={key} text={chunk} className={chunkClass(chunk)} />}
-                  />
+                  {/* У-080: в разборе допустим рисунок эталона `![подпись](адрес)`
+                      (например, проекции Ньюмена 3.1:48–50); без него рендер прежний. */}
+                  <ExplanationBody text={String(q.explanation)} />
                 </div>
               ) : null}
             </div>

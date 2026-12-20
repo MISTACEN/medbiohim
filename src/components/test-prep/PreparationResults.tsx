@@ -10,6 +10,7 @@
 import { useState } from "react";
 
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
+import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
 import { recordDrillProgress } from "@/lib/api";
 import { answerCorrect, answerDisplay, etalonDisplay } from "@/components/test-prep/answers";
 import type { PreparationController } from "@/components/test-prep/usePreparation";
@@ -155,7 +156,8 @@ export function PreparationResults({ page }: { page: PreparationController }) {
                 {qq.explanation ? (
                   <div className="mt-2 rounded-xl bg-white/70 p-3">
                     <div className="text-[11px] font-bold uppercase tracking-wide text-[var(--muted)]">Пояснение кафедры</div>
-                    <ChemRichText text={String(qq.explanation)} className="mt-1 space-y-1" />
+                    {/* У-080: разбор может содержать рисунок `![подпись](адрес)`. */}
+                    <ExplanationBody text={String(qq.explanation)} className="mt-1 block space-y-1" />
                   </div>
                 ) : null}
               </div>

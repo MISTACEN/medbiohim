@@ -23,6 +23,7 @@ import { describeApiError } from "@/lib/errors";
 import { createCardsFromAttempt } from "@/lib/api/tests";
 import { ExplainWithAi } from "@/components/tests/ExplainWithAi";
 import { QuestionTraps } from "@/components/test-prep/QuestionTraps";
+import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
 import { MistakeTutorButton } from "@/components/tests/MistakeTutorButton";
 import { printAttemptPdf } from "@/lib/tests/exportAttempt";
 import { PrintButton } from "@/components/ui/PrintButton";
@@ -262,7 +263,10 @@ export function AttemptReview({ attemptId }: { attemptId: string }) {
           )}
 
           {q.explanation ? (
-            <p className="text-sm text-[var(--muted)]">{q.explanation}</p>
+            /* У-080: разбор может содержать рисунок `![подпись](адрес)` — общий рендер. */
+            <div className="text-sm text-[var(--muted)]">
+              <ExplanationBody text={String(q.explanation)} className="block whitespace-pre-wrap" />
+            </div>
           ) : null}
 
           {/* У-781: «Ловушки» — частые неверные ответы по этому вопросу.
