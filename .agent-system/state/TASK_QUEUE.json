@@ -1968,14 +1968,14 @@
    "title": "axe critical: HeaderSearch aria-controls и color-contrast .mt-4",
    "kind": "a11y",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "pack-130",
+   "status": "DONE",
+   "owner": "pack-130+coord",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-105 20.12",
    "attempts": 0,
-   "notes": "HeaderSearch.tsx:193-195 aria-controls при закрытой панели; color-contrast 4.49:1; см. docs/A11Y-AXE-2026-12-20.md"
+   "notes": "pack-130 (упал на квоте Google) + координатор: panelVisible = open && (focused || items.length>0); aria-expanded/aria-controls следуют panelVisible; search 31/31, design-contract 4/4, tsc 0; contrast-часть вынесена в У-139c"
   },
   {
    "id": "У-608b",
@@ -2032,6 +2032,20 @@
    "source": "pack-119b 20.12",
    "attempts": 0,
    "notes": "workers/api/src/routes/admin-content-extras.ts:43,45; workers/api/test/admin-content-extras.test.js; до этого 2 ключа static_content нельзя удалять"
+  },
+  {
+   "id": "У-139c",
+   "title": "axe color-contrast: .mt-4 #79808d на #0f172a 10px = 4.49:1 (нужно ≥4.5)",
+   "kind": "a11y",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-105 20.12",
+   "attempts": 0,
+   "notes": "docs/A11Y-AXE-2026-12-20.md — узел на / (главная); поправить цвет/размер под ≥4.5:1 в обеих темах"
   }
  ]
 }
