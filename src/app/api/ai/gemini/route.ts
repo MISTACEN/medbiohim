@@ -3,6 +3,32 @@ import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+/** Пределы max_output_tokens: ниже 1 модель ничего не скажет, выше 8192 — обрезка/отказ. */
+const MAX_OUTPUT_TOKENS_MIN = 1;
+const MAX_OUTPUT_TOKENS_MAX = 8192;
+const MAX_OUTPUT_TOKENS_DEFAULT = 2048;
+
+/**
+ * `body.max_tokens` (контракт воркера) главнее env: Vision просит 8000,
+ * проверка ответа — 32, и раньше прокси резал всё до 2048. Значение вне
+ * диапазона прижимается к 1..8192, отсутствие/мусор — GEMINI_MAX_OUTPUT_TOKENS
+ * или 2048.
+ */
+function resolveMaxOutputTokens(bodyValue: unknown, envValue: string | undefined): number {
+  const raw =
+    typeof bodyValue === "number"
+      ? bodyValue
+      : typeof bodyValue === "string" && bodyValue.trim()
+        ? Number(bodyValue)
+        : NaN;
+  if (Number.isFinite(raw)) {
+    return Math.max(MAX_OUTPUT_TOKENS_MIN, Math.min(MAX_OUTPUT_TOKENS_MAX, Math.floor(raw)));
+  }
+  const fromEnv = Number(envValue);
+  const base = Number.isFinite(fromEnv) && fromEnv > 0 ? Math.floor(fromEnv) : MAX_OUTPUT_TOKENS_DEFAULT;
+  return Math.max(MAX_OUTPUT_TOKENS_MIN, Math.min(MAX_OUTPUT_TOKENS_MAX, base));
+}
+
 export async function POST(req: NextRequest) {
   const expected = process.env.GEMINI_VERCEL_PROXY_SECRET || "";
   const auth = req.headers.get("authorization") || "";
@@ -20,6 +46,7 @@ export async function POST(req: NextRequest) {
 
   const model = String(body.model || process.env.GEMINI_MODEL || "gemini-3.6-flash");
   const temperature = Number.isFinite(Number(body.temperature)) ? Number(body.temperature) : 0.4;
+  const maxOutputTokens = resolveMaxOutputTokens(body.max_tokens, process.env.GEMINI_MAX_OUTPUT_TOKENS);
   let system = "";
   const input: any[] = [];
   for (const m of body.messages) {
@@ -96,7 +123,7 @@ export async function POST(req: NextRequest) {
       model,
       input,
       store: false,
-      generation_config: { temperature, max_output_tokens: Number(process.env.GEMINI_MAX_OUTPUT_TOKENS || 2048) },
+      generation_config: { temperature, max_output_tokens: maxOutputTokens },
       ...(system ? { system_instruction: system } : {}),
     }),
   });

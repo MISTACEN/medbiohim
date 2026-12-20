@@ -3,7 +3,7 @@ import { ok } from "../../../lib/response";
 import { decodeBase64Url } from "./text";
 import type { ImageExtract } from "./text";
 import { fetchWithTimeout } from "../../../lib/fetch-with-timeout";
-import { GEMINI_DEFAULT_MODEL, geminiGenerate, geminiModels } from "../../../lib/gemini.ts";
+import { GEMINI_DEFAULT_MODEL, geminiGenerate, geminiModels, geminiProxyReady } from "../../../lib/gemini.ts";
 
 /**
  * Расшифровка аудио в текст (roadmap 2.5.2 «конспект из записи»): Groq Whisper.
@@ -156,12 +156,13 @@ async function openRouterVision(
 
 export async function extractImageText(env: Env, base64: string, mime: string): Promise<ImageExtract> {
   const region = String(env.AI_BACKEND_REGION || "ru").trim().toLowerCase();
-  const proxyReady = Boolean(env.GEMINI_VERCEL_PROXY_URL && env.GEMINI_VERCEL_PROXY_SECRET);
+  const proxyReady = geminiProxyReady(env);
   const geminiKey = String(env.GEMINI_API_KEY || "").trim();
   const notes: string[] = [];
   const deadline = Date.now() + VISION_DEADLINE_MS;
 
-  if (geminiKey && (region !== "ru" || proxyReady)) {
+  // Через готовую пару прокси ключ воркеру не нужен: его держит Vercel.
+  if ((geminiKey || proxyReady) && (region !== "ru" || proxyReady)) {
     const gemini = await geminiVision(env, base64, mime, deadline);
     if (gemini.text) return { text: gemini.text, code: "", message: "" };
     if (gemini.note) notes.push(gemini.note);

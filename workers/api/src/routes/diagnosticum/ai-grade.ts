@@ -10,7 +10,7 @@
  * Ответ модели разбирается терпимо: маленькие модели добавляют «Ответ:» и точки,
  * поэтому ищем слово ДА/НЕТ/НЕЗНАЮ в любом месте, а JSON поддерживаем отдельно.
  */
-import { geminiGenerate, geminiModels, geminiProxyBase } from "../../lib/gemini.ts";
+import { geminiGenerate, geminiModels, geminiProxyBase, geminiProxyReady } from "../../lib/gemini.ts";
 
 export type AiEnv = {
   AI?: unknown;
@@ -45,7 +45,7 @@ export function aiGradingEnabled(env: AiEnv): boolean {
   const flag = String(env.AI_TEXT_GRADING ?? "on").trim().toLowerCase();
   if (["off", "0", "false", "no"].includes(flag)) return false;
   const workersAi = Boolean(env.AI && typeof (env.AI as { run?: unknown }).run === "function");
-  return workersAi || Boolean(String(env.GEMINI_API_KEY || "").trim());
+  return workersAi || Boolean(String(env.GEMINI_API_KEY || "").trim()) || geminiProxyReady(env);
 }
 
 const SYSTEM = [
@@ -235,7 +235,7 @@ export async function aiCompareAnswer(input: {
   if (workers.grade) return workers;
 
   const region = String(input.env.AI_BACKEND_REGION || "ru").trim().toLowerCase();
-  if (region === "ru" && !input.env.GEMINI_VERCEL_PROXY_URL) {
+  if (region === "ru" && !geminiProxyBase(input.env)) {
     return workers.debug.provider === "none" ? workers : { grade: null, debug: workers.debug };
   }
   return viaGemini(input);

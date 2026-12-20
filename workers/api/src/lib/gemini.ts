@@ -43,9 +43,11 @@ export type GeminiEnv = {
  * (`proxyReady`): пары URL+секрет должно хватать обеим сторонам.
  *
  * Односторонняя настройка (URL без секрета — маршрут ответит 401, секрет без
- * URL — звать некуда) или строка, не разбирающаяся как http(s)-URL, считаются
- * «прокси нет»: запрос уходит в Google напрямую, как до P-189. Так поломанная
- * конфигурация не превращается в молчаливый отказ.
+ * URL — звать некуда), небезопасная схема (`http://` отправляет секрет
+ * открытым текстом; исключение — localhost для локальной отладки) или строка,
+ * не разбирающаяся как URL, считаются «прокси нет»: запрос уходит в Google
+ * напрямую, как до P-189. Так поломанная конфигурация не превращается в
+ * молчаливый отказ.
  */
 export function geminiProxyBase(env?: GeminiEnv): { base: string; secret: string } | null {
   const base = String(env?.GEMINI_VERCEL_PROXY_URL || "").trim().replace(/\/+$/, "");
@@ -53,11 +55,28 @@ export function geminiProxyBase(env?: GeminiEnv): { base: string; secret: string
   if (!base || !secret) return null;
   try {
     const url = new URL(base);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+    if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) return null;
   } catch {
     return null;
   }
   return { base, secret };
+}
+
+/** Готова ли пара прокси (тот же критерий, что у `geminiProxyBase`). */
+export function geminiProxyReady(env?: GeminiEnv): boolean {
+  return Boolean(geminiProxyBase(env));
+}
+
+/** Почему прокси не сработал при наличии его env — для диагностики отказа. */
+function proxyConfigIssue(env?: GeminiEnv): string | null {
+  const url = String(env?.GEMINI_VERCEL_PROXY_URL || "").trim();
+  const secret = String(env?.GEMINI_VERCEL_PROXY_SECRET || "").trim();
+  if (!url && !secret) return null;
+  if (url && secret) {
+    return "URL прокси должен начинаться с https:// (http:// допустим только для localhost)";
+  }
+  return "неполная пара прокси — нужны и GEMINI_VERCEL_PROXY_URL (https), и GEMINI_VERCEL_PROXY_SECRET";
 }
 
 /** Части Gemini body → формат контента сообщений прокси-маршрута. */
@@ -102,7 +121,15 @@ export async function geminiGenerate(input: {
 }): Promise<GeminiResult> {
   const proxy = geminiProxyBase(input.env);
   const key = String(input.key || input.env?.GEMINI_API_KEY || "").trim();
-  if (!key && !proxy) return { text: "", error: "Gemini не настроен: нет GEMINI_API_KEY" };
+  if (!key && !proxy) {
+    const issue = proxyConfigIssue(input.env);
+    return {
+      text: "",
+      error: issue
+        ? `Gemini не настроен: ${issue}`
+        : "Gemini не настроен: нет GEMINI_API_KEY",
+    };
+  }
   const notes: string[] = [];
   for (const model of input.models) {
     const perModel = input.timeoutMs ?? 10_000;
@@ -146,8 +173,15 @@ export async function geminiGenerate(input: {
       });
       if (!response.ok) {
         console.error("ai:gemini", proxy ? "proxy" : "direct", model, response.status);
+        if (response.status === 401 || response.status === 403) {
+          notes.push(
+            proxy
+              ? `модель Gemini «${model}» недоступна (HTTP ${response.status}): прокси отклонил секрет — проверьте GEMINI_VERCEL_PROXY_SECRET на воркере и на Vercel`
+              : `модель Gemini «${model}» недоступна (HTTP ${response.status}): ключ отклонён — проверьте GEMINI_API_KEY`,
+          );
+          break;
+        }
         notes.push(`модель Gemini «${model}» недоступна (HTTP ${response.status})`);
-        if (response.status === 401 || response.status === 403) break;
         continue;
       }
       const payload = (await response.json().catch(() => null)) as {

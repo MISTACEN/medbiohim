@@ -35,7 +35,7 @@ const {
   geminiVisionModels,
 } = await import("../src/routes/ai/helpers/media.ts");
 const { GEMINI_DEFAULT_MODEL, geminiModels } = await import("../src/lib/gemini.ts");
-const { aiCompareAnswer } = await import("../src/routes/diagnosticum/ai-grade.ts");
+const { aiCompareAnswer, aiGradingEnabled } = await import("../src/routes/diagnosticum/ai-grade.ts");
 
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
@@ -170,4 +170,88 @@ test("если все модели Gemini сняты, debug называет п�
   assert.match(result.debug.error, /gemini-2\.0-flash/);
   assert.match(result.debug.error, /HTTP 404/);
   assert.match(result.debug.error, /GEMINI_MODEL/);
+});
+
+const PROXY_ENV = {
+  GEMINI_VERCEL_PROXY_URL: "https://medbiohim.vercel.app/api/ai/gemini",
+  GEMINI_VERCEL_PROXY_SECRET: "proxy-secret",
+};
+
+test("keyless-прокси включает Gemini Vision в RU: ключ воркеру не нужен", async () => {
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    return jsonResponse({ text: "Распознано через прокси" });
+  };
+  const result = await extractImageText({ AI_BACKEND_REGION: "ru", ...PROXY_ENV }, PNG, "image/png");
+  assert.equal(result.code, "");
+  assert.match(result.text, /через прокси/);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, PROXY_ENV.GEMINI_VERCEL_PROXY_URL);
+  assert.equal(calls[0].init.headers.authorization, "Bearer proxy-secret");
+  assert.equal(calls[0].init.headers["x-goog-api-key"], undefined);
+  assert.equal(JSON.parse(calls[0].init.body).max_tokens, 8000, "Vision просит 8000 токенов, прокси обязан их принять");
+});
+
+test("пробельный / http-прокси в RU не считается готовым: Gemini Vision не вызывается", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; return jsonResponse({}, 500); };
+  for (const env of [
+    { AI_BACKEND_REGION: "ru", GEMINI_VERCEL_PROXY_URL: "   ", GEMINI_VERCEL_PROXY_SECRET: "proxy-secret" },
+    { AI_BACKEND_REGION: "ru", GEMINI_VERCEL_PROXY_URL: "http://medbiohim.vercel.app/api/ai/gemini", GEMINI_VERCEL_PROXY_SECRET: "proxy-secret" },
+    { AI_BACKEND_REGION: "ru", GEMINI_VERCEL_PROXY_URL: "https://medbiohim.vercel.app/api/ai/gemini" },
+  ]) {
+    const result = await extractImageText(env, PNG, "image/png");
+    assert.equal(result.code, "VISION_NOT_CONFIGURED", JSON.stringify(env));
+    assert.equal(calls, 0, JSON.stringify(env));
+  }
+});
+
+test("keyless-прокси включает ИИ-проверку ответа (aiGradingEnabled) и зовёт прокси", async () => {
+  assert.equal(aiGradingEnabled({ ...PROXY_ENV }), true, "пара прокси — это настроенный Gemini");
+  assert.equal(
+    aiGradingEnabled({ GEMINI_VERCEL_PROXY_URL: "   ", GEMINI_VERCEL_PROXY_SECRET: "proxy-secret" }),
+    false,
+    "пробельный URL — не прокси",
+  );
+  assert.equal(
+    aiGradingEnabled({ GEMINI_VERCEL_PROXY_URL: "http://medbiohim.vercel.app/api/ai/gemini", GEMINI_VERCEL_PROXY_SECRET: "s" }),
+    false,
+    "http:// — не прокси",
+  );
+
+  const calls = [];
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url: String(url), init });
+    return jsonResponse({ text: "ДА" });
+  };
+  const result = await aiCompareAnswer({
+    answer: "митоз",
+    targets: ["Митоз"],
+    prompt: "Назовите процесс",
+    env: { AI_BACKEND_REGION: "ru", ...PROXY_ENV },
+  });
+  assert.equal(result.grade?.verdict, "correct");
+  assert.equal(result.debug.provider, "gemini");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, PROXY_ENV.GEMINI_VERCEL_PROXY_URL);
+  assert.equal(JSON.parse(calls[0].init.body).max_tokens, 32, "проверка ответа просит 32 токена");
+});
+
+test("RU-гейт ИИ-проверки смотрит на пару прокси: URL без секрета не выпускает прямой вызов с ключом", async () => {
+  let calls = 0;
+  globalThis.fetch = async () => { calls += 1; return jsonResponse(geminiText("ДА")); };
+  const result = await aiCompareAnswer({
+    answer: "митоз",
+    targets: ["Митоз"],
+    prompt: "Назовите процесс",
+    env: {
+      AI_BACKEND_REGION: "ru",
+      GEMINI_API_KEY: "google-key",
+      GEMINI_VERCEL_PROXY_URL: "https://medbiohim.vercel.app/api/ai/gemini",
+    },
+  });
+  assert.equal(result.grade, null);
+  assert.notEqual(result.debug.provider, "gemini");
+  assert.equal(calls, 0, "в RU без готовой пары прокси напрямую к Google не ходим");
 });

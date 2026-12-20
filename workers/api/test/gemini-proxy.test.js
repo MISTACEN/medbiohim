@@ -30,7 +30,7 @@ const hooks = registerHooks({
   },
 });
 
-const { geminiGenerate, geminiProxyBase } = await import("../src/lib/gemini.ts");
+const { geminiGenerate, geminiProxyBase, geminiProxyReady } = await import("../src/lib/gemini.ts");
 
 const realFetch = globalThis.fetch;
 test.after(() => {
@@ -209,4 +209,90 @@ test("geminiProxyBase: триммит, снимает слэши, требует
   assert.equal(geminiProxyBase({ GEMINI_VERCEL_PROXY_SECRET: "s" }), null);
   assert.equal(geminiProxyBase({ GEMINI_VERCEL_PROXY_URL: "duck://x.y", GEMINI_VERCEL_PROXY_SECRET: "s" }), null);
   assert.equal(geminiProxyBase(), null);
+});
+
+test("geminiProxyBase: http:// отклонён (секрет не уходит открытым), кроме localhost", () => {
+  const secret = { GEMINI_VERCEL_PROXY_URL: "http://medbiohim.vercel.app/api/ai/gemini", GEMINI_VERCEL_PROXY_SECRET: "s" };
+  assert.equal(geminiProxyBase(secret), null, "http:// на внешнем хосте — не прокси");
+  assert.equal(geminiProxyReady(secret), false);
+  for (const local of [
+    "http://localhost:3000/api/ai/gemini",
+    "http://127.0.0.1:3000/api/ai/gemini",
+    "http://[::1]:3000/api/ai/gemini",
+  ]) {
+    assert.deepEqual(
+      geminiProxyBase({ GEMINI_VERCEL_PROXY_URL: local, GEMINI_VERCEL_PROXY_SECRET: "s" }),
+      { base: local, secret: "s" },
+      local,
+    );
+    assert.equal(geminiProxyReady({ GEMINI_VERCEL_PROXY_URL: local, GEMINI_VERCEL_PROXY_SECRET: "s" }), true, local);
+  }
+  assert.equal(
+    geminiProxyReady({ GEMINI_VERCEL_PROXY_URL: "   https://x.y/gemini   ", GEMINI_VERCEL_PROXY_SECRET: "  s  " }),
+    true,
+  );
+  assert.equal(
+    geminiProxyReady({ GEMINI_VERCEL_PROXY_URL: "   ", GEMINI_VERCEL_PROXY_SECRET: "s" }),
+    false,
+    "строка из пробелов — не прокси",
+  );
+});
+
+test("keyless-прокси: запрос уходит через прокси без GEMINI_API_KEY", async () => {
+  const calls = stubFetch(() => proxyText("ключ только на Vercel"));
+  const result = await geminiGenerate({
+    env: {
+      GEMINI_VERCEL_PROXY_URL: "https://medbiohim.vercel.app/api/ai/gemini",
+      GEMINI_VERCEL_PROXY_SECRET: "proxy-secret",
+    },
+    models: ["gemini-3.5-flash-lite"],
+    parts: [{ text: "2+2?" }],
+    maxTokens: 32,
+    timeoutMs: 4000,
+  });
+  assert.equal(result.text, "ключ только на Vercel");
+  assert.equal(result.error, "");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://medbiohim.vercel.app/api/ai/gemini");
+  assert.equal(calls[0].init.headers.authorization, "Bearer proxy-secret");
+  assert.equal(calls[0].init.headers["x-goog-api-key"], undefined);
+});
+
+test("401/403 от прокси: ошибка называет прокси и секрет, а не только модель", async () => {
+  stubFetch(() => new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 }));
+  const result = await geminiGenerate({
+    env: {
+      GEMINI_VERCEL_PROXY_URL: "https://medbiohim.vercel.app/api/ai/gemini",
+      GEMINI_VERCEL_PROXY_SECRET: "wrong-secret",
+    },
+    models: ["gemini-3.5-flash-lite", "gemini-3.6-flash"],
+    parts: [{ text: "2+2?" }],
+    maxTokens: 32,
+    timeoutMs: 4000,
+  });
+  assert.equal(result.text, "");
+  assert.match(result.error, /HTTP 401/);
+  assert.match(result.error, /прокси/i);
+  assert.match(result.error, /GEMINI_VERCEL_PROXY_SECRET/);
+});
+
+test("односторонний env: ошибка про неполную пару прокси, а не про отсутствие ключа", async () => {
+  const calls = stubFetch(() => proxyText("не должно быть вызвано"));
+  for (const env of [
+    { GEMINI_VERCEL_PROXY_URL: "https://medbiohim.vercel.app/api/ai/gemini" },
+    { GEMINI_VERCEL_PROXY_SECRET: "proxy-secret" },
+    { GEMINI_VERCEL_PROXY_URL: "http://medbiohim.vercel.app/api/ai/gemini", GEMINI_VERCEL_PROXY_SECRET: "s" },
+  ]) {
+    const result = await geminiGenerate({
+      env,
+      models: ["gemini-3.5-flash-lite"],
+      parts: [{ text: "2+2?" }],
+      maxTokens: 32,
+      timeoutMs: 4000,
+    });
+    assert.equal(result.text, "");
+    assert.match(result.error, /прокси/i, JSON.stringify(env));
+    assert.doesNotMatch(result.error, /нет GEMINI_API_KEY/, JSON.stringify(env));
+  }
+  assert.equal(calls.length, 0);
 });
