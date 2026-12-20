@@ -1,10 +1,12 @@
 /**
  * Чтение вспомогательных учебных наборов из Supabase (`content_collections`).
- * Если API недоступен, модуль возвращает статический JSON из `public/content`.
+ * MIGRATE-15: статический JSON из `public/content` больше не запасной путь —
+ * при ошибке API промис отклоняется, и экран показывает ошибку или пустое
+ * состояние (каждый вызывающий это уже обрабатывает).
  */
 import { api } from "./api";
+import { describeApiError } from "./errors";
 import { endpoints } from "./endpoints";
-import { fetchContentJson } from "./content-json";
 
 const cache = new Map<string, unknown>();
 
@@ -55,28 +57,23 @@ export async function fetchTestBank(testId: string): Promise<any | null> {
   }
 }
 
-/** Чтение набора из API; при недоступности — статический JSON. */
+/**
+ * Чтение набора из API (MIGRATE-15: статического fallback нет).
+ * `_fallbackUrl` больше не читается — параметр оставлен необязательным, чтобы
+ * не ломать сигнатуру у вызывающих, которые ещё передают старый URL.
+ */
 export async function loadCollection<T>(
   key: string,
-  fallbackUrl: string,
+  _fallbackUrl?: string,
   options: LoadCollectionOptions = {},
 ): Promise<T> {
   const cacheKey = `collection:${key}`;
   const cached = cache.get(cacheKey);
   if (cached) return cached as T;
-  try {
-    const result = await api<any>(endpoints.content.contentCollection(key), { signal: options.signal });
-    if (result.ok) {
-      const data = restoreCollectionPayload<T>(result.data);
-      if (data != null) {
-        cache.set(cacheKey, data);
-        return data;
-      }
-    }
-  } catch {
-    /* ниже читаем статический файл */
-  }
-  const data = await fetchContentJson<T>(fallbackUrl, { signal: options.signal });
+  const result = await api<any>(endpoints.content.contentCollection(key), { signal: options.signal });
+  if (!result.ok) throw new Error(describeApiError(result.error));
+  const data = restoreCollectionPayload<T>(result.data);
+  if (data == null) throw new Error(`Набор «${key}» недоступен: API не вернул данные.`);
   cache.set(cacheKey, data);
   return data;
 }
