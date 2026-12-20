@@ -103,3 +103,4 @@
 | 2026-12-20 13:15 | coordinator | pack-117/У-519 влит; pack-111/У-039 → BLOCKED (решения) + У-039c; pack-119 упал (inkling 429) → 119b | — | — | — | tests-hub 65/65 |
 | 2026-12-20 13:20 | coordinator | pack-119b (MIGRATE-6), pack-129 (У-039c UI бонуса) → tokenrouter; У-139b READY | — | — | 14 в работе | — |
 | 2026-12-20 13:30 | coordinator | pack-130 (У-139b axe critical) → g2-lite | — | — | — | — |
+| 2026-12-20 13:40 | coordinator | pack-118b/MIGRATE-16b влит | — | — | integrations 466/466 | — |

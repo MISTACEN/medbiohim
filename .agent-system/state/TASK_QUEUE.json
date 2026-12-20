@@ -1954,14 +1954,14 @@
    "title": "MIGRATE-16 хвост: integrations/* боты (DEFAULT_APP_ORIGIN) и .env.example",
    "kind": "infra",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-118b",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-64 20.12",
    "attempts": 0,
-   "notes": "integrations/telegram-bot-cloudflare/src/worker.js:7,45; integrations/cloudflare-api/src/index.js:34,108; integrations/*/wrangler.toml, register-webhook.mjs, README; .env.example:35 medbiohim.vercel.app → https://YOUR_DOMAIN"
+   "notes": "pack-118b: expectedProjectHost(env) из SUPABASE_URL (supabase-auth), planner/academic-planning от base.hostname, sidepanel.js appOrigin() из chrome.storage.sync, README/.env.example плейсхолдеры, тесты на app.example.test; integrations 466/466, node --check 13 файлов; rg хост автора → пусто"
   },
   {
    "id": "У-139b",
