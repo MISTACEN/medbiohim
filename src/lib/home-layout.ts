@@ -11,6 +11,7 @@
 
 export const HOME_WIDGET_IDS = [
   "today",
+  "quickActions",
   "academic",
   "tests",
   "chemistry",
@@ -42,6 +43,7 @@ export type HomeSyncState = "idle" | "saving" | "saved" | "local" | "error";
 
 export const HOME_WIDGET_LABELS: Record<HomeWidgetId, string> = {
   today: "Сегодня / Завтра",
+  quickActions: "Быстрые действия",
   academic: "Учебный прогресс",
   tests: "Тесты",
   chemistry: "Химия: задача дня",
@@ -55,6 +57,7 @@ export const HOME_WIDGET_LABELS: Record<HomeWidgetId, string> = {
 
 export const HOME_WIDGET_HINTS: Record<HomeWidgetId, string> = {
   today: "Пары, темы, задания и аттестации ближайшего учебного дня",
+  quickActions: "Переходы в учёбу, тесты, библиотеку, мастерскую и режим «сегодня»",
   academic: "Метрики и план подготовки",
   tests: "Доступные тесты и быстрый переход",
   chemistry: "Случайная задача из банка: ответ по кнопке",
@@ -85,6 +88,7 @@ export const HOME_SPAN_LABELS: Record<HomeSpan, string> = {
 /** Стандартный вид: сводка дня во всю ширину, дальше — прогресс, тесты/задания в строку. */
 export const DEFAULT_LAYOUT: HomeLayout = [
   { id: "today", span: "full" },
+  { id: "quickActions", span: "full" },
   { id: "academic", span: "full" },
   { id: "tests", span: "half" },
   { id: "chemistry", span: "half" },

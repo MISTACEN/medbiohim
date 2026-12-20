@@ -3385,14 +3385,14 @@
    "title": "OS-эпик: Home & Launcher — личные виджеты, адаптивная главная (home_layout есть)",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-231",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-231: плитка «Быстрые действия» (quickActions) в home_layout + скрытие/возврат, page.tsx 97 строк; тесты home 34/34"
   },
   {
    "id": "OS-AI-ORCHESTRATION",

@@ -6,6 +6,7 @@ import { AlertTriangle, BookOpen, ChevronRight, ClipboardList, FlaskConical, Gra
 import { TodaySummary } from "@/components/home/TodaySummary";
 import { DailyChemistryTask } from "@/components/home/DailyChemistryTask";
 import { DailyQuestion } from "@/components/home/DailyQuestion";
+import { QuickActionsWidget } from "@/components/home/QuickActionsWidget";
 import { homeworkStatusLabel, str } from "@/components/home/dashboard-model";
 import type { HomeDashboardState } from "@/components/home/useHomeDashboard";
 
@@ -262,6 +263,7 @@ export function homeWidgets(page: HomeDashboardState) {
         subjects={page.subjects}
       />
     ),
+    quickActions: <QuickActionsWidget />,
     academic: <AcademicWidget page={page} />,
     tests: <TestsWidget page={page} />,
     chemistry: <DailyChemistryTask />,

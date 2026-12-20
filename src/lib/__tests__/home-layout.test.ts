@@ -14,6 +14,7 @@ describe("home layout", () => {
   it("default layout starts with the combined today summary", () => {
     expect(defaultHomeLayout().map((widget) => widget.id)).toEqual([
       "today",
+      "quickActions",
       "academic",
       "tests",
       "chemistry",
@@ -29,7 +30,7 @@ describe("home layout", () => {
     const copy = defaultHomeLayout();
     copy.pop();
     expect(copy).toHaveLength(DEFAULT_LAYOUT.length - 1);
-    expect(DEFAULT_LAYOUT).toHaveLength(9);
+    expect(DEFAULT_LAYOUT).toHaveLength(10);
   });
 
   it("drops unknown ids, duplicates and invalid spans", () => {
@@ -102,7 +103,7 @@ describe("home layout", () => {
   it("moves widgets and ignores out-of-range moves", () => {
     const layout = defaultHomeLayout();
     const moved = moveWidget(layout, 0, 2);
-    expect(moved.map((widget) => widget.id).slice(0, 3)).toEqual(["academic", "tests", "today"]);
+    expect(moved.map((widget) => widget.id).slice(0, 3)).toEqual(["quickActions", "academic", "today"]);
     expect(moveWidget(layout, -1, 2)).toBe(layout);
     expect(moveWidget(layout, 0, 99)).toBe(layout);
   });
