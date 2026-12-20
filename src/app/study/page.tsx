@@ -62,20 +62,16 @@ import { useStudyHub } from "@/components/study/useStudyHub";
 
 /** Заглушка вместо защищённых разделов: пока сессия проверяется или её нет. */
 function SessionGate({ loading }: { loading: boolean }) {
-  if (loading) {
-    return (
-      <div className="card flex items-center gap-3 p-6 text-sm text-[var(--muted)]" role="status" aria-live="polite">
-        <Loader2 className="h-4 w-4 animate-spin" /> Проверяем сессию — разделы загрузятся сразу после входа.
-      </div>
-    );
-  }
+  if (loading) return (
+    <div className="card flex items-center gap-3 p-6 text-sm text-[var(--muted)]" role="status" aria-live="polite">
+      <Loader2 className="h-4 w-4 animate-spin" /> Проверяем сессию — разделы загрузятся сразу после входа.
+    </div>
+  );
   return (
     <div className="card flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 className="text-base font-bold">Прогресс, отработки и учебный план</h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">
-          Эти разделы считаются по вашей сессии. Войдите — и они загрузятся без лишних запросов и ошибок.
-        </p>
+        <p className="mt-1 text-sm text-[var(--muted)]">Эти разделы считаются по вашей сессии. Войдите — и они загрузятся без лишних запросов и ошибок.</p>
       </div>
       <Link href="/login?next=%2Fstudy" className="btn btn-primary inline-flex w-fit items-center gap-2 text-sm">
         <LogIn className="h-4 w-4" /> Войти
@@ -96,9 +92,8 @@ export default function StudyPage() {
 
       <div className="grid gap-5 lg:grid-cols-3 lg:items-start">
         <div className="space-y-5 lg:col-span-2">
-          {/* QA-07: секция #day-goal есть в разметке сразу — до hub.ready
-              показываем скелетон с зарезервированной высотой, чтобы блок не
-              появлялся и не сдвигал страницу. */}
+          {/* QA-07: секция #day-goal есть в разметке сразу; до hub.ready — скелетон
+              с зарезервированной высотой, чтобы блок не сдвигал страницу. */}
           <section id="day-goal" className="scroll-mt-24" aria-label="Серия, цель дня и XP">
             {hub.ready ? (
               <>
