@@ -346,6 +346,10 @@ export const endpoints = {
     // MIGRATE-5: служебные манифесты админки (em-captions, bonus-manifest) из site_content.
     contentManifest: (slug: string): string => `/admin/content/${enc(slug)}`,
     aiUsage: (query?: string): string => withQuery("/admin/ai-usage", query),
+    /** OS-WORKFLOW-JOBS: фоновые задачи воркера — расписание и наблюдаемый статус (admin). */
+    jobs: (): string => "/jobs",
+    /** Ручной прогон разбора событий AI-контура — та же джоба, что ночной cron. */
+    aiEventsRun: (): string => "/admin/ai-events/run",
     users: (query?: string): string => withQuery("/admin/users", query),
     userRoles: (): string => "/admin/users/roles",
     databaseConnections: (): string => "/admin/database/connections",

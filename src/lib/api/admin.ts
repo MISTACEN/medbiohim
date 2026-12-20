@@ -12,6 +12,10 @@ export async function adminPresence(within = 180) { return api<any>(endpoints.ad
 export async function adminOverview(): Promise<any> { return api(endpoints.admin.overview()) as any; }
 /** Сводка журнала ИИ-вызовов (days 1-90, default 7): totals + разрезы по дню/функции/провайдеру. */
 export async function adminAiUsage(days = 7): Promise<any> { return api(endpoints.admin.aiUsage(`days=${days}`)) as any; }
+/** OS-WORKFLOW-JOBS: фоновые задачи воркера — расписание, статус и следы в БД. */
+export async function adminJobs(): Promise<any> { return api(endpoints.admin.jobs()) as any; }
+/** Ручной прогон разбора событий AI-контура — та же джоба, что и ночной cron. */
+export async function adminAiEventsRun(): Promise<any> { return api(endpoints.admin.aiEventsRun(), { method: "POST", body: "{}" }) as any; }
 export async function adminUpdateSite(site: Record<string, unknown>): Promise<any> { return api(endpoints.admin.site(), { method: "PUT", body: JSON.stringify(site) }) as any; }
 /** MIGRATE-5: манифест админского экрана (em-captions | bonus-manifest) из site_content. */
 export async function adminContentManifest(slug: "em-captions" | "bonus-manifest"): Promise<any> { return api(endpoints.admin.contentManifest(slug)) as any; }
