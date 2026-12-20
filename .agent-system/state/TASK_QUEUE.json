@@ -2682,14 +2682,14 @@
    "title": "Сдвинутые ответы chem-part1 (11+ строк): сверка с otvety.md, JSON+SQL черновик",
    "kind": "content",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-171",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave18 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-171 + применено: JSON верен (0 правок); черновик chem-key-shift.sql применён — 27 open-строк chem-part1-t* (answer из JSON=otvety.md) с guard old_answer; 18 mcq-строк (options от другого задания → нужен переимпорт options) + 4 dvgmu-строки (3.4:49, 3.5:18, 3.5:23, 3.12:43) — report → KEY-SHIFT-MCQ"
   },
   {
    "id": "MIGRATE-15-FINAL-AUDIT",
@@ -2816,6 +2816,20 @@
    "source": "FINAL-AUDIT",
    "attempts": 0,
    "notes": "23 находки: 1 реальный запрос (W8), 13 тестов-контрактов, 3 комментария, 6–7 маршрутов Hono"
+  },
+  {
+   "id": "KEY-SHIFT-MCQ",
+   "title": "Сдвиг в 18 mcq chem-part1 (options от другого задания — переимпорт) и 4 dvgmu-2016-p1 (3.4:49, 3.5:18, 3.5:23, 3.12:43)",
+   "kind": "content",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-171",
+   "attempts": 0,
+   "notes": "docs/CHEM-KEY-SHIFT-2026-12-20.md §4.1/§4.2; mcq: t3_1-q024/q025, t3_2-q023–025, t3_4-q017/030/032/050, t3_5-q014/q017/q026–029/q038/q039/q041 — 15 из них options+answer от другого задания"
   }
  ]
 }
