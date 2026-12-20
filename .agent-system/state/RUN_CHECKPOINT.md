@@ -1,3 +1,19 @@
+# RUN_CHECKPOINT — 2026-12-21 05:20 (Full Development Mode, цикл 22:02 → 05:20)
+
+## Итог цикла (координатор-2, волна 21)
+- **Влито:**
+  - `32101e63` MIGRATE-15-FINAL-MOVE (pack-202): перенос `public/content` → `seeds/content` завершён — путь исправлен в 186 файлах (`tools/scripts/test/src/workers/data`, 3096 строк), плюс точечные фиксы: `test/physiology-content.test.mjs` (`seeds/` для `/content/` JSON), regex `src/lib/chemistry/attestation-drafts.ts` (`seeds/content/…`). Проверки: `node scripts/content-static-gate.mjs` exit 0; `node --test` 10 файлов контента 101/101; `npx vitest run` chemPlanLinks + physiology 2 + knowledge + attestation-drafts + portals 85/85.
+  - `0eb98b89` docs: `docs/GPT-VERIFY-2026-12-21.md` (pack-207, повторная сверка ChatGPT-аудита: Route smoke зелёный после c7e3c967; BL-3 цифры в черновике перевёрнуты; У-032-BLOCKER снят 4eb7f6a7; 3 физиологических теста падали из-за переноса) + `docs/ADMIN-DESTRUCTIVE-GUARD-REVISION-2026-12-21.md` (pack-210, У-464c: 41 DELETE; без guard: admin/questions.ts:64, admin/lectures.ts:180, admin-parity/homeworks.ts:135 → задача ADMIN-DELETE-GUARD-5).
+- **Провайдеры в цикле:** живы только tokenrouter (`додекабрябезлимит`, 429 через раз), radium (кредит исчерпан после 1 запроса), google2 g2-lite (20 RPD), munito ×5 и cloudflare — дневной лимит до 00:00 UTC (10:00 RTZ). Из 12 детей волны 21 завершились 4 (VAULT-TRIAGE заметка в vault, GPT-VERIFY, У-464c, OS-CATALOG-GAP already-done); 8 упали на 429/кредите.
+- **Параллельно работает второй координатор** (волны 20, 22, 23 — 25 паков): применены RPC start_test_attempt (403 только для будущего курса), curriculum_plan, group_library, нормализация этап 1 (optics+mechanics); в работе OS-CAT-02/03, CURR API/UI, KEY-SHIFT-MCQ (pack-216), палитра R1–R3, answer-draft и др.
+- **Осталось у меня/важно:**
+  - `NEXT_PUBLIC_MEDIA_BASE_URL` на Vercel — проверить, что не пуст (после переноса `/content/**` с Vercel исчезли; медиа идёт из Storage).
+  - `seeds/content/knowledge/**` — индекс знаний пересобирается (в дереве изменения от второго координатора, ~40 файлов).
+  - Волна 21 хвост: pack-198 (KEY-SHIFT-MCQ — дубль уже ведётся pack-216), 199/201/204/205/206/208 — закрыты волной 20/22.
+
+
+---
+
 # RUN_CHECKPOINT — 2026-12-20 05:50 (Full Development Mode, цикл 01:01 → 05:50)
 
 ## Итог цикла

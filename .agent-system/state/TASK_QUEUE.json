@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20",
+ "updated": "2026-12-21",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -2780,14 +2780,14 @@
    "title": "Ревизия content-CRUD DELETE: какие нужны под guard У-464 (+ APP_ENV в тестах)",
    "kind": "security",
    "priority": "P3",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "wave21/pack-210",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-178",
-   "attempts": 0,
-   "notes": "questions.ts:64, lectures.ts:180, announcements.ts:85, telegram.ts:204 (draft reject), trainer-cards.ts:333, admin-parity/{community:55, homeworks:135, materials:117,139}; тесты не задают APP_ENV — fail-closed guard сломает их без правки"
+   "attempts": 1,
+   "notes": "pack-210: docs/ADMIN-DESTRUCTIVE-GUARD-REVISION-2026-12-21.md — 41 DELETE-маршрут; вердикт «а» (нужен checkDestructiveAdmin): admin/questions.ts:64-66 (exam_questions физически, роль moderator), admin/lectures.ts:180-182 (site_content/lectures), admin-parity/homeworks.ts:135-137 (homeworks без content_versions); остальные обратимы/по владельцу; APP_ENV в тестах уже ок (12/12). Задача-наследник: ADMIN-DELETE-GUARD-5 (уже в бэклоге, wave22 pack-218)."
   },
   {
    "id": "MIGRATE-15-W8",
@@ -2864,14 +2864,14 @@
    "title": "Финал MIGRATE-15: перенос public/content → seeds/content (615 файлов, 194 ссылки в tools/scripts/test)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "wave21/pack-202 (координатор-2)",
+   "status": "DONE",
+   "owner": "wave21/pack-202",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "FINAL-AUDIT",
-   "attempts": 0,
-   "notes": "docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md: план 4 шага; РИСКИ: NEXT_PUBLIC_MEDIA_BASE_URL на Vercel пуст, генераторы пишут в public/content, ключи бакета остаются content/…, /content/em-captions.json и /content/physiology/images/* отдаются статикой до переноса. Сначала проверить NEXT_PUBLIC_MEDIA_BASE_URL/env на Vercel (операционное решение)"
+   "attempts": 1,
+   "notes": "Координатор 21.12 (32101e63): перенос public/content→seeds/content уже был в main (c4f72070, 615 файлов); пути обновлены в 186 файлах (tools/scripts/test/src/workers/data) — 3096 строк; тесты контента 101/101, vitest 75+10, гейт exit 0; спец-фикс: test/physiology-content (seeds/-путь), иллюстратор regex attestation-drafts (seeds/content), drafts kr-*.json. Осталось: NEXT_PUBLIC_MEDIA_BASE_URL на Vercel (проверить/задать), knowledge index пересобран (seeds/content/knowledge, делает координатор), CI-шаг гейта уже добавлен в code-check.yml (0489008b)."
   },
   {
    "id": "AUDIT-AUTH",
