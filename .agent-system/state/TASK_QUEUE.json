@@ -3158,14 +3158,14 @@
    "title": "Подключить или удалить mastery-levels/LevelPill, learning-radar.ts, schema-graph-check.ts (только тесты)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-220",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-220: LevelPill в TodayPlan, «Радар ошибок» на /progress (learning-radar), schema-graph-check удалён как мёртвый; 39/39"
   },
   {
    "id": "У-763b",
@@ -3469,14 +3469,14 @@
    "title": "API /group-library: список, загрузка, публикация в 1..N групп, личные получатели, соуправляющие, блокировки, скачивание",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-211",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-191 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-211: API /group-library 9 эндпоинтов (GET/POST/PATCH/DELETE, shares, managers, blocks, download), тест 10/10; смонтирован gatedModule(library); description/external_url в схеме нет"
   },
   {
    "id": "OS-CAT-03",
@@ -3581,14 +3581,14 @@
    "title": "verify-10: проверка волны 20 и применённых миграций (curriculum_plan, group_library, нормализация, RPC)",
    "kind": "verify",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-235",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave23 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-235: docs/VERIFY-10-2026-12-21.md — curriculum_plan 106/106, group_library 5 таблиц+RLS, нормализация+s; тесты 8/10 (2 — долги LOC чужих файлов)"
   },
   {
    "id": "MODULE-GATE-STRICT",
