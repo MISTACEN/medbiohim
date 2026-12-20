@@ -110,6 +110,10 @@ export function HeaderSearch() {
     return () => clearTimeout(timer);
   }, [text]);
 
+  // Панель реально в DOM только при open и (фокус или подсказки) — см. рендер ниже.
+  // aria-expanded/aria-controls обязаны следовать этому же условию (axe: aria-valid-attr-value).
+  const panelVisible = open && (focused || items.length > 0);
+
   // Команда-намерение идёт первой: «материалы гемостаз» — это действие, а не поиск.
   const intent = intentCommand(text);
 
@@ -189,8 +193,8 @@ export function HeaderSearch() {
         aria-keyshortcuts="Control+K Meta+K"
         role="combobox"
         aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls={LIST_ID}
+        aria-expanded={panelVisible}
+        aria-controls={panelVisible ? LIST_ID : undefined}
         aria-activedescendant={active >= 0 ? LIST_ID + "-" + active : undefined}
         className="w-full rounded-full border py-2 pl-10 pr-14 text-sm outline-none transition focus:ring-2"
         style={{ borderColor: "var(--border)", background: "var(--background)", color: "var(--text)" }}
@@ -202,7 +206,7 @@ export function HeaderSearch() {
         Ctrl K
       </kbd>
 
-      {(open && (focused || items.length > 0)) && (
+      {panelVisible && (
         <div
           className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 overflow-hidden rounded-2xl border bg-[var(--card)] shadow-xl"
           style={{ borderColor: "var(--border)" }}

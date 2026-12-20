@@ -151,6 +151,25 @@ describe("HeaderSearch (B-142)", () => {
     fireEvent.keyDown(input, { key: "ArrowDown" });
     fireEvent.keyDown(input, { key: "Enter" });
 
-    await waitFor(() => expect(nav.push).toHaveBeenLastCalledWith("/atlas/krov"));
+    await waitFor(() => expect(nav.push).toHaveBeenLastCalledWith('/atlas/krov'));
+  });
+
+  it('aria-controls отсутствует при закрытой панели и присутствует при открытой', async () => {
+    render(<HeaderSearch />);
+    const input = headerInput();
+    
+    // Закрыто
+    expect(input).not.toHaveAttribute('aria-controls');
+
+    // Открыто
+    fireEvent.change(input, { target: { value: 'кровь' } });
+    await screen.findByRole('listbox', { name: 'Подсказки поиска в шапке' });
+    expect(input).toHaveAttribute('aria-controls', 'header-search-suggestions');
+
+    // Снова закрыто
+    fireEvent.keyDown(input, { key: 'Escape' });
+    await waitFor(() => {
+        expect(input).not.toHaveAttribute('aria-controls');
+    });
   });
 });
