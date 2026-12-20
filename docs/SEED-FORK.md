@@ -15,14 +15,24 @@
 
 | Переменная | Зачем |
 |---|---|
-| `DB_URL` | Строка подключения Postgres своего проекта Supabase (Session pooler / direct, с `sslmode=require`; скрипты сами снимают `sslmode` и подключаются с `rejectUnauthorized: false`). Нужна всем шагам с `env: db`. |
+| `DB_URL` | Строка подключения Postgres своего проекта Supabase (Session pooler / direct, с `sslmode=require`; скрипты сами снимают `sslmode` и подключаются с `rejectUnauthorized: false`). Нужна всем шагам с `env: db`. `seed_preparation_guides.mjs` при прямом запуске понимает также `DATABASE_URL` / `SUPABASE_DB_URL`, но оркестратор проверяет только `DB_URL`. |
 | `SUPABASE_URL` | `https://<project>.supabase.co` — Storage API. Нужна шагам с `env: storage`. |
 | `SUPABASE_SERVICE_KEY` | `service_role` ключ проекта (скрипты также понимают `SUPABASE_SECRET_KEY`). Нужна шагам с `env: storage`. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Рантайм приложения; также fallback для `SUPABASE_URL` в `upload_library` (`tools/histology/upload_library.mjs`). |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Рантайм приложения (браузер/SSR); самому сиду не нужна. |
 
 Пример: `cp .env.example .env.local` и заполнить значениями своего проекта
-Supabase. Остальные переменные из `.env.example` (Gemini, B2, Cloudflare и т.п.)
+Supabase. **Переменных сида в `.env.example` нет** — `DB_URL` и
+`SUPABASE_SERVICE_KEY` (а также `NEXT_PUBLIC_MEDIA_BASE_URL`; при необходимости
+и серверный дубль `SUPABASE_ANON_KEY`) допишите в `.env.local` вручную:
+
+```dotenv
+DB_URL=<строка подключения Postgres своего проекта, sslmode=require>
+SUPABASE_SERVICE_KEY=<service_role ключ проекта>
+NEXT_PUBLIC_MEDIA_BASE_URL=https://<project>.supabase.co/storage/v1/object/public/content-mirror
+```
+
+Остальные переменные из `.env.example` (Gemini, B2, Cloudflare и т.п.)
 для сида не требуются.
 
 Перед `--apply` оркестратор проверяет, что для выбранных шагов есть нужные
@@ -31,7 +41,10 @@ Supabase. Остальные переменные из `.env.example` (Gemini, B
 ### Адреса своего домена вместо хоста автора (MIGRATE-16)
 
 Хост автора (его домены `*.vercel.app`, `*.workers.dev` и `*.supabase.co`) в
-коде не зашит: адреса сайта, API и медиа берутся из env.
+коде не зашит: адреса сайта, API и медиа берутся из env. Прод-значения автора
+при этом остаются в конфиге воркера (`workers/api/wrangler.toml`: `[vars]` и
+`[env.production].vars` — `APP_ORIGIN`, `CORS_ORIGINS`, `TELEGRAM_BOT_VERIFY_*`,
+имена сервисов `medbiohim-*`); форк заменяет их своими.
 К сиду эти переменные не относятся, но без них форк работает в вырожденном
 режиме — где какая живёт и что будет, если она пуста:
 
@@ -39,6 +52,7 @@ Supabase. Остальные переменные из `.env.example` (Gemini, B
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | `.env.local` / Vercel → Environment Variables | Браузер и SSR: Supabase Auth; `connect-src`/`img-src` и `remotePatterns` в `next.config.ts` | Supabase-клиент отвечает понятной ошибкой; в CSP остаётся только `https://*.supabase.co` + `wss://*.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | там же | Публичный anon-ключ браузера | Вход и OAuth недоступны |
+| `SUPABASE_ANON_KEY` | `.env.local` (серверный дубль) + Worker (секрет) | Anon-ключ серверных роутов Next (`/api/v1/*`, `/api/auth/*`, `_auth-cookies.ts`), фолбэк — `NEXT_PUBLIC_SUPABASE_ANON_KEY`; в Worker обязателен (`requireEnv`) | Серверные проверки входа без ключа не идут (`/api/auth/refresh` и `logout` не вызывают GoTrue), Worker отвечает «Missing required env: SUPABASE_ANON_KEY» |
 | `SUPABASE_URL` | Vercel + Worker (секрет) | Серверные роуты: GoTrue, Data API, прокси `/api/v1` | Серверные вызовы без адреса Supabase → ошибка конфигурации |
 | `SUPABASE_SERVICE_KEY` (читаются также `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`) | только Worker (секрет) | `service_role` для Storage/сида и фоновых задач воркера | Шаги сида со `env: storage` не запускаются; ночной агент выходит с `no_service_role` |
 | `DB_URL` | `.env.local` | Postgres-строка своего проекта для шагов с `env: db` | Шаги с `env: db` не запускаются |
@@ -50,13 +64,14 @@ Supabase. Остальные переменные из `.env.example` (Gemini, B
 | `NEXT_PUBLIC_SITE_URL` | Vercel (build env) | Канонический адрес для SEO (`src/lib/seo.ts`) | Фолбэк на `NEXT_PUBLIC_APP_URL`, затем `http://localhost:3000` |
 | `NEXT_PUBLIC_APP_URL` | Vercel (build env) | Абсолютные ссылки в браузере; фолбэк для `NEXT_PUBLIC_SITE_URL` | Используется `window.location.origin` |
 | `NEXT_PUBLIC_FALLBACK_MIRROR_URL` | Vercel (build env) | Адрес(а) зеркала для баннера резервного канала (можно через запятую) | Зеркало неизвестно → баннер не показывается |
+| `NEXT_PUBLIC_SENTRY_DSN` | Vercel (build env), необязательно | DSN Sentry: его https-origin добавляется в `connect-src` CSP (`next.config.ts`), клиент шлёт ошибки напрямую в Sentry (`src/lib/monitoring/sentry-client.ts`) | Пусто → Sentry-клиент выключен, CSP не меняется |
 
 ## 2. Бакеты Storage
 
 | Бакет | public | Кто создаёт | Что кладётся |
 |---|---|---|---|
-| `content-mirror` | да | `mirror_static_content.mjs` создаёт сам | копия `public/content/**` по ключам `content/<путь>` + манифест. В этот же бакет смотрит медиа-контракт (`NEXT_PUBLIC_MEDIA_BASE_URL` / `MEDIA_BASE_URL` = `https://<project>.supabase.co/storage/v1/object/public/content-mirror`). |
-| `lecture-media` | да | `sync_to_supabase_storage.mjs` создаёт сам | зеркало `public/library/lectures/**` + `media-manifest.json`. |
+| `content-mirror` | да | `mirror_static_content.mjs` создаёт сам | копия трёх источников по умолчанию: `public/content/**` → `content/<путь>`, `public/library/**` → `library/<путь>`, `public/study/img/**` → `study/img/<путь>`; манифесты `content-manifest.json`, `library-manifest.json`, `study-img-manifest.json` — в бакете и локально в `tools/content/`. В этот же бакет смотрит медиа-контракт (`NEXT_PUBLIC_MEDIA_BASE_URL` / `MEDIA_BASE_URL` = `https://<project>.supabase.co/storage/v1/object/public/content-mirror`). |
+| `lecture-media` | да | `sync_to_supabase_storage.mjs` создаёт сам | зеркало `public/library/lectures/**` + `media-manifest.json` (в бакете и копия `tools/media/media-manifest.json`). |
 | `histology` | да | **создать вручную** в панели Supabase (или SQL/API) до шага `upload_library` | атласы/учебники/видеолекции, которые `upload_library` льёт (>50 МБ — через TUS) и регистрирует в `materials`. |
 
 ## 3. Порядок шагов
@@ -68,30 +83,41 @@ Supabase. Остальные переменные из `.env.example` (Gemini, B
 игнорируют; `--dry` им не передаётся) и **останавливается на первой ошибке**
 (код выхода != 0).
 
-| # | id | Скрипт | Что появляется |
-|---|---|---|---|
-| 1 | `import_collections` | `tools/content/import_collections.mjs` | `content_collections` + `content_collection_items`: наборы из `public/content/**` и `src/data/**` (lecture-set, ticket-bank, portal, physiology, histology, plans, study/library-media). Ориентир из инвентаря: 68 наборов. |
-| 2 | `import_mc_tests` | `tools/content/import_mc_tests.mjs` | `tests`, `questions`, `test_questions` из `public/content/portals/mc-*.json`; идемпотентно по `source_key`, вопросы без ответа — `needs_review`. |
-| 3 | `import_probability_exam` | `tools/content/import_probability_exam.mjs` | `exam_questions` предмета `probability` из `public/content/probability/exam-2025.json` (нужна строка `subjects.slug='probability'`). Читает пути относительно cwd, поэтому запускать из корня репозитория (`run.mjs` так и делает). |
-| 4 | `seed_attestations_chem` | `tools/chem/seed_attestations.mjs` | `site_content: attestation:organic_chemistry:<slug>` из `public/content/chem/attestations/*.json`. |
-| 5 | `seed_attestations_physiology` | `tools/chem/seed_attestations.mjs --subject=physiology` | `site_content: attestation:physiology:<slug>` из `public/content/physiology/attestations/*.json`. |
-| 6 | `seed_plan_weeks` | `tools/chem/seed_plan_weeks.mjs` | `site_content: subject_plan:{optics,probability,informatics}` — недели из `public/content/chem/plan-*.json`. |
-| 7 | `sync_plan_extras` | `tools/content/sync_plan_extras.mjs` | дополняет `subject_plan:{histology,physiology,organic_chemistry}` полями `laboratory` и `controls`; отсутствующие планы пропускает. |
-| 8 | `sync_organic_plan` | `tools/chem/sync_organic_plan.mjs` | выравнивает `subject_plan:organic_chemistry` по активному расписанию (ждёт ровно 10 лекций и 18 практик) и обновляет `public/content/chem/plan-organic-2025-2026.json`. Требует уже существующую строку плана и расписание — иначе код 1 (см. «Чего нет в сиде»). |
-| 9 | `upload_lectures_chemistry` | `tools/chemistry/upload_lectures.mjs` | `site_content:lectures` + `histology_lectures`: md-лекции `public/content/lectures/chemistry/*.md` (`subject_slug=organic_chemistry`). |
-| 10 | `upload_lectures_histology` | `tools/histology/upload_lectures.mjs` | то же для `public/content/lectures/histology/*.md`. |
-| 11 | `upload_lectures_physiology` | `tools/physiology/upload_lectures.mjs` | то же для `public/content/lectures/physiology/*.md`. |
-| 12 | `seed_preparation_guides` | `tools/trainers/seed_preparation_guides.mjs` | `preparation_guides` + `preparation_structures` из `public/content/histology/preparation-guides-part2.json` и `preparation-structures-new.json`. |
-| 13 | `import_knowledge_db` | `tools/knowledge/import_knowledge_db.mjs` | `knowledge_shards`: строка манифеста и все шарды из `refs` `public/content/knowledge/manifest.json`. |
-| 14 | `mirror_static_content` | `tools/content/mirror_static_content.mjs` | бакет `content-mirror` (копия `public/content/**` + манифест). `site_content: static_content:*` не пишется (MIGRATE-6/B′, с 2026-12-20; прежнее поведение — под флагом `--legacy-site-content`). |
-| 15 | `sync_lecture_media` | `tools/media/sync_to_supabase_storage.mjs` | бакет `lecture-media`: зеркало `public/library/lectures/**` + `media-manifest.json`. |
-| 16 | `upload_library` | `tools/histology/upload_library.mjs` | бакет `histology` + строки `materials` (предмет histology): атласы, учебники, видеолекции. |
+| # | id | Скрипт | env | Что появляется |
+|---|---|---|---|---|
+| 1 | `import_collections` | `tools/content/import_collections.mjs` | db | `content_collections` + `content_collection_items`: наборы из `public/content/**` и `src/data/**` (kind: lecture-set, ticket-bank, test-set, exam-question-set, colloquium, digest, attestation, plan, reference, manifest). Dry-run 20.12.2026: 70 наборов / 1948 элементов. |
+| 2 | `import_mc_tests` | `tools/content/import_mc_tests.mjs` | db | `tests`, `questions`, `test_questions` из `public/content/portals/mc-*.json`; идемпотентно по `source_key`, вопросы без ответа — `needs_review`. |
+| 3 | `import_probability_exam` | `tools/content/import_probability_exam.mjs` | db | `exam_questions` предмета `probability` из `public/content/probability/exam-2025.json` (нужна строка `subjects.slug='probability'`). Читает пути относительно cwd, поэтому запускать из корня репозитория (`run.mjs` так и делает). |
+| 4 | `seed_attestations_chem` | `tools/chem/seed_attestations.mjs` | db | `site_content: attestation:organic_chemistry:<slug>` из `public/content/chem/attestations/*.json` (5 документов: kr-1…kr-4, zachet). |
+| 5 | `seed_attestations_physiology` | `tools/chem/seed_attestations.mjs --subject=physiology` | db | `site_content: attestation:physiology:<slug>` из `public/content/physiology/attestations/*.json` (5 документов). |
+| 6 | `seed_plan_weeks` | `tools/chem/seed_plan_weeks.mjs` | db | `site_content: subject_plan:{optics,probability,informatics}` — недели из `public/content/chem/plan-*.json`. |
+| 7 | `sync_plan_extras` | `tools/content/sync_plan_extras.mjs` | db | дополняет `subject_plan:{histology,physiology,organic_chemistry}` полями `laboratory` и `controls`; отсутствующие планы пропускает. |
+| 8 | `sync_organic_plan` | `tools/chem/sync_organic_plan.mjs` | db | выравнивает `subject_plan:organic_chemistry` по активному расписанию (ждёт ровно 10 лекций и 18 практик) и обновляет `public/content/chem/plan-organic-2025-2026.json`. Требует уже существующую строку плана и расписание — иначе код 1 (см. «Чего нет в сиде»). |
+| 9 | `upload_lectures_chemistry` | `tools/chemistry/upload_lectures.mjs` | storage | `site_content:lectures` + `histology_lectures`: md-лекции `public/content/lectures/chemistry/*.md` (`subject_slug=organic_chemistry`). |
+| 10 | `upload_lectures_histology` | `tools/histology/upload_lectures.mjs` | storage | то же для `public/content/lectures/histology/*.md`. |
+| 11 | `upload_lectures_physiology` | `tools/physiology/upload_lectures.mjs` | storage | то же для `public/content/lectures/physiology/*.md`. |
+| 12 | `seed_preparation_guides` | `tools/trainers/seed_preparation_guides.mjs` | db | `preparation_guides` + `preparation_structures` из `public/content/histology/preparation-guides-part2.json` и `preparation-structures-new.json` (dry 20.12.2026: 33 пособия / 170 структур). |
+| 13 | `import_knowledge_db` | `tools/knowledge/import_knowledge_db.mjs` | db | `knowledge_shards`: строка манифеста (`subject='_manifest'`) и все шарды из `subjects[*].shards[]` `public/content/knowledge/manifest.json` (в репозитории манифест + 41 шард = 42 строки). |
+| 14 | `mirror_static_content` | `tools/content/mirror_static_content.mjs` | db+storage | бакет `content-mirror`: `public/content/**` → `content/…`, `public/library/**` → `library/…`, `public/study/img/**` → `study/img/…` + манифесты `content-manifest.json`, `library-manifest.json`, `study-img-manifest.json`. `site_content: static_content:*` не пишется (MIGRATE-6/B′, с 2026-12-20; прежнее поведение — под флагом `--legacy-site-content`, оркестратор его не передаёт). |
+| 15 | `sync_lecture_media` | `tools/media/sync_to_supabase_storage.mjs` | storage | бакет `lecture-media`: зеркало `public/library/lectures/**` + `media-manifest.json`. |
+| 16 | `upload_library` | `tools/histology/upload_library.mjs` | db+storage | бакет `histology` + строки `materials` (предмет histology): атласы, учебники, видеолекции. |
+
+`env` — что оркестратор проверяет перед `--apply` (таблица `STEPS` в
+`tools/seed/run.mjs`; `db` = `DB_URL`, `storage` = `SUPABASE_URL` +
+`SUPABASE_SERVICE_KEY`/`SUPABASE_SECRET_KEY`). У шага 14 `DB_URL` проверяется
+всегда, хотя сам `mirror_static_content.mjs` подключается к БД только при
+`--legacy-site-content`.
 
 Ориентиры объёмов — из `docs/CONTENT-INVENTORY-2026-12-15.md` (прод на 2026-12-15):
 `content_collections` 68 / 1946 элементов, `tests` 254, `questions` 9626,
-`histology_lectures` 105, `preparation_guides` 52, `knowledge_shards` 41,
-аттестации chem 6 + physiology 5. В форке числа могут отличаться — важнее, что
-шаги завершились без ошибок.
+`histology_lectures` 105, `preparation_guides` 52, `knowledge_shards` 41.
+Что даёт сам сид (dry-run 2026-12-20): `import_collections` — 70 наборов /
+1948 элементов; `import_knowledge_db` — 42 строки (манифест + 41 шард);
+`seed_preparation_guides` — 33 пособия / 170 структур; `seed_attestations` —
+5 документов chem (`kr-1`…`kr-4`, `zachet`) и 5 physiology. Шестой ключ
+аттестаций chem в проде (`…:kollokvium-organic`) сидом не создаётся: в
+`public/content/chem/attestations/` лежат пять файлов. В форке числа могут
+отличаться — важнее, что шаги завершились без ошибок.
 
 ### Частичный запуск
 
@@ -118,12 +144,14 @@ Read-only: считает файлы репозитория и делает `SEL
 `.md` (другой путь — `--out=<файл>`). В консоли — категории файлов и числа по
 таблицам; отсутствующие таблицы показываются как `null`.
 
-Точечные ориентиры после полного `--apply`: `content_collections` ≥ 68,
-`tests` ≈ 254, `questions` ≈ 9–10 тыс., `preparation_guides` ≈ 52,
-`knowledge_shards` ≈ 41, `site_content` содержит `lectures`,
-`attestation:organic_chemistry:*`, `attestation:physiology:*`,
-`subject_plan:{optics,probability,informatics}`; в Storage — объекты в
-`content-mirror/content/...` и `lecture-media/...`.
+Точечные ориентиры после полного `--apply`: `content_collections` ≥ 68 (dry
+20.12.2026 — 70 наборов), `tests` ≈ 254, `questions` ≈ 9–10 тыс.,
+`preparation_guides` — 33 из `seed_preparation_guides` (в проде 52 за счёт
+других импортёров), `knowledge_shards` ≈ 41–42 (в репозитории манифест +
+41 шард), `site_content` содержит `lectures`, `attestation:organic_chemistry:*`,
+`attestation:physiology:*`, `subject_plan:{optics,probability,informatics}`;
+в Storage — объекты в `content-mirror/content/...`, `content-mirror/library/...`,
+`content-mirror/study/img/...` и `lecture-media/...`.
 
 ## 5. Чего нет в сиде (и что может остановить цепочку)
 
@@ -157,17 +185,19 @@ Read-only: считает файлы репозитория и делает `SEL
   `HISTOLOGY_SUBJECT` зашит UUID прод-БД (`tools/histology/upload_library.mjs:169`).
   Бакет `histology` скрипт сам не создаёт.
 - **Зеркало `static_content:*`** (шаг 14) — с 2026-12-20 (MIGRATE-6/B′, pack-119b)
-  шаг больше не пишет `site_content` (только бакет `content-mirror` + манифест).
+  шаг больше не пишет `site_content` (только бакет `content-mirror`: `content/…`,
+  `library/…`, `study/img/…` + три манифеста).
   Два манифеста админки (`em-captions`, `bonus-manifest`) переехали в
   `content_collections` (`manifest:em-captions`, `manifest:bonus-manifest`,
   шаг `import_collections`); остальные JSON уже сидят своими импортёрами.
-  Старая запись в `site_content` — только под `--legacy-site-content`.
+  Старая запись в `site_content` — только под `--legacy-site-content` (флаг
+  понимает сам скрипт; `run.mjs` его не передаёт, а с ним нужен `DB_URL`).
 - **Идемпотентность**: большинство импортёров идемпотентны (upsert по
   ключам/`source_key`); повторный запуск безопасен. Исключения по эффекту:
   `sync_organic_plan` правит ещё и статический JSON в репозитории;
   `upload_library` удаляет строки `materials` для цельных атласов перед
   регистрацией частей.
-- **Лабораторные (`lab_templates`)**: в сиде шаблоны лежат в `data/labs/lab-templates.json` и размечены только `biochemistry` (4 — химия), `physiology` (5), `histology` (4); слагов химии в `subject_area` нет. `GET /labs/templates?subject=` принимает slug предмета и маппит `chemistry`, `organic_chemistry`, `inorganic_chemistry`, `chemistry_organic_physical` → `biochemistry` (`workers/api/src/routes/labs/01-templates.ts`), остальные значения — как есть.
+- **Лабораторные (`lab_templates`)**: шага в `npm run seed` нет — шаблоны лежат в `data/labs/lab-templates.json` и грузятся отдельным `node tools/labs/seed_templates.mjs --apply` (PostgREST: `SUPABASE_URL` + `SUPABASE_SERVICE_KEY`; dry — 13 шаблонов, `--dry` по умолчанию). Размечены только `biochemistry` (4 — химия), `physiology` (5), `histology` (4); слагов химии в `subject_area` нет. `GET /labs/templates?subject=` принимает slug предмета и маппит `chemistry`, `organic_chemistry`, `inorganic_chemistry`, `chemistry_organic_physical` → `biochemistry` (`workers/api/src/routes/labs/01-templates.ts`), остальные значения — как есть.
 - **`import_probability_exam`** читает файлы относительно текущего каталога —
   запускайте сид через `npm run seed` / `node tools/seed/run.mjs` из корня
   репозитория (оркестратор выставляет `cwd` = корень).
