@@ -1,8 +1,8 @@
 /**
  * Загрузка статического контентного JSON из public/content.
  *
- * Канон для histologyContent / physiologyContent / portalContent /
- * subject-plan-static (раньше fetch no-cache копировался в каждом).
+ * Канон для histologyContent / physiologyContent / portalContent
+ * (раньше fetch no-cache копировался в каждом).
  * Кэширование поверх — ответственность вызывающего модуля: у каждого
  * своя политика (per-slug, per-url, без кэша).
  */

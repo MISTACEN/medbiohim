@@ -1,8 +1,7 @@
 /**
- * Статические календарно-тематические планы кафедр (файлы в public/content).
- * Legacy: рантайм планы читает из API (/subject-plans, /subject-plans/:slug).
- * Карта и fetchStaticPlan оставлены только для обратной совместимости и
- * тестов; страницы и компоненты их больше не вызывают.
+ * Календарно-тематические планы кафедр: справочник имён и слаги DB-first.
+ * Рантайм планы читает из API (/subject-plans, /subject-plans/:slug).
+ * Статический fetch планов (/content/...) удалён в MIGRATE-15 Wave 5.
  */
 export const SUBJECT_STATIC_PLANS: Record<string, string> = {
   organic_chemistry: "chem/plan-organic-2025-2026.json",
@@ -29,12 +28,3 @@ export const DB_FIRST_PLAN_SLUGS = new Set([
   "probability",
   "informatics",
 ]);
-
-/** Legacy: загрузка JSON плана кафедры из public/content (рантайм не вызывает). */
-import { fetchContentJson } from "./content-json";
-
-export async function fetchStaticPlan(file: string, signal?: AbortSignal): Promise<unknown> {
-  // no-cache = условная проверка: без изменений браузер получает 304, а после
-  // правки плана студент видит новый файл сразу, а не старую копию из кеша.
-  return fetchContentJson<unknown>(`/content/${file}`, { signal });
-}
