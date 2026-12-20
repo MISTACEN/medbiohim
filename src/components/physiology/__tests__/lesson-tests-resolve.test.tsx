@@ -18,11 +18,24 @@ function readJson(name: string) {
   return JSON.parse(readFileSync(path.join(CONTENT, `${name}.json`), "utf-8"));
 }
 
+function collectionResponse(key: string, doc: unknown) {
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      data: { collection: { key, metadata: { rest: {}, source_keys: [] } }, items: [{ data: doc }] },
+    }),
+    { status: 200, headers: { "content-type": "application/json" } },
+  );
+}
+
 beforeEach(() => {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: unknown) => {
       const url = typeof input === "string" ? input : String((input as { url?: string }).url ?? "");
+      // MIGRATE-15 W1: loadCollection читает наборы из API content-collections, статики больше нет.
+      const key = decodeURIComponent(url).match(/\/content-collections\/physiology:([\w-]+)/);
+      if (key) return collectionResponse(`physiology:${key[1]}`, readJson(key[1]));
       const match = url.match(/\/content\/physiology\/([\w-]+)\.json/);
       if (match) return { ok: true, status: 200, json: async () => readJson(match[1]) };
       return { ok: false, status: 404, json: async () => ({}) };
