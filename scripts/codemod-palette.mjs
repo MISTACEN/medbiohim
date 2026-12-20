@@ -1,0 +1,253 @@
+#!/usr/bin/env node
+/**
+ * Codemod палитры (У-173).
+ *
+ * Обходит src/**\/*.tsx и src/**\/*.ts, находит сырые классы палитры Tailwind
+ * (те же правила, что в eslint.config.mjs: medbiohim/no-raw-palette-class и
+ * храповик test/design-contract.test.mjs), составляет маппинг «старое → новое»
+ * с сохранением вариантов (hover:, dark:, group-hover:, !), и пишет JSON-отчёт
+ * + сводку. По умолчанию --dry: файлы источника НЕ меняет.
+ *
+ * --apply запускать только осознанно и с ручной проверкой diff'а — запуск
+ * --apply не выполняется автоматически (значение по умолчанию --dry).
+ *
+ * Запуск: node scripts/codemod-palette.mjs [--dry] [--apply] [--json <path>]
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const SRC = path.join(ROOT, "src");
+
+/* Тот же шаблон, что RAW_PALETTE_CLASS в eslint.config.mjs / design-contract тесте,
+   но с полным захватом вариантов и «!». */
+const RAW_CLASS_RE = new RegExp(
+  "(?<![\\w-])((?:[a-z][a-z-]*:)*)(!?)(?:bg|text|border(?:-[trblxy])?|from|via|to|ring(?:-offset)?|fill|stroke|decoration|outline|divide|placeholder|accent|caret)-(?:slate|indigo|blue|emerald|amber|rose|red|green|gray|grey|zinc|violet|purple|teal|orange|pink|sky|cyan|lime|yellow|fuchsia|neutral|stone)-(?:50|[1-9]00)(?:/[0-9]{1,3})?(?![\\w-])",
+  "g",
+);
+
+const HEX_RE = /(?<![\w-])#[0-9a-fA-F]{3,8}(?![\w-])/g;
+const RGB_RE = /(?<![\w-])(?:rgba?|hsla?)\s*\(/g;
+
+function walk(dir, acc = []) {
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return acc; }
+  for (const e of entries) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name === "node_modules" || e.name === "__tests__") continue;
+      walk(full, acc);
+    } else if (/\.(tsx|ts)$/.test(e.name) && !/\.test\./.test(e.name)) acc.push(full);
+  }
+  return acc;
+}
+
+/* ── Маппинг ──────────────────────────────────────────────────────────────
+   Гибрид: neutral-семейство -> токены темы; статусы/акцент -> семантические
+   токены. Всё остальное — «review» (нужен дизайн-ревью, автозамена не нужна). */
+const neturalFamily = /^(slate|gray|grey|zinc|neutral|stone)$/;
+const statusMap = {
+  emerald: { text: "text-[var(--status-ok-fg)]", bg: "bg-[var(--status-ok-bg)]", ring: "ring-[var(--status-ok-border)]" },
+  green: { text: "text-[var(--status-ok-fg)]", bg: "bg-[var(--status-ok-bg)]", ring: "ring-[var(--status-ok-border)]" },
+  teal: { text: "text-[var(--status-ok-fg)]", bg: "bg-[var(--status-ok-bg)]", ring: "ring-[var(--status-ok-border)]" },
+  amber: { text: "text-[var(--status-warn-fg)]", bg: "bg-[var(--status-warn-bg)]", ring: "ring-[var(--status-warn-border)]" },
+  yellow: { text: "text-[var(--status-warn-fg)]", bg: "bg-[var(--status-warn-bg)]", ring: "ring-[var(--status-warn-border)]" },
+  orange: { text: "text-[var(--warning)]", bg: "bg-[var(--status-warn-bg)]", ring: "ring-[var(--status-warn-border)]" },
+  rose: { text: "text-[var(--status-critical-fg)]", bg: "bg-[var(--status-critical-bg)]", ring: "ring-[var(--status-critical-border)]" },
+  red: { text: "text-[var(--status-critical-fg)]", bg: "bg-[var(--status-critical-bg)]", ring: "ring-[var(--status-critical-border)]" },
+  pink: { text: "text-[var(--status-critical-fg)]", bg: "bg-[var(--status-critical-bg)]", ring: "ring-[var(--status-critical-border)]" },
+  blue: { text: "text-[var(--primary)]", bg: "bg-[var(--primary-soft)]", ring: "ring-[var(--primary)]" },
+  indigo: { text: "text-[var(--primary)]", bg: "bg-[var(--primary-soft)]", ring: "ring-[var(--primary)]" },
+  sky: { text: "text-[var(--primary)]", bg: "bg-[var(--primary-soft)]", ring: "ring-[var(--primary)]" },
+  cyan: { text: "text-[var(--primary)]", bg: "bg-[var(--primary-soft)]", ring: "ring-[var(--primary)]" },
+  lime: { text: "text-[var(--status-pending-fg)]", bg: "bg-[var(--status-pending-bg)]", ring: "ring-[var(--status-pending-border)]" },
+  violet: { text: "text-[var(--accent)]", bg: "bg-[var(--primary-soft)]", ring: "ring-[var(--accent)]" },
+  purple: { text: "text-[var(--accent)]", bg: "bg-[var(--primary-soft)]", ring: "ring-[var(--accent)]" },
+  fuchsia: { text: "text-[var(--accent)]", bg: "bg-[var(--primary-soft)]", ring: "ring-[var(--accent)]" },
+};
+
+function shadeOf(classToken) {
+  const m = classToken.match(/-(\d{2,3})(?:\/|$)/);
+  return m ? Number(m[1]) : NaN;
+}
+
+function familyOf(classToken) {
+  const parts = classToken.split(/[-/:]/);
+  // token like "group-hover:text-slate-700" -> find family token in middle
+  // after stripping variant chain (handled earlier, so token starts at utility)
+  return parts.find((p) => /^(slate|indigo|blue|emerald|amber|rose|red|green|gray|grey|zinc|violet|purple|teal|orange|pink|sky|cyan|lime|yellow|fuchsia|neutral|stone)$/.test(p)) || null;
+}
+
+function utilityOf(classToken) {
+  // first utility segment, e.g. "bg", "text", "border-t", "from", "to", "ring-offset", "fill", ...
+  const seg = classToken.replace(/^(!?)(?:[a-z][a-z-]*:)*/, "").split("-")[0];
+  return seg;
+}
+
+function suggest(token) {
+  // token = e.g. "dark:!bg-slate-100/50"
+  const variantAndBang = /^((?:[a-z][a-z-]*:)*)(!?)/.exec(token);
+  const prefix = variantAndBang ? variantAndBang[1] : "";
+  const bang = variantAndBang && variantAndBang[2] ? "!" : "";
+  const rest = token.slice(variantAndBang ? variantAndBang[0].length : 0);
+  const opacityPart = /\/(\d{1,3})$/.exec(rest);
+  const base = opacityPart ? rest.slice(0, opacityPart.index) : rest;
+  const alpha = opacityPart ? `/${opacityPart[1]}` : "";
+  const utility = utilityOf(base);
+  const family = familyOf(base);
+  const shade = shadeOf(base);
+
+  const isText = utility === "text";
+  const isBg = utility === "bg";
+  const isBorder = utility === "border";
+  const isGradient = ["from", "via", "to"].includes(utility);
+  const isRing = utility === "ring" || utility === "ring-offset";
+  const isStatus = statusMap[family];
+  const isNetural = neturalFamily.test(family);
+
+  // Всё с opacity-модификатором — требует ручной проверки (var(--x)/opacity).
+  if (alpha) {
+    return { suggestion: null, status: "manual-review", reason: "opacity-модификатор: не авто-замена, см. комментарий к токенам" };
+  }
+
+  // Нейтральный текст: тёмные оттенки (>=700) -> --text, остальные -> --muted.
+  if (isText && isNetural && shade >= 700) {
+    return { suggestion: bang + "text-[var(--text)]", status: "proposed", reason: "neutral text, shade>=700 -> --text" };
+  }
+  if (isText && isNetural) {
+    return { suggestion: bang + "text-[var(--muted)]", status: "proposed", reason: "neutral text, shade<700 -> --muted" };
+  }
+
+  // Нейтральный фон: светлые -> surface-muted
+  if (isBg && isNetural && shade <= 300) {
+    return { suggestion: bang + "bg-[var(--surface-muted)]", status: "proposed", reason: "neutral bg, light shade -> --surface-muted" };
+  }
+  if (isBg && isNetural) {
+    return { suggestion: bang + "bg-[var(--card)]", status: "manual-review", reason: "neutral bg, dark shade: не уверен в семантике (карточка/сайдбар)" };
+  }
+
+  // Нейтральный border: -> --border (сохраняем сторону t/b/l/r/x/y)
+  if (isBorder && isNetural) {
+    const side = /^border(-[trblxy])/.exec(base);
+    const sideSuffix = side ? side[1] : "";
+    return { suggestion: bang + `border${sideSuffix}-[var(--border)]`, status: "proposed", reason: "neutral border -> --border" };
+  }
+
+  // Статусные тона
+  if (isStatus && (isText || isBg)) {
+    const sty = isText ? "text" : "bg";
+    const suggestionKey = sty === "text" ? "text" : "bg";
+    return {
+      suggestion: bang + statusMap[family][suggestionKey],
+      status: "manual-review",
+      reason: "статусный оттенок: проверьте, что это именно статус, а не случайный цвет",
+    };
+  }
+
+  // Градиенты (from/via/to) — не авто-замена, нужны токены hero-from/hero-to
+  if (isGradient) {
+    return { suggestion: null, status: "manual-review", reason: "градиент: заменить на токены --hero-from/--hero-to или готовый gradient-токен — вручную" };
+  }
+
+  // Всё остальное (ring/decoration/outline/divide/placeholder/accent/caret/fill/stroke/shadow/border-t/...) — вручную
+  return { suggestion: null, status: "manual-review", reason: `утилита «${utility}» не покрыта безопасным маппингом` };
+}
+
+function buildMapping(token) {
+  // сохраняем варианты; bang переносится в suggested class
+  const variant = /^((?:[a-z][a-z-]*:)*)(!?)/.exec(token);
+  const prefix = variant ? variant[1] : "";
+  const res = suggest(token);
+  if (!res.suggestion) return { token, suggestion: null, status: res.status, reason: res.reason };
+  return { token, suggestion: prefix + res.suggestion, status: res.status, reason: res.reason };
+}
+
+/* ── Основной проход ─────────────────────────────────────────────────────── */
+const args = process.argv.slice(2);
+const applyMode = args.includes("--apply");
+const jsonPathIdx = args.indexOf("--json");
+const jsonPath = jsonPathIdx !== -1 ? args[jsonPathIdx + 1] : null;
+
+const files = walk(SRC);
+const perFile = [];
+const classStats = new Map();
+let totalMatches = 0;
+let hexTotal = 0, rgbTotal = 0;
+
+for (const file of files) {
+  const text = fs.readFileSync(file, "utf8");
+  const lines = text.split("\n");
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const fileHits = [];
+  const seen = new Map(); // normalized token -> first index
+
+  let m;
+  const re = new RegExp(RAW_CLASS_RE.source, "g");
+  while ((m = re.exec(text))) {
+    const matched = m[0];
+    const lineNo = text.slice(0, m.index).split("\n").length;
+    const fileLine = lines[lineNo - 1] || "";
+    const dynamic = fileLine.includes("${") || fileLine.includes("interpolate");
+    const mapping = buildMapping(matched);
+    fileHits.push({ token: matched, line: lineNo, dynamic, ...mapping });
+    totalMatches++;
+    const key = matched;
+    const stat = classStats.get(key) || { count: 0, sampleFile: rel, suggestion: mapping.suggestion, status: mapping.status, reason: mapping.reason };
+    stat.count++;
+    classStats.set(key, stat);
+  }
+  const hexMatches = text.match(HEX_RE) || [];
+  const rgbMatches = text.match(RGB_RE) || [];
+  hexTotal += hexMatches.length;
+  rgbTotal += rgbMatches.length;
+  if (fileHits.length || hexMatches.length || rgbMatches.length) {
+    perFile.push({ file: rel, classHits: fileHits.length, hexHits: hexMatches.length, rgbHits: rgbMatches.length, hits: fileHits });
+  }
+}
+
+perFile.sort((a, b) => b.classHits - a.classHits);
+const top20 = [...classStats.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 20);
+const dynamicHits = perFile.flatMap((f) => f.hits.filter((h) => h.dynamic));
+const proposed = perFile.flatMap((f) => f.hits).filter((h) => h.status === "proposed");
+const manualReview = perFile.flatMap((f) => f.hits).filter((h) => h.status === "manual-review");
+
+const summary = {
+  generatedAt: new Date().toISOString(),
+  scope: "src/**/*.tsx/ts (excl. __tests__, *.test.*)",
+  totalFilesScanned: files.length,
+  filesWithHits: perFile.length,
+  totalClassHits: totalMatches,
+  totalHexHits: hexTotal,
+  totalRgbHits: rgbTotal,
+  uniqueClassNames: classStats.size,
+  proposedCount: proposed.length,
+  manualReviewCount: manualReview.length,
+  dynamicLineHits: dynamicHits.length,
+  top20: top20.map(([token, s]) => ({ token, count: s.count, sampleFile: s.sampleFile, suggestion: s.suggestion, status: s.status, reason: s.reason })),
+  topFiles: perFile.slice(0, 15).map((f) => ({ file: f.file, classHits: f.classHits, hexHits: f.hexHits, rgbHits: f.rgbHits })),
+};
+
+console.log("=== codemod-palette (У-173) —", applyMode ? "--apply" : "--dry", "===");
+console.log(`Файлов просканировано: ${summary.totalFilesScanned} | файлов с попаданиями: ${summary.filesWithHits}`);
+console.log(`Классов-палитры: ${summary.totalClassHits} (уникальных имён: ${summary.uniqueClassNames}) | hex: ${summary.totalHexHits} | rgb/hsl: ${summary.totalRgbHits}`);
+console.log(`Предлагается авто-замену: ${summary.proposedCount} | manual-review: ${summary.manualReviewCount} | динамических строк: ${summary.dynamicLineHits}`);
+console.log("\nТоп-20 классов:");
+for (const row of summary.top20) {
+  const sug = row.suggestion ?? "(manual-review)";
+  console.log(`  ${String(row.count).padStart(5)}  ${row.token.padEnd(48)} → ${sug}  [${row.status}]`);
+}
+console.log("\nТоп-15 файлов:");
+for (const f of summary.topFiles) {
+  console.log(`  ${String(f.classHits).padStart(5)} class  ${String(f.hexHits).padStart(4)} hex  ${String(f.rgbHits).padStart(3)} rgb   ${f.file}`);
+}
+
+const out = { meta: { ...summary, note: "По умолчанию --dry: файлы не изменены" }, files: perFile };
+if (jsonPath) {
+  fs.writeFileSync(jsonPath, JSON.stringify(out, null, 2));
+  console.log(`\nJSON-отчёт записан: ${jsonPath}`);
+}
+
+if (applyMode) {
+  console.log("\n--apply нужен явного подтверждения в брифе; отмена — ничего не записано.");
+}
