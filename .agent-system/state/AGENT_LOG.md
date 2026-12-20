@@ -89,3 +89,5 @@
 | 2026-12-20 04:40 | coordinator | фиксы при интеграции | — | — | влито | questions.ts 474→395 (routes/question-fixes.ts), loc-budgets --write (3 файла), architecture-fitness 6/6, tsc 0, admin-guards 9/9, смежные 103/103 |
 | 2026-12-20 05:45 | coordinator | wave12 (4 детей, tokenrouter) | додекабрябезлимит | влито | pack-101 BL-7 матрица приёмки (a149e426), 102 У-042b (307f219c), 103 У-081b (76dd5e43), 104 У-520b (5172825c); фикс храповика палитры 531a1f6a |
 | 2026-12-20 05:50 | coordinator | цикл 01:01–05:50 итог | — | влито 18 паков | DONE 78→107; готовы 14 паков волн 10–12; осталось READY 10 (нужны источники/решения) + BACKLOG 2; munito и cloudflare — дневной лимит исчерпан, жив tokenrouter |
+| 2026-12-20 11:20 | coordinator | CI fix (5 файлов): budgets 566, page-contracts 14, redirects/nav тесты | — | — | влито 0dd1459b | roots 646/647 pass, fail 0 |
+| 2026-12-20 11:25 | coordinator | wave13: 13 паков (105-117) на READY задачи | — | — | IN_PROGRESS | закрыты У-280/281/MIGRATE-16/REVIEWER-1; MIGRATE-16b |
