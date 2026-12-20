@@ -2626,14 +2626,28 @@
    "title": "verify-7: проверка волны 16 (QA-01, QA-09, QA-07, У-039d, P-189b)",
    "kind": "verify",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-169",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave17 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "verify-7 (1214): волна 16 — нарушений нет; перепроверено тестами 137 vitest + 41 node (materials 11, gemini 23, trainer-card 7); факт по прод-БД: 478 материалов vuz:* без file_id/external_url теперь честно available:false, 10 с external_url → true"
+  },
+  {
+   "id": "QA-07b",
+   "title": "QA-07b: MinuteSessionCard скелетон без резерва (~122px) + тест на скелетоны/aria-busy study",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "verify-7",
+   "attempts": 0,
+   "notes": "verify-7: MinuteSessionCard.tsx:105-112 монтируется только при hub.ready — содержимое ниже сдвигается на ~122px; теста на min-h/aria-busy нет"
   }
  ]
 }
