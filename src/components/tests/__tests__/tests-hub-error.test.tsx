@@ -73,9 +73,8 @@ describe("B-137: отказ /api/v1/tests", () => {
 describe("B-138: подразделы методичек", () => {
   it("404 файла показывается текстом с действием, а не обрезанным «(4…»", async () => {
     api.listTests.mockResolvedValue({ ok: true, data: { items: [PHYS_FULL] } });
-    const fetchMock = vi.fn(async () => ({ ok: false, status: 404 }) as unknown as Response);
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) => ({ ok: false, status: 404 }) as unknown as Response);
     vi.stubGlobal("fetch", fetchMock);
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
     try {
       render(<TestsHub embedded />);
@@ -84,9 +83,11 @@ describe("B-138: подразделы методичек", () => {
       expect(screen.getByRole("button", { name: "Повторить" })).toBeInTheDocument();
       // Никакого технического «(404)» в интерфейсе.
       expect(screen.queryByText(/Не удалось загрузить материал \(/)).toBeNull();
-      expect(log).toHaveBeenCalledWith("[content-json]", "/content/physiology/blood.json", 404);
+      // MIGRATE-15: методичка читается из API коллекций, а не из статики.
+      const requested = fetchMock.mock.calls.map(([input]) => decodeURIComponent(String(input)));
+      expect(requested.some((url) => url.includes("/content-collections/physiology:blood"))).toBe(true);
+      expect(requested.some((url) => url.includes("/physiology/blood.json"))).toBe(false);
     } finally {
-      log.mockRestore();
       vi.unstubAllGlobals();
     }
   });

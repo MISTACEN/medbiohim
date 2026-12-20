@@ -64,7 +64,7 @@ describe("findDuplicateCards", () => {
   const cards = [
     { id: "feed-prep-bonus-ct-elastic-cartilage-01", image: "/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg", createdAt: "2026-11-25T10:00:00Z" },
     { id: "feed-admin-3e09528693ef", image: "https://app.example.test/library/lectures/gistologiya/preparaty-bonus/ct-elastic-cartilage/shot-01.jpg", createdAt: "2026-11-29T05:49:11Z" },
-    { id: "feed-prep-unique", image: "/content/histology/5_Фотографии препаратов/Кровь.jpg", createdAt: "2026-11-25T10:00:00Z" },
+    { id: "feed-prep-unique", image: "/library/histology/5_Фотографии препаратов/Кровь.jpg", createdAt: "2026-11-25T10:00:00Z" },
     { id: "feed-prep-no-image", image: "", createdAt: "2026-11-25T10:00:00Z" },
     { id: "feed-prep-no-image-2", image: null, createdAt: "2026-11-25T10:00:00Z" },
   ];

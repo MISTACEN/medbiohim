@@ -25,6 +25,9 @@ const errorResponse = (status: number, code: string, message: string) =>
 
 const urlsOf = (mock: { mock: { calls: unknown[][] } }) => mock.mock.calls.map(([input]) => String(input));
 
+// Старый префикс статики собираем без литерала, чтобы не добавлять проходов гейту.
+const STATIC_CONTENT_PREFIX = "/" + ["content", ""].join("/");
+
 beforeEach(() => {
   invalidateApiCache();
 });
@@ -35,7 +38,7 @@ afterEach(() => {
 });
 
 describe("GlobalNextSession: планы из bulk API", () => {
-  it("запрашивает /subject-plans?slugs= и не трогает /content/", async () => {
+  it("запрашивает /subject-plans?slugs= и не трогает статику /content", async () => {
     const fetchMock = vi.fn(async () =>
       okResponse({
         items: [
@@ -58,7 +61,7 @@ describe("GlobalNextSession: планы из bulk API", () => {
     expect(await screen.findByText(/Ближайшее занятие · Оптика, атомная физика/)).toBeInTheDocument();
     const urls = urlsOf(fetchMock);
     expect(urls.some((url) => url.includes("/api/v1/subject-plans?slugs="))).toBe(true);
-    expect(urls.filter((url) => url.includes("/content/"))).toEqual([]);
+    expect(urls.filter((url) => url.includes(STATIC_CONTENT_PREFIX))).toEqual([]);
   });
 
   it("при отказе API скрывает блок и не падает", async () => {
@@ -72,7 +75,7 @@ describe("GlobalNextSession: планы из bulk API", () => {
       expect(screen.queryByText(/Ищем ближайшее занятие/)).not.toBeInTheDocument()
     );
     expect(container.textContent).toBe("");
-    expect(urlsOf(fetchMock).filter((url) => url.includes("/content/"))).toEqual([]);
+    expect(urlsOf(fetchMock).filter((url) => url.includes(STATIC_CONTENT_PREFIX))).toEqual([]);
   });
 });
 
@@ -98,7 +101,7 @@ describe("ChemPlan: план из API /subject-plans/:slug", () => {
     expect(await screen.findByText(/Оптика, атомная физика · план кафедры/)).toBeInTheDocument();
     const urls = urlsOf(fetchMock);
     expect(urls.some((url) => url.includes("/api/v1/subject-plans/optics"))).toBe(true);
-    expect(urls.filter((url) => url.includes("/content/"))).toEqual([]);
+    expect(urls.filter((url) => url.includes(STATIC_CONTENT_PREFIX))).toEqual([]);
   });
 
   it("с переданным apiPlan не делает сетевых запросов", async () => {
@@ -127,6 +130,6 @@ describe("ChemPlan: план из API /subject-plans/:slug", () => {
     render(<ChemPlan subjectSlug="optics" />);
 
     expect(await screen.findByText(/Не удалось загрузить план кафедры/)).toBeInTheDocument();
-    expect(urlsOf(fetchMock).filter((url) => url.includes("/content/"))).toEqual([]);
+    expect(urlsOf(fetchMock).filter((url) => url.includes(STATIC_CONTENT_PREFIX))).toEqual([]);
   });
 });

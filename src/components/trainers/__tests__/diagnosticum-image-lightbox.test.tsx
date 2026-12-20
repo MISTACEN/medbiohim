@@ -17,9 +17,9 @@ import { DiagnosticumImage } from "@/components/trainers/DiagnosticumImage";
 
 describe("DiagnosticumImage", () => {
   it("снимок открывается через просмотрщик (есть триггер, а не голый img)", () => {
-    render(<DiagnosticumImage url="/content/histology/a.jpg" busy={false} />);
+    render(<DiagnosticumImage url="/library/histology/a.jpg" busy={false} />);
     const trigger = screen.getByRole("button", { name: /Открыть изображение/ });
-    expect(trigger.getAttribute("data-src")).toBe("/content/histology/a.jpg");
+    expect(trigger.getAttribute("data-src")).toBe("/library/histology/a.jpg");
   });
 
   it("без снимка — заглушка, без триггера", () => {

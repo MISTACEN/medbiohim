@@ -18,13 +18,13 @@ vi.mock("next/navigation", () => ({
 const feedCards = [
   {
     id: "c1",
-    preparation: { name: "Гиалиновый хрящ", imagePath: "/content/histology/c1.jpg" },
+    preparation: { name: "Гиалиновый хрящ", imagePath: "histology/c1.jpg" },
     tags: ["Соединительные ткани"],
     mode_set: "preparation",
   },
   {
     id: "c2",
-    preparation: { name: "Печень", imagePath: "/content/histology/c2.jpg" },
+    preparation: { name: "Печень", imagePath: "histology/c2.jpg" },
     tags: ["Пищеварительная система"],
     mode_set: "preparation",
   },

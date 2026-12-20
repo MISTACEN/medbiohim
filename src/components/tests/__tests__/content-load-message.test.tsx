@@ -27,14 +27,14 @@ describe("B-138: текст ошибки материала", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 404 }) as unknown as Response));
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await expect(fetchContentJson("/content/physiology/blood.json")).rejects.toMatchObject({
+    await expect(fetchContentJson("/api/v1/content-collections/demo")).rejects.toMatchObject({
       name: "ContentLoadError",
       status: 404,
       message: contentLoadMessage(404),
     });
-    expect(log).toHaveBeenCalledWith("[content-json]", "/content/physiology/blood.json", 404);
+    expect(log).toHaveBeenCalledWith("[content-json]", "/api/v1/content-collections/demo", 404);
 
-    const error = await fetchContentJson("/content/x.json").catch((cause: unknown) => cause);
+    const error = await fetchContentJson("/api/v1/content-collections/x.json").catch((cause: unknown) => cause);
     expect(error).toBeInstanceOf(ContentLoadError);
     expect(String((error as Error).message)).not.toContain("(404)");
   });

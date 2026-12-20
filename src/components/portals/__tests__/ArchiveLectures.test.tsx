@@ -16,11 +16,23 @@ const readPortal = (name: string) =>
 describe("ArchiveLectures (реальный контент)", () => {
   beforeEach(() => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => {
-      if (String(url).includes("/content-collections/")) {
-        return new Response(JSON.stringify({ ok: false, error: { code: "NOT_FOUND" } }), { status: 404 });
+      const decoded = decodeURIComponent(String(url));
+      if (decoded.includes("/content-collections/")) {
+        const key = decoded.split("/content-collections/")[1];
+        const setId = key.split(":")[1];
+        const doc = JSON.parse(readPortal(`lectures-${setId}.json`));
+        return new Response(
+          JSON.stringify({
+            ok: true,
+            data: {
+              collection: { key, metadata: { rest: {}, source_keys: [] } },
+              items: [{ data: doc }],
+            },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
       }
-      const file = String(url).replace("/content/portals/", "");
-      return new Response(readPortal(file), { status: 200 });
+      return new Response("not found", { status: 404 });
     }));
   });
 
