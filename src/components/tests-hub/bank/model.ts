@@ -1,4 +1,14 @@
+import { resolveQuestionType } from "@/lib/question-types";
+
 export type BankOption = string | { key?: unknown; label?: unknown; correct?: boolean };
+
+/**
+ * Вопрос на соответствие (`match` / `matching` / легаси `conformity`).
+ * Набор написаний живёт в реестре `@/lib/question-types`, своей копии здесь нет (У-519).
+ */
+export function isMatchQuestionType(raw: unknown): boolean {
+  return resolveQuestionType(raw)?.id === "matching";
+}
 
 export type BankQuestion = {
   id: string;

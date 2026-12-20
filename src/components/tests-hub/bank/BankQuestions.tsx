@@ -6,7 +6,7 @@ import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { QuestionMedia } from "@/components/test-prep/QuestionMedia";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { QuestionReport } from "@/components/QuestionReport";
-import { correctOf, keyOf, labelOf, type BankQuestion } from "./model";
+import { correctOf, isMatchQuestionType, keyOf, labelOf, type BankQuestion } from "./model";
 import { QuestionEditor } from "./QuestionEditor";
 import type { TestBankController } from "./useTestBank";
 
@@ -77,7 +77,7 @@ export function BankQuestions({ page }: Props) {
           // «Бренстеда / Льюиса» без Br₂, H₂, AlCl₃).
           const matchRights = (Array.isArray(q.match_right) ? q.match_right : [])
             .map((value) => String(value ?? "")).filter(Boolean);
-          const isMatchType = q.type === "match" || q.type === "matching";
+          const isMatchType = isMatchQuestionType(q.type);
           const correctOptions = q.options.filter(correctOf).map(labelOf);
           const hasStructuredAnswers = correctOptions.length > 0;
           const reference = String(q.answer_display || q.answer || "").trim();
@@ -150,7 +150,7 @@ export function BankQuestions({ page }: Props) {
                   {/* У соответствий эталон — правая колонка, у последовательностей —
                       порядок вариантов: среди отдельных вариантов его и не должно
                       быть. В обоих случаях предупреждение было ложным (11.12). */}
-                  {q.is_closed && !hasStructuredAnswers && !q.requires_order && q.type !== "match" && q.type !== "matching" && (
+                  {q.is_closed && !hasStructuredAnswers && !q.requires_order && !isMatchType && (
                     <span className="ml-2 text-xs text-[var(--status-warn-fg)]">эталон не сопоставлен с вариантами</span>
                   )}
                   {q.requires_order && <span className="ml-2 text-xs text-[var(--status-ok-fg)]">порядок вариантов</span>}
