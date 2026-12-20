@@ -104,3 +104,4 @@
 | 2026-12-20 13:20 | coordinator | pack-119b (MIGRATE-6), pack-129 (У-039c UI бонуса) → tokenrouter; У-139b READY | — | — | 14 в работе | — |
 | 2026-12-20 13:30 | coordinator | pack-130 (У-139b axe critical) → g2-lite | — | — | — | — |
 | 2026-12-20 13:40 | coordinator | pack-118b/MIGRATE-16b влит | — | — | integrations 466/466 | — |
+| 2026-12-20 13:55 | coordinator | pack-126/У-608b влит (gemini-proxy 8/8); pack-114 частично (content-static-gate: 69 проходов) → 114b; 128 упал (openrouter free limit) → 128b | — | — | — | — |

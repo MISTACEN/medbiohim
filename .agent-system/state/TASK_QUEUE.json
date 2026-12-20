@@ -1661,7 +1661,7 @@
    "kind": "infra",
    "priority": "P1",
    "status": "IN_PROGRESS",
-   "owner": "pack-114",
+   "owner": "pack-114b",
    "files": [],
    "contract": "",
    "checks": [],
@@ -1976,6 +1976,20 @@
    "source": "pack-105 20.12",
    "attempts": 0,
    "notes": "HeaderSearch.tsx:193-195 aria-controls при закрытой панели; color-contrast 4.49:1; см. docs/A11Y-AXE-2026-12-20.md"
+  },
+  {
+   "id": "У-608b",
+   "title": "P-189: gemini.ts — прокси GEMINI_VERCEL_PROXY_URL + секрет (реализация)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-126",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-125 20.12",
+   "attempts": 0,
+   "notes": "pack-126: gemini.ts — GeminiEnv/geminiProxyBase; прокси при обоих URL+SECRET (POST на URL, Authorization Bearer, body {model,temperature,max_tokens,messages}, ответ {text}), Google-ключ через прокси не шлётся; иначе прямой Google; media.ts/ai-grade.ts передают env; gemini-proxy 8/8, ai-vision-fallback 7/7, tsc 0"
   }
  ]
 }
