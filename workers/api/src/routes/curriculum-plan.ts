@@ -117,12 +117,12 @@ curriculumPlan.get("/", requireAuth, async (c) => {
 
   const subjectIds = [...new Set(planRows.map((row) => String(row?.subject_id || "")).filter(Boolean))];
 
-  let subjectsById = new Map<string, any>();
+  const subjectsById = new Map<string, any>();
   let degraded = false;
-  let testsBySubject = new Map<string, number>();
-  let materialsBySubject = new Map<string, number>();
-  let examQuestionsBySubject = new Map<string, number>();
-  let lecturesBySlug = new Map<string, number>();
+  const testsBySubject = new Map<string, number>();
+  const materialsBySubject = new Map<string, number>();
+  const examQuestionsBySubject = new Map<string, number>();
+  const lecturesBySlug = new Map<string, number>();
 
   try {
     if (subjectIds.length) {

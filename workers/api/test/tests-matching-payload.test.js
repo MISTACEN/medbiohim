@@ -54,6 +54,7 @@ function makeDb() {
       is(column, value) { filters[column] = value; return builder; },
       order() { return builder; },
       range(start, end) { builder.slice = [start, end]; return builder; },
+      limit() { return builder; },
       maybeSingle() {
         return Promise.resolve({ data: name === "tests" && String(filters.id) === TEST_ID ? testRow : null, error: null });
       },
