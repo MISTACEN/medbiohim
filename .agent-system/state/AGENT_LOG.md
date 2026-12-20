@@ -151,3 +151,4 @@
 | 2026-12-20 22:55 | coordinator | pack-173 (QA-07b) DONE | — | — | — | — |
 | 2026-12-20 23:00 | coordinator | pack-175 (TEST-CARDS) DONE | — | — | — | — |
 | 2026-12-20 23:15 | coordinator | verify-8 DONE (нарушений нет); У-464b → pack-178; дрейф дока поправлен | — | — | — | — |
+| 2026-12-20 23:25 | coordinator | pack-174 (У-001e batch4) DONE + применён: exam 347, chem 172 | — | — | — | — |

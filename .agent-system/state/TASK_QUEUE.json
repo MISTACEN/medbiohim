@@ -2654,14 +2654,14 @@
    "title": "batch4: 6 отложенных принятых + следующие 0.75-кандидаты exam_questions",
    "kind": "content",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-174",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-168",
    "attempts": 0,
-   "notes": "6 id: 944485e0, c60c9624, 3bc960f7, d384e827, 2f055a60, 7d1493a2; дальше 0.75–0.85 архивных пар"
+   "notes": "pack-174 + применено: 28 UPDATE (batch4: 6 отложенных + 22 из 0.71-0.75) → exam no_ans 375→347, chem 200→172; 3 отклонены (f5dd88dd, 5841189a, 5c155f86), 1 report (889140b5); следующий батч — кандидаты <0.7068"
   },
   {
    "id": "У-034c",
@@ -2760,6 +2760,20 @@
    "source": "verify-8",
    "attempts": 0,
    "notes": "admin-database.ts:256 POST /:id/sql (service_role RPC admin_exec_sql), :223 DELETE /:id/rows/:table; плюс список content-CRUD delete"
+  },
+  {
+   "id": "У-001f",
+   "title": "batch5: exam_questions 347 пустых — кандидаты <0.7068 + другие источники (physio/hist)",
+   "kind": "content",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-174",
+   "attempts": 0,
+   "notes": "архив исчерпан до 0.7068; 4 отклонённых остаются пустыми"
   }
  ]
 }
