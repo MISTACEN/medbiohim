@@ -1,5 +1,7 @@
 # OS-CATALOG-GAP: полный каталог дисциплин и студенческая библиотека — сверка концепции Notion с кодом (pack-191, волна 20)
 
+> Актуализация 21.12.2026 (pack-229): часть «черновиков» уже применена в БД (`curriculum_plan` 106/106, `group_library_*` 5 таблиц, активированы `optics` и `mechanics_electricity`), а часть выводов ниже устарела — что именно, см. `docs/OS-CATALOG-IMPLEMENTED-2026-12-21.md` §2–§3.
+
 - Дата: 21.12.2026. Репозиторий: `C:/Users/MISTACEN/Documents/deepseek-harness/default-workspace/medbiohim-main`, ветка `main`.
 - `git rev-parse HEAD` на старте: `81fa092315e55163463449ea37968c1b9f88295f`. На момент сдачи отчёта: `c34f3754` (другие дети волны закоммитили свои паки; мои файлы к ним не относятся, чужие правки в рабочем дереве не трогались).
 - `git status --short` на старте: 4 `M` (`data/chemistry/part1-collection-2026-11.json`, `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md`, `docs/MIGRATE-15-STATIC-GATE-2026-12-20.md`, `docs/architecture/STATIC-FREE-PLAN-2026-12-19.md`) + `??` (черновики chem/ledger/palette). В конце работы — много чужих переименований `public/content/** → seeds/content/**` (не мои).
