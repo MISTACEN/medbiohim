@@ -93,6 +93,15 @@ async function mountPage() {
   const { default: SubjectPage } = await import("@/app/subjects/[id]/page");
   render(<SubjectPage params={Promise.resolve({ id: "physiology" })} />);
   await waitFor(() => expect(screen.getByRole("tablist")).toBeInTheDocument());
+  // Снапшот секций применяется эффектом после готовности ядра: до этого
+  // пустые разделы («План», «Тесты») ещё выглядят доступными. Стрелка с
+  // «Прогресса» успевала уйти на «План» вместо первой доступной вкладки.
+  // Ждём, пока пустые разделы станут disabled, — тогда порядок резолва
+  // промисов и загрузка jsdom-воркера на результат не влияют.
+  await waitFor(() => {
+    expect(screen.getByRole("tab", { name: "План" })).toBeDisabled();
+    expect(screen.getByRole("tab", { name: "Тесты" })).toBeDisabled();
+  });
 }
 
 beforeEach(async () => {
@@ -176,10 +185,11 @@ describe("страница предмета: один уровень вклад�
 
   it("с последней вкладки стрелка вправо уходит на первую доступную", async () => {
     await mountPage();
-    fireEventKey(screen.getByRole("tab", { name: "Прогресс" }), "ArrowRight");
     // У-279: в этой фикстуре у предмета нет плана/тестов/прогресса — пустые
     // разделы disabled, поэтому «первая» = первая доступная (Занятия),
     // а не «План». Пустые разделы по-прежнему объявляются, но не активны.
+    expect(screen.getByRole("tab", { name: "Занятия" })).toBeEnabled();
+    fireEventKey(screen.getByRole("tab", { name: "Прогресс" }), "ArrowRight");
     await waitFor(() => expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", "subject-tab-lessons"));
     expect(window.location.search).toBe("?tab=lessons");
   });
