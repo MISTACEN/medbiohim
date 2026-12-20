@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           test -f src/app/api/v1/'[...path]'/route.ts
           test ! -f api/index.php
-          grep -q 'DEFAULT_CLOUDFLARE_API_ORIGIN' src/app/api/v1/'[...path]'/route.ts
+          ! grep -q 'DEFAULT_CLOUDFLARE_API_ORIGIN' src/app/api/v1/'[...path]'/route.ts
           ! grep -q 'medbiohim-api-shadow' src/app/api/v1/'[...path]'/route.ts
           grep -q 'CLOUDFLARE_API_ORIGIN' src/app/api/v1/'[...path]'/route.ts
           ! grep -q 'SPACEWEB_API_ORIGIN' src/app/api/v1/'[...path]'/route.ts
