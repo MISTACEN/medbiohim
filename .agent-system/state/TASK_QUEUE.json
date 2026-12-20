@@ -1058,14 +1058,14 @@
    "title": "POST /api/auth/refresh без cookie → 401 + очистка кук",
    "kind": "bug",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-116",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 1,
-   "notes": "pack-13 e31c5316: route.ts:93-107, session.ts:347-352, тест refresh-route.test.ts (28/28, auth-cookies 24/24); осталось: деплой фронта + живая проверка + поправить offline-token-check.mjs:164-169 и test/auth-cookies.test.mjs:75 | 19.12 регрессия: клиент слал SESSION_EXPIRED на 401 без маркера → гость уходил на /login; фикс 28958b77 (if (!hasSessionMarker()) return refreshFailed), тест «гость без маркера…»; smoke снова success, прод проверен браузером (aside на /)"
+   "notes": "pack-116: tools/ops/offline-token-check.mjs — живая проверка 401 INVALID_REFRESH + Max-Age=0 по set-cookie, --strict 15/15; test/auth-cookies.test.mjs 10/10 (без голого /422/); refresh-route+refresh 29/29; маршрут route.ts уже соответствовал"
   },
   {
    "id": "BL-4",
@@ -1352,14 +1352,14 @@
    "title": "Опубликовать посев тестов 6 предметов",
    "kind": "content",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-107",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-01: опубликован 1 из 7 (биология Паразитология 246/246); physics/math теперь 112/119 и 71/71; блокер — курс-гейт (5 банков стартуют у 0 групп)"
+   "notes": "pack-107: все 7 банков full:* is_published=true (Физика 119/119, Общ.биология 180/180, История 85/85, Матан 31/31, Неорг.химия 161/161, Паразитология 216/246 — 30 архивных, Математика 27/40 — 13 закрыты); assignment-gate: назначений 0 → каталог показывает; блокер старта — RPC medbiohim_start_test_attempt: subject.course_number<>group.course_number без активной schedule_entry → 403; 5 банков курса 1 не стартуют; SQL-черновик database/migrations/20261220draft_publish_seed_tests.sql + docs/SEED-TESTS-PUBLISH-2026-12-20.md"
   },
   {
    "id": "У-033",
