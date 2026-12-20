@@ -98,3 +98,4 @@
 | 2026-12-20 12:05 | coordinator | pack-124 (У-464), pack-125 (У-608/P-189) в 2 слота | — | — | 18/18 | — |
 | 2026-12-20 12:30 | coordinator | pack-121/У-173 + pack-123/BL-3 влиты (2b31689a..); 6 паков упали на лимитах (munito deepseek-v4.1-flash-1017 и v4-flash 429; zromoonmathai 402) | — | — | перезапуск | pack-106,108,119,120,122,125 → tokenrouter 1214 / standard / munito-glm / g2-lite; живых маршрутов 6 (inkling, glm, tokenrouter, radium, flint, g2-lite) |
 | 2026-12-20 12:45 | coordinator | pack-124 (У-464 проект) влит; pack-125 (У-608/P-189) report; pack-118 упал на 429 glm — частичные правки integrations, тесты 12 фейлов → перезапуск | — | — | — | начаты 118b, 120b, 126 |
+| 2026-12-20 12:55 | coordinator | pack-105/У-139 влит; запущены 118b (доделать ботов), 120b (У-080), 126 (P-189 gemini) | — | — | — | 13 в работе |
