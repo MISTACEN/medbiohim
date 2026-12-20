@@ -1394,14 +1394,14 @@
    "title": "Закрыть 9 вопросов без рисунка",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "pack-120b",
+   "status": "DONE",
+   "owner": "pack-120",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-84 (аудит): 3.1:48–50 в банках отсутствуют, в БД dvgmu-2016-p1: :48/:49 open published media=0, :50 archived; рисунок ключа m1-p115-otv48.png — эталон, как media нельзя (раскроет ответ), в explanation не рендерится → нужно решение (доработка движка разбора)"
+   "notes": "pack-120: explanation-media.ts (allowlist: /…, library/…, content/…; схемы/data/blob/http//host/.. отбрасываются), ExplanationBlocks (ExplanationBody/ExplanationImage next/image+lazy+figcaption), подключено AnswerVerdict/AttemptReview/PreparationResults; тесты 39 файлов/200, tsc 0; применено координатором: 3.1:48–50 explanation с ![Ответы…](library/chem-methodichka/m1-p115-otv48.webp) — в БД with_img 3/3"
   },
   {
    "id": "У-030",
@@ -2004,6 +2004,20 @@
    "source": "pack-111 20.12",
    "attempts": 0,
    "notes": "pack-129: BonusImportPreview.tsx — card.name + запасной preparation, сопоставление по source_key (regex histology-bonus-<slug>-NN → slug) → slug → имя; trainer-cards.ts:73-97 — source_key в SELECT/элементе, limit max 500; bonus-import-preview.test.tsx 3/3; trainer-card-v2 6/6; workers typecheck 0"
+  },
+  {
+   "id": "У-080b",
+   "title": "Рендер explanation: остальные места (BankQuestions, MyQuestionBank, ChemSdf, TestRunner) — сырой ![..](..)",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-120 20.12",
+   "attempts": 0,
+   "notes": "src/components/tests-hub/bank/BankQuestions.tsx (сейчас банк-фильтр), src/components/teacher/MyQuestionBank.tsx, src/components/portals/ChemSdf.tsx, src/components/physiology/TestRunner.tsx — перевести на ExplanationBody из @/components/test-prep/ExplanationBlocks"
   }
  ]
 }

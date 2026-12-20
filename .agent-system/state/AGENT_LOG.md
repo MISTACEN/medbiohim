@@ -107,3 +107,4 @@
 | 2026-12-20 13:55 | coordinator | pack-126/У-608b влит (gemini-proxy 8/8); pack-114 частично (content-static-gate: 69 проходов) → 114b; 128 упал (openrouter free limit) → 128b | — | — | — | — |
 | 2026-12-20 14:10 | coordinator | pack-129/У-039c влит | — | — | bonus-import-preview 3/3, trainer-card-v2 6/6 | — |
 | 2026-12-20 14:25 | coordinator | pack-110/У-023: черновик применён (6 UPDATE, no_ans 16→10), док влит; У-023 → BLOCKED (2 смежных + 8 legacy) | — | — | — | — |
+| 2026-12-20 14:40 | coordinator | pack-120/У-080 влит (200 тестов), черновик Ньюмена применён (3 строки); У-080b READY | — | — | — | — |
