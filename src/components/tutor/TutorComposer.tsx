@@ -4,6 +4,7 @@ import { Loader2, Paperclip, Phone, Send, X } from "lucide-react";
 
 import { AiQuickActions } from "@/components/study/AiQuickActions";
 
+import { AgentContextPanel } from "./AgentContextPanel";
 import { CHAT_TOOLS, PROVIDER_LABEL, VISION_PROVIDERS } from "./model";
 import type { TutorChatView } from "./useTutorChat";
 
@@ -34,6 +35,7 @@ export function TutorComposer({ chat }: { chat: TutorChatView }) {
         </div>
       )}
       {/* Инструменты чата: готовые инструкции (таблица/схема/формулы/карточки). */}
+      <AgentContextPanel chat={chat} />
       <div className="mobile-scroll-x mb-2 flex flex-nowrap gap-1.5 overflow-x-auto pb-1 md:flex-wrap">
         {CHAT_TOOLS.map(({label,prompt})=>(
           <button key={label} type="button" onClick={()=>{ chat.setInput(prompt+ (chat.input.trim()? chat.input.trim() : "")); chat.inputRef.current?.focus(); }} className="shrink-0 rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] transition hover:border-[var(--primary)]/60 hover:text-[var(--primary)]">

@@ -109,6 +109,58 @@ export function resolveSubject(selected?: string | null): string | undefined {
   return selected?.trim() || subjectFromLocation();
 }
 
+/** Сколько знаков отрывка показывать в панели «Что видит ИИ». */
+export const CONTEXT_EXCERPT_CHARS = 180;
+/** Длинный заголовок источника не должен раздувать панель. */
+const CONTEXT_TITLE_LIMIT = 110;
+
+/** Одна строка панели «Что видит ИИ»: заголовок источника и короткий отрывок. */
+export type TutorContextFragment = {
+  id: string;
+  title: string;
+  excerpt: string;
+};
+
+function flatText(value: unknown): string {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+/** Заголовок источника: название, а без него — файл. */
+export function fragmentTitle(source: KnowledgeResult["source"] | undefined): string {
+  const title = flatText(source?.title) || flatText(source?.file) || "Материал без названия";
+  return title.length > CONTEXT_TITLE_LIMIT ? `${title.slice(0, CONTEXT_TITLE_LIMIT - 1).trimEnd()}…` : title;
+}
+
+/** Короткий отрывок текста фрагмента — одна строка, с многоточием при обрезке. */
+export function fragmentExcerpt(text: unknown, limit: number = CONTEXT_EXCERPT_CHARS): string {
+  const flat = flatText(text);
+  if (!flat) return "Без текста";
+  const safeLimit = Math.max(20, Math.floor(limit));
+  if (flat.length <= safeLimit) return flat;
+  return `${flat.slice(0, safeLimit - 1).trimEnd()}…`;
+}
+
+/**
+ * Фрагменты для панели «Что видит ИИ»: только заголовок источника и короткий
+ * отрывок. Полный блок «Материалы сайта» и правило ответа сюда не попадают —
+ * панель показывает источники, а не системный промпт целиком.
+ */
+export function contextFragmentsOf(
+  results: KnowledgeResult[],
+  limit: number = CHAT_MATERIALS_LIMIT,
+): TutorContextFragment[] {
+  if (!Array.isArray(results)) return [];
+  const safeLimit = Math.max(0, Math.floor(limit));
+  return results
+    .filter((item): item is KnowledgeResult => Boolean(item && item.source))
+    .slice(0, safeLimit)
+    .map((item, index) => ({
+      id: String(item.id || `fragment-${index}`),
+      title: fragmentTitle(item.source),
+      excerpt: fragmentExcerpt(item.text),
+    }));
+}
+
 /** Обернуть блок в маркеры, чтобы потом вырезать его из истории. */
 export function wrapMaterialsPrompt(prompt: string): string {
   if (!prompt.trim()) return "";

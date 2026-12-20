@@ -26,12 +26,14 @@ import { FALLBACK_MODELS, VISION_PROVIDERS, type TutorNotesResult } from "./mode
 import {
   CHAT_MATERIALS_LIMIT,
   VOICE_MATERIALS_LIMIT,
+  contextFragmentsOf,
   lookupSiteMaterials,
   resolveSubject,
   sectionFromLocation,
   spokenSourcesSuffix,
   stripMaterialsPrompt,
   wrapMaterialsPrompt,
+  type TutorContextFragment,
   type TutorSourceChip,
 } from "./knowledge";
 
@@ -92,6 +94,8 @@ export function useTutorChat() {
   const [mobileList,setMobileList]=useState(true);
   // Чипы «Источники» под ответами: живут на клиенте, в истории сервера их нет.
   const [sourcesByMessage,setSourcesByMessage]=useState<Record<string,TutorSourceChip[]>>({});
+  // Снимок последнего поиска для панели «Что видит ИИ»: null — поиска ещё не было.
+  const [contextFragments,setContextFragments]=useState<TutorContextFragment[]|null>(null);
   const bottomRef=useRef<HTMLDivElement>(null);
   const pickerRef=useRef<HTMLDivElement>(null);
   const inputRef=useRef<HTMLTextAreaElement>(null);
@@ -120,6 +124,7 @@ export function useTutorChat() {
     setModel(r.data.conversation.model||"");
     setSubjectSlug(r.data.conversation.subject_slug||"");
     setSourcesByMessage({});
+    setContextFragments(null);
     setMessages(r.data.messages
       .filter(m=>m.role!=="system")
       .map(cleanUserMessage));
@@ -188,7 +193,7 @@ export function useTutorChat() {
       subject_slug:subjectSlug||undefined,
     });
     if(!r.ok){setError(describeApiError(r.error));return;}
-    setItems(x=>[r.data.conversation,...x]);setConversation(r.data.conversation);setMessages([]);setMobileList(false);setError(null);
+    setItems(x=>[r.data.conversation,...x]);setConversation(r.data.conversation);setMessages([]);setContextFragments(null);setMobileList(false);setError(null);
     setTimeout(()=>inputRef.current?.focus(),50);
   }
 
@@ -246,6 +251,7 @@ export function useTutorChat() {
     // Материалы сайта ищем до запроса: вопрос уходит в модель вместе с блоком
     // «Материалы сайта». Нет индекса/ошибка — уходит как раньше.
     const materials=await lookupSiteMaterials(q,{subject:resolveSubject(subjectSlug),section:sectionFromLocation(),limit:CHAT_MATERIALS_LIMIT});
+    setContextFragments(contextFragmentsOf(materials.results));
     const r=await aiSendMessage(conversation.id,q+wrapMaterialsPrompt(materials.prompt),provider,subjectSlug||undefined,mode,provider!=="auto"&&provider!=="custom"&&model?model:undefined,images.length?images:undefined);
     setImages([]);
     setLoading(false);
@@ -341,6 +347,7 @@ export function useTutorChat() {
     // В звонке тот же поиск, но в контекст идёт только 3 фрагмента: ответ
     // читают вслух, длинный список источников на слух бесполезен.
     const materials=await lookupSiteMaterials(q,{subject:resolveSubject(ctx.subjectSlug),section:sectionFromLocation(),limit:VOICE_MATERIALS_LIMIT});
+    setContextFragments(contextFragmentsOf(materials.results, VOICE_MATERIALS_LIMIT));
     const r=await sendCallMessage(conversationId,q+wrapMaterialsPrompt(materials.prompt)+VOICE_STYLE_SUFFIX,ctx);
     if(!r.ok){
           setMessages(m=>m.filter(x=>x.id!==localId));
@@ -423,7 +430,7 @@ export function useTutorChat() {
     mode, setMode, subjectSlug, setSubjectSlug,
     keyboardInset, modelsFor, anyPlatformAvailable,
     loadConversation, newChat, removeChat, send, askVoice, transcribeTurn, checkOral,
-    sourcesByMessage, sourcesFor,
+    sourcesByMessage, sourcesFor, contextFragments,
     pickAttachment, onKeyDown, chooseProvider, applyCnsStarter,
     callOpen, openCall, closeCall, callTriggerRef,
   };
