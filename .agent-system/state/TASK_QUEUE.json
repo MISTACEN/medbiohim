@@ -1324,14 +1324,14 @@
    "title": "Эталоны по предметам без полного покрытия",
    "kind": "content",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-109",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-01: физика 7/119 пусто, математика 0/71, история 50/85, биология 114/180, неорганика 1/161; аудированный хвост physics 7, history 3, inorganic 1 — источника нет"
+   "notes": "pack-109: ticket-banks history 47/50 (пусто 3), biology 114/114 (пусто 0) — diff только answer; math/матанализ already 0 пустых; 3 exam_questions в draft_subject_answers.sql (2 biology, 1 history) — применить после ревью; 11 тем без источника (physics 7, history 3, inorganic 1) — решение maintainer; docs/SUBJECT-ANSWERS-GAP-2026-12-20.md; knowledge index пересобран; portal-content 11/11"
   },
   {
    "id": "У-023",
@@ -1380,14 +1380,14 @@
    "title": "Химия 3.4/3.10–3.13: книжные банки (34 из 199), в БД ~90%",
    "kind": "content",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "pack-122b",
+   "status": "DONE",
+   "owner": "pack-122",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 2,
-   "notes": "pack-52: 3.13 +11 мультивыборных (банк 32→43, всего 192 из 199); осталось 10 табличных (table склеена OCR: 3.4 №44/70, 3.10 №49/80, 3.11 №18/26, 3.12 №16, 3.13 №33/51-табл./59) — нужна ручная сверка с книгой"
+   "notes": "pack-122: 10 табличных разобраны по docs/methodichki/metodichka-1-zadaniya/*.md; 8 вопросов добавлены в банки (3.4 44/70, 3.10 49/80, 3.11 18/26, 3.13 33/59), 3.13 №51 уже в 3.12 id51; table очищены в methodichka-2026-12-14.json; причина склейки — parse_methodichka_md.py ждёт «.**» без пробела → регулярка не чинилась (вернётся при переразборе); 3.12 №16 (соответствие, ключ «3» неоднозначен) — report; portal-content 11/11"
   },
   {
    "id": "У-080",
