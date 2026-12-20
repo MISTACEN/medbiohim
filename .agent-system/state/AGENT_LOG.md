@@ -131,3 +131,7 @@
 | 2026-12-20 19:35 | coordinator | pack-155 (QA-09 SSR h1) DONE | — | — | — | — |
 | 2026-12-20 19:45 | coordinator | pack-158 (У-039d BonusImportPreview) DONE | — | — | — | — |
 | 2026-12-20 19:55 | coordinator | pack-154 (QA-01 materials file-url) DONE | — | — | — | — |
+| 2026-12-20 14:00 | coordinator-2 | CI: скелеты модулей читают канон capability (У-509) — 195fa235 | — | — | 8/8 | 2 файла тестов |
+| 2026-12-20 14:00 | coordinator-2 | CI: гейт Vercel-прокси — `! grep DEFAULT_CLOUDFLARE_API_ORIGIN` — d5b3fc62 | — | — | GATE_OK | — |
+| 2026-12-20 14:00 | coordinator-2 | CI: chem substances — относительный импорт в ruNames/substanceIndex — 8de38457 | — | — | root 693 pass, vitest chem 144 | — |
+| 2026-12-20 14:00 | coordinator-2 | CI: predeploy-audit — новый контракт origin прокси (H2/MIGRATE-16) — 5fff9898 | — | — | FAIL 0 WARN 1 | — |
