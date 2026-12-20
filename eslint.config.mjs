@@ -1,4 +1,5 @@
 import { FlatCompat } from "@eslint/eslintrc";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -44,6 +45,24 @@ function literalScanner(context, pattern, messageId) {
   };
 }
 
+/* ── У-139: axe/jsx-a11y ──────────────────────────────────────────────
+   jsx-a11y рекомендуемые правила — "warn": новых дефектов доступности видно
+   в редакторе и в логе `npm run lint`, старый код ошибок не даёт (CI требует 0 errors).
+   Файлы: лишь src/** (tsx-примеры mdx и админские скрипты не проверяем). */
+// У-139: срез совещания — два шумных правила для существующего кода
+// (control-has-associated-label — 463 вхождения, label-has-for — 314)
+// выключены целиком, чтобы warn-набор не превращался в счёт 800+:
+// оставшиеся 32 правила дают ~60 предупреждений и не мешают `npm run lint`.
+const jsxA11yNoise = new Set([
+  "jsx-a11y/control-has-associated-label",
+  "jsx-a11y/label-has-for",
+]);
+const jsxA11yRecommended = Object.fromEntries(
+  Object.keys(jsxA11y.configs.recommended.rules)
+    .filter((rule) => !jsxA11yNoise.has(rule))
+    .map((rule) => [rule, "warn"]),
+);
+
 const paletteGuard = {
   rules: {
     "no-raw-palette-class": {
@@ -87,6 +106,12 @@ const eslintConfig = [
       // underscore-префикс = намеренно неиспользуемое (распаковка полей, резервные параметры)
       "@typescript-eslint/no-unused-vars": ["warn", { "varsIgnorePattern": "^_", "argsIgnorePattern": "^_" }],
     },
+  },
+  {
+    // У-139: jsx-a11y, warn-уровень (см. комментарий выше).
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { "jsx-a11y": jsxA11y },
+    rules: jsxA11yRecommended,
   },
   {
     // У-172: запрет новой хардкод-палитры (см. комментарий к RAW_PALETTE_CLASS).
