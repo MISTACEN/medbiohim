@@ -158,3 +158,4 @@
 | 2026-12-21 00:15 | coordinator | pack-170 (У-034c) DONE + batch3 explanations применён: cp 81, dv 174 | — | — | — | — |
 | 2026-12-21 00:25 | coordinator | pack-177 (DOCS-WAVE18) DONE | — | — | — | — |
 | 2026-12-21 00:45 | coordinator | pack-179 (W8) report → опубликованы 24 архивых теста + вопрос + миграция; pack-180 GATE DONE (не закоммичен); запущен pack-181 (код W8b) | — | — | — | — |
+| 2026-12-21 01:15 | coordinator | pack-181 завис (terminal timeout 3.7ч) → W8b сделано координатором; гейт 23/23 EXIT 0; W8 и GATE закрыты | — | — | — | — |

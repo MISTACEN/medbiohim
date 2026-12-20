@@ -199,21 +199,10 @@ export function legacyTestFeedAvailable(slug?: string | null): boolean {
   return Boolean(slug && LEGACY_TEST_FEEDS[slug] === true);
 }
 
-import { fetchContentJson } from "./content-json";
 import { fetchTestBank, fetchTestsCatalog, loadCollection, restoreCollectionPayload } from "./collectionContent";
 import { mediaUrl } from "./media-url";
 
 export { restoreCollectionPayload };
-
-const cache = new Map<string, unknown>();
-
-async function getJson<T>(url: string): Promise<T> {
-  const cached = cache.get(url);
-  if (cached) return cached as T;
-  const data = await fetchContentJson<T>(url);
-  cache.set(url, data);
-  return data;
-}
 
 const getCollection = loadCollection;
 
@@ -240,6 +229,16 @@ const LEGACY_MC_SUBJECTS: Record<string, string> = {
 
 type LegacyMcCatalogEntry = PortalMcIndexEntry & { apiId: string };
 let legacyMcCatalog: Promise<LegacyMcCatalogEntry[] | null> | null = null;
+
+/**
+ * Архивные банки кафедры (решение bd16c89d — лента каталога не меняется).
+ * С MIGRATE-15 W8 они опубликованы в БД (`portal_mc_test:*`, is_published=true),
+ * поэтому API их отдаёт, но в списке каталога они не показываются: открываются
+ * только по прямой ссылке из поиска знаний (`?mc=chem-archive-l1`).
+ */
+function isArchiveBankId(id: string): boolean {
+  return id.startsWith("chem-archive-") || id === "orgchem-chem-kinetics";
+}
 
 async function loadLegacyMcCatalog(): Promise<LegacyMcCatalogEntry[] | null> {
   if (!legacyMcCatalog) {
@@ -273,9 +272,10 @@ async function loadLegacyMcCatalog(): Promise<LegacyMcCatalogEntry[] | null> {
 export async function loadMcIndex(): Promise<PortalMcIndex> {
   // Каталог — только API (`public.tests`, `source_key=portal_mc_test:*`):
   // статический `mc-index.json` в рантайме не читается (MIGRATE-15, Wave 2).
+  // Архивные банки (опубликованы в W8) из ленты каталога исключены — bd16c89d.
   const entries = await loadLegacyMcCatalog();
   if (!entries) throw new Error("Каталог тестов недоступен. Проверьте соединение и обновите страницу.");
-  return { tests: entries.map(({ apiId: _apiId, ...entry }) => entry) };
+  return { tests: entries.filter((entry) => !isArchiveBankId(entry.id)).map(({ apiId: _apiId, ...entry }) => entry) };
 }
 
 function mapLegacyQuestion(q: any): PortalMcQuestion | null {
@@ -347,11 +347,10 @@ export async function loadMcTest(id: string): Promise<PortalMcTest> {
       questions,
     };
   }
-  // Банка нет в API-каталоге — это архив кафедры (mc-chem-archive-* и archivedTests):
-  // в `public.tests` он лежит без публикации `portal_mc_test:*`, поэтому API его не
-  // отдаёт, а поиск знаний ссылается на файл напрямую (`?mc=chem-archive-l1`).
-  // Запасной путь — статический файл банка; основные банки открываются только через API.
-  return getJson<PortalMcTest>(`/content/portals/mc-${id}.json`);
+  // Банка нет в API-каталоге: с MIGRATE-15 W8 архивные банки тоже опубликованы
+  // (`portal_mc_test:*`), так что сюда попадает только несуществующий id.
+  // Статического файла-запасного пути больше нет (MIGRATE-15, финал).
+  throw new Error(`Тест «${id}» не найден.`);
 }
 
 /** Архивные билетные банки (questions_by_subject), канонический slug предмета. */

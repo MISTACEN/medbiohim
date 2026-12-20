@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
- * MIGRATE-15, Wave 2: каталог legacy MC и основные банки приходят из API
- * (`public.tests`, `source_key=portal_mc_test:*`); статический `mc-index.json`
- * в рантайме больше не читается. Архивные банки кафедры (их нет в API-каталоге)
- * по-прежнему открываются из файла `mc-<id>.json`.
+ * MIGRATE-15, Wave 2 + W8: каталог legacy MC и все банки (включая архивные
+ * `chem-archive-*` / `orgchem-chem-kinetics`, опубликованные в W8) приходят из
+ * API (`public.tests`, `source_key=portal_mc_test:*`); статический
+ * `mc-index.json` и файлы `mc-<id>.json` в рантайме больше не читаются.
+ * Архивные банки в ленте каталога не показываются (решение bd16c89d), но
+ * открываются по прямой ссылке (`?mc=chem-archive-l1`) через API.
  */
 const CATALOG = {
   ok: true,
@@ -29,12 +31,14 @@ const DETAIL = {
   },
 };
 
-const ARCHIVE_FILE = {
-  id: "chem-archive-l1",
-  title: "Архив заданий · Занятие 1",
-  subject: "Химия",
-  subjectId: "chemistry",
-  questions: [{ id: "I-1", text: "Архивный вопрос", kind: "choice", options: ["а", "б"], correct: 0 }],
+const ARCHIVE_DETAIL = {
+  ok: true,
+  data: {
+    test: { title: "Архив заданий · Занятие 1", subject_name: "Химия" },
+    questions: [
+      { id: "I-1", text: "Архивный вопрос", type: "mcq", options: [{ key: "a", label: "а" }, { key: "b", label: "б" }], answer_indexes: [0], answer: "а" },
+    ],
+  },
 };
 
 let urls: string[] = [];
@@ -71,8 +75,8 @@ describe("portalContent: legacy MC из API (MIGRATE-15, Wave 2)", () => {
 
     const index = await loadMcIndex();
 
-    expect(index.tests.map((t) => t.id)).toEqual(["physics-phys-mech", "history-hist-intro", "chem-archive-l1"]);
-    expect(index.tests[2]).toMatchObject({ subjectId: "chemistry", subject: "Химия", count: 3 });
+    // chem-archive-l1 есть в API-каталоге (опубликован в W8), но лента его не показывает (bd16c89d)
+    expect(index.tests.map((t) => t.id)).toEqual(["physics-phys-mech", "history-hist-intro"]);
     expect(urls.some((u) => u.includes("/api/v1/tests?limit=500"))).toBe(true);
     expect(urls.some((u) => u.includes("/content/"))).toBe(false);
   });
@@ -112,18 +116,29 @@ describe("portalContent: legacy MC из API (MIGRATE-15, Wave 2)", () => {
     expect(urls.some((u) => u.includes("/content/portals/mc-physics-phys-mech.json"))).toBe(false);
   });
 
-  it("loadMcTest открывает архивный банк (не в каталоге) из файла", async () => {
+  it("loadMcTest открывает архивный банк через API (опубликован, W8) и не читает статику", async () => {
     stubFetch((url) => {
-      if (url.includes("/tests?")) return json({ ok: true, data: { items: [CATALOG.data.items[0], CATALOG.data.items[1], CATALOG.data.items[3]] } });
-      if (url.includes("/content/portals/mc-chem-archive-l1.json")) return json(ARCHIVE_FILE);
+      if (url.includes("/tests/api-chem")) return json(ARCHIVE_DETAIL);
+      if (url.includes("/tests?")) return json(CATALOG);
       return null;
     });
-    const { loadMcTest } = await loadPortalContent();
+    const { loadMcTest, loadMcIndex } = await loadPortalContent();
+
+    const index = await loadMcIndex();
+    expect(index.tests.map((t) => t.id)).not.toContain("chem-archive-l1");
 
     const bank = await loadMcTest("chem-archive-l1");
-
     expect(bank.title).toBe("Архив заданий · Занятие 1");
     expect(bank.questions[0]).toMatchObject({ id: "I-1", text: "Архивный вопрос", options: ["а", "б"], correct: 0 });
-    expect(urls).toContain("/content/portals/mc-chem-archive-l1.json");
+    expect(urls.some((u) => u.includes("/api/v1/tests/api-chem?view=bank&mode=solution"))).toBe(true);
+    expect(urls.some((u) => u.includes("/content/"))).toBe(false);
+  });
+
+  it("loadMcTest: неизвестный id отклоняется, статический файл не запрашивается", async () => {
+    stubFetch((url) => (url.includes("/tests?") ? json(CATALOG) : null));
+    const { loadMcTest } = await loadPortalContent();
+
+    await expect(loadMcTest("no-such-bank")).rejects.toThrow(/не найден/);
+    expect(urls.some((u) => u.includes("/content/"))).toBe(false);
   });
 });

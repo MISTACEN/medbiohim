@@ -2794,14 +2794,14 @@
    "title": "Архивные банки mc-chem-archive-* через API (закрыть portalContent.ts:354)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-181",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "FINAL-AUDIT",
    "attempts": 0,
-   "notes": "pack-179: разобрал — 24 банка unpublished (is_published=false), chem-archive:<key> теряет 23 вопроса (8 банков). Координатор применил 20261220draft_chem_archive_publish.sql: 24 теста опубликованы, вопрос accd91f4 (l8 II-166) опубликован; 4 «недостающие» связи уже были (l3 27, l8 23, t-aminy 61). Код — pack-181"
+   "notes": "W8: координатор применил публикацию 24 архивных банков (20261220draft_chem_archive_publish.sql) + вопрос accd91f4; W8b (сделано координатором после зависания pack-181): portalContent.ts — убраны getJson/cache/fetchContentJson и статический fallback; loadMcIndex фильтрует архивные id (bd16c89d), loadMcTest для chem-archive-l1 идёт через API, неизвестный id → «не найден»; portal-mc-content 28/28 (+новый кейс), portal-content 11/11, fitness 6/6, tsc 0"
   },
   {
    "id": "MIGRATE-15-GATE",
@@ -2815,7 +2815,7 @@
    "checks": [],
    "source": "FINAL-AUDIT",
    "attempts": 0,
-   "notes": "pack-180 (не закоммичен): allowlist 22 правила (3 тест-файла, 2 комментария, workers/api/src/routes/**), --self-test ok, package.json gate:content-static, CI-шаг в code-check.yml; гейт 23/22/1, exit 1 пока жив portalContent:354"
+   "notes": "pack-180 (не закоммичен): allowlist 22 правила (3 тест-файла, 2 комментария, workers/api/src/routes/**), --self-test ok, package.json gate:content-static, CI-шаг в code-check.yml; гейт 23/22/1, exit 1 пока жив portalContent:354 | Закоммичено вместе с W8b: гейт 23/23 в allowlist, exit 0"
   },
   {
    "id": "KEY-SHIFT-MCQ",
@@ -2858,6 +2858,20 @@
    "source": "pack-170",
    "attempts": 0,
    "notes": "список из отчёта pack-170; часть chem-part1 уже закрыта pack-171 (3.12:29/30) — перепроверить перед правкой; mcq — отдельно KEY-SHIFT-MCQ"
+  },
+  {
+   "id": "MIGRATE-15-FINAL-MOVE",
+   "title": "Финал MIGRATE-15: перенос public/content → seeds/content (615 файлов, 194 ссылки в tools/scripts/test)",
+   "kind": "refactor",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "FINAL-AUDIT",
+   "attempts": 0,
+   "notes": "docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md: план 4 шага; РИСКИ: NEXT_PUBLIC_MEDIA_BASE_URL на Vercel пуст, генераторы пишут в public/content, ключи бакета остаются content/…, /content/em-captions.json и /content/physiology/images/* отдаются статикой до переноса. Сначала проверить NEXT_PUBLIC_MEDIA_BASE_URL/env на Vercel (операционное решение)"
   }
  ]
 }
