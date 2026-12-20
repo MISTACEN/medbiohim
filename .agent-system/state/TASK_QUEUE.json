@@ -3707,14 +3707,14 @@
    "title": "Разбить group-library.ts (899), workspaces.ts (571), endpoints.ts (607) до бюджета architecture-fitness",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-243",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave25 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-243 + координатор: group-library.ts 899→29 (+ group-library/ 6 модулей), workspaces.ts 571→33 (+ workspaces/ 4), endpoints.ts 607→581 (features → src/lib/endpoints/features.ts); architecture-fitness 6/6, worker 46/46, endpoints-registry 4/4, tsc 0"
   },
   {
    "id": "REFACTOR-LOC-2",
