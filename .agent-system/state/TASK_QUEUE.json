@@ -2500,14 +2500,14 @@
    "title": "У-039d (verify-4): BonusImportPreview считает архивные карточки «в банке»; обрезка >500/1000 без total; regexp source_key",
    "kind": "bug",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-158",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "batch 20.12",
    "attempts": 0,
-   "notes": "BonusImportPreview.tsx:75-81 + trainer-cards.ts:90-108 (is_archived не исключается); :51,56 total игнорируется; :20 regexp ^histology-bonus-(.+?)-\\d+$; дубли имён byName/bySlug"
+   "notes": "pack-158: archive → не «в банке» (пилюля «в архиве», счётчик в архиве); limit=1000 + total предупреждение при обрезке; сервер count exact + range, MAX_LIST_LIMIT 1000; bonusSourceSlugs() для source_key без -NN; distinct-счётчики и дубли имён; bonus-import-preview 10/10, trainer-card-v2 7/7, typecheck 0. Остаток: ветка q в JS"
   },
   {
    "id": "DOCS-ENVSEED",

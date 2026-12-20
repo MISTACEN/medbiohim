@@ -20,6 +20,10 @@ const IMAGE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0
 const MAX_CAPTION = 200;
 const MAX_IMAGES_PER_CARD = 8;
 const PREPARATION_TEXT_FIELDS = ["name", "organ", "stain"] as const;
+// Список админ-выборки: 1000 за страницу — чтобы превью импорта бонус-набора
+// (и выборки целиком) видело весь банк предмета; клиент сверяет items.length с total.
+const MAX_LIST_LIMIT = 1000;
+const LIST_COLUMNS = "id,preparation,mode_set,is_published,is_archived,subject_slug,source_key,trainer_card_images(id)";
 
 type ImageSource = { object_key: string | null; external_url: string | null };
 
@@ -70,46 +74,70 @@ export function registerTrainerCards(admin: AdminApp) {
 
     const subject = String(c.req.query("subject") || "histology");
     const query = String(c.req.query("q") || "").trim().toLocaleLowerCase("ru-RU");
-    // 500 — чтобы превью импорта бонус-набора (и админ-выборки целиком) видело
-    // весь банк предмета, а не первые 50 карточек.
-    const limit = Math.min(Math.max(Number(c.req.query("limit") || 20) || 20, 1), 500);
-    const offset = Math.max(0, Math.min(5000, Number(c.req.query("offset") || 0)));
+    // 1000 — чтобы превью импорта бонус-набора (и админ-выборки целиком) видело
+    // весь банк предмета одной страницей, а не первые 20/50 карточек.
+    const limit = Math.min(Math.max(Number(c.req.query("limit") || 20) || 20, 1), MAX_LIST_LIMIT);
+    const offset = Math.max(0, Math.min(5000, Number(c.req.query("offset") || 0) || 0));
 
     const db = createServiceClient(c.env) ?? c.get("supabase");
-    const { data, error: dbError } = await db
-      .from("trainer_feed_cards")
-      .select("id,preparation,mode_set,is_published,is_archived,subject_slug,source_key,trainer_card_images(id)")
-      .eq("subject_slug", subject)
-      .order("created_at", { ascending: false })
-      .limit(1000);
-    if (dbError) {
+    const listUnavailable = (dbError: { code?: string; message?: string }) => {
       console.error("[admin:trainer-cards:list]", dbError.message);
       return error(c, rid, 503, isMissingTable(dbError) ? "NOT_MIGRATED" : "DB_UNAVAILABLE", "Карточки тренажёра недоступны");
+    };
+    const mapRow = (row: any) => {
+      const preparation = (row.preparation || {}) as Record<string, unknown>;
+      const name = text(preparation.name || preparation.organ, MAX_CAPTION);
+      return {
+        id: String(row.id),
+        name,
+        source_key: row.source_key ? String(row.source_key) : null,
+        organ: text(preparation.organ, MAX_CAPTION),
+        mode_set: row.mode_set || null,
+        is_published: row.is_published !== false,
+        is_archived: row.is_archived === true,
+        images: Array.isArray(row.trainer_card_images) ? row.trainer_card_images.length : 0,
+      };
+    };
+
+    if (query) {
+      // Поиск идёт по name/organ из preparation (jsonb), которые готовит mapRow,
+      // поэтому фильтруем в JS: total — весь отфильтрованный набор (в пределах
+      // MAX_LIST_LIMIT строк предмета), страница режется после фильтра.
+      const { data, error: dbError } = await db
+        .from("trainer_feed_cards")
+        .select(LIST_COLUMNS)
+        .eq("subject_slug", subject)
+        .order("created_at", { ascending: false })
+        .limit(MAX_LIST_LIMIT);
+      if (dbError) return listUnavailable(dbError);
+      const filtered = (data || [])
+        .map(mapRow)
+        .filter((item: ReturnType<typeof mapRow>) => {
+          return item.name.toLocaleLowerCase("ru-RU").includes(query) || item.organ.toLocaleLowerCase("ru-RU").includes(query);
+        });
+      const items = filtered.slice(offset, offset + limit);
+      return c.json(ok({ items, limit, offset, total: filtered.length, subject }, rid));
     }
 
-    const filtered = (data || [])
-      .map((row: any) => {
-        const preparation = (row.preparation || {}) as Record<string, unknown>;
-        const name = text(preparation.name || preparation.organ, MAX_CAPTION);
-        return {
-          id: String(row.id),
-          name,
-          source_key: row.source_key ? String(row.source_key) : null,
-          organ: text(preparation.organ, MAX_CAPTION),
-          mode_set: row.mode_set || null,
-          is_published: row.is_published !== false,
-          is_archived: row.is_archived === true,
-          images: Array.isArray(row.trainer_card_images) ? row.trainer_card_images.length : 0,
-        };
-      })
-      .filter((item: any) => {
-        if (!query) return true;
-        return item.name.toLocaleLowerCase("ru-RU").includes(query) || item.organ.toLocaleLowerCase("ru-RU").includes(query);
-      });
-    // `total` — до среза: редактор по нему решает, догружать ли следующую страницу (P-145).
-    const items = filtered.slice(offset, offset + limit);
+    // Без поиска `total` — точный count в БД, а страница — range. Раньше выборка
+    // резалась на 1000 строк, и total врал: карточки за этим пределом молча терялись.
+    const { count, error: countError } = await db
+      .from("trainer_feed_cards")
+      .select("id", { count: "exact", head: true })
+      .eq("subject_slug", subject);
+    if (countError) return listUnavailable(countError);
 
-    return c.json(ok({ items, limit, offset, total: filtered.length, subject }, rid));
+    const { data, error: dbError } = await db
+      .from("trainer_feed_cards")
+      .select(LIST_COLUMNS)
+      .eq("subject_slug", subject)
+      .order("created_at", { ascending: false })
+      .range(offset, offset + limit - 1);
+    if (dbError) return listUnavailable(dbError);
+
+    const items = (data || []).map(mapRow);
+    const total = typeof count === "number" ? count : items.length;
+    return c.json(ok({ items, limit, offset, total, subject }, rid));
   });
 
   /** Одна карточка со всеми изображениями — для редактора. */

@@ -147,7 +147,7 @@ export async function adminListPreparationGuides(): Promise<any> { return api(en
 export async function adminSavePreparationGuide(key: string, payload: Record<string, unknown>): Promise<any> { return api(endpoints.admin.preparationGuide(key), { method: "PUT", body: JSON.stringify(payload) }) as any; }
 /**
  * Карточка препарата v2: архив, изображения, подписи и указатели.
- * Принимает готовую query-строку (`"limit=500"`) или объект параметров:
+ * Принимает готовую query-строку (`"limit=1000"`) или объект параметров:
  * после слияния физиологии и main в дереве живут оба вида вызова.
  */
 export async function adminListTrainerCards(

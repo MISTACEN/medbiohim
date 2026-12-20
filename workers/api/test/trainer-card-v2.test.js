@@ -34,6 +34,21 @@ test("лента тренажёра отдаёт картинки и не отд
   assert.match(shared, /archived: row\.is_archived === true/);
 });
 
+test("список карточек: точный total через count, range-срез и лимит 1000", async () => {
+  const cardRoutes = await source("../src/routes/admin/trainer-cards.ts");
+  // Лимит страницы согласован с превью импорта (limit=1000) и не выше 1000.
+  assert.match(cardRoutes, /const MAX_LIST_LIMIT = 1000/);
+  assert.match(cardRoutes, /Math\.min\(Math\.max\(Number\(c\.req\.query\("limit"\) \|\| 20\) \|\| 20, 1\), MAX_LIST_LIMIT\)/);
+  // Без поиска total — точный count в БД, а не длина обрезанной выборки.
+  assert.match(cardRoutes, /count: "exact", head: true/);
+  assert.match(cardRoutes, /typeof count === "number" \? count : items\.length/);
+  // Страница режется range-ом: .limit(1000) на выборке молча терял карточки за пределом.
+  assert.doesNotMatch(cardRoutes, /\.limit\(1000\)/);
+  assert.match(cardRoutes, /\.range\(offset, offset \+ limit - 1\)/);
+  // is_archived остаётся в элементе списка — превью не считает архив «в банке».
+  assert.match(cardRoutes, /is_archived: row\.is_archived === true/);
+});
+
 test("нормализатор указателей ограничивает координаты, длину и число меток", async () => {
   const shared = await source("../src/routes/trainers/shared.ts");
   assert.match(shared, /export const HOTSPOT_LIMIT = 60/);

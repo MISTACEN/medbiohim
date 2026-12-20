@@ -96,8 +96,128 @@ describe("BonusImportPreview: счётчик «в банке» и сопоста
     expect(screen.getByText("Митоз").closest("li")).toHaveTextContent("в банке");
   });
 
-  it("запрашивает список с limit=500", async () => {
+  it("запрашивает список с limit=1000 (максимум сервера)", async () => {
     render(<BonusImportPreview />);
-    await waitFor(() => expect(api.adminListTrainerCards).toHaveBeenCalledWith("limit=500"));
+    await waitFor(() => expect(api.adminListTrainerCards).toHaveBeenCalledWith("limit=1000"));
+    expect(api.adminContentManifest).toHaveBeenCalledWith("bonus-manifest");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("BonusImportPreview: архив, дубли, обрезка списка (У-039d)", () => {
+  it("архивная карточка — не «в банке», ряд помечен «в архиве»", async () => {
+    api.adminListTrainerCards.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [
+          { id: "feed-archived", name: "Сухожилие", source_key: "histology-bonus-ct-tendon-01", organ: "", images: 1, is_archived: true },
+          { id: "feed-active", name: "Митоз", source_key: "histology-bonus-cytology-mitosis-01", organ: "", images: 1, is_archived: false },
+        ],
+        total: 2,
+      },
+    });
+    render(<BonusImportPreview />);
+
+    await waitFor(() => expect(screen.getByText(/в банке: 1/)).toBeInTheDocument());
+    expect(screen.getByText(/в архиве: 1/)).toBeInTheDocument();
+    expect(screen.getByText(/новых: 1/)).toBeInTheDocument();
+    const tendonRow = screen.getByText("Сухожилие").closest("li");
+    expect(tendonRow).toHaveTextContent("в архиве");
+    expect(tendonRow).not.toHaveTextContent("в банке");
+    expect(screen.getByText("Митоз").closest("li")).toHaveTextContent("в банке");
+    expect(screen.getByText("Жировые включения").closest("li")).toHaveTextContent("нет карточки");
+  });
+
+  it("активная карточка важнее архивной с тем же именем", async () => {
+    api.adminListTrainerCards.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [
+          { id: "feed-archived", name: "Сухожилие", source_key: "histology-bonus-ct-tendon-01", organ: "", images: 1, is_archived: true },
+          { id: "feed-active", name: "Сухожилие (новый снимок)", source_key: "histology-bonus-ct-tendon-02", organ: "", images: 1, is_archived: false },
+        ],
+        total: 2,
+      },
+    });
+    render(<BonusImportPreview />);
+
+    await waitFor(() => expect(screen.getByText(/в банке: 1/)).toBeInTheDocument());
+    expect(screen.queryByText(/в архиве:/)).toBeNull();
+    expect(screen.getByText("Сухожилие").closest("li")).toHaveTextContent("в банке");
+    expect(screen.getByText("Сухожилие").closest("li")).not.toHaveTextContent("в архиве");
+  });
+
+  it("source_key без суффикса -NN тоже матчится", async () => {
+    api.adminListTrainerCards.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [{ id: "feed-nosuffix", name: "Другое имя", source_key: "histology-bonus-ct-tendon", organ: "", images: 1, is_archived: false }],
+        total: 1,
+      },
+    });
+    render(<BonusImportPreview />);
+
+    await waitFor(() => expect(screen.getByText(/в банке: 1/)).toBeInTheDocument());
+    expect(screen.getByText("Сухожилие").closest("li")).toHaveTextContent("в банке");
+  });
+
+  it("дубль имени у карточек: счётчик считает различные карточки, а не ряды", async () => {
+    api.adminListTrainerCards.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [
+          { id: "feed-a", name: "Сухожилие", source_key: null, organ: "", images: 1, is_archived: false },
+          { id: "feed-b", name: "Сухожилие", source_key: null, organ: "", images: 1, is_archived: false },
+          { id: "feed-fat", name: "Жировые включения", source_key: "histology-bonus-cytology-fat-inclusions-01", organ: "", images: 2, is_archived: false },
+        ],
+        total: 3,
+      },
+    });
+    render(<BonusImportPreview />);
+
+    await waitFor(() => expect(screen.getByText(/в банке: 2/)).toBeInTheDocument());
+    expect(screen.getByText(/новых: 1/)).toBeInTheDocument();
+  });
+
+  it("два препарата с одним именем и одна карточка → «в банке: 1»", async () => {
+    const twinManifest = {
+      ...manifest,
+      preparations: [
+        { exam: "1.1", slug: "ct-tendon", name: "Сухожилие", images: [{ role: "micro", file: "a.jpg" }] },
+        { exam: "1.2", slug: "ct-tendon-2", name: "Сухожилие", images: [{ role: "micro", file: "b.jpg" }] },
+      ],
+    };
+    api.adminContentManifest.mockResolvedValue({ ok: true, data: { payload: twinManifest } });
+    api.adminListTrainerCards.mockResolvedValue({
+      ok: true,
+      data: {
+        items: [{ id: "feed-tendon", name: "Сухожилие", source_key: null, organ: "", images: 1, is_archived: false }],
+        total: 1,
+      },
+    });
+    render(<BonusImportPreview />);
+
+    await waitFor(() => expect(screen.getByText(/в банке: 1/)).toBeInTheDocument());
+    expect(screen.getByText(/новых: 0/)).toBeInTheDocument();
+    expect(screen.getAllByText("в банке")).toHaveLength(2);
+  });
+
+  it("total больше загруженных строк → предупреждение об обрезке списка", async () => {
+    api.adminListTrainerCards.mockResolvedValue({
+      ok: true,
+      data: { items: flatCards, total: 1236 },
+    });
+    render(<BonusImportPreview />);
+
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/1236/));
+    expect(screen.getByRole("status")).toHaveTextContent(/3/);
+    expect(screen.getByRole("status")).toHaveTextContent(/обрезан/);
+  });
+
+  it("total равен числу загруженных строк → предупреждения нет", async () => {
+    render(<BonusImportPreview />);
+
+    await waitFor(() => expect(screen.getByText(/в банке: 2/)).toBeInTheDocument());
+    expect(screen.queryByRole("status")).toBeNull();
   });
 });
