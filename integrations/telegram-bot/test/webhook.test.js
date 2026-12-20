@@ -102,6 +102,8 @@ test("does not treat an unsuccessful Telegram API payload as delivered", async (
 test("replies to private public-command messages with a safe site link", async () => {
   process.env.TELEGRAM_BOT_TOKEN = "test-token";
   process.env.TELEGRAM_WEBHOOK_SECRET = "test-secret";
+  const oldOrigin = process.env.MEDBIOHIM_APP_URL;
+  process.env.MEDBIOHIM_APP_URL = "https://app.example.test";
   const oldFetch = global.fetch;
   let sent;
   global.fetch = async (url, init) => {
@@ -115,9 +117,11 @@ test("replies to private public-command messages with a safe site link", async (
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.ok, true);
     assert.equal(sent.chat_id, 42);
-    assert.equal(sent.reply_markup.inline_keyboard[0][0].url, "https://medbiohim.vercel.app/schedule");
+    assert.equal(sent.reply_markup.inline_keyboard[0][0].url, "https://app.example.test/schedule");
   } finally {
     global.fetch = oldFetch;
+    if (oldOrigin === undefined) delete process.env.MEDBIOHIM_APP_URL;
+    else process.env.MEDBIOHIM_APP_URL = oldOrigin;
   }
 });
 

@@ -17,15 +17,17 @@ crons = ["0 22 * * *"]
 
 [vars]
 # Single canonical site. Preview/branch URLs are never used.
-MEDBIOHIM_APP_URL = "https://medbiohim.vercel.app"
+# Replace with the real site origin before deploying (https, no trailing slash).
+MEDBIOHIM_APP_URL = "https://your-domain.example"
 # Optional: TELEGRAM_BOT_USERNAME = "your_bot_username"
 # Optional: TELEGRAM_HOMEWORK_WEBHOOK_URL = "https://your-php-api.example/api/v1/telegram/webhook"
-TELEGRAM_ACCOUNT_LINK_WEBHOOK_URL = "https://medbiohim-api.ryazansevegor.workers.dev/api/v1/telegram/account-link/confirm"
+# Replace with your deployed API Worker origin.
+TELEGRAM_ACCOUNT_LINK_WEBHOOK_URL = "https://your-api-worker.example/api/v1/telegram/account-link/confirm"
 # Group messages are sorted by GigaChat in the API Worker. The bot only forwards
 # updates and sends the short confirmation back to the group.
-TELEGRAM_INGEST_URL = "https://medbiohim-api.ryazansevegor.workers.dev/api/v1/telegram/ingest"
+TELEGRAM_INGEST_URL = "https://your-api-worker.example/api/v1/telegram/ingest"
 # FA1: базовый URL API-воркера для утреннего дайджеста (bot → API, internal secret).
-TELEGRAM_API_ORIGIN = "https://medbiohim-api.ryazansevegor.workers.dev/api/v1"
+TELEGRAM_API_ORIGIN = "https://your-api-worker.example/api/v1"
 # Set TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET as Worker secrets, not here.
 # The API Worker must have the SAME TELEGRAM_WEBHOOK_SECRET (or a dedicated
 # TELEGRAM_INGEST_SECRET), otherwise it answers 503 and no homework is created.

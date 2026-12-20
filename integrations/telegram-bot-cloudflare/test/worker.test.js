@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { handleRequest, handleDigest } from "../src/worker.js";
 
-const SITE = "https://medbiohim.vercel.app";
-const baseEnv = { TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_WEBHOOK_SECRET: "test-secret" };
+const SITE = "https://app.example.test";
+const baseEnv = { TELEGRAM_BOT_TOKEN: "test-token", TELEGRAM_WEBHOOK_SECRET: "test-secret", MEDBIOHIM_APP_URL: SITE };
 
 function request(path = "/api/webhook", { method = "POST", secret = "test-secret", body = {} } = {}) {
   return new Request(`https://worker.example${path}`, {
@@ -202,13 +202,16 @@ test("/privacy describes the real one-time account link instead of denying it", 
   assert.doesNotMatch(text, /не связывает|пока не реализован|не получает личные данные/i);
 });
 
-test("falls back to the canonical origin when the configured site URL is not https", async (t) => {
+test("refuses to answer when the configured site URL is not https", async (t) => {
   const calls = stubFetch(t);
-  await handleRequest(request("/api/webhook", { body: { update_id: 16, ...privateUpdate("/schedule") } }), {
-    ...baseEnv,
-    MEDBIOHIM_APP_URL: "http://192.168.1.10:3000",
-  });
-  assert.equal(emittedUrls(sendMessageCalls(calls)[0])[0], `${SITE}/schedule`);
+  await assert.rejects(
+    () => handleRequest(request("/api/webhook", { body: { update_id: 16, ...privateUpdate("/schedule") } }), {
+      ...baseEnv,
+      MEDBIOHIM_APP_URL: "http://192.168.1.10:3000",
+    }),
+    /MEDBIOHIM_APP_URL is not configured/,
+  );
+  assert.equal(calls.length, 0);
 });
 
 test("sends /schedule reply with canonical site link", async (t) => {

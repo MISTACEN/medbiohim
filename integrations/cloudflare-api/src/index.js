@@ -31,7 +31,6 @@ import { listCalculators, getCalculator, computeCalculator, CalculatorValidation
 import { AiChatApiError, getAiProviderStatus, listAiConversations, createAiConversation, getAiConversation, deleteAiConversation, sendAiMessage } from "./ai-chat.js";
 import { resolveChemicalCompound } from "./chemistry-resolver.js";
 
-const DEFAULT_APP_ORIGIN = "https://medbiohim.vercel.app";
 const API_PREFIX = "/api/v1";
 
 function apiLocalClock() {
@@ -105,7 +104,8 @@ function notFound() {
 function allowedOrigin(request, env) {
   const origin = request.headers.get("origin");
   if (!origin) return null;
-  const configured = (env.MEDBIOHIM_ALLOWED_ORIGINS || env.MEDBIOHIM_APP_ORIGIN || DEFAULT_APP_ORIGIN)
+  // Origin allowlist comes only from deployment vars; no baked-in host.
+  const configured = String(env.MEDBIOHIM_ALLOWED_ORIGINS || env.MEDBIOHIM_APP_ORIGIN || "")
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);

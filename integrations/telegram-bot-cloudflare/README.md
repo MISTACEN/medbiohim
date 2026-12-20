@@ -2,18 +2,18 @@
 
 ## Текущее состояние (26 октября 2026)
 
-- Бот развёрнут как Cloudflare Worker `medbiohim-telegram`: https://medbiohim-telegram.ryazansevegor.workers.dev
+- Бот развёрнут как Cloudflare Worker `medbiohim-telegram`: https://your-worker.example
 - Проверка живости: `GET /health` → `{"ok":true,"service":"medbiohim-telegram-bot","configured":true}`. `configured` показывает только наличие `TELEGRAM_BOT_TOKEN` и `TELEGRAM_WEBHOOK_SECRET`; значения секретов не раскрываются.
-- Webhook Telegram: `POST https://medbiohim-telegram.ryazansevegor.workers.dev/api/webhook`
+- Webhook Telegram: `POST https://your-worker.example/api/webhook`
 - Деплой автоматический: `.github/workflows/deploy-telegram-worker.yml` при пуше в `main` с изменениями в `integrations/telegram-bot-cloudflare/**` прогоняет `npm test`, затем `npx --yes wrangler@4.149.0 deploy --dry-run`, и только после этого публикует Worker. Красные тесты блокируют деплой.
-- Резервный Worker `medbiohim-telegram-test` сохранён отдельно: https://medbiohim-telegram-test.ryazansevegor.workers.dev
+- Резервный Worker `medbiohim-telegram-test` сохранён отдельно: https://your-worker-test.example
 
 ## Один сайт, одна версия
 
-У платформы **одна каноническая версия**: `MEDBIOHIM_APP_URL`, по умолчанию `https://medbiohim.vercel.app` (см. `wrangler.toml`).
+У платформы **одна каноническая версия**: `MEDBIOHIM_APP_URL` задаётся в `wrangler.toml` (плейсхолдер `https://your-domain.example` замените на реальный https-адрес сайта). Без него Worker не отдаёт ссылки на сайт и возвращает ошибку.
 
-- Preview-URL git-ветки (`medbiohim-git-main-mistacen1.vercel.app`) больше не используется и не может быть в ссылке.
-- Если `MEDBIOHIM_APP_URL` задан без `https:` (например, локальный `http://192.168.x.x`), Worker откатывается на канонический origin и никогда не отдаёт такой адрес пользователю.
+- Preview-URL git-ветки и любые `*.vercel.app`-хосты не используются и не могут попасть в ссылку.
+- Если `MEDBIOHIM_APP_URL` не задан или задан без `https:` (например, локальный `http://192.168.x.x`), Worker не отдаёт адрес и завершается ошибкой без запросов к чужому домену.
 - Команды `/oldsite`, `/main` и `/site` оставлены как **скрытые алиасы** на канонический сайт: у части пользователей в Telegram закешировано старое меню. В `setMyCommands` они не попадают.
 
 ## Команды
@@ -31,7 +31,7 @@
 
 1. Пользователь входит в MEDBIOHIM и открывает **Настройки → Telegram**.
 2. Сайт создаёт одноразовую ссылку и открывает бота с командой `/start link_<48 hex-символов>`.
-3. Worker подтверждает ссылку на сервере MEDBIOHIM (`TELEGRAM_ACCOUNT_LINK_WEBHOOK_URL`, в `wrangler.toml` указан современный API `medbiohim-api.ryazansevegor.workers.dev/api/v1/telegram/account-link/confirm`) и отвечает пользователю.
+3. Worker подтверждает ссылку на сервере MEDBIOHIM (`TELEGRAM_ACCOUNT_LINK_WEBHOOK_URL`, в `wrangler.toml` указан современный API `https://your-api-worker.example/api/v1/telegram/account-link/confirm`) и отвечает пользователю.
 4. Передаются только `telegram_user_id`, `username`, `first_name`. Больше ничего.
 
 Ссылка одноразовая: при повторном использовании или истечении срока бот честно сообщает, что нужно создать новую в настройках сайта. Адрес привязки обязан быть HTTPS, иначе запрос не отправляется.
@@ -104,7 +104,10 @@ npx.cmd --yes wrangler@4.149.0 deploy --dry-run   # проверка сборк�
 
 Скрипт `scripts/register-webhook.mjs` проверяет Worker (`/health`), токен (`getMe`), устанавливает webhook и подтверждает результат через `getWebhookInfo`. Токен и secret вводятся в скрытом режиме и не выводятся.
 
+Перед запуском задайте `TELEGRAM_WORKER_URL` — базовый https-адрес Worker (например, `https://your-worker.example`):
+
 ```powershell
+$env:TELEGRAM_WORKER_URL = "https://your-worker.example"
 node .\scripts\register-webhook.mjs
 ```
 
@@ -116,4 +119,4 @@ node .\scripts\register-webhook.mjs
 
 ## Откат
 
-Чтобы вернуть прежний webhook, измените `WEBHOOK_URL` в скрипте на проверенный прежний HTTPS-адрес и запустите его снова. Не вызывайте `deleteWebhook` без необходимости: это остановит доставку обновлений.
+Чтобы вернуть прежний webhook, задайте в `TELEGRAM_WORKER_URL` проверенный прежний HTTPS-адрес и запустите скрипт снова. Не вызывайте `deleteWebhook` без необходимости: это остановит доставку обновлений.

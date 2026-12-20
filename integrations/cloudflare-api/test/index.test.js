@@ -319,16 +319,16 @@ test("CORS rejects an origin outside the configured allowlist", async () => {
   const response = await worker.fetch(request("/api/v1/health", {
     method: "OPTIONS",
     headers: { origin: "https://attacker.example", "access-control-request-method": "GET" },
-  }), { MEDBIOHIM_ALLOWED_ORIGINS: "https://medbiohim.vercel.app" });
+  }), { MEDBIOHIM_ALLOWED_ORIGINS: "https://app.example.test" });
   assert.equal(response.status, 403);
 });
 
 test("CORS allows the configured frontend origin", async () => {
   const response = await worker.fetch(request("/api/v1/health", {
-    headers: { origin: "https://medbiohim.vercel.app" },
-  }), { MEDBIOHIM_APP_ORIGIN: "https://medbiohim.vercel.app" });
+    headers: { origin: "https://app.example.test" },
+  }), { MEDBIOHIM_APP_ORIGIN: "https://app.example.test" });
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get("access-control-allow-origin"), "https://medbiohim.vercel.app");
+  assert.equal(response.headers.get("access-control-allow-origin"), "https://app.example.test");
 });
 
 

@@ -33,7 +33,7 @@ Set server-side environment variables in that separate project:
 
 - `TELEGRAM_BOT_TOKEN` — token from BotFather.
 - `TELEGRAM_WEBHOOK_SECRET` — random secret consisting of Telegram-supported letters, digits, underscore or hyphen.
-- `MEDBIOHIM_APP_URL` — optional; defaults to `https://medbiohim.vercel.app`.
+- `MEDBIOHIM_APP_URL` — required; HTTPS site origin (for example `https://YOUR_DOMAIN`). Without it the bot returns no site links instead of falling back to a built-in host.
 - `TELEGRAM_BOT_USERNAME` — optional; used to ignore commands addressed to another bot.
 - `TELEGRAM_HOMEWORK_WEBHOOK_URL` — optional HTTPS URL to the existing PHP endpoint, for example `https://YOUR-SPACEWEB-API/api/v1/telegram/webhook`. Set only after confirming the actual backend origin.
 

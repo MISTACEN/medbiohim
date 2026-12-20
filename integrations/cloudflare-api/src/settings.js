@@ -313,15 +313,21 @@ export async function startSupabaseIdentityLink(request, env, body, fetcher = fe
     return fail(422, "VALIDATION", "Провайдер не поддерживается: " + provider);
   }
   let redirectTo = String(body.redirect_to || "").trim();
-  if (!redirectTo) redirectTo = "https://medbiohim.vercel.app/settings?linked=1";
+  if (!redirectTo) {
+    const configuredOrigin = String(env.MEDBIOHIM_APP_ORIGIN || "").trim().replace(/\/+$/, "");
+    if (!configuredOrigin) return fail(503, "AUTH_NOT_CONFIGURED", "MEDBIOHIM_APP_ORIGIN is not configured");
+    redirectTo = configuredOrigin + "/settings?linked=1";
+  }
   try {
     const redirectUrl = new URL(redirectTo);
     if (redirectUrl.protocol !== "https:") {
       return fail(422, "VALIDATION", "redirect_to must be https");
     }
+    const configuredOriginEnv = String(env.MEDBIOHIM_APP_ORIGIN || "").trim();
+    const configuredHost = configuredOriginEnv ? new URL(configuredOriginEnv).hostname.toLowerCase() : "";
     const host = redirectUrl.hostname.toLowerCase();
-    const allowed = ["medbiohim.vercel.app", "localhost", "127.0.0.1"];
-    const okHost = allowed.includes(host) || host.endsWith(".medbiohim.ru") || host === "medbiohim.ru";
+    const allowed = [configuredHost, "localhost", "127.0.0.1"].filter(Boolean);
+    const okHost = allowed.includes(host);
     if (!okHost) return fail(422, "VALIDATION", "redirect_to host is not allowed");
   } catch {
     return fail(422, "VALIDATION", "redirect_to is invalid");

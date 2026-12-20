@@ -1,8 +1,9 @@
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline/promises";
 
-const WEBHOOK_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/webhook";
-const HEALTH_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/health";
+const workerBase = String(process.env.TELEGRAM_WORKER_URL || "").trim().replace(/\/+$/, "");
+const WEBHOOK_URL = workerBase ? new URL("/api/webhook", workerBase).toString() : null;
+const HEALTH_URL = workerBase ? new URL("/health", workerBase).toString() : null;
 
 function readSecret(label) {
   return new Promise((resolve, reject) => {
@@ -61,6 +62,9 @@ async function telegram(token, method, body) {
 
 const rl = createInterface({ input: stdin, output: stdout });
 try {
+  if (!WEBHOOK_URL || !HEALTH_URL) {
+    throw new Error("Задайте переменную окружения TELEGRAM_WORKER_URL — базовый URL Cloudflare Worker (например, https://your-worker.example).");
+  }
   stdout.write("MEDBIOHIM — безопасная настройка Telegram webhook\n");
   stdout.write("Это переключит ОСНОВНОГО бота на Cloudflare. Старый webhook перестанет получать обновления.\n");
   stdout.write(`Worker: ${WEBHOOK_URL}\n\n`);

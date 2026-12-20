@@ -21,9 +21,28 @@ test("ignores ordinary text and commands addressed to another or unknown bot", (
 });
 
 test("creates canonical same-origin-independent platform links", () => {
-  assert.equal(getCommandResponse("/schedule").url, "https://medbiohim.vercel.app/schedule");
-  assert.equal(getCommandResponse("/tests").url, "https://medbiohim.vercel.app/tests");
-  assert.equal(getCommandResponse("/subjects").url, "https://medbiohim.vercel.app/subjects");
+  const previous = process.env.MEDBIOHIM_APP_URL;
+  process.env.MEDBIOHIM_APP_URL = "https://app.example.test/";
+  try {
+    assert.equal(getCommandResponse("/schedule").url, "https://app.example.test/schedule");
+    assert.equal(getCommandResponse("/tests").url, "https://app.example.test/tests");
+    assert.equal(getCommandResponse("/subjects").url, "https://app.example.test/subjects");
+  } finally {
+    if (previous === undefined) delete process.env.MEDBIOHIM_APP_URL;
+    else process.env.MEDBIOHIM_APP_URL = previous;
+  }
+});
+
+test("returns no site links when MEDBIOHIM_APP_URL is not configured", () => {
+  const previous = process.env.MEDBIOHIM_APP_URL;
+  delete process.env.MEDBIOHIM_APP_URL;
+  try {
+    assert.equal(getCommandResponse("/schedule").url, null);
+    assert.equal(getCommandResponse("/start").webAppUrl, null);
+  } finally {
+    if (previous === undefined) delete process.env.MEDBIOHIM_APP_URL;
+    else process.env.MEDBIOHIM_APP_URL = previous;
+  }
 });
 
 test("unknown commands return help guidance without private data", () => {
@@ -40,9 +59,16 @@ test("privacy response explicitly avoids account-bound data", () => {
 
 
 test("/start and /app offer the Telegram Web App entry point", () => {
-  const start = getCommandResponse("/start");
-  const app = getCommandResponse("/app");
-  assert.equal(start.webAppUrl, "https://medbiohim.vercel.app/");
-  assert.equal(app.webAppUrl, "https://medbiohim.vercel.app/");
-  assert.equal(start.url, null);
+  const previous = process.env.MEDBIOHIM_APP_URL;
+  process.env.MEDBIOHIM_APP_URL = "https://app.example.test";
+  try {
+    const start = getCommandResponse("/start");
+    const app = getCommandResponse("/app");
+    assert.equal(start.webAppUrl, "https://app.example.test/");
+    assert.equal(app.webAppUrl, "https://app.example.test/");
+    assert.equal(start.url, null);
+  } finally {
+    if (previous === undefined) delete process.env.MEDBIOHIM_APP_URL;
+    else process.env.MEDBIOHIM_APP_URL = previous;
+  }
 });

@@ -126,6 +126,8 @@ export function getAiProviderStatus(env = {}) {
       // Ключ есть, но баланс нулевой (402): провайдер честно недоступен.
       available: Boolean(env.OPENROUTER_API_KEY && env.OPENROUTER_MODEL) && !openRouterBillingBlocked(env),
       reason: openRouterBillingBlocked(env) ? OPENROUTER_BILLING_REASON : null,
+      // OpenRouter рекомендует HTTP-Referer site'а; хост берём только из vars.
+      referer: String(env.MEDBIOHIM_APP_ORIGIN || "").trim().replace(/\/+$/, "") || null,
     },
   };
   // Выбор модели в тьюторе: каждый провайдер публикует свой список моделей.
@@ -345,9 +347,9 @@ function getAiCompletionCandidates(env, preferredProvider, userOverride) {
   const geminiProxyReady = Boolean(env.GEMINI_VERCEL_PROXY_URL && env.GEMINI_VERCEL_PROXY_SECRET);
   // Прокси не обязателен: прямой вызов из RU работает, отказ ловится ниже.
   const candidates = [];
-  const add = (id, key, base, model) => {
+  const add = (id, key, base, model, referer = null) => {
     const secret = String(key || "").trim();
-    if (secret) candidates.push({ id, key: secret, base, model });
+    if (secret) candidates.push({ id, key: secret, base, model, ...(referer ? { referer } : {}) });
   };
   add("openai", env.OPENAI_API_KEY, "https://api.openai.com/v1", env.OPENAI_MODEL || "gpt-4.1-mini");
   add("groq", env.GROQ_API_KEY, "https://api.groq.com/openai/v1", env.GROQ_MODEL || "openai/gpt-oss-20b");
@@ -355,7 +357,8 @@ function getAiCompletionCandidates(env, preferredProvider, userOverride) {
   // OpenRouter с нулевым балансом (402) не ставим в цепочку вовсе: каждая
   // попытка — гарантированный отказ, который только съедает общий бюджет.
   if (env.OPENROUTER_API_KEY && !openRouterBillingBlocked(env)) {
-    add("openrouter", env.OPENROUTER_API_KEY, "https://openrouter.ai/api/v1", env.OPENROUTER_MODEL || "openrouter/auto");
+    add("openrouter", env.OPENROUTER_API_KEY, "https://openrouter.ai/api/v1", env.OPENROUTER_MODEL || "openrouter/auto",
+      String(env.MEDBIOHIM_APP_ORIGIN || "").trim().replace(/\/+$/, "") || null);
   }
   const gigaCredentials = String(env.GIGACHAT_CREDENTIALS || env.GIGACHAT_AUTH_KEY || "").trim();
   const gigaAccessToken = String(env.GIGACHAT_ACCESS_TOKEN || "").trim();
@@ -743,7 +746,7 @@ async function callAiCompletion(cfg, messages, fetcher, temperature = 0.25, repo
         authorization: "Bearer " + cfg.key,
         "content-type": "application/json",
         accept: "application/json",
-        ...(cfg.id === "openrouter" ? { "HTTP-Referer": "https://medbiohim.vercel.app", "X-Title": "Medbiohim" } : {}),
+        ...(cfg.id === "openrouter" && cfg.referer ? { "HTTP-Referer": cfg.referer, "X-Title": "Medbiohim" } : {}),
       },
       body: JSON.stringify({ model: cfg.model, temperature, max_tokens: 2500, messages: payloadMessages }),
       redirect: "manual",

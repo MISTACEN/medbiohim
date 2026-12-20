@@ -5,18 +5,18 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const relIdFilter = (values) => "in.(" + values.map((v) => String(v)).filter((v) => UUID.test(v)).join(",") + ")";
 const uniq = (values) => [...new Set(values.map((v) => String(v || "")).filter((v) => UUID.test(v)))];
 
-function logAcademicRestRedirect(response, endpoint) {
+function logAcademicRestRedirect(response, endpoint, expectedHost) {
   const location = response.headers.get("location");
   let target = null;
   try { if (location) target = new URL(location, endpoint); } catch {}
   console.warn("MEDBIOHIM_ACADEMIC_REST_REDIRECT", JSON.stringify({
     status: response.status,
     hasLocation: Boolean(location),
-    sourceHostMatchesExpectedProject: endpoint.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+    sourceHostMatchesExpectedProject: endpoint.hostname === expectedHost,
     targetIsHttps: target ? target.protocol === "https:" : false,
     targetSameOrigin: target ? target.origin === endpoint.origin : false,
     targetIsSupabaseDomain: target ? target.hostname.endsWith(".supabase.co") : false,
-    targetMatchesExpectedProject: target ? target.hostname === "gnobvyjywtqbdfeejxmf.supabase.co" : false,
+    targetMatchesExpectedProject: target ? target.hostname === expectedHost : false,
     targetPathCategory: !target ? "unknown" :
       target.pathname.startsWith("/auth/v1/") ? "auth" :
       target.pathname.startsWith("/rest/v1/") ? "rest" :
@@ -55,7 +55,7 @@ async function createClient(request, env, fetcher) {
       signal: AbortSignal.timeout(7000),
     });
     if (response.status >= 300 && response.status < 400) {
-      logAcademicRestRedirect(response, url);
+      logAcademicRestRedirect(response, url, base.hostname);
       const error = new Error("Supabase REST redirect blocked");
       error.status = response.status;
       error.code = "UPSTREAM_REDIRECT";

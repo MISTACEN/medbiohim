@@ -4,7 +4,16 @@ function failure(status, code, message) {
   return { ok: false, status, code, message };
 }
 
-function logAuthRedirect(operation, response, endpoint) {
+// Expected Supabase project host comes only from the deployment configuration.
+function expectedProjectHost(env) {
+  try {
+    return new URL(String((env && env.SUPABASE_URL) || "").trim()).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+}
+
+function logAuthRedirect(operation, response, endpoint, env) {
   const location = response.headers.get("location");
   let target = null;
   try {
@@ -18,11 +27,11 @@ function logAuthRedirect(operation, response, endpoint) {
     hasLocation: Boolean(location),
     sourceIsHttps: endpoint.protocol === "https:",
     sourceIsSupabaseDomain: endpoint.hostname.endsWith(".supabase.co"),
-    sourceMatchesExpectedProject: endpoint.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+    sourceMatchesExpectedProject: endpoint.hostname === expectedProjectHost(env),
     targetIsHttps: target ? target.protocol === "https:" : false,
     targetSameOrigin: target ? target.origin === endpoint.origin : false,
     targetIsSupabaseDomain: target ? target.hostname.endsWith(".supabase.co") : false,
-    targetMatchesExpectedProject: target ? target.hostname === "gnobvyjywtqbdfeejxmf.supabase.co" : false,
+    targetMatchesExpectedProject: target ? target.hostname === expectedProjectHost(env) : false,
     targetPathCategory: !target ? "unknown" :
       target.pathname.startsWith("/auth/v1/") ? "auth" :
       target.pathname.startsWith("/rest/v1/") ? "rest" :
@@ -61,7 +70,7 @@ function logAuthFetchFailure(operation, error, env) {
     const parsedConfiguredUrl = new URL(configuredUrl);
     configuredUrlIsHttps = parsedConfiguredUrl.protocol === "https:";
     configuredHostMatchesExpectedProject =
-      parsedConfiguredUrl.hostname === "gnobvyjywtqbdfeejxmf.supabase.co";
+      parsedConfiguredUrl.hostname === expectedProjectHost(env);
     configuredHostIsSupabaseDomain = parsedConfiguredUrl.hostname.endsWith(".supabase.co");
   } catch {
     // Leave booleans false; do not log the malformed configured value.
@@ -127,7 +136,7 @@ export async function authenticateSupabaseRequest(request, env, fetcher = fetch)
   }
 
   if (response.status >= 300 && response.status < 400) {
-    logAuthRedirect("authenticateSupabaseRequest", response, endpoint);
+    logAuthRedirect("authenticateSupabaseRequest", response, endpoint, env);
     return failure(502, "AUTH_UPSTREAM_ERROR", "Supabase Auth returned an unexpected redirect");
   }
   if (response.status === 401 || response.status === 403) {
@@ -202,7 +211,7 @@ export async function logoutSupabaseSession(accessToken, env, fetcher = fetch) {
   }
 
   if (response.status >= 300 && response.status < 400) {
-    logAuthRedirect("logoutSupabaseSession", response, endpoint);
+    logAuthRedirect("logoutSupabaseSession", response, endpoint, env);
     return failure(502, "AUTH_UPSTREAM_ERROR", "Supabase Auth returned an unexpected redirect");
   }
   if (response.status === 401 || response.status === 403) {
@@ -253,7 +262,7 @@ export async function refreshSupabaseSession(refreshToken, env, fetcher = fetch)
     return failure(502, "AUTH_UPSTREAM_ERROR", "Could not reach Supabase Auth");
   }
   if (response.status >= 300 && response.status < 400) {
-    logAuthRedirect("refreshSupabaseSession", response, endpoint);
+    logAuthRedirect("refreshSupabaseSession", response, endpoint, env);
     return failure(502, "AUTH_UPSTREAM_ERROR", "Supabase Auth returned an unexpected redirect");
   }
   if (response.status === 400 || response.status === 401) {
@@ -313,7 +322,11 @@ export async function recoverSupabasePassword(email, env, fetcher = fetch) {
     if (supabase.protocol !== "https:") {
       return failure(503, "AUTH_NOT_CONFIGURED", "Supabase Auth must use HTTPS");
     }
-    const appOrigin = new URL(String(env.MEDBIOHIM_APP_ORIGIN || "https://medbiohim.vercel.app"));
+    const configuredOrigin = String(env.MEDBIOHIM_APP_ORIGIN || "").trim().replace(/\/+$/, "");
+    if (!configuredOrigin) {
+      return failure(503, "AUTH_NOT_CONFIGURED", "MEDBIOHIM_APP_ORIGIN is not configured on the server");
+    }
+    const appOrigin = new URL(configuredOrigin);
     if (appOrigin.protocol !== "https:") {
       return failure(503, "AUTH_NOT_CONFIGURED", "Recovery redirect must use HTTPS");
     }
@@ -341,7 +354,7 @@ export async function recoverSupabasePassword(email, env, fetcher = fetch) {
     return failure(502, "AUTH_UPSTREAM_ERROR", "Could not reach Supabase Auth");
   }
   if (response.status >= 300 && response.status < 400) {
-    logAuthRedirect("recoverSupabasePassword", response, endpoint);
+    logAuthRedirect("recoverSupabasePassword", response, endpoint, env);
     return failure(502, "AUTH_UPSTREAM_ERROR", "Supabase Auth returned an unexpected redirect");
   }
   if (response.status === 429) {
@@ -394,7 +407,7 @@ export async function loginSupabaseUser(email, password, env, fetcher = fetch) {
     return failure(502, "AUTH_UPSTREAM_ERROR", "Could not reach Supabase Auth");
   }
   if (response.status >= 300 && response.status < 400) {
-    logAuthRedirect("loginSupabaseUser", response, endpoint);
+    logAuthRedirect("loginSupabaseUser", response, endpoint, env);
     return failure(502, "AUTH_UPSTREAM_ERROR", "Supabase Auth returned an unexpected redirect");
   }
   if (response.status === 400 || response.status === 401 || response.status === 403) {
@@ -479,7 +492,7 @@ export async function registerSupabaseUser(email, password, fullName, env, fetch
     return failure(502, "AUTH_UPSTREAM_ERROR", "Could not reach Supabase Auth");
   }
   if (response.status >= 300 && response.status < 400) {
-    logAuthRedirect("registerSupabaseUser", response, endpoint);
+    logAuthRedirect("registerSupabaseUser", response, endpoint, env);
     return failure(502, "AUTH_UPSTREAM_ERROR", "Supabase Auth returned an unexpected redirect");
   }
   if (response.status === 429) {
@@ -575,12 +588,12 @@ export async function getSupabaseProfileBundle(request, env, fetcher = fetch) {
       console.error("MEDBIOHIM_PROFILE_REST_FETCH_ERROR", JSON.stringify({
         table,
         category,
-        sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       return null;
     }
     if (response.status >= 300 && response.status < 400) {
-      logAuthRedirect("profile:" + table, response, endpoint);
+      logAuthRedirect("profile:" + table, response, endpoint, env);
       return null;
     }
     if (!response.ok) {
@@ -590,7 +603,7 @@ export async function getSupabaseProfileBundle(request, env, fetcher = fetch) {
         table,
         status: response.status,
         code: typeof errorPayload?.code === "string" ? errorPayload.code.slice(0, 40) : "REST_ERROR",
-        sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       return null;
     }
@@ -890,12 +903,12 @@ export async function getSupabaseSubjectDetail(request, subjectId, env, fetcher 
         : /enotfound|eai_again|dns|getaddrinfo/.test(message) ? "dns"
         : /certificate|tls|ssl/.test(message) ? "tls" : "connection";
       console.error("MEDBIOHIM_SUBJECT_DETAIL_FETCH_ERROR", JSON.stringify({
-        table, category, sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        table, category, sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       throw error;
     }
     if (response.status >= 300 && response.status < 400) {
-      logAuthRedirect("subject-detail:" + table, response, endpoint);
+      logAuthRedirect("subject-detail:" + table, response, endpoint, env);
       const error = new Error("Supabase REST redirect blocked");
       error.status = response.status;
       error.code = "UPSTREAM_REDIRECT";
@@ -911,7 +924,7 @@ export async function getSupabaseSubjectDetail(request, subjectId, env, fetcher 
       error.table = table;
       console.error("MEDBIOHIM_SUBJECT_DETAIL_QUERY_FAILED", JSON.stringify({
         table, status: error.status, code: error.code,
-        sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       throw error;
     }
@@ -1195,7 +1208,7 @@ export async function listSupabaseSubjects(request, env, filters = {}, fetcher =
       signal: AbortSignal.timeout(AUTH_TIMEOUT_MS),
     });
     if (response.status >= 300 && response.status < 400) {
-      logAuthRedirect("subjects:" + table, response, base);
+      logAuthRedirect("subjects:" + table, response, base, env);
       const error = new Error("Supabase REST redirect blocked");
       error.status = response.status;
       error.code = "UPSTREAM_REDIRECT";
@@ -1203,7 +1216,7 @@ export async function listSupabaseSubjects(request, env, filters = {}, fetcher =
       throw error;
     }
     if (response.status >= 300 && response.status < 400) {
-      logAuthRedirect("subjects:" + table, response, endpoint);
+      logAuthRedirect("subjects:" + table, response, endpoint, env);
       const error = new Error("Supabase REST redirect blocked");
       error.status = response.status;
       error.code = "UPSTREAM_REDIRECT";
@@ -1356,12 +1369,12 @@ export async function listSupabaseSchedule(request, env, filters = {}, fetcher =
         : /enotfound|eai_again|dns|getaddrinfo/.test(message) ? "dns"
         : /certificate|tls|ssl/.test(message) ? "tls" : "connection";
       console.error("MEDBIOHIM_SCHEDULE_FETCH_ERROR", JSON.stringify({
-        table, category, sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        table, category, sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       throw error;
     }
     if (response.status >= 300 && response.status < 400) {
-      logAuthRedirect("schedule:" + table, response, endpoint);
+      logAuthRedirect("schedule:" + table, response, endpoint, env);
       const error = new Error("Supabase REST redirect blocked");
       error.status = response.status;
       error.code = "UPSTREAM_REDIRECT";
@@ -1377,7 +1390,7 @@ export async function listSupabaseSchedule(request, env, filters = {}, fetcher =
       error.table = table;
       console.error("MEDBIOHIM_SCHEDULE_QUERY_FAILED", JSON.stringify({
         table, status: error.status, code: error.code,
-        sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       throw error;
     }
@@ -1935,12 +1948,12 @@ export async function getSupabaseScheduleMeta(request, env, filters = {}, fetche
         : /enotfound|eai_again|dns|getaddrinfo/.test(message) ? "dns"
         : /certificate|tls|ssl/.test(message) ? "tls" : "connection";
       console.error("MEDBIOHIM_SCHEDULE_META_FETCH_ERROR", JSON.stringify({
-        table, category, sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        table, category, sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       throw error;
     }
     if (response.status >= 300 && response.status < 400) {
-      logAuthRedirect("schedule-meta:" + table, response, endpoint);
+      logAuthRedirect("schedule-meta:" + table, response, endpoint, env);
       const error = new Error("Supabase REST redirect blocked");
       error.status = response.status;
       error.code = "UPSTREAM_REDIRECT";
@@ -1956,7 +1969,7 @@ export async function getSupabaseScheduleMeta(request, env, filters = {}, fetche
       error.table = table;
       console.error("MEDBIOHIM_SCHEDULE_META_QUERY_FAILED", JSON.stringify({
         table, status: error.status, code: error.code,
-        sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        sourceMatchesExpectedProject: base.hostname === expectedProjectHost(env),
       }));
       throw error;
     }

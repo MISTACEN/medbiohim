@@ -2,7 +2,7 @@
 
 ## Production observation — 2026-10-15
 
-- The public same-origin route `https://medbiohim.vercel.app/api/v1/health` currently reaches this Cloudflare API Worker. It reports `mode: shadow`, `role: migration-scaffold`, and `productionTrafficEnabled: false`; therefore Worker requests are live, but a complete production cutover is not verified.
+- The public same-origin route `https://YOUR_DOMAIN/api/v1/health` currently reaches this Cloudflare API Worker. It reports `mode: shadow`, `role: migration-scaffold`, and `productionTrafficEnabled: false`; therefore Worker requests are live, but a complete production cutover is not verified.
 - Read-only probes returned `401` for authenticated catalogs/trainings/SRS/admin routes (expected without a user session). `GET /api/v1/files` returned `501 ROUTE_NOT_MIGRATED`, confirming incomplete route parity. Keep the remaining SpaceWeb-compatible behavior available until missing routes are ported and acceptance checks pass.
 - Histology binaries are stored in the private Upstash Blob bucket and resolved through `UPSTASH_BLOB_TOKEN`; Supabase remains the metadata and authorization source. **Cloudflare R2 is not configured or required.** B2 signing code/secrets are retained only as a legacy fallback for any old object keys; no files were copied, deleted, or rewritten in this pass.
 - The `medbiohim-api-shadow` Worker is the existing service that receives the observed API requests. Do not create a second Worker until its private secrets and bindings can be provisioned without exposing or losing them.
@@ -23,7 +23,7 @@ The Worker resolves published Histology corpus paths against bare, `histology/`,
 
 ## Status: Worker serves some production API traffic; migration is not complete
 
-The latest live check observed that `https://medbiohim.vercel.app/api/v1/health` returns the Worker `mode: shadow` response and the Vercel proxy's `direct` response header. This means some production API requests already reach the Worker. The current source and public API probe show incomplete route parity (`501 ROUTE_NOT_MIGRATED`), so this is not a complete or verified cutover. Verify route behavior before removing any legacy backend.
+The latest live check observed that `https://YOUR_DOMAIN/api/v1/health` returns the Worker `mode: shadow` response and the Vercel proxy's `direct` response header. This means some production API requests already reach the Worker. The current source and public API probe show incomplete route parity (`501 ROUTE_NOT_MIGRATED`), so this is not a complete or verified cutover. Verify route behavior before removing any legacy backend.
 
 ### Historical release gate — 2026-10-13, Cloudflare Shadow verified
 

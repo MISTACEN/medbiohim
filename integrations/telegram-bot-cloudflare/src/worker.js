@@ -4,7 +4,6 @@ import { TRAINER_COMMANDS, handleTrainerCommand, handleTrainerCallback, runTrain
 
 const MAX_BODY_BYTES = 256 * 1024;
 const REQUEST_TIMEOUT_MS = 8000;
-const DEFAULT_APP_ORIGIN = "https://medbiohim.vercel.app";
 const UPDATE_DEDUP_TTL_SECONDS = 24 * 60 * 60;
 const UPDATE_DEDUP_PREFIX = "telegram:update:";
 
@@ -18,31 +17,28 @@ function safeEqual(left, right) {
   return diff === 0;
 }
 
-/**
- * A `.vercel.app` host other than the canonical one is a preview/branch
- * deployment — a stale build that must never be presented as the site.
- */
-function isPreviewHost(hostname) {
-  const host = String(hostname || "").toLowerCase();
-  if (host !== "vercel.app" && !host.endsWith(".vercel.app")) return false;
-  return host !== "medbiohim.vercel.app";
-}
-
-function safeAppOrigin(value, fallback) {
+function safeAppOrigin(value) {
   try {
-    const url = new URL(value || fallback);
-    if (url.protocol !== "https:") return fallback;
-    if (isPreviewHost(url.hostname)) return fallback;
+    const url = new URL(String(value || ""));
+    if (url.protocol !== "https:") return null;
+    // Any `*.vercel.app` host is a preview/branch deployment — a stale build
+    // that must never be presented as the site.
+    if (url.hostname.endsWith(".vercel.app")) return null;
     return url.origin;
   } catch {
-    return fallback;
+    return null;
   }
 }
 
-// There is exactly one canonical site. Preview/branch deployments and private
-// hosts are never emitted, even if they somehow end up in the environment.
+// There is exactly one canonical site, configured per deployment. Preview/branch
+// deployments and private hosts are never emitted, even if they somehow end up
+// in the environment. Without MEDBIOHIM_APP_URL the bot refuses to link to a site.
 function appOrigin(env) {
-  return safeAppOrigin(env && env.MEDBIOHIM_APP_URL, DEFAULT_APP_ORIGIN);
+  const origin = safeAppOrigin(env && env.MEDBIOHIM_APP_URL);
+  if (!origin) {
+    throw new Error("MEDBIOHIM_APP_URL is not configured: set it to the site origin (https URL) in the Worker vars");
+  }
+  return origin;
 }
 
 function appUrl(env, path = "/") {

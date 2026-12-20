@@ -1,4 +1,8 @@
-const APP_ORIGIN = (process.env.MEDBIOHIM_APP_URL || "https://medbiohim.vercel.app").replace(/\/$/, "");
+function appOrigin() {
+  const raw = String(process.env.MEDBIOHIM_APP_URL || "").trim();
+  if (!raw) return null;
+  return raw.replace(/\/+$/, "");
+}
 
 const COMMANDS = {
   start: {
@@ -39,10 +43,11 @@ function getCommandResponse(text) {
   const result = COMMANDS[command] || {
     text: "Не знаю эту команду. Напишите /help, чтобы увидеть список доступных команд.",
   };
+  const origin = appOrigin();
   return {
     text: result.text,
-    url: result.path ? new URL(result.path, APP_ORIGIN).toString() : null,
-    webAppUrl: result.webApp ? new URL("/", APP_ORIGIN).toString() : null,
+    url: result.path && origin ? new URL(result.path, origin).toString() : null,
+    webAppUrl: result.webApp && origin ? new URL("/", origin).toString() : null,
   };
 }
 

@@ -29,7 +29,8 @@ destinations = ["cloudflare"]
 
 [vars]
 APP_ENV = "shadow"
-MEDBIOHIM_APP_ORIGIN = "https://medbiohim.vercel.app"
+# Replace with the real site origin before deploying (https, no trailing slash).
+MEDBIOHIM_APP_ORIGIN = "https://your-domain.example"
 AI_CHAT_PRIMARY_PROVIDER = "groq"
 OPENAI_MODEL = "gpt-4.1-mini"
 GROQ_MODEL = "llama-3.3-70b-versatile"

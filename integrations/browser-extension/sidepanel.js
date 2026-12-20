@@ -1,4 +1,20 @@
-const APP_ORIGIN = "https://medbiohim.vercel.app";
+// Site origin comes only from the operator's chrome.storage.sync config
+// (key "appOrigin"). Without it the panel refuses to open any site.
+function appOrigin() {
+  return new Promise((resolve) => {
+    chrome.storage.sync.get({ appOrigin: "" }, ({ appOrigin: configured }) => {
+      const raw = String(configured || "").trim();
+      if (!raw) return resolve(null);
+      try {
+        const url = new URL(raw);
+        if (url.protocol !== "https:") return resolve(null);
+        resolve(url.origin);
+      } catch {
+        resolve(null);
+      }
+    });
+  });
+}
 const $ = (id) => document.getElementById(id);
 let subjectWasManuallySelected = false;
 let currentPageUrl = "";
@@ -422,12 +438,16 @@ $("open-import").addEventListener("click", async () => {
   } catch {
     setBundleFeedback("Открываю импорт. Если JSON не вставится, используйте кнопку «Скачать JSON».");
   }
-  chrome.tabs.create({ url: new URL("/university/import", APP_ORIGIN).toString() });
+  const origin = await appOrigin();
+  if (!origin) return setBundleFeedback("Адрес платформы не настроен: задайте https-адрес сайта в chrome.storage.sync (ключ appOrigin).", true);
+  chrome.tabs.create({ url: new URL("/university/import", origin).toString() });
 });
-$("open-search").addEventListener("click", () => {
+$("open-search").addEventListener("click", async () => {
   const question = $("question").value.trim();
   if (!question) return setFeedback("Сначала считайте или введите вопрос.", true);
-  const url = new URL("/search", APP_ORIGIN);
+  const origin = await appOrigin();
+  if (!origin) return setFeedback("Адрес платформы не настроен: задайте https-адрес сайта в chrome.storage.sync (ключ appOrigin).", true);
+  const url = new URL("/search", origin);
   const imageContext = $("image-context").value.trim();
   const formulaQuery = $("formula-context").value.trim();
   const searchQuery = question.length >= 12 ? question : formulaQuery.length >= 4 ? formulaQuery : imageContext.length >= 4 ? imageContext : question;
@@ -436,9 +456,15 @@ $("open-search").addEventListener("click", () => {
   chrome.tabs.create({ url: url.toString() });
   setFeedback("Открыта платформа с запросом. Подтверждение ответа пока не выполняется.");
 });
-document.querySelectorAll("[data-path]").forEach((button) => button.addEventListener("click", () => {
+document.querySelectorAll("[data-path]").forEach((button) => button.addEventListener("click", async () => {
   const path = button.getAttribute("data-path") || "/";
-  if (path.startsWith("/") && !path.startsWith("//")) chrome.tabs.create({ url: new URL(path, APP_ORIGIN).toString() });
+  if (!path.startsWith("/") || path.startsWith("//")) return;
+  const origin = await appOrigin();
+  if (!origin) {
+    alert("Адрес платформы не настроен: задайте https-адрес сайта в chrome.storage.sync (ключ appOrigin).");
+    return;
+  }
+  chrome.tabs.create({ url: new URL(path, origin).toString() });
 }));
 
 $("question-type").dispatchEvent(new Event("change"));

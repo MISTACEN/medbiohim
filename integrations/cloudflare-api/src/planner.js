@@ -8,7 +8,7 @@ const fail = (status, code, message, extra = {}) => ({ ok: false, status, code, 
 const uuid = (v) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(v || ""));
 const rel = (v) => Array.isArray(v) ? v[0] : v;
 
-function logPresenceRestRedirect(response, endpoint, table, method) {
+function logPresenceRestRedirect(response, endpoint, table, method, expectedHost) {
   const location = response.headers.get("location");
   let target = null;
   try { if (location) target = new URL(location, endpoint); } catch {}
@@ -17,11 +17,11 @@ function logPresenceRestRedirect(response, endpoint, table, method) {
     method,
     status: response.status,
     hasLocation: Boolean(location),
-    sourceHostMatchesExpectedProject: endpoint.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+    sourceHostMatchesExpectedProject: endpoint.hostname === expectedHost,
     targetIsHttps: target ? target.protocol === "https:" : false,
     targetSameOrigin: target ? target.origin === endpoint.origin : false,
     targetIsSupabaseDomain: target ? target.hostname.endsWith(".supabase.co") : false,
-    targetMatchesExpectedProject: target ? target.hostname === "gnobvyjywtqbdfeejxmf.supabase.co" : false,
+    targetMatchesExpectedProject: target ? target.hostname === expectedHost : false,
     targetPathCategory: !target ? "unknown" :
       target.pathname.startsWith("/auth/v1/") ? "auth" :
       target.pathname.startsWith("/rest/v1/") ? "rest" :
@@ -50,7 +50,7 @@ async function client(request, env, fetcher) {
     });
     if (r.status >= 300 && r.status < 400) {
       const method = init.method || "GET";
-      logPresenceRestRedirect(r, u, table, method);
+      logPresenceRestRedirect(r, u, table, method, base.hostname);
       const error = new Error("Supabase REST redirect blocked");
       error.status = r.status;
       error.code = "UPSTREAM_REDIRECT";
@@ -93,7 +93,7 @@ async function client(request, env, fetcher) {
       signal: AbortSignal.timeout(7000),
     });
     if (response.status >= 300 && response.status < 400) {
-      logPresenceRestRedirect(response, endpoint, "rpc/" + functionName, "POST");
+      logPresenceRestRedirect(response, endpoint, "rpc/" + functionName, "POST", base.hostname);
       const error = new Error("Supabase RPC redirect blocked");
       error.status = response.status;
       error.code = "UPSTREAM_REDIRECT";
@@ -299,6 +299,7 @@ async function presenceClient(request, env, fetcher) {
   let base;
   try { base = new URL(String(env.SUPABASE_URL || "").trim()); if (base.protocol !== "https:" || !key) throw new Error("config"); }
   catch { return presenceFail(503, "AUTH_NOT_CONFIGURED", "Supabase REST must use HTTPS and an anon key"); }
+  const expectedHost = base.hostname;
   async function rows(table, params = {}, init = {}) {
     const u = new URL("/rest/v1/" + table, base);
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, String(v));
@@ -321,12 +322,12 @@ async function presenceClient(request, env, fetcher) {
         : /fetch failed|network|socket|connect/.test(message) ? "connection" : "upstream";
       console.error("MEDBIOHIM_PRESENCE_REST_FETCH_ERROR", JSON.stringify({
         table, method, category,
-        sourceMatchesExpectedProject: base.hostname === "gnobvyjywtqbdfeejxmf.supabase.co",
+        sourceMatchesExpectedProject: base.hostname === expectedHost,
       }));
       throw error;
     }
     if (r.status >= 300 && r.status < 400) {
-      logPresenceRestRedirect(r, u, table, method);
+      logPresenceRestRedirect(r, u, table, method, base.hostname);
       const error = new Error("Supabase REST redirect blocked");
       error.status = r.status;
       error.code = "UPSTREAM_REDIRECT";

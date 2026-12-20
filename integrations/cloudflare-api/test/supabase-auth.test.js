@@ -10,6 +10,7 @@ function request(authorization) {
 const configured = {
   SUPABASE_URL: "https://project-id.supabase.co",
   SUPABASE_ANON_KEY: "public-anon-key-for-test-only",
+  MEDBIOHIM_APP_ORIGIN: "https://your-domain.example",
 };
 
 test("groups list uses the caller JWT, returns only active-or-null groups and preserves PHP ordering", async () => {
@@ -334,7 +335,7 @@ test("password recovery uses a fixed HTTPS callback and does not disclose accoun
   const parsed = new URL(calledUrl);
   assert.equal(parsed.origin, "https://project-id.supabase.co");
   assert.equal(parsed.pathname, "/auth/v1/recover");
-  assert.equal(parsed.searchParams.get("redirect_to"), "https://medbiohim.vercel.app/auth/callback");
+  assert.equal(parsed.searchParams.get("redirect_to"), "https://your-domain.example/auth/callback");
   assert.equal(calledInit.method, "POST");
   assert.equal(calledInit.redirect, "manual");
   assert.equal(calledInit.headers.apikey, configured.SUPABASE_ANON_KEY);
@@ -1333,7 +1334,7 @@ test("auth fetch rejects redirects safely without forwarding credentials", async
     hasLocation: true,
     sourceIsHttps: true,
     sourceIsSupabaseDomain: true,
-    sourceMatchesExpectedProject: false,
+    sourceMatchesExpectedProject: true,
     targetIsHttps: true,
     targetSameOrigin: false,
     targetIsSupabaseDomain: false,
