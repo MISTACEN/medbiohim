@@ -110,3 +110,4 @@
 | 2026-12-20 14:40 | coordinator | pack-120/У-080 влит (200 тестов), черновик Ньюмена применён (3 строки); У-080b READY | — | — | — | — |
 | 2026-12-20 14:55 | coordinator | pack-114b/MIGRATE-15 влит (план); pack-119b/MIGRATE-6 B′ влит (зеркало off, manifest→collections, черновик); MIGRATE-6b → pack-131 | — | — | — | — |
 | 2026-12-20 15:15 | coordinator | pack-130 частично (aria-controls) — доделано координатором (panelVisible), 31/31; У-139c READY | — | — | — | — |
+| 2026-12-20 15:25 | coordinator | pack-106/У-611: черновик ledger repair применён (44 строки, remote 288); У-611b READY | — | — | — | — |

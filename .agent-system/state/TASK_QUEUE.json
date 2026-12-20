@@ -764,14 +764,14 @@
    "title": "Repair миграционного леджера (remote 228 = local 228)",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-106",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-09: scripts/check-migration-ledger.mjs готов; нужен прогон с БД и решение, какой каталог эталонный (database 399 vs supabase 26)"
+   "notes": "pack-106 + координатор: docs/MIGRATION-LEDGER-2026-12-20.md (эталон database/migrations: 229/244 ledger-версий; 48 миграций с 06.12 только там; 15 supabase-only уже в ledger; 43/44 db-версий применены по 139 проверкам; 5 не применены), черновик repair ПРИМЕНЁН: 44 строки created_by=ledger-repair-2026-12-20; check-migration-ledger: remote 288, local 277, remote_only 16, local_only 5 (как ожидалось)"
   },
   {
    "id": "У-612",
@@ -2046,6 +2046,20 @@
    "source": "pack-105 20.12",
    "attempts": 0,
    "notes": "docs/A11Y-AXE-2026-12-20.md — узел на / (главная); поправить цвет/размер под ≥4.5:1 в обеих темах"
+  },
+  {
+   "id": "У-611b",
+   "title": "Ledger-хвост: перенести 16 файлов supabase-only в database/migrations, переименовать 2, решить 5 неприменённых + 3 черновика",
+   "kind": "infra",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-106 20.12",
+   "attempts": 0,
+   "notes": "docs/MIGRATION-LEDGER-2026-12-20.md §4: 20261212120000 + 15 файлов §4.2 скопировать в database/migrations; 20261016130000→20261015165138, 20261016120000→20261015164454; 5 неприменённых db (20261216140000, 02, 20261217120000, 130000, 140000) и 3 sb (20261107150000, 20261209120000, 130000); Supabase Preview не обязательный чек"
   }
  ]
 }
