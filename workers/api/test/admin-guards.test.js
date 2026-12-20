@@ -166,7 +166,9 @@ async function request(app, path, { method = "GET", token, body } = {}) {
   const response = await app.request(
     path,
     { method, headers, ...(body !== undefined ? { body: JSON.stringify(body) } : {}) },
-    {},
+    // У-464: деструктивные маршруты под fail-closed guard'ом (APP_ENV не задан =
+    // прод), а этот файл проверяет ролевую матрицу — задаём явный dev.
+    { APP_ENV: "development" },
   );
   const text = await response.text();
   let parsed = null;

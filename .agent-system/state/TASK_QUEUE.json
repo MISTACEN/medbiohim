@@ -414,14 +414,14 @@
    "title": "Деструктивные админ-действия ограничить APP_ENV != production",
    "kind": "security",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-166",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-124: docs/ADMIN-DESTRUCTIVE-GUARD-2026-12-20.md — 5 эндпоинтов (admin-attestations.ts:136 DELETE, admin-account.ts:47 sweep, admin-parity/audit.ts:112 rollback, admin-schedule/04-rollback.ts:8, 06-entry-delete.ts:43) + проект checkDestructiveAction (APP_ENV=production && ALLOW_DESTRUCTIVE_ADMIN!=1 → 403); ждёт решения владельца о включении"
+   "notes": "pack-166: lib/admin-guards.ts (fail-closed: APP_ENV dev-значение или ALLOW_DESTRUCTIVE_ADMIN=1; иначе 403 DESTRUCTIVE_ADMIN_BLOCKED) на 5 эндпоинтах (attestations DELETE, account-deletion sweep, audit rollback, schedule rollback, schedule entries DELETE); тест admin-destructive-guard 6 кейсов + admin-guards; 13/13. Прод-админу для операции выставить ALLOW_DESTRUCTIVE_ADMIN=1 в воркере"
   },
   {
    "id": "У-465",

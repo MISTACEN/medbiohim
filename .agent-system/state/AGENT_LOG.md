@@ -141,3 +141,4 @@
 | 2026-12-20 14:45 | coordinator-2 | CI: физиология — моки на content-collections (MIGRATE-15 W1) — 917f5956 | — | — | physiology 105/105, tsc 0 | — |
 | 2026-12-20 21:05 | coordinator | pack-165 (QA-77exp) DONE + physiology:krov переимпортирована | — | — | — | — |
 | 2026-12-20 21:30 | coordinator | pack-162 (MIGRATE-15 W7) DONE: гейт 23 | — | — | — | — |
+| 2026-12-20 21:40 | coordinator | pack-166 (У-464 guard) DONE | — | — | — | — |

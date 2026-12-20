@@ -127,6 +127,13 @@ export type Env = {
   APP_ENV?: string;
   APP_ORIGIN?: string;
   /**
+   * У-464: "1" разрешает деструктивные админ-действия (удаление аттестаций,
+   * sweep удаления аккаунтов, откаты версий/расписания) вне dev-окружения.
+   * Не задано/иное значение — на проде такие действия отвечают 403
+   * DESTRUCTIVE_ADMIN_BLOCKED (см. lib/admin-guards.ts).
+   */
+  ALLOW_DESTRUCTIVE_ADMIN?: string;
+  /**
    * База публичного бакета медиа (docs/architecture/STATIC-FREE-PLAN-2026-12-19.md §2):
    * `https://<project>.supabase.co/storage/v1/object/public/content-mirror`.
    * Приоритет для статики `/library/...`: MEDIA_BASE_URL → APP_ORIGIN → пусто.

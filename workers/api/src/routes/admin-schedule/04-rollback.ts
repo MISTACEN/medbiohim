@@ -1,12 +1,16 @@
 import { fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { UUID, isAdmin } from "./shared";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 
 import type { AdminScheduleRouter } from "./types";
 
 export function registerRollbackRoutes(adminSchedule: AdminScheduleRouter) {
 adminSchedule.post("/schedule/rollback/:scheduleId/:targetVersion", requireAuth, async (c) => {
   const rid = requestId();
+  // У-464: откат расписания на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   const scheduleId = String(c.req.param("scheduleId") || "");
   const targetVersion = parseInt(String(c.req.param("targetVersion") || ""), 10);
   

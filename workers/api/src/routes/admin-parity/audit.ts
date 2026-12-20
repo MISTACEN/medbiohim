@@ -2,6 +2,7 @@ import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { ADMIN_ONLY, UUID, VERSION_FIELDS, dbFor, gate, recordVersion, responseError } from "./shared";
 import { rollbackQuestionPatch } from "../../lib/question-versions";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 import type { ParityApp } from "./shared";
 
 export function registerAudit(parity: ParityApp) {
@@ -111,6 +112,9 @@ parity.get("/db/audit/:id", requireAuth, async (c) => {
 
 parity.post("/db/audit/:id/rollback", requireAuth, async (c) => {
   const rid = requestId();
+  // У-464: откат строк в БД на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   if (!(await gate(c, ADMIN_ONLY))) return c.res;
   const versionId = c.req.param("id") || "";
   if (!UUID.test(versionId)) return responseError(c, rid, 422, "VALIDATION_ERROR", "Некорректный ID версии");

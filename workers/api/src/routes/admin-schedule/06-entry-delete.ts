@@ -1,12 +1,16 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { UUID, isAdmin } from "./shared";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 
 import type { AdminScheduleRouter } from "./types";
 
 export function registerEntryDeleteRoutes(adminSchedule: AdminScheduleRouter) {
 adminSchedule.delete("/schedule/entries/:id", requireAuth, async (c) => {
   const rid = requestId(), db = c.get("supabase");
+  // У-464: отмена записи расписания на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   const entryId = String(c.req.param("id") || "");
 
   // Отмена записи расписания — только администратор (план §10).

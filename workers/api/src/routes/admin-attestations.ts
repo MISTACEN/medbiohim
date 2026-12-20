@@ -3,6 +3,7 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
+import { checkDestructiveAdmin } from "../lib/admin-guards";
 import { attestationKey, normalizeAttestation, summarizeAttestation, type Attestation } from "../lib/attestation";
 
 const adminAttestations = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
@@ -136,6 +137,9 @@ adminAttestations.put("/attestations/:subject/:slug", requireAuth, async (c) => 
 /** DELETE /admin/attestations/:subject/:slug */
 adminAttestations.delete("/attestations/:subject/:slug", requireAuth, async (c) => {
   const rid = requestId();
+  // У-464: удаление контента на проде — только с осознанным подтверждением.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   // Аттестации — общий учебный контент: удаление только администратором.
   if (!(await gate(c, ["admin"]))) return;
   const subject = c.req.param("subject") ?? "";

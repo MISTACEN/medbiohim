@@ -15,6 +15,7 @@ import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { callerRoles } from "../lib/permissions";
 import { createServiceClient } from "../lib/supabase";
 import { runAccountDeletionSweep, serviceRoleConfigured, DELETION_SWEEP_LIMIT } from "../jobs/account-deletion";
+import { checkDestructiveAdmin } from "../lib/admin-guards";
 
 const adminAccount = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -46,6 +47,9 @@ async function requireAdminRole(c: any): Promise<boolean> {
  */
 adminAccount.post("/account-deletion/sweep", requireAuth, async (c) => {
   const rid = requestId();
+  // У-464: необратимое удаление аккаунтов на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   if (!(await requireAdminRole(c))) return c.res;
 
   if (!serviceRoleConfigured(c.env)) {
