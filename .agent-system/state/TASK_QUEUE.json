@@ -2522,6 +2522,20 @@
    "source": "wave16 20.12",
    "attempts": 0,
    "notes": "pack-159: .env.example — DB_URL, SUPABASE_SERVICE_KEY, NEXT_PUBLIC_MEDIA_BASE_URL, NEXT_PUBLIC_SENTRY_DSN (плейсхолдеры, без секретов); run.mjs шаг 14 env=[\"storage\"], expect шага 13 subjects[*].shards[]; SEED-FORK.md обновлён (24-36, 101, 108-110)"
+  },
+  {
+   "id": "P-189b",
+   "title": "P-189b: гейты gemini-прокси без ключа (Vision/ai-grade/RU) и max_tokens прокси-роута — находки verify-2",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-160",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "verify-2 20.12",
+   "attempts": 1,
+   "notes": "pack-160: geminiProxyReady (trim, https кроме localhost); media.ts и ai-grade.ts видят keyless-прокси; RU-гейт по паре; route.ts body.max_tokens кламп 1..8192; proxyConfigIssue 401/403 и односторонний env; 23/23 + route 5/5, typecheck 0"
   }
  ]
 }
