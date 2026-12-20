@@ -2710,14 +2710,14 @@
    "title": "Рантайм-тест trainer-cards (count exact, range, MAX_LIST_LIMIT, q-ветка)",
    "kind": "test",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-175",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave18 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-175: workers/api/test/trainer-card-list-runtime.test.js (469 строк) — настоящий Hono-роутер + фейк PostgREST: count exact head, range, clamp limit 1..1000/offset 0..5000, q-ветка limit(1000)+JS-фильтр, source_key/is_archived, 503-ветки, 403 teacher; trainer-card*.test.js 13/13"
   },
   {
    "id": "VERIFY-8",
