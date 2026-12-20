@@ -2724,14 +2724,14 @@
    "title": "verify-8: проверка волны 17 (W7, QA-06, У-464, У-001d, У-034b, QA-77exp, FLAKE)",
    "kind": "verify",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-176",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave18 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "verify-8: волна 17 — нарушений нет; перепроверено: гейт 23, 1875/1875, qa06 5/5, contracts 30/30, guard 12/12, batch3 375/200 (30/30 в архиве), explanations 50 JSON/51 БД (51-я chem-part1-t1_2-q002 была до батчей), q77 HbF в БД, flake 7/7×2. Находки: admin-database /sql и DELETE rows без guard У-464 (→ У-464b/pack-178); дрейф названия 5-го эндпоинта в доке (поправлен)"
   },
   {
    "id": "DOCS-WAVE18",
@@ -2746,6 +2746,20 @@
    "source": "wave18 20.12",
    "attempts": 0,
    "notes": ""
+  },
+  {
+   "id": "У-464b",
+   "title": "guard У-464 на admin-database (/sql, DELETE rows) и прочие деструктивные админ-удаления",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-178",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "verify-8",
+   "attempts": 0,
+   "notes": "admin-database.ts:256 POST /:id/sql (service_role RPC admin_exec_sql), :223 DELETE /:id/rows/:table; плюс список content-CRUD delete"
   }
  ]
 }

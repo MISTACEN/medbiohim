@@ -150,3 +150,4 @@
 | 2026-12-20 22:40 | coordinator | wave18: 8 паков (У-034c, KEY-SHIFT, FINAL-AUDIT, QA-07b, У-001e, TEST-CARDS, verify-8, DOCS); очередь 192 | — | — | — | — |
 | 2026-12-20 22:55 | coordinator | pack-173 (QA-07b) DONE | — | — | — | — |
 | 2026-12-20 23:00 | coordinator | pack-175 (TEST-CARDS) DONE | — | — | — | — |
+| 2026-12-20 23:15 | coordinator | verify-8 DONE (нарушений нет); У-464b → pack-178; дрейф дока поправлен | — | — | — | — |

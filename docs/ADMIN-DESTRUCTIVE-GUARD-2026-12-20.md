@@ -7,7 +7,7 @@
 | `POST /admin/account-deletion/sweep` | `workers/api/src/routes/admin-account.ts` | Очистка аккаунтов | `requireAuth` | Очень высокий (потеря пользователей) |
 | `POST /admin/db/audit/:id/rollback` | `workers/api/src/routes/admin-parity/audit.ts` | Откат БД | `requireAuth` | Высокий (изменение состояния) |
 | `POST /admin/schedule/rollback/:scheduleId/:targetVersion` | `workers/api/src/routes/admin-schedule/04-rollback.ts` | Откат расписания | `requireAuth` | Высокий (нарушение расписания) |
-| `POST /admin/schedule/entry-delete` | `workers/api/src/routes/admin-schedule/06-entry-delete.ts` | Удаление записи | `requireAuth` | Средний |
+| `DELETE /admin/schedule/entries/:id` (в аудите звался POST /admin/schedule/entry-delete) | `workers/api/src/routes/admin-schedule/06-entry-delete.ts` | Удаление записи | `requireAuth` | Средний |
 
 ## Guard Design (Proposed)
 
