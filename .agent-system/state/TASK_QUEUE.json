@@ -3735,14 +3735,14 @@
    "title": "Разбить jobs-status.ts (601) до бюджета ≤400 и смонтировать /jobs (после pack-232)",
    "kind": "refactor",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-249",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave25 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-249: jobs-status.ts 601→50 + jobs-status/{core,registry,probes(301),collect}; worker tests 39/39, tsc 0"
   },
   {
    "id": "OS-CAT-05-GATE",
