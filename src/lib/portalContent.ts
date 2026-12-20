@@ -264,16 +264,18 @@ async function loadLegacyMcCatalog(): Promise<LegacyMcCatalogEntry[] | null> {
         })
         .sort((a, b) => a.order - b.order)
         .map(({ order: _order, ...entry }) => entry);
-      return entries.length ? entries : null;
+      return entries;
     })();
   }
   return legacyMcCatalog;
 }
 
 export async function loadMcIndex(): Promise<PortalMcIndex> {
+  // Каталог — только API (`public.tests`, `source_key=portal_mc_test:*`):
+  // статический `mc-index.json` в рантайме не читается (MIGRATE-15, Wave 2).
   const entries = await loadLegacyMcCatalog();
-  if (entries) return { tests: entries.map(({ apiId: _apiId, ...entry }) => entry) };
-  return getJson<PortalMcIndex>("/content/portals/mc-index.json");
+  if (!entries) throw new Error("Каталог тестов недоступен. Проверьте соединение и обновите страницу.");
+  return { tests: entries.map(({ apiId: _apiId, ...entry }) => entry) };
 }
 
 function mapLegacyQuestion(q: any): PortalMcQuestion | null {
@@ -327,24 +329,28 @@ function mapLegacyQuestion(q: any): PortalMcQuestion | null {
 
 export async function loadMcTest(id: string): Promise<PortalMcTest> {
   const catalog = await loadLegacyMcCatalog();
-  const entry = catalog?.find((item) => item.id === id);
+  if (!catalog) throw new Error("Каталог тестов недоступен. Проверьте соединение и обновите страницу.");
+  const entry = catalog.find((item) => item.id === id);
   if (entry) {
     const detail = await fetchTestBank(entry.apiId);
     const rows = Array.isArray(detail?.questions) ? detail.questions : [];
     const questions = rows.map(mapLegacyQuestion).filter(Boolean) as PortalMcQuestion[];
-    if (questions.length) {
-      const test = detail.test || {};
-      return {
-        id,
-        title: String(test.title || entry.title),
-        subject: String(test.subject_name || entry.subject),
-        subjectId: entry.subjectId,
-        course: test.course_number ?? null,
-        semester: test.semester ?? null,
-        questions,
-      };
-    }
+    if (!questions.length) throw new Error(`Тест «${entry.title}» недоступен. Попробуйте обновить страницу.`);
+    const test = detail.test || {};
+    return {
+      id,
+      title: String(test.title || entry.title),
+      subject: String(test.subject_name || entry.subject),
+      subjectId: entry.subjectId,
+      course: test.course_number ?? null,
+      semester: test.semester ?? null,
+      questions,
+    };
   }
+  // Банка нет в API-каталоге — это архив кафедры (mc-chem-archive-* и archivedTests):
+  // в `public.tests` он лежит без публикации `portal_mc_test:*`, поэтому API его не
+  // отдаёт, а поиск знаний ссылается на файл напрямую (`?mc=chem-archive-l1`).
+  // Запасной путь — статический файл банка; основные банки открываются только через API.
   return getJson<PortalMcTest>(`/content/portals/mc-${id}.json`);
 }
 
