@@ -274,14 +274,14 @@
    "title": "Задать GEMINI_VERCEL_PROXY_URL и SECRET",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "owner": "pack-125",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "design_batch wave1 19.12",
    "attempts": 1,
-   "notes": "план pack-08: Vercel env + wrangler secret; нужен доступ владельца; есть дефект P-189 (вызовы идут напрямую)"
+   "notes": "pack-125: P-189 — workers/api/src/lib/gemini.ts:59 жёстко зашит https://generativelanguage.googleapis.com, GEMINI_VERCEL_PROXY_URL/SECRET проверяются только в media.ts; энвы (vercel env add GEMINI_VERCEL_PROXY_URL/SECRET, workers/api/.dev.vars) — владельцу; правка кода → У-608b"
   },
   {
    "id": "У-769",
@@ -414,14 +414,14 @@
    "title": "Деструктивные админ-действия ограничить APP_ENV != production",
    "kind": "security",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "owner": "pack-124",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-01: rollback (admin-parity/audit.ts:112), SQL/строки admin-database.ts:170-275, расписание admin/schedule.ts:41,150, account sweep; нужено решение владельца (может сломать текущие админ-операции)"
+   "notes": "pack-124: docs/ADMIN-DESTRUCTIVE-GUARD-2026-12-20.md — 5 эндпоинтов (admin-attestations.ts:136 DELETE, admin-account.ts:47 sweep, admin-parity/audit.ts:112 rollback, admin-schedule/04-rollback.ts:8, 06-entry-delete.ts:43) + проект checkDestructiveAction (APP_ENV=production && ALLOW_DESTRUCTIVE_ADMIN!=1 → 403); ждёт решения владельца о включении"
   },
   {
    "id": "У-465",
