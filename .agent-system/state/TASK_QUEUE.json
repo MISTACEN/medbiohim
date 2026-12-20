@@ -1422,14 +1422,14 @@
    "title": "7 mcq гистологии без эталона",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "pack-128",
+   "status": "DONE",
+   "owner": "pack-128b",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-03: 17 из 24 закрыто (6d330ee4), остаток 7 — источника нет, банк partial:true"
+   "notes": "pack-128b + координатор: 6/7 эталонов (0231→12 месяцев, 0232→капилляры, 0236→6–7 месяце, 0238→3 недель (скан Быкова 26-27 сутки), 0239→3 месяца, 0240→3 месяцам) — оверрайды в tools/histology/build_content.py + citologiya-embriologiya.json; черновик SQL (поправлена лишняя запятая в preflight) применён: пусто 7→1, is_published не менялись (false); №20 4f46faab (0250) — источники расходятся (1,2,4,5 vs 1,2,3,5), нужна бумажная сверка → У-031b"
   },
   {
    "id": "У-034",
@@ -2088,6 +2088,20 @@
    "source": "pack-108 20.12",
    "attempts": 0,
    "notes": "docs/EXAM-ANSWERS-GAP-2026-12-20.md §2.1: кандидаты chem 31; ae4e3b26 исключён (4 шага в источнике vs 5 в вопросе)"
+  },
+  {
+   "id": "У-031b",
+   "title": "Гистология 0250 (4f46faab): эталон — источники расходятся, нужна бумажная сверка ключа",
+   "kind": "content",
+   "priority": "P3",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-128b 20.12",
+   "attempts": 0,
+   "notes": "вариант 11738472: 1,2,4,5 (с «поверхностными»); pmedpharm ФОС: 1,2,3 (с «глубокими»); вопрос в БД is_published=false"
   }
  ]
 }
