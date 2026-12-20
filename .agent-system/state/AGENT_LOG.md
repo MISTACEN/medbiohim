@@ -137,3 +137,4 @@
 | 2026-12-20 14:00 | coordinator-2 | CI: predeploy-audit — новый контракт origin прокси (H2/MIGRATE-16) — 5fff9898 | — | — | FAIL 0 WARN 1 | — |
 | 2026-12-20 20:25 | coordinator | pack-157 (QA-03/QA-10) DONE + physiology:krov-endokrin переимпортирована; волна 16 закрыта (9/9) | — | — | — | — |
 | 2026-12-20 20:40 | coordinator | wave17: 9 паков (FIX-TESTS-1, W7, У-034b, QA-06, QA-77exp, У-464, FLAKE, У-001d, verify-7); очередь 189 | — | — | — | — |
+| 2026-12-20 21:05 | coordinator | pack-165 (QA-77exp) DONE + physiology:krov переимпортирована | — | — | — | — |

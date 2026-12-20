@@ -2556,14 +2556,14 @@
    "title": "krov-endokrin q77: explanation/short про миоглобин при вопросе о фетальном гемоглобине",
    "kind": "content",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-165",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-157 наблюдение",
    "attempts": 0,
-   "notes": "public/content/physiology/krov-endokrin.json q77 explanation/short — про миоглобин, текст вопроса — HbF"
+   "notes": "pack-165: q77 explanation/short переписаны про HbF (2α+2γ, кривая влево, замена на HbA); исправлен и docs/physiology-explanations/krov-endokrin-2026-11-28.md; physiology-content 30/30; коллекция переимпортирована в прод"
   },
   {
    "id": "FIX-TESTS-1",
