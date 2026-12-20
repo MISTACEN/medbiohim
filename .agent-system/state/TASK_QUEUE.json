@@ -1436,14 +1436,14 @@
    "title": "Разборы: гистология 562 / биология 146 / химия 198 открытых + 61 рисунок",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-113",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-84 (аудит): 198 открытых = A 160 (текстовый эталон, можно писать разбор) + B 35 (варианты-рисунки, media есть у 35 в dvgmu, у 25 в chem-part1) + C 3 (3.1:48–50); explanation: chem-part1 1/187, dvgmu 28/198; 61 строка с триггером «рисунок»; несостыковки: 7 open без chem-part1, 4 chem-part1 типа mcq, сдвиг ключей в черновике; писать разборы — отдельный пак с правом записи"
+   "notes": "pack-113: партия 1 — 20 разборов группы A (1.3:1-6, 1.4:1-46, 2.1:24-28) в data/chemistry/part1-collection-2026-11.json + draft_chem_explanations.sql (40 строк, rollback); 1.4:35 — химически неоднозначен, отложен; осталось 116 группы A → У-034b; chemistry 127/127, portal-content 11/11, chemistry-part1 5/5"
   },
   {
    "id": "У-035",
@@ -2024,14 +2024,14 @@
    "title": "admin-content-extras: читать em-captions и bonus-manifest из content_collections (manifest:*) вместо site_content static_content:*",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-131",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-119b 20.12",
    "attempts": 0,
-   "notes": "workers/api/src/routes/admin-content-extras.ts:43,45; workers/api/test/admin-content-extras.test.js; до этого 2 ключа static_content нельзя удалять"
+   "notes": "pack-131: admin-content-extras.ts читает content_collections (manifest:em-captions/bonus-manifest): readCollection + readManifest, RLS→service fallback, is_published=true, 404 NOT_FOUND / 503 CONTENT_INVALID; test 8/8, typecheck 0; key в ответе теперь manifest:<slug>"
   },
   {
    "id": "У-139c",
@@ -2052,14 +2052,14 @@
    "title": "Ledger-хвост: перенести 16 файлов supabase-only в database/migrations, переименовать 2, решить 5 неприменённых + 3 черновика",
    "kind": "infra",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-135",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-106 20.12",
    "attempts": 0,
-   "notes": "docs/MIGRATION-LEDGER-2026-12-20.md §4: 20261212120000 + 15 файлов §4.2 скопировать в database/migrations; 20261016130000→20261015165138, 20261016120000→20261015164454; 5 неприменённых db (20261216140000, 02, 20261217120000, 130000, 140000) и 3 sb (20261107150000, 20261209120000, 130000); Supabase Preview не обязательный чек"
+   "notes": "pack-135: 16 файлов supabase-only скопированы в database/migrations, 2 переименованы к ledger-версиям (20261015164454/20261015165138), заглушки-маркеры и 2 дубля в supabase удалены координатором; check: remote 288 / local 293 / remote_only 0 / local_only 5"
   },
   {
    "id": "У-001b",
@@ -2136,14 +2136,14 @@
    "title": "MIGRATE-15 Wave 4: chem substances.json → src/data",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-139",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave14 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-139: public/content/chem/substances.json → src/data/chem-substances.json (байт-в-байт 142 записи), public удалён; ruNames/substanceIndex на относительный импорт (8de38457 — корневой node --test не резолвит @/); chemistry 127/127"
   },
   {
    "id": "MIGRATE-15-W5",
@@ -2178,14 +2178,14 @@
    "title": "parse_methodichka_md.py: регулярка заголовков с диапазоном номеров (**50-51. …**)",
    "kind": "bug",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-142",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave14 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-142: tools/content/parse_methodichka_md.py — HEADER_RE/match_header (**44.**, **50-51. …**, тире -/–/—, пробелы), main() под __main__, --src/--out/--dry; tools/test_parse_methodichka_md.py 7 unittest; dry: пунктов 581→785, таблиц 35→205, одиночные не изменились"
   },
   {
    "id": "DOCS-STALE-1",
@@ -2332,14 +2332,14 @@
    "title": "Проверка У-080 (explanation media) — g2-lite",
    "kind": "qa",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "verify-1 (g2-lite)",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave15 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "verify-1 (g2-lite): нарушений не найдено; allowlist explanation-media ок (схемы, //, .., < > \" ' \\ отбрасываются), dangerouslySetInnerHTML нет; test-prep 204/204, tsc 0"
   },
   {
    "id": "VERIFY-2",
@@ -2388,14 +2388,14 @@
    "title": "Проверка палитры/контраста — g2-lite",
    "kind": "qa",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "verify-5 (g2-lite)",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave15 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "verify-5 (g2-lite): нарушений не найдено; --sidebar-muted во всех темах и Sidebar:176 ок; theme-contrast+design-contract+a11y 28/28, vitest layout 29/29"
   },
   {
    "id": "VERIFY-6",
@@ -2410,6 +2410,20 @@
    "source": "wave15 20.12",
    "attempts": 0,
    "notes": ""
+  },
+  {
+   "id": "У-034b",
+   "title": "У-034 партия 2: разборы открытых химии группы A (след. ~30)",
+   "kind": "content",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-113 20.12",
+   "attempts": 0,
+   "notes": "116 открытых группы A без разбора (160 - 24 в БД - 20 партии 1); 1.4:35 отложен; группа B 35 — после нарезки"
   }
  ]
 }

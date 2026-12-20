@@ -120,3 +120,4 @@
 | 2026-12-20 17:00 | coordinator | wave14: 14 паков (133-146) запущены — У-080b, У-519b, У-611b, У-001c, У-084b, MIGRATE-15 W1-W5+W1A, parser, docs, palette A | — | — | — | живые: tokenrouter, rad-hal2, g2-lite |
 | 2026-12-20 17:10 | coordinator | pack-140/MIGRATE-15-W5 влит (гейт 69→68) | — | — | — | — |
 | 2026-12-20 17:20 | coordinator | wave15: 6 паков (147,148,150-153) на tokenrouter + 6 verify на сомнительных (g2-lite ×3, rad-hal2 ×3) | — | — | — | лимит 35 в профиле (delegation.max_concurrent_children) |
+| 2026-12-20 17:40 | coordinator | влиты: pack-113 (У-034 партия 1), 131 (MIGRATE-6b), 135 (У-611b), 139 (W4), 142 (parser); verify-1/5 чисты; CI-фикс: safeAppOrigin/тесты бота (5716880a), workflow extension (29ccec42), ruNames relative (8de38457) | — | — | — | — |
