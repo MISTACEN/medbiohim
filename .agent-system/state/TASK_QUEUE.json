@@ -1310,14 +1310,14 @@
    "title": "B-109: вопросы без эталона",
    "kind": "content",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-108",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-01: у физиологии 0 опубликованных открытых без эталона; реальный дефицит — 526 exam_questions (410 опубликовано): chem 267, histology 229, physiology 16, physics 7, history 4, biology 2; нужны источники"
+   "notes": "pack-108 + координатор: аудит 526 без эталона из 1041 exam_questions (индексация 108 JSON, 16567 пар, порог 0.95 + ручная проверка); черновик применён: 87 UPDATE answer+answer_status=known (histology 75 дословно из published-близнеца; chem 9 mc-chem-archive; biology 2 data/biology; history 1 public.questions); синхронизирован answer_status для 9 строк; прод: no_answer 520→433, no_answer_pub 408→396, mismatch 0; 433 без источника (chem 258, hist 154, physio 10, physics 7, history 3, inorg 1) → У-001b; 31 chem-кандидат 0.85–0.95 → У-001c"
   },
   {
    "id": "У-022",
@@ -2060,6 +2060,34 @@
    "source": "pack-106 20.12",
    "attempts": 0,
    "notes": "docs/MIGRATION-LEDGER-2026-12-20.md §4: 20261212120000 + 15 файлов §4.2 скопировать в database/migrations; 20261016130000→20261015165138, 20261016120000→20261015164454; 5 неприменённых db (20261216140000, 02, 20261217120000, 130000, 140000) и 3 sb (20261107150000, 20261209120000, 130000); Supabase Preview не обязательный чек"
+  },
+  {
+   "id": "У-001b",
+   "title": "433 exam_questions без эталона и источника (chem 258, hist 154, physio 10, …) — нужны источники/автор",
+   "kind": "content",
+   "priority": "P2",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-108 20.12",
+   "attempts": 0,
+   "notes": "docs/EXAM-ANSWERS-GAP-2026-12-20.md §3 полный список 433 id; лучшие совпадения <0.85"
+  },
+  {
+   "id": "У-001c",
+   "title": "31 chem exam-вопрос: кандидаты эталона 0.85–0.95 — ручная сверка (плюс ae4e3b26 — схема расходится)",
+   "kind": "content",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-108 20.12",
+   "attempts": 0,
+   "notes": "docs/EXAM-ANSWERS-GAP-2026-12-20.md §2.1: кандидаты chem 31; ae4e3b26 исключён (4 шага в источнике vs 5 в вопросе)"
   }
  ]
 }

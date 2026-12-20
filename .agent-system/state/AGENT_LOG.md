@@ -113,3 +113,4 @@
 | 2026-12-20 15:25 | coordinator | pack-106/У-611: черновик ledger repair применён (44 строки, remote 288); У-611b READY | — | — | — | — |
 | 2026-12-20 15:40 | coordinator | pack-122/B-277 + pack-109/У-022 влиты; knowledge index rebuild (--check ok) | — | — | — | — |
 | 2026-12-20 15:50 | coordinator | draft_subject_answers применён: ticket-banks biology 0 пустых, history 3; exam_questions biology 0, history 3 | — | — | — | — |
+| 2026-12-20 16:00 | coordinator | pack-108/У-001: черновик применён (87 строк), no_answer 520→433; У-001b BLOCKED, У-001c READY | — | — | — | — |
