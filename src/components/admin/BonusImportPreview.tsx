@@ -15,7 +15,9 @@ import { buildVersionedUrl } from "@/lib/build-version";
 type BonusImage = { role: string; file: string };
 type BonusItem = { exam: string; slug: string; name: string; stain?: string; images?: BonusImage[] };
 type Manifest = { preparations: BonusItem[]; totals?: { preparations?: number; files?: number; micro?: number } };
-type Card = { id?: string; preparation?: { name?: string; slug?: string } };
+type Card = { id?: string; name?: string; source_key?: string | null; preparation?: { name?: string; slug?: string } };
+// source_key бонус-карточек: histology-bonus-<slug>-NN
+const BONUS_SOURCE_KEY = /^histology-bonus-(.+?)-\d+$/;
 
 function norm(value: string): string {
   return value
@@ -63,14 +65,20 @@ export function BonusImportPreview() {
   const rows = useMemo(() => {
     const byName = new Map<string, string>();
     const bySlug = new Map<string, string>();
+    const bySourceSlug = new Map<string, string>();
     for (const card of cards) {
-      const name = String(card.preparation?.name || "");
+      // adminListTrainerCards отдаёт плоский элемент {id, name, source_key, organ, ...};
+      // preparation оставлен запасным путём для старых ответов.
+      const name = String(card.name || card.preparation?.name || "");
       const slug = String(card.preparation?.slug || "");
-      if (name) byName.set(norm(name), String(card.id || ""));
-      if (slug) bySlug.set(slug, String(card.id || ""));
+      const id = String(card.id || "");
+      if (name) byName.set(norm(name), id);
+      if (slug) bySlug.set(slug, id);
+      const sourceMatch = BONUS_SOURCE_KEY.exec(String(card.source_key || ""));
+      if (sourceMatch && id) bySourceSlug.set(sourceMatch[1], id);
     }
     return (manifest?.preparations || []).map((item) => {
-      const id = bySlug.get(item.slug) || byName.get(norm(item.name)) || null;
+      const id = bySourceSlug.get(item.slug) || bySlug.get(item.slug) || byName.get(norm(item.name)) || null;
       const images = item.images || [];
       const micro = images.filter((image) => image.role !== "label").length;
       return { ...item, images: images.length, micro, cardId: id };

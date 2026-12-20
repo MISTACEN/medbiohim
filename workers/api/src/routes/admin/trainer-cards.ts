@@ -70,13 +70,15 @@ export function registerTrainerCards(admin: AdminApp) {
 
     const subject = String(c.req.query("subject") || "histology");
     const query = String(c.req.query("q") || "").trim().toLocaleLowerCase("ru-RU");
-    const limit = Math.min(Math.max(Number(c.req.query("limit") || 20), 1), 50);
+    // 500 — чтобы превью импорта бонус-набора (и админ-выборки целиком) видело
+    // весь банк предмета, а не первые 50 карточек.
+    const limit = Math.min(Math.max(Number(c.req.query("limit") || 20) || 20, 1), 500);
     const offset = Math.max(0, Math.min(5000, Number(c.req.query("offset") || 0)));
 
     const db = createServiceClient(c.env) ?? c.get("supabase");
     const { data, error: dbError } = await db
       .from("trainer_feed_cards")
-      .select("id,preparation,mode_set,is_published,is_archived,subject_slug,trainer_card_images(id)")
+      .select("id,preparation,mode_set,is_published,is_archived,subject_slug,source_key,trainer_card_images(id)")
       .eq("subject_slug", subject)
       .order("created_at", { ascending: false })
       .limit(1000);
@@ -92,6 +94,7 @@ export function registerTrainerCards(admin: AdminApp) {
         return {
           id: String(row.id),
           name,
+          source_key: row.source_key ? String(row.source_key) : null,
           organ: text(preparation.organ, MAX_CAPTION),
           mode_set: row.mode_set || null,
           is_published: row.is_published !== false,
