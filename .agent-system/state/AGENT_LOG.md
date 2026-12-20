@@ -145,3 +145,4 @@
 | 2026-12-20 21:50 | coordinator | pack-164 (QA-06 profile 404) DONE; contracts slice fix | — | — | — | — |
 | 2026-12-20 15:09 | coordinator-2 | CI code-checks ЗЕЛЁНЫЙ: прогон 50583773349 на 26376220 — frontend/workers-api/backend success; индекс знаний пересобран после QA-77exp (--check актуален) | — | — | 7 фиксов координатора-2 | — |
 | 2026-12-20 22:00 | coordinator | verify-7 DONE: волна 16 чиста; QA-07b в бэклог | — | — | — | — |
+| 2026-12-20 22:15 | coordinator | pack-168 (У-001d batch3) DONE + применён: exam no_ans 375, chem 200 | — | — | — | — |

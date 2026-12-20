@@ -2073,7 +2073,7 @@
    "checks": [],
    "source": "pack-108 20.12",
    "attempts": 0,
-   "notes": "docs/EXAM-ANSWERS-GAP-2026-12-20.md §3 полный список 433 id; лучшие совпадения <0.85"
+   "notes": "docs/EXAM-ANSWERS-GAP-2026-12-20.md §3 полный список 433 id; лучшие совпадения <0.85 | после batch3 (применён): пустых 375, chem 200"
   },
   {
    "id": "У-001c",
@@ -2612,14 +2612,14 @@
    "title": "batch3: ~30 ответов exam_questions из архива/перекрёстных источников (черновик SQL)",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-168",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave17 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-168 + применено: 30 UPDATE (20.12 batch3) → exam no_ans 405→375, chem 230→200; 6 принятых отложены в batch4 (944485e0, c60c9624, 3bc960f7, d384e827, 2f055a60, 7d1493a2); 3 отклонены, 1 report (I-194)"
   },
   {
    "id": "VERIFY-7",
@@ -2648,6 +2648,20 @@
    "source": "verify-7",
    "attempts": 0,
    "notes": "verify-7: MinuteSessionCard.tsx:105-112 монтируется только при hub.ready — содержимое ниже сдвигается на ~122px; теста на min-h/aria-busy нет"
+  },
+  {
+   "id": "У-001e",
+   "title": "batch4: 6 отложенных принятых + следующие 0.75-кандидаты exam_questions",
+   "kind": "content",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-168",
+   "attempts": 0,
+   "notes": "6 id: 944485e0, c60c9624, 3bc960f7, d384e827, 2f055a60, 7d1493a2; дальше 0.75–0.85 архивных пар"
   }
  ]
 }
