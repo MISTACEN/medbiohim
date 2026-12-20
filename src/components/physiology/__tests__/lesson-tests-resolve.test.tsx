@@ -12,7 +12,7 @@ import PhysiologyPractice from "@/components/physiology/PhysiologyPractice";
  * пустой прогон. Здесь проверяем на реальном контенте, что срез собирается.
  */
 
-const CONTENT = path.resolve(process.cwd(), "public", "content", "physiology");
+const CONTENT = path.resolve(process.cwd(), "seeds", "content", "physiology");
 
 function readJson(name: string) {
   return JSON.parse(readFileSync(path.join(CONTENT, `${name}.json`), "utf-8"));

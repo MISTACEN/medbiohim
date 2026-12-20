@@ -1,7 +1,7 @@
 """Сопоставление фото-вопросов гистологии с картинками препаратов из лекций.
 
 Вопросы «Какой препарат изображён на фотографии?» потеряли картинку при
-переносе. Картинки есть в `public/content/portals/lectures-hist.json` —
+переносе. Картинки есть в `seeds/content/portals/lectures-hist.json` —
 внутри HTML `<img src alt>` с подписями вида «Препарат: спинномозговой
 ганглий». Скрипт строит карту «подпись → файл» и печатает, какие вопросы
 можно оживить, не угадывая.
@@ -9,7 +9,7 @@
 import json, re, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-lectures = json.loads((ROOT / "public/content/portals/lectures-hist.json").read_text(encoding="utf-8"))
+lectures = json.loads((ROOT / "seeds/content/portals/lectures-hist.json").read_text(encoding="utf-8"))
 
 def norm(text: str) -> str:
     text = text.lower().replace("ё", "е")

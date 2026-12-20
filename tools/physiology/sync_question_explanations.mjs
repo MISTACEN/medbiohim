@@ -4,7 +4,7 @@
  * В таблице public.questions у предмета «Физиология» 2078 mcq, а explanation
  * заполнен лишь у 185 — и текст там старой версии. В репозитории разбор есть
  * у всех 2273 тестов. Скрипт дословно сопоставляет вопросы по тексту и
- * записывает explanation из `public/content/physiology/*.json`.
+ * записывает explanation из `seeds/content/physiology/*.json`.
  *
  * Сопоставление: нормализация (нижний регистр, ё→е, без пунктуации) плюс
  * вариант без пробелов — в БД часть текстов импортирована с разрывами слов
@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const CONTENT = path.join(REPO, "public", "content", "physiology");
+const CONTENT = path.join(REPO, "seeds", "content", "physiology");
 const APPLY = process.argv.includes("--apply");
 const LIMIT = Number((process.argv.find((a) => a.startsWith("--limit=")) || "").slice(8)) || 0;
 

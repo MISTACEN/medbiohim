@@ -118,7 +118,7 @@ export function hasConflict(raw) {
 
 /** Опубликованные банки химии, где у вопроса есть пригодный ключ. */
 export async function loadPublished(root = ROOT) {
-  const dir = path.join(root, "public/content/portals");
+  const dir = path.join(root, "seeds/content/portals");
   const files = (await readdir(dir)).filter((name) => /^mc-chem.*\.json$/.test(name));
   const banks = [];
   for (const name of files) {
@@ -137,7 +137,7 @@ export async function loadPublished(root = ROOT) {
           : null;
       if (!answer) continue;
       banks.push({
-        file: `public/content/portals/${name}`,
+        file: `seeds/content/portals/${name}`,
         id: question.id ?? null,
         text: question.text ?? "",
         options: question.options ?? [],
@@ -318,7 +318,7 @@ export async function buildGaps(root = ROOT) {
     sources: [
       SOURCE_FILE,
       "data/chemistry/import/manifest.json",
-      "public/content/portals/mc-chem*.json (сверка ключей)",
+      "seeds/content/portals/mc-chem*.json (сверка ключей)",
     ],
     rule_missing_key: "kind=mcq и issue «ключ словами» (29 = skippedUnkeyed в manifest.json)",
     rule_match_gap:

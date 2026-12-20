@@ -4,7 +4,7 @@
  * MIGRATE-15 Wave 3: индекс читается только через API —
  * `/api/v1/knowledge/manifest` и `/api/v1/knowledge/:subject/:section`
  * (таблица `knowledge_shards`, наполняет
- * `tools/knowledge/import_knowledge_db.mjs`). Статика `public/content/knowledge/**`
+ * `tools/knowledge/import_knowledge_db.mjs`). Статика `seeds/content/knowledge/**`
  * клиентом больше не читается (она остаётся источником сборки индекса).
  *
  * Клиент держит разобранные шарды в памяти на время сессии: страница предмета

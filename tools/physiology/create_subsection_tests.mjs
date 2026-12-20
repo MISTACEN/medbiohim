@@ -25,7 +25,7 @@ function readEnv() {
   return env;
 }
 
-const contentDir = path.join(ROOT, "public", "content", "physiology");
+const contentDir = path.join(ROOT, "seeds", "content", "physiology");
 const files = fs.readdirSync(contentDir).filter((f) => f.endsWith(".json") && f !== "index.json");
 
 function rangesFor(bank) {

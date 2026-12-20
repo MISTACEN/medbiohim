@@ -2,7 +2,7 @@
 // статических JSON в site_content, чтобы страница плана читала недели из БД и
 // правка плана не требовала деплоя.
 //
-// Источник — уже выровненные по расписанию файлы public/content/chem/*.json
+// Источник — уже выровненные по расписанию файлы seeds/content/chem/*.json
 // (после tools/chem/sync_stand_plans.mjs). Плоские списки lectures/practicals/
 // labs превращаются в weeks: одна запись = одно занятие, поэтому страница
 // показывает их тем же нормализатором, что и планы из API.
@@ -18,9 +18,9 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const DRY = process.argv.includes("--dry");
 
 const PLANS = [
-  { slug: "optics", file: "public/content/chem/plan-optics-2025-2026.json" },
-  { slug: "probability", file: "public/content/chem/plan-probability-2025-2026.json" },
-  { slug: "informatics", file: "public/content/chem/plan-informatics-2025-2026.json" },
+  { slug: "optics", file: "seeds/content/chem/plan-optics-2025-2026.json" },
+  { slug: "probability", file: "seeds/content/chem/plan-probability-2025-2026.json" },
+  { slug: "informatics", file: "seeds/content/chem/plan-informatics-2025-2026.json" },
 ];
 
 function loadEnv() {

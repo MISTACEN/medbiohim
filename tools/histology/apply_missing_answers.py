@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Применение дословных эталонов к public/content/histology/*.json.
+"""Применение дословных эталонов к seeds/content/histology/*.json.
 
 По умолчанию — dry-run: показывает, что было бы записано, ничего не меняя.
 С `--apply` пишет JSON и кладёт резервные копии в .tmp/histology-answers/backup-<UTC>/.
@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-CONTENT = REPO / "public" / "content" / "histology"
+CONTENT = REPO / "seeds" / "content" / "histology"
 DEFAULT_CANDIDATES = REPO / ".tmp" / "histology-answers" / "candidates.json"
 
 

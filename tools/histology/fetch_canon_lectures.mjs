@@ -1,5 +1,5 @@
 // Выгрузка канонических лекций гистологии (hist-00…hist-08) из Supabase
-// в markdown-исходники public/content/lectures/histology/<id>.md.
+// в markdown-исходники seeds/content/lectures/histology/<id>.md.
 //
 // Режим строго read-only: два SELECT (схема таблицы + строки), никаких записей.
 //
@@ -15,7 +15,7 @@ import pg from "pg";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = path.resolve(
   REPO,
-  (process.argv.find((a) => a.startsWith("--out=")) || "--out=public/content/lectures/histology").slice("--out=".length),
+  (process.argv.find((a) => a.startsWith("--out=")) || "--out=seeds/content/lectures/histology").slice("--out=".length),
 );
 
 function loadEnv() {

@@ -8,7 +8,7 @@
 Часть схем в типографском PDF пустая (белый прямоугольник) — они берутся из
 DOC-версии методички, сконвертированной LibreOffice (REGION).
 
-Выход: public/content/physiology/images/*.png (белые поля обрезаны).
+Выход: seeds/content/physiology/images/*.png (белые поля обрезаны).
 """
 import os
 import sys
@@ -17,7 +17,7 @@ import pymupdf as fitz
 from PIL import Image, ImageChops
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUTDIR = os.path.join(REPO, "public", "content", "physiology", "images")
+OUTDIR = os.path.join(REPO, "seeds", "content", "physiology", "images")
 PDFDIR = r"C:\Users\MISTACEN\Desktop\вуз\06_Физиология\Учебники и атласы"
 DOCPDF = os.path.join(os.environ["TEMP"], "phys", "pdf")
 

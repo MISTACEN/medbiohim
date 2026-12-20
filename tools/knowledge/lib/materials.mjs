@@ -1,5 +1,5 @@
 /**
- * Материалы -> чанки (`public/content/knowledge-src/materials/<subject>.json`).
+ * Материалы -> чанки (`seeds/content/knowledge-src/materials/<subject>.json`).
  *
  * Корпус собирает другой инструмент (`tools/knowledge-src/extract_materials.mjs`)
  * из `public.materials.content_html`. Здесь только чтение: заголовок страницы +
@@ -15,7 +15,7 @@ import path from "node:path";
 
 import { MAX_CHUNK, splitLongBlock } from "./text.mjs";
 
-export const MATERIALS_DIR = "public/content/knowledge-src/materials";
+export const MATERIALS_DIR = "seeds/content/knowledge-src/materials";
 export const MATERIAL_KIND = "material";
 
 function listMaterialFiles(repo) {

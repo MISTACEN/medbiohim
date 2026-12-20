@@ -32,7 +32,7 @@ def main() -> int:
     parsed = [q for theme in book["themes"] for q in theme["questions"] if "см. таблицу" not in q["answer"]]
 
     import glob
-    banks = sorted(glob.glob("public/content/portals/mc-organic-part1-*.json"))
+    banks = sorted(glob.glob("seeds/content/portals/mc-organic-part1-*.json"))
     total_filled = 0
     for path in banks:
         data = json.load(open(path, encoding="utf-8"))

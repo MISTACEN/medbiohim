@@ -1,4 +1,4 @@
-// Этап 2: импорт архивных билетных банков (public/content/portals/ticket-banks)
+// Этап 2: импорт архивных билетных банков (seeds/content/portals/ticket-banks)
 // в Supabase questions. Дедупликация через source_key = legacy_qbs:<slug>:<id>
 // и уникальный индекс questions_subject_source_key_uq.
 //
@@ -54,7 +54,7 @@ async function connectWithRetry(retries = 4) {
 
 (async () => {
   loadEnv();
-  const dir = path.join(REPO, "public", "content", "portals", "ticket-banks");
+  const dir = path.join(REPO, "seeds", "content", "portals", "ticket-banks");
 
   // Пулы Supabase иногда рвут соединение: повторяем идемпотентный проход,
   // пока вставляется хотя бы одна строка.

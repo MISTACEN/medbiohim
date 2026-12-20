@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "public" / "content" / "physiology"
+OUT = ROOT / "seeds" / "content" / "physiology"
 
 FIXES = [
     # (файл, начало вопроса, было, стало, обоснование)

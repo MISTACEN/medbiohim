@@ -16,7 +16,7 @@ import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const KEY = "subject_plan:organic_chemistry";
-const STATIC_PLAN = path.join(REPO, "public", "content", "chem", "plan-organic-2025-2026.json");
+const STATIC_PLAN = path.join(REPO, "seeds", "content", "chem", "plan-organic-2025-2026.json");
 const DRY = process.argv.includes("--dry");
 const LECTURE_SLOT = "10:40";
 const PRACTICE_SLOT = "12:50";
@@ -163,7 +163,7 @@ if (DRY) {
   await client.query(`update public.site_content set payload = $2, updated_at = now() where key = $1`, [KEY, nextPayload]);
   await client.query("commit");
   if (nextStatic !== rawStatic) fs.writeFileSync(STATIC_PLAN, nextStatic, "utf8");
-  console.log("план обновлён: site_content + public/content/chem/plan-organic-2025-2026.json");
+  console.log("план обновлён: site_content + seeds/content/chem/plan-organic-2025-2026.json");
 }
 
 await client.end();

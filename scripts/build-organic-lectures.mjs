@@ -12,7 +12,7 @@
  *     на страницу, текстового слоя нет и нужен OCR;
  *  3. убирает повторяющиеся колонтитулы и склеивает переносы слов;
  *  4. режет текст на разделы по заголовкам («ГЛАВА 3», «3.2. Алкены»);
- *  5. пишет лекции в public/content/portals/lectures-chem-organic.json.
+ *  5. пишет лекции в seeds/content/portals/lectures-chem-organic.json.
  *
  * Запуск:
  *   node scripts/build-organic-lectures.mjs scripts/organic-lectures.config.json
@@ -29,7 +29,7 @@ if (!CFG) {
   process.exit(2);
 }
 
-const TARGET = "public/content/portals/lectures-chem-organic.json";
+const TARGET = "seeds/content/portals/lectures-chem-organic.json";
 const MIN_CHARS_PER_PAGE = 400;
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

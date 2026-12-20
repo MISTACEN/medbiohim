@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Собирает авторские лекции по органической химии (курс МБХ-201) в
- * public/content/portals/lectures-chem-organic.json.
+ * seeds/content/portals/lectures-chem-organic.json.
  *
  * Контент — модули scripts/organic-lectures/org-*.mjs
  * (export const LECTURE = { id, title, part, topic, blocks }).
@@ -18,7 +18,7 @@ import path from "node:path";
 import url from "node:url";
 
 const DIR = path.join(path.dirname(url.fileURLToPath(import.meta.url)), "organic-lectures");
-const TARGET = "public/content/portals/lectures-chem-organic.json";
+const TARGET = "seeds/content/portals/lectures-chem-organic.json";
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function render(blocks) {

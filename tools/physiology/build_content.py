@@ -4,8 +4,8 @@
 Source files are committed under public/library/physiology (the same files the
 site offers for download).  The script normalises them into
 
-    public/content/physiology/<slug>.json
-    public/content/physiology/index.json
+    seeds/content/physiology/<slug>.json
+    seeds/content/physiology/index.json
 
 Structure per manual: sections -> lessons -> self-study questions, practical
 work, situational tasks, reference notes; plus question banks whose answers are
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "public" / "library" / "physiology"
-OUT = ROOT / "public" / "content" / "physiology"
+OUT = ROOT / "seeds" / "content" / "physiology"
 
 MANUALS = [
     {

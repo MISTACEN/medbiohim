@@ -1,5 +1,5 @@
 /**
- * Загрузка статического контентного JSON из public/content.
+ * Загрузка статического контентного JSON из seeds/content.
  *
  * Канон для histologyContent / physiologyContent / portalContent
  * (раньше fetch no-cache копировался в каждом).

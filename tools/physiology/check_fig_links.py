@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-LECTURES = REPO / "public" / "content" / "lectures"
+LECTURES = REPO / "seeds" / "content" / "lectures"
 PUBLIC = REPO / "public"
 
 IMG_FENCE = re.compile(r"```image\s*\n(.*?)\n```", re.S)

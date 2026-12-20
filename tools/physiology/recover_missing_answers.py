@@ -22,7 +22,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 LIB = REPO / "public" / "library" / "physiology"
-CONTENT = REPO / "public" / "content" / "physiology"
+CONTENT = REPO / "seeds" / "content" / "physiology"
 CHECK_ONLY = "--check" in sys.argv
 
 TOKEN_RE = re.compile(r"\d{1,2}(?:\s*,\s*\d)*\.?")

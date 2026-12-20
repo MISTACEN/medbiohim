@@ -2,7 +2,7 @@
 /**
  * Корпус «Материалов» для knowledge-src (отдельно от tools/knowledge — там индекс лекций).
  *
- *   node tools/knowledge-src/extract_materials.mjs            # пересобрать public/content/knowledge-src/materials
+ *   node tools/knowledge-src/extract_materials.mjs            # пересобрать seeds/content/knowledge-src/materials
  *   node tools/knowledge-src/extract_materials.mjs --check    # сравнить с диском, ничего не писать (exit 1 при расхождении)
  *   node tools/knowledge-src/extract_materials.mjs --stats    # только отчёт по строкам БД, без записи
  *
@@ -22,7 +22,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUT_DIR = path.join(REPO, "public", "content", "knowledge-src", "materials");
+const OUT_DIR = path.join(REPO, "seeds", "content", "knowledge-src", "materials");
 const ENV_FILE = path.join(REPO, ".env.local");
 
 export const MIN_CHARS = 100;

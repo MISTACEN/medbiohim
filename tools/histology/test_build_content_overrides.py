@@ -1,6 +1,6 @@
 """Тесты применения восстановленных ключей (ANSWER_OVERRIDES) в build_content.py.
 
-Прогон на РЕАЛЬНОМ JSON (public/content/histology/citologiya-embriologiya.json):
+Прогон на РЕАЛЬНОМ JSON (seeds/content/histology/citologiya-embriologiya.json):
 ключи должны ставиться по нормализованному тексту вопроса и держаться после
 любой перенумерации/дедупликации пересборки. Запуск:
     python -m unittest tools/histology/test_build_content_overrides.py
@@ -16,7 +16,7 @@ sys.path.insert(0, str(REPO / "tools" / "histology"))
 
 import build_content as bc  # noqa: E402
 
-REAL_JSON = REPO / "public" / "content" / "histology" / "citologiya-embriologiya.json"
+REAL_JSON = REPO / "seeds" / "content" / "histology" / "citologiya-embriologiya.json"
 BANK_TITLE = "Цитология: тесты закрытого типа"
 EXPECTED = {
     "содержимое клетки отделено от внешней среды или соседних клеток": "4",

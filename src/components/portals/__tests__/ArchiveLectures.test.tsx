@@ -11,7 +11,7 @@ import ArchiveLectures from "../ArchiveLectures";
  */
 
 const readPortal = (name: string) =>
-  readFileSync(resolve(__dirname, "../../../../public/content/portals", name), "utf8");
+  readFileSync(resolve(__dirname, "../../../../seeds/content/portals", name), "utf8");
 
 describe("ArchiveLectures (реальный контент)", () => {
   beforeEach(() => {

@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "physiology");
+const DIR = path.join(REPO, "seeds", "content", "physiology");
 const DRY = process.argv.includes("--dry");
 const CHECK = process.argv.includes("--check");
 const PHYSIOLOGY_SUBJECT = "6957e370-029e-4a9d-a6d2-fedf645328a9";

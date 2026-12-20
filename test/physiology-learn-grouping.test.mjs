@@ -5,7 +5,7 @@ import test from "node:test";
 /**
  * Раскладка тестовых банков физиологии по занятиям.
  *
- * Источник данных — те же JSON, что грузит сайт: `public/content/physiology/*.json`.
+ * Источник данных — те же JSON, что грузит сайт: `seeds/content/physiology/*.json`.
  * Инварианты:
  *  - подразделы банка делят его вопросы подряд, без дыр и перекрытий;
  *  - сумма подразделов равна числу вопросов банка;
@@ -14,7 +14,7 @@ import test from "node:test";
  */
 
 const ROOT = new URL("../", import.meta.url);
-const CONTENT = new URL("public/content/physiology/", ROOT);
+const CONTENT = new URL("seeds/content/physiology/", ROOT);
 
 /** Методички, в которых раскладка по занятиям обязательна. */
 const SLUGS = ["krov-endokrin", "pishchevarenie-obmen", "sensornye-vnd", "cns"];

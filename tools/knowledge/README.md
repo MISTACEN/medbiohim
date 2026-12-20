@@ -1,6 +1,6 @@
 # Индекс знаний по материалам сайта
 
-Собирает `public/content/knowledge/**` — чанки лекций, эталонов коллоквиума,
+Собирает `seeds/content/knowledge/**` — чанки лекций, эталонов коллоквиума,
 портальных банков и материалов, разложенные по шардам разделов предмета.
 Спека: `docs/KNOWLEDGE-INDEX.md`. Читает индекс `src/lib/knowledge/*`
 (типы — `src/lib/knowledge/types.ts`).
@@ -21,11 +21,11 @@ npm run test:knowledge                         # тесты инструмент
 
 | Что | Путь | Как режется |
 |---|---|---|
-| Лекции | `public/content/lectures/<subject>/**.md` (63 файла) | абзацы/заголовки, чанк 600–1200 знаков |
+| Лекции | `seeds/content/lectures/<subject>/**.md` (63 файла) | абзацы/заголовки, чанк 600–1200 знаков |
 | Эталоны коллоквиума | `docs/physiology-explanations/*.md` (7 файлов) | по вопросу; длинный вопрос — на части |
 | Те же эталоны в DOCX | `docs/physiology-explanations/*.docx` (8 файлов) | абзацы; дубли `.md` не повторяются |
-| Порталы | `public/content/portals/**/*.json` (80 файлов с `ticket-banks/`) | вопрос/билет/рецепт — чанк; HTML — текст, потом 600–1200 |
-| Материалы | `public/content/knowledge-src/materials/*.json` (если собран) | страница материала, чанк 600–1200 |
+| Порталы | `seeds/content/portals/**/*.json` (80 файлов с `ticket-banks/`) | вопрос/билет/рецепт — чанк; HTML — текст, потом 600–1200 |
+| Материалы | `seeds/content/knowledge-src/materials/*.json` (если собран) | страница материала, чанк 600–1200 |
 
 Ничего не дописывается и не пересказывается: текст чанка — кусок файла.
 
@@ -131,7 +131,7 @@ DOCX — это ZIP, поэтому читается без зависимост
 ## Что не индексируется
 
 Пишется в `manifest.notIndexed` и в отчёт: картинки порталов
-(`public/content/portals/figures/`), оглавления банков (`mc-index.json`,
+(`seeds/content/portals/figures/`), оглавления банков (`mc-index.json`,
 `ticket-banks/index.json` — только id и названия), любые не-markdown файлы в
 лекциях, DOCX, дословно повторяющие `.md` (титул и оглавление — не знание).
 PDF без текстового слоя в источниках нет.

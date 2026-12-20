@@ -24,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 TXT = os.path.join(os.environ.get("TEMP", "/tmp"), "phys", "txt")
-SITE = REPO / "public" / "content" / "physiology"
+SITE = REPO / "seeds" / "content" / "physiology"
 JOURNAL = REPO / "data" / "physiology" / "manuals-2026-11-28" / "lesson-line-fixes.txt"
 
 MANUALS = {

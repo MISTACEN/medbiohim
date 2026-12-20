@@ -10,7 +10,7 @@ import path from "node:path";
  * Гейт сверяет список фенсов в рендере, в реальных лекциях и в протоколе.
  */
 const ROOT = path.resolve(import.meta.dirname, "..");
-const LECTURES = path.join(ROOT, "public/content/lectures");
+const LECTURES = path.join(ROOT, "seeds/content/lectures");
 
 async function walk(dir) {
   const out = [];

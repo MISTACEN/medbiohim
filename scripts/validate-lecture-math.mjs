@@ -9,11 +9,11 @@ import fs from "node:fs";
 import katex from "katex";
 
 const FILES = [
-  "public/content/portals/lectures-chem.json",
-  "public/content/portals/lectures-chem-organic.json",
-  "public/content/portals/lectures-bio.json",
-  "public/content/portals/lectures-math.json",
-  "public/content/portals/lectures-phys.json",
+  "seeds/content/portals/lectures-chem.json",
+  "seeds/content/portals/lectures-chem-organic.json",
+  "seeds/content/portals/lectures-bio.json",
+  "seeds/content/portals/lectures-math.json",
+  "seeds/content/portals/lectures-phys.json",
 ];
 
 let total = 0;

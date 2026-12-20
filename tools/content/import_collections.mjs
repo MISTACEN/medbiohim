@@ -17,38 +17,38 @@ const onlyArg = process.argv.find((a) => a.startsWith("--only="));
 const ONLY = onlyArg ? onlyArg.slice(7) : "";
 
 const SOURCES = [
-  "public/content/portals/hoba-theory.json",
-  "public/content/portals/hoba-practical.json",
-  "public/content/portals/hoba-tasks.json",
-  "public/content/portals/hoba-extra.json",
-  "public/content/portals/chem-sdf.json",
-  "public/content/portals/latin-recipes.json",
-  "public/content/portals/parasitology-tests.json",
-  "public/content/physiology/index.json",
-  "public/content/physiology/cns.json",
-  "public/content/physiology/dyhanie-vydelenie.json",
-  "public/content/physiology/krov-endokrin.json",
-  "public/content/physiology/pishchevarenie-obmen.json",
-  "public/content/physiology/sensornye-vnd.json",
-  "public/content/physiology/serdce-sosudistaya.json",
-  "public/content/physiology/vozbudimye-sistemy.json",
-  "public/content/physiology/plan-semester3-2026-2027.json",
-  "public/content/physiology/tickets.json",
-  "public/content/physiology/exam-questions-2026-12-04.json",
-  "public/content/histology/index.json",
-  "public/content/histology/plan-semester3-2026-2027.json",
-  "public/content/histology/citologiya-embriologiya.json",
-  "public/content/histology/obschaya-gistologiya.json",
-  "public/content/histology/chastnaya-gistologiya.json",
-  "public/content/histology/preparation-guides-part2.json",
-  "public/content/histology/preparation-structures-new.json",
-  "public/content/study/electronograms.json",
-  "public/content/study/nerve-electronograms.json",
-  "public/content/library-media.json",
+  "seeds/content/portals/hoba-theory.json",
+  "seeds/content/portals/hoba-practical.json",
+  "seeds/content/portals/hoba-tasks.json",
+  "seeds/content/portals/hoba-extra.json",
+  "seeds/content/portals/chem-sdf.json",
+  "seeds/content/portals/latin-recipes.json",
+  "seeds/content/portals/parasitology-tests.json",
+  "seeds/content/physiology/index.json",
+  "seeds/content/physiology/cns.json",
+  "seeds/content/physiology/dyhanie-vydelenie.json",
+  "seeds/content/physiology/krov-endokrin.json",
+  "seeds/content/physiology/pishchevarenie-obmen.json",
+  "seeds/content/physiology/sensornye-vnd.json",
+  "seeds/content/physiology/serdce-sosudistaya.json",
+  "seeds/content/physiology/vozbudimye-sistemy.json",
+  "seeds/content/physiology/plan-semester3-2026-2027.json",
+  "seeds/content/physiology/tickets.json",
+  "seeds/content/physiology/exam-questions-2026-12-04.json",
+  "seeds/content/histology/index.json",
+  "seeds/content/histology/plan-semester3-2026-2027.json",
+  "seeds/content/histology/citologiya-embriologiya.json",
+  "seeds/content/histology/obschaya-gistologiya.json",
+  "seeds/content/histology/chastnaya-gistologiya.json",
+  "seeds/content/histology/preparation-guides-part2.json",
+  "seeds/content/histology/preparation-structures-new.json",
+  "seeds/content/study/electronograms.json",
+  "seeds/content/study/nerve-electronograms.json",
+  "seeds/content/library-media.json",
   // MIGRATE-6/B′: манифесты админки (раньше читались из site_content
   // static_content:* маршрутом admin-content-extras) — теперь обычные наборы.
-  "public/content/em-captions.json",
-  "public/content/bonus-manifest.json",
+  "seeds/content/em-captions.json",
+  "seeds/content/bonus-manifest.json",
   "src/data/chemical-elements.json",
   "src/data/preparations-exam-list-2026-11.json",
   "src/data/embryology-self-work.json",
@@ -56,17 +56,17 @@ const SOURCES = [
   "src/data/physiology-colloquium-test-map.json",
 ];
 
-for (const file of fs.readdirSync(path.join(REPO, "public/content/portals")).sort()) {
-  if (file.startsWith("lectures-") && file.endsWith(".json")) SOURCES.push(`public/content/portals/${file}`);
+for (const file of fs.readdirSync(path.join(REPO, "seeds/content/portals")).sort()) {
+  if (file.startsWith("lectures-") && file.endsWith(".json")) SOURCES.push(`seeds/content/portals/${file}`);
 }
-for (const file of fs.readdirSync(path.join(REPO, "public/content/portals/ticket-banks")).sort()) {
-  if (file.endsWith(".json") && file !== "index.json") SOURCES.push(`public/content/portals/ticket-banks/${file}`);
+for (const file of fs.readdirSync(path.join(REPO, "seeds/content/portals/ticket-banks")).sort()) {
+  if (file.endsWith(".json") && file !== "index.json") SOURCES.push(`seeds/content/portals/ticket-banks/${file}`);
 }
-for (const file of fs.readdirSync(path.join(REPO, "public/content/physiology/digests")).sort()) {
-  if (file.endsWith(".json")) SOURCES.push(`public/content/physiology/digests/${file}`);
+for (const file of fs.readdirSync(path.join(REPO, "seeds/content/physiology/digests")).sort()) {
+  if (file.endsWith(".json")) SOURCES.push(`seeds/content/physiology/digests/${file}`);
 }
-for (const file of fs.readdirSync(path.join(REPO, "public/content/physiology/attestations")).sort()) {
-  if (file.endsWith(".json")) SOURCES.push(`public/content/physiology/attestations/${file}`);
+for (const file of fs.readdirSync(path.join(REPO, "seeds/content/physiology/attestations")).sort()) {
+  if (file.endsWith(".json")) SOURCES.push(`seeds/content/physiology/attestations/${file}`);
 }
 for (const file of fs.readdirSync(path.join(REPO, "src/data")).sort()) {
   if (file.startsWith("physiology-colloquium-") && file.endsWith(".json")) {
@@ -112,16 +112,16 @@ function kindFor(rel) {
 
 function collectionKey(rel) {
   // MIGRATE-6/B′: манифесты админки — один документ одной коллекцией.
-  if (rel === "public/content/em-captions.json") return "manifest:em-captions";
-  if (rel === "public/content/bonus-manifest.json") return "manifest:bonus-manifest";
-  if (rel.startsWith("public/content/portals/lectures-")) return `lecture-set:${path.basename(rel, ".json").replace(/^lectures-/, "")}`;
-  if (rel.startsWith("public/content/portals/ticket-banks/")) return `ticket-bank:${path.basename(rel, ".json")}`;
-  if (rel.startsWith("public/content/portals/")) return `portal:${path.basename(rel, ".json")}`;
-  if (rel.startsWith("public/content/physiology/")) return `physiology:${rel.slice("public/content/physiology/".length, -5).replace(/\//g, ":")}`;
-  if (rel.startsWith("public/content/histology/")) return `histology:${path.basename(rel, ".json")}`;
+  if (rel === "seeds/content/em-captions.json") return "manifest:em-captions";
+  if (rel === "seeds/content/bonus-manifest.json") return "manifest:bonus-manifest";
+  if (rel.startsWith("seeds/content/portals/lectures-")) return `lecture-set:${path.basename(rel, ".json").replace(/^lectures-/, "")}`;
+  if (rel.startsWith("seeds/content/portals/ticket-banks/")) return `ticket-bank:${path.basename(rel, ".json")}`;
+  if (rel.startsWith("seeds/content/portals/")) return `portal:${path.basename(rel, ".json")}`;
+  if (rel.startsWith("seeds/content/physiology/")) return `physiology:${rel.slice("seeds/content/physiology/".length, -5).replace(/\//g, ":")}`;
+  if (rel.startsWith("seeds/content/histology/")) return `histology:${path.basename(rel, ".json")}`;
   if (rel.startsWith("src/data/")) return `src-data:${path.basename(rel, ".json")}`;
-  if (rel.startsWith("public/content/study/")) return `study:${path.basename(rel, ".json")}`;
-  if (rel === "public/content/library-media.json") return "study:library-media";
+  if (rel.startsWith("seeds/content/study/")) return `study:${path.basename(rel, ".json")}`;
+  if (rel === "seeds/content/library-media.json") return "study:library-media";
   return `other:${slug(rel)}`;
 }
 
@@ -177,7 +177,7 @@ function buildCollections() {
     // Манифесты админки храним одним документом: маршруту нужен весь объект
     // (files[] + matching[] / preparations[]), а не разобранные элементы.
     const wholeDoc =
-      rel === "public/content/em-captions.json" || rel === "public/content/bonus-manifest.json";
+      rel === "seeds/content/em-captions.json" || rel === "seeds/content/bonus-manifest.json";
     const { items, rest } = wholeDoc ? { items: [data], rest: {} } : extractItems(data);
     const seen = new Set();
     const rows = items.map((item, index) => ({

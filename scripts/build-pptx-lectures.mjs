@@ -2,7 +2,7 @@
 /**
  * PPTX → HTML-лекции для портала: слайды → секции (заголовок + текст + картинки).
  *
- * Картинки из ppt/media копируются в public/content/lectures-assets/<id>/ и
+ * Картинки из ppt/media копируются в seeds/content/lectures-assets/<id>/ и
  * вставляются после текста слайда. Форматы EMF/WMF браузер не показывает — пропускаются.
  *
  *   node scripts/build-pptx-lectures.mjs <config.json> <target.json>
@@ -19,7 +19,7 @@ if (!CFG_PATH || !TARGET) {
   console.error("usage: node build-pptx-lectures.mjs <config.json> <target.json>");
   process.exit(2);
 }
-const ASSETS_DIR = "public/content/lectures-assets";
+const ASSETS_DIR = "seeds/content/lectures-assets";
 const BAD_IMAGE_EXT = new Set([".emf", ".wmf"]);
 
 const escapeHtml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

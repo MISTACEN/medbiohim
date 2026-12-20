@@ -1,7 +1,7 @@
 /**
  * Проверки HTML-извлечения и сборки корпуса «Материалов».
  * Сеть и БД не нужны: buildCorpus работает на синтетических строках,
- * проверка артефакта читает public/content/knowledge-src/materials.
+ * проверка артефакта читает seeds/content/knowledge-src/materials.
  */
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ import {
 } from "../extract_materials.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const OUT = path.join(REPO, "public", "content", "knowledge-src", "materials");
+const OUT = path.join(REPO, "seeds", "content", "knowledge-src", "materials");
 
 test("htmlToText снимает теги, сохраняет абзацы и ячейки таблиц", () => {
   const html =

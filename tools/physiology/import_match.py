@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "public" / "content" / "physiology" / "krov-endokrin.json"
+OUT = ROOT / "seeds" / "content" / "physiology" / "krov-endokrin.json"
 SRC = Path(os.environ.get("TEMP", "/tmp")) / "phys" / "txt" / "src_Физ.крови-эндМБХ_22.txt"
 BANK_TITLE = "Итоговый тест по физиологии желез внутренней секреции"
 REPORT = ROOT / "data" / "physiology" / "manuals-2026-11-28" / "match-import.txt"

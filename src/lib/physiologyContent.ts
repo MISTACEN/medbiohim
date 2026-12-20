@@ -1,5 +1,5 @@
 /** Static physiology practice content, generated from the department manuals
- *  by tools/physiology/build_content.py into public/content/physiology. */
+ *  by tools/physiology/build_content.py into seeds/content/physiology. */
 
 import { loadCollection } from "./collectionContent";
 

@@ -4,7 +4,7 @@
  *   node tools/knowledge/import_knowledge_db.mjs --dry    # по умолчанию: только отчёт
  *   node tools/knowledge/import_knowledge_db.mjs --apply  # записать upsert-ом
  *
- * Читает public/content/knowledge/manifest.json и все шарды из refs манифеста
+ * Читает seeds/content/knowledge/manifest.json и все шарды из refs манифеста
  * (файлы вне манифеста не импортируются — их клиент всё равно не запросит).
  * Манифест хранится отдельной строкой subject='_manifest', section='_manifest'.
  * Соединение — как в tools/chem/seed_attestations.mjs: pg + DB_URL из .env.local.
@@ -16,7 +16,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const KNOWLEDGE_DIR = path.join(REPO, "public", "content", "knowledge");
+const KNOWLEDGE_DIR = path.join(REPO, "seeds", "content", "knowledge");
 const MANIFEST_ROW = { subject: "_manifest", section: "_manifest", shard: "manifest.json" };
 
 const DRY = process.argv.includes("--dry") || !process.argv.includes("--apply");

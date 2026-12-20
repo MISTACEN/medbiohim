@@ -2,16 +2,16 @@
 /**
  * Сборка индекса знаний по материалам сайта (спека — docs/KNOWLEDGE-INDEX.md).
  *
- *   node tools/knowledge/build_index.mjs            # пересобрать public/content/knowledge
+ *   node tools/knowledge/build_index.mjs            # пересобрать seeds/content/knowledge
  *   node tools/knowledge/build_index.mjs --check     # сравнить с диском, ничего не писать (exit 1 при расхождении)
  *   node tools/knowledge/build_index.mjs --stats     # только отчёт по текущим источникам, без записи
  *
  * Источники — только существующий текст:
- *   public/content/lectures/<subject>/**.md          (frontmatter + markdown лекции)
+ *   seeds/content/lectures/<subject>/**.md          (frontmatter + markdown лекции)
  *   docs/physiology-explanations/*.md                (эталоны коллоквиума по вопросам)
  *   docs/physiology-explanations/*.docx              (тот же эталон; дубли .md не повторяем)
- *   public/content/portals/ (рекурсивно, *.json)     (вопросы с ответами, билеты, шпаргалки, конспекты)
- *   public/content/knowledge-src/materials/*.json    (страницы материалов, если корпус собран)
+ *   seeds/content/portals/ (рекурсивно, *.json)     (вопросы с ответами, билеты, шпаргалки, конспекты)
+ *   seeds/content/knowledge-src/materials/*.json    (страницы материалов, если корпус собран)
  * Ничего не дописываем: чанк — это кусок файла, а не пересказ.
  *
  * Идемпотентность: в манифесте лежат sha256 входов, порядок обхода и сериализация
@@ -49,7 +49,7 @@ import { PORTALS_DIR, buildPortals, portalSectionTitle } from "./lib/portals.mjs
 import { SHARD_LIMIT_BYTES, dedupeChunks, packShard, serializeShard } from "./lib/pack.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUT_DIR = path.join(REPO, "public", "content", "knowledge");
+const OUT_DIR = path.join(REPO, "seeds", "content", "knowledge");
 const MANIFEST_FILE = "manifest.json";
 const SUBJECT_ORDER = [
   "physiology",
@@ -294,7 +294,7 @@ function serializeManifest(manifest) {
 
 /**
  * Собирает все выходные файлы в памяти. Ничего не пишет.
- * `files` — Map<путь относительно public/content/knowledge, текст>.
+ * `files` — Map<путь относительно seeds/content/knowledge, текст>.
  */
 export function buildIndex() {
   const manifestInputs = {};
@@ -489,7 +489,7 @@ function writeOutputs(files) {
   }
   // Удаляем шарды, которых больше нет в манифесте (раздел переименован/удалён).
   const expected = new Set(files.keys());
-  const stale = listFiles("public/content/knowledge").map((file) => file.replace("public/content/knowledge/", ""));
+  const stale = listFiles("seeds/content/knowledge").map((file) => file.replace("seeds/content/knowledge/", ""));
   for (const rel of stale) {
     if (expected.has(rel)) continue;
     if (!rel.endsWith(".json")) continue;
@@ -512,7 +512,7 @@ function checkOutputs(files) {
       problems.push(`устарел: ${rel} (${disk.length} -> ${text.length} знаков)`);
     }
   }
-  for (const rel of listFiles("public/content/knowledge").map((file) => file.replace("public/content/knowledge/", ""))) {
+  for (const rel of listFiles("seeds/content/knowledge").map((file) => file.replace("seeds/content/knowledge/", ""))) {
     if (!expected.has(rel) && rel.endsWith(".json")) problems.push(`лишний файл: ${rel}`);
   }
   if (problems.length) {
@@ -630,7 +630,7 @@ function main(argv) {
 
   writeOutputs(result.files);
   console.log("");
-  console.log(`Записано в public/content/knowledge: ${result.files.size} файлов`);
+  console.log(`Записано в seeds/content/knowledge: ${result.files.size} файлов`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -1,4 +1,4 @@
-// Сверка вопросов банка физиологии с содержимым public/content/physiology.
+// Сверка вопросов банка физиологии с содержимым seeds/content/physiology.
 //
 // Зачем: импорт (tools/portals/import_physiology_questions.mjs) пишет
 // `on conflict … do nothing`, поэтому правки вариантов и эталонов в JSON на
@@ -27,7 +27,7 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "physiology");
+const DIR = path.join(REPO, "seeds", "content", "physiology");
 const OUT = path.join(REPO, "data", "physiology", "manuals-2026-11-28", "question-sync-plan.json");
 const APPLY = process.argv.includes("--apply");
 const PHYSIOLOGY_SUBJECT = "6957e370-029e-4a9d-a6d2-fedf645328a9";

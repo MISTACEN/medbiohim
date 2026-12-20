@@ -1,5 +1,5 @@
 /** Статический контент легаси-порталов (ХОБА, паразитология, legacy MC-тесты),
- *  импортированный tools/portals/import_portals.py в public/content/portals. */
+ *  импортированный tools/portals/import_portals.py в seeds/content/portals. */
 
 export type PortalHobaTheoryItem = {
   id: number;
@@ -149,12 +149,12 @@ export function legacyPortalConfig(slug?: string | null): LegacyPortalConfig | n
  * вместо того чтобы оставлять студента в легаси-ленте (все вопросы одной
  * простыней, «Проверить» только после ответа на всё).
  *
- * Факт (read-only SELECT по прод-БД 2026-12-10: `tests.is_published = true`,
- * `questions.is_published = true and questions.archived_at is null`):
- *   chemistry_organic_physical — 43 банка / 1841 вопрос,
- *   physiology — 72 / 3306,
- *   histology — 42 / 1174,
- *   biology — 2 / 428.
+ * Факт (read-only SELECT по прод-БД 2026-12-21, `tests.is_published = true`,
+ * см. `docs/CATALOG-CURRICULUM-AUDIT-2026-12-21.md` §5 п.6):
+ *   chemistry_organic_physical — 100 банков,
+ *   physiology — 78,
+ *   histology — 46,
+ *   biology — 8.
  * У `math` и `математический_анализ` в БД ровно один опубликованный банк
  * `full:legacy_qbs:*` — тот же посевной плейсхолдер, что и у физики, истории
  * и неорганики (там он вообще не опубликован). Тематических тестов по ним
@@ -164,11 +164,13 @@ export function legacyPortalConfig(slug?: string | null): LegacyPortalConfig | n
  * сюда и убрать из LEGACY_TEST_FEEDS.
  */
 export const SUBJECTS_WITH_DB_TESTS: Record<string, number> = {
-  chemistry_organic_physical: 43,
-  organic_chemistry: 43,
-  physiology: 72,
-  histology: 42,
-  biology: 2,
+  // CURR-API-UI: числа синхронизированы с прод-БД (read-only SELECT 2026-12-21,
+  // tests.is_published=true): было 43/72/42/2, стало 100/78/46/8.
+  chemistry_organic_physical: 100,
+  organic_chemistry: 100,
+  physiology: 78,
+  histology: 46,
+  biology: 8,
 };
 
 /** Сколько банков лежит в сильном движке (`null` — у предмета их нет). */

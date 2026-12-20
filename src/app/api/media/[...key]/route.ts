@@ -9,7 +9,7 @@ import { NextRequest } from "next/server";
  * Безопасность: ключи только из allowlist — набора `study:library-media`
  * из `content_collections` (его читает воркер API тем же токеном, что пришёл
  * с запросом: Authorization или HttpOnly-кука mb_at). Файл
- * `public/content/library-media.json` остаётся только сидом импортёра.
+ * `seeds/content/library-media.json` остаётся только сидом импортёра.
  * Произвольные ключи бакета и листинг недоступны. Ключи бакета в браузер
  * не попадают: подписание целиком на сервере.
  */

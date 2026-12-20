@@ -26,7 +26,7 @@ const norm = (t) => String(t || "").toLowerCase().replace(/ё/g, "е").replace(/
 const repoItems = { mcq: new Map(), open: new Map() };
 const perTopic = {};
 for (const topic of TOPICS) {
-  const m = JSON.parse(fs.readFileSync(path.join(REPO, "public/content/physiology", `${topic}.json`), "utf8"));
+  const m = JSON.parse(fs.readFileSync(path.join(REPO, "seeds/content/physiology", `${topic}.json`), "utf8"));
   const counts = { mcq: 0, open: 0 };
   for (const lesson of m.lessons) {
     for (const group of lesson.tests || []) {

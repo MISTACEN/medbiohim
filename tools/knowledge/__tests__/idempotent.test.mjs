@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { buildIndex } from "../build_index.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const OUT = path.join(REPO, "public", "content", "knowledge");
+const OUT = path.join(REPO, "seeds", "content", "knowledge");
 
 const fingerprint = (files) =>
   createHash("sha256")
@@ -30,11 +30,11 @@ test("манифест хранит sha256 входов, а не отметку 
   // 63 лекции + 7 эталонов .md + DOCX + JSON порталов (с ticket-banks) + материалы.
   assert.ok(entries.length >= 150, `ожидалось не меньше 150 входов, получено ${entries.length}`);
   for (const required of [
-    "public/content/lectures/physiology/lec-75da7a3c6a354eed.md",
+    "seeds/content/lectures/physiology/lec-75da7a3c6a354eed.md",
     "docs/physiology-explanations/cns-2026-11-28.md",
     "docs/physiology-explanations/cns-2026-11-28-v2.docx",
-    "public/content/portals/mc-physiology-physio-blood.json",
-    "public/content/portals/ticket-banks/physiology.json",
+    "seeds/content/portals/mc-physiology-physio-blood.json",
+    "seeds/content/portals/ticket-banks/physiology.json",
   ]) {
     assert.ok(manifest.inputs[required], `в манифесте нет входа: ${required}`);
   }

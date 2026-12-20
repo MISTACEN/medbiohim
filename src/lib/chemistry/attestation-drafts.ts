@@ -3,7 +3,7 @@
  *
  * Модуль без импортов из React/Next: чистая валидация JSON-черновиков
  * (`data/chemistry/drafts/kr-*.json`) перед вставкой в
- * `public/content/chem/attestations/kr-*.json`. Проверяет форму карточки,
+ * `seeds/content/chem/attestations/kr-*.json`. Проверяет форму карточки,
  * код умения O1–O11 и что все токены `{{eff:…}}` указывают на существующие
  * эффекты — чтобы черновик нельзя было вставить с битой разметкой.
  */
@@ -81,8 +81,8 @@ export function validateAttestationDraft(raw: unknown): DraftValidation {
       }
     }
   }
-  if (!draft.target_file || !/^public\/content\/chem\/attestations\/kr-[234]\.json$/.test(String(draft.target_file))) {
-    errors.push("target_file: ожидается public/content/chem/attestations/kr-2|3|4.json");
+  if (!draft.target_file || !/^seeds\/content\/chem\/attestations\/kr-[234]\.json$/.test(String(draft.target_file))) {
+    errors.push("target_file: ожидается seeds/content/chem/attestations/kr-2|3|4.json");
   }
   if (!draft.stage_id || !/^kr[234]-(?:theory|tasks|check)$/.test(String(draft.stage_id))) {
     errors.push("stage_id: ожидается kr2|3|4-tasks|check|theory");

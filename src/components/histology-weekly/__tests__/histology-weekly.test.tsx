@@ -15,7 +15,7 @@ import { HistologyWeeklyTests } from "../HistologyWeeklyTests";
 const loadCollection = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/collectionContent", () => ({ loadCollection }));
 
-/** Тот же формат, что у public/content/histology/tests-by-week.json. */
+/** Тот же формат, что у seeds/content/histology/tests-by-week.json. */
 const FIXTURE: HistologyWeeklySet = {
   title: "Гистология — тесты по занятиям плана (18 недель, семестр 3)",
   semester: 3,
@@ -123,7 +123,7 @@ describe("histology-weekly — проверка ответов и нормали
 
   it("реальный файл проекта: 18 занятий, 668 вопросов, у каждого вопроса есть эталон", () => {
     const raw = JSON.parse(
-      readFileSync(resolve(process.cwd(), "public/content/histology/tests-by-week.json"), "utf-8"),
+      readFileSync(resolve(process.cwd(), "seeds/content/histology/tests-by-week.json"), "utf-8"),
     );
     const set = normalizeHistologyWeekly(raw);
     expect(set.weeks).toHaveLength(18);

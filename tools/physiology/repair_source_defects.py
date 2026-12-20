@@ -20,7 +20,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-CONTENT = ROOT / "public" / "content" / "physiology"
+CONTENT = ROOT / "seeds" / "content" / "physiology"
 
 LATIN = str.maketrans("aecopxykmtHBKOPCTAMXE", "аесорхукмтНВКОРСТАМХЕ")
 

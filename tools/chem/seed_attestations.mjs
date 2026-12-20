@@ -1,7 +1,7 @@
 // Сидирование аттестаций предмета: по умолчанию organic_chemistry (КР 1–4 и зачёт),
 // также physiology (--subject=physiology).
 //
-// Payload-файлы лежат в public/content/<subject>/attestations/*.json и повторяют
+// Payload-файлы лежат в seeds/content/<subject>/attestations/*.json и повторяют
 // форму Attestation из workers/api/src/lib/attestation.ts. Скрипт пишет их в
 // site_content по ключу attestation:<subject_slug>:<slug> — ровно то, что
 // читают GET /attestations/:subject/:slug и карточка «Аттестации» предмета.
@@ -25,13 +25,13 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 
 const SUBJECTS = {
   organic_chemistry: {
-    dir: path.join(REPO, "public", "content", "chem", "attestations"),
-    plan: path.join(REPO, "public", "content", "chem", "plan-organic-2025-2026.json"),
+    dir: path.join(REPO, "seeds", "content", "chem", "attestations"),
+    plan: path.join(REPO, "seeds", "content", "chem", "plan-organic-2025-2026.json"),
     effects: path.join(REPO, "src", "lib", "chemistry", "effects.ts"),
   },
   physiology: {
-    dir: path.join(REPO, "public", "content", "physiology", "attestations"),
-    plan: path.join(REPO, "public", "content", "physiology", "plan-semester3-2026-2027.json"),
+    dir: path.join(REPO, "seeds", "content", "physiology", "attestations"),
+    plan: path.join(REPO, "seeds", "content", "physiology", "plan-semester3-2026-2027.json"),
   },
 };
 const DEFAULT_SUBJECT = "organic_chemistry";

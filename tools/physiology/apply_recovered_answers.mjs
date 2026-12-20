@@ -1,6 +1,6 @@
 // Применение восстановленных эталонов к таблице questions в Supabase.
 //
-// Источник — JSON методичек (public/content/physiology/*.json): ответ хранится
+// Источник — JSON методичек (seeds/content/physiology/*.json): ответ хранится
 // номером варианта (1-базный, несколько — через запятую). В БД эталон пишется
 // читаемой строкой «Верный ответ: 2) текст; 4) текст» — её разбирает
 // question-format.js при проверке ответа.
@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "physiology");
+const DIR = path.join(REPO, "seeds", "content", "physiology");
 const DRY = process.argv.includes("--dry");
 const ONLY = (process.argv.find((a) => a.startsWith("--only=")) || "").slice("--only=".length);
 

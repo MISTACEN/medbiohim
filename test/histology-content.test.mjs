@@ -4,7 +4,7 @@ import path from "node:path";
 import test from "node:test";
 
 const ROOT = new URL("../", import.meta.url);
-const CONTENT = new URL("public/content/histology/", ROOT);
+const CONTENT = new URL("seeds/content/histology/", ROOT);
 // Корень исходных документов кафедры (то же значение, что в
 // tools/histology/build_content.py; переопределяется HISTOLOGY_SOURCES).
 // Исходники переехали в архив «вуз/01_Гистология» (плоская структура),

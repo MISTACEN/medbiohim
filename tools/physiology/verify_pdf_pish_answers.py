@@ -27,7 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 TXT = os.path.join(os.environ.get("TEMP", "/tmp"), "phys", "txt")
 OUTDIR = os.path.join(REPO, "data", "physiology", "manuals-2026-11-28")
-SITE = os.path.join(REPO, "public", "content", "physiology")
+SITE = os.path.join(REPO, "seeds", "content", "physiology")
 
 PDF = ("C:/Users/MISTACEN/Desktop/вуз/06_Физиология/Учебники и атласы/"
        "Пищ.обмен toМБХ22.pdf")

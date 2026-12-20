@@ -2,7 +2,7 @@
  * MIGRATE-6b: служебные манифесты админки — из `content_collections`
  * (`manifest:*`), а не из `site_content` (`static_content:*`).
  *
- * `public/content/em-captions.json` и `public/content/bonus-manifest.json` —
+ * `seeds/content/em-captions.json` и `seeds/content/bonus-manifest.json` —
  * входные файлы двух админских экранов («Подписи электронограмм» и
  * «Бонус-набор»). MIGRATE-5 читал их копию из `site_content` по ключам
  * `static_content:*`, куда их клало зеркало `tools/content/mirror_static_content.mjs`.

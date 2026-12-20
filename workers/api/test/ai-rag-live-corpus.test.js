@@ -6,10 +6,10 @@ import { MIN_RELEVANCE, selectLectureExcerpts } from "../src/lib/lecture-rag.ts"
 
 /**
  * Живая проверка на настоящих лекциях проекта: корпус читается из
- * `public/content/lectures/<предмет>/*.md`, вопросы — те, что студент задаёт
+ * `seeds/content/lectures/<предмет>/*.md`, вопросы — те, что студент задаёт
  * тьютору по теме занятия.
  */
-const LECTURES = new URL("../../../public/content/lectures/", import.meta.url);
+const LECTURES = new URL("../../../seeds/content/lectures/", import.meta.url);
 
 async function loadSubject(subject) {
   const dir = new URL(`${subject}/`, LECTURES);

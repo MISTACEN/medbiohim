@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Аудит архивного контента порталов (public/content/portals/*.json).
+ * Аудит архивного контента порталов (seeds/content/portals/*.json).
  *
  * Ищет то, что уже ломалось при интеграции старого портала course/:
  *   - легаси-разметку (navbar, модалки входа, кнопки, <script>, inline-обработчики);
@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const DIR = "public/content/portals";
+const DIR = "seeds/content/portals";
 const NEEDLES = [
   ["<script", "встроенный скрипт (не исполняется через innerHTML)"],
   ['class="navbar"', "легаси-навбар"],

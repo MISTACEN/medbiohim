@@ -18,7 +18,7 @@ import { normalizeLectureTitle } from "@/shared/lectures/lecture-title";
 type PortalLecture = { id?: string; title?: string };
 
 const readPortal = (name: string) =>
-  readFileSync(resolve(__dirname, "../../../../public/content/portals", name), "utf8");
+  readFileSync(resolve(__dirname, "../../../../seeds/content/portals", name), "utf8");
 
 const readLectures = (name: string): PortalLecture[] => {
   const parsed = JSON.parse(readPortal(name)) as { items?: PortalLecture[] } | PortalLecture[];

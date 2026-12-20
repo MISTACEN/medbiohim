@@ -23,7 +23,7 @@ import {
 } from "../lib/text.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const LECTURES = path.join(REPO, "public", "content", "lectures");
+const LECTURES = path.join(REPO, "seeds", "content", "lectures");
 
 function lectureFiles() {
   const out = [];
@@ -39,7 +39,7 @@ function lectureFiles() {
 
 test("склейка чанков восстанавливает текст каждой лекции", () => {
   const files = lectureFiles();
-  assert.equal(files.length, 69, "в public/content/lectures ожидается 69 лекций");
+  assert.equal(files.length, 69, "в seeds/content/lectures ожидается 69 лекций");
 
   for (const file of files) {
     const raw = readFileSync(file, "utf8");

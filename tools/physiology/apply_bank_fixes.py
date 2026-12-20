@@ -48,7 +48,7 @@ EXPL = {
 }
 
 def load_src(fname, path):
-    d = json.load(open(os.path.join(ROOT, "public/content/physiology", fname), encoding="utf-8"))
+    d = json.load(open(os.path.join(ROOT, "seeds/content/physiology", fname), encoding="utf-8"))
     for k in path:
         d = d[k]
     return d

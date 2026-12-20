@@ -9,7 +9,7 @@
 //   http(s)/data/blob — внешние адреса, не трогаем.
 //
 // Что делает (--dry по умолчанию, только чтение):
-//   1. Сканирует локальные JSON (public/content/**/*.json, src/data/*.json) и БД
+//   1. Сканирует локальные JSON (seeds/content/**/*.json, src/data/*.json) и БД
 //      (questions.media, site_content, content_collection_items.data): значения
 //      целиком (`"url": "/content/…"`) и встроенные ссылки (HTML src=, markdown
 //      ![](/…), {"url": "/…"} в markdown-блоках лекций).
@@ -224,7 +224,7 @@ function listFilesRecursive(dir, base = dir) {
 }
 
 const LOCAL_SOURCES = [
-  { id: "local:public/content", dir: path.join(REPO, "public", "content"), match: (f) => f.endsWith(".json") },
+  { id: "local:seeds/content", dir: path.join(REPO, "seeds", "content"), match: (f) => f.endsWith(".json") },
   { id: "local:src/data", dir: path.join(REPO, "src", "data"), match: (f) => f.endsWith(".json") },
 ];
 const DB_SOURCES = [

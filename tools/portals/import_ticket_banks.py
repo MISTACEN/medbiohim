@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Конвертация билетных банков questions_by_subject в статические банки
-public/content/portals/ticket-banks (канонические slug предметов сайта).
+seeds/content/portals/ticket-banks (канонические slug предметов сайта).
 
 Источник: <workspace>/на сайт/public_html/data/questions_by_subject
 Запуск: python tools/portals/import_ticket_banks.py [src_dir]
@@ -11,7 +11,7 @@ import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(REPO, "public", "content", "portals", "ticket-banks")
+OUT = os.path.join(REPO, "seeds", "content", "portals", "ticket-banks")
 DEFAULT_SRC = os.path.join(os.path.dirname(REPO), "на сайт", "public_html", "data", "questions_by_subject")
 
 MOJIBAKE = re.compile(r"[\u2500-\u25ff]")
@@ -96,7 +96,7 @@ def main():
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"banks": index}, f, ensure_ascii=False, indent=1)
     total = sum(b["count"] for b in index)
-    print(f"\nГотово: {total} вопросов → public/content/portals/ticket-banks/")
+    print(f"\nГотово: {total} вопросов → seeds/content/portals/ticket-banks/")
 
 if __name__ == "__main__":
     main()

@@ -5,7 +5,7 @@
   1) разбирает markdown методичек в блоки заданий (тема, номер, страница, текст,
      варианты, картинки);
   2) выгружает действующие вопросы химии из БД (public.questions, активная строка
-     предмета) и портальные банки public/content/portals/mc-*.json;
+     предмета) и портальные банки seeds/content/portals/mc-*.json;
   3) сверяет по номеру в теме и по тексту: что перенесено, чего нет, где дубли;
   4) пишет рабочие файлы для импортёра и отчёт для владельца.
 
@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 MD_DIR = os.path.join(ROOT, "docs", "methodichki")
 LIB = "metodichka-1-zadaniya"       # ДВГМУ, «Теоретические основы органической химии»
 WORK = "metodichka-2-uprazhneniya"  # Минаева/Пронкина, «Задачи и упражнения»
-PORTALS = os.path.join(ROOT, "public", "content", "portals")
+PORTALS = os.path.join(ROOT, "seeds", "content", "portals")
 FIG_DIR = os.path.join(PORTALS, "figures", "chem-p1")
 DEFAULT_OUT = os.path.join(ROOT, "data", "chemistry", "methodichki-2026-12-09")
 

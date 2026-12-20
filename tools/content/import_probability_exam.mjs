@@ -4,7 +4,7 @@
  * статистике (2025, 2 курс МБХ) → public.exam_questions.
  *
  * Данные — фото кафедрального листа, расшифрованы дословно и лежат в
- * public/content/probability/exam-2025.json. Скрипт идемпотентен: совпадение
+ * seeds/content/probability/exam-2025.json. Скрипт идемпотентен: совпадение
  * ищется по (subject_slug, source, sort_order) и по точному тексту, повторный
  * прогон не плодит дублей.
  *
@@ -16,7 +16,7 @@ import path from "node:path";
 import pg from "pg";
 
 const apply = process.argv.includes("--apply");
-const FILE = "public/content/probability/exam-2025.json";
+const FILE = "seeds/content/probability/exam-2025.json";
 const data = JSON.parse(fs.readFileSync(FILE, "utf8"));
 
 const env = fs.readFileSync(".env.local", "utf8");

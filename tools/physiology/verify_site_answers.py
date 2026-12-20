@@ -2,7 +2,7 @@
 """Сверка эталонных ответов методичек с банками тестов на сайте.
 
 Методички (DOC/DOCX -> txt) содержат таблицы «№ — ответ». Сайт хранит те же
-задания в public/content/physiology/*.json (banks[].questions[].answer либо
+задания в seeds/content/physiology/*.json (banks[].questions[].answer либо
 lessons[].tests[].questions[].answer). Скрипт разбирает таблицы ответов,
 склеивает страничные обрывы и сравнивает по номерам.
 
@@ -16,7 +16,7 @@ import sys
 
 TXT = os.path.join(os.environ.get("TEMP", "/tmp"), "phys", "txt")
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SITE = os.path.join(REPO, "public", "content", "physiology")
+SITE = os.path.join(REPO, "seeds", "content", "physiology")
 OUTDIR = os.path.join(REPO, "data", "physiology", "manuals-2026-11-28")
 
 MANUALS = {

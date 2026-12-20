@@ -8,7 +8,7 @@
  *     «Коротко» ≤ 300), 4–7 keyPoints, простое объяснение;
  *   - источник разбора (файл docs/physiology-explanations) существует, раздел назван;
  *   - лекции вопроса (и тем) — реальные id из каталога лекций (front matter
- *     public/content/lectures, ссылки в knowledge-корпусе, план семестра);
+ *     seeds/content/lectures, ссылки в knowledge-корпусе, план семестра);
  *   - методичка раздела лежит в public/library/physiology;
  *   - карта тестов банка закрывает темы раздела.
  *
@@ -106,7 +106,7 @@ async function walkJson(dir) {
 /** Каталог лекций: id из front matter md, из knowledge-ссылок /lectures/<id> и из плана семестра. */
 async function buildLectureCatalog() {
   const catalog = new Map();
-  const lectureDir = path.join(ROOT, "public/content/lectures/physiology");
+  const lectureDir = path.join(ROOT, "seeds/content/lectures/physiology");
   for (const name of await readdir(lectureDir)) {
     if (!name.endsWith(".md")) continue;
     const text = await readFile(path.join(lectureDir, name), "utf8");
@@ -119,7 +119,7 @@ async function buildLectureCatalog() {
     }
     if (fields.id) catalog.set(fields.id, { title: fields.title || "", source: name });
   }
-  for (const file of await walkJson("public/content/knowledge")) {
+  for (const file of await walkJson("seeds/content/knowledge")) {
     let parsed;
     try {
       parsed = JSON.parse(await readFile(file, "utf8"));
@@ -133,7 +133,7 @@ async function buildLectureCatalog() {
     }
   }
   try {
-    const plan = JSON.parse(await readFile(path.join(ROOT, "public/content/physiology/plan-semester3-2026-2027.json"), "utf8"));
+    const plan = JSON.parse(await readFile(path.join(ROOT, "seeds/content/physiology/plan-semester3-2026-2027.json"), "utf8"));
     for (const lecture of Array.isArray(plan?.lectures) ? plan.lectures : []) {
       const id = lecture?.lecture_id || lecture?.lectureId;
       if (id && !catalog.has(id)) catalog.set(id, { title: String(lecture?.title || ""), source: "plan" });
@@ -282,7 +282,7 @@ async function main() {
     `# Аудит полной подготовки по коллоквиумам физиологии — ${today}`,
     "",
     "Скрипт: `tools/ops/colloquium-prep-audit.mjs` (данные `src/data/physiology-colloquium*.json`,",
-    "эталоны `docs/physiology-explanations/*.md`, лекции `public/content/lectures/physiology`,",
+    "эталоны `docs/physiology-explanations/*.md`, лекции `seeds/content/lectures/physiology`,",
     "методички `public/library/physiology`, карта тестов `physiology-colloquium-test-map.json`).",
     "",
     "| Раздел | Тем | Вопросов | Задач | Тестов | Вопросов с лекциями | Источник найден | Дефектов |",

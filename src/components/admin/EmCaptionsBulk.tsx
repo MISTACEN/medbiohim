@@ -6,7 +6,7 @@
  * Источник — манифест `manifest:em-captions` из `content_collections` через
  * API (`GET /api/v1/admin/content/em-captions`, маршрут
  * `workers/api/src/routes/admin-content-extras.ts`). 28 docx из архива,
- * сверены с банком 1:1. Статика `public/content/em-captions.json` в рантайме
+ * сверены с банком 1:1. Статика `seeds/content/em-captions.json` в рантайме
  * больше не читается (MIGRATE-15). Показывает снимок карточки, что лежит в
  * ней сейчас, что предлагает архив, и пишет изменения только по кнопке.
  * Раньше это делал скрипт `sync-em-captions` из терминала; теперь — в
@@ -210,7 +210,7 @@ export function EmCaptionsBulk() {
           type="button"
           onClick={() => void applyChanged()}
           disabled={!changed.length || applying}
-          className="rounded-xl bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-xl bg-[var(--primary-solid)] px-3 py-1.5 text-sm font-semibold text-[var(--on-primary)] disabled:opacity-50"
         >
           {applying ? "Записываю…" : `Применить изменения (${changed.length})`}
         </button>
@@ -284,7 +284,7 @@ export function EmCaptionsBulk() {
                 <button
                   type="button"
                   onClick={() => addCaption(row.cardId)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:border-indigo-300 hover:text-indigo-600"
+                  className="inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:border-indigo-300 hover:text-[var(--primary)]"
                 >
                   <Plus className="h-3 w-3" /> Добавить строку
                 </button>

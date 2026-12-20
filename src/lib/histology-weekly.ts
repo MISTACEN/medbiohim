@@ -1,10 +1,10 @@
 /**
  * «Тесты по занятиям» гистологии (У-042b).
  *
- * Источник — `public/content/histology/tests-by-week.json` (генератор
+ * Источник — `seeds/content/histology/tests-by-week.json` (генератор
  * `data/histology/build-tests-by-week.py`): 18 занятий семестра 3, в каждом —
  * вопросы банков гистологии с эталоном. Набор читается как учебная коллекция
- * (`histology:tests-by-week`), а если её нет в БД — статикой из `public/content`
+ * (`histology:tests-by-week`), а если её нет в БД — статикой из `seeds/content`
  * (тот же путь, что у `citologiya-embriologiya.json` в StudyTrainer).
  *
  * Здесь только загрузка, типизация и проверка ответов; разметка — в

@@ -217,11 +217,11 @@ for (const plan of [histologyPlan, physiologyPlan]) {
 }
 console.log(DRY ? "dry-run: план не записан" : "планы обновлены");
 
-// 4. Статические планы кафедр (public/content/...), которые рисует ChemPlan:
+// 4. Статические планы кафедр (seeds/content/...), которые рисует ChemPlan:
 //    им тоже нужен lecture_id, иначе кнопка «Открыть лекцию» не появится.
 //    Файлы правим текстом, чтобы не переформатировать весь JSON.
 function patchStaticPlan(relativePath, transform) {
-  const file = path.join(REPO, "public", "content", relativePath);
+  const file = path.join(REPO, "seeds", "content", relativePath);
   const before = fs.readFileSync(file, "utf8");
   const after = transform(before);
   if (!DRY) fs.writeFileSync(file, after);

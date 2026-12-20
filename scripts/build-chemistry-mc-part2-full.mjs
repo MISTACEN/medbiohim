@@ -17,7 +17,7 @@ if (!SRC) {
   process.exit(2);
 }
 
-const OUT_DIR = "public/content/portals";
+const OUT_DIR = "seeds/content/portals";
 const INDEX_PATH = path.join(OUT_DIR, "mc-index.json");
 const src = JSON.parse(fs.readFileSync(SRC, "utf8"));
 const index = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8"));

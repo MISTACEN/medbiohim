@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Собирает лабораторные по органике в public/content/portals/lectures-chem.json.
+ * Собирает лабораторные по органике в seeds/content/portals/lectures-chem.json.
  * Контент — scripts/chem-labs.content.mjs, формулы уходят в KaTeX через $$…$$.
  */
 import fs from "node:fs";
 import { LABS } from "./chem-labs.content.mjs";
 
-const TARGET = "public/content/portals/lectures-chem.json";
+const TARGET = "seeds/content/portals/lectures-chem.json";
 const escapeHtml = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function render(blocks) {

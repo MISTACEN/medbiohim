@@ -2,7 +2,7 @@
 """Правки банка «сенсорные системы и ВНД» по PDF-методичке 2023 г.
 
 Методичка (`Физиол.сенс.сист.ВНД23МБХWord (4).pdf`) — эталон для банка
-`public/content/physiology/sensornye-vnd.json`. Скрипт делает две вещи:
+`seeds/content/physiology/sensornye-vnd.json`. Скрипт делает две вещи:
 
 1. Приводит четыре ответа к ключам методички (№15, 18, 29, 30). Правка
    применяется только если на сайте стоит ожидаемое старое значение, иначе
@@ -20,7 +20,7 @@ import os
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SITE = REPO / "public" / "content" / "physiology" / "sensornye-vnd.json"
+SITE = REPO / "seeds" / "content" / "physiology" / "sensornye-vnd.json"
 JOURNAL = REPO / "data" / "physiology" / "manuals-2026-11-28" / "pdf-key-fixes.txt"
 
 # (банк, №, старый ответ на сайте, ответ по методичке)

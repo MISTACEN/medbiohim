@@ -3,7 +3,7 @@
 // (control у занятия + массив controls в payload).
 //
 // Страница плана читает недели из API, а нормализатор понимает ровно эти поля.
-// Источник — статические планы кафедры в public/content, поэтому после синка
+// Источник — статические планы кафедры в seeds/content, поэтому после синка
 // БД и статика дают одинаковую вкладку «План».
 //
 // Запуск: node tools/content/sync_plan_extras.mjs [--dry]
@@ -17,9 +17,9 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const DRY = process.argv.includes("--dry");
 
 const PLANS = [
-  { slug: "histology", file: "public/content/histology/plan-semester3-2026-2027.json", mode: "weeks" },
-  { slug: "physiology", file: "public/content/physiology/plan-semester3-2026-2027.json", mode: "flat" },
-  { slug: "organic_chemistry", file: "public/content/chem/plan-organic-2025-2026.json", mode: "flat" },
+  { slug: "histology", file: "seeds/content/histology/plan-semester3-2026-2027.json", mode: "weeks" },
+  { slug: "physiology", file: "seeds/content/physiology/plan-semester3-2026-2027.json", mode: "flat" },
+  { slug: "organic_chemistry", file: "seeds/content/chem/plan-organic-2025-2026.json", mode: "flat" },
 ];
 
 function loadEnv() {

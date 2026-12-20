@@ -19,7 +19,7 @@ type SubjectNext = {
  * Ближайшее занятие по всем предметам сразу — блок вверху /academic.
  * Планы кафедр приходят из API (/subject-plans?slugs=…, один запрос на все
  * предметы), поэтому блок не зависит от расписания пользователя: «ближайшее»
- * считается по датам плана. Статический JSON public/content не читается.
+ * считается по датам плана. Статический JSON seeds/content не читается.
  */
 export default function GlobalNextSession() {
   const [next, setNext] = useState<SubjectNext | null>(null);

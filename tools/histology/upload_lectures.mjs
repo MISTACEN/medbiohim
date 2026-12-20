@@ -1,4 +1,4 @@
-// Загрузка лекций по гистологии из public/content/lectures/histology/*.md
+// Загрузка лекций по гистологии из seeds/content/lectures/histology/*.md
 // в site_content(key=lectures) — тот же стор, откуда их читает /lectures.
 //
 // Формат файла: frontmatter (id, title, topic, summary, order) + markdown-тело.
@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "lectures", "histology");
+const DIR = path.join(REPO, "seeds", "content", "lectures", "histology");
 const DRY = process.argv.includes("--dry");
 const ONLY = (process.argv.find((a) => a.startsWith("--only=")) || "").slice("--only=".length);
 

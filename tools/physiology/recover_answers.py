@@ -19,7 +19,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 LIB = REPO / "public" / "library" / "physiology"
-CONTENT = REPO / "public" / "content" / "physiology"
+CONTENT = REPO / "seeds" / "content" / "physiology"
 CHECK_ONLY = "--check" in sys.argv
 
 PHYSIOLOGY_SUBJECT = "6957e370-029e-4a9d-a6d2-fedf645328a9"

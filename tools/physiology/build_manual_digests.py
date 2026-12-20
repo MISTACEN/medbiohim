@@ -8,7 +8,7 @@
 с вариантами и строкой «Ответ:» после каждого вопроса.
 
 Источники:
-  * public/content/physiology/<slug>.json — занятия и банки; тексты дословно
+  * seeds/content/physiology/<slug>.json — занятия и банки; тексты дословно
     сверены с методичками (журналы в data/physiology/manuals-2026-11-28/),
     поэтому это «методичка после чистки вёрстки», а не отдельный пересказ.
   * data/physiology/manuals-2026-11-28/structure.json — дословный текст секций
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from parse_manuals import MANUALS  # noqa: E402  (список методичек и файлов)
 
 STRUCT = os.path.join(REPO, "data", "physiology", "manuals-2026-11-28", "structure.json")
-CONTENT = os.path.join(REPO, "public", "content", "physiology")
+CONTENT = os.path.join(REPO, "seeds", "content", "physiology")
 OUTDIR = os.path.join(REPO, "docs", "physiology-digests")
 INDEX_PATH = os.path.join(REPO, "docs", "PHYSIOLOGY-DIGEST-INDEX-2026-11-28.md")
 DATE = "2026-11-28"

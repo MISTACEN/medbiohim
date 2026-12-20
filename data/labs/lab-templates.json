@@ -19,8 +19,8 @@
         "ледяная уксусная кислота"
       ],
       "source": [
-        { "file": "public/content/chem/plan-organic-2025-2026.json", "lines": "32" },
-        { "file": "public/content/lectures/chemistry/lec-chem-areny.md", "lines": "127-141" }
+        { "file": "seeds/content/chem/plan-organic-2025-2026.json", "lines": "32" },
+        { "file": "seeds/content/lectures/chemistry/lec-chem-areny.md", "lines": "127-141" }
       ],
       "steps": [
         {
@@ -137,8 +137,8 @@
         "бромная вода"
       ],
       "source": [
-        { "file": "public/content/chem/plan-organic-2025-2026.json", "lines": "34" },
-        { "file": "public/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md", "lines": "117-129" }
+        { "file": "seeds/content/chem/plan-organic-2025-2026.json", "lines": "34" },
+        { "file": "seeds/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md", "lines": "117-129" }
       ],
       "steps": [
         {
@@ -255,9 +255,9 @@
         "этанол"
       ],
       "source": [
-        { "file": "public/content/chem/plan-organic-2025-2026.json", "lines": "36" },
-        { "file": "public/content/lectures/chemistry/lec-chem-spirty.md", "lines": "95-131" },
-        { "file": "public/content/lectures/chemistry/lec-chem-fenoly-efiry.md", "lines": "86-110" }
+        { "file": "seeds/content/chem/plan-organic-2025-2026.json", "lines": "36" },
+        { "file": "seeds/content/lectures/chemistry/lec-chem-spirty.md", "lines": "95-131" },
+        { "file": "seeds/content/lectures/chemistry/lec-chem-fenoly-efiry.md", "lines": "86-110" }
       ],
       "steps": [
         {
@@ -373,8 +373,8 @@
         "NH₂OH"
       ],
       "source": [
-        { "file": "public/content/chem/plan-organic-2025-2026.json", "lines": "38" },
-        { "file": "public/content/lectures/chemistry/lec-chem-oksosoedineniya.md", "lines": "63-102" }
+        { "file": "seeds/content/chem/plan-organic-2025-2026.json", "lines": "38" },
+        { "file": "seeds/content/lectures/chemistry/lec-chem-oksosoedineniya.md", "lines": "63-102" }
       ],
       "steps": [
         {
@@ -486,8 +486,8 @@
         "лигатуры"
       ],
       "source": [
-        { "file": "public/content/lectures/physiology/cardio-01.md", "lines": "75-83" },
-        { "file": "public/content/lectures/physiology/cardio-01.md", "lines": "35" }
+        { "file": "seeds/content/lectures/physiology/cardio-01.md", "lines": "75-83" },
+        { "file": "seeds/content/lectures/physiology/cardio-01.md", "lines": "35" }
       ],
       "steps": [
         {
@@ -584,7 +584,7 @@
         "центрифуга"
       ],
       "source": [
-        { "file": "public/content/lectures/physiology/krov-01.md", "lines": "208-214" }
+        { "file": "seeds/content/lectures/physiology/krov-01.md", "lines": "208-214" }
       ],
       "steps": [
         {
@@ -678,7 +678,7 @@
         "вода для полоскания"
       ],
       "source": [
-        { "file": "public/content/lectures/physiology/digest-01.md", "lines": "83-93" }
+        { "file": "seeds/content/lectures/physiology/digest-01.md", "lines": "83-93" }
       ],
       "steps": [
         {
@@ -771,7 +771,7 @@
       "goal": "Определить частоту, ритмичность, наполнение и напряжение пульса в покое и после физической нагрузки, объяснить изменения показателей.",
       "equipment": [],
       "source": [
-        { "file": "public/content/lectures/physiology/cardio-03.md", "lines": "84-107" }
+        { "file": "seeds/content/lectures/physiology/cardio-03.md", "lines": "84-107" }
       ],
       "steps": [
         {
@@ -866,7 +866,7 @@
         "видеоматериалы «Приготовление нервно-мышечного препарата лягушки»"
       ],
       "source": [
-        { "file": "public/content/lectures/physiology/lec-44db6ebee0344e24.md", "lines": "401-411" }
+        { "file": "seeds/content/lectures/physiology/lec-44db6ebee0344e24.md", "lines": "401-411" }
       ],
       "steps": [
         {
@@ -962,8 +962,8 @@
         "препарат №43 (пластинчатое тельце)"
       ],
       "source": [
-        { "file": "public/content/lectures/histology/hist-11-kora-mozzhechok-vns.md", "lines": "224-257" },
-        { "file": "public/content/histology/plan-semester3-2026-2027.json", "lines": "496-514" }
+        { "file": "seeds/content/lectures/histology/hist-11-kora-mozzhechok-vns.md", "lines": "224-257" },
+        { "file": "seeds/content/histology/plan-semester3-2026-2027.json", "lines": "496-514" }
       ],
       "steps": [
         {
@@ -1059,7 +1059,7 @@
         "иммерсионный объектив ×90"
       ],
       "source": [
-        { "file": "public/content/lectures/histology/hist-05-krov.md", "lines": "233-252" }
+        { "file": "seeds/content/lectures/histology/hist-05-krov.md", "lines": "233-252" }
       ],
       "steps": [
         {
@@ -1164,8 +1164,8 @@
         "карточка по крови"
       ],
       "source": [
-        { "file": "public/content/lectures/histology/hist-05-krov.md", "lines": "254-273" },
-        { "file": "public/content/histology/plan-semester3-2026-2027.json", "lines": "265-284" }
+        { "file": "seeds/content/lectures/histology/hist-05-krov.md", "lines": "254-273" },
+        { "file": "seeds/content/histology/plan-semester3-2026-2027.json", "lines": "265-284" }
       ],
       "steps": [
         {
@@ -1275,9 +1275,9 @@
         "микропрепараты: мезотелий, цилиндрический каёмчатый эпителий, многорядный реснитчатый эпителий, многослойный плоский эпителий, переходный эпителий"
       ],
       "source": [
-        { "file": "public/content/lectures/histology/hist-04-epitelialnye-tkani.md", "lines": "26-31, 46-71" },
-        { "file": "public/content/lectures/histology/hist-04-epitelialnye-tkani.md", "lines": "360" },
-        { "file": "public/content/histology/plan-semester3-2026-2027.json", "lines": "219-243" }
+        { "file": "seeds/content/lectures/histology/hist-04-epitelialnye-tkani.md", "lines": "26-31, 46-71" },
+        { "file": "seeds/content/lectures/histology/hist-04-epitelialnye-tkani.md", "lines": "360" },
+        { "file": "seeds/content/histology/plan-semester3-2026-2027.json", "lines": "219-243" }
       ],
       "steps": [
         {

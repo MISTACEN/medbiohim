@@ -26,7 +26,7 @@
 #   Without either, the route answers 503 TELEGRAM_NOT_CONFIGURED.
 #   APP_ORIGIN (e.g. https://medbiohim.vercel.app)
 #   MEDIA_BASE_URL — база публичного бакета медиа
-#     (https://<project>.supabase.co/storage/v1/object/public/content-mirror),
+#     (https://<project>.supabase.co/storage/v1/object/seeds/content-mirror),
 #     приоритетнее APP_ORIGIN для статики /library/... (docs/architecture/STATIC-FREE-PLAN-2026-12-19.md §2)
 # Never put secrets in this file.
 

@@ -2,7 +2,7 @@
 """Возврат в банк пищеварения заданий, потерянных при переносе из методички.
 
 Методичка (`Пищ.обмен toМБХ22.pdf`) — эталон для банка
-`public/content/physiology/pishchevarenie-obmen.json`. Ключей-таблиц там нет:
+`seeds/content/physiology/pishchevarenie-obmen.json`. Ключей-таблиц там нет:
 верный вариант помечен звёздочкой в тексте, поэтому задания берутся только те,
 у которых звёздочка в текстовом слое PDF читается.
 
@@ -26,7 +26,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SITE = REPO / "public" / "content" / "physiology" / "pishchevarenie-obmen.json"
+SITE = REPO / "seeds" / "content" / "physiology" / "pishchevarenie-obmen.json"
 JOURNAL = REPO / "data" / "physiology" / "manuals-2026-11-28" / "pish-gap-import.txt"
 
 # Каждое задание: (№ задания-якоря на сайте, за которым оно стояло в PDF,

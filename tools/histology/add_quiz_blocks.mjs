@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "lectures", "histology");
+const DIR = path.join(REPO, "seeds", "content", "lectures", "histology");
 const DRY = process.argv.includes("--dry");
 const MIN = Number((process.argv.find((a) => a.startsWith("--min=")) || "--min=6").slice(6));
 const MAX = Number((process.argv.find((a) => a.startsWith("--max=")) || "--max=12").slice(6));
@@ -80,7 +80,7 @@ const LECTURE_TOPICS = {
 
 // Номер занятия и тест занятия берём из плана семестра: подпись у мини-теста
 // должна вести на ту же пару «лекция + тест», что и страница занятия.
-const PLAN_PATH = path.join(REPO, "public", "content", "histology", "plan-semester3-2026-2027.json");
+const PLAN_PATH = path.join(REPO, "seeds", "content", "histology", "plan-semester3-2026-2027.json");
 const lessonByLectureId = new Map();
 for (const week of JSON.parse(fs.readFileSync(PLAN_PATH, "utf8")).weeks || []) {
   const lecture = week.lecture;

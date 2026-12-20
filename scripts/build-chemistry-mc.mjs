@@ -6,7 +6,7 @@
  *   { themes: [{ id, title, questions: [{ n, kind, stem, options[5], answer }] }] }
  * где `answer` — номер верного варианта, начиная с 1.
  *
- * На каждый раздел пишется отдельный файл public/content/portals/<id>-mc.json
+ * На каждый раздел пишется отдельный файл seeds/content/portals/<id>-mc.json
  * и запись в mc-index.json (идемпотентно: повторный запуск обновляет запись).
  *
  *   node scripts/build-chemistry-mc.mjs "<путь к tests.json>"
@@ -20,7 +20,7 @@ if (!SRC) {
   process.exit(2);
 }
 
-const OUT_DIR = "public/content/portals";
+const OUT_DIR = "seeds/content/portals";
 const INDEX_PATH = path.join(OUT_DIR, "mc-index.json");
 const src = JSON.parse(fs.readFileSync(SRC, "utf8"));
 const index = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8"));

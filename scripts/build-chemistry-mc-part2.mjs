@@ -19,7 +19,7 @@ if (!SRC) {
   process.exit(2);
 }
 
-const OUT = "public/content/portals";
+const OUT = "seeds/content/portals";
 const INDEX = path.join(OUT, "mc-index.json");
 const BOOK = "Сборник часть II";
 

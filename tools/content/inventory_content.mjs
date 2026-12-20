@@ -15,7 +15,7 @@ const outArg = process.argv.find((a) => a.startsWith("--out="));
 const OUT_JSON = path.resolve(REPO, outArg ? outArg.slice(6) : "docs/CONTENT-INVENTORY-2026-12-15.json");
 const OUT_MD = OUT_JSON.replace(/\.json$/i, ".md");
 
-const RUNTIME_ROOTS = ["public/content", "src/data"];
+const RUNTIME_ROOTS = ["seeds/content", "src/data"];
 const RAW_ROOTS = ["backend/data", "data"];
 
 function walk(dir) {
@@ -42,38 +42,38 @@ function jsonCount(value) {
 }
 
 function classify(rel) {
-  if (rel.startsWith("public/content/knowledge/") || rel === "public/content/lectures-search-index.json") {
+  if (rel.startsWith("seeds/content/knowledge/") || rel === "seeds/content/lectures-search-index.json") {
     return { category: "derived", target: "rebuild-from-supabase", note: "Поисковый/RAG-индекс, пересобирается из Supabase" };
   }
-  if (rel.startsWith("public/content/lectures/") && rel.endsWith(".md")) {
+  if (rel.startsWith("seeds/content/lectures/") && rel.endsWith(".md")) {
     return { category: "ai-corpus", target: "histology_lectures", note: "Markdown-корпус лекций для ИИ" };
   }
-  if (rel.startsWith("public/content/portals/lectures-")) {
+  if (rel.startsWith("seeds/content/portals/lectures-")) {
     return { category: "runtime", target: "lectures", note: "Портальные лекции" };
   }
-  if (rel.startsWith("public/content/portals/mc-") && rel !== "public/content/portals/mc-index.json") {
+  if (rel.startsWith("seeds/content/portals/mc-") && rel !== "seeds/content/portals/mc-index.json") {
     return { category: "runtime", target: "tests/questions", note: "Legacy MC-тест" };
   }
-  if (rel === "public/content/portals/mc-index.json") {
+  if (rel === "seeds/content/portals/mc-index.json") {
     return { category: "runtime", target: "tests/questions", note: "Индекс legacy MC-тестов" };
   }
-  if (rel.startsWith("public/content/portals/ticket-banks/")) {
+  if (rel.startsWith("seeds/content/portals/ticket-banks/")) {
     return { category: "runtime", target: "tests/exam_questions", note: "Билетный банк" };
   }
-  if (rel.startsWith("public/content/physiology/zachet-tests-")) {
+  if (rel.startsWith("seeds/content/physiology/zachet-tests-")) {
     return { category: "runtime", target: "tests/questions", note: "Зачётные тесты физиологии" };
   }
-  if (rel.startsWith("public/content/physiology/exam-questions-") || rel === "public/content/physiology/tickets.json") {
+  if (rel.startsWith("seeds/content/physiology/exam-questions-") || rel === "seeds/content/physiology/tickets.json") {
     return { category: "runtime", target: "exam_questions", note: "Экзаменационные вопросы и билеты" };
   }
   if (rel.startsWith("src/data/histology-preparations.json") || rel.startsWith("src/data/preparations-exam-list-")) {
     return { category: "runtime", target: "preparation_guides", note: "Методические карточки препаратов" };
   }
-  if (rel.startsWith("public/content/portals/") || rel.startsWith("public/content/physiology/") ||
-      rel.startsWith("public/content/histology/") || rel.startsWith("src/data/")) {
+  if (rel.startsWith("seeds/content/portals/") || rel.startsWith("seeds/content/physiology/") ||
+      rel.startsWith("seeds/content/histology/") || rel.startsWith("src/data/")) {
     return { category: "runtime", target: "content_collections", note: "Вспомогательный учебный набор" };
   }
-  if (rel.startsWith("public/content/")) {
+  if (rel.startsWith("seeds/content/")) {
     return { category: "runtime", target: "supabase-storage", note: "Медиа и вложения" };
   }
   if (rel.startsWith("backend/data/")) {

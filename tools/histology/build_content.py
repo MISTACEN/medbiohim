@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Сборка банков тестовых заданий по гистологии из исходных .doc/.docx
 (папка «Гистология») в формат контента, зеркалящий физиологию
-(public/content/physiology/*.json).
+(seeds/content/physiology/*.json).
 
 Источники (read-only):
   3_Сборники тестовых заданий/Сборник тестовых заданий по цитологии и эмбриологии.doc  (ДВГМУ, 2007)
@@ -14,7 +14,7 @@
   Контрольные работы к диагностикам/контрольная работа к 1 диагностике леч.пед..doc    (открытые)
   Контрольные работы к диагностикам/контрольная работа 2 диагностика.doc               (открытые)
 
-Выход: public/content/histology/index.json + {citologiya-embriologiya,
+Выход: seeds/content/histology/index.json + {citologiya-embriologiya,
 obschaya-gistologiya, chastnaya-gistologiya}.json.
 Всё живёт в banks (группировка по занятиям не восстановима); открытые вопросы
 — в банках с kind:"open" (options=[], answer = эталон-текст).
@@ -31,7 +31,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-CONTENT = REPO / "public" / "content" / "histology"
+CONTENT = REPO / "seeds" / "content" / "histology"
 # Корень исходников можно переопределить: HISTOLOGY_SOURCES=/путь
 SRC = Path(os.environ.get("HISTOLOGY_SOURCES") or r"C:\Users\MISTACEN\Desktop\вуз\01_Гистология\Учебники и атласы")
 

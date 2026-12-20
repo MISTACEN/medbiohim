@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Импорт легаси-порталов (ХОБА, паразитология, legacy MC-тесты) в public/content/portals.
+"""Импорт легаси-порталов (ХОБА, паразитология, legacy MC-тесты) в seeds/content/portals.
 
 Источник по умолчанию — архив прошлых итераций сайта:
   <workspace>/на сайт/public_html/data
@@ -12,7 +12,7 @@ import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.join(REPO, "public", "content", "portals")
+OUT = os.path.join(REPO, "seeds", "content", "portals")
 DEFAULT_SRC = os.path.join(os.path.dirname(REPO), "на сайт", "public_html", "data")
 
 MOJIBAKE = re.compile(r"[\u2500-\u25ff]")
@@ -150,7 +150,7 @@ def main():
     import_parasitology(src)
     print()
     import_mc_tests(src)
-    print("\nГотово → public/content/portals/")
+    print("\nГотово → seeds/content/portals/")
 
 if __name__ == "__main__":
     main()

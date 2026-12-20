@@ -1,7 +1,7 @@
 // Зеркалирование статического контента public/** на серверы.
 //
 // - Supabase Storage, бакет content-mirror (public): ключ = путь относительно
-//   public/ — content/<путь в репо> (public/content), library/<…> (public/library),
+//   public/ — content/<путь в репо> (seeds/content), library/<…> (public/library),
 //   study/img/<…> (public/study/img): полная копия файлов, включая те, что не
 //   разобраны в таблицы (MIGRATE-9).
 // MIGRATE-6 (вариант B′): зеркало больше НЕ пишет `site_content: static_content:*`.
@@ -10,10 +10,10 @@
 // слаг-импортёр контента — `npm run seed`. Прежняя запись в site_content
 // осталась только под явным флагом `--legacy-site-content` (для сверки/бэкапа).
 //
-// Запуск: node tools/content/mirror_static_content.mjs [--dry] [--src=public/content[,public/library,…]]
-//   по умолчанию зеркалятся public/content, public/library и public/study/img;
-//   --src=public/content — только контент (прежнее поведение);
-//   --legacy-site-content — дополнительно писать JSON из public/content в
+// Запуск: node tools/content/mirror_static_content.mjs [--dry] [--src=seeds/content[,public/library,…]]
+//   по умолчанию зеркалятся seeds/content, public/library и public/study/img;
+//   --src=seeds/content — только контент (прежнее поведение);
+//   --legacy-site-content — дополнительно писать JSON из seeds/content в
 //   site_content (static_content:*) — по умолчанию ВЫКЛЮЧЕНО.
 
 import fs from "node:fs";
@@ -24,7 +24,7 @@ import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 /** Источники по умолчанию: контент + медиа-библиотека + картинки тренажёров. */
-const DEFAULT_SRCS = ["public/content", "public/library", "public/study/img"];
+const DEFAULT_SRCS = ["seeds/content", "public/library", "public/study/img"];
 const SRC_ARG = process.argv.find((a) => a.startsWith("--src="));
 const SRCS = (SRC_ARG ? SRC_ARG.slice(6) : DEFAULT_SRCS.join(","))
   .split(",")
@@ -63,13 +63,13 @@ function listFiles(dir, base = dir) {
 }
 
 /**
- * Ключ site_content. Считается от public/content, а не от `--src`: иначе запуск
- * с --src=public/content/physiology писал бы ключи `static_content:cns`
+ * Ключ site_content. Считается от seeds/content, а не от `--src`: иначе запуск
+ * с --src=seeds/content/physiology писал бы ключи `static_content:cns`
  * вместо `static_content:physiology/cns`.
  */
 export const contentKey = (rel, src = SRC0) => {
   const absolute = path.join(src, rel);
-  const fromContent = path.relative(path.join(REPO, "public", "content"), absolute);
+  const fromContent = path.relative(path.join(REPO, "seeds", "content"), absolute);
   const keyRel = fromContent.startsWith("..")
     ? path.relative(path.join(REPO, "public"), absolute)
     : fromContent;
@@ -84,7 +84,7 @@ function describeSource(srcRel) {
   return { src, base, manifestName: `${base.replace(/\//g, "-")}-manifest.json` };
 }
 
-/** site_content — только для JSON из public/content и только под --legacy-site-content. */
+/** site_content — только для JSON из seeds/content и только под --legacy-site-content. */
 const writesSiteContent = (base) => base === "content" || base.startsWith("content/");
 
 async function mirrorSource({ srcRel, url, headers, client }) {

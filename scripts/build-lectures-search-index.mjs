@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * lectures-*.json → public/content/lectures-search-index.json
+ * lectures-*.json → seeds/content/lectures-search-index.json
  *
  * Лёгкий индекс (только id/set/название/ссылка) для поиска конспектов на /search —
  * без тяжёлых HTML-тел, полные наборы грузятся только на странице предмета.
@@ -35,7 +35,7 @@ const SUBJECT_LABELS = {
 
 const items = [];
 for (const set of SETS) {
-  const file = `public/content/portals/${set.file}`;
+  const file = `seeds/content/portals/${set.file}`;
   if (!fs.existsSync(file)) continue;
   const data = JSON.parse(fs.readFileSync(file, "utf8"));
   for (const item of data.items ?? []) {
@@ -51,5 +51,5 @@ for (const set of SETS) {
 
 items.sort((a, b) => a.subject.localeCompare(b.subject, "ru") || a.title.localeCompare(b.title, "ru"));
 const data = { count: items.length, items };
-fs.writeFileSync("public/content/lectures-search-index.json", `${JSON.stringify(data, null, 1)}\n`);
-console.log(`записано: public/content/lectures-search-index.json (${items.length} конспектов)`);
+fs.writeFileSync("seeds/content/lectures-search-index.json", `${JSON.stringify(data, null, 1)}\n`);
+console.log(`записано: seeds/content/lectures-search-index.json (${items.length} конспектов)`);

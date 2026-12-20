@@ -1,4 +1,4 @@
-// Архивные конспекты (public/content/portals/lectures-*.json) — статический
+// Архивные конспекты (seeds/content/portals/lectures-*.json) — статический
 // контент, который читают вкладка «Портал» предмета и /search. Тест держит
 // инварианты, из-за нарушения которых студент видел «дубли непонятно откуда»:
 // повторяющиеся id/названия внутри и между наборами, отсутствующий файл набора.
@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
-const PORTALS = new URL("../public/content/portals/", import.meta.url);
+const PORTALS = new URL("../seeds/content/portals/", import.meta.url);
 const SETS = [
   "bio",
   "math",
@@ -71,7 +71,7 @@ test("лента органической химии (chem + chem-organic) не 
 });
 
 test("индекс поиска покрывает ровно все наборы конспектов", () => {
-  const index = JSON.parse(readFileSync(new URL("../public/content/lectures-search-index.json", import.meta.url), "utf8"));
+  const index = JSON.parse(readFileSync(new URL("../seeds/content/lectures-search-index.json", import.meta.url), "utf8"));
   const items = Array.isArray(index) ? index : index.items || [];
 
   // Раньше сверялось только количество: индекс с тем же числом, но другими

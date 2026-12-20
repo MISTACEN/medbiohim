@@ -30,7 +30,7 @@ def tokens(text: str) -> set[str]:
 def load() -> dict:
     book = json.load(open(os.path.join(REPO, "data/chemistry/book/book2-typed.json"), encoding="utf-8"))
     banks = {}
-    for path in glob.glob(os.path.join(REPO, "public/content/portals/mc-organic-part1-*.json")):
+    for path in glob.glob(os.path.join(REPO, "seeds/content/portals/mc-organic-part1-*.json")):
         data = json.load(open(path, encoding="utf-8"))
         match = re.search(r"(\d+\.\d+)", str(data.get("topic") or ""))
         if match:

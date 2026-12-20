@@ -31,9 +31,9 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const REPORT_REL = "data/content/ocr-defects-2026-12-07.json";
 
 const ROOTS = [
-  { path: "public/content/portals", recursive: true, fix: true },
-  { path: "public/content/physiology", recursive: false, fix: true },
-  { path: "public/content/knowledge", recursive: true, fix: false },
+  { path: "seeds/content/portals", recursive: true, fix: true },
+  { path: "seeds/content/physiology", recursive: false, fix: true },
+  { path: "seeds/content/knowledge", recursive: true, fix: false },
   { path: "data/chemistry", recursive: false, fix: false },
   { path: "data/diagnosticum", recursive: false, fix: false },
 ];

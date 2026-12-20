@@ -1,4 +1,4 @@
-// Собирает public/content/portals/parasitology-tests.json из источника
+// Собирает seeds/content/portals/parasitology-tests.json из источника
 // default-workspace/на сайт/паразиты/script.js (48 видов, 8 параметров).
 // Старые тесты (из biotestkr) сохраняются как есть.
 import fs from "node:fs";

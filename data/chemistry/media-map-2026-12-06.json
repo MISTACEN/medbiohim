@@ -7,7 +7,7 @@
  "scope": {
   "bank": "черновик «Химия · часть 1» (chem-part1-*), 18 тестов, 577 связей, is_published=false",
   "source_artifact": "data/chemistry/part1-collection-2026-11.json (источник «Часть I (ДВГМУ, 2016)»)",
-  "figure_source": "архив C:/Users/MISTACEN/Desktop/вуз/04_Химия → «Химия_тесты_постранично_рабочая_версия.pdf/.docx» (144 страницы-скана) → нарезки public/content/portals/figures/chem-p1/"
+  "figure_source": "архив C:/Users/MISTACEN/Desktop/вуз/04_Химия → «Химия_тесты_постранично_рабочая_версия.pdf/.docx» (144 страницы-скана) → нарезки seeds/content/portals/figures/chem-p1/"
  },
  "counts": {
   "draft_rows": 577,

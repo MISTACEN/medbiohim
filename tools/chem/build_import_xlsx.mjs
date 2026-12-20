@@ -202,7 +202,7 @@ function similarity(a, b) {
   return shared / Math.min(a.size, b.size);
 }
 
-const ticketBank = resolve(ROOT, "public/content/portals/ticket-banks/organic_chemistry.json");
+const ticketBank = resolve(ROOT, "seeds/content/portals/ticket-banks/organic_chemistry.json");
 if (existsSync(ticketBank)) {
   const bank = JSON.parse(readFileSync(ticketBank, "utf8"));
   for (const item of bank.items || bank.questions || []) addLocal(item.text, "ticket-bank");

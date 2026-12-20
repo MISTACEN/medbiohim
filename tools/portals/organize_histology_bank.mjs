@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "histology");
+const DIR = path.join(REPO, "seeds", "content", "histology");
 const DRY = process.argv.includes("--dry");
 const HISTOLOGY_SUBJECT = "977d78ca-7a58-4b0a-9e93-29d8e03f6946";
 

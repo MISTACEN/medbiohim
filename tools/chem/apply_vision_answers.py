@@ -28,7 +28,7 @@ def main() -> int:
 
     entries = json.load(open(args.answers, encoding="utf-8"))
     banks = {}
-    for path in glob.glob("public/content/portals/mc-organic-part1-*.json"):
+    for path in glob.glob("seeds/content/portals/mc-organic-part1-*.json"):
         data = json.load(open(path, encoding="utf-8"))
         match = re.search(r"(\d+\.\d+)", str(data.get("topic") or ""))
         if match:

@@ -17,7 +17,7 @@ import {
  * В бакете объекты лежат под префиксами content/, library/, study/ (листинг
  * content-mirror: content/chem/images 125, content/portals/figures 91,
  * library/physiology 8), а media-url.ts дописывает ключ к базе
- * `.../object/public/content-mirror`. Поэтому `/content/x` → `content/x`:
+ * `.../object/seeds/content-mirror`. Поэтому `/content/x` → `content/x`:
  * снимается только ведущий «/», а не слово content.
  */
 test("toStorageKey снимает ведущий слэш и сохраняет префикс каталога", () => {

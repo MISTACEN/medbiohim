@@ -1,5 +1,5 @@
 // Загружает методички частной гистологии (33 позиции) и слаги структур (170)
-// из `public/content/histology/` в базу. Источник — кафедральные docx,
+// из `seeds/content/histology/` в базу. Источник — кафедральные docx,
 // собранные в JSON без выдумок: каждая строка шага имеет источник в `sources`.
 //
 // Запуск:
@@ -12,8 +12,8 @@ import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const APPLY = process.argv.includes("--apply");
-const GUIDES = path.join(REPO, "public/content/histology/preparation-guides-part2.json");
-const STRUCTURES = path.join(REPO, "public/content/histology/preparation-structures-new.json");
+const GUIDES = path.join(REPO, "seeds/content/histology/preparation-guides-part2.json");
+const STRUCTURES = path.join(REPO, "seeds/content/histology/preparation-structures-new.json");
 
 for (const line of fs.readFileSync(path.join(REPO, ".env.local"), "utf8").split("\n")) {
   const m = /^([A-Za-z_0-9]+)=(.*)$/.exec(line.trim());

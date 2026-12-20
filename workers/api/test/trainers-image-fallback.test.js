@@ -17,7 +17,7 @@ import {
   staticImageRedirect,
 } from "../src/routes/trainers/image-fallback.ts";
 
-const BASE = "https://project.supabase.co/storage/v1/object/public/content-mirror";
+const BASE = "https://project.supabase.co/storage/v1/object/seeds/content-mirror";
 const SITE = "https://medbiohim.vercel.app";
 
 test("imageStatic: путь /library/... даёт ключ бакета и URL на MEDIA_BASE_URL", () => {

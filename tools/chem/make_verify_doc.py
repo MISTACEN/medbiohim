@@ -22,7 +22,7 @@ from docx.shared import Pt, RGBColor, Cm
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TASKS = os.path.join(REPO, "data/chemistry/book/dvGMU-part1-tasks.json")
-PORTALS = os.path.join(REPO, "public/content/portals")
+PORTALS = os.path.join(REPO, "seeds/content/portals")
 OUT = os.path.join(REPO, "docs/CHEM-VERIFY-2026-12-08.docx")
 
 # Тема методички → банки сайта (тот же список, что в tools/chem/coverage.mjs)

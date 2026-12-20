@@ -18,9 +18,9 @@ function readJson<T>(file: string): T {
 }
 
 const drafts: Array<{ file: string; code: string; stage: string; target: string }> = [
-  { file: "kr-2-o7-edit.json", code: "O7", stage: "kr2-check", target: "public/content/chem/attestations/kr-2.json" },
-  { file: "kr-3-o11-task.json", code: "O11", stage: "kr3-tasks", target: "public/content/chem/attestations/kr-3.json" },
-  { file: "kr-4-o8-task.json", code: "O8", stage: "kr4-tasks", target: "public/content/chem/attestations/kr-4.json" },
+  { file: "kr-2-o7-edit.json", code: "O7", stage: "kr2-check", target: "seeds/content/chem/attestations/kr-2.json" },
+  { file: "kr-3-o11-task.json", code: "O11", stage: "kr3-tasks", target: "seeds/content/chem/attestations/kr-3.json" },
+  { file: "kr-4-o8-task.json", code: "O8", stage: "kr4-tasks", target: "seeds/content/chem/attestations/kr-4.json" },
 ];
 
 describe("черновики аттестаций пака 22", () => {

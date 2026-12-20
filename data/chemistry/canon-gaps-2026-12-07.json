@@ -6,7 +6,7 @@
   "sources": [
     "data/chemistry/part1-collection-2026-11.json",
     "data/chemistry/import/manifest.json",
-    "public/content/portals/mc-chem*.json (сверка ключей)"
+    "seeds/content/portals/mc-chem*.json (сверка ключей)"
   ],
   "rule_missing_key": "kind=mcq и issue «ключ словами» (29 = skippedUnkeyed в manifest.json)",
   "rule_match_gap": "kind=match и хотя бы одно: left пуст, pairs пуст, pairs<left, options пуст, ключ пары не найден среди вариантов",
@@ -43,7 +43,7 @@
       ],
       "resolution": "confirmed",
       "published_ref": {
-        "file": "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json",
+        "file": "seeds/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json",
         "id": 34,
         "answer": "2"
       },
@@ -225,7 +225,7 @@
       ],
       "resolution": "confirmed",
       "published_ref": {
-        "file": "public/content/portals/mc-chem-archive-l2.json",
+        "file": "seeds/content/portals/mc-chem-archive-l2.json",
         "id": "II-52",
         "answer": "4"
       },
@@ -550,7 +550,7 @@
       ],
       "resolution": "proposed",
       "published_ref": {
-        "file": "public/content/portals/mc-chem2-alkaloids.json",
+        "file": "seeds/content/portals/mc-chem2-alkaloids.json",
         "id": 12,
         "answer": "2"
       },
@@ -580,7 +580,7 @@
       ],
       "resolution": "proposed",
       "published_ref": {
-        "file": "public/content/portals/mc-chem2-alkaloids.json",
+        "file": "seeds/content/portals/mc-chem2-alkaloids.json",
         "id": 20,
         "answer": "3"
       },
@@ -611,7 +611,7 @@
       ],
       "resolution": "proposed",
       "published_ref": {
-        "file": "public/content/portals/mc-chem2-alkaloids.json",
+        "file": "seeds/content/portals/mc-chem2-alkaloids.json",
         "id": 23,
         "answer": "4"
       },
@@ -668,7 +668,7 @@
       ],
       "resolution": "proposed",
       "published_ref": {
-        "file": "public/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json",
+        "file": "seeds/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json",
         "id": 6,
         "answer": "4"
       },
@@ -724,7 +724,7 @@
       ],
       "resolution": "proposed",
       "published_ref": {
-        "file": "public/content/portals/mc-chem3-3-3-monoyadernye-areny.json",
+        "file": "seeds/content/portals/mc-chem3-3-3-monoyadernye-areny.json",
         "id": 42,
         "answer": "2"
       },
@@ -988,7 +988,7 @@
       ],
       "resolution": "proposed",
       "published_ref": {
-        "file": "public/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json",
+        "file": "seeds/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json",
         "id": "II-284",
         "answer": "5"
       },

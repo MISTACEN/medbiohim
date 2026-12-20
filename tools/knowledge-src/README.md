@@ -1,7 +1,7 @@
 # knowledge-src — текстовый корпус «Материалов»
 
 Достаёт текст из раздела «Материалы» (`public.materials`) и складывает его в
-`public/content/knowledge-src/materials/<subject>.json`, чтобы индекс знаний
+`seeds/content/knowledge-src/materials/<subject>.json`, чтобы индекс знаний
 тьютора видел не только лекции. Инструмент отдельный от `tools/knowledge/**`:
 там индекс лекций и эталонов, здесь — сырьё из БД, без чанков и без записи в БД.
 

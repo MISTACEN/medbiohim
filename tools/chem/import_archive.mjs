@@ -2,7 +2,7 @@
  * Архив заданий по органической химии → банки сайта.
  *
  * Вход: chem-arhiv-items.json (разбор docx: 664 пункта, части I и II).
- * Выход: public/content/portals/mc-chem-archive-<занятие>.json + записи в mc-index.json.
+ * Выход: seeds/content/portals/mc-chem-archive-<занятие>.json + записи в mc-index.json.
  *
  *   node tools/chem/import_archive.mjs            # отчёт без записи
  *   node tools/chem/import_archive.mjs --apply    # записать банки и индекс
@@ -20,8 +20,8 @@ const ITEMS = process.env.CHEM_ITEMS
 const APPLY = process.argv.includes("--apply");
 const ANSWER_ARG = process.argv.find((a) => a.startsWith("--answers="));
 const ANSWERS = ANSWER_ARG ? ANSWER_ARG.slice(10) : null;
-const OUT_DIR = path.join(REPO, "public", "content", "portals");
-const IMG_DIR = path.join(REPO, "public", "content", "chem", "images", "archive");
+const OUT_DIR = path.join(REPO, "seeds", "content", "portals");
+const IMG_DIR = path.join(REPO, "seeds", "content", "chem", "images", "archive");
 const INDEX = path.join(OUT_DIR, "mc-index.json");
 
 /** Занятия плана: номер, название, ключевые слова для отнесения пункта. */

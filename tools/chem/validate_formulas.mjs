@@ -5,7 +5,7 @@
  *   node tools/chem/validate_formulas.mjs --dry
  *
  * Проходит по JSON-банкам химии:
- *   - public/content/portals/mc-chem*.json (включая mc-chem-book-*.json)
+ *   - seeds/content/portals/mc-chem*.json (включая mc-chem-book-*.json)
  *   - data/chemistry/*.json
  * Ничего не пишет и не меняет: только считает формулы и печатает сводку.
  * Логика проверки — в src/lib/chemistry/formula-check.ts.
@@ -35,7 +35,7 @@ function listJson(dir, prefix) {
 }
 
 export function collectBankFiles(root = ROOT) {
-  const portals = path.join(root, "public/content/portals");
+  const portals = path.join(root, "seeds/content/portals");
   const chem = path.join(root, "data/chemistry");
   const files = new Set();
   for (const file of listJson(portals, "mc-chem")) files.add(file);

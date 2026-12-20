@@ -2,7 +2,7 @@
 """
 Сборка банка «тесты гистологии по занятиям плана» (tests-by-week.json).
 
-Берёт вопросы ТОЛЬКО из существующих банков public/content/histology/*.json
+Берёт вопросы ТОЛЬКО из существующих банков seeds/content/histology/*.json
 (вопросы с эталоном — непустой answer) и раскладывает их по 18 занятиям
 плана plan-semester3-2026-2027.json. Новые вопросы не создаются.
 
@@ -34,7 +34,7 @@ from collections import Counter, OrderedDict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CONTENT = ROOT / "public" / "content" / "histology"
+CONTENT = ROOT / "seeds" / "content" / "histology"
 OUT_FILE = CONTENT / "tests-by-week.json"
 PLAN_FILE = CONTENT / "plan-semester3-2026-2027.json"
 MANUALS = [
@@ -162,7 +162,7 @@ def rule_label(rule):
 
 def main():
     ap = argparse.ArgumentParser(description="Сборка tests-by-week.json (dry по умолчанию)")
-    ap.add_argument("--write", action="store_true", help="записать public/content/histology/tests-by-week.json")
+    ap.add_argument("--write", action="store_true", help="записать seeds/content/histology/tests-by-week.json")
     args = ap.parse_args()
 
     plan = json.loads(PLAN_FILE.read_text(encoding="utf-8"))

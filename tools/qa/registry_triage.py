@@ -38,7 +38,7 @@ def rows() -> list[dict]:
 def grep(pattern: str) -> int:
     """Сколько файлов в репозитории содержат строку (0 = нет в коде)."""
     result = subprocess.run(
-        ["rg", "-F", "-l", "--no-messages", pattern, "src", "workers/api/src", "integrations", "public/content"],
+        ["rg", "-F", "-l", "--no-messages", pattern, "src", "workers/api/src", "integrations", "seeds/content"],
         cwd=ROOT, capture_output=True, text=True, timeout=120,
     )
     return len([line for line in result.stdout.splitlines() if line.strip()])

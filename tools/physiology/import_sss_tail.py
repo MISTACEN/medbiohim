@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "public" / "content" / "physiology" / "serdce-sosudistaya.json"
+OUT = ROOT / "seeds" / "content" / "physiology" / "serdce-sosudistaya.json"
 SRC = Path(os.environ.get("TEMP", "/tmp")) / "phys" / "txt" / "src_Физиол._с.-с._с._для_МБХ_22.txt"
 REPORT = ROOT / "data" / "physiology" / "manuals-2026-11-28" / "sss-tail-import.txt"
 

@@ -3,7 +3,7 @@
 /**
  * Чтение методички занятия (дайджест) в интерфейсе физиологии.
  *
- * Данные — `public/content/physiology/digests/<topic>.json`, разобраны из
+ * Данные — `seeds/content/physiology/digests/<topic>.json`, разобраны из
  * `docs/physiology-digests/*.md`: занятия → разделы → пункты. Здесь только
  * показ: вопросы, задачи, практикум, ситуационные задачи, эссе и тестовые блоки
  * с количеством вопросов. Ничего не пишет.
@@ -79,7 +79,7 @@ export function DigestViewer({ topic }: { topic: string }) {
               className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left"
             >
               <span className="text-sm font-bold text-[var(--text)]">{lesson.title}</span>
-              <span className="shrink-0 text-xs font-semibold text-indigo-600">
+              <span className="shrink-0 text-xs font-semibold text-[var(--primary)]">
                 {open ? "Свернуть" : `${lesson.sections.length} разд.`}
               </span>
             </button>

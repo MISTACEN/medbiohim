@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Аудит дублирования и битого контента (public/content/portals + public/content/lectures).
+ * Аудит дублирования и битого контента (seeds/content/portals + seeds/content/lectures).
  *
  * Проверяет то, что уже приводило к «двойным лекциям» и пустым экранам:
  *   1. индекс MC-тестов ↔ файлы (запись без файла и файл вне индекса);
@@ -18,8 +18,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const BS = String.fromCharCode(92);
-const PORTALS = "public/content/portals";
-const CMS = "public/content/lectures";
+const PORTALS = "seeds/content/portals";
+const CMS = "seeds/content/lectures";
 
 const problems = [];
 const report = (kind, message) => problems.push({ kind, message });

@@ -6,7 +6,7 @@ import { resetKnowledgeCache, searchKnowledge } from "../index";
 import { endpoints } from "@/lib/endpoints";
 
 /**
- * Проверка на НАСТОЯЩЕМ индексе из `public/content/knowledge` (без сборки):
+ * Проверка на НАСТОЯЩЕМ индексе из `seeds/content/knowledge` (без сборки):
  * строки индекса отдаются моком транспорта `api()` чтением с диска, поэтому
  * тест ловит и «шард не подключён», и «вторая часть раздела потерялась», и
  * «портальные ответы не попали в индекс».
@@ -15,7 +15,7 @@ import { endpoints } from "@/lib/endpoints";
  * таблицы `knowledge_shards` (импортёр `import_knowledge_db.mjs` кладёт в БД
  * именно эти файлы манифеста и шардов).
  */
-const ROOT = join(process.cwd(), "public/content/knowledge");
+const ROOT = join(process.cwd(), "seeds/content/knowledge");
 
 const apiMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/client", () => ({ api: apiMock }));

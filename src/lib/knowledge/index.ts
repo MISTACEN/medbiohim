@@ -5,7 +5,7 @@
  *   const block = buildContextBlock(results);   // в system-prompt
  *   const chips = citationsOf(results);         // под ответом
  *
- * Индекс пишется отдельным инструментом в `public/content/knowledge/**`;
+ * Индекс пишется отдельным инструментом в `seeds/content/knowledge/**`;
  * этот модуль только читает его и никогда не бросает исключений наружу.
  */
 

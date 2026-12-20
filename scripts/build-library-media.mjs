@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * docs/media-upload-manifest.json → public/content/library-media.json
+ * docs/media-upload-manifest.json → seeds/content/library-media.json
  *
  * Облачная медиа-библиотека (Backblaze B2, бакет medbiohim-files):
  * метаданные файлов для вкладки «Облако» на /library и allowlist ключей
@@ -11,7 +11,7 @@
 import fs from "node:fs";
 
 const MANIFEST = "docs/media-upload-manifest.json";
-const TARGET = "public/content/library-media.json";
+const TARGET = "seeds/content/library-media.json";
 
 const HUMAN = {
   "library/histology/gistologiya-vvodnaya-citologiya.mp4": {

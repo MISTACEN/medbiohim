@@ -15,7 +15,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SRC = "docs/physiology-digests";
-const OUT = "public/content/physiology/digests";
+const OUT = "seeds/content/physiology/digests";
 
 /** Заголовок раздела → тип, чтобы UI мог группировать и подписывать. */
 function sectionKind(title) {

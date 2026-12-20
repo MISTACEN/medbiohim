@@ -22,7 +22,7 @@ if (!SRC) {
   process.exit(2);
 }
 
-const OUT_DIR = "public/content/portals";
+const OUT_DIR = "seeds/content/portals";
 const INDEX_PATH = path.join(OUT_DIR, "mc-index.json");
 const TRANSLIT = {
   а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i",

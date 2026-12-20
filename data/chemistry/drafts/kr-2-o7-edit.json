@@ -2,7 +2,7 @@
   "schema": "chem-attestation-draft/v1",
   "registry_id": "У-076",
   "coverage": ["O7"],
-  "target_file": "public/content/chem/attestations/kr-2.json",
+  "target_file": "seeds/content/chem/attestations/kr-2.json",
   "stage_id": "kr2-check",
   "apply": false,
   "item": {

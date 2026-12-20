@@ -25,7 +25,7 @@ import path from "node:path";
 import katex from "katex";
 
 const CHECK = process.argv.includes("--check");
-const PORTALS = "public/content/portals";
+const PORTALS = "seeds/content/portals";
 const FILES = [
   "lectures-chem.json",
   "lectures-chem-organic.json",

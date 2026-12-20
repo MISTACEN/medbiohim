@@ -20,7 +20,7 @@ import pg from "pg";
 
 const ROOT = process.cwd();
 const APPLY = process.argv.includes("--apply");
-const BANKS_DIR = path.join(ROOT, "public/content/portals");
+const BANKS_DIR = path.join(ROOT, "seeds/content/portals");
 const ENV_FILE = path.join(ROOT, ".env.local");
 const SUBJECT_SLUG = "chemistry_organic_physical";
 

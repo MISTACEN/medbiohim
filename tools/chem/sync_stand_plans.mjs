@@ -22,7 +22,7 @@ const DRY = process.argv.includes("--dry");
 const PLANS = [
   {
     slug: "optics",
-    file: "public/content/chem/plan-optics-2025-2026.json",
+    file: "seeds/content/chem/plan-optics-2025-2026.json",
     match: "%оптик%",
     lectureSlot: "10:40",
     practiceSlot: "12:50",
@@ -30,7 +30,7 @@ const PLANS = [
   },
   {
     slug: "probability",
-    file: "public/content/chem/plan-probability-2025-2026.json",
+    file: "seeds/content/chem/plan-probability-2025-2026.json",
     match: "%вероят%",
     lectureSlot: "10:40",
     practiceSlot: "12:50",
@@ -38,7 +38,7 @@ const PLANS = [
   },
   {
     slug: "informatics",
-    file: "public/content/chem/plan-informatics-2025-2026.json",
+    file: "seeds/content/chem/plan-informatics-2025-2026.json",
     match: "%информат%",
     lectureSlot: null,
     practiceSlot: "08:00",

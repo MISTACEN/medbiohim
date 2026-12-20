@@ -28,7 +28,7 @@ const MIN_PIECE = 120;
 
 /** vitest запускается из корня репозитория — от него и берём public/. */
 function lecturePath(file: string): string {
-  return path.join(process.cwd(), "public", "content", "lectures", "physiology", file);
+  return path.join(process.cwd(), "seeds", "content", "lectures", "physiology", file);
 }
 
 function stripFrontmatter(markdown: string): { frontmatter: string; body: string } {

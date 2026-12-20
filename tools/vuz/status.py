@@ -4,7 +4,7 @@
 файла предмет и тип). Проверяем три места, куда файл мог попасть:
 
 1. `data/**/*.json` — разборы, из которых импортировали банки;
-2. `public/content/**` — контент портала (лекции, атласы, банки);
+2. `seeds/content/**` — контент портала (лекции, атласы, банки);
 3. `questions.source_key` в прод-базе — то, что реально дошло до студента.
 
 Сопоставление по имени файла (без расширения, нормализованному): разборы хранят
@@ -38,7 +38,7 @@ def core(value: str) -> str:
 
 def repo_text() -> str:
     chunks: list[str] = []
-    for pattern in ("data/**/*.json", "public/content/**/*.json"):
+    for pattern in ("data/**/*.json", "seeds/content/**/*.json"):
         for path in Path(".").glob(pattern):
             try:
                 chunks.append(path.read_text(encoding="utf-8", errors="ignore"))

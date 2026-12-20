@@ -39,8 +39,8 @@ def main() -> int:
             keys.setdefault((theme, int(number)), str(answer).strip())
     print("ключей из таблиц:", len(keys))
 
-    banks = sorted(glob.glob("public/content/portals/mc-organic-part1-*.json") +
-                   glob.glob("public/content/portals/mc-chem-book-3-*.json"))
+    banks = sorted(glob.glob("seeds/content/portals/mc-organic-part1-*.json") +
+                   glob.glob("seeds/content/portals/mc-chem-book-3-*.json"))
     total = 0
     for path in banks:
         bank = json.load(open(path, encoding="utf-8"))

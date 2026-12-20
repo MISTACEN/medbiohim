@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const SRC = process.argv[2];
-const OUT = process.argv[3] || "public/content/portals/hoba-extra.json";
+const OUT = process.argv[3] || "seeds/content/portals/hoba-extra.json";
 
 if (!SRC) {
   console.error('usage: node build-hoba-extra.mjs "<hoba dir>" [out.json]');

@@ -27,7 +27,7 @@ const BOOKS = [
   { file: "Т. 2 (1).pdf", label: "Травень, т. 2" },
   { file: "Учебник_Травень_Т_3_Карбоновые_кислоты_ч1.pdf", label: "Травень, т. 3 (фрагмент)" },
 ];
-const TARGET = "public/content/portals/lectures-chem-organic.json";
+const TARGET = "seeds/content/portals/lectures-chem-organic.json";
 const GROUP = "МБХ-201";
 
 /* ---------- очистка ---------- */

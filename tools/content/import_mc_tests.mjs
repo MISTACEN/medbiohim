@@ -51,11 +51,11 @@ function readJson(rel) {
 }
 
 function mcFiles() {
-  const dir = path.join(REPO, "public/content/portals");
+  const dir = path.join(REPO, "seeds/content/portals");
   return fs.readdirSync(dir)
     .filter((name) => name.startsWith("mc-") && name !== "mc-index.json" && name.endsWith(".json"))
     .sort()
-    .map((name) => `public/content/portals/${name}`)
+    .map((name) => `seeds/content/portals/${name}`)
     .filter((rel) => !ONLY || path.basename(rel).includes(ONLY));
 }
 

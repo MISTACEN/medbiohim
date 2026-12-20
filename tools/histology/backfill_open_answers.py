@@ -8,7 +8,7 @@
     answer: options.length ? readableAnswer(q.answer, q.options) : null
 
 Поэтому 143 открытых вопроса, у которых эталон есть в
-`public/content/histology/*.json`, лежат в БД без ответа — это и есть большая
+`seeds/content/histology/*.json`, лежат в БД без ответа — это и есть большая
 часть аудиторских «167 пустых эталонов» (143 open + 24 mcq).
 
 Скрипт НЕ подключается к БД. Он собирает дословные пары «текст → эталон» из
@@ -27,7 +27,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-CONTENT = REPO / "public" / "content" / "histology"
+CONTENT = REPO / "seeds" / "content" / "histology"
 DEFAULT_OUT = REPO / ".tmp" / "histology-answers" / "db-backfill-open.sql"
 # Канонический subject гистологии (см. import_histology_questions.mjs: 977d78ca…).
 SUBJECT_ID = "977d78ca-7a58-4b0a-9e93-29d8e03f6946"

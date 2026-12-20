@@ -12,7 +12,7 @@ import path from "node:path";
 import { connectDb, norm, parseArgs, ROOT } from "./lib/db.mjs";
 
 const args = parseArgs();
-const LECTURES = path.join(ROOT, "public/content/lectures/histology");
+const LECTURES = path.join(ROOT, "seeds/content/lectures/histology");
 const ATLAS_DIR = path.join(ROOT, "public/library/lectures/gistologiya/atlas");
 const EM_DIR = path.join(ROOT, "public/library/lectures/gistologiya/elektronogrammy");
 const IMG_FENCE = /```image\s*\n([\s\S]*?)\n```/g;

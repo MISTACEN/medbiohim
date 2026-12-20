@@ -106,7 +106,7 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
           (банки + «Полные тесты»); статический PhysiologyTests/HistologyTests
           больше не рендерим (одни и те же вопросы дважды). */}
       {/* У-042b: тесты по занятиям — вопросы банков гистологии, разложенные по
-          18 занятиям плана (public/content/histology/tests-by-week.json). */}
+          18 занятиям плана (seeds/content/histology/tests-by-week.json). */}
       {tab === "tests" && slug === "histology" && (
         <div className="mb-4">
           <HistologyWeeklyTests />

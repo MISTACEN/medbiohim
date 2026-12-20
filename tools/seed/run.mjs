@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// MIGRATE-14: единый сид форка — наполняет СВОЮ БД и Storage из public/content/**.
+// MIGRATE-14: единый сид форка — наполняет СВОЮ БД и Storage из seeds/content/**.
 //
 // Форк берёт код с GitHub и свой Supabase; этот скрипт — один запуск наполнения
 // «с нуля» в порядке зависимостей (подробности и ограничения — docs/SEED-FORK.md).
@@ -65,7 +65,7 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "content_collections + content_collection_items: все наборы из public/content/** и src/data/** " +
+      "content_collections + content_collection_items: все наборы из seeds/content/** и src/data/** " +
       "(lecture-set, ticket-bank, portal, physiology, histology, plans, study/library-media, " +
       "manifest em-captions/bonus-manifest)",
   },
@@ -76,7 +76,7 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "tests + questions + test_questions из public/content/portals/mc-*.json " +
+      "tests + questions + test_questions из seeds/content/portals/mc-*.json " +
       "(идемпотентно по source_key; вопросы без ответа — needs_review)",
   },
   {
@@ -86,7 +86,7 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "exam_questions предмета probability из public/content/probability/exam-2025.json " +
+      "exam_questions предмета probability из seeds/content/probability/exam-2025.json " +
       "(нужна строка subjects со slug=probability)",
   },
   {
@@ -96,7 +96,7 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "site_content: attestation:organic_chemistry:<slug> из public/content/chem/attestations/*.json",
+      "site_content: attestation:organic_chemistry:<slug> из seeds/content/chem/attestations/*.json",
   },
   {
     id: "seed_attestations_physiology",
@@ -105,7 +105,7 @@ const STEPS = [
     args: ["--subject=physiology"],
     env: ["db"],
     expect:
-      "site_content: attestation:physiology:<slug> из public/content/physiology/attestations/*.json",
+      "site_content: attestation:physiology:<slug> из seeds/content/physiology/attestations/*.json",
   },
   {
     id: "seed_plan_weeks",
@@ -114,7 +114,7 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "site_content: subject_plan:{optics,probability,informatics} — недели из public/content/chem/plan-*.json",
+      "site_content: subject_plan:{optics,probability,informatics} — недели из seeds/content/chem/plan-*.json",
   },
   {
     id: "sync_plan_extras",
@@ -134,7 +134,7 @@ const STEPS = [
     env: ["db"],
     expect:
       "site_content: subject_plan:organic_chemistry выровнен по активному расписанию (10 лекций / 18 практик) " +
-      "+ public/content/chem/plan-organic-2025-2026.json; нужны существующий план и расписание (иначе код 1)",
+      "+ seeds/content/chem/plan-organic-2025-2026.json; нужны существующий план и расписание (иначе код 1)",
   },
   {
     id: "upload_lectures_chemistry",
@@ -143,7 +143,7 @@ const STEPS = [
     args: [],
     env: ["storage"],
     expect:
-      "site_content:lectures + histology_lectures: md-лекции public/content/lectures/chemistry/*.md " +
+      "site_content:lectures + histology_lectures: md-лекции seeds/content/lectures/chemistry/*.md " +
       "(subject_slug=organic_chemistry)",
   },
   {
@@ -153,7 +153,7 @@ const STEPS = [
     args: [],
     env: ["storage"],
     expect:
-      "site_content:lectures + histology_lectures: md-лекции public/content/lectures/histology/*.md " +
+      "site_content:lectures + histology_lectures: md-лекции seeds/content/lectures/histology/*.md " +
       "(subject_slug=histology)",
   },
   {
@@ -163,7 +163,7 @@ const STEPS = [
     args: [],
     env: ["storage"],
     expect:
-      "site_content:lectures + histology_lectures: md-лекции public/content/lectures/physiology/*.md " +
+      "site_content:lectures + histology_lectures: md-лекции seeds/content/lectures/physiology/*.md " +
       "(subject_slug=physiology)",
   },
   {
@@ -173,7 +173,7 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "preparation_guides + preparation_structures из public/content/histology/preparation-guides-part2.json " +
+      "preparation_guides + preparation_structures из seeds/content/histology/preparation-guides-part2.json " +
       "и preparation-structures-new.json",
   },
   {
@@ -183,7 +183,7 @@ const STEPS = [
     args: [],
     env: ["db"],
     expect:
-      "knowledge_shards: манифест и все шарды из subjects[*].shards[] public/content/knowledge/manifest.json",
+      "knowledge_shards: манифест и все шарды из subjects[*].shards[] seeds/content/knowledge/manifest.json",
   },
   {
     id: "mirror_static_content",
@@ -193,7 +193,7 @@ const STEPS = [
     // DB_URL нужен только при --legacy-site-content (оркестратор флаг не передаёт) — по умолчанию бакет.
     env: ["storage"],
     expect:
-      "бакет content-mirror (public): копия public/content/** по ключам content/… + манифест; " +
+      "бакет content-mirror (public): копия seeds/content/** по ключам content/… + манифест; " +
       "site_content не пишется (MIGRATE-6/B′)",
   },
   {
@@ -343,7 +343,7 @@ if (!selected.length) {
 const missingScripts = selected.filter((s) => !fs.existsSync(path.join(REPO, s.script)));
 
 if (!APPLY) {
-  console.log("npm run seed — наполнение своей БД из public/content/** (MIGRATE-14)");
+  console.log("npm run seed — наполнение своей БД из seeds/content/** (MIGRATE-14)");
   console.log(
     `Режим: dry-run${DRY_FLAG ? " (--dry)" : " (по умолчанию)"} — шаги не выполняются, записи нет.`,
   );

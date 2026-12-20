@@ -1,5 +1,5 @@
 /**
- * Источники индекса: лекции `public/content/lectures/<subject>/**.md` и
+ * Источники индекса: лекции `seeds/content/lectures/<subject>/**.md` и
  * эталоны коллоквиума `docs/physiology-explanations/*.md`.
  *
  * Раздел предмета берётся из данных, а не угадывается:
@@ -18,7 +18,7 @@
 
 import { normalizeText } from "./text.mjs";
 
-export const LECTURES_DIR = "public/content/lectures";
+export const LECTURES_DIR = "seeds/content/lectures";
 export const EXPLANATIONS_DIR = "docs/physiology-explanations";
 
 /** Раздел индекса: id (он же id шарда), заголовок, id раздела в приложении. */

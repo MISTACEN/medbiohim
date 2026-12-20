@@ -128,7 +128,7 @@ const SUBJECT_BY_LECTURE_SET = {
 };
 
 function planMcTests(db, idx) {
-  const files = listFiles("public/content/portals", (name) => name.startsWith("mc-") && name !== "mc-index.json" && name.endsWith(".json"));
+  const files = listFiles("seeds/content/portals", (name) => name.startsWith("mc-") && name !== "mc-index.json" && name.endsWith(".json"));
   const entries = [];
   let totals = { questions: 0, existing_source: 0, existing_content: 0, new: 0, missing_subject: 0 };
   for (const rel of files) {
@@ -169,7 +169,7 @@ function planMcTests(db, idx) {
 }
 
 function planTicketBanks(db, idx) {
-  const files = listFiles("public/content/portals/ticket-banks", (name) => name.endsWith(".json") && name !== "index.json");
+  const files = listFiles("seeds/content/portals/ticket-banks", (name) => name.endsWith(".json") && name !== "index.json");
   const entries = [];
   const totals = { questions: 0, existing_source: 0, existing_content: 0, new: 0, missing_subject: 0 };
   for (const rel of files) {
@@ -194,7 +194,7 @@ function planTicketBanks(db, idx) {
 }
 
 function planZachetTests(db, idx) {
-  const rel = "public/content/physiology/zachet-tests-2026-12-04.json";
+  const rel = "seeds/content/physiology/zachet-tests-2026-12-04.json";
   if (!fs.existsSync(path.join(REPO, rel))) return { kind: "physiology-zachet-tests", target: "tests", totals: { tests: 0 }, entries: [] };
   const data = readJson(rel);
   const rows = Array.isArray(data.tests) ? data.tests : [];
@@ -214,7 +214,7 @@ function planZachetTests(db, idx) {
 }
 
 function planPortalLectures(db, idx) {
-  const files = listFiles("public/content/portals", (name) => name.startsWith("lectures-") && name.endsWith(".json"));
+  const files = listFiles("seeds/content/portals", (name) => name.startsWith("lectures-") && name.endsWith(".json"));
   const entries = [];
   const totals = { lectures: 0, existing_id: 0, existing_title: 0, new: 0 };
   for (const rel of files) {
@@ -237,7 +237,7 @@ function planPortalLectures(db, idx) {
 }
 
 function planMarkdownLectures(db, idx) {
-  const files = listFiles("public/content/lectures", (name) => name.endsWith(".md"));
+  const files = listFiles("seeds/content/lectures", (name) => name.endsWith(".md"));
   const entries = [];
   const totals = { lectures: 0, existing_id: 0, existing_title: 0, new: 0 };
   for (const rel of files) {

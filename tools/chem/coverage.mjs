@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PORTALS = path.join(REPO, "public", "content", "portals");
+const PORTALS = path.join(REPO, "seeds", "content", "portals");
 
 /** Тема методички → банки сайта. Расширяйте по мере добавления банков. */
 export const THEME_BANKS = {

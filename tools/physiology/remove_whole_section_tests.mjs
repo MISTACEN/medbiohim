@@ -20,7 +20,7 @@ await client.connect();
 
 // Ключ phys_sub:<slug>:<from>-<to> считается «целым разделом», если он совпадает
 // с полным диапазоном банка из content-файла.
-const contentDir = path.join(process.cwd(), "public", "content", "physiology");
+const contentDir = path.join(process.cwd(), "seeds", "content", "physiology");
 const whole = [];
 for (const file of fs.readdirSync(contentDir).filter((f) => f.endsWith(".json"))) {
   const slug = file.replace(/\.json$/, "");

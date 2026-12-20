@@ -187,7 +187,7 @@ test("структурная запись с дефисами и двойным�
 
 test("validate_formulas.mjs --dry печатает сводку и не меняет банки", () => {
   const files = [
-    "public/content/portals/mc-chem-book-3-10.json",
+    "seeds/content/portals/mc-chem-book-3-10.json",
     "data/chemistry/book-part1.json",
   ];
   const hashOf = (relative) =>

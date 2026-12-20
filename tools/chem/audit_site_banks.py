@@ -19,7 +19,7 @@ import os
 import re
 import sys
 
-PORTALS = "public/content/portals"
+PORTALS = "seeds/content/portals"
 
 
 def norm(value: str) -> str:

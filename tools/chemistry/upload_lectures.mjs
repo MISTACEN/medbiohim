@@ -1,4 +1,4 @@
-// Загрузка лекций по органической химии из public/content/lectures/chemistry/*.md
+// Загрузка лекций по органической химии из seeds/content/lectures/chemistry/*.md
 // в site_content(key=lectures) и зеркало в histology_lectures — тот же путь,
 // которым лекции попадают в /lectures и на вкладку «Лекции» предмета.
 //
@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "lectures", "chemistry");
+const DIR = path.join(REPO, "seeds", "content", "lectures", "chemistry");
 /** Slug предмета на сайте (маршрут /subjects/organic_chemistry). */
 const SUBJECT_SLUG = "organic_chemistry";
 const DRY = process.argv.includes("--dry");

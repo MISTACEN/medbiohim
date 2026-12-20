@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 
-const PORTALS = path.join(process.cwd(), "public", "content", "portals");
+const PORTALS = path.join(process.cwd(), "seeds", "content", "portals");
 
 const LECTURE_SETS = [
   "lectures-chem.json",

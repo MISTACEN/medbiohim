@@ -83,7 +83,7 @@ function candidates(text, term) {
 const LECTURE_KINDS = new Set(["lecture", "portal-lecture"]);
 
 const chunks = [];
-for (const dir of ['public/content/knowledge/physiology', 'public/content/knowledge/chemistry']) {
+for (const dir of ['seeds/content/knowledge/physiology', 'seeds/content/knowledge/chemistry']) {
   if (!fs.existsSync(dir)) continue;
   for (const file of fs.readdirSync(dir)) {
     if (!file.endsWith('.json')) continue;

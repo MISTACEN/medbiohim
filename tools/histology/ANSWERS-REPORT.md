@@ -5,7 +5,7 @@
 > ответа. Цифры и метод — [ANSWERS-VERIFICATION-2026-12-05.md](ANSWERS-VERIFICATION-2026-12-05.md).
 > Раздел «БД» ниже описывает состояние на 2026-12-04 и устарел.
 
-Снимок на 2026-12-04. Источник цифр — `public/content/histology/*.json` и локальная
+Снимок на 2026-12-04. Источник цифр — `seeds/content/histology/*.json` и локальная
 папка `C:\Users\MISTACEN\Desktop\вуз\01_Гистология`.
 
 ## Инвентарь

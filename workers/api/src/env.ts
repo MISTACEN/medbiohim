@@ -135,7 +135,7 @@ export type Env = {
   ALLOW_DESTRUCTIVE_ADMIN?: string;
   /**
    * База публичного бакета медиа (docs/architecture/STATIC-FREE-PLAN-2026-12-19.md §2):
-   * `https://<project>.supabase.co/storage/v1/object/public/content-mirror`.
+   * `https://<project>.supabase.co/storage/v1/object/seeds/content-mirror`.
    * Приоритет для статики `/library/...`: MEDIA_BASE_URL → APP_ORIGIN → пусто.
    */
   MEDIA_BASE_URL?: string;

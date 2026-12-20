@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-LECT = REPO / "public" / "content" / "lectures" / "physiology"
+LECT = REPO / "seeds" / "content" / "lectures" / "physiology"
 BASE = "/library/lectures/vozbudimye-sistemy/figs"
 
 # (файл лекции, префикс заголовка, offset параграфов, url, caption)

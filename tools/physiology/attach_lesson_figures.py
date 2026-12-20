@@ -2,7 +2,7 @@
 
 В `vozbudimye-sistemy-2026-11-28-v2.docx` 22 рисунка; в остальных сборниках
 картинок нет, поэтому раньше весь раздел был без схем. Скрипт вынимает их,
-сжимает, кладёт в `public/content/physiology/images/` и прикрепляет к той
+сжимает, кладёт в `seeds/content/physiology/images/` и прикрепляет к той
 позиции, к которой рисунок относится в документе.
 
 Привязка: рисунок стоит сразу после блока «Ответ/Разбор/Протокол и вывод»,
@@ -24,7 +24,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DOCX = ROOT / "docs" / "physiology-explanations" / "vozbudimye-sistemy-2026-11-28-v2.docx"
-CONTENT = ROOT / "public" / "content" / "physiology"
+CONTENT = ROOT / "seeds" / "content" / "physiology"
 IMAGES = CONTENT / "images"
 
 # Имя файла по содержанию схемы (порядок — как в документе).

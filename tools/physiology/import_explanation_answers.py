@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MD_DIR = ROOT / "docs" / "physiology-explanations"
-CONTENT = ROOT / "public" / "content" / "physiology"
+CONTENT = ROOT / "seeds" / "content" / "physiology"
 
 TOPICS = [
     "vozbudimye-sistemy",

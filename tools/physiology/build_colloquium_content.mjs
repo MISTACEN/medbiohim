@@ -22,7 +22,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const TSX_PATH = resolve(ROOT, "src/components/physiology/Colloquium.tsx");
 const LEGACY_PATH = resolve(ROOT, "src/components/physiology/colloquium/legacy-content.ts");
 const OUT_PATH = resolve(ROOT, "src/data/physiology-colloquium.json");
-const LECTURES_DIR = resolve(ROOT, "public/content/lectures/physiology");
+const LECTURES_DIR = resolve(ROOT, "seeds/content/lectures/physiology");
 const SOURCE_FILE = "docs/physiology-explanations/vozbudimye-sistemy-2026-11-28.md";
 
 const MIN_ANSWER = 300;

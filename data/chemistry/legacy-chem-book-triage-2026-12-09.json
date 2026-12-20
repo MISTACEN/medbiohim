@@ -1,7 +1,7 @@
 {
  "schema": "chem-legacy-triage/v1",
  "date": "2026-12-10",
- "source": "public/content/portals/mc-chem-book-*.json",
+ "source": "seeds/content/portals/mc-chem-book-*.json",
  "note": "Вопросы, которых нет в тестах БД; часть с неверным эталоном (3.12: этанол вместо урацила, изониазид вместо никотинамида) — в БД не переносились.",
  "items": [
   {

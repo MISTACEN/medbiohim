@@ -54,8 +54,8 @@ def main() -> int:
     keys = dict(key_index(args.answers))
     print("ключей в таблицах:", len(keys))
 
-    banks = sorted(glob.glob("public/content/portals/mc-organic-part1-*.json") +
-                   glob.glob("public/content/portals/mc-chem-book-3-*.json"))
+    banks = sorted(glob.glob("seeds/content/portals/mc-organic-part1-*.json") +
+                   glob.glob("seeds/content/portals/mc-chem-book-3-*.json"))
     filled = skipped_digit = skipped_no_option = same = 0
     for path in banks:
         bank = json.load(open(path, encoding="utf-8"))

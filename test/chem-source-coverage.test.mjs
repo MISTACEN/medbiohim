@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { validateBank } from "../tools/chem/promote_bank.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PORTALS = path.join(REPO, "public", "content", "portals");
+const PORTALS = path.join(REPO, "seeds", "content", "portals");
 
 function chemBanks() {
   return fs

@@ -74,10 +74,10 @@ async function repoOtherSources() {
   await add("data/chemistry/book/book2-typed.json", await readJson("data/chemistry/book/book2-typed.json"));
   await add("data/chemistry/orgchem-docx-2026-12-11.json", await readJson("data/chemistry/orgchem-docx-2026-12-11.json"));
   await add("data/chemistry/matching-2026-12-11.json", await readJson("data/chemistry/matching-2026-12-11.json"));
-  const attestDir = path.join(ROOT, "public/content/chem/attestations");
+  const attestDir = path.join(ROOT, "seeds/content/chem/attestations");
   const files = (await readdir(attestDir)).filter((name) => name.endsWith(".json")).sort();
   for (const name of files) {
-    await add(`public/content/chem/attestations/${name}`, await readJson(`public/content/chem/attestations/${name}`));
+    await add(`seeds/content/chem/attestations/${name}`, await readJson(`seeds/content/chem/attestations/${name}`));
   }
   return out;
 }

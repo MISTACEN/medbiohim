@@ -3,7 +3,7 @@ import { readFileSync, existsSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 const ROOT = new URL("../", import.meta.url);
-const CONTENT = new URL("public/content/physiology/", ROOT);
+const CONTENT = new URL("seeds/content/physiology/", ROOT);
 
 function readJson(name) {
   return JSON.parse(readFileSync(new URL(name, CONTENT), "utf8"));
@@ -20,7 +20,8 @@ test("physiology index lists every manual with an existing source file", () => {
     assert.ok(manual.hours > 0, `${manual.slug}: hours`);
     const file = new URL("public/" + manual.source_url.replace(/^\//, ""), ROOT);
     assert.ok(existsSync(file), `${manual.slug}: source file missing`);
-    assert.ok(existsSync(new URL("public/" + manual.file.replace(/^\//, ""), ROOT)), `${manual.slug}: content json missing`);
+    const contentPath = "seeds/" + manual.file.replace(/^\//, "");
+    assert.ok(existsSync(new URL(contentPath, ROOT)), `${manual.slug}: content json missing`);
   }
   assert.ok(existsSync(new URL("public/" + index.reference.url.replace(/^\//, ""), ROOT)), "reference pdf missing");
 });
@@ -118,7 +119,7 @@ for (const summary of index.manuals) {
 }
 
 test("every figure reference resolves and no image is unused", () => {
-  const IMAGES = new URL("public/content/physiology/images/", ROOT);
+  const IMAGES = new URL("seeds/content/physiology/images/", ROOT);
   const referenced = new Set();
   const textsOf = (manual) => {
     const texts = [];

@@ -9,7 +9,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(REPO, "data", "physiology", "manuals-2026-11-28")
 DOC = os.path.join(REPO, "docs", "PHYSIOLOGY-MANUALS-PREP-2026-11-28.md")
-SITE = os.path.join(REPO, "public", "content", "physiology")
+SITE = os.path.join(REPO, "seeds", "content", "physiology")
 NUM_LINE = re.compile(r"^\s{0,8}(\d{1,3})\s*[.)]\s*\t?\s*(.+)$")
 
 NAMES = {"vozbudimye-sistemy": "Возбудимые системы", "cns": "ЦНС",
@@ -189,7 +189,7 @@ def main():
             w("\n")
 
     w("## 4. Сверка с сайтом: что уже оцифровано и как проверено\n\n")
-    w("Сверяются эталонные ответы методичек с `public/content/physiology/*.json` "
+    w("Сверяются эталонные ответы методичек с `seeds/content/physiology/*.json` "
       "(банки `banks[]` и тесты в занятиях). Таблицы «Эталоны ответов» разбираются по "
       "ячейкам: строка — это чередование «номер, ответ», поэтому пустая ячейка ответа "
       "(в методичках такие есть — сердце №13 и №14) больше не сдвигает соседние колонки. "
@@ -361,7 +361,7 @@ def main():
     w("13. Все 12 схем практикумов вырезаны из методичек и показываются в интерфейсе "
       "вместо маркера `[pic]`: `extract_pic_figures.py` рендерит область рисунка на "
       "странице (`pymupdf`), белые поля обрезаются, файлы лежат в "
-      "`public/content/physiology/images/`, а в тексте на них ссылается разметка "
+      "`seeds/content/physiology/images/`, а в тексте на них ссылается разметка "
       "`![подпись](/content/physiology/images/…png)`. Абзацы с такой разметкой выводит "
       "`PracticeBodyBlock` через `next/image`. Схемы: ЦНС — рефлекторное кольцо, дуга "
       "с обратной связью, дуга с номерами для задания 1, восприятие положения тела, "
@@ -381,7 +381,7 @@ def main():
       "хвоста документа, в возбудимых системах так же склеен вариант у вопроса "
       "«Долгожителями считаются люди в возрасте более:». `repair_merged_options.mjs --dry "
       "--subject=physiology` находит 14 таких заданий из 3127, автоматически не чинится ни "
-      "одно. В содержимом сайта (`public/content/physiology/*.json`) этих склеек нет — "
+      "одно. В содержимом сайта (`seeds/content/physiology/*.json`) этих склеек нет — "
       "расхождение только на стороне базы.\n\n")
     w("Осталось:\n\n")
     w("1. Сердце №13 и №14: в эталоне пустые ячейки, на сайте ответы 3 и 4. Нужен бумажный "

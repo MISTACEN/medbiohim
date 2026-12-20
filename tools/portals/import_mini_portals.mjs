@@ -1,5 +1,5 @@
 // Импорт мини-порталов (этап 6): химия-шпаргалка (sdf), латинский язык
-// («100 рецептов»), HTML-лекции course/ → public/content/portals.
+// («100 рецептов»), HTML-лекции course/ → seeds/content/portals.
 //
 // Запуск: node tools/portals/import_mini_portals.mjs [srcDir]
 // По умолчанию srcDir = <workspace>/на сайт
@@ -10,7 +10,7 @@ import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUT = path.join(REPO, "public", "content", "portals");
+const OUT = path.join(REPO, "seeds", "content", "portals");
 const srcDir = process.argv[2] || path.join(path.dirname(REPO), "на сайт");
 
 function stubWindow() {
@@ -161,4 +161,4 @@ console.log();
 importLatin();
 console.log();
 importLectures();
-console.log("\nГотово → public/content/portals/");
+console.log("\nГотово → seeds/content/portals/");

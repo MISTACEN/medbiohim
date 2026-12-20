@@ -1,5 +1,5 @@
 /**
- * Портал: `public/content/portals/**` -> чанки.
+ * Портал: `seeds/content/portals/**` -> чанки.
  *
  * Это не markdown: там готовые банки вопросов (`questions`, `tests[].questions[]`),
  * билеты (`tickets`, `ticket-banks/*.json`), шпаргалка (`cheatHtml`) и архивные
@@ -34,7 +34,7 @@ import path from "node:path";
 import { htmlToText } from "./html.mjs";
 import { MAX_CHUNK, chunkText, splitLongBlock } from "./text.mjs";
 
-export const PORTALS_DIR = "public/content/portals";
+export const PORTALS_DIR = "seeds/content/portals";
 
 /** Файл портала -> предмет, когда в самом JSON предмета нет. */
 const FILE_SUBJECTS = {

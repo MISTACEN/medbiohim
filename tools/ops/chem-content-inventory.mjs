@@ -174,16 +174,16 @@ async function main() {
   }
 
   const repo = {
-    lectureFiles: await readMarkdownDir("public/content/lectures/chemistry"),
-    knowledgePortal: await readJsonDir("public/content/knowledge/chemistry", (n) => n.startsWith("portal")),
-    knowledgeLectures: await readJsonDir("public/content/knowledge/chemistry", (n) => n.startsWith("lectures")),
-    portalSummaries: await readJsonDir("public/content/portals", (n) => /^lectures-chem.*\.json$/.test(n)),
-    portalArchiveTasks: await readJsonDir("public/content/portals", (n) => /^mc-chem-archive.*\.json$/.test(n)),
+    lectureFiles: await readMarkdownDir("seeds/content/lectures/chemistry"),
+    knowledgePortal: await readJsonDir("seeds/content/knowledge/chemistry", (n) => n.startsWith("portal")),
+    knowledgeLectures: await readJsonDir("seeds/content/knowledge/chemistry", (n) => n.startsWith("lectures")),
+    portalSummaries: await readJsonDir("seeds/content/portals", (n) => /^lectures-chem.*\.json$/.test(n)),
+    portalArchiveTasks: await readJsonDir("seeds/content/portals", (n) => /^mc-chem-archive.*\.json$/.test(n)),
     portalTopicTasks: await readJsonDir(
-      "public/content/portals",
+      "seeds/content/portals",
       (n) => /^mc-chem.*\.json$/.test(n) && !/^mc-chem-archive/.test(n),
     ),
-    chemStructures: await readJsonDir("public/content/portals", (n) => n === "chem-sdf.json"),
+    chemStructures: await readJsonDir("seeds/content/portals", (n) => n === "chem-sdf.json"),
   };
 
   const publishedLecturesForSubjectSlug = db.lectures
@@ -217,7 +217,7 @@ async function main() {
   if (portalTextChars > 0) {
     findings.push({
       code: "PORTAL_HOLDS_MAIN_CORPUS",
-      text: `Портал (public/content/portals) держит ${portalTextChars} знаков текста в ${repo.portalSummaries.files + repo.portalArchiveTasks.files + repo.portalTopicTasks.files} файлах — это основной корпус химии, он не виден во вкладках «Лекции»/«Материалы».`,
+      text: `Портал (seeds/content/portals) держит ${portalTextChars} знаков текста в ${repo.portalSummaries.files + repo.portalArchiveTasks.files + repo.portalTopicTasks.files} файлах — это основной корпус химии, он не виден во вкладках «Лекции»/«Материалы».`,
     });
   }
   if (repo.lectureFiles.files > 0 && publishedLecturesForSubjectSlug > 0) {
@@ -243,7 +243,7 @@ async function main() {
     {
       step: 3,
       task: "Убрать двойной источник лекций",
-      detail: `${repo.lectureFiles.files} .md в public/content/lectures/chemistry и ${orphanLectures.reduce((s, r) => s + num(r.published), 0)} лекций в БД — оставить один источник (БД) или зафиксировать, что .md — исходник для импорта.`,
+      detail: `${repo.lectureFiles.files} .md в seeds/content/lectures/chemistry и ${orphanLectures.reduce((s, r) => s + num(r.published), 0)} лекций в БД — оставить один источник (БД) или зафиксировать, что .md — исходник для импорта.`,
       acceptance: "в docs указан один источник; расхождения по числу лекций нет",
     },
     {

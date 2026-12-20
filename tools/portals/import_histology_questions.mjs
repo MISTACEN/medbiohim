@@ -1,4 +1,4 @@
-// Импорт банков тестовых заданий гистологии (public/content/histology)
+// Импорт банков тестовых заданий гистологии (seeds/content/histology)
 // в Supabase questions (subject: histology):
 //   тесты из сборников/баз → type 'mcq' (+ эталон, где известен)
 //   открытые вопросы       → type 'open'
@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const DIR = path.join(REPO, "public", "content", "histology");
+const DIR = path.join(REPO, "seeds", "content", "histology");
 const DRY = process.argv.includes("--dry");
 // Канонический subject гистологии: у 977d78ca… уже 600+ вопросов; подстраховка —
 // если в subjects появились другие histology-строки, берём ту, где больше вопросов.

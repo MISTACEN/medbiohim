@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Извлечение эталонов для пустых вопросов гистологии из локальных источников.
 
-Задача: для каждого вопроса без ответа в public/content/histology/*.json найти
+Задача: для каждого вопроса без ответа в seeds/content/histology/*.json найти
 ДОСЛОВНЫЙ ответ в методичках/сборниках кафедры. Ответ засчитывается только если
 он стоит в источнике сразу после текста вопроса за маркером «Ответ:» /
 «Эталон:» / «Решение:». Пересказ, догадка и «по смыслу» не принимаются —
@@ -36,7 +36,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 REPO = Path(__file__).resolve().parents[2]
-CONTENT = REPO / "public" / "content" / "histology"
+CONTENT = REPO / "seeds" / "content" / "histology"
 DEFAULT_OUT = REPO / ".tmp" / "histology-answers" / "candidates.json"
 SRC = Path(os.environ.get("HISTOLOGY_SOURCES") or r"C:\\Users\\MISTACEN\\Desktop\\вуз\\01_Гистология")
 

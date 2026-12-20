@@ -4,7 +4,7 @@
 Читает `data/chemistry/methodichki-2026-12-09/attach.json` → `to_make`:
 каждой записи соответствует PNG, вырезанный из фотографии
 (`docs/methodichki/metodichka-1-zadaniya/img/…`), которого ещё нет в
-`public/content/portals/figures/chem-p1/`. Скрипт переводит его в webp
+`seeds/content/portals/figures/chem-p1/`. Скрипт переводит его в webp
 (quality 82, ширина до 1600 px) под тем же именем, что ждёт `attach.json`.
 
     python3.13 tools/chem/make_methodichki_figures.py            # план
@@ -21,7 +21,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data", "chemistry", "methodichki-2026-12-09", "attach.json")
-OUT_DIR = os.path.join(ROOT, "public", "content", "portals", "figures", "chem-p1")
+OUT_DIR = os.path.join(ROOT, "seeds", "content", "portals", "figures", "chem-p1")
 MAX_WIDTH = 1600
 QUALITY = 82
 

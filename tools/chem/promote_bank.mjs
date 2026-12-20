@@ -3,7 +3,7 @@
  * Публикация чернового банка: проверка схемы → банк в порталы → запись в mc-index.
  *
  * Черновики делают агенты/OCR (`data/chemistry/book/*.json`), а сайт читает только
- * `public/content/portals/mc-<id>.json` + запись в `mc-index.json`. Без этого шага
+ * `seeds/content/portals/mc-<id>.json` + запись в `mc-index.json`. Без этого шага
  * банк существует, но нигде не показывается — руками такую связку легко забыть.
  *
  *   node tools/chem/promote_bank.mjs --file data/chemistry/book/mc-chem-book-3-4.json
@@ -24,7 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const PORTALS = path.join(REPO, "public", "content", "portals");
+const PORTALS = path.join(REPO, "seeds", "content", "portals");
 const INDEX = path.join(PORTALS, "mc-index.json");
 const APPLY = process.argv.includes("--apply");
 const FILE = (() => {

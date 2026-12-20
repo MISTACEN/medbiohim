@@ -47,7 +47,7 @@ function bankCards(bank, tag) {
 }
 
 async function main() {
-  const ems = await readJson("public/content/study/electronograms.json");
+  const ems = await readJson("seeds/content/study/electronograms.json");
   const emCount = await buildImages(ems);
 
   const rows = [];
@@ -60,9 +60,9 @@ async function main() {
   }
 
   const banks = [
-    { file: "public/content/histology/obschaya-gistologiya.json", bank: "Нервная ткань", tag: "гистология::нервная_ткань" },
-    { file: "public/content/histology/citologiya-embriologiya.json", bank: "Цитология: тесты закрытого типа", tag: "гистология::цитология" },
-    { file: "public/content/histology/citologiya-embriologiya.json", bank: "Цитология: тесты открытого типа", tag: "гистология::цитология_открытые" },
+    { file: "seeds/content/histology/obschaya-gistologiya.json", bank: "Нервная ткань", tag: "гистология::нервная_ткань" },
+    { file: "seeds/content/histology/citologiya-embriologiya.json", bank: "Цитология: тесты закрытого типа", tag: "гистология::цитология" },
+    { file: "seeds/content/histology/citologiya-embriologiya.json", bank: "Цитология: тесты открытого типа", tag: "гистология::цитология_открытые" },
   ];
   for (const spec of banks) {
     const data = await readJson(spec.file);

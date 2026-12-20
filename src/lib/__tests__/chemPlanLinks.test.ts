@@ -8,7 +8,7 @@ import { CHEM_PLAN_FILE, TOPIC_PLAN_LINKS, planAnchorLabel, planLinkFor } from "
 type PlanLesson = { n: number; title: string; topics?: string[] };
 type Plan = { lectures?: PlanLesson[]; labs?: PlanLesson[]; weeks?: Array<{ lecture?: { title?: string; topics?: string[] } }> };
 
-const plan: Plan = JSON.parse(readFileSync(join(process.cwd(), "public", "content", CHEM_PLAN_FILE), "utf8"));
+const plan: Plan = JSON.parse(readFileSync(join(process.cwd(), "seeds", "content", CHEM_PLAN_FILE), "utf8"));
 
 function lessonText(lesson: PlanLesson): string {
   return [lesson.title, ...(lesson.topics || [])].join(" \n ");

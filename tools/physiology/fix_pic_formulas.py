@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-SITE = REPO / "public" / "content" / "physiology" / "krov-endokrin.json"
+SITE = REPO / "seeds" / "content" / "physiology" / "krov-endokrin.json"
 JOURNAL = REPO / "data" / "physiology" / "manuals-2026-11-28" / "pic-formulas.txt"
 
 SUP = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")

@@ -11,7 +11,7 @@
  *   node scripts/build-chem-lectures.mjs <config.json> [target.json]
  *
  * Второй аргумент — целевой лекционный JSON (по умолчанию
- * public/content/portals/lectures-chem.json). Конфиг — массив
+ * seeds/content/portals/lectures-chem.json). Конфиг — массив
  * { file, id, title }: файл существует → лекция добавляется/заменяется.
  */
 import fs from "node:fs";
@@ -23,7 +23,7 @@ if (!CFG_PATH) {
   console.error("usage: node build-chem-lectures.mjs <config.json>");
   process.exit(2);
 }
-const TARGET = process.argv[3] ?? "public/content/portals/lectures-chem.json";
+const TARGET = process.argv[3] ?? "seeds/content/portals/lectures-chem.json";
 
 const escapeHtml = (text) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

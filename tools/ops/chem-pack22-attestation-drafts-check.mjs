@@ -2,7 +2,7 @@
  * Пак 22 / У-074…У-077 — сверка черновиков аттестаций и чек-лист сканов.
  *
  * Только чтение: проверяет `data/chemistry/drafts/kr-*.json` против текущих
- * `public/content/chem/attestations/kr-*.json` и ищет файлы сканов КР 3/КР 4
+ * `seeds/content/chem/attestations/kr-*.json` и ищет файлы сканов КР 3/КР 4
  * в репозитории и vault. Ничего не пишет.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -68,7 +68,7 @@ console.log(`  чек-лист: ${checklist} — ${existsSync(checklist) ? "ес
 if (!existsSync(checklist)) failures += 1;
 
 for (const slug of ["kr-3", "kr-4"]) {
-  const target = readJson(path.join(ROOT, "public/content/chem/attestations", `${slug}.json`));
+  const target = readJson(path.join(ROOT, "seeds/content/chem/attestations", `${slug}.json`));
   console.log(`  ${slug}.json: поле source_scan — ${target.source_scan ? "есть" : "отсутствует"}`);
 }
 
@@ -85,7 +85,7 @@ function scanDir(dir, depth = 0) {
   }
   return found;
 }
-const repoScans = [...scanDir(path.join(ROOT, "docs")), ...scanDir(path.join(ROOT, "public/content/chem"))];
+const repoScans = [...scanDir(path.join(ROOT, "docs")), ...scanDir(path.join(ROOT, "seeds/content/chem"))];
 const vaultScans = scanDir(path.join(VAULT, "06_Attachments"));
 const notesDir = path.join(VAULT, "08 Черновики/ФОХ");
 const notes = existsSync(notesDir) ? readdirSync(notesDir).filter((name) => /КР [1-4]/.test(name)) : [];
