@@ -1534,14 +1534,14 @@
    "title": "Судьба зеркала static_content (мёртвый слой: 185 ключей, 0 читателей)",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-119b",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 1,
-   "notes": "pack-119b: site_content 181, static_content:* 135 (~12.1 МБ text / 3.6 МБ pg_column_size), читает только admin-content-extras.ts:43,45 (2 ключа em-captions, bonus-manifest); зеркало выключает запись (флаг --legacy-site-content); import_collections: manifest:em-captions + manifest:bonus-manifest (dry: 70 наборов/1948); черновик cleanup 135 строк (rollback); осталось: MIGRATE-6b code fix + import_collections --apply + cleanup SQL | координатор: import_collections --only=manifest: --apply → в прод content_collections созданы manifest:bonus-manifest и manifest:em-captions (2 набора/2 элемента); после MIGRATE-6b — применить cleanup SQL"
+   "notes": "pack-119b + 131 + координатор: зеркало не пишет static_content; manifest:em-captions/bonus-manifest в content_collections (import --apply); admin-content-extras читает их (задеплоено 5716880a); cleanup SQL применён: site_content 181→46, static_content.* 135→0"
   },
   {
    "id": "MIGRATE-7",
