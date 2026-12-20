@@ -9,12 +9,25 @@
 
 export type HealthTone = "ok" | "warn" | "fail";
 
+export type ModuleStatus = "ok" | "degraded" | "missing";
+export type TableProbe = "ok" | "missing" | "unavailable" | "unchecked";
+
 export type HealthStatusRow = {
   /** Исходный ключ воркера — только для title, не для подписи. */
   key: string;
   label: string;
   value: string;
   tone: HealthTone;
+};
+
+const moduleLabels: Record<string, string> = {
+  lectures: "Лекции",
+  tests: "Тесты",
+  homework: "Домашние задания",
+  schedule: "Расписание",
+  workshop: "Мастерская",
+  notifications: "Уведомления",
+  ai: "AI-помощник",
 };
 
 type Payload = Record<string, unknown>;
@@ -91,6 +104,15 @@ export function healthStatusRows(health: unknown): HealthStatusRow[] {
     telegram ? `настроен · проверка: ${verifierLabel(text(h.telegramIngestVerifier))}` : "не настроен",
     telegram ? "ok" : "warn",
   );
+
+  const modules = h.modules as Record<string, { status: ModuleStatus; data: TableProbe; reason?: string }> | undefined;
+  if (modules) {
+    for (const [id, m] of Object.entries(modules)) {
+      const label = moduleLabels[id] || id;
+      const tone: HealthTone = m.status === "ok" ? "ok" : m.status === "degraded" ? "warn" : "fail";
+      add(`module_${id}`, `Модуль: ${label}`, m.status, tone);
+    }
+  }
 
   return rows;
 }

@@ -53,4 +53,22 @@ describe("здоровье backend: статусы вместо сырых кл�
     expect(byKey.supabaseConfigured.value).toBe("не настроен");
     expect(byKey.storageProvider.value).toBe("не настроено");
   });
+
+  it("показывает статусы модулей", () => {
+    const healthWithModules = {
+      ...health,
+      modules: {
+        lectures: { status: "ok", data: "ok" },
+        tests: { status: "degraded", data: "unavailable" },
+        homework: { status: "missing", data: "missing" },
+      },
+    };
+    const rows = healthStatusRows(healthWithModules);
+    const byKey = Object.fromEntries(rows.map((row) => [row.key, row]));
+
+    expect(byKey.module_lectures.label).toBe("Модуль: Лекции");
+    expect(byKey.module_lectures.tone).toBe("ok");
+    expect(byKey.module_tests.tone).toBe("warn");
+    expect(byKey.module_homework.tone).toBe("fail");
+  });
 });
