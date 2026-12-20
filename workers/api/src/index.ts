@@ -43,6 +43,7 @@ import myLectures from "./routes/my-lectures";
 import myQuestions from "./routes/my-questions";
 import myTools from "./routes/my-tools";
 import materials from "./routes/materials";
+import groupLibrary from "./routes/group-library";
 import contentSources from "./routes/content-sources";
 import contentCollections from "./routes/content-collections";
 import tests from "./routes/tests";
@@ -270,6 +271,7 @@ v1.route("/my-tools", authorOnly(myTools));
 // Личный банк вопросов автора.
 v1.route("/my-questions", authorOnly(myQuestions));
 v1.route("/materials", gatedModule("library", materials));
+v1.route("/group-library", gatedModule("library", groupLibrary));
 // Метаданные первоисточников контента — та же «библиотека», что и материалы.
 v1.route("/content-sources", gatedModule("library", contentSources));
 v1.route("/content-collections", gatedModule("subjects", contentCollections));
