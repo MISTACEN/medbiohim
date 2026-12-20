@@ -2,8 +2,10 @@
 import { api } from "./client";
 import { endpoints } from "../endpoints";
 
-export async function listMyLectures(): Promise<any> {
-  return api(endpoints.content.myLectures()) as any;
+export async function listMyLectures(subjectId?: string): Promise<any> {
+  const base = endpoints.content.myLectures();
+  const query = subjectId ? `?subject_id=${encodeURIComponent(subjectId)}` : "";
+  return api(base + query) as any;
 }
 
 export async function createMyLecture(payload: Record<string, unknown>): Promise<any> {

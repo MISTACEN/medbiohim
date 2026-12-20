@@ -22,6 +22,25 @@ const myQuestions = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const KINDS = new Set(["single", "multiple", "open"]);
 const MAX_TEXT = 4000;
 const MAX_OPTIONS = 10;
+/** OS-CAT-04: предмет (позиция плана) у личного вопроса. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** Правка вопроса: только эти поля (id/author_id/created_at не перезаписываются). */
+const EDITABLE = ["subject_slug", "subject_id", "topic", "kind", "text", "options", "answer", "explanation"];
+
+/** subject_id: undefined — не трогать; пусто/null — снять предмет; не UUID — 422. */
+function normalizeSubjectId(input: any): { ok: boolean; value?: string | null } {
+  const raw = input?.subject_id;
+  if (raw === undefined) return { ok: true };
+  if (raw === null || String(raw).trim() === "") return { ok: true, value: null };
+  const value = String(raw).trim();
+  return UUID.test(value) ? { ok: true, value } : { ok: false };
+}
+
+function pick(input: any, fields: string[]) {
+  const out: Record<string, unknown> = {};
+  for (const key of fields) if (Object.prototype.hasOwnProperty.call(input || {}, key)) out[key] = input[key];
+  return out;
+}
 
 function error(c: any, rid: string, status: number, code: string, message: string) {
   const { body, status: responseStatus } = fail(code, message, status, rid);
@@ -84,10 +103,13 @@ myQuestions.get("/", requireAuth, async (c) => {
   const db = createServiceClient(c.env);
   const user = c.get("user");
   if (!db) return error(c, rid, 503, "SERVICE_UNAVAILABLE", "Банк вопросов сейчас недоступен");
+  const subjectQuery = String(c.req.query("subject_id") || "").trim();
+  if (subjectQuery && !UUID.test(subjectQuery)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
   try {
     const store = await readStore(db);
     const items = store.items
       .filter((item: any) => own(item, user.id))
+      .filter((item: any) => !subjectQuery || String(item.subject_id || "") === subjectQuery)
       .sort((a: any, b: any) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))
       .slice(0, 500);
     return c.json(ok({ items, count: items.length }, rid));
@@ -106,11 +128,14 @@ myQuestions.post("/", requireAuth, async (c) => {
   if (!input) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректное тело запроса");
   const problem = validate(input);
   if (problem) return error(c, rid, 422, "VALIDATION_ERROR", problem);
+  const subject = normalizeSubjectId(input);
+  if (!subject.ok) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
   const now = new Date().toISOString();
   const question = {
     id: "uq-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16),
     author_id: user.id,
     subject_slug: String(input.subject_slug || "histology").slice(0, 100),
+    subject_id: subject.value ?? null,
     topic: String(input.topic || "").slice(0, 200),
     kind: String(input.kind || "single"),
     text: String(input.text).slice(0, MAX_TEXT),
@@ -143,7 +168,11 @@ myQuestions.patch("/:id", requireAuth, async (c) => {
     const index = store.items.findIndex((item: any) => String(item.id) === id);
     if (index < 0) return error(c, rid, 404, "NOT_FOUND", "Вопрос не найден");
     if (!own(store.items[index], user.id)) return error(c, rid, 403, "FORBIDDEN", "Можно править только свои вопросы");
-    const merged = { ...store.items[index], ...input, updated_at: new Date().toISOString() };
+    const subject = normalizeSubjectId(input);
+    if (!subject.ok) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
+    const patch = pick(input, EDITABLE);
+    if (subject.value !== undefined) patch.subject_id = subject.value;
+    const merged = { ...store.items[index], ...patch, updated_at: new Date().toISOString() };
     merged.options = normalizeOptions(merged.options);
     const problem = validate(merged);
     if (problem) return error(c, rid, 422, "VALIDATION_ERROR", problem);

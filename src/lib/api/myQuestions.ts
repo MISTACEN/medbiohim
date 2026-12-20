@@ -13,8 +13,10 @@ export type MyBankQuestion = {
   topic?: string;
 };
 
-export async function listMyQuestions(): Promise<any> {
-  return api(endpoints.content.myQuestions()) as any;
+export async function listMyQuestions(subjectId?: string): Promise<any> {
+  const base = endpoints.content.myQuestions();
+  const query = subjectId ? `?subject_id=${encodeURIComponent(subjectId)}` : "";
+  return api(base + query) as any;
 }
 
 export async function createMyQuestion(payload: Record<string, unknown>): Promise<any> {

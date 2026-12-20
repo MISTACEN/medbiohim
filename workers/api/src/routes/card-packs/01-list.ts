@@ -10,14 +10,17 @@ cardPacks.get("/", requireAuth, async (c) => {
   const db = c.get("supabase");
   const scope = String(c.req.query("scope") || "mine").trim();
   const subjectSlug = String(c.req.query("subject_slug") || "").trim() || null;
+  const subjectId = String(c.req.query("subject_id") || "").trim();
+  if (subjectId && !UUID.test(subjectId)) return err(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
   try {
     let query = db
       .from("card_packs")
-      .select("id,owner_id,title,description,subject_slug,source,is_published,created_at,updated_at,users!card_packs_owner_id_fkey(full_name,display_name),card_pack_items(count)")
+      .select("id,owner_id,title,description,subject_slug,subject_id,source,is_published,created_at,updated_at,users!card_packs_owner_id_fkey(full_name,display_name),card_pack_items(count)")
       .order("updated_at", { ascending: false })
       .limit(100);
     query = scope === "shared" ? query.eq("is_published", true) : query.eq("owner_id", c.get("user").id);
     if (subjectSlug) query = query.eq("subject_slug", subjectSlug);
+    if (subjectId) query = query.eq("subject_id", subjectId);
     const { data, error } = await query;
     if (error) throw error;
     const items = (data || []).map((row: any) => {
@@ -27,6 +30,7 @@ cardPacks.get("/", requireAuth, async (c) => {
         title: row.title,
         description: row.description,
         subject_slug: row.subject_slug,
+        subject_id: row.subject_id ?? null,
         source: row.source,
         is_published: row.is_published,
         mine: row.owner_id === c.get("user").id,
@@ -51,7 +55,7 @@ cardPacks.get("/:id", requireAuth, async (c) => {
   try {
     const { data: pack, error: packError } = await db
       .from("card_packs")
-      .select("id,owner_id,title,description,subject_slug,source,is_published,created_at,updated_at,users!card_packs_owner_id_fkey(full_name,display_name)")
+      .select("id,owner_id,title,description,subject_slug,subject_id,source,is_published,created_at,updated_at,users!card_packs_owner_id_fkey(full_name,display_name)")
       .eq("id", id).maybeSingle();
     if (packError) throw packError;
     if (!pack) return err(c, rid, 404, "NOT_FOUND", "Пак не найден");
@@ -67,6 +71,7 @@ cardPacks.get("/:id", requireAuth, async (c) => {
         title: pack.title,
         description: pack.description,
         subject_slug: pack.subject_slug,
+        subject_id: pack.subject_id ?? null,
         source: pack.source,
         is_published: pack.is_published,
         mine: pack.owner_id === c.get("user").id,

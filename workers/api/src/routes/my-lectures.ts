@@ -30,6 +30,18 @@ const EDITABLE = [
   "related_learning",
 ];
 
+/** OS-CAT-04: предмет (позиция плана) у пользовательского контента. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** subject_id: undefined — не трогать; пусто/null — снять предмет; не UUID — 422. */
+function normalizeSubjectId(input: any): { ok: boolean; value?: string | null } {
+  const raw = input?.subject_id;
+  if (raw === undefined) return { ok: true };
+  if (raw === null || String(raw).trim() === "") return { ok: true, value: null };
+  const value = String(raw).trim();
+  return UUID.test(value) ? { ok: true, value } : { ok: false };
+}
+
 function error(c: any, rid: string, status: number, code: string, message: string) {
   const { body, status: responseStatus } = fail(code, message, status, rid);
   return c.json(body, responseStatus as any);
@@ -82,10 +94,13 @@ myLectures.get("/", requireAuth, async (c) => {
   const rid = requestId();
   const db = c.get("supabase");
   const user = c.get("user");
+  const subjectQuery = String(c.req.query("subject_id") || "").trim();
+  if (subjectQuery && !UUID.test(subjectQuery)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
   try {
     const store = await readStore(db);
     const items = store.items
       .filter((item: any) => ownerOf(item) === String(user.id))
+      .filter((item: any) => !subjectQuery || String(item.subject_id || "") === subjectQuery)
       .sort((a: any, b: any) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))
       .slice(0, 200);
     return c.json(ok({ items, count: items.length }, rid));
@@ -106,9 +121,12 @@ myLectures.post("/", requireAuth, async (c) => {
   if (input.body_md !== undefined && typeof input.body_md !== "string") {
     return error(c, rid, 422, "VALIDATION_ERROR", "body_md должен быть строкой");
   }
+  const subject = normalizeSubjectId(input);
+  if (!subject.ok) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
   const now = new Date().toISOString();
   const lecture = {
     ...pick(input, EDITABLE),
+    ...(subject.value !== undefined ? { subject_id: subject.value } : {}),
     id: "lec-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16),
     status: "draft",
     created_by: user.id,
@@ -142,6 +160,9 @@ myLectures.patch("/:id", requireAuth, async (c) => {
   if (!input) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректное тело запроса");
   const patch = pick(input, EDITABLE);
   if (!Object.keys(patch).length) return error(c, rid, 422, "VALIDATION_ERROR", "Нет полей для обновления");
+  const subject = normalizeSubjectId(input);
+  if (!subject.ok) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
+  if (subject.value !== undefined) patch.subject_id = subject.value;
   if (patch.title !== undefined && !validText(patch.title, 500)) {
     return error(c, rid, 422, "VALIDATION_ERROR", "Название занятия обязательно");
   }

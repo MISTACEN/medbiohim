@@ -13,7 +13,7 @@ cardPacks.post("/:id/import", requireAuth, async (c) => {
   try {
     const { data: source, error: sourceError } = await db
       .from("card_packs")
-      .select("id,title,description,subject_slug,source,is_published")
+      .select("id,title,description,subject_slug,subject_id,source,is_published")
       .eq("id", id).maybeSingle();
     if (sourceError) throw sourceError;
     if (!source) return err(c, rid, 404, "NOT_FOUND", "Пак не найден");
@@ -30,6 +30,7 @@ cardPacks.post("/:id/import", requireAuth, async (c) => {
         title: source.title,
         description: source.description,
         subject_slug: source.subject_slug,
+        subject_id: source.subject_id ?? null,
         source: source.source,
         is_published: false,
       })

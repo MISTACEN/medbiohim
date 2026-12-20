@@ -25,6 +25,13 @@ studyQuiz.use("*", requireAuth);
 
 const MAX_TEXT = 12000;
 const MAX_QUESTIONS = 10;
+/** OS-CAT-04: предмет (позиция плана) у своего теста. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function parseSubjectId(raw: unknown): { ok: boolean; value: string | null } {
+  if (raw === undefined || raw === null || String(raw).trim() === "") return { ok: true, value: null };
+  const value = String(raw).trim();
+  return UUID.test(value) ? { ok: true, value } : { ok: false, value: null };
+}
 
 import { parseQuizJson, type QuizQuestion } from "./own-quiz-parse";
 function openPrompt(text: string, count: number): string {
@@ -67,7 +74,7 @@ studyQuiz.post("/", async (c) => {
   const rid = requestId();
   const db = c.get("supabase");
   const user = c.get("user");
-  let input: { text?: string; title?: string; count?: number; kind?: string } = {};
+  let input: { text?: string; title?: string; count?: number; kind?: string; subject_id?: string | null } = {};
   try {
     input = await c.req.json();
   } catch {
@@ -86,6 +93,11 @@ studyQuiz.post("/", async (c) => {
   const kindRaw = String(input?.kind || "closed").trim().toLowerCase();
   const kind = kindRaw === "open" || kindRaw === "mixed" ? kindRaw : "closed";
   const title = String(input?.title || "").trim().slice(0, 120) || sourceText.split("\n")[0].slice(0, 80) || "Мой конспект";
+  const subject = parseSubjectId(input?.subject_id);
+  if (!subject.ok) {
+    const { body, status } = fail("VALIDATION_ERROR", "Некорректный subject_id", 422, rid);
+    return c.json(body, status as 422);
+  }
 
   const quota = await aiDailyQuota(c.env, "card_pack", user.id);
   if (!quota.allowed) {
@@ -144,8 +156,8 @@ studyQuiz.post("/", async (c) => {
   const writer = createServiceClient(c.env) ?? db;
   const { data, error } = await writer
     .from("own_quizzes")
-    .insert({ user_id: user.id, title, source_chars: sourceText.length, questions })
-    .select("id,title,source_chars,questions,created_at")
+    .insert({ user_id: user.id, title, source_chars: sourceText.length, questions, subject_id: subject.value })
+    .select("id,title,source_chars,subject_id,questions,created_at")
     .single();
   if (error) {
     console.error("[own-quiz:insert]", error);
@@ -159,11 +171,18 @@ studyQuiz.post("/", async (c) => {
 studyQuiz.get("/", async (c) => {
   const rid = requestId();
   const db = c.get("supabase");
-  const { data, error } = await db
+  const subjectQuery = String(c.req.query("subject_id") || "").trim();
+  if (subjectQuery && !UUID.test(subjectQuery)) {
+    const { body, status } = fail("VALIDATION_ERROR", "Некорректный subject_id", 422, rid);
+    return c.json(body, status as 422);
+  }
+  let query = db
     .from("own_quizzes")
-    .select("id,title,source_chars,created_at,questions")
+    .select("id,title,source_chars,subject_id,created_at,questions")
     .order("created_at", { ascending: false })
     .limit(20);
+  if (subjectQuery) query = query.eq("subject_id", subjectQuery);
+  const { data, error } = await query;
   if (error) {
     const { body, status } = fail("DB_UNAVAILABLE", "Не удалось прочитать ваши тесты", 503, rid);
     return c.json(body, status as 503);
@@ -177,7 +196,7 @@ studyQuiz.get("/:id", async (c) => {
   const db = c.get("supabase");
   const { data, error } = await db
     .from("own_quizzes")
-    .select("id,title,questions,created_at")
+    .select("id,title,subject_id,questions,created_at")
     .eq("id", c.req.param("id"))
     .maybeSingle();
   if (error) {

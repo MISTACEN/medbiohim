@@ -13,6 +13,10 @@ cardPacks.post("/", requireAuth, async (c) => {
   if (!title || title.length > MAX_TITLE) return err(c, rid, 422, "VALIDATION_ERROR", "Нужен заголовок пака (до 200 символов)");
   const description = String(input?.description || "").trim().slice(0, 1000);
   const subjectSlug = String(input?.subject_slug || "").trim().slice(0, 64) || null;
+  // OS-CAT-04: предмет (позиция плана) — необязательный UUID subjects.id.
+  const subjectIdRaw = String(input?.subject_id ?? "").trim();
+  if (subjectIdRaw && !UUID.test(subjectIdRaw)) return err(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
+  const subjectId = subjectIdRaw || null;
   const source = input?.source === "ai" ? "ai" : "user";
   const isPublished = input?.is_published === true;
     const items = normalizeItems(input?.items);
@@ -28,11 +32,12 @@ cardPacks.post("/", requireAuth, async (c) => {
         title,
         description,
         subject_slug: subjectSlug,
+        subject_id: subjectId,
         source,
         is_published: isPublished,
         published_at: isPublished ? new Date().toISOString() : null,
       })
-      .select("id,title,subject_slug,source,is_published")
+      .select("id,title,subject_slug,subject_id,source,is_published")
       .single();
     if (packError) throw packError;
     await insertItems(db, pack.id, allowedItems);
@@ -55,6 +60,11 @@ cardPacks.patch("/:id", requireAuth, async (c) => {
   if (input?.is_published === true || input?.is_published === false) {
     patch.is_published = input.is_published;
     patch.published_at = input.is_published ? new Date().toISOString() : null;
+  }
+  if (input?.subject_id !== undefined) {
+    const subjectIdRaw = String(input.subject_id ?? "").trim();
+    if (subjectIdRaw && !UUID.test(subjectIdRaw)) return err(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
+    patch.subject_id = subjectIdRaw || null;
   }
   const db = c.get("supabase");
   try {
