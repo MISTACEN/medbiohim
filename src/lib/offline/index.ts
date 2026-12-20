@@ -44,7 +44,46 @@ export async function submitOrQueue<T>(
   } catch {
     return result;
   }
+  // Новая запись в очереди — прежний отказ сервера больше не «текущее» состояние.
+  lastResult = null;
+  notifyOutbox();
   return { ok: true, data: { queued: true } as unknown as T, requestId: "offline" };
+}
+
+/**
+ * Наблюдение за очередью для индикатора синхронизации: слушатель зовут при
+ * постановке в очередь, старте и конце отправки. Без аргументов — снимок
+ * читается через `pendingWrites()`, `isFlushing()` и `lastSyncResult()`.
+ */
+export type SyncResult = "ok" | "conflict" | "error";
+
+let lastResult: SyncResult | null = null;
+const syncListeners = new Set<() => void>();
+
+export function subscribeOutbox(listener: () => void): () => void {
+  syncListeners.add(listener);
+  return () => {
+    syncListeners.delete(listener);
+  };
+}
+
+function notifyOutbox(): void {
+  for (const listener of syncListeners) {
+    // Сломанный слушатель не должен ронять отправку очереди.
+    try {
+      listener();
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
+export function lastSyncResult(): SyncResult | null {
+  return lastResult;
+}
+
+export function isFlushing(): boolean {
+  return flushing !== null;
 }
 
 let flushing: Promise<FlushReport> | null = null;
@@ -54,6 +93,8 @@ export function flushOutbox(): Promise<FlushReport> {
   if (!outbox) return Promise.resolve({ sent: 0, dropped: 0, pending: 0 });
   if (flushing) return flushing;
 
+  // Новая попытка снимает прошлый отказ: пока идёт отправка, состояние — «отправляется».
+  lastResult = null;
   flushing = outbox
     .flush(async (item: OutboxItem) => {
       const result = await api(item.path, { method: item.method, body: item.body });
@@ -63,10 +104,19 @@ export function flushOutbox(): Promise<FlushReport> {
     // Хранилище легло (например, IndexedDB недоступна в рантайме) — очередь
     // деградирует до «нет очереди», а не роняет страницу unhandled rejection.
     .catch(() => ({ sent: 0, dropped: 0, pending: 0 }))
+    .then((report) => {
+      // Окончательный отказ сервера (запись снята) — честная «ошибка», а не «синхронизировано».
+      if (report.dropped > 0) lastResult = "error";
+      else if (report.pending === 0) lastResult = "ok";
+      else lastResult = null;
+      return report;
+    })
     .finally(() => {
       flushing = null;
+      notifyOutbox();
     });
 
+  notifyOutbox();
   return flushing;
 }
 
