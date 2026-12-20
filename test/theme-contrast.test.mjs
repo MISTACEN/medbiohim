@@ -264,6 +264,25 @@ test("в тёмных темах --muted читается и на мягком �
   assert.deepEqual(failures, [], `приглушённый текст на мягком акценте в тёмной теме:\n${failures.join("\n")}`);
 });
 
+test("подпись в подвале меню читается на --sidebar во всех темах (У-139c)", async () => {
+  // Было: text-[10px] opacity-50 от --sidebar-text → #79808d на #0f172a = 4.49:1
+  // (axe serious на `/`). Контраст правится цветом токена, не opacity текста.
+  const failures = [];
+  for (const { name, tokens } of tokenSets(await css())) {
+    if (!tokens.has("--sidebar-muted")) { failures.push(`${name}: не задан --sidebar-muted`); continue; }
+    const ratio = pair(tokens, "--sidebar-muted", "--sidebar");
+    if (ratio === null) { failures.push(`${name}: --sidebar-muted на --sidebar не пара цветов`); continue; }
+    if (ratio < 4.6) failures.push(`${name}: --sidebar-muted на --sidebar = ${ratio.toFixed(2)}`);
+  }
+  assert.deepEqual(failures, [], `подпись меню ниже 4.6:1:\n${failures.join("\n")}`);
+});
+
+test("подпись в подвале меню красится токеном, а не opacity (У-139c)", async () => {
+  const src = await readFile(path.join(ROOT, "src/components/layout/Sidebar.tsx"), "utf8");
+  assert.match(src, /text-\[10px\] leading-relaxed text-\[var\(--sidebar-muted\)\]/);
+  assert.doesNotMatch(src, /mt-4[^"\n]*opacity-/);
+});
+
 test("--status-solid-ink читается на любой сплошной статусной заливке (B-189, B-235)", async () => {
   const failures = [];
   for (const { name, tokens } of tokenSets(await css())) {

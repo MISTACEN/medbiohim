@@ -37,6 +37,9 @@ html[data-theme="classic-light"] {
   --sidebar: #0f172a;
   --sidebar-text: #e2e8f0;
   --sidebar-active: #2563eb;
+  /* У-139c: подпись внизу меню. Раньше opacity-50 от --sidebar-text давал
+     #79808d на #0f172a = 4.49:1 (axe serious); цветом токена — 7.46:1. */
+  --sidebar-muted: #9aa9bc;
   --border: rgba(15, 23, 42, 0.16);
   /* F1-F2: семантические статусы — цвет + фон + рамка (AA на тексте). */
   --status-ok-fg: #047857;
@@ -101,6 +104,7 @@ html.dark[data-theme="classic-dark"] {
   --sidebar: #020617;
   --sidebar-text: #e2e8f0;
   --sidebar-active: #2563eb;
+  --sidebar-muted: #9aa9bc;
   --border: rgba(255, 255, 255, 0.08);
   /* F1-F2: семантические статусы для тёмных тем — пастель на тёмной подложке. */
   --status-ok-fg: #34d399;
@@ -163,6 +167,7 @@ html.dark[data-theme="midnight"] {
   --sidebar: #0a0614;
   --sidebar-text: #e0e7ff;
   --sidebar-active: #6366f1;
+  --sidebar-muted: #a5b4fc;
   --border: rgba(167, 139, 250, 0.12);
   /* F1-F2: семантические статусы для тёмных тем — пастель на тёмной подложке. */
   --status-ok-fg: #34d399;
@@ -224,6 +229,7 @@ html[data-theme="aurora-glass"] {
   --sidebar: rgba(248, 253, 255, 0.76);
   --sidebar-text: #294966;
   --sidebar-active: #168cff;
+  --sidebar-muted: #4f6378;
   --border: rgba(66, 176, 224, 0.18);
   /* F1-F2: семантические статусы — цвет + фон + рамка (AA на тексте). */
   --status-ok-fg: #047857;
@@ -286,6 +292,7 @@ html[data-theme="medical-glass"] {
   --sidebar: rgba(250, 253, 255, 0.88);
   --sidebar-text: #294463;
   --sidebar-active: #2b74e8;
+  --sidebar-muted: #4f6378;
   --border: rgba(98, 152, 214, 0.18);
   /* F1-F2: семантические статусы — цвет + фон + рамка (AA на тексте). */
   --status-ok-fg: #047857;
@@ -348,6 +355,7 @@ html[data-theme="crystal-glass"] {
   --sidebar: rgba(255, 255, 255, 0.9);
   --sidebar-text: #2b4863;
   --sidebar-active: #198fe7;
+  --sidebar-muted: #4f6378;
   --border: rgba(83, 153, 219, 0.15);
   /* F1-F2: семантические статусы — цвет + фон + рамка (AA на тексте). */
   --status-ok-fg: #047857;
@@ -619,6 +627,7 @@ html[data-theme="aero-glass"] {
   --sidebar: rgba(247,253,255,.84);
   --sidebar-text: #294966;
   --sidebar-active: #087fe8;
+  --sidebar-muted: #4f6378;
   --border: rgba(57,151,214,.17);
   /* У-171: поверхности и текст на них. --muted на --surface-muted 4.71:1. */
   --surface: var(--card);

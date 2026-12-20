@@ -173,7 +173,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </div>
         )}
 
-        <p className="mt-4 px-3 text-[10px] leading-relaxed opacity-50">
+        <p className="mt-4 px-3 text-[10px] leading-relaxed text-[var(--sidebar-muted)]">
           Лекции, билеты, практика, материалы и карточки — внутри выбранного предмета.
         </p>
       </nav>
