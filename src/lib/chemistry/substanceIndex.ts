@@ -15,7 +15,7 @@
  * - самое длинное совпадение выигрывает: «глицериновый альдегид» не даёт
  *   ложного «глицерин».
  */
-import rawSubstances from "@/data/chem-substances.json" with { type: "json" };
+import rawSubstances from "../../data/chem-substances.json" with { type: "json" };
 
 export type SubstanceRecord = {
   name: string;
