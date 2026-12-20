@@ -1338,14 +1338,14 @@
    "title": "B-109+B-106 проход по физиологии",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "owner": "pack-110",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-01: B-109 снят (0 без эталона); 16 physiology exam без эталона (не опубликованы); B-106 в repo не найден — нужен из vault"
+   "notes": "pack-110: применено координатором — 6/16 заполнены из public/content/physiology/sensornye-vnd.json (verbatim, формат как 2026-12-05); прод: physiology exam no_ans 16→10 (total 118, pub 41, pub без эталона 0); осталось: 2 сенсорных (3223a102 фоторецепторы, f9980fe5 поведение — только смежные разборы/лекции) и 8 legacy spaceweb (эталона нет в repo/vault); B-106 fixed (vault 547e3273); docs/PHYSIO-EXAM-GAP-2026-12-20.md"
   },
   {
    "id": "У-032",
