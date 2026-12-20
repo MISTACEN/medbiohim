@@ -1541,7 +1541,7 @@
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 1,
-   "notes": "pack-119b: site_content 181, static_content:* 135 (~12.1 МБ text / 3.6 МБ pg_column_size), читает только admin-content-extras.ts:43,45 (2 ключа em-captions, bonus-manifest); зеркало выключает запись (флаг --legacy-site-content); import_collections: manifest:em-captions + manifest:bonus-manifest (dry: 70 наборов/1948); черновик cleanup 135 строк (rollback); осталось: MIGRATE-6b code fix + import_collections --apply + cleanup SQL"
+   "notes": "pack-119b: site_content 181, static_content:* 135 (~12.1 МБ text / 3.6 МБ pg_column_size), читает только admin-content-extras.ts:43,45 (2 ключа em-captions, bonus-manifest); зеркало выключает запись (флаг --legacy-site-content); import_collections: manifest:em-captions + manifest:bonus-manifest (dry: 70 наборов/1948); черновик cleanup 135 строк (rollback); осталось: MIGRATE-6b code fix + import_collections --apply + cleanup SQL | координатор: import_collections --only=manifest: --apply → в прод content_collections созданы manifest:bonus-manifest и manifest:em-captions (2 набора/2 элемента); после MIGRATE-6b — применить cleanup SQL"
   },
   {
    "id": "MIGRATE-7",

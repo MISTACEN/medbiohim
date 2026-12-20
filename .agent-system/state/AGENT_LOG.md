@@ -116,3 +116,4 @@
 | 2026-12-20 16:00 | coordinator | pack-108/У-001: черновик применён (87 строк), no_answer 520→433; У-001b BLOCKED, У-001c READY | — | — | — | — |
 | 2026-12-20 16:10 | coordinator | pack-128b/У-031 влит: 6/7 заполнено и применено, №20 → У-031b BLOCKED | — | — | — | — |
 | 2026-12-20 16:20 | coordinator | pack-132/У-139c влит (theme-contrast 20/20); откатан висячий var в HomeWidgets | — | — | — | — |
+| 2026-12-20 16:30 | coordinator | import_collections --only=manifest: --apply (2 коллекции в прод); pack-131 (MIGRATE-6b) выдан | — | — | — | — |
