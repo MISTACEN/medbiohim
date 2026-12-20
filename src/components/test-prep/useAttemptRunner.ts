@@ -102,7 +102,7 @@ export function useAttemptRunner(testId: string) {
             title: String(meta?.title || ""),
             variantNumber: Number(meta?.variant_number) || null,
             variantTotal: Number(meta?.variant_total) || null,
-            timeLimitSec: Number(meta?.time_limit_sec ?? meta?.duration_sec) || null,
+            timeLimitSec: Number(attempt?.time_limit_sec ?? start.data?.time_limit_sec ?? meta?.time_limit_sec ?? meta?.duration_sec) || null,
             startedAt: String(attempt?.started_at || "") || null,
           });
           setLoading(false);

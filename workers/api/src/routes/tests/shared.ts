@@ -32,7 +32,7 @@ export async function loadBankQuestionLinks(readDb: any, testId: string) {
   }
   return { rows, error: null };
 }
-export const SAFE_ATTEMPT_FIELDS = ["id", "test_id", "user_id", "status", "score", "max_score", "percent", "started_at", "finished_at", "group_id", "session_id", "context_version"];
+export const SAFE_ATTEMPT_FIELDS = ["id", "test_id", "user_id", "status", "score", "max_score", "percent", "started_at", "finished_at", "group_id", "session_id", "context_version", "time_limit_sec", "deadline_at", "remaining_sec"];
 export function testQuestionFingerprint(question: any, fallbackId: string): string {
   if (!question || typeof question !== "object") return `id:${fallbackId}`;
   const normalize = (value: unknown) => String(value ?? "").normalize("NFC").trim().toLocaleLowerCase("ru-RU").replace(/\s+/g, " ");

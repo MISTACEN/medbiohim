@@ -8,9 +8,19 @@
  * Правила:
  * - назначения на этот тест нет — тест открыт для самостоятельной подготовки;
  * - `due_at` истёк у всех выданных назначений — 409 `ASSIGNMENT_OVERDUE`;
- * - завершённых попыток не меньше `max_attempts` — 409 `ASSIGNMENT_EXHAUSTED`.
+ * - завершённых попыток не меньше `max_attempts` — 409 `ASSIGNMENT_EXHAUSTED`;
+ * - `time_limit_sec` назначения задан и активная попытка вышла за
+ *   `started_at + лимит` — 409 `ASSIGNMENT_TIME_LIMIT` (У-016).
  *
- * Незавершённая попытка в лимит не считается: RPC продолжает её, а не создаёт новую.
+ * У-016: `time_limit_sec` назначения раньше не читался гейтом вовсе — лимит
+ * времени жил только на тесте и только в интерфейсе. Теперь гейт берёт самый
+ * длинный лимит среди действующих назначений (аналог `max_attempts`: более
+ * щедрая выдача не срезает время), считает дедлайн от `started_at` активной
+ * попытки и возвращает `timeLimitSec` / `deadlineAt` / `remainingSec` — их
+ * доносит до клиента старт попытки.
+ *
+ * Незавершённая попытка в лимит попыток не считается: RPC продолжает её, а не
+ * создаёт новую.
  *
  * `hasActiveAssignment` — тот же разбор назначений, но без вердикта: нужен
  * выдаче карточки теста, чтобы не показывать эталон по контрольной работе,
@@ -18,10 +28,47 @@
  */
 
 export type AssignmentGateResult =
-  | { ok: true }
-  | { ok: false; code: "ASSIGNMENT_OVERDUE" | "ASSIGNMENT_EXHAUSTED"; message: string };
+  | {
+      ok: true;
+      /** Самый длинный лимит времени среди назначений; null — лимит не задан. */
+      timeLimitSec: number | null;
+      /** Дедлайн активной попытки (started_at + лимит); null — активной попытки нет. */
+      deadlineAt: string | null;
+      /** Осталось секунд у активной попытки; null — активной попытки/лимита нет. */
+      remainingSec: number | null;
+    }
+  | {
+      ok: false;
+      code: "ASSIGNMENT_OVERDUE" | "ASSIGNMENT_EXHAUSTED" | "ASSIGNMENT_TIME_LIMIT";
+      message: string;
+    };
 
-type AssignmentRow = { id: string; due_at: string | null; max_attempts: number | null };
+type AssignmentRow = {
+  id: string;
+  due_at: string | null;
+  max_attempts: number | null;
+  time_limit_sec: number | null;
+};
+
+const NO_TIME_LIMIT = { timeLimitSec: null, deadlineAt: null, remainingSec: null } as const;
+
+/** Самый длинный лимит времени среди назначений (как `Math.max` по max_attempts). */
+function effectiveTimeLimit(rows: AssignmentRow[]): number | null {
+  const limits = rows
+    .map((row) => Number(row.time_limit_sec))
+    .filter((value) => Number.isFinite(value) && value > 0);
+  return limits.length ? Math.max(...limits) : null;
+}
+
+/**
+ * Лимит времени назначения на тест для конкретного студента (У-016).
+ * null — назначение лимита не задаёт (или назначений нет). Используется
+ * карточкой теста, чтобы показать студенту лимит назначения, а не теста.
+ */
+export async function assignmentTimeLimit(db: any, userId: string, testId: string): Promise<number | null> {
+  const rows = await assignedRows(db, userId, testId);
+  return effectiveTimeLimit(rows);
+}
 
 /** Назначения на этот тест для групп и персональных выдач студента. */
 async function assignedRows(db: any, userId: string, testId: string): Promise<AssignmentRow[]> {
@@ -42,7 +89,7 @@ async function assignedRows(db: any, userId: string, testId: string): Promise<As
   if (personalError) throw personalError;
   const personalIds = (personal || []).map((row: any) => String(row.assignment_id)).filter(Boolean);
 
-  const select = "id,due_at,max_attempts";
+  const select = "id,due_at,max_attempts,time_limit_sec";
   const queries: Promise<{ data: AssignmentRow[] | null; error: unknown }>[] = [];
   if (groupIds.length) {
     queries.push(
@@ -115,7 +162,7 @@ export async function assignmentGate(
   testId: string,
 ): Promise<AssignmentGateResult> {
   const rows = await assignedRows(db, userId, testId);
-  if (!rows.length) return { ok: true };
+  if (!rows.length) return { ok: true, ...NO_TIME_LIMIT };
 
   // Одно просроченное назначение не закрывает доступ по другому: дедлайн
   // действует только когда истёк у всех.
@@ -141,7 +188,37 @@ export async function assignmentGate(
     }
   }
 
-  return { ok: true };
+  // У-016: лимит времени назначения. Считается от started_at активной попытки:
+  // новая попытка получит полный лимит, продолжение — остаток.
+  const timeLimitSec = effectiveTimeLimit(rows);
+  if (!timeLimitSec) return { ok: true, ...NO_TIME_LIMIT };
+  const { data: activeRows, error: activeError } = await db
+    .from("test_attempts")
+    .select("id,started_at")
+    .eq("test_id", testId)
+    .eq("user_id", userId)
+    .eq("status", "in_progress")
+    .limit(1);
+  if (activeError) throw activeError;
+  const active = (activeRows || [])[0];
+  const startedAt = active?.started_at ? Date.parse(String(active.started_at)) : Number.NaN;
+  if (!Number.isFinite(startedAt)) {
+    return { ok: true, timeLimitSec, deadlineAt: null, remainingSec: null };
+  }
+  const deadlineMs = startedAt + timeLimitSec * 1000;
+  if (deadlineMs <= Date.now()) {
+    return {
+      ok: false,
+      code: "ASSIGNMENT_TIME_LIMIT",
+      message: "Время, отведённое на назначение, истекло — завершите попытку",
+    };
+  }
+  return {
+    ok: true,
+    timeLimitSec,
+    deadlineAt: new Date(deadlineMs).toISOString(),
+    remainingSec: Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000)),
+  };
 }
 
 /**

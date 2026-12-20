@@ -10,7 +10,7 @@ import { createServiceClient } from "../../lib/supabase";
 import type { TestsRouter } from "./types";
 import { uniqueMedia, type MediaLike } from "../../lib/media-dedup";
 import { matchRightChoices } from "./matching-payload";
-import { assignmentVisibility } from "./assignment-gate";
+import { assignmentVisibility, assignmentTimeLimit } from "./assignment-gate";
 
 export function registerBankRoutes(tests: TestsRouter) {
 tests.get("/preview/:id", requireAuth, async (c) => {
@@ -261,7 +261,11 @@ tests.get("/:id", requireAuth, async (c) => {
       }
       return [item];
     });
-    const test = { ...data, duration_sec: data.time_limit_sec };
+    // У-016: лимит времени назначения перекрывает лимит теста — студент видит
+    // и отсчитывает то время, которое ему выдал преподаватель.
+    const assignedLimit = await assignmentTimeLimit(readDb, user.id, id);
+    const timeLimitSec = assignedLimit ?? data.time_limit_sec;
+    const test = { ...data, time_limit_sec: timeLimitSec, duration_sec: timeLimitSec };
     // B-109: без эталона вопрос не оценивается — в контроле и экзамене его не
     // показываем вовсе, в решении оставляем с пометкой `answer_status: "missing"`.
     // Конверт ответа не меняем: его форма закреплена контрактным тестом.

@@ -11,6 +11,27 @@ import type { TestsRouter } from "./types";
 import { attachQuestionCases } from "../../lib/cases";
 
 /**
+ * У-016: лимит времени назначения доезжает до клиента вместе с попыткой:
+ * `time_limit_sec`, `deadline_at` (started_at попытки + лимит) и
+ * `remaining_sec`. Дедлайн считается от started_at, который вернул RPC, —
+ * у продолженной попытки время уже тикало; новая получает полный лимит.
+ */
+function attachAssignmentTimeLimit(data: any, timeLimitSec: number): void {
+  if (!data || typeof data !== "object") return;
+  const roots = [data?.data && typeof data.data === "object" ? data.data : null, data].filter(Boolean);
+  for (const root of roots) {
+    const attempt = root.attempt;
+    if (!attempt || typeof attempt !== "object" || !attempt.started_at) continue;
+    const startedAt = Date.parse(String(attempt.started_at));
+    if (!Number.isFinite(startedAt)) continue;
+    const deadlineMs = startedAt + timeLimitSec * 1000;
+    attempt.time_limit_sec = timeLimitSec;
+    attempt.deadline_at = new Date(deadlineMs).toISOString();
+    attempt.remaining_sec = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+  }
+}
+
+/**
  * Ф4-02: соответствия проверяются серверно на финише попытки.
  *
  * Сохранение ответа уже ставит вердикт (ветка `match` в
@@ -82,6 +103,8 @@ async function startAttempt(c: any, rid: string, testId: string) {
       return c.json(body, status as 409);
     }
     const { data, error } = await db.rpc("medbiohim_start_test_attempt", { p_test_id: testId, p_group_id: groupId || null });
+    // У-016: лимит времени назначения (если задан) — клиенту вместе с попыткой.
+    if (!error && gate.timeLimitSec) attachAssignmentTimeLimit(data, gate.timeLimitSec);
     // B-109: вопросы без эталона не оцениваются, поэтому в контроле и экзамене
     // их не выдаём. Снимок чистим до attachQuestionMedia — лишний вопрос не
     // должен доехать до клиента ни в каком поле.
