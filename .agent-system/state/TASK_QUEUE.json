@@ -2458,14 +2458,14 @@
    "title": "QA-07: CLS — скелетоны без min-h (AgendaTimeline, study/page, DailyGoalCard)",
    "kind": "bug",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-156",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "batch 20.12",
    "attempts": 0,
-   "notes": "docs/QA-DEFECTS-RECHECK QA-07: AgendaTimeline.tsx:142-147, study/page.tsx:99-101, DailyGoalCard.tsx:45-58"
+   "notes": "pack-156: AgendaTimeline min-h-[360px]+3 строки, DailyGoalCard min-h-[228px]+нижняя строка, study/page.tsx #day-goal рендерится всегда (loading DailyGoalCard); study 118/118, tsc 0, design-contract 4/4. Нужен повторный Lighthouse CLS-замер на /study (остаток)"
   },
   {
    "id": "QA-09",

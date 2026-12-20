@@ -140,9 +140,19 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
   const lessonDays = [...lessonsByDay.entries()].slice(0, 14);
 
   if (loading && !agenda.length) {
+    // QA-07: высота скелетона ≈ трём строкам ленты — при замене на данные
+    // страница не прыгает (раньше 53 px → 2664 px).
     return (
-      <section className="card p-4">
+      <section className="card min-h-[360px] p-4" aria-busy="true">
         <p className="text-sm text-[var(--muted)]">Собираем ленту: расписание, ДЗ, отработки…</p>
+        <div className="mt-4 space-y-2" aria-hidden>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2.5">
+              <div className="h-4 w-2/3 animate-pulse rounded-xl bg-[var(--border)]/40" />
+              <div className="mt-2 h-3 w-1/3 animate-pulse rounded-xl bg-[var(--border)]/30" />
+            </div>
+          ))}
+        </div>
       </section>
     );
   }

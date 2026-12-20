@@ -40,15 +40,21 @@ export function DailyGoalCard({
   }, [data?.goal.target]);
 
   if (loading) {
+    // QA-07: резерв высоты 228 px — высота загруженной карточки, чтобы
+    // замена скелетона не сдвигала ленту ниже.
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+      <div className="min-h-[228px] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4" aria-busy="true">
         <div className="h-5 w-36 animate-pulse rounded bg-[var(--border)]/40" aria-hidden />
         <div className="mt-3 flex items-center gap-4">
-          <div className="h-[92px] w-[92px] animate-pulse rounded-full bg-[var(--border)]/30" aria-hidden />
-          <div className="flex-1 space-y-2">
+          <div className="h-[92px] w-[92px] shrink-0 animate-pulse rounded-full bg-[var(--border)]/30" aria-hidden />
+          <div className="min-w-0 flex-1 space-y-2">
             <div className="h-4 w-40 animate-pulse rounded bg-[var(--border)]/30" aria-hidden />
             <div className="h-4 w-28 animate-pulse rounded bg-[var(--border)]/30" aria-hidden />
           </div>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2.5">
+          <div className="h-3 w-16 animate-pulse rounded bg-[var(--border)]/30" aria-hidden />
+          <div className="h-9 w-32 animate-pulse rounded-full bg-[var(--border)]/30" aria-hidden />
         </div>
       </div>
     );
