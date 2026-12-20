@@ -2766,14 +2766,14 @@
    "title": "batch5: exam_questions 347 пустых — кандидаты <0.7068 + другие источники (physio/hist)",
    "kind": "content",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-224",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-174",
    "attempts": 0,
-   "notes": "архив исчерпан до 0.7068; 4 отклонённых остаются пустыми"
+   "notes": "архив исчерпан до 0.7068; 4 отклонённых остаются пустыми | pack-224: batch5 — 30 ответов exam_questions применены (пустых 347→317, chem 172→142); 4 кандидата отклонены; 38 id 0.50–0.62 остались"
   },
   {
    "id": "У-464c",
@@ -2822,14 +2822,14 @@
    "title": "Сдвиг в 18 mcq chem-part1 (options от другого задания — переимпорт) и 4 dvgmu-2016-p1 (3.4:49, 3.5:18, 3.5:23, 3.12:43)",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-216",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-171",
    "attempts": 0,
-   "notes": "docs/CHEM-KEY-SHIFT-2026-12-20.md §4.1/§4.2; mcq: t3_1-q024/q025, t3_2-q023–025, t3_4-q017/030/032/050, t3_5-q014/q017/q026–029/q038/q039/q041 — 15 из них options+answer от другого задания"
+   "notes": "docs/CHEM-KEY-SHIFT-2026-12-20.md §4.1/§4.2; mcq: t3_1-q024/q025, t3_2-q023–025, t3_4-q017/030/032/050, t3_5-q014/q017/q026–029/q038/q039/q041 — 15 из них options+answer от другого задания | pack-216: 18 mcq + 4 dvgmu исправлены; SQL применён (18/18, 4/4 preflight); JSON уже совпадал; chemistry-part1 5/5, portal-content 11/11"
   },
   {
    "id": "У-034d",
@@ -3371,14 +3371,14 @@
    "title": "OS-эпик: Storage & Sync — 6 состояний синхронизации, индикатор, офлайн | outbox уже есть",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-230",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-230: индикатор синхронизации 6 состояний (SyncIndicator в TopBar, панель «не отправлено: N»), deriveSyncState + useSyncStatus; тесты 18/18; conflict-продюсер — OS-STORAGE-SYNC-2"
   },
   {
    "id": "OS-HOME-LAUNCHER",
@@ -3497,14 +3497,14 @@
    "title": "Пользовательский контент → позиция плана: subject_id, счётчики на карточке пустого предмета, вход «добавить материал»",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-226",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-191 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-226: subject_id у my-lectures/my-questions/own-quiz/card-packs + ?subject_id=, миграция 20261221draft_user_content_subject применена; тесты 9/9 + 12/12; UI-форма выбора предмета — OS-CAT-04-UI"
   },
   {
    "id": "OS-CAT-05",
@@ -3553,28 +3553,28 @@
    "title": "Notion 34.20: зафиксировать уже реализованное (мастерская, мои файлы/лекции/вопросы)",
    "kind": "docs",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-229",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-191 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-229: docs/OS-CATALOG-IMPLEMENTED + заметка vault; 23 устаревших места в доках перечислены"
   },
   {
    "id": "PALETTE-DECISION",
    "title": "Дизайн-решение по R4–R7 палитры: рамки primary, статусные тона, тёмная кнопка (96 вхождений)",
    "kind": "ui",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-234",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave23 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-234: docs/PALETTE-TOKENS-DECISION — 4 токена×7 тем, R4–R8, покрытие 96/96; внедрение — PALETTE-R4-R8-IMPL"
   },
   {
    "id": "VERIFY-10",
@@ -3643,6 +3643,62 @@
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "OS-CAT-04-UI",
+   "title": "UI выбора предмета (subject_id) в my-lectures/my-questions/own-quiz/card-packs + фильтр по предмету",
+   "kind": "feature",
+   "priority": "P2",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "PALETTE-R4-R8-IMPL",
+   "title": "Вставить 4 токена×7 тем в globals.css, R4–R8 в codemod, --apply (122→27 manual), 4 text-white→on-ink",
+   "kind": "ui",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "OS-STORAGE-SYNC-2",
+   "title": "OS-STORAGE-SYNC инкремент 2: продюсер conflict (409 VERSION_CONFLICT, «сохранить обе версии»)",
+   "kind": "feature",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "EXAM-BATCH6",
+   "title": "exam_questions batch6: 38 id с ratio 0.50–0.62 (ручной разбор, ожидаемо мало принятых)",
+   "kind": "content",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "21.12",
    "attempts": 0,
    "notes": ""
   }
