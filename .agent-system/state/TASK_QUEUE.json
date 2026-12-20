@@ -1541,7 +1541,7 @@
    "checks": [],
    "source": "MIGRATE-1 19.12",
    "attempts": 1,
-   "notes": "решение 19.12: вариант B′ — зеркало → seed-импортёр, запись static_content убрать, public/content вне рантайма (MIGRATE-15)"
+   "notes": "pack-119b: site_content 181, static_content:* 135 (~12.1 МБ text / 3.6 МБ pg_column_size), читает только admin-content-extras.ts:43,45 (2 ключа em-captions, bonus-manifest); зеркало выключает запись (флаг --legacy-site-content); import_collections: manifest:em-captions + manifest:bonus-manifest (dry: 70 наборов/1948); черновик cleanup 135 строк (rollback); осталось: MIGRATE-6b code fix + import_collections --apply + cleanup SQL"
   },
   {
    "id": "MIGRATE-7",
@@ -1660,14 +1660,14 @@
    "title": "Гейт: 0 запросов /content/** → убрать fallback → public/content → seeds/",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "pack-114b",
+   "status": "READY",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-36 19.12",
    "attempts": 0,
-   "notes": "pack-36 шаг 8"
+   "notes": "pack-114b: docs/MIGRATE-15-STATIC-GATE-2026-12-20.md — гейт scripts/content-static-gate.mjs (сейчас 70 проходов: 28 fetch браузером (20 loadCollection API-first; 2 getJson mc-index; 2 админ-манифеста; 1 HEAD SystemHealth; 2 индекс тьютора без API; 1 legacy), 12 ложных, 29 тестов; 5 серверных чтений вне гейта (chem/substances.json build-time ×2 + 3 readFileSync тестов)); 0 Next-роутов; план §3: 7 шагов Waves 1–6, оценка 6–10 дн"
   },
   {
    "id": "MIGRATE-16",
@@ -2018,6 +2018,20 @@
    "source": "pack-120 20.12",
    "attempts": 0,
    "notes": "src/components/tests-hub/bank/BankQuestions.tsx (сейчас банк-фильтр), src/components/teacher/MyQuestionBank.tsx, src/components/portals/ChemSdf.tsx, src/components/physiology/TestRunner.tsx — перевести на ExplanationBody из @/components/test-prep/ExplanationBlocks"
+  },
+  {
+   "id": "MIGRATE-6b",
+   "title": "admin-content-extras: читать em-captions и bonus-manifest из content_collections (manifest:*) вместо site_content static_content:*",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-131",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-119b 20.12",
+   "attempts": 0,
+   "notes": "workers/api/src/routes/admin-content-extras.ts:43,45; workers/api/test/admin-content-extras.test.js; до этого 2 ключа static_content нельзя удалять"
   }
  ]
 }
