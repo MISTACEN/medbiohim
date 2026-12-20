@@ -3539,14 +3539,14 @@
    "title": "Рабочие пространства (workspaces) — схема + API",
    "kind": "feature",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-228",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-191 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-228: миграция workspaces (2 таблицы, RLS, 5 функций) применена; API /workspaces смонтирован (gatedModule subjects); тесты 35/35; UI — следующий пак"
   },
   {
    "id": "OS-CAT-08",
