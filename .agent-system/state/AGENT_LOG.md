@@ -143,3 +143,4 @@
 | 2026-12-20 21:30 | coordinator | pack-162 (MIGRATE-15 W7) DONE: гейт 23 | — | — | — | — |
 | 2026-12-20 21:40 | coordinator | pack-166 (У-464 guard) DONE | — | — | — | — |
 | 2026-12-20 21:50 | coordinator | pack-164 (QA-06 profile 404) DONE; contracts slice fix | — | — | — | — |
+| 2026-12-20 15:09 | coordinator-2 | CI code-checks ЗЕЛЁНЫЙ: прогон 50583773349 на 26376220 — frontend/workers-api/backend success; индекс знаний пересобран после QA-77exp (--check актуален) | — | — | 7 фиксов координатора-2 | — |
