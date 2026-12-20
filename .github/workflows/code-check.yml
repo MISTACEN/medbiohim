@@ -50,6 +50,8 @@ jobs:
         run: npm run test:physiology
       - name: "Contrast gate: status tokens WCAG AA (F1-F2)"
         run: node scripts/check-contrast.mjs
+      - name: "Content static gate (MIGRATE-15)"
+        run: node scripts/content-static-gate.mjs
       # --- Contract checks ---
       - name: Verify Vercel API proxy uses Cloudflare only
         run: |

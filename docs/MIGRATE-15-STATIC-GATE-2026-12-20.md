@@ -7,16 +7,30 @@
 сидов, вне рантайма. Цель MIGRATE-15: 0 запросов `/content/**` → убрать fallback →
 перенести `public/content` → `seeds/`.
 
-Гейт: `node scripts/content-static-gate.mjs [--dry]` — статический подсчёт литералов
+## Финальный статус (21.12.2026, волна 19, main @ `2e8182ef`)
+
+**MIGRATE-15 закрыт по гейту: W8, W8b и GATE — DONE; `node scripts/content-static-gate.mjs` → 22 находки, все в allowlist, вне allowlist 0, exit 0.**
+
+- `MIGRATE-15-W8` `bd626b14` (pack-179) — 24 архивных банка `portal_mc_test:chem-archive*` опубликованы (миграция `20261220draft_chem_archive_publish.sql` применена) → API их отдаёт.
+- `MIGRATE-15-GATE` `70e14294` (pack-180) — `ALLOWLIST` в `scripts/content-static-gate.mjs` (6 правил → 22 совпадения: 13 тестов-контрактов, 2 комментария-хита, 7 — `workers/api/src/routes/**`), `--self-test`, `gate:content-static` в `package.json:13`.
+- `MIGRATE-15-W8b` `31a043ff` (pack-180/181) — `src/lib/portalContent.ts` больше не читает статику: `getJson`/`fetchContentJson` из него удалены, `loadMcTest` бросает «Тест не найден» вместо чтения `mc-<id>.json`, `loadMcIndex` не показывает архивные банки (открываются по прямой ссылке через API). Рантайм-читателей `public/content` в `src` — 0 (остались 2 комментария-хита в allowlist).
+- Проверки 21.12: `node scripts/content-static-gate.mjs` → 22 строки `allowed:`, exit 0; `--dry` → exit 0; `--self-test` → «self-test OK: allowlist пропускает только разрешённые пути/строки, новые находки блокируются», exit 0.
+- CI: `gate:content-static` в `package.json:13`; шаг гейта в `.github/workflows/code-check.yml` **на 21.12 в файле отсутствует** (`git grep -n "content-static" -- .github` → пусто; в отчёте pack-180 заявлен) — добавить отдельным паком.
+- Осталось: перенос `public/content` → `seeds/content` + env `NEXT_PUBLIC_MEDIA_BASE_URL` (аудит — `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md`).
+
+Ниже (абзац «Гейт» и §1–§6) — история аудита 19–20.12; фразы «exit 1» и «вне allowlist 1» там относятся к состоянию до 21.12.
+
+Гейт (состояние аудита 20.12, ист.): `node scripts/content-static-gate.mjs [--dry]` — статический подсчёт литералов
 `/content/**` в `src`, `workers/api/src`, `next.config.ts`; находит 69 проходов,
-exit 1. Скрипт дописан (HEAD: f4aeecc3, 99 строк), проверен:
+exit 1 (ист.). Скрипт дописан (HEAD: f4aeecc3, 99 строк), проверен:
 `node --check scripts/content-static-gate.mjs` — OK; `--dry` — 69 строк `file:line`,
-exit 1.
+exit 1 (ист.).
 
 ## Статус на 20.12 ночь (волны 14–17; pack-162, pack-177)
 
 Ниже (§1–§4) — аудит pack-114b (вечер 19–20.12, 69 находок); с тех пор волны
-MIGRATE-15 W1–W7 сняли почти всё. Сейчас гейт — **23 прохода**, exit 1:
+MIGRATE-15 W1–W7 сняли почти всё. На 20.12 ночь гейт был **23 прохода**, exit 1 (ист.)
+(на 21.12 — 0 вне allowlist, exit 0, см. «Финальный статус»):
 **69 → 68 → 46 → 44 → 23**. Что сделано по волнам — §5, состав 23 остатков — §6.
 
 | Веха | Коммит (pack) | Гейт | Что сделано |
@@ -36,12 +50,15 @@ MIGRATE-15 W1–W7 сняли почти всё. Сейчас гейт — **23 
 лежала в рабочем дереве); следом У-173 `2bc5e4db` снял 3 админ-литерала
 (`BonusImportPreview:45`, `EmCaptionsBulk:36`, `SystemHealth:40`) → **44**;
 W7 `02dfa6d0` → **23**. На `main` 20.12 ночь (16:10 RTZ, `36aae254`) — те же
-**23** находки; в рабочем дереве (не закоммичено, идут паки волны 18) — `MIGRATE-15-GATE`
-(pack-180): в `scripts/content-static-gate.mjs` добавлен `ALLOWLIST` на 22 находки
-(13 тестов-контрактов, 3 комментария, 6 маршрутов воркера) → вывод «всего 23, в allowlist 22,
-вне allowlist 1», exit 1; `gate:content-static` в `package.json` и шаг в `.github/workflows/code-check.yml`.
-`MIGRATE-15-W8` (pack-179, in progress) — архивные банки `mc-chem-archive-*` через API, закрывает
-последнюю находку вне allowlist (`portalContent.ts:354`).
+**23** находки (ист.). Дальше волны 18–19: `MIGRATE-15-GATE` `70e14294` (pack-180) —
+в `scripts/content-static-gate.mjs` добавлен `ALLOWLIST` (6 правил → 22 совпадения:
+13 тестов-контрактов, 2 комментария-хита, 7 — `workers/api/src/routes/**`), `--self-test`,
+`gate:content-static` в `package.json:13`; `MIGRATE-15-W8` `bd626b14` (pack-179) — 24 архивных
+банка `portal_mc_test:chem-archive*` опубликованы; `MIGRATE-15-W8b` `31a043ff` (pack-180/181) —
+`portalContent.ts` без статики (`getJson`/`fetchContentJson` удалены, `loadMcTest` без
+запасного файла), закрыл последнюю находку вне allowlist (`portalContent.ts:354`).
+**Итог на 21.12: 22 находки, все в allowlist, вне allowlist 0, exit 0** (шаг гейта в
+`.github/workflows/code-check.yml` на 21.12 в файле отсутствует — см. «Финальный статус»).
 
 ---
 
@@ -255,15 +272,18 @@ workers/api/src/routes/srs/image-url.ts:7 (валидатор принимает
 ## 4. Проверки / доказательства
 
 - `node --check scripts/content-static-gate.mjs` → OK (exit 0).
-- `node scripts/content-static-gate.mjs --dry` → 69 строк `file:line`, exit 1
+- `node scripts/content-static-gate.mjs --dry` → 69 строк `file:line`, exit 1 (ист., аудит 20.12)
   (список выше, полный текст: `cache/scratch/gate-hits.txt`).
 - `git log --oneline -1 scripts/content-static-gate.mjs` → `f4aeecc3
   feat(гейт): MIGRATE-15 — scripts/content-static-gate.mjs … (частичная работа
   pack-114)` — скрипт уже в HEAD незакоммиченной работы прошлого ребёнка
   (положен его коммитом; доработок к скрипту сейчас не требуется).
-- 20.12 ночь (pack-177): `node scripts/content-static-gate.mjs --dry` на `36aae254` →
-  **23** находки `file:line`, exit 1 (список — §6). В рабочем дереве pack-180 скрипт уже
-  с `ALLOWLIST` (22 из 23) — вывод «всего 23, в allowlist 22, вне allowlist 1», exit 1.
+- 20.12 ночь (pack-177, ист.): `node scripts/content-static-gate.mjs --dry` на `36aae254` →
+  **23** находки `file:line`, exit 1 (ист.; список — §6). В рабочем дереве pack-180 скрипт уже
+  с `ALLOWLIST` (22 из 23) — вывод «всего 23, в allowlist 22, вне allowlist 1», exit 1 (ист.).
+- 21.12 (волна 19, main @ `2e8182ef`): `node scripts/content-static-gate.mjs` → 22 строки
+  `allowed:`, вне allowlist 0, **exit 0**; `--dry` → exit 0; `--self-test` → OK (exit 0).
+  См. «Финальный статус» в начале файла.
 
 ---
 
@@ -283,9 +303,9 @@ workers/api/src/routes/srs/image-url.ts:7 (валидатор принимает
 
 ---
 
-## 6. Состав 23 остатков гейта (20.12 ночь)
+## 6. Состав 23 остатков гейта (20.12 ночь; ист. — на 21.12 все 22 в allowlist, exit 0)
 
-`node scripts/content-static-gate.mjs --dry` → 23 строки, exit 1:
+`node scripts/content-static-gate.mjs --dry` → 23 строки, exit 1 (ист., 20.12 ночь):
 
 | Класс | Кол-во | Строки |
 |---|---:|---|
@@ -320,17 +340,22 @@ workers/api/src/routes/srs/image-url.ts:7 (валидатор принимает
    `media-url.ts:7` (контракт «старый `/content/...` = ключ»), `image-url.ts:7`
    (валидатор принимает старый путь). Не выполняются.
 
-Итог: из 23 строк гейта **реальных мест опоры на статику — 1**
-(`portalContent.ts:354`, архивные банки); чтобы гейт дал exit 0, остаётся закрыть
+Итог на 20.12 ночь (ист.): из 23 строк гейта **реальных мест опоры на статику — 1**
+(`portalContent.ts:354`, архивные банки); чтобы гейт дал exit 0, оставалось закрыть
 его и убрать 3 комментария + договориться об исключении 6 маршрутов воркера;
 дальше — финал плана (`public/content` → `seeds/`, строка гейта в CI).
 
-**Статус на 16:20 RTZ (паки волны 18, рабочее дерево):** `MIGRATE-15-GATE` (pack-180)
+**Статус на 16:20 RTZ 20.12 (паки волны 18, рабочее дерево — ист.):** `MIGRATE-15-GATE` (pack-180)
 внёс ровно это — классы 2–4 (22 находки) в `ALLOWLIST` скрипта с обоснованиями
-(вывод: «всего 23, в allowlist 22, вне allowlist 1», exit 1), плюс `gate:content-static`
-в `package.json` и шаг «Content static gate (MIGRATE-15)» в `.github/workflows/code-check.yml`;
-`MIGRATE-15-W8` (pack-179, in progress) переводит архивные банки `mc-chem-archive-*` на API —
-это и есть последняя находка вне allowlist. После W8 + GATE (в `main`) гейт станет
-exit 0, и останется только финал плана: перенос `public/content` → `seeds/content`
-(аудит — `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md`, `c8b005d1`, pack-172: 615 файлов /
-68 МБ, 194 ссылки в tools/scripts/test, план 4 шага).
+(вывод был «всего 23, в allowlist 22, вне allowlist 1», exit 1 — ист.), плюс `gate:content-static`
+в `package.json` и (заявлен) шаг «Content static gate (MIGRATE-15)» в `.github/workflows/code-check.yml`;
+`MIGRATE-15-W8` (pack-179) перевёл архивные банки `mc-chem-archive-*` на API.
+
+**Финал (21.12.2026, волна 19, main @ `2e8182ef`):** `MIGRATE-15-GATE` `70e14294` (pack-180),
+`MIGRATE-15-W8` `bd626b14` (pack-179) и `MIGRATE-15-W8b` `31a043ff` (pack-180/181) — в `main`;
+`node scripts/content-static-gate.mjs` → 22 находки, все в allowlist, **вне allowlist 0, exit 0**
+(проверено 21.12); `--self-test` → OK. Рантайм-читателей статики в `src` — 0. Осталось только
+финал плана: перенос `public/content` → `seeds/content` (аудит — `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md`,
+`c8b005d1`, pack-172: 615 файлов / 68 МБ, 194 ссылки в tools/scripts/test, план 4 шага) + env
+`NEXT_PUBLIC_MEDIA_BASE_URL`; шаг гейта в `.github/workflows/code-check.yml` на 21.12 в файле
+отсутствует (`git grep -n "content-static" -- .github` → пусто) — добавить отдельным паком.

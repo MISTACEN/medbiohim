@@ -1,6 +1,9 @@
 # MIGRATE-15 FINAL-АУДИТ — инвентарь переноса `public/content` → `seeds/content`
 
 Дата: 2026-12-20. Пак: pack-172 (волна 18). Режим: **только чтение** (фаза аудита).
+
+**Выполнено 21.12.2026 (волна 19, main @ `2e8182ef`): W8 / W8b / GATE закрыты; рантайм-читателей `public/content` — 0; дальше перенос.** `MIGRATE-15-W8` `bd626b14` (pack-179) — 24 архивных банка `portal_mc_test:chem-archive*` опубликованы (миграция `20261220draft_chem_archive_publish.sql` применена); `MIGRATE-15-GATE` `70e14294` (pack-180) — `ALLOWLIST` в `scripts/content-static-gate.mjs` (6 правил → 22 совпадения), `--self-test`, `gate:content-static` в `package.json:13`; `MIGRATE-15-W8b` `31a043ff` (pack-180/181) — `src/lib/portalContent.ts` больше не читает статику (`getJson`/`fetchContentJson` удалены, `loadMcTest` бросает «Тест не найден», `loadMcIndex` не показывает архивные банки). Проверка 21.12: `node scripts/content-static-gate.mjs` → 22 строки `allowed:`, вне allowlist 0, **exit 0**; `--self-test` → OK. Следующий шаг — перенос `public/content` → `seeds/content` (§5) + env `NEXT_PUBLIC_MEDIA_BASE_URL`; каталог `public/content` на месте (615 файлов), `seeds/` нет. Ниже — аудит на 20.12 (числа «23 / exit 1» — исторические).
+
 HEAD: `5b5e401594d2d135d40bcb269003cda784d55e07` (`main`). На старте пака рабочее дерево было чистым; к концу аудита другие дети положили в него свои незакоммиченные правки (`M docs/ADMIN-DESTRUCTIVE-GUARD-2026-12-20.md`, `?? database/migrations/20261220draft_exam_answers_batch4.sql`, затем `M data/chemistry/part1-collection-2026-11.json`, `?? docs/CHEM-KEY-SHIFT-2026-12-20.md`, `?? database/migrations/20261220draft_chem_*`). Это чужие правки — не трогал. Изменён только этот новый файл.
 
 Доказательства:

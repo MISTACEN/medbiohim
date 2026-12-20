@@ -163,3 +163,4 @@
 | 2026-12-21 02:00 | coordinator | pack-187 (TEST-GATE) DONE | — | — | — | — |
 | 2026-12-21 02:25 | coordinator | pack-185 (BL-7-PROBE) DONE: матрица приёмки vercel+layero зелёная; route-smoke исключил /profile (QA-06), 84/0 дефектов exit 0 | — | — | — | — |
 | 2026-12-21 02:45 | coordinator | wave20: 8 паков (VAULT-TRIAGE, OS-CATALOG-GAP, У-032-BLOCKER, PR-REVIEW, GPT-VERIFY, SUBJ-NORMALIZE, CURRICULUM-AUDIT, OS-EPICS); MIGRATE-15 (старая запись) → DONE | — | — | — | — |
+| 2026-12-21 03:05 | coordinator | pack-182 (У-034d, batch4 применён: cp 105, dv 204), pack-186 (DOCS-GATE0 + CI-шаг добавлен), pack-188 (PALETTE-MANUAL) DONE | — | — | — | — |
