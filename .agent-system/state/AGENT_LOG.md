@@ -168,3 +168,4 @@
 | 2026-12-21 03:35 | coordinator | pack-193 (PR-REVIEW) DONE; PR #26 и #20 закрыты с комментариями | — | — | — | — |
 | 2026-12-21 04:00 | coordinator | pack-194 (GPT-VERIFY) DONE; FINAL-MOVE идёт у координатора-2 (wave21/pack-202) | — | — | — | — |
 | 2026-12-21 04:30 | coordinator | pack-196, 192 (+миграция RPC применена), 190, 197, 183, 195 DONE; +25 задач в очередь | — | — | — | — |
+| 2026-12-21 04:45 | coordinator | pack-191 (OS-CATALOG-GAP) DONE; OS-CAT-01..08 в бэклог; волна 20 закрыта | — | — | — | — |
