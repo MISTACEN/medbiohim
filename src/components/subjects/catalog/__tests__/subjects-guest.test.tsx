@@ -49,6 +49,8 @@ describe("каталог предметов для гостя", () => {
     state.needsAuth = false;
     render(<SubjectsPage />);
     expect(screen.getByText(/Ничего не найдено/)).toBeTruthy();
+    expect(screen.getByText(/в учебном плане пока нет дисциплин/)).toBeTruthy();
+    expect(screen.queryByText(/недоступны/)).toBeNull();
     expect(screen.queryByText("Каталог виден после входа")).toBeNull();
   });
 });

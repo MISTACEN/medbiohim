@@ -3,13 +3,13 @@
 /** Каталог предметов: фильтры курса/семестра, поиск, группировка по категориям. */
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { listSubjects } from "@/lib/api";
+import { listCurriculumPlan, listSubjects } from "@/lib/api";
 import { getScheduleMeta } from "@/lib/api/schedule";
 import { describeApiError } from "@/lib/errors";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { subjectCategory } from "@/lib/subjectCategories";
 import { compareRu } from "@/lib/collation";
-import { CATEGORY_ORDER, dedupeSubjects, type ExamWindow, type Item, type Tool } from "@/components/subjects/catalog/model";
+import { CATEGORY_ORDER, dedupeSubjects, mapPlanPositions, type ExamWindow, type Item, type PlanPosition, type Tool } from "@/components/subjects/catalog/model";
 
 export function useCatalogPage() {
   const { user } = useAuth();
@@ -46,42 +46,62 @@ export function useCatalogPage() {
 
   const { data, loading } = useApiRequest<{ items: Item[]; tools: Tool[]; note: string | null }>(async () => {
     try {
-      // У-388: один запрос /subjects на страницу каталога. Второй запрос
-      // (/subjects-catalog) удалён: он отдавал тот же список строк без
-      // category/icon/blurb/tools, а категорию и так считает subjectCategory.
-      const r = await listSubjects(
-        course === "" ? undefined : course,
-        semester === "" ? undefined : semester
-      );
+      const courseArg = course === "" ? undefined : course;
+      const semesterArg = semester === "" ? undefined : semester;
+      // У-388: один запрос /subjects на страницу каталога (второй,
+      // /subjects-catalog, удалён). CURR-API-UI: параллельно спрашиваем план —
+      // он отдаёт ВСЕ позиции выбранного курса, включая пустые. Если план-режим
+      // ещё не поднят (404 и т.п.) — работаем по-старому, только по /subjects.
+      const [planResult, listResult] = await Promise.all([
+        listCurriculumPlan(courseArg, semesterArg).catch(() => null as any),
+        listSubjects(courseArg, semesterArg),
+      ]);
 
       // Гость: /api/v1/subjects закрыт сессией. Раньше это выглядело как
       // «Ничего не найдено» — теперь страница честно предлагает войти.
-      const gate = !r.ok && (r.error?.code === "UNAUTHORIZED" || r.error?.code === "FORBIDDEN");
+      const authFailed = (r: any) =>
+        !!r && r.ok === false && (r.error?.code === "UNAUTHORIZED" || r.error?.code === "FORBIDDEN");
+      const gate = authFailed(listResult) || authFailed(planResult);
       setNeedsAuth(gate);
       if (gate) return { items: [], tools: [], note: null };
 
-      if (r.ok && (r.data.items || []).length > 0) {
-        return {
-          tools: [],
-          note: null,
-          // B-015: дубли одного предмета в БД не должны давать две карточки.
-          items: dedupeSubjects(
-            (r.data.items || []).map((s: any) => ({
-              ...s,
-              category: subjectCategory(s.name, s.slug),
-              slug: s.slug || s.id,
-            }))
-          ),
-        };
+      const legacyItems: Item[] =
+        listResult?.ok && (listResult.data?.items || []).length > 0
+          ? dedupeSubjects(
+              (listResult.data.items || []).map((s: any) => ({
+                ...s,
+                category: subjectCategory(s.name, s.slug),
+                slug: s.slug || s.id,
+              }))
+            )
+          : [];
+
+      const planData: any = planResult?.ok ? planResult.data : null;
+      const planList = Array.isArray(planData?.positions)
+        ? planData.positions
+        : Array.isArray(planData?.items)
+          ? planData.items
+          : null;
+      const positions: PlanPosition[] | null = planList ? (planList as PlanPosition[]) : null;
+
+      if (positions) {
+        const planItems = mapPlanPositions(positions);
+        // Активные предметы вне плана (например, math/physics) не теряем:
+        // добавляем только те, чьего контейнера/позиции в плане нет.
+        const planSubjectIds = new Set(planItems.map((p) => p.subject_id).filter(Boolean));
+        const planKey = (s: Item) =>
+          `${String(s.name || "").trim().toLowerCase()}|${s.course_number ?? ""}|${s.semester ?? ""}`;
+        const planNames = new Set(planItems.map(planKey));
+        const extras = legacyItems.filter((s) => !planSubjectIds.has(s.id) && !planNames.has(planKey(s)));
+        // Пустой список позиций — нормальное состояние плана, а не ошибка БД.
+        return { items: [...planItems, ...extras], tools: [], note: null };
       }
-      if (r.ok) {
-        return {
-          items: [],
-          tools: [],
-          note: "Для выбранного курса и семестра данные из основной БД недоступны. Устаревший каталог не подставляется.",
-        };
+
+      if (listResult?.ok) {
+        // Пустой результат (курсы 3–6, семестр без строк) — не «БД недоступна».
+        return { items: legacyItems, tools: [], note: null };
       }
-      return { items: [], tools: [], note: describeApiError(r.error) };
+      return { items: [], tools: [], note: describeApiError(listResult?.error) };
     } catch {
       return { items: [], tools: [], note: "Не удалось загрузить предметы" };
     }

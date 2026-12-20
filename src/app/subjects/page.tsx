@@ -39,7 +39,13 @@ export default function SubjectsPage() {
           </Link>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="card p-6 text-sm text-[var(--muted)]">Ничего не найдено{q ? ` по запросу «${q}»` : ""}.</div>
+        note ? null : (
+          <div className="card p-6 text-sm text-[var(--muted)]">
+            {q
+              ? `Ничего не найдено по запросу «${q}».`
+              : "Ничего не найдено: на этом курсе и семестре в учебном плане пока нет дисциплин."}
+          </div>
+        )
       ) : (
         grouped.map(({ category, items: list }) => (
           <section key={category} className="space-y-3">

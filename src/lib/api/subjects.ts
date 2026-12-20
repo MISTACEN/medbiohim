@@ -16,6 +16,13 @@ export async function listSubjects(course?: number, semester?: number, options: 
   return r;
 }
 export async function listGroups(includeInactive = false) { return api<any>(endpoints.subjects.groups(includeInactive ? "include_inactive=1" : undefined)); }
+/** CURR-API-UI: позиции учебного плана (pack-213). Ответ — `{ positions: [...] }`. */
+export async function listCurriculumPlan(course?: number, semester?: number, options: RequestInit = {}) {
+  const q = new URLSearchParams();
+  if (course != null) q.set("course", String(course));
+  if (semester != null) q.set("semester", String(semester));
+  return apiCached<any>(endpoints.subjects.curriculumPlan(q.toString() || undefined), options);
+}
 /** Админский справочник предметов: с архивными строками (для восстановления). */
 export async function listSubjectsAdmin() { return api<any>(endpoints.subjects.list("include_inactive=1")); }
 export async function groupMembers(id: string) { return api<any>(endpoints.subjects.groupMembers(id)) as any; }

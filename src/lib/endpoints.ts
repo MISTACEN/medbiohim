@@ -55,6 +55,8 @@ export const endpoints = {
     pyramid: (topicId: string): string => `/topics/${enc(topicId)}/pyramid`,
     topicProgress: (topicId: string): string => `/topics/${enc(topicId)}/progress`,
     curriculum: (): string => "/curriculum",
+    /** CURR-API-UI: позиции учебного плана (pack-213), фильтр ?course=&semester=. */
+    curriculumPlan: (query?: string): string => withQuery("/curriculum-plan", query),
     groups: (query?: string): string => withQuery("/groups", query),
     groupDetail: (id: string): string => `/groups/${enc(id)}`,
     groupMembers: (id: string): string => `/groups/${enc(id)}/members`,
@@ -582,6 +584,8 @@ export const cacheableGetPrefixes: readonly string[] = [
   "/subjects?",
   "/subjects/",
   "/subjects-catalog",
+  "/curriculum-plan",
+  "/curriculum-plan?",
   "/subject-plans/",
   "/subject-plans?",
   "/tests",

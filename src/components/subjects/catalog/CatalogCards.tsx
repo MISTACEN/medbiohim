@@ -3,7 +3,7 @@
 /** Карточка предмета: иконка, метаданные, бейдж сессии и действия. */
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { controlLabel, examBadge, subjectIcon, type Item, type ExamWindow } from "@/components/subjects/catalog/model";
+import { controlLabel, examBadge, fillStateLabel, subjectHref, subjectIcon, type Item, type ExamWindow } from "@/components/subjects/catalog/model";
 
 export function SubjectCard({ item, examWindows, openTutor }: {
   item: Item;
@@ -12,11 +12,20 @@ export function SubjectCard({ item, examWindows, openTutor }: {
 }) {
   const s = item;
   const Icon = subjectIcon(s.icon);
-  const href = `/subjects/${encodeURIComponent(s.id)}`;
+  // CURR-API-UI: ссылка на страницу предмета-контейнера есть и у пустой позиции плана.
+  const href = subjectHref(s);
   const ex = examBadge(s, examWindows);
   const exRing = ex ? (ex.tone === "exam"
     ? "border-2 border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] shadow-rose-200/60 hover:border-[var(--status-critical-border)]"
     : "border border-[var(--status-warn-border)] bg-[var(--status-warn-bg)]/50 hover:border-[var(--status-warn-border)]")
+    : "";
+  const fillLabel = fillStateLabel(s.fill_state);
+  const fillChip = fillLabel
+    ? s.fill_state === "empty"
+      ? "border border-dashed border-[var(--border)] text-[var(--muted)]"
+      : s.fill_state === "partial"
+        ? "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
+        : "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
     : "";
   return (
     <div className={`group flex flex-col rounded-2xl border p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${exRing || "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/35"}`}>
@@ -26,13 +35,15 @@ export function SubjectCard({ item, examWindows, openTutor }: {
           <div className="font-semibold leading-snug text-[var(--text)]">{s.name}</div>
           {s.blurb && <p className="mt-1 line-clamp-2 text-xs text-[var(--muted)]">{s.blurb}</p>}
           <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+            {fillLabel && <span data-fill-state={s.fill_state} className={`rounded-full px-2 py-0.5 ${fillChip}`}>{fillLabel}</span>}
             {ex && <span className={`rounded-full px-2 py-0.5 ${ex.tone === "exam" ? "bg-[var(--status-critical-fg)] text-[var(--status-solid-ink)]" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"}`}>{ex.tone === "exam" ? "⚡" : "📅"} {ex.label}</span>}
             {controlLabel(s.control_type) && <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[var(--on-primary-soft)]">{controlLabel(s.control_type)}</span>}
             {s.total_hours != null && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.total_hours} ч{s.credits != null ? ` / ${s.credits} з.е.` : ""}</span>}
             {s.hours_note && <span className="rounded-full border border-[var(--border)] px-2 py-0.5">{s.hours_note}</span>}
             {/* B-015: у «Физики» и «Математики» плана с часами нет — молчаливая
-                дырка в карточке читается как «предмет без объёма». Пишем честно. */}
-            {s.total_hours == null && !s.hours_note && (
+                дырка в карточке читается как «предмет без объёма». Пишем честно.
+                У позиции плана часы и статус наполнения приходят из плана. */}
+            {s.total_hours == null && !s.hours_note && !s.fill_state && (
               <span className="rounded-full border border-dashed border-[var(--border)] px-2 py-0.5">часы не указаны</span>
             )}
           </div>
