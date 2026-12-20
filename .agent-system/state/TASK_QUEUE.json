@@ -162,14 +162,14 @@
    "title": "Codemod палитры: 332 имени класса, 4825 вхождений в 413 файлах",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-121",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 аудит 19.12",
    "attempts": 1,
-   "notes": "baseline посчитан wave2 pack-06 (palette-counts.json в scratch)"
+   "notes": "pack-121: scripts/codemod-palette.mjs (--dry: 1269 файлов, 402 с попаданиями, 4076 вхождений/277 имён, 276 hex + 40 rgb, 2424 proposed / 1652 manual-review / 91 динамич; варианты hover:/dark:/!/group-hover сохранены); docs/PALETTE-CODEMOD-2026-12-20.md; src не менялся; дальше — волна A proposed по ревью"
   },
   {
    "id": "У-174",
@@ -1086,14 +1086,14 @@
    "title": "Часы/з.е. строк физика/математика",
    "kind": "data",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "owner": "pack-123",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 1,
-   "notes": "pack-13: curriculum_master.json 106 позиций, physics/math отсутствуют; доноры: 108 ч/3 з.е./зачёт и 180 ч/5 з.е./экзамен; решение владельца"
+   "notes": "pack-123: проект готов — docs/BL-3-PHYSICS-MATH-HOURS-2026-12-20.md + database/migrations/20261220draft_curriculum_physics_math.sql (2 INSERT в subject_gradebook_entries, rollback); ждёт утверждения владельца (108 ч/3 з.е. зачёт, 180 ч/5 з.е. экзамен)"
   },
   {
    "id": "BL-5",
