@@ -175,3 +175,4 @@
 | 2026-12-21 05:40 | coordinator | влиты 8 паков (212,213,214,217,218,221,223,233), 0a4f6adf; curriculum-plan зарегистрирован; wave24: 7 паков на tokenharbor (th1/th2/th3) | 19/19 worker-тестов | — | — | — |
 | 2026-12-21 06:25 | coordinator | применены user_content_subject (+card_packs/own_quizzes.subject_id), chem_mcq_options_fix, exam_answers_batch5 (347→317); влиты 216,224,226,229,230,234 | worker 12/12, vitest 18/18 | — | — | — |
 | 2026-12-21 06:35 | coordinator | применены/влиты: pack-211 (group-library API смонтирован), pack-220 (campaign99), pack-235 (verify-10), pack-227 (черновик OS-CAT-05, не применён — гейт); wave25: 5 паков (LOC-1/2, У-034e, У-067b, PALETTE-R4-R8) | 40/40 worker | — | — | — |
+| 2026-12-21 07:00 | coordinator | pack-215 (stage2 черновик) влит; pack-244 DONE (LOC-2); хвост 219 → pack-250; stage2 код → pack-251; 225 упал 429 | library 16/16, design 4/4 | — | — | — |

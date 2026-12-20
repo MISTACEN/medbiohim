@@ -3144,14 +3144,14 @@
    "title": "Эталоны: exam chem 172 + hist 127; questions chem 253 missing + 141 self_check",
    "kind": "content",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "pack-225",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже"
   },
   {
    "id": "CAMPAIGN-99-CONNECT",
@@ -3218,7 +3218,7 @@
    "kind": "data",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": "pack-219",
+   "owner": "pack-250",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3232,7 +3232,7 @@
    "kind": "feature",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": "pack-219",
+   "owner": "pack-250",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3336,7 +3336,7 @@
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "этап1 применён: optics (s3 108/3 зачёт) и mechanics_electricity (s2 144/4 экзамен) активны, slug задан; этап2 — черновик SQL (pack-215)"
+   "notes": "этап1 применён: optics (s3 108/3 зачёт) и mechanics_electricity (s2 144/4 экзамен) активны, slug задан; этап2 — черновик SQL (pack-215) | этап2: черновик 452 строки + отчёт §5 (pack-215); НЕ применён — нужны правки кода (§5) = pack-251 и решение по 22 общим вопросам физики"
   },
   {
    "id": "OS-COMMAND-CENTER",
@@ -3751,6 +3751,20 @@
    "priority": "P2",
    "status": "BLOCKED",
    "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "wave25 21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "SUBJ-NORMALIZE-STAGE2",
+   "title": "SUBJ-NORMALIZE этап 2: правки кода/тестов §5 + применение SQL (после решения по physics 22 общих)",
+   "kind": "refactor",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-251",
    "files": [],
    "contract": "",
    "checks": [],
