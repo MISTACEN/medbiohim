@@ -6,7 +6,7 @@
   "topic": "Сборник ДВГМУ · тема 3.13",
   "status": "draft",
   "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.13 — на стр. с.103–с.112.",
-  "count": 43,
+  "count": 45,
   "questions": [
     {
       "id": 7,
@@ -695,6 +695,40 @@
       "answer_source": "methodichka-2026-12-14",
       "note": "Мультивыбор: возможно несколько верных утверждений — введите номера через запятую.",
       "image": "/content/chem/images/book/m1-p110-t55.png"
+    },
+    {
+      "id": 33,
+      "kind": "choice",
+      "text": "Наличие трех енольных гидроксилов в молекуле мочевой кислоты можно доказать реактивом:",
+      "options": [
+        "NaOH",
+        "POCl₃",
+        "Cl₂",
+        "HCl",
+        "NaCl"
+      ],
+      "answer": "POCl₃",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 1
+    },
+    {
+      "id": 59,
+      "kind": "choice",
+      "text": "Алкалоид, определяемый мурексидной пробой",
+      "options": [
+        "атропин",
+        "папаверин",
+        "хинин",
+        "кодеин",
+        "кофеин"
+      ],
+      "answer": "кофеин",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 4
     }
   ],
   "source": "Сборник ДВГМУ 2016, часть I, тема 3.13 — OCR стр. 150–157; эталонов в источнике нет"

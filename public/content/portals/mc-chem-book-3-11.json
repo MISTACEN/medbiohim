@@ -6,7 +6,7 @@
   "topic": "Сборник ДВГМУ · тема 3.11",
   "status": "draft",
   "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.11 — на стр. с.94–с.98.",
-  "count": 28,
+  "count": 30,
   "questions": [
     {
       "id": 9,
@@ -411,6 +411,31 @@
       "answer": "Пиррол",
       "acceptedAnswers": [
         "Пиррол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 18,
+      "kind": "text",
+      "text": "Название гетероцикла, входящего в состав конденсированной ароматической системы – индол …",
+      "answer": "пиррол",
+      "acceptedAnswers": [
+        "пиррол",
+        "Пиррол"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 26,
+      "kind": "text",
+      "text": "Название азота пиразола, взаимодействующего с танином …",
+      "answer": "Пиридиновый",
+      "acceptedAnswers": [
+        "Пиридиновый"
       ],
       "page": null,
       "selfCheck": false,

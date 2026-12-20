@@ -6,7 +6,7 @@
   "topic": "Сборник ДВГМУ · тема 3.10",
   "status": "draft",
   "sourceDoc": "Сборник ДВГМУ (OCR 400 dpi, rus). Номера: печатная нумерация заданий. Тема 3.10 — на стр. с.86–с.93.",
-  "count": 36,
+  "count": 38,
   "questions": [
     {
       "id": 35,
@@ -535,6 +535,37 @@
       "answer": "пировиноградная",
       "acceptedAnswers": [
         "пировиноградная"
+      ],
+      "page": null,
+      "selfCheck": false,
+      "answer_source": "methodichka-2026-12-14"
+    },
+    {
+      "id": 49,
+      "kind": "choice",
+      "text": "В схеме превращения ``` CH₃COH + HCN --> 1 --HOH--> X, вещество X ```",
+      "options": [
+        "пропанолид",
+        "2-оксипропаналь",
+        "молочная кислота",
+        "ацетон",
+        "2-гидроксипропанитрил"
+      ],
+      "answer": "молочная кислота",
+      "selfCheck": false,
+      "page": null,
+      "answer_source": "methodichka-2026-12-14",
+      "correct": 2
+    },
+    {
+      "id": 80,
+      "kind": "text",
+      "text": "Название таутомерных форм ацетоуксусной кислоты … и …",
+      "answer": "Кето- и енольная",
+      "acceptedAnswers": [
+        "Кето- и енольная",
+        "кето- и енольная",
+        "кето-иенольная"
       ],
       "page": null,
       "selfCheck": false,
