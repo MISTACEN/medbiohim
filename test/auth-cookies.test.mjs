@@ -71,6 +71,9 @@ test("refresh endpoint reads mb_rt cookie and rotates both cookies atomically", 
   assert.match(refreshRoute, /setAuthCookies\(res, outcome\.accessToken, outcome\.refreshToken/);
   // BL-6: нет mb_rt — 401 INVALID_REFRESH + очистка кук (не 422 MISSING_COOKIE).
   assert.match(refreshRoute, /if \(!refreshValue\) \{[\s\S]*?clearAuthCookies\(jsonError\(401, "INVALID_REFRESH"/);
+  // Очистка кук = Set-Cookie с Max-Age=0 и пустым значением для обеих кук.
+  assert.match(authCookies, /ACCESS_COOKIE, "", \{[^}]*maxAge: 0 \}/);
+  assert.match(authCookies, /REFRESH_COOKIE, "", \{[^}]*maxAge: 0 \}/);
   // Кука есть, но значение невалидно — 422 INVALID_COOKIE.
   assert.match(refreshRoute, /jsonError\(422, "INVALID_COOKIE"/);
   // Отвергнутый refresh-токен: 401 + очистка кук; недоступный Supabase: 502.

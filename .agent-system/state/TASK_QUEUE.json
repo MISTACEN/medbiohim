@@ -2570,14 +2570,14 @@
    "title": "Починить 3 упавших теста физиологии (lesson-tests-resolve, practice-flow) после снятия статического fallback",
    "kind": "test",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-161",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave17 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-161: уже починено 917f5956; physiology 105/105, tsc 0"
   },
   {
    "id": "MIGRATE-15-W7",
@@ -2598,14 +2598,14 @@
    "title": "subject-page-tabs флейк под нагрузкой — стабилизировать ожидания",
    "kind": "test",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-167",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave17 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-167: waitFor disabled в mountPage; 7/7 ×3 (93fde4b1)"
   },
   {
    "id": "У-001d",
@@ -2892,14 +2892,14 @@
    "title": "BL-6: test/auth-cookies и offline-token-check ждут 422 вместо 401 INVALID_REFRESH + прод-проверка",
    "kind": "test",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-184",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave19 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-184: правки под 401 уже были (f53d9766); добавлены ассерты maxAge:0 clearAuthCookies в test/auth-cookies (10/10); offline-token-check 15/15; живой прод: POST /api/auth/refresh без cookie → 401 INVALID_REFRESH + mb_at/mb_rt Max-Age=0 (build 31a043ff)"
   },
   {
    "id": "BL-7-PROBE",
