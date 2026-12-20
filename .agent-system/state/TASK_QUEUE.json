@@ -2934,14 +2934,14 @@
    "title": "test/content-static-gate.test.mjs — node --test на --self-test и allowlist",
    "kind": "test",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-187",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave19 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-187: test/content-static-gate.test.mjs (163 строки, 10 тестов): --self-test (вкл. чужой cwd), обычный запуск exit 0 и все строки allowed, --verbose сводка 22/22/0, --dry==--verbose, ассерты всех 6 правил allowlist, фикстура blocking→exit 1, негатив ложных срабатываний, несуществующий scope; 10/10"
   },
   {
    "id": "PALETTE-MANUAL",

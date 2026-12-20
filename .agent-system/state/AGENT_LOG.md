@@ -160,3 +160,4 @@
 | 2026-12-21 00:45 | coordinator | pack-179 (W8) report → опубликованы 24 архивых теста + вопрос + миграция; pack-180 GATE DONE (не закоммичен); запущен pack-181 (код W8b) | — | — | — | — |
 | 2026-12-21 01:15 | coordinator | pack-181 завис (terminal timeout 3.7ч) → W8b сделано координатором; гейт 23/23 EXIT 0; W8 и GATE закрыты | — | — | — | — |
 | 2026-12-21 01:30 | coordinator | wave19: 8 паков (У-034d, AUDIT-AUTH, BL-6, BL-7, DOCS-GATE0, TEST-GATE, PALETTE-MANUAL, verify-9); очередь 203 | — | — | — | — |
+| 2026-12-21 02:00 | coordinator | pack-187 (TEST-GATE) DONE | — | — | — | — |
