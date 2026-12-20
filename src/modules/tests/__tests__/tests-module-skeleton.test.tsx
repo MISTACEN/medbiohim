@@ -99,7 +99,12 @@ describe("tests module skeleton (У-513)", () => {
     const endpoints = readFileSync(path.join(ROOT, "src/lib/endpoints.ts"), "utf8");
     expect(manifest.apiPrefixes.filter((prefix) => !endpoints.includes(prefix))).toEqual([]);
 
-    const permissions = readFileSync(path.join(ROOT, "workers/api/src/lib/permissions.ts"), "utf8");
+    // У-509: реестр capability — в src/shared/permissions/index.ts; воркер его только реэкспортирует
+    // и держит сводку «capability → чем закрыто». Проверяем оба слоя.
+    const permissions = [
+      readFileSync(path.join(ROOT, "src/shared/permissions/index.ts"), "utf8"),
+      readFileSync(path.join(ROOT, "workers/api/src/lib/permissions.ts"), "utf8"),
+    ].join("\n");
     expect(manifest.permissions.filter((cap) => !permissions.includes(`"${cap}"`))).toEqual([]);
   });
 });
