@@ -91,3 +91,4 @@
 | 2026-12-20 05:50 | coordinator | цикл 01:01–05:50 итог | — | влито 18 паков | DONE 78→107; готовы 14 паков волн 10–12; осталось READY 10 (нужны источники/решения) + BACKLOG 2; munito и cloudflare — дневной лимит исчерпан, жив tokenrouter |
 | 2026-12-20 11:20 | coordinator | CI fix (5 файлов): budgets 566, page-contracts 14, redirects/nav тесты | — | — | влито 0dd1459b | roots 646/647 pass, fail 0 |
 | 2026-12-20 11:25 | coordinator | wave13: 13 паков (105-117) на READY задачи | — | — | IN_PROGRESS | закрыты У-280/281/MIGRATE-16/REVIEWER-1; MIGRATE-16b |
+| 2026-12-20 11:35 | coordinator | wave13 добор 5 паков (118-122): MIGRATE-16b, MIGRATE-6 B′, У-080, У-173, B-277 | — | — | 18/18 детей | MIGRATE-16b/MIGRATE-6/У-080/У-173/B-277 → IN_PROGRESS |
