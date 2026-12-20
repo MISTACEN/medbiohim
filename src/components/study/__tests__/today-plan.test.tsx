@@ -57,6 +57,23 @@ describe("TodayPlan: строки трека отработки", () => {
   it("не выдумывает ошибку, если вопрос ещё не отвечен", () => {
     expect(reasonForQuestion({ wrong: 0, streak: 0 })).toBe("не отвечен после полного теста → отработка");
   });
+
+  it("показывает уровень освоения вопроса из статистики очереди (У-800)", () => {
+    render(
+      <TodayPlan
+        mastery={mastery({ queue: [{ question_id: "q-1", prompt: "Тромбоциты", wrong: 1, correct: 3, streak: 3 }] })}
+      />,
+    );
+    const pill = screen.getByTestId("level-pill");
+    expect(pill.textContent).toContain("Уровень: воспроизведение");
+    expect(pill.textContent).toContain("→ свободный ответ");
+    expect(pill.getAttribute("title")).toBe("3 верных подряд — можно без вариантов");
+  });
+
+  it("уровень без верных ответов — узнавание, а не выдуманное владение", () => {
+    render(<TodayPlan mastery={mastery({ queue: [{ question_id: "q-1", prompt: "Тромбоциты", wrong: 5, streak: 0 }] })} />);
+    expect(screen.getByTestId("level-pill").textContent).toContain("Уровень: узнавание");
+  });
 });
 
 describe("TodayPlan: действие по типу места", () => {

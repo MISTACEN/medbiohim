@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -108,5 +108,32 @@ describe("/progress: самостоятельная страница", () => {
 
   it("канонический URL страницы «Прогресс» — /progress (У-224)", () => {
     expect(metadata.alternates?.canonical).toBe("/progress");
+  });
+
+  it("радар ошибок: темы по числу неотработанных вопросов из очереди (У-801)", async () => {
+    api.getProgressMastery.mockResolvedValueOnce(
+      ok({
+        subject: { slug: "histology", name: "Гистология" },
+        topics: [
+          { topic_id: "t-1", title: "Эпителий", percent: 35 },
+          { topic_id: "t-2", title: "Кровь", percent: 80 },
+        ],
+        queue: [
+          { question_id: "q-1", topic_id: "t-1", topic_title: "Эпителий", wrong: 1 },
+          { question_id: "q-2", topic_id: "t-2", topic_title: "Кровь", wrong: 2 },
+          { question_id: "q-3", topic_id: "t-2", topic_title: "Кровь", wrong: 1 },
+        ],
+      }),
+    );
+    render(<ProgressRoute />);
+    expect(await screen.findByText("Радар ошибок")).toBeInTheDocument();
+    const radar = screen.getByTestId("progress-radar");
+    const items = within(radar).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[0].textContent).toContain("Кровь");
+    expect(items[0].textContent).toContain("2 вопроса");
+    expect(items[1].textContent).toContain("Эпителий");
+    const blood = within(radar).getByRole("link", { name: "Отработать: Кровь" });
+    expect(blood).toHaveAttribute("href", "/subjects/histology?tab=tests&topic=t-2&start=1");
   });
 });

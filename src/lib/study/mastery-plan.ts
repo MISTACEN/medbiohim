@@ -12,6 +12,7 @@
  * по числу ошибок и давности, а не по порядку тем учебного плана.
  */
 import { topicTestHref } from "@/lib/learning/topicLinks";
+import type { MasteryStats } from "@/lib/mastery-levels";
 
 /** Серия верных подряд, закрывающая вопрос. Зеркало серверного MASTERED_STREAK. */
 export const MASTERED_STREAK = 2;
@@ -88,6 +89,8 @@ export type StudyPlanRow = {
   /** Пустая строка — у закрытой строки действия нет. */
   actionLabel: string;
   errors: number;
+  /** Уровень освоения вопроса (У-800) — только у строк-вопросов из очереди. */
+  stats?: MasteryStats | null;
 };
 
 export function plural(n: number, one: string, few: string, many: string): string {
@@ -173,6 +176,9 @@ export function buildStudyPlanRows(
     .filter((item) => Boolean(item && item.question_id))
     .map((item, index) => {
       const action = actionFor({ subjectSlug: slug, topicId: item.topic_id ?? null });
+      const wrong = Math.max(0, Math.trunc(Number(item.wrong) || 0));
+      const correct = Math.max(0, Math.trunc(Number(item.correct) || 0));
+      const streak = Math.max(0, Math.trunc(Number(item.streak) || 0));
       return {
         key: String(item.question_id || `q-${index}`),
         kind: "repair" as const,
@@ -182,6 +188,9 @@ export function buildStudyPlanRows(
         href: action.href,
         actionLabel: action.label,
         errors: Math.trunc(Number(item.wrong) || 0),
+        // У-800: статистика вопроса из очереди сервера (верных/неверных/серия) —
+        // из неё `LevelPill` честно считает уровень, ничего не досочиняя.
+        stats: { attempts: correct + wrong, correct, streak },
       };
     })
     .sort((a, b) => {

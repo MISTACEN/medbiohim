@@ -27,6 +27,8 @@ import { StudyEmptyState } from "@/components/study/StudyEmptyState";
 import { useStudySession } from "@/components/study/useStudySession";
 import { MasteryBadge } from "@/components/progress/MasteryBadge";
 import { assessMastery } from "@/lib/mastery-confidence";
+import { radarForErrors } from "@/lib/learning-radar";
+import { topicTestHref } from "@/lib/learning/topicLinks";
 
 type SubjectSummary = {
   subject_id: string;
@@ -59,7 +61,20 @@ type MasteryTopic = {
   last_answered_at?: string | null;
   last_error_at?: string | null;
 };
-type MasteryPayload = { subject?: { slug?: string | null; name?: string | null } | null; topics?: MasteryTopic[] };
+type MasteryPayload = {
+  subject?: { slug?: string | null; name?: string | null } | null;
+  topics?: MasteryTopic[];
+  /** Очередь отработки с сервера: слабые вопросы по темам (для радара ошибок). */
+  queue?: Array<{
+    question_id?: string | null;
+    topic_id?: string | null;
+    topic_title?: string | null;
+    prompt?: string | null;
+    wrong?: number;
+    streak?: number;
+    correct?: number;
+  }>;
+};
 
 /** Процент или прочерк: `null` не должен превращаться в «null%». */
 function pctLabel(value: number | null | undefined): string {
@@ -125,6 +140,35 @@ export function ProgressPage() {
     () => [...topics].sort((a, b) => Number(a.percent) - Number(b.percent)).slice(0, 8),
     [topics],
   );
+
+  // У-801: «Радар ошибок» — очередь отработки (`queue`) раскладывается по темам
+  // через `radarForErrors`: понятие здесь = тема, ошибка = слабый вопрос.
+  // Ранжирование по числу неотработанных вопросов, без выдуманных связей.
+  const radar = useMemo(() => {
+    const concepts = new Map<string, { id: string; title: string; topicKey: string }>();
+    for (const topic of mastery?.topics ?? []) {
+      const id = String(topic.topic_id ?? "").trim();
+      const title = String(topic.title ?? "").trim();
+      if (id && title) concepts.set(id, { id, title, topicKey: id });
+    }
+    for (const item of mastery?.queue ?? []) {
+      const id = String(item.topic_id ?? "").trim();
+      if (!id || concepts.has(id)) continue;
+      concepts.set(id, {
+        id,
+        title: String(item.topic_title ?? "").trim() || "Тема без названия",
+        topicKey: id,
+      });
+    }
+    const errors = (mastery?.queue ?? [])
+      .map((item) => ({
+        questionId: String(item.question_id ?? "").trim(),
+        topicKey: String(item.topic_id ?? "").trim(),
+      }))
+      .filter((item) => item.questionId && item.topicKey);
+    return radarForErrors({ errors, concepts: [...concepts.values()] }).slice(0, 5);
+  }, [mastery]);
+  const radarSlug = mastery?.subject?.slug ?? null;
 
   const builtAt = source.fetchedAt;
   const loading = source.loading || summaryRequest.loading || masteryRequest.loading;
@@ -326,6 +370,32 @@ export function ProgressPage() {
               </li>
               );
             })}
+          </ul>
+        </section>
+      ) : null}
+
+      {radar.length ? (
+        <section className="card p-4" data-testid="progress-radar">
+          <h2 className="text-base font-bold">Радар ошибок</h2>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
+            Темы, где осталось больше всего неотработанных вопросов — по очереди последнего прогона
+          </p>
+          <ul className="mt-3 space-y-1.5">
+            {radar.map((entry) => (
+              <li key={entry.conceptId} className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 text-xs font-semibold tabular-nums text-[var(--status-warn-fg)]">
+                  {entry.priority} {pluralRu(entry.priority, ["вопрос", "вопроса", "вопросов"])}
+                </span>
+                <span className="min-w-0 flex-1 truncate font-medium">{entry.title}</span>
+                <Link
+                  href={radarSlug ? topicTestHref(radarSlug, entry.conceptId) : "/tests"}
+                  aria-label={`Отработать: ${entry.title}`}
+                  className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[var(--primary)] hover:underline"
+                >
+                  Отработать
+                </Link>
+              </li>
+            ))}
           </ul>
         </section>
       ) : null}

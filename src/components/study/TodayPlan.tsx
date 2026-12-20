@@ -21,6 +21,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, CheckCircle2, ClipboardCheck, ListChecks, Loader2, RefreshCw } from "lucide-react";
 import { getProgressMastery } from "@/lib/api";
+import { LevelPill } from "@/components/progress/LevelPill";
 import { useVisibleInterval } from "@/hooks/use-visible-interval";
 import { describeApiError } from "@/lib/errors";
 import { pluralRu } from "@/lib/plural";
@@ -224,6 +225,8 @@ export function TodayPlan({
                     {row.meta ? ` · ${row.meta}` : ""}
                   </span>
                 </span>
+                {/* У-800: уровень освоения вопроса — из статистики очереди сервера. */}
+                {row.stats ? <LevelPill stats={row.stats} className="shrink-0" /> : null}
                 <ActionButton row={row} />
               </li>
             ))}
