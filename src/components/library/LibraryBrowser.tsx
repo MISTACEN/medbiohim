@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { BookOpen, CloudDownload, ExternalLink, Loader2, Search } from "lucide-react";
 import UserFiles from "@/components/library/UserFiles";
+import { GroupLibraryPanel } from "@/components/library/GroupLibraryPanel";
 import { LIBRARY_FILES, searchLibrary } from "@/lib/library";
 import {
   AVAILABILITY_LABELS,
@@ -48,7 +49,7 @@ function useLibraryMedia() {
 
 export default function LibraryBrowser() {
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<"internal" | "cloud" | "external" | "mine">("internal");
+  const [tab, setTab] = useState<"internal" | "cloud" | "external" | "mine" | "group">("internal");
 
   const internal = useMemo(() => {
     if (!query.trim()) return LIBRARY_FILES;
@@ -78,7 +79,7 @@ export default function LibraryBrowser() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
-        {tab === "mine" ? null : (
+        {tab === "mine" || tab === "group" ? null : (
         <div className="flex flex-1 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)] px-3 py-2">
           <Search className="h-4 w-4 shrink-0 text-[var(--muted)]" />
           <input
@@ -97,6 +98,7 @@ export default function LibraryBrowser() {
               ["cloud", "Облачный архив"],
               ["external", "Внешние каталоги"],
               ["mine", "Мои файлы"],
+              ["group", "Библиотека группы"],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -155,6 +157,8 @@ export default function LibraryBrowser() {
         </div>
       ) : tab === "mine" ? (
         <UserFiles />
+      ) : tab === "group" ? (
+        <GroupLibraryPanel />
       ) : tab === "internal" ? (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2 text-xs">

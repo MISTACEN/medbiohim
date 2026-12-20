@@ -12,6 +12,7 @@ import { Loader2 } from "lucide-react";
 
 import { JoinRequests } from "@/components/group/JoinRequests";
 import { useGroupManage } from "@/components/group/useGroupManage";
+import { GroupLibraryPanel } from "@/components/library/GroupLibraryPanel";
 import {
   GroupHomeworkPanel,
   GroupJoinRequestsPanel,
@@ -22,6 +23,14 @@ import {
 
 export default function GroupManagePage() {
   const gm = useGroupManage();
+  // Справочник групп кабинета старосты — для выбора 1..N групп при публикации
+  // материала в «Библиотеке группы» (OS-CAT-03).
+  const libraryGroups = (gm.capabilities?.groups || [])
+    .map((group: any) => ({
+      id: String(group.group_id || group.id || ""),
+      name: String(group.group_name || group.name || group.group_id || ""),
+    }))
+    .filter((group: { id: string }) => Boolean(group.id));
 
   if (gm.loading) {
     return (
@@ -74,6 +83,8 @@ export default function GroupManagePage() {
           <GroupWorkshopPanel gm={gm} />
 
           <GroupHomeworkPanel gm={gm} />
+
+          <GroupLibraryPanel groupId={gm.groupId} groups={libraryGroups} />
         </>
       )}
     </div>
