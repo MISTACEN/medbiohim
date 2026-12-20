@@ -135,3 +135,4 @@
 | 2026-12-20 14:00 | coordinator-2 | CI: гейт Vercel-прокси — `! grep DEFAULT_CLOUDFLARE_API_ORIGIN` — d5b3fc62 | — | — | GATE_OK | — |
 | 2026-12-20 14:00 | coordinator-2 | CI: chem substances — относительный импорт в ruNames/substanceIndex — 8de38457 | — | — | root 693 pass, vitest chem 144 | — |
 | 2026-12-20 14:00 | coordinator-2 | CI: predeploy-audit — новый контракт origin прокси (H2/MIGRATE-16) — 5fff9898 | — | — | FAIL 0 WARN 1 | — |
+| 2026-12-20 20:25 | coordinator | pack-157 (QA-03/QA-10) DONE + physiology:krov-endokrin переимпортирована; волна 16 закрыта (9/9) | — | — | — | — |

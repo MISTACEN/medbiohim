@@ -2444,14 +2444,14 @@
    "title": "QA-03: krov-endokrin.json q257 мусор «сыворотки, содержащей ((» + ~20 строк QA-10",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-157",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "batch 20.12",
    "attempts": 0,
-   "notes": "docs/QA-DEFECTS-RECHECK QA-03/QA-10: public/content/physiology/krov-endokrin.json q257 и ~20 строк (вклейки в q84/q117, обрезки, гомоглифы)"
+   "notes": "pack-157: krov-endokrin.json 22 правки: q257 → «α, β-агглютинины» (в .doc два потерянных глифа, как q230-233 pack-53), 19 QA-10 + q100/q2/q4/q42/q53; JSON ok, physiology-content 30/30, portal-content 11/11; коллекция physiology:krov-endokrin переимпортирована в прод (--apply, updated 1) — проверено в БД: good"
   },
   {
    "id": "QA-07",
@@ -2536,6 +2536,34 @@
    "source": "verify-2 20.12",
    "attempts": 1,
    "notes": "pack-160: geminiProxyReady (trim, https кроме localhost); media.ts и ai-grade.ts видят keyless-прокси; RU-гейт по паре; route.ts body.max_tokens кламп 1..8192; proxyConfigIssue 401/403 и односторонний env; 23/23 + route 5/5, typecheck 0"
+  },
+  {
+   "id": "QA-10",
+   "title": "QA-10: OCR-мусор в krov-endokrin.json (~20 строк)",
+   "kind": "content",
+   "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-157",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "QA recheck 20.12",
+   "attempts": 1,
+   "notes": "pack-157: q29,44,77,78,80,84,89,100,110,117,120,137,145,147,153,162,165,209,234,253 + эндокринология q2/4/42/53; q79 без дефекта; в прод переимпортировано"
+  },
+  {
+   "id": "QA-77exp",
+   "title": "krov-endokrin q77: explanation/short про миоглобин при вопросе о фетальном гемоглобине",
+   "kind": "content",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-157 наблюдение",
+   "attempts": 0,
+   "notes": "public/content/physiology/krov-endokrin.json q77 explanation/short — про миоглобин, текст вопроса — HbF"
   }
  ]
 }
