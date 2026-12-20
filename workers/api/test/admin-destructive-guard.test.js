@@ -7,7 +7,7 @@
  *  - production + ALLOW_DESTRUCTIVE_ADMIN=1 → guard пропускает, работает прежняя логика;
  *  - development → guard пропускает.
  *
- * Проверяются все 7 эндпоинтов через настоящие Hono-приложения и настоящие
+ * Проверяются все 12 эндпоинтов через настоящие Hono-приложения и настоящие
  * обработчики; подменён только край lib/supabase.ts (bearer-токен и фейковая БД).
  *
  * Run: node --test test/admin-destructive-guard.test.js
@@ -15,6 +15,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { Hono } from "hono";
 
@@ -55,6 +57,12 @@ const hooks = registerHooks({
   },
   load(url, context, nextLoad) {
     if (url.endsWith("/lib/supabase.ts")) return { format: "module", source: SUPABASE_STUB, shortCircuit: true };
+    // trainer-cards → trainers/shared тянет data/histology-drive-index.json:
+    // bare Node не читает JSON без import attribute — отдаём тот же default-экспорт.
+    if (url.endsWith(".json")) {
+      const source = readFileSync(fileURLToPath(url), "utf8");
+      return { format: "module", source: `export default ${source};`, shortCircuit: true };
+    }
     return nextLoad(url, context);
   },
 });
@@ -109,15 +117,19 @@ function setup() {
 let modulesPromise = null;
 async function modules() {
   if (!modulesPromise) {
-    const [guard, attestations, account, parity, schedule, database] = await Promise.all([
+    const [guard, attestations, account, parity, schedule, database, questions, lectures, announcements, trainerCards] = await Promise.all([
       import("../src/lib/admin-guards.ts"),
       import("../src/routes/admin-attestations.ts"),
       import("../src/routes/admin-account.ts"),
       import("../src/routes/admin-parity.ts"),
       import("../src/routes/admin-schedule.ts"),
       import("../src/routes/admin-database.ts"),
+      import("../src/routes/admin/questions.ts"),
+      import("../src/routes/admin/lectures.ts"),
+      import("../src/routes/admin/announcements.ts"),
+      import("../src/routes/admin/trainer-cards.ts"),
     ]);
-    modulesPromise = Promise.resolve({ guard, attestations, account, parity, schedule, database });
+    modulesPromise = Promise.resolve({ guard, attestations, account, parity, schedule, database, questions, lectures, announcements, trainerCards });
   }
   return modulesPromise;
 }
@@ -166,8 +178,8 @@ test("lib/admin-guards: матрица окружений (fail-closed для н
   }
 });
 
-test("7 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMIN_BLOCKED; с флагом и в dev — прежняя логика", async () => {
-  const { attestations, account, parity, schedule, database } = await modules();
+test("12 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMIN_BLOCKED; с флагом и в dev — прежняя логика", async () => {
+  const { attestations, account, parity, schedule, database, questions, lectures, announcements, trainerCards } = await modules();
   setup();
 
   const app = new Hono();
@@ -176,6 +188,12 @@ test("7 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMI
   app.route("/", parity.default);
   app.route("/", schedule.default);
   app.route("/", database.default);
+  const contentAdmin = new Hono();
+  questions.registerQuestions(contentAdmin);
+  lectures.registerLectures(contentAdmin);
+  announcements.registerAnnouncements(contentAdmin);
+  trainerCards.registerTrainerCards(contentAdmin);
+  app.route("/", contentAdmin);
 
   const cases = [
     {
@@ -235,6 +253,46 @@ test("7 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMI
       // requireAdmin пройден, service_role не настроен → прежний 503.
       passedStatus: 503,
       passedCode: "SERVICE_ROLE_REQUIRED",
+    },
+    {
+      name: "DELETE /admin/questions/:id",
+      path: `/questions/${VERSION_ID}`,
+      method: "DELETE",
+      // gate(CONTENT_MODERATORS) пройден, строки нет → прежний 404.
+      passedStatus: 404,
+      passedCode: "NOT_FOUND",
+    },
+    {
+      name: "DELETE /admin/homeworks/:id",
+      path: `/homeworks/${VERSION_ID}`,
+      method: "DELETE",
+      // gate(MANAGERS) пройден, ДЗ нет → прежний 404.
+      passedStatus: 404,
+      passedCode: "NOT_FOUND",
+    },
+    {
+      name: "DELETE /admin/trainer-cards/:id/images/:imageId",
+      path: `/trainer-cards/histology-001/images/${VERSION_ID}`,
+      method: "DELETE",
+      // gate(STRICT_ADMINS) пройден, изображения нет → прежний 404.
+      passedStatus: 404,
+      passedCode: "NOT_FOUND",
+    },
+    {
+      name: "DELETE /admin/lectures/:id",
+      path: "/lectures/lec-demo",
+      method: "DELETE",
+      // gate(MANAGERS) пройден, лекции нет → прежний 404.
+      passedStatus: 404,
+      passedCode: "NOT_FOUND",
+    },
+    {
+      name: "DELETE /admin/announcements/:id",
+      path: "/announcements/ann-1",
+      method: "DELETE",
+      // gate(STRICT_ADMINS) пройден, объявления нет → прежний 404.
+      passedStatus: 404,
+      passedCode: "NOT_FOUND",
     },
   ];
 

@@ -2,6 +2,7 @@ import { requireAuth } from "../../middleware/auth";
 import { ok, requestId } from "../../lib/response";
 import { aiDailyQuota, aiQuotaMessage, logAiCall, logAiQuotaRejection } from "../../lib/ai-usage";
 import { requireContentOwnership } from "../../lib/content-access";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 import { checkLectureForPublish, syncPublishedLecture } from "../../lib/lecture-quality";
 import { CONTENT_MODERATORS, LECTURE_FIELDS, MANAGERS, bodyJson, error, gate, pick, validText, type AdminApp } from "./shared";
 import { fetchWithTimeout } from "../../lib/fetch-with-timeout";
@@ -179,6 +180,9 @@ export function registerLectures(admin: AdminApp) {
   }
   admin.delete("/lectures/:id", requireAuth, async (c) => {
     const rid = requestId(), db = c.get("supabase"), id = (c.req.param("id") ?? "");
+    // У-464: удаление лекции из стора и каталога на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+    const blocked = checkDestructiveAdmin(c, c.env);
+    if (blocked) return blocked;
     if (!await gate(c, MANAGERS)) return;
     try {
       const store = await readLectures(db);

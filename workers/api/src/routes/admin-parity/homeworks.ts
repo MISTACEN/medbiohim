@@ -1,6 +1,7 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { requireContentOwnership } from "../../lib/content-access";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 import { loadTeacherScope } from "../../lib/teacher-scope";
 import {
   CONTENT_MODERATORS,
@@ -134,6 +135,9 @@ parity.post("/homeworks", requireAuth, async (c) => {
 
 parity.delete("/homeworks/:id", requireAuth, async (c) => {
   const rid = requestId();
+  // У-464: жёсткое удаление домашнего задания на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   if (!(await gate(c, MANAGERS))) return c.res;
   const id = c.req.param("id") || "";
   if (!UUID.test(id)) return responseError(c, rid, 422, "VALIDATION_ERROR", "Некорректный ID домашнего задания");

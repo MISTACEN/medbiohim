@@ -1,5 +1,6 @@
 import { requireAuth } from "../../middleware/auth";
 import { ok, requestId } from "../../lib/response";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 import { STRICT_ADMINS, bodyJson, error, gate, readAnnouncements, validText, writeAnnouncements, type AdminApp } from "./shared";
 
 /**
@@ -84,6 +85,9 @@ export function registerAnnouncements(admin: AdminApp) {
 
   admin.delete("/announcements/:id", requireAuth, async (c) => {
     const rid = requestId();
+    // У-464: удаление объявления перезаписью site_content на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+    const blocked = checkDestructiveAdmin(c, c.env);
+    if (blocked) return blocked;
     if (!(await gate(c, STRICT_ADMINS))) return c.res;
     const id = c.req.param("id");
     try {

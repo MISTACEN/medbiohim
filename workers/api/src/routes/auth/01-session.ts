@@ -105,6 +105,14 @@ auth.post("/register", async (c) => {
 
 auth.post("/refresh", async (c) => {
   const rid = requestId();
+  const ip = clientIp(c);
+  // AUDIT-WORKER-AUTH 4.2: /refresh был единственным /auth/* без лимита —
+  // держим ту же границу по IP, что у /login (20 запросов за 60 секунд).
+  const rl = await rateLimit(c.env, `auth:refresh:${ip}`, 20, 60);
+  if (!rl.allowed) {
+    const { body, status } = fail("RATE_LIMIT", "Слишком много запросов", 429, rid);
+    return c.json(body, status as 429);
+  }
   const body = await readJson<{ refresh_token?: string }>(c);
   if (!body?.refresh_token) {
     const { body: b, status } = fail("VALIDATION", "Нужен refresh_token", 400, rid);

@@ -2,6 +2,7 @@ import { requireAuth } from "../../middleware/auth";
 import { fail, ok, requestId } from "../../lib/response";
 import { createServiceClient } from "../../lib/supabase";
 import { diffQuestion, snapshotQuestion } from "../../lib/question-versions";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 import { CONTENT_MODERATORS, QUESTION_FIELDS, STRICT_ADMINS, UUID, bodyJson, error, gate, pick, validText, type AdminApp } from "./shared";
 
 /** Колонки вопроса, из которых складывается версия (снимок) вопроса. */
@@ -63,6 +64,9 @@ export function registerQuestions(admin: AdminApp) {
   });
   admin.delete("/questions/:id", requireAuth, async (c) => {
     const rid = requestId(), db = c.get("supabase"), id = (c.req.param("id") ?? "");
+    // У-464: жёсткое удаление вопроса банка на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+    const blocked = checkDestructiveAdmin(c, c.env);
+    if (blocked) return blocked;
     if (!await gate(c, CONTENT_MODERATORS)) return;
     try {
       const { data, error: dbError } = await db.from("exam_questions").delete().eq("id", id).select("id").maybeSingle();

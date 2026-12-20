@@ -12,6 +12,7 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
+import { checkDestructiveAdmin } from "../../lib/admin-guards";
 import { HOTSPOT_LIMIT, normalizeHotspots, safeObjectKey } from "../trainers/shared";
 import { MANAGERS, STRICT_ADMINS, bodyJson, error, gate, type AdminApp } from "./shared";
 
@@ -332,6 +333,10 @@ export function registerTrainerCards(admin: AdminApp) {
   /** Удалить дополнительное изображение (файл в хранилище не трогаем). */
   admin.delete("/trainer-cards/:id/images/:imageId", requireAuth, async (c) => {
     const rid = requestId();
+    // У-464: жёсткое удаление изображения карточки сервисным ключом на проде —
+    // только с ALLOW_DESTRUCTIVE_ADMIN=1.
+    const blocked = checkDestructiveAdmin(c, c.env);
+    if (blocked) return blocked;
     if (!(await gate(c, STRICT_ADMINS))) return;
     const cardId = String(c.req.param("id") ?? "");
     const imageId = String(c.req.param("imageId") ?? "");
