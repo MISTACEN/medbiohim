@@ -165,3 +165,4 @@
 | 2026-12-21 02:45 | coordinator | wave20: 8 паков (VAULT-TRIAGE, OS-CATALOG-GAP, У-032-BLOCKER, PR-REVIEW, GPT-VERIFY, SUBJ-NORMALIZE, CURRICULUM-AUDIT, OS-EPICS); MIGRATE-15 (старая запись) → DONE | — | — | — | — |
 | 2026-12-21 03:05 | coordinator | pack-182 (У-034d, batch4 применён: cp 105, dv 204), pack-186 (DOCS-GATE0 + CI-шаг добавлен), pack-188 (PALETTE-MANUAL) DONE | — | — | — | — |
 | 2026-12-21 03:20 | coordinator | verify-9 DONE (волна 18 чиста); комментарий гейта подтянут | — | — | — | — |
+| 2026-12-21 03:35 | coordinator | pack-193 (PR-REVIEW) DONE; PR #26 и #20 закрыты с комментариями | — | — | — | — |

@@ -3018,14 +3018,14 @@
    "title": "Открытые PR #26 (коллоквиум физиологии) и #20 (homework alias): судьба, план переноса",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-193",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-193: docs/PR-REVIEW-2026-12-21.md — #26 close (dirty; коллоквиум уже в аттестациях, все 31/13 вопросов/задач есть в возбудимых системах 38/26, уникального нет); #20 close (алиас /homework уже в воркере index.ts:249 с 07.11). Оба PR закрыты координатором с комментариями; открытых PR нет"
   },
   {
    "id": "GPT-VERIFY",
@@ -3110,6 +3110,20 @@
    "source": "pack-188",
    "attempts": 0,
    "notes": "docs/PALETTE-MANUAL-REVIEW-2026-12-21.md §волна 20: R1–R3 247, R4–R7 87 после решения, остаток 35; dynamic пропускать"
+  },
+  {
+   "id": "HOMEWORK-ALIAS-TEST",
+   "title": "Микро-пак: тест singular-алиаса /api/v1/homework на каноническом воркере (16 строк из закрытого PR #20)",
+   "kind": "test",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-193",
+   "attempts": 0,
+   "notes": "v1.route(\"/homework\", studentOnly(homework)) index.ts:249 — проверить singular == plural и != 501"
   }
  ]
 }
