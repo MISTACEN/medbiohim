@@ -1962,6 +1962,20 @@
    "source": "pack-64 20.12",
    "attempts": 0,
    "notes": "integrations/telegram-bot-cloudflare/src/worker.js:7,45; integrations/cloudflare-api/src/index.js:34,108; integrations/*/wrangler.toml, register-webhook.mjs, README; .env.example:35 medbiohim.vercel.app → https://YOUR_DOMAIN"
+  },
+  {
+   "id": "У-139b",
+   "title": "axe critical: HeaderSearch aria-controls и color-contrast .mt-4",
+   "kind": "a11y",
+   "priority": "P2",
+   "status": "IN_PROGRESS",
+   "owner": "pack-130",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-105 20.12",
+   "attempts": 0,
+   "notes": "HeaderSearch.tsx:193-195 aria-controls при закрытой панели; color-contrast 4.49:1; см. docs/A11Y-AXE-2026-12-20.md"
   }
  ]
 }
