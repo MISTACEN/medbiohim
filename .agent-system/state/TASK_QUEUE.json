@@ -442,14 +442,14 @@
    "title": "Нормализация закрытых вопросов: убрать копии канона",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-117",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_audit_a 19.12",
    "attempts": 1,
-   "notes": "pack-76 (munito-glm)"
+   "notes": "pack-117: isMatchQuestionType (match/matching/conformity через resolveQuestionType) в tests-hub/bank/model.ts, BankQuestions.tsx без ручных списков; новый match-type.test.tsx; vitest tests-hub+questions+question-types 65/65, tsc 0; остаток: легаси типы short/short_answer/long_answer в админке (нужен канон сервера) и серверные зеркала наборов → У-519b"
   },
   {
    "id": "У-520",
@@ -1184,14 +1184,14 @@
    "title": "HANDOFF #3/#7/#10: импорт бонус-набора, снимки карточки, ИИ-генерация вопросов",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "owner": "pack-111",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "w2_d / pack-26 19.12",
    "attempts": 1,
-   "notes": "pack-10: У-039b уже done (trainer_card_images); импорт бонуса — только превью (BonusImportPreview.tsx:36-66); ИИ-генерации вопросов нет"
+   "notes": "pack-111 (read-only): 30/30 бонус-карточек уже в БД (SQL 25.11), манифест 12 micro/30 files/12 labels; превью BonusImportPreview:67 читает card.preparation.name, а список плоский → «в банке 0»; limit=500 режется до 50 (trainer-cards.ts:73); 5 дублей feed-admin-* ↔ feed-prep-bonus-*-01 + самодубли в trainer_card_images; 4–5 переименованных; #7 already-done (trainer_card_images только https://); #10 ИИ-генерации вопросов нет (есть own-quiz, card-packs/ai-generate, lectures/generate) → нужны продуктовые решения: формат (30 отдельных vs 12 препаратов), дубли, вопросы; клиентский фикс → У-039c"
   },
   {
    "id": "У-040",
@@ -1535,7 +1535,7 @@
    "kind": "infra",
    "priority": "P1",
    "status": "IN_PROGRESS",
-   "owner": "pack-119",
+   "owner": "pack-119b",
    "files": [],
    "contract": "",
    "checks": [],
