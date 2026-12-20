@@ -95,3 +95,4 @@
 | 2026-12-20 11:45 | coordinator | pack-115/У-517 влит | — | — | health modules в админке; 4/4 |
 | 2026-12-20 11:50 | coordinator | pack-123 (BL-3 проект данных) выдан в свободный слот | — | — | 18/18 | — |
 | 2026-12-20 12:00 | coordinator | pack-107/У-032 + pack-116/BL-6 влиты | — | — | У-032 DONE, BL-6 DONE, У-032b BLOCKED | auth-cookies 10/10, refresh 29/29 |
+| 2026-12-20 12:05 | coordinator | pack-124 (У-464), pack-125 (У-608/P-189) в 2 слота | — | — | 18/18 | — |
