@@ -2738,14 +2738,14 @@
    "title": "Обновить отчёты MIGRATE-15 / QA-DEFECTS / CHEM после волн 16-17",
    "kind": "docs",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-177",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave18 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-177: MIGRATE-15-STATIC-GATE (цепочка 69→68→46→44→23, состав 23, W7), STATIC-FREE-PLAN статус-блок, QA-DEFECTS (QA-01/03/06/07/09/10 закрыты; QA-12/BL-5 открыт), CONTENT-INVENTORY пересчёт (site_content 46, collections 70, миграций 288), CHEM BATCH1/2 «применено 100/100 ключей»"
   },
   {
    "id": "У-464b",

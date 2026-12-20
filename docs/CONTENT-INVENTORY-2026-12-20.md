@@ -31,7 +31,7 @@
 
 ## Сверка с Supabase
 
-Таблицы: `histology_lectures`=105, `tests`=254, `questions`=9772, `test_questions`=15817, `exam_questions`=1041, `materials`=568, `preparation_guides`=52, `trainer_feed_cards`=241, `site_content`=181, `content_sources`=261, `chemistry_master_documents`=5, `content_collections`=68. Миграций: 244, последняя: `20261205120000`.
+Таблицы (**пересчёт SELECT 20.12 ночь, 16:05 RTZ, pack-177; числа 19.12 в скобках, если менялись**): `histology_lectures`=105, `tests`=254, `questions`=9772, `test_questions`=15817, `exam_questions`=1041, `materials`=568, `preparation_guides`=52, `trainer_feed_cards`=241, `site_content`=46 (было 181: MIGRATE-6 B′ — зеркало `static_content:*` не пишется, ключи убраны; SELECT: `static_content:%`=0), `content_sources`=261, `chemistry_master_documents`=5, `content_collections`=70 (было 68; из них `manifest:*`=2, `static_content:*`=0). Миграций: 288 (было 244), последняя: `20261220100000` (было `20261205120000`). `content_collection_items`=1948 — не менялось. `knowledge_shards`=41 — не менялось. Не устарели: `questions` 9772, `tests` 254, `exam_questions` 1041, `materials` 568.
 
 ## Дубли по sha256
 
@@ -53,7 +53,8 @@ $ node tools/content/inventory_content.mjs --live --out=docs/CONTENT-INVENTORY-2
 Supabase: {"histology_lectures":105,"tests":254,"questions":9772,"test_questions":15817,"exam_questions":1041,"materials":568,"preparation_guides":52,"trainer_feed_cards":241,"site_content":181,"content_sources":261,"chemistry_master_documents":5,"content_collections":68}
 ```
 
-- Base commit: `2a33bb9dc9d1a624859d28622da417bebfef0791`; миграций в Supabase 244 (последняя `20261205120000`).
+- Base commit: `2a33bb9dc9d1a624859d28622da417bebfef0791`; миграций в Supabase 288 (последняя `20261220100000`) — на 20.12 ночь (в выводе команды выше — 244/`20261205120000`, снимок 19.12). В строке `Supabase:` вывода — тоже снимок 19.12 (`site_content` 181, `content_collections` 68); пересчёт 20.12 ночь — в разделе «Сверка с Supabase» (46 и 70).
+- Пересчёт файлов 20.12 ночь (pack-177, `inventory_content.mjs --out` в scratch, без перезаписи этого отчёта): **1862 файла, 179,6 МБ** (было 1861 / 179,1 МБ; +1 derived-файл). Таблицы категорий выше — снимок 19.12 (`2a33bb9d`) и по файлам не перегенерированы.
 - Против 2026-12-15 (1827 файлов, 170.8 МБ): +34 файла, +8.3 МБ. Из них runtime 497→520 (+23 файла, +7.9 МБ), raw-source 1203→1214 (+11 файлов, +0.3 МБ).
 - Три целевых набора статики (из `files[]` этого JSON):
   - `public/content/knowledge/**` — 41 файл, 14.8 МБ;

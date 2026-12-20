@@ -6,9 +6,9 @@
 
 Источник: инвентарь pack-36 (read-only, main @ `8a0bf9a5`).
 
-## Статус на 20.12 вечера (снимок 13:15 RTZ, main @ `5bb8b9c1`)
+## Статус на 20.12 ночь (снимок 16:15 RTZ, main @ `36aae254`)
 
-Сверено с `git log`, `docs/MIGRATE-15-STATIC-GATE-2026-12-20.md`, `docs/MIGRATE-6-STATIC-CONTENT-2026-12-20.md`, `.agent-system/state/TASK_QUEUE.json`. Параллельно идут паки волн 14–15: правки W1/W1A/W2/W6 лежат в рабочем дереве **незакоммиченными**, поэтому счёт гейта ещё уменьшается (на 13:14 — 46 проходов).
+Сверено с `git log`, `docs/MIGRATE-15-STATIC-GATE-2026-12-20.md` (§5–§6), `.agent-system/state/TASK_QUEUE.json`. **MIGRATE-15 W1–W7 — DONE, гейт 69 → 68 → 46 → 44 → 23** (exit 1; остаток — 1 архивный fallback `portalContent.ts:354`, 13 тестов-контрактов, 6 ложных маршрутов воркера, 3 комментария). Правки в рабочем дереве больше не нужны: все волны в `main`. **Финал ещё не закрыт, но идёт волна 18:** `MIGRATE-15-GATE` (pack-180, в работе, рабочее дерево) — `ALLOWLIST` на 22 находки в скрипте гейта, `gate:content-static` в `package.json`, шаг гейта в `.github/workflows/code-check.yml` (вывод «всего 23, в allowlist 22, вне allowlist 1`, exit 1); `MIGRATE-15-W8` (pack-179, в работе) — архивные банки `mc-chem-archive-*` через API (закроет `portalContent.ts:354` → exit 0); аудит переноса `MIGRATE-15-FINAL-AUDIT` — DONE `c8b005d1` (pack-172), `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md` (615 файлов / 68 МБ, план 4 шага). **Сам перенос `public/content` → `seeds/content` не начат** (`public/content/` на месте, каталога `seeds/` нет).
 
 | Пункт | Статус | Отчёт / доказательство |
 |---|---|---|
@@ -19,15 +19,16 @@
 | §3.5 планы из API | done | MIGRATE-12, `a9aadb61` (pack-41); остаток (мёртвый `fetchStaticPlan`) — W5 `fc933acf` (pack-140) |
 | §3.6 служебная статика | done | MIGRATE-13, `4f59560e` (pack-65): `loadTicketBankIndex` удалён, `search/model.ts:154` → `lecture-set:*`; `em-captions`/`bonus-manifest` — MIGRATE-6 B′ `e229c300` (pack-119b) + MIGRATE-6b `5c7c1829` (pack-131): маршрут читает `content_collections` `manifest:*`; `colloquium/shared.ts:259` остаётся бандлом из `src/data` (не коллекция, но и не `/content/`); `chem/substances.json` — W4 `130bdebe` в `src/data` |
 | §3.7 `npm run seed` | done | MIGRATE-14, `bf1b60f2` (pack-54), `docs/SEED-FORK.md`; manifest-наборы импортёра — pack-119b; TASK_QUEUE: MIGRATE-14 DONE |
-| §3.8 / MIGRATE-15 гейт | в работе | `docs/MIGRATE-15-STATIC-GATE-2026-12-20.md` (pack-114b: 69 проходов, exit 1) → W5 `fc933acf`: 69→68; в рабочем дереве на 13:14 — 46 |
-| — W1 `loadCollection` без fallback + SystemHealth | code развёрнут | `src/lib/collectionContent.ts`, `src/components/admin/SystemHealth.tsx` (правки в рабочем дереве, pack-138), новый `src/lib/__tests__/collection-content.test.ts`; в HEAD `collectionContent.ts:79` ещё `fetchContentJson` |
-| — W1A админ-манифесты (`em-captions`, `bonus-manifest`) | code развёрнут | `src/components/admin/BonusImportPreview.tsx` — статика убрана (рабочее дерево); `src/components/admin/EmCaptionsBulk.tsx:36` ещё `fetch("/content/em-captions.json")` (pack-146, в работе) |
-| — W2 legacy MC (`getJson`) | code развёрнут | `src/lib/portalContent.ts`: ветка `mc-index` из статики убрана (`:275`, комментарий MIGRATE-15 Wave 2), `mc-<id>` пока статический fallback `:354`; новый `src/lib/__tests__/portal-mc-content.test.ts` (pack-144) |
-| — W3 индекс знаний (API тьютора) | в работе | правок в дереве нет: `src/lib/knowledge/client.ts:22-23` всё ещё `/content/knowledge/`, маршрута воркера нет (pack-141); при реализации нужна +1 строка регистрации в `workers/api/src/index.ts` (чужой файл) |
+| §3.8 / MIGRATE-15 гейт | почти done (гейт 23) | `docs/MIGRATE-15-STATIC-GATE-2026-12-20.md` (pack-114b: 69, exit 1; §5–§6 — волны и 23 остатка) → W5 `fc933acf` 69→68; W6 `6a348703` 68→46; У-173 `2bc5e4db` → 44; W7 `02dfa6d0` (pack-162) 44→23; `node scripts/content-static-gate.mjs --dry` на 20.12 ночь — 23 строки, exit 1 |
+| — W1 `loadCollection` без fallback + SystemHealth | done | `582f2e8f` (pack-138/147): `loadCollection` бросает ошибку вместо статического fallback, `SystemHealth` probe через `/api/v1/admin/content/em-captions`; тест `src/lib/__tests__/collection-content.test.ts`; physiology-мок `917f5956` |
+| — W1A админ-манифесты (`em-captions`, `bonus-manifest`) | done | `2bc5e4db` (У-173) + `7e7b9f03` (pack-146): `BonusImportPreview`/`EmCaptionsBulk`/`SystemHealth` без статики, тесты на `adminContentManifest`; admin 100/100, гейт `components/admin` 0 |
+| — W2 legacy MC (`getJson`) | done | `6ac67788` (pack-144): `loadMcIndex`/`loadMcTest` — только API для банков каталога; статика только архивным банкам (`portalContent.ts:354`, см. §6 MIGRATE-15); `portal-mc-content` + portal-content 11/11 |
+| — W3 индекс знаний (API тьютора) | done | `6e1a1158` (pack-141): `knowledge/client.ts` только API (`/knowledge/manifest\|shard`), гостю — пусто; тесты 41/41, гейт knowledge 0; маршрут `/api/v1/knowledge/*` уже был зарегистрирован — `workers/api/src/index.ts` не менялся |
 | — W4 `chem/substances.json` → `src/data` | done | `130bdebe` (pack-139): `src/data/chem-substances.json` (142 записи), `public/content/chem/substances.json` удалён, chemistry 127/127 |
 | — W5 удалить `fetchStaticPlan` | done | `fc933acf` (pack-140): гейт 69→68; `SUBJECT_STATIC_PLANS`/`DB_FIRST_PLAN_SLUGS` в `src/lib/subject-plan-static.ts` оставлены |
-| — W6 тесты и контракты | в работе | правки тестов в рабочем дереве (`ArchiveLectures.test.tsx`, `content-load-message.test.tsx`, `knowledge/__tests__/*` и др., pack-147), не закоммичено |
-| — Финал: `public/content` → `seeds/`, CI-строка гейта | не начат | `public/content/` на месте, каталога `seeds/` нет, в `package.json` строки гейта нет |
+| — W6 тесты и контракты | done | `6a348703` (pack-147): 11 тест-файлов на API-моки; гейт 68→46; остаток — 13 тестов-контрактов (media-url, explanation-media, portal-mc-content), см. §6 MIGRATE-15 |
+| — W7 `loadCollection(key, options)` без `_fallbackUrl` | done | `02dfa6d0` (pack-162): `_fallbackUrl` удалён, 12 файлов вызывающих очищены от `/content/**`; гейт 44→23; 1875/1875, tsc 0 |
+| — Финал: 0 проходов, `public/content` → `seeds/`, CI-строка гейта | в работе (волна 18) | `MIGRATE-15-GATE` (pack-180, рабочее дерево): `ALLOWLIST` 22/23 в `scripts/content-static-gate.mjs`, `gate:content-static` в `package.json`, шаг в CI; `MIGRATE-15-W8` (pack-179, в работе): архивные банки → API (`portalContent.ts:354`) → exit 0; аудит переноса — `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md` (`c8b005d1`, pack-172). `public/content/` на месте, `seeds/` нет |
 
 ## 1. Что рантайм читает из статики сейчас
 
@@ -86,7 +87,11 @@
 8. **Гейт:** прод-логи → 0 запросов `/content/**`, затем убрать статический fallback
    (`collectionContent.ts:79`, `content-json.ts`, `portalContent.ts`, `knowledge/client.ts`),
    `public/content/**` → `seeds/content/**`, `rg '/content/' src` → 0; обновить этот документ.
-   — **20.12 вечера: в работе**: W4/W5 done; W1/W1A/W2/W6 — правки в рабочем дереве (не закоммичено); W3 — в работе без правок в дереве; финал (`public/content` → `seeds/`, CI-строка) не начат.
+   — **20.12 вечера: в работе** (снимок 13:15); **20.12 ночь: W1–W7 done, гейт 23**
+   (`portalContent.ts:354` — архивный fallback; 13 тестов-контрактов; 6 ложных маршрутов
+   воркера; 3 комментария — см. `MIGRATE-15-STATIC-GATE` §6); волна 18: `MIGRATE-15-GATE`
+   (pack-180) — allowlist/`gate:content-static`/CI-шаг, `MIGRATE-15-W8` (pack-179) — архивные
+   банки через API; перенос `public/content` → `seeds/content` не начат.
 
 ## 4. Что уже в БД (не требует шагов)
 
@@ -100,3 +105,5 @@ lectures (105), attestations (chem 6 + physiology 5), preparations (52), materia
 - MIGRATE-10/11 — влито; MIGRATE-12 — планы из API влито; MIGRATE-14 — `npm run seed`.
 - Осталось: MIGRATE-13 (служебная статика), MIGRATE-15 (убрать fallback, `public/content` → `seeds/`, удалить `fetchStaticPlan`), MIGRATE-16 (хост автора в 10 файлах), MIGRATE-7 (финал). — **на 20.12 вечера: MIGRATE-13, MIGRATE-16/16b и MIGRATE-7 закрыты; остаётся MIGRATE-15** (см. статус-блок в начале файла).
 - 20.12 вечера: MIGRATE-6 B′ `e229c300` (pack-119b) + MIGRATE-6b `5c7c1829` (pack-131) — манифесты админки из `content_collections` (`manifest:*`), зеркало `static_content:*` не пишет; MIGRATE-13 `4f59560e`, MIGRATE-16 `f28266c3`, MIGRATE-16b `fb575a2f`, MIGRATE-7 `99c05901` — закрыты; MIGRATE-15: W4 `130bdebe` (pack-139) и W5 `fc933acf` (pack-140) — done, W1/W1A/W2/W6 — правки в рабочем дереве (не закоммичено), W3 — в работе без правок в дереве; гейт 69 → 68 (W5) → 46 в рабочем дереве (13:14, тесты W6 правятся).
+- 20.12 ночь (волны 15–17): MIGRATE-15 W1 `582f2e8f`, W1A `2bc5e4db`/`7e7b9f03`, W2 `6ac67788`, W3 `6e1a1158`, W6 `6a348703`, W7 `02dfa6d0` (pack-162) — все в `main`; гейт 69 → 68 (W5) → 46 (W6) → 44 (У-173: 3 админ-литерала) → **23** (W7); проверено `node scripts/content-static-gate.mjs --dry` — 23 строки, exit 1. Осталось: финал — 1 архивный fallback (`portalContent.ts:354`), 3 комментария, исключение 6 маршрутов воркера из счёта гейта, затем `public/content` → `seeds/` и CI-строка. Карта — `MIGRATE-15-STATIC-GATE` §5–§6.
+- 20.12 ночь, волна 18: `MIGRATE-15-FINAL-AUDIT` `c8b005d1` (pack-172) — `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md` (615 файлов / 68 МБ в `public/content`, 1 рантайм-читатель, 194 ссылки в tools/scripts/test, план 4 шага); `MIGRATE-15-GATE` (pack-180, рабочее дерево) — allowlist 22/23, `gate:content-static`, CI-шаг; `MIGRATE-15-W8` (pack-179, в работе) — архивные банки `mc-chem-archive-*` через API.

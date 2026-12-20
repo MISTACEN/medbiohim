@@ -156,3 +156,4 @@
 | 2026-12-20 23:45 | coordinator | pack-172 (FINAL-AUDIT) DONE; запущены W8 (pack-179) и GATE (pack-180) | — | — | — | — |
 | 2026-12-21 00:00 | coordinator | pack-171 (KEY-SHIFT) DONE + применён: 27 open chem-part1 answer; 18 mcq + 4 dvgmu → KEY-SHIFT-MCQ | — | — | — | — |
 | 2026-12-21 00:15 | coordinator | pack-170 (У-034c) DONE + batch3 explanations применён: cp 81, dv 174 | — | — | — | — |
+| 2026-12-21 00:25 | coordinator | pack-177 (DOCS-WAVE18) DONE | — | — | — | — |

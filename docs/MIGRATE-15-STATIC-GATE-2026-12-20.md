@@ -13,6 +13,36 @@ exit 1. Скрипт дописан (HEAD: f4aeecc3, 99 строк), прове�
 `node --check scripts/content-static-gate.mjs` — OK; `--dry` — 69 строк `file:line`,
 exit 1.
 
+## Статус на 20.12 ночь (волны 14–17; pack-162, pack-177)
+
+Ниже (§1–§4) — аудит pack-114b (вечер 19–20.12, 69 находок); с тех пор волны
+MIGRATE-15 W1–W7 сняли почти всё. Сейчас гейт — **23 прохода**, exit 1:
+**69 → 68 → 46 → 44 → 23**. Что сделано по волнам — §5, состав 23 остатков — §6.
+
+| Веха | Коммит (pack) | Гейт | Что сделано |
+|---|---|---:|---|
+| аудит | `f4aeecc3`, `ed81131a` (pack-114b) | 69 | инвентарь и план (§1–§3), скрипт гейта |
+| W5 | `fc933acf` (pack-140) | 69 → 68 | удалён мёртвый `fetchStaticPlan` (`subject-plan-static.ts`) |
+| W1 | `582f2e8f` (pack-138/147) | — | `loadCollection` бросает ошибку вместо статического fallback; тест `collection-content.test.ts`; `SystemHealth` probe через API |
+| W1A | `2bc5e4db` (У-173), `7e7b9f03` (pack-146) | −3 (админ) | `BonusImportPreview`, `EmCaptionsBulk`, `SystemHealth` без статики; тесты на `adminContentManifest` |
+| W2 | `6ac67788` (pack-144) | — | `loadMcIndex`/`loadMcTest` — только API для банков каталога; статика осталась только архиву (см. §6) |
+| W3 | `6e1a1158` (pack-141) | −2 (knowledge) | `knowledge/client.ts` — только API (`/knowledge/manifest\|shard`), гостю — пусто |
+| W4 | `130bdebe` (pack-139) | — (вне гейта) | `chem/substances.json` → `src/data/chem-substances.json` (142 записи) |
+| W6 | `6a348703` (pack-147) | 68 → 46 | 11 тест-файлов переведены с `/content/**` на API-моки |
+| W7 | `02dfa6d0` (pack-162) | 44 → 23 | см. §5 |
+
+Замер по коммитам (тем же `scripts/content-static-gate.mjs`, прогон по `git archive`
+коммита): на W6 `6a348703` — **47** строк (в отчёте пака — 46: часть правок уже
+лежала в рабочем дереве); следом У-173 `2bc5e4db` снял 3 админ-литерала
+(`BonusImportPreview:45`, `EmCaptionsBulk:36`, `SystemHealth:40`) → **44**;
+W7 `02dfa6d0` → **23**. На `main` 20.12 ночь (16:10 RTZ, `36aae254`) — те же
+**23** находки; в рабочем дереве (не закоммичено, идут паки волны 18) — `MIGRATE-15-GATE`
+(pack-180): в `scripts/content-static-gate.mjs` добавлен `ALLOWLIST` на 22 находки
+(13 тестов-контрактов, 3 комментария, 6 маршрутов воркера) → вывод «всего 23, в allowlist 22,
+вне allowlist 1», exit 1; `gate:content-static` в `package.json` и шаг в `.github/workflows/code-check.yml`.
+`MIGRATE-15-W8` (pack-179, in progress) — архивные банки `mc-chem-archive-*` через API, закрывает
+последнюю находку вне allowlist (`portalContent.ts:354`).
+
 ---
 
 ## 1. Инвентарь (69 находок гейта)
@@ -231,3 +261,76 @@ workers/api/src/routes/srs/image-url.ts:7 (валидатор принимает
   feat(гейт): MIGRATE-15 — scripts/content-static-gate.mjs … (частичная работа
   pack-114)` — скрипт уже в HEAD незакоммиченной работы прошлого ребёнка
   (положен его коммитом; доработок к скрипту сейчас не требуется).
+- 20.12 ночь (pack-177): `node scripts/content-static-gate.mjs --dry` на `36aae254` →
+  **23** находки `file:line`, exit 1 (список — §6). В рабочем дереве pack-180 скрипт уже
+  с `ALLOWLIST` (22 из 23) — вывод «всего 23, в allowlist 22, вне allowlist 1», exit 1.
+
+---
+
+## 5. W7 — `loadCollection(key, options)` без `_fallbackUrl` (`02dfa6d0`, pack-162)
+
+- `src/lib/collectionContent.ts` — сигнатура `loadCollection(key, options: LoadCollectionOptions = {})`;
+  поле `_fallbackUrl` удалено: вызывающий больше не может подсунуть статический
+  путь и вынужден идти в `/api/v1/content-collections/<key>`.
+- 12 файлов вызывающих очищены от литералов `/content/**`: `StudySection.tsx`,
+  `LibraryBrowser.tsx`, `DigestViewer.tsx`, `search/model.ts`, `StudyTrainer.tsx`,
+  `TestsHub.tsx`, `histology-weekly.ts` (без `HISTOLOGY_WEEKLY_URL`),
+  `physiologyContent.ts`, `portalContent.ts` и 2 теста
+  (`histology-weekly.test.tsx`, `collection-content.test.ts`).
+- Проверки пака: гейт 44 → 23; 1875/1875; tsc 0.
+- Что НЕ снято W7: архивный статический путь `mc-<id>.json` (§6, п.1) и
+  тесты-контракты (§6, п.2).
+
+---
+
+## 6. Состав 23 остатков гейта (20.12 ночь)
+
+`node scripts/content-static-gate.mjs --dry` → 23 строки, exit 1:
+
+| Класс | Кол-во | Строки |
+|---|---:|---|
+| живой статический fallback (архив) | 1 | `src/lib/portalContent.ts:354` |
+| тесты-контракты | 13 | `src/lib/__tests__/explanation-media.test.ts:16`; `src/lib/__tests__/media-url.test.ts:21,29,30,37,77,87`; `src/lib/__tests__/portal-mc-content.test.ts:77,85,104,112,118,127` |
+| маршруты воркера (ложные срабатывания) | 6 | `workers/api/src/routes/admin/content.ts:13,164`; `workers/api/src/routes/admin/overview.ts:87`; `workers/api/src/routes/admin-content-extras.ts:184`; `workers/api/src/routes/admin-parity/content.ts:57,78` |
+| комментарии / JSDoc | 3 | `src/lib/explanation-media.ts:37`; `src/lib/media-url.ts:7`; `workers/api/src/routes/srs/image-url.ts:7` |
+
+1. **Живой fallback — один.** `src/lib/portalContent.ts:354`:
+   `return getJson<PortalMcTest>(\`/content/portals/mc-${id}.json\`)` — конец
+   `loadMcTest`, ветка «банка нет в API-каталоге» (архив кафедры
+   `mc-chem-archive-*` и `archivedTests`: в `public.tests` без публикации
+   `portal_mc_test:*`, поиск знаний ссылается на файл напрямую `?mc=chem-archive-l1`).
+   Оставлено осознанно в W2 (`6ac67788`, комментарий там же). Чтобы гейт стал 0,
+   нужно решить судьбу архивных банков: либо завести их в каталог API, либо
+   перенести файл в `seeds/`.
+2. **Тесты-контракты — 13.** Не ходят в сеть, пинят формат путей:
+   `explanation-media.test.ts:16` — валидатор принимает `/content/chem/images/q-17.webp`;
+   `media-url.test.ts:21,29,30,37,77,87` — `mediaUrl()` возвращает старый путь
+   байт-в-байт; `portal-mc-content.test.ts:77,85,104,112,118,127` — контракт
+   W2 (основные банки без `/content/`, архивный `mc-chem-archive-l1.json` — через
+   статику). При переносе `public/content` → `seeds/` — переписать или оставить
+   как документацию «легаси путь принимался» (план, шаг 6).
+3. **Маршруты воркера — 6 (ложные).** `/content/…` — путь API под префиксом
+   `/api/v1/…`, не запрос статики: `admin.post("/content/import")`,
+   `admin.post("/content/package/import")`, `admin.get("/content/validate")`,
+   `extras.get(\`/content/${spec.slug}\`)`, `parity.post("/content/archive")`,
+   `parity.post("/content/move")`. Правка не нужна; гейт их считает всегда —
+   исключение для `workers/api/src/routes/**` (или `admin`/`extras`/`parity`
+   префиксов) надо решать при финале (это правка скрипта гейта, не код фичи).
+4. **Комментарии — 3.** `explanation-media.ts:37` (пример относительного адреса),
+   `media-url.ts:7` (контракт «старый `/content/...` = ключ»), `image-url.ts:7`
+   (валидатор принимает старый путь). Не выполняются.
+
+Итог: из 23 строк гейта **реальных мест опоры на статику — 1**
+(`portalContent.ts:354`, архивные банки); чтобы гейт дал exit 0, остаётся закрыть
+его и убрать 3 комментария + договориться об исключении 6 маршрутов воркера;
+дальше — финал плана (`public/content` → `seeds/`, строка гейта в CI).
+
+**Статус на 16:20 RTZ (паки волны 18, рабочее дерево):** `MIGRATE-15-GATE` (pack-180)
+внёс ровно это — классы 2–4 (22 находки) в `ALLOWLIST` скрипта с обоснованиями
+(вывод: «всего 23, в allowlist 22, вне allowlist 1», exit 1), плюс `gate:content-static`
+в `package.json` и шаг «Content static gate (MIGRATE-15)» в `.github/workflows/code-check.yml`;
+`MIGRATE-15-W8` (pack-179, in progress) переводит архивные банки `mc-chem-archive-*` на API —
+это и есть последняя находка вне allowlist. После W8 + GATE (в `main`) гейт станет
+exit 0, и останется только финал плана: перенос `public/content` → `seeds/content`
+(аудит — `docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md`, `c8b005d1`, pack-172: 615 файлов /
+68 МБ, 194 ссылки в tools/scripts/test, план 4 шага).
