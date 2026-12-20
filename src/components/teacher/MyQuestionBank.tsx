@@ -154,7 +154,7 @@ export function MyQuestionBank() {
         </button>
       </div>
 
-      {note && <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
+      {note && <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       {loading && (
         <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
@@ -254,7 +254,7 @@ export function MyQuestionBank() {
           <textarea
             value={draft.text}
             onChange={(e) => setDraft({ ...draft, text: e.target.value })}
-            className="min-h-28 w-full rounded-xl border p-3 text-sm outline-none focus:border-indigo-400"
+            className="min-h-28 w-full rounded-xl border p-3 text-sm outline-none focus:border-[var(--primary)]"
             placeholder="Текст вопроса. Химические формулы: H2SO4 → H₂SO₄ отображаются у студента."
           />
           {draft.kind !== "open" && (
@@ -311,7 +311,7 @@ export function MyQuestionBank() {
           <textarea
             value={draft.explanation}
             onChange={(e) => setDraft({ ...draft, explanation: e.target.value })}
-            className="min-h-16 w-full rounded-xl border p-3 text-sm outline-none focus:border-indigo-400"
+            className="min-h-16 w-full rounded-xl border p-3 text-sm outline-none focus:border-[var(--primary)]"
             placeholder="Пояснение к ответу (необязательно)"
           />
 

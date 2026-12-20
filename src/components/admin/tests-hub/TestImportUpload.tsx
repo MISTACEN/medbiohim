@@ -29,7 +29,7 @@ export function TestImportUpload({ page }: { page: TestImportController }) {
             e.stopPropagation();
           }}
           onDrop={onDrop}
-          className="card border-2 border-dashed border-indigo-200 bg-indigo-50/50 p-12 text-center hover:border-indigo-300 transition-colors"
+          className="card border-2 border-dashed border-[var(--primary-border)] bg-indigo-50/50 p-12 text-center hover:border-[var(--primary-border)] transition-colors"
         >
           <Upload className="mx-auto mb-4 h-16 w-16 text-[var(--primary)]" />
           <h3 className="text-lg font-semibold text-[var(--text)]">Загрузить тест из DOCX</h3>
@@ -63,12 +63,12 @@ export function TestImportUpload({ page }: { page: TestImportController }) {
       )}
 
       {error && (
-        <div className="card border-l-4 border-l-red-500 bg-red-50 p-4">
+        <div className="card border-l-4 border-l-[var(--status-critical-fg)] bg-[var(--status-critical-bg)] p-4">
           <div className="flex items-start gap-3">
-            <XCircle className="h-6 w-6 text-red-500" />
+            <XCircle className="h-6 w-6 text-[var(--status-critical-fg)]" />
             <div>
-              <h3 className="font-semibold text-red-700">Ошибка загрузки</h3>
-              <p className="mt-1 text-sm text-red-600">{error}</p>
+              <h3 className="font-semibold text-[var(--status-critical-fg)]">Ошибка загрузки</h3>
+              <p className="mt-1 text-sm text-[var(--status-critical-fg)]">{error}</p>
             </div>
           </div>
         </div>

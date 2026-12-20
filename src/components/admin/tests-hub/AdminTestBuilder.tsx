@@ -34,7 +34,7 @@ export function AdminTestBuilder({ page }: { page: AdminTestsController }) {
 
         <div className="grid gap-5 py-5 lg:grid-cols-[minmax(0,1fr)_360px]">
           <div className="space-y-4">
-            <section className="rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4">
+            <section className="rounded-2xl border border-[var(--primary-border)] bg-indigo-50/70 p-4">
               <div className="flex items-center gap-2 text-sm font-black text-indigo-950"><Info className="h-4 w-4" /> Как должен выглядеть правильный тест</div>
               <div className="mt-2 grid gap-2 text-xs leading-5 text-indigo-950 sm:grid-cols-2">
                 <div><b>1.</b> Понятное название: предмет → тема → вариант.</div>
@@ -75,7 +75,7 @@ export function AdminTestBuilder({ page }: { page: AdminTestsController }) {
                   const id = String(item.id);
                   const selected = selectedQuestionIds.includes(id);
                   return (
-                    <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition " + (selected ? "border-indigo-300 bg-[var(--primary-soft)]" : "border-[var(--border)] bg-white hover:bg-[var(--surface-muted)]")}>
+                    <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition " + (selected ? "border-[var(--primary-border)] bg-[var(--primary-soft)]" : "border-[var(--border)] bg-white hover:bg-[var(--surface-muted)]")}>
                       <input type="checkbox" checked={selected} onChange={() => toggleQuestion(id)} className="mt-1" />
                       <span className="min-w-0 flex-1"><span className="text-[10px] font-bold uppercase tracking-wide text-[var(--muted)]">#{index + 1} · {String(item.type ?? "question")}</span><span className="mt-1 block leading-5 text-[var(--text)]">{questionText(item)}</span></span>
                     </label>

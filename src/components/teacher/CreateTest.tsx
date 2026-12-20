@@ -107,7 +107,7 @@ export function CreateTestButton({ onCreated }: { onCreated?: () => void }) {
               Вопросы копируются в тест — личный банк остаётся нетронутым. Студенты увидят тест после
               назначения или в каталоге предмета.
             </p>
-            {note && <div className="mt-2 rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-2.5 text-sm text-[var(--primary)]">{note}</div>}
+            {note && <div className="mt-2 rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-2.5 text-sm text-[var(--primary)]">{note}</div>}
             {error && <div className="mt-2 rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-2.5 text-sm text-[var(--status-critical-fg)]">{error}</div>}
             {loading && (
               <div className="mt-3 flex items-center gap-2 text-sm text-[var(--muted)]">

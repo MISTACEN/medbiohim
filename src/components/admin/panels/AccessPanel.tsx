@@ -45,7 +45,7 @@ export function AccessPanel() {
         </div>
       )}
       {noteMsg && (
-        <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{noteMsg}</div>
+        <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{noteMsg}</div>
       )}
 
       <AccessModulesList

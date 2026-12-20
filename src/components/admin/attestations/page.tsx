@@ -38,7 +38,7 @@ export default function AdminAttestationsPage() {
       </header>
 
       {draftOffer && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-200 bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--primary)]">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--primary-border)] bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--primary)]">
           <span className="min-w-0 flex-1">
             Найден несохранённый черновик аттестации от {formatDraftTime(draftOffer.savedAt)}.
           </span>

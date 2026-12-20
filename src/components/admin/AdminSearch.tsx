@@ -180,7 +180,7 @@ export function AdminSearch({ sections }: { sections: readonly SearchableNavSect
           }}
           placeholder="Поиск по разделам…"
           aria-label="Поиск по разделам админ-панели"
-          className="w-full rounded-xl border border-[var(--border)] bg-white py-1.5 pl-8 pr-8 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="w-full rounded-xl border border-[var(--border)] bg-white py-1.5 pl-8 pr-8 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-indigo-100"
         />
         {query && (
           <button

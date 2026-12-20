@@ -133,7 +133,7 @@ export function StageItemEditor({
           <button
             type="button"
             onClick={() => updateItem(stageIndex, itemIndex, { options: [...(item.options || []), ""] })}
-            className="mt-2 inline-flex items-center gap-1 rounded-xl border border-dashed border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] hover:border-indigo-300 hover:text-[var(--primary)]"
+            className="mt-2 inline-flex items-center gap-1 rounded-xl border border-dashed border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] hover:border-[var(--primary-border)] hover:text-[var(--primary)]"
           >
             <Plus className="h-3.5 w-3.5" /> Вариант
           </button>

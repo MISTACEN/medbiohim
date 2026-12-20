@@ -166,7 +166,7 @@ export default function HobaPortal() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Поиск по вопросам и ответам…"
-              className="w-full rounded-xl border bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-indigo-400"
+              className="w-full rounded-xl border bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--primary)]"
             />
           </div>
           {modules.length > 0 && (

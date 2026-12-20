@@ -126,7 +126,7 @@ export function SrsImagesPanel() {
                         type="button"
                         disabled={busyId === card.id}
                         onClick={() => void assignImage(card.id, prep.image_url)}
-                        className="group relative flex flex-col items-center rounded-xl border border-[var(--border)] p-2 text-left hover:border-indigo-400 hover:bg-indigo-50/50 transition disabled:opacity-50"
+                        className="group relative flex flex-col items-center rounded-xl border border-[var(--border)] p-2 text-left hover:border-[var(--primary)] hover:bg-indigo-50/50 transition disabled:opacity-50"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img loading="lazy" decoding="async" src={prep.image_url} alt={prep.name} className="h-20 w-full rounded-xl object-cover bg-[var(--surface-muted)]" />

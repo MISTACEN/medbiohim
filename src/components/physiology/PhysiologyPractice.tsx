@@ -266,7 +266,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
   if (view.kind === "hub") {
     return (
       <div className="space-y-6">
-        <header className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-6 shadow-sm">
+        <header className="rounded-2xl border border-[var(--primary-border)] bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-6 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Практикум · физиология</p>
           <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Все занятия по физиологии</h1>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
@@ -278,14 +278,14 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
               href={mediaUrl(index.reference.url)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-indigo-300"
+              className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-[var(--primary-border)]"
             >
               <Download className="h-4 w-4" /> {index.reference.title} (PDF)
             </a>
             {backHref && (
               <Link
                 href={backHref}
-                className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-indigo-300"
+                className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-[var(--primary-border)]"
               >
                 <ArrowLeft className="h-4 w-4" /> {backLabel || "К предмету"}
               </Link>
@@ -299,7 +299,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
               key={item.slug}
               type="button"
               onClick={() => void openManual(item.slug)}
-              className="group flex h-full flex-col rounded-2xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+              className="group flex h-full flex-col rounded-2xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--primary-border)] hover:shadow-md"
             >
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
@@ -331,7 +331,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 href={mediaUrl(item.source_url)}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-3 rounded-xl border bg-[var(--surface-muted)] p-3 text-sm transition hover:border-indigo-300 hover:bg-white"
+                className="flex items-center gap-3 rounded-xl border bg-[var(--surface-muted)] p-3 text-sm transition hover:border-[var(--primary-border)] hover:bg-white"
               >
                 <Download className="h-4 w-4 shrink-0 text-[var(--primary)]" />
                 <span className="min-w-0">
@@ -378,7 +378,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
           <ArrowLeft className="h-4 w-4" /> {manual.title}
         </button>
 
-        <header className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-5 shadow-sm">
+        <header className="rounded-2xl border border-[var(--primary-border)] bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-5 shadow-sm">
           <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Итоговое занятие · коллоквиум</p>
           <h1 className="mt-1 text-xl font-extrabold leading-snug text-[var(--text)] sm:text-2xl">{finalLesson.title}</h1>
           <p className="mt-2 text-xs text-[var(--muted)]">{manual.title}</p>
@@ -493,7 +493,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
           href={mediaUrl(manual.source.url)}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-indigo-300"
+          className="inline-flex items-center gap-2 rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--text)] hover:border-[var(--primary-border)]"
         >
           <Download className="h-4 w-4" /> Открыть исходное пособие
         </a>
@@ -552,7 +552,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <a
               key={item.href}
               href={item.href}
-              className="shrink-0 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-indigo-300 hover:text-[var(--primary)]"
+              className="shrink-0 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--primary-border)] hover:text-[var(--primary)]"
             >
               {item.label}
             </a>
@@ -563,7 +563,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
         <section id="lesson-lec" className="card scroll-mt-24 p-5">
           <h2 className="text-lg font-bold">1 · Лекция</h2>
           {lessonLecture && (
-            <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
+            <div className="mt-3 rounded-xl border border-[var(--primary-border)] bg-indigo-50/50 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Лекция по теме занятия</p>
@@ -772,7 +772,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                     key={item.id}
                     type="button"
                     onClick={() => goTo({ kind: "lesson", lessonId: item.id })}
-                    className="flex items-center gap-4 rounded-xl border bg-white p-4 text-left transition hover:border-indigo-300 hover:shadow-sm"
+                    className="flex items-center gap-4 rounded-xl border bg-white p-4 text-left transition hover:border-[var(--primary-border)] hover:shadow-sm"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-sm font-extrabold text-[var(--primary)]">
                       {manual.lessons.findIndex((entry) => entry.id === item.id) + 1}
@@ -812,7 +812,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
       </div>
 
       {finalLesson && (
-        <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-5 shadow-sm">
+        <section className="rounded-2xl border border-[var(--primary-border)] bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-solid)] text-[var(--on-primary)]">
@@ -894,7 +894,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                           key={subsection.title}
                           type="button"
                           onClick={() => setGroup({ title: `Раздел ${bankIndex + 1} · ${subsection.title}`, questions })}
-                          className="group flex items-center justify-between gap-3 rounded-xl border bg-white px-3.5 py-2.5 text-left transition hover:border-indigo-300 hover:shadow-sm"
+                          className="group flex items-center justify-between gap-3 rounded-xl border bg-white px-3.5 py-2.5 text-left transition hover:border-[var(--primary-border)] hover:shadow-sm"
                         >
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold leading-snug text-[var(--text)]">{subsection.title}</span>

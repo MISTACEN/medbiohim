@@ -58,7 +58,7 @@ export function ModerationHub() {
             aria-pressed={tab === "atlas"}
             className={
               "rounded-xl border px-3 py-1.5 text-sm font-semibold " +
-              (tab === "atlas" ? "border-indigo-300 bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--border)] bg-white text-[var(--muted)]")
+              (tab === "atlas" ? "border-[var(--primary-border)] bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--border)] bg-white text-[var(--muted)]")
             }
           >
             Заявки в атлас{atlasPending !== null ? ` · ${atlasPending}` : ""}
@@ -69,7 +69,7 @@ export function ModerationHub() {
             aria-pressed={tab === "workshop"}
             className={
               "rounded-xl border px-3 py-1.5 text-sm font-semibold " +
-              (tab === "workshop" ? "border-indigo-300 bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--border)] bg-white text-[var(--muted)]")
+              (tab === "workshop" ? "border-[var(--primary-border)] bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--border)] bg-white text-[var(--muted)]")
             }
           >
             Мастерская{workshopPending !== null ? ` · ${workshopPending}` : ""}
@@ -80,7 +80,7 @@ export function ModerationHub() {
             aria-pressed={tab === "fixes"}
             className={
               "rounded-xl border px-3 py-1.5 text-sm font-semibold " +
-              (tab === "fixes" ? "border-indigo-300 bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--border)] bg-white text-[var(--muted)]")
+              (tab === "fixes" ? "border-[var(--primary-border)] bg-[var(--primary-soft)] text-[var(--primary)]" : "border-[var(--border)] bg-white text-[var(--muted)]")
             }
           >
             Запросы старост и фиксы

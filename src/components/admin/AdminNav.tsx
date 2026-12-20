@@ -176,7 +176,7 @@ export function AdminNav() {
                   <Link
                     key={href}
                     href={href}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${active ? "border-indigo-600 bg-indigo-600 text-white" : "border-[var(--border)] bg-white text-[var(--text)]"}`}
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold ${active ? "border-[var(--primary)] bg-indigo-600 text-white" : "border-[var(--border)] bg-white text-[var(--text)]"}`}
                   >
                     <Icon className="h-4 w-4" />
                     {short || label}

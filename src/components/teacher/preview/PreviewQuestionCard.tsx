@@ -85,7 +85,7 @@ export function PreviewQuestionCard({ view }: { view: TeacherPreviewView }) {
           disabled={isRevealed}
           onChange={(e) => view.setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
           placeholder="Введите ответ, чтобы сверить его с эталоном…"
-          className="min-h-40 w-full rounded-xl border p-4 text-sm outline-none focus:border-indigo-400"
+          className="min-h-40 w-full rounded-xl border p-4 text-sm outline-none focus:border-[var(--primary)]"
         />
       )}
 

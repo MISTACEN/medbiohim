@@ -16,6 +16,12 @@ html[data-theme="classic-light"] {
   --primary-soft: #eff6ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* PALETTE-DECISION R5: мягкая бренд-рамка = --primary, 30% (35% в тёмных темах). */
+  --primary-border: rgba(37, 99, 235, 0.30);
+  /* PALETTE-DECISION R8: «чернильная» вторичная сплошная кнопка (бывшая bg-slate-900). */
+  --ink-solid: #0f172a;
+  --ink-solid-hover: #334155;
+  --on-ink: #ffffff;
   /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
      --primary/--accent остаются для текста и мягких подсветок — на них
      белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
@@ -86,6 +92,12 @@ html.dark[data-theme="classic-dark"] {
   --primary-soft: #1e3a5f;
   --on-primary: #ffffff;
   --on-primary-soft: #93c5fd;
+  /* PALETTE-DECISION R5: мягкая бренд-рамка = --primary, 30% (35% в тёмных темах). */
+  --primary-border: rgba(59, 130, 246, 0.35);
+  /* PALETTE-DECISION R8: «чернильная» вторичная сплошная кнопка (бывшая bg-slate-900). */
+  --ink-solid: #e5e7eb;
+  --ink-solid-hover: #cbd5e1;
+  --on-ink: #0b1220;
   /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
      --primary/--accent остаются для текста и мягких подсветок — на них
      белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
@@ -149,6 +161,12 @@ html.dark[data-theme="midnight"] {
   --primary-soft: #312e81;
   --on-primary: #ffffff;
   --on-primary-soft: #c7d2fe;
+  /* PALETTE-DECISION R5: мягкая бренд-рамка = --primary, 30% (35% в тёмных темах). */
+  --primary-border: rgba(99, 102, 241, 0.35);
+  /* PALETTE-DECISION R8: «чернильная» вторичная сплошная кнопка (бывшая bg-slate-900). */
+  --ink-solid: #ede9fe;
+  --ink-solid-hover: #ddd6fe;
+  --on-ink: #0f0a1a;
   /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
      --primary/--accent остаются для текста и мягких подсветок — на них
      белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
@@ -211,6 +229,12 @@ html[data-theme="aurora-glass"] {
   --primary-soft: #e4f7ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* PALETTE-DECISION R5: мягкая бренд-рамка = --primary, 30% (35% в тёмных темах). */
+  --primary-border: rgba(22, 140, 255, 0.30);
+  /* PALETTE-DECISION R8: «чернильная» вторичная сплошная кнопка (бывшая bg-slate-900). */
+  --ink-solid: #0f172a;
+  --ink-solid-hover: #334155;
+  --on-ink: #ffffff;
   /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
      --primary/--accent остаются для текста и мягких подсветок — на них
      белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
@@ -274,6 +298,12 @@ html[data-theme="medical-glass"] {
   --primary-soft: #e8f2ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* PALETTE-DECISION R5: мягкая бренд-рамка = --primary, 30% (35% в тёмных темах). */
+  --primary-border: rgba(43, 116, 232, 0.30);
+  /* PALETTE-DECISION R8: «чернильная» вторичная сплошная кнопка (бывшая bg-slate-900). */
+  --ink-solid: #0f172a;
+  --ink-solid-hover: #334155;
+  --on-ink: #ffffff;
   /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
      --primary/--accent остаются для текста и мягких подсветок — на них
      белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
@@ -337,6 +367,12 @@ html[data-theme="crystal-glass"] {
   --primary-soft: #e9f8ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* PALETTE-DECISION R5: мягкая бренд-рамка = --primary, 30% (35% в тёмных темах). */
+  --primary-border: rgba(25, 143, 231, 0.30);
+  /* PALETTE-DECISION R8: «чернильная» вторичная сплошная кнопка (бывшая bg-slate-900). */
+  --ink-solid: #0f172a;
+  --ink-solid-hover: #334155;
+  --on-ink: #ffffff;
   /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
      --primary/--accent остаются для текста и мягких подсветок — на них
      белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */
@@ -609,6 +645,12 @@ html[data-theme="aero-glass"] {
   --primary-soft: #e9f8ff;
   --on-primary: #ffffff;
   --on-primary-soft: #1d4ed8;
+  /* PALETTE-DECISION R5: мягкая бренд-рамка = --primary, 30% (35% в тёмных темах). */
+  --primary-border: rgba(8, 127, 232, 0.30);
+  /* PALETTE-DECISION R8: «чернильная» вторичная сплошная кнопка (бывшая bg-slate-900). */
+  --ink-solid: #0f172a;
+  --ink-solid-hover: #334155;
+  --on-ink: #ffffff;
   /* Сплошная заливка под белым текстом: кнопки и bg-[var(--primary)].
      --primary/--accent остаются для текста и мягких подсветок — на них
      белый текст даёт 2.0–4.4:1, поэтому заливка берёт более тёмный шаг. */

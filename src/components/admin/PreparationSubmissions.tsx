@@ -149,7 +149,7 @@ export function PreparationSubmissions() {
         </button>
       </div>
 
-      {error ? <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-xl bg-[var(--status-critical-bg)] px-4 py-3 text-sm text-[var(--status-critical-fg)]">{error}</p> : null}
       {notice ? <p className="rounded-xl bg-[var(--primary-soft)] px-4 py-3 text-sm">{notice}</p> : null}
 
       {loading ? (

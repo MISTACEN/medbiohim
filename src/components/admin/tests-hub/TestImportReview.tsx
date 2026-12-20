@@ -34,8 +34,8 @@ export function TestImportReview({ page, parsedTest }: Props) {
       {(error || saveSuccess) && (
         <div className={`rounded-xl px-4 py-3 ${
           saveSuccess
-            ? "bg-green-50 text-green-700"
-            : "bg-red-50 text-red-700"
+            ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
+            : "bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
         }`}>
           <div className="flex items-center gap-2">
             {saveSuccess ? (

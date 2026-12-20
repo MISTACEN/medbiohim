@@ -51,7 +51,7 @@ export default function VariantBuiltList({
               >
                 Раздать
               </button>
-              <Link href={`/admin/variants/${test.id}/print`} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-slate-900 px-3 text-xs font-bold text-white">
+              <Link href={`/admin/variants/${test.id}/print`} className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-[var(--ink-solid)] px-3 text-xs font-bold text-[var(--on-ink)]">
                 <Printer className="h-3.5 w-3.5" /> Печать
               </Link>
             </div>

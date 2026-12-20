@@ -97,7 +97,7 @@ export function ToolsPanel() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold ${tab === id ? "border-indigo-600 bg-indigo-600 text-white" : "border-[var(--border)] bg-white text-[var(--text)] hover:bg-[var(--surface-muted)]"}`}
+            className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 text-sm font-semibold ${tab === id ? "border-[var(--primary)] bg-indigo-600 text-white" : "border-[var(--border)] bg-white text-[var(--text)] hover:bg-[var(--surface-muted)]"}`}
           >
             <Icon className="h-4 w-4" />
             {label}

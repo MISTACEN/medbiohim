@@ -310,7 +310,7 @@ export function TrainerCardEditor() {
         </button>
 
         {createOpen ? (
-          <div className="space-y-2 rounded-xl border border-indigo-200 bg-indigo-50/40 p-2">
+          <div className="space-y-2 rounded-xl border border-[var(--primary-border)] bg-indigo-50/40 p-2">
             <input
               value={createDraft.name}
               onChange={(event) => setCreateDraft({ ...createDraft, name: event.target.value })}
@@ -371,7 +371,7 @@ export function TrainerCardEditor() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Создать и опубликовать
             </button>
-            {error ? <p className="rounded-xl bg-red-50 px-2 py-1.5 text-[11px] text-red-700">{error}</p> : null}
+            {error ? <p className="rounded-xl bg-[var(--status-critical-bg)] px-2 py-1.5 text-[11px] text-[var(--status-critical-fg)]">{error}</p> : null}
             {message ? <p className="rounded-xl bg-[var(--status-ok-bg)] px-2 py-1.5 text-[11px] text-[var(--status-ok-fg)]">{message}</p> : null}
           </div>
         ) : null}
@@ -422,7 +422,7 @@ export function TrainerCardEditor() {
                 type="button"
                 disabled={busy}
                 onClick={() => void saveCard({ is_archived: !card.is_archived }, card.is_archived ? "Карточка возвращена из архива" : "Карточка в архиве")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:border-indigo-200 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--primary-border)] disabled:opacity-60"
               >
                 {card.is_archived ? <ArchiveRestore className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
                 {card.is_archived ? "Вернуть из архива" : "В архив"}
@@ -528,7 +528,7 @@ export function TrainerCardEditor() {
                         type="button"
                         onClick={() => removeHotspot(index)}
                         aria-label="Удалить указатель"
-                        className="mt-1 rounded p-1 text-[var(--muted)] hover:text-red-600"
+                        className="mt-1 rounded p-1 text-[var(--muted)] hover:text-[var(--status-critical-fg)]"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -567,7 +567,7 @@ export function TrainerCardEditor() {
                     type="button"
                     onClick={() => void removeImage(image)}
                     aria-label="Удалить снимок"
-                    className="rounded p-1 text-[var(--muted)] hover:text-red-600"
+                    className="rounded p-1 text-[var(--muted)] hover:text-[var(--status-critical-fg)]"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -598,7 +598,7 @@ export function TrainerCardEditor() {
                 type="button"
                 disabled={busy}
                 onClick={() => void addImage()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:border-indigo-200 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--primary-border)] disabled:opacity-60"
               >
                 <ImagePlus className="h-4 w-4" />
                 Добавить снимок

@@ -186,7 +186,7 @@ export const TELEGRAM_CATEGORY_LABEL: Record<string, string> = {
 
 export function telegramCategoryClass(category: string | null | undefined) {
   if (category === "homework") return "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)] border-[var(--status-ok-border)]";
-  if (category === "material_candidate") return "bg-[var(--primary-soft)] text-[var(--primary)] border-sky-200";
+  if (category === "material_candidate") return "bg-[var(--primary-soft)] text-[var(--primary)] border-[var(--primary-border)]";
   if (category === "schedule") return "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)] border-[var(--status-warn-border)]";
   return "bg-[var(--surface-muted)] text-[var(--muted)] border-[var(--border)]";
 }

@@ -485,10 +485,10 @@ export default function AdminDatabaseConsole() {
                   type="button"
                   key={connection.id}
                   onClick={() => setSelectedId(connection.id)}
-                  className={"w-full rounded-xl border px-3 py-3 text-left transition " + (selectedId === connection.id ? "border-indigo-300 bg-[var(--primary-soft)]" : "border-transparent hover:border-[var(--border)] hover:bg-[var(--surface-muted)]")}
+                  className={"w-full rounded-xl border px-3 py-3 text-left transition " + (selectedId === connection.id ? "border-[var(--primary-border)] bg-[var(--primary-soft)]" : "border-transparent hover:border-[var(--border)] hover:bg-[var(--surface-muted)]")}
                 >
                   <div className="flex items-center gap-2">
-                    {connection.driver === "mysql" ? <Server className="h-4 w-4 text-orange-500" /> : <Database className="h-4 w-4 text-[var(--primary)]" />}
+                    {connection.driver === "mysql" ? <Server className="h-4 w-4 text-[var(--status-warn-fg)]" /> : <Database className="h-4 w-4 text-[var(--primary)]" />}
                     <span className="min-w-0 flex-1 truncate text-sm font-bold">{connection.label}</span>
                   </div>
                   <div className="mt-1 truncate text-[11px] text-[var(--muted)]">{connection.host}{connection.port ? ":" + connection.port : ""} · {connection.database_name}</div>
@@ -540,7 +540,7 @@ export default function AdminDatabaseConsole() {
                   key={id}
                   type="button"
                   onClick={() => setMode(id)}
-                  className={"inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold " + (mode === id ? "border-indigo-600 bg-[var(--primary-solid)] text-[var(--on-primary)]" : "border-[var(--border)] bg-white text-[var(--text)]")}
+                  className={"inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold " + (mode === id ? "border-[var(--primary)] bg-[var(--primary-solid)] text-[var(--on-primary)]" : "border-[var(--border)] bg-white text-[var(--text)]")}
                 >
                   <Icon className="h-4 w-4" />
                   {label}
@@ -549,7 +549,7 @@ export default function AdminDatabaseConsole() {
             </div>
           </header>
 
-          {message ? <div className="rounded-xl border border-indigo-100 bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--primary)]">{message}</div> : null}
+          {message ? <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--primary)]">{message}</div> : null}
 
           {mode === "settings" ? (
             currentConnection?.builtin ? (
@@ -686,7 +686,7 @@ export default function AdminDatabaseConsole() {
                 </label>
               </div>
               {sqlDraftOffer && (
-                <div role="status" className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-indigo-200 bg-[var(--primary-soft)] px-3 py-2 text-xs text-[var(--primary)]">
+                <div role="status" className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] px-3 py-2 text-xs text-[var(--primary)]">
                   <span className="min-w-0 flex-1">Найден невыполненный запрос от {formatDraftTime(sqlDraftOffer.savedAt)}.</span>
                   <button type="button" className="font-semibold" onClick={() => { setSql(sqlDraftOffer.value); setSqlDraftOffer(null); }}>Вставить</button>
                   <button type="button" className="font-semibold text-[var(--status-critical-fg)]" onClick={() => { clearDraft(SQL_DRAFT_KEY); setSqlDraftOffer(null); }}>Удалить</button>

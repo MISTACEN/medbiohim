@@ -12,7 +12,7 @@ export function PreviewFinished({ view }: { view: TeacherPreviewView }) {
   const total = view.questions.length;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-4">
+      <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Авторский предпросмотр</p>
         <h1 className="page-title">{view.title}</h1>
         <p className="page-subtitle">

@@ -119,7 +119,7 @@ export default function ArchiveLectures({ setId, sets }: Props) {
           .
         </p>
         {set.items.length > 6 ? (
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-3 py-2 dark:bg-slate-900">
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2">
             <Search className="size-4 shrink-0 text-[var(--muted)]" />
             <input
               value={query}

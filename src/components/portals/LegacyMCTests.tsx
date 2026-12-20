@@ -247,7 +247,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                             "mt-2 rounded-xl border px-3 py-2 text-sm font-semibold transition " +
                             (pick === SELF_CHECK_MARK
                               ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
-                              : "border-[var(--border)] text-[var(--muted)] hover:border-indigo-300 hover:bg-indigo-50/40")
+                              : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary-border)] hover:bg-indigo-50/40")
                           }
                         >
                           {pick === SELF_CHECK_MARK ? "Отмечено: ответил сам" : "Ответил сам — отметить"}
@@ -264,7 +264,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                           placeholder="Введите ответ"
                           autoComplete="off"
                           className={
-                            "w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:bg-[var(--surface-muted)] " +
+                            "w-full rounded-xl border px-3 py-2 text-sm outline-none focus:border-[var(--primary)] focus:ring-2 focus:ring-indigo-100 disabled:bg-[var(--surface-muted)] " +
                             (isChecked
                               ? isQuestionCorrect(q, pick)
                                 ? "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]"
@@ -283,13 +283,13 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                       {(q.options ?? []).map((opt, oi) => {
                         const isPick = pick === oi;
                         const isCorrect = q.correct === oi;
-                        let cls = "border-[var(--border)] hover:border-indigo-300 hover:bg-indigo-50/40";
+                        let cls = "border-[var(--border)] hover:border-[var(--primary-border)] hover:bg-indigo-50/40";
                         if (isChecked) {
                           if (isCorrect) cls = "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]";
                           else if (isPick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
                           else cls = "border-[var(--border)] opacity-70";
                         } else if (isPick) {
-                          cls = "border-indigo-400 bg-[var(--primary-soft)]";
+                          cls = "border-[var(--primary)] bg-[var(--primary-soft)]";
                         }
                         return (
                           <button
@@ -312,7 +312,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                       <button
                         type="button"
                         onClick={() => setCheckedIds((current) => ({ ...current, [String(q.id)]: true }))}
-                        className="mt-3 rounded-xl border border-indigo-300 px-3 py-2 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)]"
+                        className="mt-3 rounded-xl border border-[var(--primary-border)] px-3 py-2 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)]"
                       >
                         Проверить
                       </button>
@@ -361,7 +361,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                   <button
                     type="button"
                     onClick={resetRun}
-                    className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"
+                    className="rounded-xl bg-[var(--ink-solid)] px-4 py-2 text-sm font-bold text-[var(--on-ink)] hover:bg-[var(--ink-solid-hover)]"
                   >
                     Пройти заново
                   </button>
@@ -380,7 +380,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
         <div className="card p-5 text-sm text-[var(--muted)] sm:col-span-2">Тесты для этого предмета пока не загружены.</div>
       )}
       {tests.map((t) => (
-        <button key={t.id} type="button" onClick={() => open(t.id)} className="card p-4 text-left transition hover:border-indigo-300">
+        <button key={t.id} type="button" onClick={() => open(t.id)} className="card p-4 text-left transition hover:border-[var(--primary-border)]">
           <div className="text-xs text-[var(--muted)]">{t.subject}{t.topic ? ` · ${t.topic}` : ""}</div>
           <div className="mt-1 font-semibold text-[var(--text)]">{t.title}</div>
           <div className="mt-1 text-xs text-[var(--muted)]">{t.count} вопросов</div>

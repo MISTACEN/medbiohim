@@ -58,7 +58,7 @@ export default function LatinRecipes({ embedded = false }: { embedded?: boolean 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Поиск: лекарства, форма (Rp., Signa), номер…"
-            className="w-full rounded-xl border bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-indigo-400"
+            className="w-full rounded-xl border bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--primary)]"
           />
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5">

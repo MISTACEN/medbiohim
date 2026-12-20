@@ -54,7 +54,7 @@ function TestsView({ tests }: { tests: PortalSdf["tests"] }) {
                   <h3 className="font-semibold text-[var(--text)]">{qi + 1}. {q.text.replace(/^\d+\.\s*/, "")}</h3>
                   <div className="mt-3 grid gap-2">
                     {q.options.map((opt, oi) => {
-                      let cls = "border-[var(--border)] hover:border-indigo-300 hover:bg-indigo-50/40";
+                      let cls = "border-[var(--border)] hover:border-[var(--primary-border)] hover:bg-indigo-50/40";
                       if (answered) {
                         if (oi === q.correct) cls = "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]";
                         else if (oi === pick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
@@ -87,7 +87,7 @@ function TestsView({ tests }: { tests: PortalSdf["tests"] }) {
             <button
               type="button"
               onClick={() => setPicks({})}
-              className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"
+              className="rounded-xl bg-[var(--ink-solid)] px-4 py-2 text-sm font-bold text-[var(--on-ink)] hover:bg-[var(--ink-solid-hover)]"
             >
               Сбросить
             </button>

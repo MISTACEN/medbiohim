@@ -100,13 +100,13 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
               <h3 className="mt-0.5 font-semibold text-[var(--text)]">{q.prompt}</h3>
               <div className="mt-3 grid gap-2">
                 {q.options.map((opt, oi) => {
-                  let cls = "border-[var(--border)] hover:border-indigo-300 hover:bg-indigo-50/40";
+                  let cls = "border-[var(--border)] hover:border-[var(--primary-border)] hover:bg-indigo-50/40";
                   if (checked) {
                     if (oi === q.correct) cls = "border-[var(--status-ok-border)] bg-[var(--status-ok-bg)]";
                     else if (oi === pick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
                     else cls = "border-[var(--border)] opacity-60";
                   } else if (pick === oi) {
-                    cls = "border-indigo-400 bg-[var(--primary-soft)]";
+                    cls = "border-[var(--primary)] bg-[var(--primary-soft)]";
                   }
                   return (
                     <button
@@ -139,7 +139,7 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
           <button
             type="button"
             onClick={restart}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700"
+            className="rounded-xl bg-[var(--ink-solid)] px-4 py-2 text-sm font-bold text-[var(--on-ink)] hover:bg-[var(--ink-solid-hover)]"
           >
             Новый вариант
           </button>
@@ -217,7 +217,7 @@ function KrQuizView({ test }: { test: PortalMatchingTest }) {
                           checked={pick === opt}
                           disabled={done}
                           onChange={() => setPicks((p) => ({ ...p, [qi]: opt }))}
-                          className="mt-0.5 size-4 shrink-0 accent-indigo-600"
+                          className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
                         />
                       }
                     >
@@ -400,7 +400,7 @@ export default function MatchingTrainer() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Поиск по таблице…"
-                  className="w-full rounded-xl border bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-indigo-400"
+                  className="w-full rounded-xl border bg-white py-2 pl-8 pr-3 text-sm outline-none focus:border-[var(--primary)]"
                 />
               </div>
               <span className="text-xs text-[var(--muted)]">{rows.length} из {test.rows.length}</span>

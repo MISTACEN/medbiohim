@@ -154,7 +154,7 @@ export function MyLectures() {
         </button>
       </div>
 
-      {note && <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
+      {note && <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       {loading && (
         <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
@@ -212,7 +212,7 @@ export function MyLectures() {
                     if (!window.confirm(`Удалить «${lecture.title || "без названия"}»? Действие необратимо.`)) return;
                     void remove(lecture);
                   }}
-                  className="rounded-xl border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 disabled:opacity-50"
+                  className="rounded-xl border border-[var(--status-critical-border)] px-3 py-1.5 text-xs font-semibold text-[var(--status-critical-fg)] disabled:opacity-50"
                 >
                   {busy === "delete-" + lecture.id ? "Удаляем…" : "Удалить"}
                 </button>

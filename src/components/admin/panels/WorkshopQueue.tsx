@@ -43,7 +43,7 @@ export function WorkshopQueue({
                   {item.status !== "hidden" && <button type="button" onClick={() => onModerate(item.id, "hide")} disabled={busy.startsWith(item.id)} className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold"><EyeOff className="h-3.5 w-3.5" />Скрыть</button>}
                   {/* Блок 1: хим-тесты из Workshop становятся полноценными вопросами банка. */}
                   {item.kind === "test_questions" && canModerate && (
-                    <Link href={`/admin/workshop-convert?item=${item.id}`} className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700">Сделать тестом</Link>
+                    <Link href={`/admin/workshop-convert?item=${item.id}`} className="inline-flex items-center gap-1 rounded-xl border border-[var(--primary-border)] bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700">Сделать тестом</Link>
                   )}
                 </div>
               </div>

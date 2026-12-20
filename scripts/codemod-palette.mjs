@@ -27,6 +27,16 @@ const RAW_CLASS_RE = new RegExp(
   "g",
 );
 
+/* PALETTE-DECISION (pack-248): R4-R8 — статусные пары, рамки primary, accent, чернильная кнопка.
+   Применяются к токену без opacity-модификатора (см. suggest: alpha -> manual-review). */
+const R4_RE = /^((?:[a-z][a-z-]*:)*)(!?)(text|bg)-(red|rose|green|emerald|amber|orange|yellow)-(50|[1-9]00)$/;
+const R5_RE = /^((?:[a-z][a-z-]*:)*)(!?)(border(?:-(?:t|b|l|r|x|y))?)-(?:indigo|blue|sky)-(50|[1-9]00)$/;
+const R6_RE = /^((?:[a-z][a-z-]*:)*)(!?)(border(?:-(?:t|b|l|r|x|y))?)-(?:red|rose)-(50|[1-9]00)$/;
+const R7_RE = /^((?:[a-z][a-z-]*:)*)(!?)accent-(?:indigo|blue|sky)-[1-9]00$/;
+const R8_RE = /^((?:[a-z][a-z-]*:)*)(!?)bg-(?:slate|gray|zinc|neutral|stone)-(?:700|800|900)$/;
+/* R8a: чернильная кнопка — только когда в том же className есть отдельный text-white. */
+const TEXT_WHITE_RE = /\btext-white\b(?!\/)/;
+
 const HEX_RE = /(?<![\w-])#[0-9a-fA-F]{3,8}(?![\w-])/g;
 const RGB_RE = /(?<![\w-])(?:rgba?|hsla?)\s*\(/g;
 
@@ -53,7 +63,7 @@ const statusMap = {
   teal: { text: "text-[var(--status-ok-fg)]", bg: "bg-[var(--status-ok-bg)]", ring: "ring-[var(--status-ok-border)]" },
   amber: { text: "text-[var(--status-warn-fg)]", bg: "bg-[var(--status-warn-bg)]", ring: "ring-[var(--status-warn-border)]" },
   yellow: { text: "text-[var(--status-warn-fg)]", bg: "bg-[var(--status-warn-bg)]", ring: "ring-[var(--status-warn-border)]" },
-  orange: { text: "text-[var(--warning)]", bg: "bg-[var(--status-warn-bg)]", ring: "ring-[var(--status-warn-border)]" },
+  orange: { text: "text-[var(--status-warn-fg)]", bg: "bg-[var(--status-warn-bg)]", ring: "ring-[var(--status-warn-border)]" },
   rose: { text: "text-[var(--status-critical-fg)]", bg: "bg-[var(--status-critical-bg)]", ring: "ring-[var(--status-critical-border)]" },
   red: { text: "text-[var(--status-critical-fg)]", bg: "bg-[var(--status-critical-bg)]", ring: "ring-[var(--status-critical-border)]" },
   pink: { text: "text-[var(--status-critical-fg)]", bg: "bg-[var(--status-critical-bg)]", ring: "ring-[var(--status-critical-border)]" },
@@ -85,7 +95,7 @@ function utilityOf(classToken) {
   return seg;
 }
 
-function suggest(token) {
+function suggest(token, ctx = "") {
   // token = e.g. "dark:!bg-slate-100/50"
   const variantAndBang = /^((?:[a-z][a-z-]*:)*)(!?)/.exec(token);
   const prefix = variantAndBang ? variantAndBang[1] : "";
@@ -130,6 +140,65 @@ function suggest(token) {
       suggestion: bang + (hasHover ? "bg-[var(--danger-solid-hover)]" : "bg-[var(--danger-solid)]"),
       status: "proposed",
       reason: hasHover ? "R3: сплошная danger-заливка (hover) -> --danger-solid-hover" : "R3: сплошная danger-заливка -> --danger-solid",
+    };
+  }
+
+  // R4: статусные пары text|bg-{red,rose,green,emerald,amber,orange,yellow}-{50..900}.
+  // Сплошные заливки 500-700 уже забрали R3 (red/rose) и R2 (бренд); рамки — R6.
+  // orange && text -> --status-warn-fg: --warning на светлой карточке даёт 2.15:1 (D2).
+  const r4 = R4_RE.exec(token);
+  if (r4) {
+    const fam = r4[4];
+    const role = fam === "red" || fam === "rose" ? "critical" : fam === "green" || fam === "emerald" ? "ok" : "warn";
+    const ut = r4[3];
+    const tok = ut === "bg" ? `bg-[var(--status-${role}-bg)]` : `text-[var(--status-${role}-fg)]`;
+    return { suggestion: `${r4[2]}${tok}`, status: "proposed", reason: `R4: статусный ${ut} -> --status-${role}-${ut === "bg" ? "bg" : "fg"}` };
+  }
+
+  // R5: рамки primary — focus: и сильные (>=400) -> --primary (3.32-5.17:1, WCAG 2.4.7),
+  // мягкие (<=300) -> --primary-border (декоративная пара к --primary-soft).
+  const r5 = R5_RE.exec(token);
+  if (r5) {
+    const pre = r5[1];
+    const shade = Number(r5[4]);
+    const strong = pre.includes("focus:") || shade >= 400;
+    return {
+      suggestion: `${r5[2]}${r5[3]}-[var(${strong ? "--primary" : "--primary-border"})]`,
+      status: "proposed",
+      reason: strong ? "R5: сильная/focus рамка бренда -> --primary" : "R5: мягкая рамка бренда -> --primary-border",
+    };
+  }
+
+  // R6: статусные рамки — тонкая обводка (<=300) -> --status-critical-border,
+  // толстая/насыщенная (>=400, напр. border-l-4) -> --status-critical-fg.
+  const r6 = R6_RE.exec(token);
+  if (r6) {
+    const strong = Number(r6[4]) >= 400;
+    return {
+      suggestion: `${r6[2]}${r6[3]}-[var(${strong ? "--status-critical-fg" : "--status-critical-border"})]`,
+      status: "proposed",
+      reason: strong ? "R6: сильная статусная рамка -> --status-critical-fg" : "R6: тонкая статусная рамка -> --status-critical-border",
+    };
+  }
+
+  // R7: нативный чекбокс/радио — accent-indigo-600 -> accent-[var(--primary)].
+  const r7 = R7_RE.exec(token);
+  if (r7) {
+    return { suggestion: `${r7[2]}accent-[var(--primary)]`, status: "proposed", reason: "R7: accent бренда -> --primary" };
+  }
+
+  // R8a: «чернильная» вторичная сплошная кнопка bg-{slate,gray,zinc,neutral,stone}-{700,800,900}
+  // — только без dark: в префиксе и когда в том же className есть отдельный text-white.
+  // Без text-white (подложка под изображение/подпись) остаётся manual-review.
+  const r8 = R8_RE.exec(token);
+  if (r8 && !r8[1].includes("dark:") && TEXT_WHITE_RE.test(ctx)) {
+    const shade = Number(/(?:700|800|900)$/.exec(token)[0]);
+    const isHover = r8[1].includes("hover:");
+    const tok = isHover && shade === 700 ? "var(--ink-solid-hover)" : "var(--ink-solid)";
+    return {
+      suggestion: `${r8[2]}bg-[${tok}]`,
+      status: "proposed",
+      reason: isHover && shade === 700 ? "R8a: чернильная кнопка (hover) -> --ink-solid-hover" : "R8a: чернильная кнопка -> --ink-solid",
     };
   }
 
@@ -186,11 +255,11 @@ function suggest(token) {
   return { suggestion: null, status: "manual-review", reason: `утилита «${utility}» не покрыта безопасным маппингом` };
 }
 
-function buildMapping(token) {
+function buildMapping(token, ctx = "") {
   // сохраняем варианты; bang переносится в suggested class
   const variant = /^((?:[a-z][a-z-]*:)*)(!?)/.exec(token);
   const prefix = variant ? variant[1] : "";
-  const res = suggest(token);
+  const res = suggest(token, ctx);
   if (!res.suggestion) return { token, suggestion: null, status: res.status, reason: res.reason };
   return { token, suggestion: prefix + res.suggestion, status: res.status, reason: res.reason };
 }
@@ -223,7 +292,7 @@ for (const file of files) {
     const lineNo = text.slice(0, m.index).split("\n").length;
     const fileLine = lines[lineNo - 1] || "";
     const dynamic = fileLine.includes("${") || fileLine.includes("interpolate");
-    const mapping = buildMapping(matched);
+    const mapping = buildMapping(matched, fileLine);
     fileHits.push({ token: matched, line: lineNo, dynamic, ...mapping });
     totalMatches++;
     const key = matched;
@@ -297,7 +366,7 @@ if (applyMode) {
       if (line.includes("${") || line.includes("interpolate")) return line; // dynamic: не трогаем
       const re = new RegExp(RAW_CLASS_RE.source, "g");
       const next = line.replace(re, (matched) => {
-        const mapping = buildMapping(matched);
+        const mapping = buildMapping(matched, line);
         if (mapping.status !== "proposed" || !mapping.suggestion) return matched;
         appliedReplacements++;
         return mapping.suggestion;

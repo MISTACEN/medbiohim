@@ -274,7 +274,7 @@ export function EmCaptionsBulk() {
                       type="button"
                       onClick={() => removeCaption(row.cardId, index)}
                       aria-label={`Удалить подпись ${index + 1} для ${row.name}`}
-                      className="rounded p-1 text-[var(--muted)] hover:text-red-600"
+                      className="rounded p-1 text-[var(--muted)] hover:text-[var(--status-critical-fg)]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -284,7 +284,7 @@ export function EmCaptionsBulk() {
                 <button
                   type="button"
                   onClick={() => addCaption(row.cardId)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:border-indigo-300 hover:text-[var(--primary)]"
+                  className="inline-flex items-center gap-1 rounded-xl border border-dashed px-2 py-1 text-[11px] font-semibold text-[var(--muted)] hover:border-[var(--primary-border)] hover:text-[var(--primary)]"
                 >
                   <Plus className="h-3 w-3" /> Добавить строку
                 </button>

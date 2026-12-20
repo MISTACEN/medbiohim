@@ -193,7 +193,7 @@ export function PreparationGuideEditor() {
               setMessage("");
               setError("");
             }}
-            className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-indigo-200"
+            className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-[var(--primary-border)]"
             title="Новая карточка"
           >
             <Plus className="h-4 w-4" />

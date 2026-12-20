@@ -75,7 +75,7 @@ export default function StudyItem({ item }: { item: PhysiologyItem }) {
             onChange={(event) => setDraft(event.target.value)}
             rows={4}
             placeholder="Пишите по смыслу — дословно повторять методичку не нужно"
-            className="mt-2 w-full resize-y rounded-xl border border-[var(--border)] p-2 text-sm leading-6 outline-none focus:border-indigo-400"
+            className="mt-2 w-full resize-y rounded-xl border border-[var(--border)] p-2 text-sm leading-6 outline-none focus:border-[var(--primary)]"
           />
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <button

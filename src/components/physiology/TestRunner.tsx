@@ -287,8 +287,8 @@ export default function TestRunner({
                               : isWrong
                                 ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
                                 : selected
-                                  ? "border-indigo-500 bg-[var(--primary-soft)] text-[var(--primary)]"
-                                  : "border-[var(--border)] text-[var(--muted)] hover:border-indigo-300")
+                                  ? "border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]"
+                                  : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary-border)]")
                           }
                         >
                           {number}
