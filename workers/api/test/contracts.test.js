@@ -186,7 +186,7 @@ test("schedule rollback reports honestly instead of pretending to succeed", asyn
   const route = await readAdminScheduleDomain();
   const start = route.indexOf('adminSchedule.post("/schedule/rollback/:scheduleId/:targetVersion"');
   assert.ok(start >= 0, "rollback handler not found");
-  const body = route.slice(start, start + 1200);
+  const body = route.slice(start, start + 2000);
   // Пока логика отката не реализована, эндпоинт не имеет права отвечать
   // «Расписание откатно к версии N»: это ложный успех для админа.
   assert.match(body, /ROLLBACK_NOT_IMPLEMENTED/);

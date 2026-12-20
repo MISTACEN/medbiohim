@@ -2486,14 +2486,14 @@
    "title": "QA-06: мёртвый маршрут /api/v1/profile → 501 ROUTE_NOT_MIGRATED (клиент не вызывает)",
    "kind": "infra",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-164",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "batch 20.12",
    "attempts": 0,
-   "notes": "docs/QA-DEFECTS-RECHECK QA-06: workers/api/src/index.ts:369-377, src/lib/endpoints.ts:511"
+   "notes": "pack-164: v1.all(\"/profile\") → 404 NOT_FOUND до catch-all (index.ts:370-377); 501-список не существует — его даёт shadow-fallback; endpoints.ts:511 живой (settings/profile), не менялся; тест qa06-profile-route 5/5; contracts.test.js срез 1200→2000 под guard У-464; 39/39. После деплоя GET /api/v1/profile → 404"
   },
   {
    "id": "У-039d",

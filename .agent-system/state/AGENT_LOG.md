@@ -142,3 +142,4 @@
 | 2026-12-20 21:05 | coordinator | pack-165 (QA-77exp) DONE + physiology:krov переимпортирована | — | — | — | — |
 | 2026-12-20 21:30 | coordinator | pack-162 (MIGRATE-15 W7) DONE: гейт 23 | — | — | — | — |
 | 2026-12-20 21:40 | coordinator | pack-166 (У-464 guard) DONE | — | — | — | — |
+| 2026-12-20 21:50 | coordinator | pack-164 (QA-06 profile 404) DONE; contracts slice fix | — | — | — | — |

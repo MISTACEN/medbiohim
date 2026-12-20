@@ -367,6 +367,15 @@ v1.get("/subjects-catalog", (c) =>
 );
 v1.route("/", plans);
 
+// QA-06: /api/v1/profile — мёртвый путь: клиент его не зовёт (профиль —
+// PATCH /settings/profile), в legacy-shadow маршрута тоже нет. Отвечаем
+// честным 404, а не 501-заглушкой, которую shadow-fallback превращает в
+// «ROUTE_NOT_MIGRATED». Ловушка стоит до catch-all и его не меняет.
+v1.all("/profile", (c) => {
+  const { body, status } = fail("NOT_FOUND", "Not found", 404);
+  return c.json(body, status as 404);
+});
+
 v1.all("*", (c) => {
   const { body, status } = fail(
     "ROUTE_NOT_IMPLEMENTED",
