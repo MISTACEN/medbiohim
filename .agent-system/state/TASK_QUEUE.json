@@ -834,14 +834,14 @@
    "title": "GET /health: modules ok/degraded/missing",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-115",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave2 c2 + api 19.12",
    "attempts": 1,
-   "notes": "pack-07: health.ts отдаёт 7 модулей (tests 1163/1163, typecheck 0); осталось UI: src/components/admin/panels/healthStatus.ts:39 не рисует modules"
+   "notes": "pack-115: healthStatus.ts — ModuleStatus/TableProbe, moduleLabels 7 модулей, add(module_<id>, ...) с тонами ok/warn/fail; tools-health-labels 4/4; design-contract 4/4; index.ts уже регистрировал health (примечание ребёнка ошибочно)"
   },
   {
    "id": "У-610",

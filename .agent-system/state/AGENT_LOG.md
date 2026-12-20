@@ -92,3 +92,4 @@
 | 2026-12-20 11:20 | coordinator | CI fix (5 файлов): budgets 566, page-contracts 14, redirects/nav тесты | — | — | влито 0dd1459b | roots 646/647 pass, fail 0 |
 | 2026-12-20 11:25 | coordinator | wave13: 13 паков (105-117) на READY задачи | — | — | IN_PROGRESS | закрыты У-280/281/MIGRATE-16/REVIEWER-1; MIGRATE-16b |
 | 2026-12-20 11:35 | coordinator | wave13 добор 5 паков (118-122): MIGRATE-16b, MIGRATE-6 B′, У-080, У-173, B-277 | — | — | 18/18 детей | MIGRATE-16b/MIGRATE-6/У-080/У-173/B-277 → IN_PROGRESS |
+| 2026-12-20 11:45 | coordinator | pack-115/У-517 влит | — | — | health modules в админке; 4/4 |
