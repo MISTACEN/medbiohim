@@ -94,19 +94,22 @@ test("publishDecision: 0 — публиковать всегда, иначе п�
   assert.equal(publishDecision(50, 50), true);
 });
 
-test("courseGate: тот же курс — можно, разный без занятия — 403", () => {
+test("courseGate: свой/пройденный курс — можно, будущий без занятия — 403", () => {
   assert.deepEqual(courseGate({ subjectCourse: 1, groupCourse: 1, hasScheduledEntry: false }),
     { allowed: true, reason: "same-course" });
+  // У-032-BLOCKER (21.12.2026): пройденный курс (1 < 2) старт не блокирует
   assert.deepEqual(courseGate({ subjectCourse: 1, groupCourse: 2, hasScheduledEntry: false }),
+    { allowed: true, reason: "past-course" });
+  assert.deepEqual(courseGate({ subjectCourse: 3, groupCourse: 2, hasScheduledEntry: false }),
     { allowed: false, reason: "course-mismatch" });
-  assert.deepEqual(courseGate({ subjectCourse: 1, groupCourse: 2, hasScheduledEntry: true }),
+  assert.deepEqual(courseGate({ subjectCourse: 3, groupCourse: 2, hasScheduledEntry: true }),
     { allowed: true, reason: "scheduled-for-group" });
   // NULL с любой стороны правило RPC пропускает — это не обход, а семантика.
   assert.equal(courseGate({ subjectCourse: null, groupCourse: 2, hasScheduledEntry: false }).allowed, true);
   assert.equal(courseGate({ subjectCourse: 1, groupCourse: null, hasScheduledEntry: false }).allowed, true);
 });
 
-test("audienceMatrix: 1-курсовые банки не стартуют у групп 2 и 4 курса", () => {
+test("audienceMatrix: 1-курсовые банки доступны группам своего и старших курсов", () => {
   const groups = [
     { id: "g2", code: "МБХ-201", courseNumber: 2, members: 13 },
     { id: "g4", code: "МБ-301", courseNumber: 4, members: 0 },
@@ -117,21 +120,21 @@ test("audienceMatrix: 1-курсовые банки не стартуют у г�
   ];
   const rows = audienceMatrix({ subjects, groups, scheduled: new Set() });
   assert.equal(rows.length, 4);
-  assert.equal(rows.filter((r) => r.allowed).length, 1, "разрешён только physics × 2 курс");
-  assert.equal(rows.find((r) => r.allowed).groupId, "g2");
+  assert.equal(rows.filter((r) => r.allowed).length, 4, "биология (1 курс) — пройденный для 2 и 4; physics (2) — свой/пройденный");
+  assert.equal(rows.find((r) => r.reason === "same-course").groupId, "g2");
 
   const summary = audienceSummary(rows);
   const biology = summary.find((s) => s.bank === "legacy_qbs:biology");
   const physics = summary.find((s) => s.bank === "legacy_qbs:physics");
-  assert.equal(biology.allowedGroups, 0);
-  assert.equal(biology.allowedStudents, 0);
-  assert.equal(physics.allowedGroups, 1);
+  assert.equal(biology.allowedGroups, 2);
+  assert.equal(biology.allowedStudents, 13);
+  assert.equal(physics.allowedGroups, 2);
   assert.equal(physics.allowedStudents, 13);
 });
 
 test("audienceMatrix: активное занятие группы снимает блок по курсу", () => {
   const rows = audienceMatrix({
-    subjects: [{ bank: "legacy_qbs:biology", slug: "biology", courseNumber: 1 }],
+    subjects: [{ bank: "legacy_qbs:biology", slug: "biology", courseNumber: 3 }],
     groups: [{ id: "g2", code: "МБХ-201", courseNumber: 2, members: 13 }],
     scheduled: new Set(["g2:biology"]),
   });

@@ -1,8 +1,11 @@
 // Зеркало курс-гейта RPC `medbiohim_start_test_attempt` в чистом виде.
 //
-// Правило (database/migrations/20261012_secure_test_attempt_rpc.sql):
+// Правило (database/migrations/20261220draft_fix_start_test_attempt.sql, применено
+// 21.12.2026, У-032-BLOCKER):
 //   403 INVALID_SUBJECT_CONTEXT, если у предмета и группы задан course_number,
-//   они различаются, и у группы нет активного занятия по этому предмету.
+//   предмет относится к БУДУЩЕМУ курсу (subject.course_number > group.course_number),
+//   и у группы нет активного занятия по этому предмету. Дисциплины своего и уже
+//   пройденного курса (<=) старт не блокируют.
 // NULL course_number в любом из двух мест правило пропускает — это встроенная
 // семантика «предмет вне курсовой сетки», а не обход проверки.
 //
@@ -13,6 +16,7 @@ export function courseGate({ subjectCourse, groupCourse, hasScheduledEntry }) {
   if (subjectCourse === null || subjectCourse === undefined) return { allowed: true, reason: "subject-course-unknown" };
   if (groupCourse === null || groupCourse === undefined) return { allowed: true, reason: "group-course-unknown" };
   if (Number(subjectCourse) === Number(groupCourse)) return { allowed: true, reason: "same-course" };
+  if (Number(subjectCourse) < Number(groupCourse)) return { allowed: true, reason: "past-course" };
   if (hasScheduledEntry) return { allowed: true, reason: "scheduled-for-group" };
   return { allowed: false, reason: "course-mismatch" };
 }
