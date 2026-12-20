@@ -8,7 +8,6 @@ import {
   normalizeHistologyWeekly,
   parseCorrectIndexes,
   HISTOLOGY_WEEKLY_COLLECTION,
-  HISTOLOGY_WEEKLY_URL,
   type HistologyWeeklySet,
 } from "@/lib/histology-weekly";
 import { HistologyWeeklyTests } from "../HistologyWeeklyTests";
@@ -149,7 +148,6 @@ describe("HistologyWeeklyTests — секция «Тесты по занятия
     await waitFor(() => expect(screen.getByTestId("histology-weekly-list")).toBeTruthy());
     expect(loadCollection).toHaveBeenCalledWith(
       HISTOLOGY_WEEKLY_COLLECTION,
-      HISTOLOGY_WEEKLY_URL,
       expect.anything(),
     );
 

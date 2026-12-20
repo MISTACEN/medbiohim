@@ -59,12 +59,10 @@ export async function fetchTestBank(testId: string): Promise<any | null> {
 
 /**
  * Чтение набора из API (MIGRATE-15: статического fallback нет).
- * `_fallbackUrl` больше не читается — параметр оставлен необязательным, чтобы
- * не ломать сигнатуру у вызывающих, которые ещё передают старый URL.
+ * Старый URL-аргумент `_fallbackUrl` снят (W7) — его больше не принимаем.
  */
 export async function loadCollection<T>(
   key: string,
-  _fallbackUrl?: string,
   options: LoadCollectionOptions = {},
 ): Promise<T> {
   const cacheKey = `collection:${key}`;

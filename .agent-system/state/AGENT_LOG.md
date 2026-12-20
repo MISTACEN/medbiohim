@@ -140,3 +140,4 @@
 | 2026-12-20 14:30 | coordinator-2 | CI: study/page.tsx 205→200 строк (бюджет архитектуры после QA-07) — 377124b2 | — | — | fitness 6/6, study 118/118, tsc 0 | — |
 | 2026-12-20 14:45 | coordinator-2 | CI: физиология — моки на content-collections (MIGRATE-15 W1) — 917f5956 | — | — | physiology 105/105, tsc 0 | — |
 | 2026-12-20 21:05 | coordinator | pack-165 (QA-77exp) DONE + physiology:krov переимпортирована | — | — | — | — |
+| 2026-12-20 21:30 | coordinator | pack-162 (MIGRATE-15 W7) DONE: гейт 23 | — | — | — | — |

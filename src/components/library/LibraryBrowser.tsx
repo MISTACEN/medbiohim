@@ -35,7 +35,7 @@ function useLibraryMedia() {
     let alive = true;
     import("@/lib/collectionContent")
       .then(({ loadCollection }) =>
-        loadCollection<LibraryMediaIndex>("study:library-media", "/content/library-media.json"),
+        loadCollection<LibraryMediaIndex>("study:library-media"),
       )
       .then((data) => alive && setMedia(data))
       .catch(() => alive && setMedia({ count: 0, items: [] }));

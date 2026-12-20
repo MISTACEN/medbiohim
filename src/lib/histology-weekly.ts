@@ -46,7 +46,6 @@ export type HistologyWeeklySet = {
 };
 
 export const HISTOLOGY_WEEKLY_COLLECTION = "histology:tests-by-week";
-export const HISTOLOGY_WEEKLY_URL = "/content/histology/tests-by-week.json";
 
 function asText(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
@@ -138,7 +137,7 @@ export function normalizeHistologyWeekly(raw: unknown): HistologyWeeklySet {
 }
 
 export async function loadHistologyWeekly(options: { signal?: AbortSignal } = {}): Promise<HistologyWeeklySet> {
-  const raw = await loadCollection<unknown>(HISTOLOGY_WEEKLY_COLLECTION, HISTOLOGY_WEEKLY_URL, options);
+  const raw = await loadCollection<unknown>(HISTOLOGY_WEEKLY_COLLECTION, options);
   return normalizeHistologyWeekly(raw);
 }
 

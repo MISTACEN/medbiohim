@@ -2584,14 +2584,14 @@
    "title": "Снять устаревший _fallbackUrl и литералы /content/** у 10 вызывающих (гейт 44→меньше)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-162",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave17 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-162: loadCollection(key, options: LoadCollectionOptions = {}) — _fallbackUrl удалён; 12 файлов вызывающих (StudySection, LibraryBrowser, DigestViewer, search/model, StudyTrainer, TestsHub, histology-weekly без HISTOLOGY_WEEKLY_URL, physiologyContent, portalContent, 2 теста); гейт 44→23 (остались контракты media-url/explanation-media, архивный portalContent:354, тесты-контракты, воркер); 1875/1875, tsc 0"
   },
   {
    "id": "FIX-FLAKE-TABS",

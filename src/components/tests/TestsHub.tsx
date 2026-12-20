@@ -287,7 +287,6 @@ export function TestsHub({
           try {
             const json = await loadCollection<Record<string, unknown>>(
               `physiology:${slug}`,
-              `/content/physiology/${slug}.json`,
               { signal: controller.signal },
             );
             out[slug] = parseManualSections(json);

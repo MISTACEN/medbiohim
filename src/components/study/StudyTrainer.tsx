@@ -96,9 +96,9 @@ export function StudyTrainer() {
     void (async () => {
       try {
         const [emJson, cyt, general] = await Promise.all([
-          loadCollection<Em[]>("study:electronograms", "/content/study/electronograms.json"),
-          loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:citologiya-embriologiya", "/content/histology/citologiya-embriologiya.json"),
-          loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:obschaya-gistologiya", "/content/histology/obschaya-gistologiya.json"),
+          loadCollection<Em[]>("study:electronograms"),
+          loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:citologiya-embriologiya"),
+          loadCollection<{ banks?: { title?: string; questions?: Question[] }[] }>("histology:obschaya-gistologiya"),
         ]);
         if (cancelled) return;
         setEms(Array.isArray(emJson) ? emJson : []);

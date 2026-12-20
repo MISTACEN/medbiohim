@@ -136,16 +136,13 @@ export type PhysiologyIndex = {
 const cache = new Map<string, PhysiologyManual>();
 
 export async function loadPhysiologyIndex(): Promise<PhysiologyIndex> {
-  return loadCollection<PhysiologyIndex>("physiology:index", "/content/physiology/index.json");
+  return loadCollection<PhysiologyIndex>("physiology:index");
 }
 
 export async function loadPhysiologyManual(slug: string): Promise<PhysiologyManual> {
   const cached = cache.get(slug);
   if (cached) return cached;
-  const manual = await loadCollection<PhysiologyManual>(
-    `physiology:${slug}`,
-    `/content/physiology/${slug}.json`,
-  );
+  const manual = await loadCollection<PhysiologyManual>(`physiology:${slug}`);
   cache.set(slug, manual);
   return manual;
 }

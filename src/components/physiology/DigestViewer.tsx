@@ -10,7 +10,6 @@
  */
 import { mediaUrl } from "@/lib/media-url";
 import { useEffect, useMemo, useState } from "react";
-import { buildVersionedUrl } from "@/lib/build-version";
 import { loadCollection } from "@/lib/collectionContent";
 
 type Item = { number: number | null; text: string; images: string[] };
@@ -36,10 +35,7 @@ export function DigestViewer({ topic }: { topic: string }) {
 
   useEffect(() => {
     let alive = true;
-    void loadCollection<Digest>(
-      `physiology:digests:${topic}`,
-      buildVersionedUrl(`/content/physiology/digests/${encodeURIComponent(topic)}.json`),
-    )
+    void loadCollection<Digest>(`physiology:digests:${topic}`)
       .then((data) => {
         if (alive) {
           setDigest(data);

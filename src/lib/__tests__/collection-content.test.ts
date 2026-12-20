@@ -24,7 +24,7 @@ describe("collectionContent: loadCollection читает только API (MIGRA
     // Старый URL собираем без литерала, чтобы не добавлять проходов гейту.
     const legacyUrl = "/" + ["content", "study", "missing.json"].join("/");
 
-    await expect(loadCollection("test:wave1-missing", legacyUrl)).rejects.toThrow();
+    await expect(loadCollection("test:wave1-missing")).rejects.toThrow();
 
     const urls = fetchMock.mock.calls.map((call) => decodeURIComponent(String(call[0])));
     expect(urls.some((url) => url.includes("/content-collections/test:wave1-missing"))).toBe(true);

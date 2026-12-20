@@ -151,7 +151,7 @@ export function librarySuggestions(query: string): SearchSuggestion[] {
  * Конспекты портала: лёгкий индекс (id/предмет/название/ссылка), грузится один раз.
  *
  * Источник — API наборов `content_collections` (`lecture-set:<setId>`), а не
- * статический `/content/lectures-search-index.json`. При недоступности API
+ * статический файл индекса лекций. При недоступности API
  * список пустой: статический файл больше не читается.
  */
 export type LectureSearchItem = { id: string; setId: string; subject: string; title: string; href: string };
