@@ -2962,14 +2962,14 @@
    "title": "verify-9: проверка волны 18 (W8/GATE, У-034c, KEY-SHIFT, batch4, QA-07b, TEST-CARDS, DOCS)",
    "kind": "verify",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-189",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave19 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "verify-9: волна 18 — нарушений нет; W8/W8b/GATE: portalContent без статики, БД 24/24 архивных published, гейт 22 allowed exit 0, self-test OK; explanations chem 81/dvgmu 174; KEY-SHIFT 27/27; batch4 347/172 (28/28, 3 отклонённых пустые); study 120/120; trainer-card 13/13. Замечено: в HEAD 215a9371 доки ещё «exit 1» — исправлено pack-186 (закоммичено 0489008b); CI-шаг гейта добавлен координатором (0489008b); 1 косметика пробел в тексте chem-part1-t1_1-q006"
   },
   {
    "id": "VAULT-TRIAGE",
