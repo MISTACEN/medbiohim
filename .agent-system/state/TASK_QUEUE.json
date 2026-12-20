@@ -2795,27 +2795,27 @@
    "kind": "refactor",
    "priority": "P1",
    "status": "IN_PROGRESS",
-   "owner": "pack-179",
+   "owner": "pack-181",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "FINAL-AUDIT",
    "attempts": 0,
-   "notes": "23 теста portal_mc_test:chem-archive% is_published=false; 23 опубликованных chem-archive:<key> (623 q); расхождения l3 27vs28, l8 22vs25, t-alkaloidy 16vs17"
+   "notes": "pack-179: разобрал — 24 банка unpublished (is_published=false), chem-archive:<key> теряет 23 вопроса (8 банков). Координатор применил 20261220draft_chem_archive_publish.sql: 24 теста опубликованы, вопрос accd91f4 (l8 II-166) опубликован; 4 «недостающие» связи уже были (l3 27, l8 23, t-aminy 61). Код — pack-181"
   },
   {
    "id": "MIGRATE-15-GATE",
    "title": "Гейт content-static: allowlist контрактов/воркера + exit 0 + npm-скрипт + CI-шаг",
    "kind": "infra",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-180",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "FINAL-AUDIT",
    "attempts": 0,
-   "notes": "23 находки: 1 реальный запрос (W8), 13 тестов-контрактов, 3 комментария, 6–7 маршрутов Hono"
+   "notes": "pack-180 (не закоммичен): allowlist 22 правила (3 тест-файла, 2 комментария, workers/api/src/routes/**), --self-test ok, package.json gate:content-static, CI-шаг в code-check.yml; гейт 23/22/1, exit 1 пока жив portalContent:354"
   },
   {
    "id": "KEY-SHIFT-MCQ",

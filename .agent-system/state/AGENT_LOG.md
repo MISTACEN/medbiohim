@@ -157,3 +157,4 @@
 | 2026-12-21 00:00 | coordinator | pack-171 (KEY-SHIFT) DONE + применён: 27 open chem-part1 answer; 18 mcq + 4 dvgmu → KEY-SHIFT-MCQ | — | — | — | — |
 | 2026-12-21 00:15 | coordinator | pack-170 (У-034c) DONE + batch3 explanations применён: cp 81, dv 174 | — | — | — | — |
 | 2026-12-21 00:25 | coordinator | pack-177 (DOCS-WAVE18) DONE | — | — | — | — |
+| 2026-12-21 00:45 | coordinator | pack-179 (W8) report → опубликованы 24 архивых теста + вопрос + миграция; pack-180 GATE DONE (не закоммичен); запущен pack-181 (код W8b) | — | — | — | — |
