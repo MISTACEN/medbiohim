@@ -65,7 +65,7 @@ export function OpenAnswersReview() {
         </button>
       </div>
 
-      {note && <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800">{note}</div>}
+      {note && <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
 
       {!loaded && (
@@ -85,7 +85,7 @@ export function OpenAnswersReview() {
         <div key={item.kind + "-" + item.id} className="card space-y-2 p-4">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--text)]">{item.user_name}</span>
-            <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">{item.test_title ?? "тест"}</span>
+            <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">{item.test_title ?? "тест"}</span>
             <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 text-[var(--muted)]">
               {item.kind === "attempt" ? "попытка назначения" : "сессия подготовки"}
             </span>

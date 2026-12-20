@@ -182,7 +182,7 @@ export default function AnswerTypeEditor({ question, onSaved }: {
 
       {note && <p className="text-sm text-[var(--text)]">{note}</p>}
 
-      <button type="button" onClick={() => void save()} disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 text-sm font-bold text-white disabled:opacity-50" data-testid="save-answer-type">
+      <button type="button" onClick={() => void save()} disabled={busy} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 text-sm font-bold text-[var(--on-primary)] disabled:opacity-50" data-testid="save-answer-type">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Сохранить
       </button>
 

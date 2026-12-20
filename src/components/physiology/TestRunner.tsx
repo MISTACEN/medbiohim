@@ -161,7 +161,7 @@ export default function TestRunner({
     const percent = gradedCount ? Math.round((score / gradedCount) * 100) : 0;
     return (
       <div className="card p-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">Результат</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Результат</p>
         <p className="mt-2 text-3xl font-extrabold text-[var(--text)]">
           {score} / {gradedCount}
         </p>
@@ -175,7 +175,7 @@ export default function TestRunner({
           <div className="h-full rounded-full bg-indigo-500" style={{ width: `${percent}%` }} />
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
-          <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">
+          <button type="button" onClick={restart} className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2.5 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]">
             <RotateCcw className="h-4 w-4" /> Пройти снова
           </button>
           <button type="button" onClick={onExit} className="inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-muted)]">
@@ -189,7 +189,7 @@ export default function TestRunner({
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <button type="button" onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline">
+        <button type="button" onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline">
           <ArrowLeft className="h-4 w-4" /> К списку тестов
         </button>
         <span className="text-xs font-semibold text-[var(--muted)]">
@@ -264,7 +264,7 @@ export default function TestRunner({
               return (
                 <div key={letter} className="rounded-xl border border-[var(--border)] p-3">
                   <p className="text-sm font-semibold leading-5 text-[var(--text)]">
-                    <span className="mr-1 font-extrabold text-indigo-600">{letter}.</span>
+                    <span className="mr-1 font-extrabold text-[var(--primary)]">{letter}.</span>
                     {leftItem}
                   </p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
@@ -287,7 +287,7 @@ export default function TestRunner({
                               : isWrong
                                 ? "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-fg)]"
                                 : selected
-                                  ? "border-indigo-500 bg-indigo-50 text-indigo-700"
+                                  ? "border-indigo-500 bg-[var(--primary-soft)] text-[var(--primary)]"
                                   : "border-[var(--border)] text-[var(--muted)] hover:border-indigo-300")
                           }
                         >
@@ -342,7 +342,7 @@ export default function TestRunner({
 
       {checked && (question.explanation || question.short) && (
         <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-700">Разбор</p>
+          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[var(--primary)]">Разбор</p>
           {question.short && (
             <p className="mt-1 text-sm font-semibold leading-6 text-[var(--text)]">{question.short}</p>
           )}
@@ -414,13 +414,13 @@ export default function TestRunner({
             type="button"
             onClick={checked ? next : check}
             disabled={!canCheck}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2.5 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {checked ? "Далее" : "Проверить"}
             <ArrowRight className="h-4 w-4" />
           </button>
         ) : (
-          <button type="button" onClick={next} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700">
+          <button type="button" onClick={next} className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2.5 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]">
             {index + 1 >= total ? "Завершить" : "Далее"} <ArrowRight className="h-4 w-4" />
           </button>
         )}

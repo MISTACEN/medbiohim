@@ -43,7 +43,7 @@ export function ToolsStorageTab({
           ].map(([label, value]) => (
             <div key={String(label)} className="card">
               <div className="text-xs uppercase tracking-wide text-[var(--muted)]">{String(label)}</div>
-              <div className="mt-1 text-2xl font-bold text-indigo-600">{String(value ?? 0)}</div>
+              <div className="mt-1 text-2xl font-bold text-[var(--primary)]">{String(value ?? 0)}</div>
             </div>
           ))}
         </div>

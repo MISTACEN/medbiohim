@@ -53,8 +53,8 @@ export function ModerationPanel() {
           <p className="page-subtitle">Запросы старост, предпросмотр изменений и откат в течение 24 часов</p>
         </div>
         <div className="flex gap-2 text-sm">
-          <Link href="/admin/workshop" className="font-semibold text-indigo-600">Модерация мастерской →</Link>
-          <Link href="/admin/audit" className="font-semibold text-indigo-600">Аудит →</Link>
+          <Link href="/admin/workshop" className="font-semibold text-[var(--primary)]">Модерация мастерской →</Link>
+          <Link href="/admin/audit" className="font-semibold text-[var(--primary)]">Аудит →</Link>
         </div>
       </header>
 

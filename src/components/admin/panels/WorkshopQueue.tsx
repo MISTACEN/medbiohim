@@ -30,11 +30,11 @@ export function WorkshopQueue({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">{WORKSHOP_KIND_LABEL[item.kind] || item.kind}</span>
+                    <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]">{WORKSHOP_KIND_LABEL[item.kind] || item.kind}</span>
                     {item.status === "hidden" && <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-warn-fg)]">скрыт</span>}
                     {Number(item.report_count) > 0 && <span className="rounded-full bg-[var(--status-critical-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--status-critical-fg)]">жалоб: {item.report_count}</span>}
                   </div>
-                  <Link href="/workshop" className="mt-1 block truncate font-bold hover:text-indigo-600">{item.title}</Link>
+                  <Link href="/workshop" className="mt-1 block truncate font-bold hover:text-[var(--primary)]">{item.title}</Link>
                   <p className="text-xs text-[var(--muted)]">{formatWorkshopDate(item.created_at)} · v{item.version_no}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">

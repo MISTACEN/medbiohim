@@ -30,7 +30,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
             type="button"
             onClick={() => void save()}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-semibold text-[var(--on-primary)] transition hover:bg-[var(--primary-solid-hover)] disabled:opacity-50"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Сохранить
           </button>
@@ -122,7 +122,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
               type="checkbox"
               checked={draft.is_published}
               onChange={(e) => patch({ is_published: e.target.checked })}
-              className="h-4 w-4 rounded border-[var(--border)] text-indigo-600"
+              className="h-4 w-4 rounded border-[var(--border)] text-[var(--primary)]"
             />
             <span className="text-sm font-semibold">Опубликовать для студентов</span>
           </label>
@@ -132,7 +132,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
       {draft.stages.map((stage, stageIndex) => (
         <section key={stage.id} className="rounded-2xl border border-[var(--border)] bg-[var(--card)]">
           <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] p-4">
-            <span className="grid h-7 w-7 place-items-center rounded-xl bg-indigo-50 font-mono text-xs font-bold text-indigo-600">
+            <span className="grid h-7 w-7 place-items-center rounded-xl bg-[var(--primary-soft)] font-mono text-xs font-bold text-[var(--primary)]">
               {String(stageIndex + 1).padStart(2, "0")}
             </span>
             <label htmlFor={`stage-title-${stageIndex}`} className="sr-only">Название этапа {stageIndex + 1}</label>
@@ -183,7 +183,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
                   key={kind.value}
                   type="button"
                   onClick={() => addItem(stageIndex, kind.value)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-indigo-300 hover:text-indigo-600"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold text-[var(--muted)] transition hover:border-indigo-300 hover:text-[var(--primary)]"
                 >
                   <Plus className="h-3.5 w-3.5" /> {kind.label}
                 </button>
@@ -196,7 +196,7 @@ export function AttestationEditorPanel({ editor }: { editor: AttestationEditorSt
       <button
         type="button"
         onClick={addStage}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--border)] py-4 text-sm font-semibold text-[var(--muted)] transition hover:border-indigo-300 hover:text-indigo-600"
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-[var(--border)] py-4 text-sm font-semibold text-[var(--muted)] transition hover:border-indigo-300 hover:text-[var(--primary)]"
       >
         <Plus className="h-4 w-4" /> Добавить этап
       </button>

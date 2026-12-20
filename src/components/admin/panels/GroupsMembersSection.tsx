@@ -34,7 +34,7 @@ export function GroupsMembersSection({
         {members.map((m) => (
           <div key={m.membership_id} className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{m.name} {m.role === "starosta" && <span className="ml-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-bold text-indigo-700">староста</span>}</p>
+              <p className="truncate font-semibold">{m.name} {m.role === "starosta" && <span className="ml-1 rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]">староста</span>}</p>
               <p className="truncate text-xs text-[var(--muted)]">{m.email} · курс {m.course_number ?? "—"}</p>
             </div>
             {m.role === "starosta" ? (

@@ -211,7 +211,7 @@ export function PreparationGuideEditor() {
               }}
               className={
                 "block w-full rounded-xl px-2 py-1.5 text-left text-sm " +
-                (form.key === item.key ? "bg-indigo-50 font-semibold text-indigo-800" : "text-[var(--text)] hover:bg-[var(--surface-muted)]")
+                (form.key === item.key ? "bg-[var(--primary-soft)] font-semibold text-[var(--primary)]" : "text-[var(--text)] hover:bg-[var(--surface-muted)]")
               }
             >
               {item.name || item.key}
@@ -316,7 +316,7 @@ export function PreparationGuideEditor() {
             type="button"
             onClick={() => void save()}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)] disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Сохранить

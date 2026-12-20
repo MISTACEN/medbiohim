@@ -59,7 +59,7 @@ function semesterLabel(semester: number) {
 function Chip({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "indigo" | "emerald" | "amber" }) {
   const styles = {
     slate: "bg-[var(--surface-muted)] text-[var(--muted)]",
-    indigo: "bg-indigo-50 text-indigo-700",
+    indigo: "bg-[var(--primary-soft)] text-[var(--primary)]",
     emerald: "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]",
     amber: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
   }[tone];
@@ -238,7 +238,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
   if (loading && !index) {
     return (
       <div className="card flex items-center gap-3 p-6 text-sm text-[var(--muted)]">
-        <Loader2 className="h-5 w-5 animate-spin text-indigo-500" /> Загружаем практикум…
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" /> Загружаем практикум…
       </div>
     );
   }
@@ -252,7 +252,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
           <button
             type="button"
             onClick={() => setGroup(null)}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" /> Назад
           </button>
@@ -267,7 +267,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
     return (
       <div className="space-y-6">
         <header className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-6 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">Практикум · физиология</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Практикум · физиология</p>
           <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">Все занятия по физиологии</h1>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-[var(--muted)]">
             Семь учебно-методических пособий кафедры разобраны по занятиям: вопросы для самоподготовки,
@@ -302,7 +302,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
               className="group flex h-full flex-col rounded-2xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
             >
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]">
                   <Stethoscope className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
@@ -313,7 +313,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 </div>
               </div>
               <p className="mt-3 line-clamp-3 text-xs leading-5 text-[var(--muted)]">{item.subtitle}</p>
-              <div className="mt-auto flex items-center justify-between pt-4 text-xs font-semibold text-indigo-600">
+              <div className="mt-auto flex items-center justify-between pt-4 text-xs font-semibold text-[var(--primary)]">
                 <span>Открыть занятия</span>
                 <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
               </div>
@@ -333,7 +333,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 rel="noreferrer"
                 className="flex items-center gap-3 rounded-xl border bg-[var(--surface-muted)] p-3 text-sm transition hover:border-indigo-300 hover:bg-white"
               >
-                <Download className="h-4 w-4 shrink-0 text-indigo-500" />
+                <Download className="h-4 w-4 shrink-0 text-[var(--primary)]" />
                 <span className="min-w-0">
                   <span className="block font-semibold leading-snug text-[var(--text)]">{item.title}</span>
                   <span className="block truncate text-xs text-[var(--muted)]">{downloadName(item.source_url)}</span>
@@ -349,7 +349,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
   if (loading && !manual) {
     return (
       <div className="card flex items-center gap-3 p-6 text-sm text-[var(--muted)]">
-        <Loader2 className="h-5 w-5 animate-spin text-indigo-500" /> Загружаем раздел…
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" /> Загружаем раздел…
       </div>
     );
   }
@@ -373,13 +373,13 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
         <button
           type="button"
           onClick={() => setView({ kind: "manual", slug: manual.slug })}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> {manual.title}
         </button>
 
         <header className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-5 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">Итоговое занятие · коллоквиум</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Итоговое занятие · коллоквиум</p>
           <h1 className="mt-1 text-xl font-extrabold leading-snug text-[var(--text)] sm:text-2xl">{finalLesson.title}</h1>
           <p className="mt-2 text-xs text-[var(--muted)]">{manual.title}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -401,7 +401,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
         <section className="card p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-solid)] text-[var(--on-primary)]">
                 <GraduationCap className="h-5 w-5" />
               </span>
               <div className="min-w-0">
@@ -421,7 +421,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                   questions: shuffleQuestions(collectTestQuestions(manual)),
                 })
               }
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2.5 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Play className="h-4 w-4" /> Пройти тест
             </button>
@@ -434,7 +434,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <ol className="space-y-2.5">
               {finalLesson.questions.map((question, position) => (
                 <li key={position} className="flex gap-3 rounded-xl border bg-slate-50/60 p-3 text-sm leading-6 text-[var(--text)]">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-indigo-600 shadow-sm">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[var(--primary)] shadow-sm">
                     {position + 1}
                   </span>
                   <span className="min-w-0 flex-1"><StudyItem item={question} /></span>
@@ -449,7 +449,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <h2 className="text-lg font-bold">Ситуационные задачи</h2>
             {finalLesson.situational.map((task, position) => (
               <article key={position} className="rounded-xl border bg-white p-4 text-sm leading-6 text-[var(--text)]">
-                <span className="mb-1 block text-xs font-bold text-indigo-500">Задача {position + 1}</span>
+                <span className="mb-1 block text-xs font-bold text-[var(--primary)]">Задача {position + 1}</span>
                 <StudyItem item={task} />
               </article>
             ))}
@@ -511,13 +511,13 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             goTo({ kind: "manual", slug: manual.slug });
             setTab("questions");
           }}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" /> {manual.title}
         </button>
 
         <header className="rounded-2xl border bg-white p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wide text-indigo-500">Занятие {lessonOrder}</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--primary)]">Занятие {lessonOrder}</p>
           <h1 className="mt-1 text-xl font-extrabold leading-snug text-[var(--text)] sm:text-2xl">{lesson.title}</h1>
           <p className="mt-2 text-xs text-[var(--muted)]">{sectionTitle}</p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -552,7 +552,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <a
               key={item.href}
               href={item.href}
-              className="shrink-0 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-indigo-300 hover:text-indigo-600"
+              className="shrink-0 rounded-xl border border-[var(--border)] bg-white px-3.5 py-2 text-sm font-semibold text-[var(--text)] transition hover:border-indigo-300 hover:text-[var(--primary)]"
             >
               {item.label}
             </a>
@@ -566,7 +566,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">Лекция по теме занятия</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Лекция по теме занятия</p>
                   <p className="mt-1 text-sm font-semibold leading-6 text-[var(--text)]">{lessonLecture.title}</p>
                   <p className="mt-1 text-xs text-[var(--muted)]">
                     {Math.max(1, Math.round((Number(lessonLecture.body_chars) || String(lessonLecture.body_markdown || "").length) / 1000))} тыс. знаков · мини-тесты для закрепления внутри
@@ -575,7 +575,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 <button
                   type="button"
                   onClick={() => void openLecture(lessonLecture, lesson.id)}
-                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2.5 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]"
                 >
                   <BookOpen className="h-4 w-4" /> Читать лекцию
                 </button>
@@ -611,7 +611,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                 <button
                   type="button"
                   onClick={() => setGroup({ ...item, questions })}
-                  className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]"
                 >
                   <Play className="h-4 w-4" /> Начать
                 </button>
@@ -640,7 +640,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
           {lesson.situational.length ? (
             lesson.situational.map((task, position) => (
               <article key={position} className="rounded-xl border bg-white p-4 text-sm leading-6 text-[var(--text)]">
-                <span className="mb-1 block text-xs font-bold text-indigo-500">Задача {position + 1}</span>
+                <span className="mb-1 block text-xs font-bold text-[var(--primary)]">Задача {position + 1}</span>
                 <StudyItem item={task} />
               </article>
             ))
@@ -662,7 +662,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
               <ol className="mt-3 space-y-2.5">
                 {lesson.questions.map((question, position) => (
                   <li key={position} className="flex gap-3 rounded-xl border bg-slate-50/60 p-3 text-sm leading-6 text-[var(--text)]">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-indigo-600 shadow-sm">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-xs font-bold text-[var(--primary)] shadow-sm">
                       {position + 1}
                     </span>
                     <span className="min-w-0 flex-1"><StudyItem item={question} /></span>
@@ -722,13 +722,13 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
       <button
         type="button"
         onClick={() => setView({ kind: "hub" })}
-        className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--primary)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> Все разделы
       </button>
 
       <header className="rounded-2xl border bg-white p-5 shadow-sm">
-        <p className="text-xs font-bold uppercase tracking-wider text-indigo-500">
+        <p className="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
           {manual.semester} семестр · {manual.year} · {manual.hours} ч.
         </p>
         <h1 className="mt-1 text-2xl font-extrabold text-[var(--text)]">{manual.title}</h1>
@@ -774,7 +774,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                     onClick={() => goTo({ kind: "lesson", lessonId: item.id })}
                     className="flex items-center gap-4 rounded-xl border bg-white p-4 text-left transition hover:border-indigo-300 hover:shadow-sm"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-extrabold text-indigo-600">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-sm font-extrabold text-[var(--primary)]">
                       {manual.lessons.findIndex((entry) => entry.id === item.id) + 1}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -794,7 +794,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                         {lectureByLesson.has(item.id) && (
                           <>
                             <span>·</span>
-                            <span className="font-semibold text-indigo-600">лекция</span>
+                            <span className="font-semibold text-[var(--primary)]">лекция</span>
                           </>
                         )}
                       </span>
@@ -815,11 +815,11 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
         <section className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50 p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 items-start gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-solid)] text-[var(--on-primary)]">
                 <GraduationCap className="h-5 w-5" />
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-500">Итоговое занятие · коллоквиум</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Итоговое занятие · коллоквиум</p>
                 <h2 className="mt-1 text-lg font-bold leading-snug text-[var(--text)]">{finalLesson.title}</h2>
                 <p className="mt-1 text-xs leading-5 text-[var(--muted)]">
                   Все тесты методички вперемешку, контрольные вопросы, ситуационные и практические задания.
@@ -829,7 +829,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
             <button
               type="button"
               onClick={() => goTo({ kind: "final" })}
-              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700"
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2.5 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]"
             >
               Открыть <ChevronRight className="h-4 w-4" />
             </button>
@@ -851,7 +851,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
       {manual.banks.length > 0 && (
         <section className="card space-y-4 p-5">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-indigo-500" />
+            <BookOpen className="h-5 w-5 text-[var(--primary)]" />
             <h2 className="text-lg font-bold">{manual.banks.length > 1 ? "Тесты по разделам" : "Тесты раздела"}</h2>
           </div>
           <p className="text-sm text-[var(--muted)]">
@@ -863,7 +863,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
               <article key={bank.title} className="rounded-2xl border border-[var(--border)] bg-slate-50/60 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-solid)] text-sm font-extrabold text-[var(--on-primary)]">
                       {bankIndex + 1}
                     </span>
                     <div className="min-w-0">
@@ -877,7 +877,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                   <button
                     type="button"
                     onClick={() => setGroup(bank)}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-bold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]"
                   >
                     <Play className="h-4 w-4" /> Пройти весь раздел
                   </button>
@@ -902,7 +902,7 @@ export default function PhysiologyPractice({ backHref, backLabel }: { backHref?:
                               {plural(questions.length, "вопрос", "вопроса", "вопросов")} · вопросы {subsection.from}–{subsection.to}
                             </span>
                           </span>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-[var(--muted)] group-hover:text-indigo-500" />
+                          <ChevronRight className="h-4 w-4 shrink-0 text-[var(--muted)] group-hover:text-[var(--primary)]" />
                         </button>
                       );
                     })}

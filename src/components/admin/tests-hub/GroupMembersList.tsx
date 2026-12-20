@@ -57,7 +57,7 @@ export function GroupMembersList({ id, list, membersBusy, activeGroups, onMove, 
           placeholder="email студента"
           className="min-w-0 flex-1 rounded-xl border px-2 py-1 text-xs"
         />
-        <button className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-2 py-1 text-xs font-semibold text-white hover:bg-indigo-700">
+        <button className="inline-flex items-center gap-1 rounded-xl bg-[var(--primary-solid)] px-2 py-1 text-xs font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]">
           <UserPlus className="h-3.5 w-3.5" />Добавить
         </button>
       </form>

@@ -82,7 +82,7 @@ export default function StudyItem({ item }: { item: PhysiologyItem }) {
               type="button"
               onClick={() => void check()}
               disabled={busy || !draft.trim()}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-3 py-1.5 text-xs font-bold text-[var(--on-primary)] disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {busy ? "Проверяем по смыслу" : "Проверить ответ"}
@@ -112,7 +112,7 @@ export default function StudyItem({ item }: { item: PhysiologyItem }) {
 
       {answer && (
         <details className="mt-2 rounded-xl border border-[var(--border)] bg-white p-3">
-          <summary className="cursor-pointer text-xs font-bold text-indigo-700">Показать разбор</summary>
+          <summary className="cursor-pointer text-xs font-bold text-[var(--primary)]">Показать разбор</summary>
           {restored && (
             <p className="mt-2 text-[11px] leading-5 text-[var(--muted)]">
               В методичке ответ для этой задачи стоял у другого задания — разбор подобран по смежному
@@ -127,7 +127,7 @@ export default function StudyItem({ item }: { item: PhysiologyItem }) {
           )}
           {answer.answer && (
             <div className="mt-3">
-              <div className="text-[11px] font-extrabold uppercase tracking-wide text-indigo-700">Разбор</div>
+              <div className="text-[11px] font-extrabold uppercase tracking-wide text-[var(--primary)]">Разбор</div>
               <div className="mt-1 space-y-2 text-sm leading-6 text-[var(--text)]">
                 {answer.answer.split(/\n{2,}/).map((paragraph, index) => (
                   <PracticeBodyBlock key={index} text={paragraph} />

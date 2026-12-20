@@ -102,7 +102,7 @@ export function DiagnosticumSetsAdmin() {
           type="button"
           onClick={() => void save()}
           disabled={busy || !items.length}
-          className="rounded-xl bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="rounded-xl bg-[var(--primary-solid)] px-3 py-1.5 text-sm font-semibold text-[var(--on-primary)] disabled:opacity-50"
         >
           {busy ? "Сохраняю…" : "Сохранить"}
         </button>

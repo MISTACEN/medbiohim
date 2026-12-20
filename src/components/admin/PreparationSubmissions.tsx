@@ -133,7 +133,7 @@ export function PreparationSubmissions() {
               aria-pressed={status === tab.id}
               className={
                 "rounded-xl px-3 py-1.5 text-sm font-semibold " +
-                (status === tab.id ? "bg-indigo-50 text-indigo-700" : "text-[var(--muted)]")
+                (status === tab.id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "text-[var(--muted)]")
               }
             >
               {tab.label}
@@ -203,7 +203,7 @@ export function PreparationSubmissions() {
                             type="button"
                             onClick={() => void reject(item)}
                             disabled={busyId === item.id}
-                            className="rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-40"
+                            className="rounded-xl bg-[var(--danger-solid)] px-3 py-2 text-sm font-semibold text-[var(--on-primary)] disabled:opacity-40"
                           >
                             Отклонить
                           </button>
@@ -279,7 +279,7 @@ export function PreparationSubmissions() {
                 ) : item.published_card_id ? (
                   <Link
                     href={`/subjects/histology?tab=trainer&card=${encodeURIComponent(item.published_card_id)}`}
-                    className="text-sm font-semibold text-indigo-600"
+                    className="text-sm font-semibold text-[var(--primary)]"
                   >
                     Открыть карточку в атласе →
                   </Link>

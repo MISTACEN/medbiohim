@@ -98,7 +98,7 @@ export function SrsImagesPanel() {
               <div key={card.id} className="card space-y-3 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <span className="badge inline-block mb-1 text-xs font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded">
+                    <span className="badge inline-block mb-1 text-xs font-semibold bg-[var(--primary-soft)] text-[var(--primary)] px-2 py-0.5 rounded">
                       {card.subject_slug || "общая"} {card.topic ? `· ${card.topic}` : ""}
                     </span>
                     <h3 className="text-sm font-bold text-[var(--text)]">{card.front}</h3>
@@ -135,7 +135,7 @@ export function SrsImagesPanel() {
                         </span>
                         {busyId === card.id ? (
                           <div className="absolute inset-0 bg-white/70 flex items-center justify-center rounded-xl">
-                            <Loader2 className="h-5 w-5 animate-spin text-indigo-600" />
+                            <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" />
                           </div>
                         ) : null}
                       </button>

@@ -303,7 +303,7 @@ export function TrainerCardEditor() {
         <button
           type="button"
           onClick={() => { setCreateOpen((open) => !open); setError(""); setMessage(""); }}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary-solid)] px-3 py-2 text-sm font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)]"
         >
           {createOpen ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
           {createOpen ? "Свернуть" : "Создать препарат"}
@@ -342,7 +342,7 @@ export function TrainerCardEditor() {
               ref={createFileRef}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/gif"
-              className="block w-full text-xs file:mr-2 file:rounded-xl file:border-0 file:bg-indigo-600 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              className="block w-full text-xs file:mr-2 file:rounded-xl file:border-0 file:bg-[var(--primary-solid)] file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-[var(--on-primary)]"
             />
             <input
               value={createDraft.external_url}
@@ -366,7 +366,7 @@ export function TrainerCardEditor() {
               type="button"
               disabled={busy}
               onClick={() => void createCard()}
-              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[var(--primary-solid)] px-3 py-2 text-sm font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)] disabled:opacity-60"
             >
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Создать и опубликовать
@@ -393,7 +393,7 @@ export function TrainerCardEditor() {
               onClick={() => void open(item.id)}
               className={
                 "block w-full rounded-xl px-2 py-1.5 text-left text-sm " +
-                (card?.id === item.id ? "bg-indigo-50 font-semibold text-indigo-800" : "text-[var(--text)] hover:bg-[var(--surface-muted)]")
+                (card?.id === item.id ? "bg-[var(--primary-soft)] font-semibold text-[var(--primary)]" : "text-[var(--text)] hover:bg-[var(--surface-muted)]")
               }
             >
               {item.name || item.id}
@@ -467,7 +467,7 @@ export function TrainerCardEditor() {
                     "Карточка сохранена",
                   )
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-semibold text-[var(--on-primary)] hover:bg-[var(--primary-solid-hover)] disabled:opacity-60"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
                 Сохранить карточку

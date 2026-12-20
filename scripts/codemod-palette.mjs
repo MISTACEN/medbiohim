@@ -111,6 +111,38 @@ function suggest(token) {
     return { suggestion: null, status: "manual-review", reason: "opacity-модификатор: не авто-замена, см. комментарий к токенам" };
   }
 
+  const isBrandBlue = family === "indigo" || family === "blue" || family === "sky";
+  const hasHover = prefix.includes("hover:");
+
+  // R2: сплошная бренд-заливка bg-{indigo,blue,sky}-{500,600,700} -> --primary-solid
+  // (проверяется раньше R1/статусной ветки, иначе bg-indigo-600 уедет в --primary-soft).
+  if (isBg && isBrandBlue && (shade === 500 || shade === 600 || shade === 700)) {
+    return {
+      suggestion: bang + (hasHover ? "bg-[var(--primary-solid-hover)]" : "bg-[var(--primary-solid)]"),
+      status: "proposed",
+      reason: hasHover ? "R2: сплошная бренд-заливка (hover) -> --primary-solid-hover" : "R2: сплошная бренд-заливка -> --primary-solid",
+    };
+  }
+
+  // R3: сплошная статусная красно-заливка bg-{red,rose}-{500,600,700} -> --danger-solid(-hover).
+  if (isBg && (family === "red" || family === "rose") && (shade === 500 || shade === 600 || shade === 700)) {
+    return {
+      suggestion: bang + (hasHover ? "bg-[var(--danger-solid-hover)]" : "bg-[var(--danger-solid)]"),
+      status: "proposed",
+      reason: hasHover ? "R3: сплошная danger-заливка (hover) -> --danger-solid-hover" : "R3: сплошная danger-заливка -> --danger-solid",
+    };
+  }
+
+  // R1: брендовый текст (все оттенки) -> --primary; мягкий брендовый фон (<=300) -> --primary-soft.
+  if (isBrandBlue) {
+    if (isText) {
+      return { suggestion: bang + "text-[var(--primary)]", status: "proposed", reason: "R1: брендовый текст -> --primary" };
+    }
+    if (isBg && shade <= 300) {
+      return { suggestion: bang + "bg-[var(--primary-soft)]", status: "proposed", reason: "R1: мягкий брендовый фон -> --primary-soft" };
+    }
+  }
+
   // Нейтральный текст: тёмные оттенки (>=700) -> --text, остальные -> --muted.
   if (isText && isNetural && shade >= 700) {
     return { suggestion: bang + "text-[var(--text)]", status: "proposed", reason: "neutral text, shade>=700 -> --text" };
@@ -168,6 +200,8 @@ const args = process.argv.slice(2);
 const applyMode = args.includes("--apply");
 const jsonPathIdx = args.indexOf("--json");
 const jsonPath = jsonPathIdx !== -1 ? args[jsonPathIdx + 1] : null;
+const onlyIdx = args.indexOf("--only");
+const onlyScopes = onlyIdx !== -1 && args[onlyIdx + 1] ? args[onlyIdx + 1].split(",").map((s) => s.trim()).filter(Boolean) : [];
 
 const files = walk(SRC);
 const perFile = [];
@@ -249,5 +283,32 @@ if (jsonPath) {
 }
 
 if (applyMode) {
-  console.log("\n--apply нужен явного подтверждения в брифе; отмена — ничего не записано.");
+  // --apply: заменяем только proposed-хиты; строки с ${}/interpolate (dynamic) пропускаем;
+  // --only <prefix,...> ограничивает область (rel-пути src/**).
+  let filesChanged = 0;
+  let appliedReplacements = 0;
+  for (const file of files) {
+    const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+    if (onlyScopes.length && !onlyScopes.some((s) => rel.startsWith(s))) continue;
+    const text = fs.readFileSync(file, "utf8");
+    const lines = text.split("\n");
+    let changed = false;
+    const newLines = lines.map((line) => {
+      if (line.includes("${") || line.includes("interpolate")) return line; // dynamic: не трогаем
+      const re = new RegExp(RAW_CLASS_RE.source, "g");
+      const next = line.replace(re, (matched) => {
+        const mapping = buildMapping(matched);
+        if (mapping.status !== "proposed" || !mapping.suggestion) return matched;
+        appliedReplacements++;
+        return mapping.suggestion;
+      });
+      if (next !== line) changed = true;
+      return next;
+    });
+    if (changed) {
+      fs.writeFileSync(file, newLines.join("\n"));
+      filesChanged++;
+    }
+  }
+  console.log(`\n--apply: заменено ${appliedReplacements} в ${filesChanged} файлах${onlyScopes.length ? `; область: ${onlyScopes.join(", ")}` : ""}`);
 }

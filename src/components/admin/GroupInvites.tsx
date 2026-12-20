@@ -64,7 +64,7 @@ export function GroupInvites({ groupId }: { groupId: string }) {
     <section className="card space-y-3 p-4" aria-label="Инвайт-ссылки">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 font-bold">
-          <Link2 className="h-5 w-5 text-indigo-600" /> Инвайт-ссылки
+          <Link2 className="h-5 w-5 text-[var(--primary)]" /> Инвайт-ссылки
         </h2>
         <button type="button" disabled={busy} onClick={() => void create()} className="btn-secondary inline-flex items-center gap-1 text-xs">
           {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Plus className="h-3.5 w-3.5" />}
@@ -74,7 +74,7 @@ export function GroupInvites({ groupId }: { groupId: string }) {
       <p className="text-xs text-[var(--muted)]">
         Студент открывает ссылку и подаёт заявку; подтверждает её староста группы в «Кабинете старосты».
       </p>
-      {note && <div className="rounded-xl bg-indigo-50 px-3 py-2 text-sm text-indigo-700">{note}</div>}
+      {note && <div className="rounded-xl bg-[var(--primary-soft)] px-3 py-2 text-sm text-[var(--primary)]">{note}</div>}
       {!loaded && (
         <div className="flex items-center gap-2 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загрузка…

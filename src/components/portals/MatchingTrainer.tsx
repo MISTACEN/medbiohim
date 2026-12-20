@@ -106,7 +106,7 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
                     else if (oi === pick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
                     else cls = "border-[var(--border)] opacity-60";
                   } else if (pick === oi) {
-                    cls = "border-indigo-400 bg-indigo-50";
+                    cls = "border-indigo-400 bg-[var(--primary-soft)]";
                   }
                   return (
                     <button
@@ -148,7 +148,7 @@ function ExamView({ test }: { test: PortalMatchingTest }) {
             type="button"
             disabled={answered < questions.length}
             onClick={() => setChecked(true)}
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-500 disabled:opacity-40"
+            className="rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-bold text-[var(--on-primary)] transition hover:bg-[var(--primary-solid-hover)] disabled:opacity-40"
           >
             Проверить
           </button>
@@ -330,7 +330,7 @@ export default function MatchingTrainer() {
     <div className="space-y-4">
       <section className="card p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <Table2 className="size-5 text-indigo-500" /> {bank.subject}
+          <Table2 className="size-5 text-[var(--primary)]" /> {bank.subject}
         </h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
           Выберите колонку, которую хотите проверить: её ячейки скроются, а клик по ним откроет ответ. Или пройдите экзамен с вариантами.
@@ -341,7 +341,7 @@ export default function MatchingTrainer() {
             onClick={() => setMode("table")}
             className={
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (mode === "table" ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+              (mode === "table" ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             <Table2 className="size-3.5" /> Таблица
@@ -351,7 +351,7 @@ export default function MatchingTrainer() {
             onClick={() => setMode("exam")}
             className={
               "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (mode === "exam" ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+              (mode === "exam" ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             <GraduationCap className="size-3.5" /> Экзамен
@@ -362,7 +362,7 @@ export default function MatchingTrainer() {
               onClick={() => setMode("kr")}
               className={
                 "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (mode === "kr" ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+                (mode === "kr" ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               <ListChecks className="size-3.5" /> Контрольная · {test.quiz?.length}
@@ -377,7 +377,7 @@ export default function MatchingTrainer() {
               onClick={() => setTestId(t.id)}
               className={
                 "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (testId === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+                (testId === t.id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               {t.title}
@@ -437,7 +437,7 @@ export default function MatchingTrainer() {
                       <button
                         type="button"
                         onClick={() => hideAllExcept(c.key)}
-                        className="hover:text-indigo-600"
+                        className="hover:text-[var(--primary)]"
                         title="Скрыть остальные колонки"
                       >
                         {c.label}

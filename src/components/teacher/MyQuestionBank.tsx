@@ -147,14 +147,14 @@ export function MyQuestionBank() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <HelpCircle className="h-5 w-5 text-indigo-600" /> Личный банк вопросов
+          <HelpCircle className="h-5 w-5 text-[var(--primary)]" /> Личный банк вопросов
         </h2>
         <button type="button" onClick={() => setDraft({ ...EMPTY })} className="btn-secondary inline-flex items-center gap-1">
           <Plus className="h-4 w-4" /> Новый вопрос
         </button>
       </div>
 
-      {note && <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800">{note}</div>}
+      {note && <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       {loading && (
         <div className="flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
@@ -175,7 +175,7 @@ export function MyQuestionBank() {
                 <div className="min-w-0 flex-1">
                   <div className="mb-1 flex flex-wrap gap-1.5 text-xs">
                     <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--text)]">{KIND_LABEL[question.kind] || question.kind}</span>
-                    {question.topic && <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">{question.topic}</span>}
+                    {question.topic && <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">{question.topic}</span>}
                     {question.subject_slug && <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--muted)]">{question.subject_slug}</span>}
                   </div>
                   <ChemRichText text={question.text} className="font-medium" />
@@ -291,7 +291,7 @@ export function MyQuestionBank() {
                 <button
                   type="button"
                   onClick={() => setDraft({ ...draft, options: [...draft.options, ""] })}
-                  className="text-sm font-semibold text-indigo-600 hover:underline"
+                  className="text-sm font-semibold text-[var(--primary)] hover:underline"
                 >
                   + Добавить вариант
                 </button>

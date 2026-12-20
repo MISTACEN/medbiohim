@@ -34,7 +34,7 @@ export function WorkshopPanel() {
           <h1 className="page-title">Мастерская: модерация</h1>
           <p className="page-subtitle">Очередь публикаций, жалобы и режим публикации</p>
         </div>
-        <Link href="/workshop" className="text-sm font-semibold text-indigo-600">Открыть мастерскую →</Link>
+        <Link href="/workshop" className="text-sm font-semibold text-[var(--primary)]">Открыть мастерскую →</Link>
       </header>
 
       {note && <div className="rounded-xl bg-[var(--status-ok-bg)] p-3 text-sm text-[var(--status-ok-fg)]">{note}</div>}

@@ -23,7 +23,7 @@ export function PreviewQuestionCard({ view }: { view: TeacherPreviewView }) {
   return (
     <div className="card space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl bg-indigo-600 px-2 text-sm font-extrabold text-white">
+        <span className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl bg-[var(--primary-solid)] px-2 text-sm font-extrabold text-[var(--on-primary)]">
           {String(view.idx + 1).padStart(2, "0")}
         </span>
         <div>

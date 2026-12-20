@@ -31,7 +31,7 @@ export function AccessPanel() {
     <div className="space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Lock className="h-6 w-6 text-indigo-600" /> Доступы к разделам
+          <Lock className="h-6 w-6 text-[var(--primary)]" /> Доступы к разделам
         </h1>
         <p className="page-subtitle">
           Раздел открыт всем (open) или только выданным разрешениям (restricted). Запрет сильнее
@@ -45,7 +45,7 @@ export function AccessPanel() {
         </div>
       )}
       {noteMsg && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800">{noteMsg}</div>
+        <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{noteMsg}</div>
       )}
 
       <AccessModulesList

@@ -23,7 +23,7 @@ export default function PracticalCard({
       </Heading>
       {work.protocol && (
         <details className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-3">
-          <summary className="cursor-pointer text-xs font-bold text-indigo-700">Протокол и вывод</summary>
+          <summary className="cursor-pointer text-xs font-bold text-[var(--primary)]">Протокол и вывод</summary>
           {work.short && (
             <p className="mt-2 text-xs font-semibold text-[var(--status-ok-fg)]">{work.short}</p>
           )}

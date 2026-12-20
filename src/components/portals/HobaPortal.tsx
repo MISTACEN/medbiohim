@@ -147,7 +147,7 @@ export default function HobaPortal() {
                 }}
                 className={
                   "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                  (mode === id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+                  (mode === id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
                 }
               >
                 <IconC className="size-3.5" /> {label}
@@ -190,7 +190,7 @@ export default function HobaPortal() {
             <button
               type="button"
               onClick={() => setTopic("")}
-              className={"rounded-full px-2.5 py-1 text-xs font-semibold " + (!topic ? "bg-indigo-100 text-indigo-700" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")}
+              className={"rounded-full px-2.5 py-1 text-xs font-semibold " + (!topic ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")}
             >
               Все темы
             </button>
@@ -201,7 +201,7 @@ export default function HobaPortal() {
                 onClick={() => setTopic(t === topic ? "" : t)}
                 className={
                   "rounded-full px-2.5 py-1 text-xs font-semibold " +
-                  (topic === t ? "bg-indigo-100 text-indigo-700" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+                  (topic === t ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "text-[var(--muted)] hover:bg-[var(--surface-muted)]")
                 }
               >
                 {t}
@@ -275,7 +275,7 @@ export default function HobaPortal() {
                   {isTask && item.formulas?.length ? (
                     <div className="flex flex-wrap gap-1.5">
                       {item.formulas.map((f: string, i: number) => (
-                        <code key={i} className="rounded bg-white px-2 py-0.5 text-xs text-indigo-700 border">{f}</code>
+                        <code key={i} className="rounded bg-white px-2 py-0.5 text-xs text-[var(--primary)] border">{f}</code>
                       ))}
                     </div>
                   ) : null}

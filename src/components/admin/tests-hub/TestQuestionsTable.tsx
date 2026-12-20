@@ -41,7 +41,7 @@ export function TestQuestionsTable({ page }: { page: TestQuestionsController }) 
           <button
             type="button"
             aria-label="Изменить вопрос"
-            className="rounded-xl bg-indigo-50 p-2 text-indigo-700"
+            className="rounded-xl bg-[var(--primary-soft)] p-2 text-[var(--primary)]"
             onClick={() => openEditor(row)}
           >
             <Pencil className="h-4 w-4" />

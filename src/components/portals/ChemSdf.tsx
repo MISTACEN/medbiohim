@@ -36,7 +36,7 @@ function TestsView({ tests }: { tests: PortalSdf["tests"] }) {
             }}
             className={
               "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (testId === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+              (testId === t.id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             {t.title}
@@ -113,7 +113,7 @@ function TicketsView({ tickets }: { tickets: PortalSdf["tickets"] }) {
             onClick={() => setExpanded(t.id)}
             className={
               "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-              (ticket?.id === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+              (ticket?.id === t.id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
             }
           >
             {t.title}
@@ -195,7 +195,7 @@ export default function ChemSdf() {
               onClick={() => setMode(id)}
               className={
                 "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (mode === id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+                (mode === id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               <IconC className="size-3.5" /> {label}

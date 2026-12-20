@@ -25,7 +25,7 @@ export function AdminBreadcrumbs({ items }: { items: Breadcrumb[] }) {
             <li key={`${item.label}-${index}`} className="flex items-center gap-1">
               {index > 0 ? <span aria-hidden="true">/</span> : null}
               {item.href && !last ? (
-                <Link href={item.href} className="hover:text-indigo-600 hover:underline">
+                <Link href={item.href} className="hover:text-[var(--primary)] hover:underline">
                   {item.label}
                 </Link>
               ) : (

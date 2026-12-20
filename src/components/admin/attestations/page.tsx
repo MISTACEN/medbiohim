@@ -21,14 +21,14 @@ export default function AdminAttestationsPage() {
         <button
           type="button"
           onClick={startNew}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-semibold text-[var(--on-primary)] transition hover:bg-[var(--primary-solid-hover)]"
         >
           <FilePlus2 className="h-4 w-4" /> Новая аттестация
         </button>
       </div>
 
       <header>
-        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-indigo-600">
+        <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--primary)]">
           <ClipboardList className="h-4 w-4" /> Конструктор
         </div>
         <h1 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight">Аттестации</h1>
@@ -38,7 +38,7 @@ export default function AdminAttestationsPage() {
       </header>
 
       {draftOffer && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-200 bg-[var(--primary-soft)] px-4 py-3 text-sm text-[var(--primary)]">
           <span className="min-w-0 flex-1">
             Найден несохранённый черновик аттестации от {formatDraftTime(draftOffer.savedAt)}.
           </span>

@@ -39,7 +39,7 @@ export function AdminMissingTools({ onMessage }: Props) {
 
   return <div className="card space-y-5">
     <div><h2 className="text-lg font-semibold">ДЗ, файлы и сообщество</h2><p className="text-sm text-[var(--muted)]">Проверка заданий, загрузка материалов и модерация — без JSON и SQL.</p></div>
-    <div className="flex flex-wrap gap-2">{([['homework','ДЗ и проверка'],['materials','Материалы'],['community','Сообщество']] as const).map(([id,label])=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={section===id?"rounded-full bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white":"rounded-full border px-3 py-1.5 text-xs"}>{label}</button>)}</div>
+    <div className="flex flex-wrap gap-2">{([['homework','ДЗ и проверка'],['materials','Материалы'],['community','Сообщество']] as const).map(([id,label])=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={section===id?"rounded-full bg-[var(--primary-solid)] px-3 py-1.5 text-xs font-semibold text-[var(--on-primary)]":"rounded-full border px-3 py-1.5 text-xs"}>{label}</button>)}</div>
 
     {section==="homework"&&<div className="space-y-4">
       <div className="grid gap-2 md:grid-cols-2">

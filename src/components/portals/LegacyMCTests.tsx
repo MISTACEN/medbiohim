@@ -289,7 +289,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                           else if (isPick) cls = "border-[var(--status-critical-border)] bg-[var(--status-critical-bg)]";
                           else cls = "border-[var(--border)] opacity-70";
                         } else if (isPick) {
-                          cls = "border-indigo-400 bg-indigo-50";
+                          cls = "border-indigo-400 bg-[var(--primary-soft)]";
                         }
                         return (
                           <button
@@ -312,7 +312,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                       <button
                         type="button"
                         onClick={() => setCheckedIds((current) => ({ ...current, [String(q.id)]: true }))}
-                        className="mt-3 rounded-xl border border-indigo-300 px-3 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-50"
+                        className="mt-3 rounded-xl border border-indigo-300 px-3 py-2 text-sm font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)]"
                       >
                         Проверить
                       </button>
@@ -352,7 +352,7 @@ export default function LegacyMCTests({ subjectIds, initialTestId }: { subjectId
                   <button
                     type="button"
                     onClick={checkAll}
-                    className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-500"
+                    className="rounded-xl bg-[var(--primary-solid)] px-4 py-2 text-sm font-bold text-[var(--on-primary)] transition hover:bg-[var(--primary-solid-hover)]"
                   >
                     Проверить отвеченные
                   </button>

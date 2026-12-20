@@ -14,7 +14,7 @@ export function ModerationNotifications({
     <section className="card space-y-2 p-4">
       <div className="flex items-center justify-between">
         <h2 className="font-bold">Уведомления</h2>
-        {notifications.some((item) => !item.read_at) && <button type="button" onClick={onMarkRead} className="text-xs font-semibold text-indigo-600">Прочитать все</button>}
+        {notifications.some((item) => !item.read_at) && <button type="button" onClick={onMarkRead} className="text-xs font-semibold text-[var(--primary)]">Прочитать все</button>}
       </div>
       {notifications.length === 0 ? <p className="rounded-xl border border-dashed border-[var(--border)] p-5 text-center text-sm text-[var(--muted)]">Нет уведомлений.</p> : notifications.map((item) => (
         <article key={item.id} className={"rounded-xl border p-3 text-sm " + (item.read_at ? "border-[var(--border)]" : "border-indigo-200 bg-indigo-50/40")}>

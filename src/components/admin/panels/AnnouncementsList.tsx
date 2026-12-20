@@ -64,12 +64,12 @@ export function AnnouncementsList({
             ) : (
               <>
                 <b className="flex items-center gap-2">
-                  {a.pinned && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-600">Закреплено</span>}
+                  {a.pinned && <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold uppercase text-[var(--primary)]">Закреплено</span>}
                   {a.title}
                 </b>
                 <p className="mt-1 whitespace-pre-wrap text-sm text-[var(--muted)]">{a.body}</p>
                 <div className="mt-1 flex gap-3 text-xs">
-                  <button type="button" className="text-indigo-600" onClick={() => onStartEdit(a)}>
+                  <button type="button" className="text-[var(--primary)]" onClick={() => onStartEdit(a)}>
                     Изменить
                   </button>
                   <button type="button" className="text-[var(--muted)]" disabled={busy === "pin-" + a.id} onClick={() => onTogglePinned(a)}>

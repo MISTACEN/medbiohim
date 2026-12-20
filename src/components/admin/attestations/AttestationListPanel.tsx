@@ -38,7 +38,7 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
             <span className={`h-2 w-2 shrink-0 rounded-full ${item.is_published ? "bg-[var(--status-ok-fg)]" : "bg-[var(--status-warn-fg)]"}`} />
             <div className="min-w-0 flex-1">
               <button type="button" onClick={() => void openExisting(item)} className="block text-left">
-                <span className="block text-sm font-semibold text-[var(--text)] hover:text-indigo-600">{item.title}</span>
+                <span className="block text-sm font-semibold text-[var(--text)] hover:text-[var(--primary)]">{item.title}</span>
                 <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
                   {ATTESTATION_TYPE_LABELS[item.type]} · {item.subject_name || item.subject_slug} · {item.stages_count} этап(ов) ·{" "}
                   {item.items_count} материал(ов) · {item.is_published ? "опубликовано" : "черновик"}
@@ -48,7 +48,7 @@ export function AttestationListPanel({ editor }: { editor: AttestationEditorStat
             <div className="flex items-center gap-1">
               <Link
                 href={`/subjects/${item.subject_slug}/attestations/${item.slug}`}
-                className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-[var(--muted)] hover:text-indigo-600"
+                className="grid h-11 w-11 place-items-center rounded-xl border border-[var(--border)] text-[var(--muted)] hover:text-[var(--primary)]"
                 aria-label={`Открыть «${item.title}»`}
               >
                 <Eye className="h-4 w-4" aria-hidden="true" />

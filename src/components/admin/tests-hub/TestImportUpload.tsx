@@ -12,7 +12,7 @@ export function TestImportUpload({ page }: { page: TestImportController }) {
   return (
     <main className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
       <header>
-        <Link href="/admin" className="text-sm text-indigo-600">← Админ</Link>
+        <Link href="/admin" className="text-sm text-[var(--primary)]">← Админ</Link>
         <h1 className="mt-1 page-title flex items-center gap-2">
           <FileText className="h-6 w-6" />
           Импорт теста из документа
@@ -31,7 +31,7 @@ export function TestImportUpload({ page }: { page: TestImportController }) {
           onDrop={onDrop}
           className="card border-2 border-dashed border-indigo-200 bg-indigo-50/50 p-12 text-center hover:border-indigo-300 transition-colors"
         >
-          <Upload className="mx-auto mb-4 h-16 w-16 text-indigo-400" />
+          <Upload className="mx-auto mb-4 h-16 w-16 text-[var(--primary)]" />
           <h3 className="text-lg font-semibold text-[var(--text)]">Загрузить тест из DOCX</h3>
           <p className="mt-2 text-sm text-[var(--muted)]">
             Перетащите файл сюда или нажмите кнопку ниже

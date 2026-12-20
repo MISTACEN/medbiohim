@@ -163,7 +163,7 @@ export function MaterialsPanel({ onMessage }: Props) {
                   />
                   <button
                     type="button"
-                    className="rounded bg-blue-600 px-2 py-1 text-xs text-white"
+                    className="rounded bg-[var(--primary-solid)] px-2 py-1 text-xs text-[var(--on-primary)]"
                     onClick={async () => {
                       if (!editingTitle.trim()) return onMessage?.("Укажите название", true);
                       await patch(id, { title: editingTitle.trim() }, "Название сохранено");

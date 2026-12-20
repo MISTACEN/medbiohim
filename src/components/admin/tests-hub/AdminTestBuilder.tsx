@@ -26,7 +26,7 @@ export function AdminTestBuilder({ page }: { page: AdminTestsController }) {
       <div className="card max-h-[96vh] w-full max-w-6xl overflow-y-auto">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
           <div>
-            <div className="flex items-center gap-2"><CopyPlus className="h-5 w-5 text-indigo-600" /><h2 className="text-xl font-black text-[var(--text)]">Сборщик тестов</h2></div>
+            <div className="flex items-center gap-2"><CopyPlus className="h-5 w-5 text-[var(--primary)]" /><h2 className="text-xl font-black text-[var(--text)]">Сборщик тестов</h2></div>
             <p className="mt-1 text-sm text-[var(--muted)]">Собери один тест или сразу несколько вариантов из выбранного пула вопросов.</p>
           </div>
           <button type="button" className="rounded-xl border bg-white p-2" onClick={() => setBuilderOpen(false)} title="Закрыть"><X className="h-4 w-4" /></button>
@@ -75,7 +75,7 @@ export function AdminTestBuilder({ page }: { page: AdminTestsController }) {
                   const id = String(item.id);
                   const selected = selectedQuestionIds.includes(id);
                   return (
-                    <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition " + (selected ? "border-indigo-300 bg-indigo-50" : "border-[var(--border)] bg-white hover:bg-[var(--surface-muted)]")}>
+                    <label key={id} className={"flex cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm transition " + (selected ? "border-indigo-300 bg-[var(--primary-soft)]" : "border-[var(--border)] bg-white hover:bg-[var(--surface-muted)]")}>
                       <input type="checkbox" checked={selected} onChange={() => toggleQuestion(id)} className="mt-1" />
                       <span className="min-w-0 flex-1"><span className="text-[10px] font-bold uppercase tracking-wide text-[var(--muted)]">#{index + 1} · {String(item.type ?? "question")}</span><span className="mt-1 block leading-5 text-[var(--text)]">{questionText(item)}</span></span>
                     </label>

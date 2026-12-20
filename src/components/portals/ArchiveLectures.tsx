@@ -109,11 +109,11 @@ export default function ArchiveLectures({ setId, sets }: Props) {
     <section className="space-y-4">
       <div className="card p-5">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <BookOpen className="size-5 text-indigo-500" /> {set.subject || "Конспекты"} · конспекты
+          <BookOpen className="size-5 text-[var(--primary)]" /> {set.subject || "Конспекты"} · конспекты
         </h2>
         <p className="mt-1 text-xs text-[var(--muted)]">
           Архивные конспекты по предмету. Задания, прогресс и озвучка — в разделе{" "}
-          <Link href="/lectures" className="font-semibold text-indigo-600 hover:text-indigo-500">
+          <Link href="/lectures" className="font-semibold text-[var(--primary)] hover:text-[var(--primary)]">
             «Лекции»
           </Link>
           .
@@ -148,7 +148,7 @@ export default function ArchiveLectures({ setId, sets }: Props) {
               onClick={() => setActiveId(t.id)}
               className={
                 "rounded-full px-3 py-1.5 text-xs font-bold transition " +
-                (active?.id === t.id ? "bg-indigo-100 text-indigo-700" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
+                (active?.id === t.id ? "bg-[var(--primary-soft)] text-[var(--primary)]" : "bg-[var(--surface-muted)] text-[var(--muted)] hover:bg-[var(--surface-muted)]")
               }
             >
               {t.title.replace(/^Тема \d+\.\s*/, "").replace(/^Лекция \d+:\s*/, "")}

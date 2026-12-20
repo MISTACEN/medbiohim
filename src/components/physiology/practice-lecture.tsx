@@ -41,7 +41,7 @@ export function PracticeLecture({ lecture, onBack }: { lecture: PracticeLectureR
   if (!String(lecture?.body_markdown || "").trim()) {
     return (
       <div className="card flex items-center gap-3 p-6 text-sm text-[var(--muted)]">
-        <Loader2 className="h-5 w-5 animate-spin text-indigo-500" /> Открываем лекцию «{lecture?.title}»…
+        <Loader2 className="h-5 w-5 animate-spin text-[var(--primary)]" /> Открываем лекцию «{lecture?.title}»…
       </div>
     );
   }

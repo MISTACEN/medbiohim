@@ -12,8 +12,8 @@ export function PreviewFinished({ view }: { view: TeacherPreviewView }) {
   const total = view.questions.length;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-        <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">Авторский предпросмотр</p>
+      <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-4">
+        <p className="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Авторский предпросмотр</p>
         <h1 className="page-title">{view.title}</h1>
         <p className="page-subtitle">
           Попытка не создана, статистика не изменилась. Автопроверка: верно {view.stats.correct},

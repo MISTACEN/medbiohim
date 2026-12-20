@@ -223,7 +223,7 @@ export function TestAssignments() {
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-lg font-bold">
-          <CalendarClock className="h-5 w-5 text-indigo-600" /> Назначения тестов
+          <CalendarClock className="h-5 w-5 text-[var(--primary)]" /> Назначения тестов
         </h2>
         <button
           type="button"
@@ -235,7 +235,7 @@ export function TestAssignments() {
         </button>
       </div>
 
-      {note && <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-sm text-indigo-800">{note}</div>}
+      {note && <div className="rounded-xl border border-indigo-200 bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
 
       {loading && (
@@ -259,7 +259,7 @@ export function TestAssignments() {
                 <div>
                   <div className="font-semibold">{item.test_title || "Тест"}</div>
                   <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
-                    <span className="rounded-full bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
+                    <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 font-semibold text-[var(--primary)]">
                       {item.individual ? "персонально" : item.group_name || "группа"}
                     </span>
                     <span className="rounded-full bg-[var(--surface-muted)] px-2 py-0.5 font-semibold text-[var(--text)]">
@@ -435,7 +435,7 @@ export function TestAssignments() {
                 className={
                   "rounded-xl px-3 py-2 text-sm font-semibold " +
                   (studentIds.length
-                    ? "bg-indigo-50 text-indigo-800"
+                    ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                     : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]")
                 }
               >
@@ -466,7 +466,7 @@ export function TestAssignments() {
                     className={
                       "rounded-xl px-3 py-1.5 text-sm font-semibold " +
                       (groupIds.includes(group.id)
-                        ? "bg-indigo-600 text-white shadow-sm"
+                        ? "bg-[var(--primary-solid)] text-[var(--on-primary)] shadow-sm"
                         : "border border-[var(--border)] opacity-80 hover:opacity-100")
                     }
                   >
@@ -479,7 +479,7 @@ export function TestAssignments() {
                 className={
                   "rounded-xl px-3 py-2 text-sm font-semibold " +
                   (groupIds.length
-                    ? "bg-indigo-50 text-indigo-800"
+                    ? "bg-[var(--primary-soft)] text-[var(--primary)]"
                     : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]")
                 }
               >
@@ -508,7 +508,7 @@ export function TestAssignments() {
                     className={
                       "rounded-xl px-3 py-1.5 text-sm font-semibold " +
                       (topicIds.includes(topic.id)
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-[var(--primary-solid)] text-[var(--on-primary)]"
                         : "border border-[var(--border)]")
                     }
                   >

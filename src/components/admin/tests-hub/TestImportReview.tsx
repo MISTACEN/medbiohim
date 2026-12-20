@@ -20,7 +20,7 @@ export function TestImportReview({ page, parsedTest }: Props) {
   return (
     <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
       <header>
-        <Link href="/admin" className="text-sm text-indigo-600">← Админ</Link>
+        <Link href="/admin" className="text-sm text-[var(--primary)]">← Админ</Link>
         <h1 className="mt-1 page-title flex items-center gap-2">
           <CheckCircle2 className="h-6 w-6" />
           Проверка и сохранение теста
@@ -105,7 +105,7 @@ export function TestImportReview({ page, parsedTest }: Props) {
             </button>
           </div>
 
-          <div className="rounded-xl bg-blue-50 p-4 text-xs text-blue-700">
+          <div className="rounded-xl bg-[var(--primary-soft)] p-4 text-xs text-[var(--primary)]">
             <strong>Подсказка:</strong> Вы можете редактировать вопросы и варианты ответов перед сохранением.
           </div>
         </div>
