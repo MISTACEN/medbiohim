@@ -3,10 +3,14 @@
 /**
  * Пакетный редактор подписей ЭМ-карточек.
  *
- * Источник — `public/content/em-captions.json` (28 docx из архива, сверены с
- * банком 1:1). Показывает снимок карточки, что лежит в ней сейчас, что
- * предлагает архив, и пишет изменения только по кнопке. Раньше это делал скрипт
- * `sync-em-captions` из терминала; теперь — в кабинете админа.
+ * Источник — манифест `manifest:em-captions` из `content_collections` через
+ * API (`GET /api/v1/admin/content/em-captions`, маршрут
+ * `workers/api/src/routes/admin-content-extras.ts`). 28 docx из архива,
+ * сверены с банком 1:1. Статика `public/content/em-captions.json` в рантайме
+ * больше не читается (MIGRATE-15). Показывает снимок карточки, что лежит в
+ * ней сейчас, что предлагает архив, и пишет изменения только по кнопке.
+ * Раньше это делал скрипт `sync-em-captions` из терминала; теперь — в
+ * кабинете админа.
  *
  * B-220: до этого на экране были только строки текста — ни снимка, ни полей
  * редактирования, поэтому «поправить подпись» было нельзя, хотя кнопка
@@ -24,8 +28,8 @@ type ManifestRow = { file: string; card_id: string; card_name: string; status: s
 type Manifest = { files: ManifestFile[]; matching: ManifestRow[] };
 
 /**
- * MIGRATE-5: манифест из БД (GET /admin/content/em-captions → site_content),
- * статика — только запасной путь, пока строка в site_content не заведена.
+ * MIGRATE-15: манифест только из API (GET /admin/content/em-captions →
+ * content_collections, ключ manifest:em-captions), без статического fallback.
  */
 async function loadCaptionsManifest(): Promise<Manifest> {
   const res = await adminContentManifest("em-captions");
@@ -220,7 +224,7 @@ export function EmCaptionsBulk() {
 
       {!rows.length ? (
         <p className="rounded-xl border border-dashed px-3 py-4 text-sm text-[var(--muted)]">
-          В манифесте нет карточек, сверенных с банком: проверьте `public/content/em-captions.json`.
+          В манифесте нет карточек, сверенных с банком: проверьте коллекцию `manifest:em-captions` (импорт — `node tools/content/import_collections.mjs`).
         </p>
       ) : (
         <ul className="space-y-2">

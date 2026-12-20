@@ -36,6 +36,9 @@ describe("здоровье системы проверяет независим�
     await waitFor(() => expect(started.length).toBe(6));
     // каждый узел запрошен ровно один раз
     expect(new Set(started).size).toBe(6);
+    // MIGRATE-15: манифест — через API, статика /content/** не запрашивается.
+    expect(started).toContain("/api/v1/admin/content/em-captions");
+    expect(started.every((url) => url.startsWith("/api/v1/"))).toBe(true);
 
     release();
     await waitFor(() => expect(screen.getByText("Диагностикум подключён")).toBeInTheDocument());

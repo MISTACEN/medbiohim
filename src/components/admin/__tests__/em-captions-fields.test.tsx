@@ -7,6 +7,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
+  adminContentManifest: vi.fn(),
   adminGetTrainerCard: vi.fn(),
   adminUpdateTrainerCard: vi.fn(),
   getTrainerImageUrl: vi.fn(),
@@ -14,6 +15,7 @@ const api = vi.hoisted(() => ({
 
 vi.mock("@/lib/api", () => ({ getTrainerImageUrl: api.getTrainerImageUrl }));
 vi.mock("@/lib/api/admin", () => ({
+  adminContentManifest: api.adminContentManifest,
   adminGetTrainerCard: api.adminGetTrainerCard,
   adminUpdateTrainerCard: api.adminUpdateTrainerCard,
 }));
@@ -26,21 +28,18 @@ const manifest = {
   matching: [{ file: "Апоптоз.docx", card_id: "feed-em-1", card_name: "Апоптоз", status: "confirmed" }],
 };
 
+const fetchMock = vi.fn();
 beforeEach(() => {
+  fetchMock.mockReset();
+  api.adminContentManifest.mockReset().mockResolvedValue({ ok: true, data: { payload: manifest } });
   api.adminGetTrainerCard.mockReset().mockResolvedValue({
     ok: true,
     data: { item: { preparation: { captions: ["Ядро сморщено"] } } },
   });
   api.adminUpdateTrainerCard.mockReset().mockResolvedValue({ ok: true, data: {} });
   api.getTrainerImageUrl.mockReset().mockResolvedValue("https://img.test/em-1.jpg");
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(() =>
-      Promise.resolve(
-        new Response(JSON.stringify(manifest), { status: 200, headers: { "content-type": "application/json" } }),
-      ),
-    ),
-  );
+  // MIGRATE-15: статика /content/** больше не запрашивается — любой fetch был бы регрессом.
+  vi.stubGlobal("fetch", fetchMock);
 });
 
 describe("подписи электронограмм: экран, снимок и правка (B-220/B-221/B-193)", () => {
@@ -54,6 +53,8 @@ describe("подписи электронограмм: экран, снимок 
 
     expect(screen.getByRole("heading", { level: 1, name: /Подписи электронограмм/ })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { level: 2, name: "Карточки и подписи" }, { timeout: 10000 })).toBeInTheDocument();
+    expect(api.adminContentManifest).toHaveBeenCalledWith("em-captions");
+    expect(fetchMock).not.toHaveBeenCalled();
   }, 20000);
 
   it("подписи редактируются построчно, снимок появляется после загрузки", async () => {
