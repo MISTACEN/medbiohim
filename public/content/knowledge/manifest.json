@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10370,
     "shards": 41,
-    "bytes": 15108214,
+    "bytes": 15108730,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 655,
@@ -15,10 +15,10 @@
     "duplicateQuestionIds": 131,
     "docxFiles": 8,
     "docxChunks": 8,
-    "docxBlocksSkipped": 19260,
+    "docxBlocksSkipped": 19258,
     "docxBlocksFiltered": 36,
-    "docxDuplicateFiles": 5,
-    "docxCoversSkipped": 2,
+    "docxDuplicateFiles": 4,
+    "docxCoversSkipped": 3,
     "portalFiles": 92,
     "portalQuestions": 1965,
     "portalTickets": 1177,
@@ -41,13 +41,13 @@
       "corpus": "colloquium",
       "files": 7,
       "chunks": 3672,
-      "chars": 1903757
+      "chars": 1904064
     },
     {
       "corpus": "docx",
       "files": 8,
       "chunks": 8,
-      "chars": 8354
+      "chars": 8618
     },
     {
       "corpus": "portal",
@@ -100,8 +100,8 @@
       "bytes": 357609
     },
     "docs/physiology-explanations/krov-endokrin-2026-11-28.md": {
-      "sha256": "6f2e49a2f5bff54afa0f0bec9c4e9eeed5f6cac33c1222aa3f2e7a5563452538",
-      "bytes": 691037
+      "sha256": "20cbed541488e95e898d99dc7f7634bea0639c1d44a46358b90f334badc2df10",
+      "bytes": 691553
     },
     "docs/physiology-explanations/pishchevarenie-obmen-2026-11-28-v2.docx": {
       "sha256": "5d1274333e4e3f81928fbc9b7b660016561a3f1b16c74c2642533ec200d80cd4",
@@ -791,7 +791,7 @@
   "subjects": {
     "physiology": {
       "chunks": 4629,
-      "bytes": 6589378,
+      "bytes": 6589894,
       "shards": [
         {
           "id": "vozbudimye",
@@ -839,7 +839,7 @@
           "id": "krov-endokrin-3",
           "title": "Кровь и эндокринная система (часть 3)",
           "file": "physiology/krov-endokrin-3.json",
-          "bytes": 457143,
+          "bytes": 457659,
           "chunks": 384
         },
         {
