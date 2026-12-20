@@ -191,7 +191,7 @@ as $function$
     from public.group_memberships gm
     join public.groups g on g.id = gm.group_id
     where gm.user_id = p_user and gm.group_id = p_group
-      and gm.is_active = true and lower(coalesce(gm.role_in_group, '')) = 'starosta'
+      and gm.is_active = true and lower(coalesce(gm.role_in_group::text, '')) = 'starosta'
       and coalesce(g.is_active, true) = true
   );
 $function$;
