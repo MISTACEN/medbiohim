@@ -1331,7 +1331,7 @@
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-109: ticket-banks history 47/50 (пусто 3), biology 114/114 (пусто 0) — diff только answer; math/матанализ already 0 пустых; 3 exam_questions в draft_subject_answers.sql (2 biology, 1 history) — применить после ревью; 11 тем без источника (physics 7, history 3, inorganic 1) — решение maintainer; docs/SUBJECT-ANSWERS-GAP-2026-12-20.md; knowledge index пересобран; portal-content 11/11"
+   "notes": "pack-109: ticket-banks history 47/50 (пусто 3), biology 114/114 (пусто 0) — diff только answer; math/матанализ already 0 пустых; 3 exam_questions в draft_subject_answers.sql (2 biology, 1 history) — применить после ревью; 11 тем без источника (physics 7, history 3, inorganic 1) — решение maintainer; docs/SUBJECT-ANSWERS-GAP-2026-12-20.md; knowledge index пересобран; portal-content 11/11 | применено координатором: content_collection_items biology empty 0, history 3; exam_questions biology 0, history 3"
   },
   {
    "id": "У-023",
