@@ -162,3 +162,4 @@
 | 2026-12-21 01:30 | coordinator | wave19: 8 паков (У-034d, AUDIT-AUTH, BL-6, BL-7, DOCS-GATE0, TEST-GATE, PALETTE-MANUAL, verify-9); очередь 203 | — | — | — | — |
 | 2026-12-21 02:00 | coordinator | pack-187 (TEST-GATE) DONE | — | — | — | — |
 | 2026-12-21 02:25 | coordinator | pack-185 (BL-7-PROBE) DONE: матрица приёмки vercel+layero зелёная; route-smoke исключил /profile (QA-06), 84/0 дефектов exit 0 | — | — | — | — |
+| 2026-12-21 02:45 | coordinator | wave20: 8 паков (VAULT-TRIAGE, OS-CATALOG-GAP, У-032-BLOCKER, PR-REVIEW, GPT-VERIFY, SUBJ-NORMALIZE, CURRICULUM-AUDIT, OS-EPICS); MIGRATE-15 (старая запись) → DONE | — | — | — | — |
