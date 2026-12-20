@@ -2871,7 +2871,7 @@
    "checks": [],
    "source": "FINAL-AUDIT",
    "attempts": 1,
-   "notes": "Координатор 21.12 (32101e63): перенос public/content→seeds/content уже был в main (c4f72070, 615 файлов); пути обновлены в 186 файлах (tools/scripts/test/src/workers/data) — 3096 строк; тесты контента 101/101, vitest 75+10, гейт exit 0; спец-фикс: test/physiology-content (seeds/-путь), иллюстратор regex attestation-drafts (seeds/content), drafts kr-*.json. Осталось: NEXT_PUBLIC_MEDIA_BASE_URL на Vercel (проверить/задать), knowledge index пересобран (seeds/content/knowledge, делает координатор), CI-шаг гейта уже добавлен в code-check.yml (0489008b)."
+   "notes": "Координатор 21.12 (32101e63): перенос public/content→seeds/content уже был в main (c4f72070, 615 файлов); пути обновлены в 186 файлах (tools/scripts/test/src/workers/data) — 3096 строк; тесты контента 101/101, vitest 75+10, гейт exit 0; спец-фикс: test/physiology-content (seeds/-путь), иллюстратор regex attestation-drafts (seeds/content), drafts kr-*.json. Осталось: NEXT_PUBLIC_MEDIA_BASE_URL на Vercel (проверить/задать), knowledge index пересобран (seeds/content/knowledge, делает координатор), CI-шаг гейта уже добавлен в code-check.yml (0489008b). | перенос в main c4f72070 (618 файлов), public/content 0, seeds/content 615, SEED-FORK обновлён c0e2ee06, гейт exit 0; отчёт — pack-242"
   },
   {
    "id": "AUDIT-AUTH",
@@ -3102,28 +3102,28 @@
    "title": "Применить R1–R3 палитры (247 замен) после правки suggest() в codemod-palette + дизайн-решение по рамкам primary/статусным тонам",
    "kind": "ui",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-221",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-188",
    "attempts": 0,
-   "notes": "docs/PALETTE-MANUAL-REVIEW-2026-12-21.md §волна 20: R1–R3 247, R4–R7 87 после решения, остаток 35; dynamic пропускать"
+   "notes": "docs/PALETTE-MANUAL-REVIEW-2026-12-21.md §волна 20: R1–R3 247, R4–R7 87 после решения, остаток 35; dynamic пропускать | pack-221: R1–R3 — 234 замены в 52 файлах + 33 text-white→on-primary; suggest() исправлен; зона manual 369→122; design 4/4, tsc 0, vitest 236/236"
   },
   {
    "id": "HOMEWORK-ALIAS-TEST",
    "title": "Микро-пак: тест singular-алиаса /api/v1/homework на каноническом воркере (16 строк из закрытого PR #20)",
    "kind": "test",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-217",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-193",
    "attempts": 0,
-   "notes": "v1.route(\"/homework\", studentOnly(homework)) index.ts:249 — проверить singular == plural и != 501"
+   "notes": "v1.route(\"/homework\", studentOnly(homework)) index.ts:249 — проверить singular == plural и != 501 | pack-217: тест алиаса /homework (4 кейса)"
   },
   {
    "id": "У-067b",
@@ -3189,14 +3189,14 @@
    "title": "time_limit_sec назначения не применяется в assignment-gate.ts:10-45",
    "kind": "bug",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-217",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-217: time_limit_sec назначения в гейте/попытке/UI; 15/15"
   },
   {
    "id": "У-120",
@@ -3259,42 +3259,42 @@
    "title": "POST /auth/refresh — единственный /auth/* без rateLimit (audit §4.2)",
    "kind": "security",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-218",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-218: rateLimit 20/60 на POST /auth/refresh; тест 4/4"
   },
   {
    "id": "MODULE-GATE-FAILCLOSED",
    "title": "moduleGate/teacherBlock fail-open (catch→next, нет ключа → allowed=*): решить, нужен ли fail-closed",
    "kind": "security",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "pack-218",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-218 — только предложение (флаг MODULE_GATE_STRICT); реализация → pack-236"
   },
   {
    "id": "ADMIN-DELETE-GUARD-5",
    "title": "5 жёстких админ-DELETE без checkDestructiveAdmin: admin/questions.ts:64, admin-parity/homeworks.ts:135, admin/trainer-cards.ts:333, admin/lectures.ts:180, admin/announcements.ts:85",
    "kind": "security",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-218",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-218: 5 удалений под checkDestructiveAdmin; матрица 12 эндпоинтов, 75/75"
   },
   {
    "id": "CURR-01",
@@ -3315,14 +3315,14 @@
    "title": "CURR-02..04: API plan-режима каталога (пустые предметы) + UI пустой карточки/ложное «данные недоступны» для курсов 3-6 + замена хардкода SUBJECTS_WITH_DB_TESTS/LEGACY_TEST_FEEDS",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-213+214",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "CURR-05..11: дедуп по subject_id, specialty/stream, 108 занятий+31 экзам.вопрос, 4 плейсхолдера, subject_plan:optics"
+   "notes": "CURR-05..11: дедуп по subject_id, specialty/stream, 108 занятий+31 экзам.вопрос, 4 плейсхолдера, subject_plan:optics | pack-213+214: API GET /api/v1/curriculum-plan (8/8, зарегистрирован в index.ts) + UI каталога по плану (25 файлов/127 тестов), «данные недоступны» убрано"
   },
   {
    "id": "SUBJ-NORMALIZE-IMPL",
@@ -3343,14 +3343,14 @@
    "title": "OS-эпик: Universal Command Center — единый поиск/команды/действия (палитра Ctrl+K уже есть; 11 команд-переходов)",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-223",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-223: инкремент 1 — 6 команд действий в палитре (секция «Действия», включая переключение темы); тесты search 37/37"
   },
   {
    "id": "OS-PERSONAL-SPACE",
@@ -3399,14 +3399,14 @@
    "title": "OS-эпик: AI Orchestration — панель «что видит агент», координация моделей (agent_passports/agent_runs есть)",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-233",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-233: панель «Что видит ИИ» в тьюторе (тема, фрагменты, история, паспорта), tutor 204/204"
   },
   {
    "id": "OS-WORKFLOW-JOBS",
@@ -3424,29 +3424,29 @@
   },
   {
    "id": "OS-APP-CONSTRUCTOR",
-   "title": "OS-эпик: Application/Constructor Layer — пользовательские приложения/страницы (builder, own-quiz, workshop — личные конструкторы есть)",
+   "title": "OS-APP-CONSTRUCTOR: конструктор личных мини-инструментов (инкр. 0 — дизайн)",
    "kind": "feature",
    "priority": "P3",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "IN_PROGRESS",
+   "owner": "pack-240",
    "files": [],
    "contract": "",
    "checks": [],
-   "source": "wave20 21.12",
+   "source": "wave24 21.12",
    "attempts": 0,
    "notes": ""
   },
   {
    "id": "OS-AUTOMATION",
-   "title": "OS-эпик: Automation Engine — триггеры/условия/действия (только overview-trigger.ts)",
+   "title": "OS-AUTOMATION: триггеры/действия автоматизаций (инкр. 0 — дизайн)",
    "kind": "feature",
    "priority": "P3",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "IN_PROGRESS",
+   "owner": "pack-241",
    "files": [],
    "contract": "",
    "checks": [],
-   "source": "wave20 21.12",
+   "source": "wave24 21.12",
    "attempts": 0,
    "notes": ""
   },
@@ -3483,14 +3483,14 @@
    "title": "UI «Библиотека группы» в /group и /library + смонтировать GroupLibraryMaterialAccess",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-212",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-191 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-212: вкладка «Библиотека группы» (/library + /group), GroupLibraryPanel, api-клиент, монтаж GroupLibraryMaterialAccess; тесты library+group 26/26 (ждёт API pack-211)"
   },
   {
    "id": "OS-CAT-04",
@@ -3587,6 +3587,62 @@
    "contract": "",
    "checks": [],
    "source": "wave23 21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "MODULE-GATE-STRICT",
+   "title": "Флаг MODULE_GATE_STRICT=1: moduleGate/teacherBlock fail-closed (503)",
+   "kind": "security",
+   "priority": "P2",
+   "status": "IN_PROGRESS",
+   "owner": "pack-236",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "wave24 21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "OS-COMMAND-CENTER-2",
+   "title": "OS-COMMAND-CENTER инкремент 2: +4 команды и «Недавние» в палитре",
+   "kind": "feature",
+   "priority": "P2",
+   "status": "IN_PROGRESS",
+   "owner": "pack-237",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "wave24 21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "OS-AI-ORCHESTRATION-2",
+   "title": "OS-AI-ORCHESTRATION инкремент 2: исключение источников контекста в тьюторе",
+   "kind": "feature",
+   "priority": "P2",
+   "status": "IN_PROGRESS",
+   "owner": "pack-238",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "wave24 21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "MIGRATE-15-FINAL-MOVE-DOC",
+   "title": "Отчёт MIGRATE-15-FINAL-MOVE (перенос seeds/content) + статус-блок",
+   "kind": "docs",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-242",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "wave24 21.12",
    "attempts": 0,
    "notes": ""
   }
