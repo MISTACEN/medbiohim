@@ -8,8 +8,8 @@
  *      outbox (client_id, лимит, порядок), refresh (single-flight, событие
  *      истечения);
  *   2) живые ответы прода: /offline.html и /sw.js отдаются, refresh без
- *      refresh-cookie и с мусорной cookie отвечает 422/401 (сессия истекает),
- *      /api/v1/auth/me без токена — 401;
+ *      refresh-cookie → 401 INVALID_REFRESH + очистка кук, с мусорной cookie →
+ *      401 INVALID_REFRESH (сессия истекает), /api/v1/auth/me без токена — 401;
  *   3) печатает ручной чек-лист DevTools Offline (его нельзя честно закрыть
  *      без браузера с сессией).
  *
@@ -103,10 +103,11 @@ check(
 );
 const refreshRoute = read("src/app/api/auth/refresh/route.ts");
 check(
-  "серверный refresh: single-flight и 401/422 на истёкшей/без cookie",
+  "серверный refresh: single-flight; без cookie → 401 + очистка кук, битая cookie → 422",
   /inFlightRefreshes/.test(refreshRoute) &&
     /INVALID_REFRESH/.test(refreshRoute) &&
-    /MISSING_COOKIE/.test(refreshRoute),
+    /if \(!refreshValue\) \{[\s\S]*?clearAuthCookies\(jsonError\(401, "INVALID_REFRESH"/.test(refreshRoute) &&
+    /jsonError\(422, "INVALID_COOKIE"/.test(refreshRoute),
   "src/app/api/auth/refresh/route.ts",
 );
 check(
@@ -131,7 +132,10 @@ async function fetchText(pathname, init) {
     try {
       const response = await fetch(BASE + pathname, { redirect: "manual", ...init });
       const text = await response.text();
-      return { status: response.status, text, type: response.headers.get("content-type") || "" };
+      const setCookie = typeof response.headers.getSetCookie === "function"
+        ? response.headers.getSetCookie()
+        : [response.headers.get("set-cookie") || ""];
+      return { status: response.status, text, type: response.headers.get("content-type") || "", cookies: setCookie.join("\n") };
     } catch (error) {
       lastError = error;
     }
@@ -163,8 +167,10 @@ try {
     body: "{}",
   });
   check(
-    "refresh без refresh-cookie → 422 MISSING_COOKIE",
-    noCookie.status === 422 && noCookie.text.includes("MISSING_COOKIE"),
+    "refresh без refresh-cookie → 401 INVALID_REFRESH + очистка кук",
+    noCookie.status === 401 &&
+      noCookie.text.includes("INVALID_REFRESH") &&
+      /Max-Age=0/i.test(noCookie.cookies),
     `HTTP ${noCookie.status}`,
   );
   const badCookie = await fetchText("/api/auth/refresh", {

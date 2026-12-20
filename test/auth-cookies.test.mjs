@@ -69,10 +69,13 @@ test("refresh endpoint reads mb_rt cookie and rotates both cookies atomically", 
   assert.match(refreshRoute, /\/auth\/v1\/token/);
   assert.match(refreshRoute, /SUPABASE_ANON_KEY/);
   assert.match(refreshRoute, /setAuthCookies\(res, outcome\.accessToken, outcome\.refreshToken/);
+  // BL-6: нет mb_rt — 401 INVALID_REFRESH + очистка кук (не 422 MISSING_COOKIE).
+  assert.match(refreshRoute, /if \(!refreshValue\) \{[\s\S]*?clearAuthCookies\(jsonError\(401, "INVALID_REFRESH"/);
+  // Кука есть, но значение невалидно — 422 INVALID_COOKIE.
+  assert.match(refreshRoute, /jsonError\(422, "INVALID_COOKIE"/);
   // Отвергнутый refresh-токен: 401 + очистка кук; недоступный Supabase: 502.
   assert.match(refreshRoute, /clearAuthCookies\(jsonError\(401/);
   assert.match(refreshRoute, /jsonError\(502, "UPSTREAM"/);
-  assert.match(refreshRoute, /422/);
 });
 
 test("refresh endpoint uses single-flight per refresh token (shared promise Map)", () => {
