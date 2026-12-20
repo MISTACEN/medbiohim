@@ -2752,14 +2752,14 @@
    "title": "guard У-464 на admin-database (/sql, DELETE rows) и прочие деструктивные админ-удаления",
    "kind": "bug",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-178",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "verify-8",
    "attempts": 0,
-   "notes": "admin-database.ts:256 POST /:id/sql (service_role RPC admin_exec_sql), :223 DELETE /:id/rows/:table; плюс список content-CRUD delete"
+   "notes": "pack-178: checkDestructiveAdmin в admin-database.ts:224-228 (DELETE rows) и :260-264 (POST /sql); матрица guard-теста расширена до 7 эндпоинтов; 18/18 + admin*.test.js/contracts 74/74. Content-CRUD удаления (questions/lectures/announcements/telegram/trainer-cards/admin-parity) — report: не bulk, часть soft; нужна отдельная ревизия с APP_ENV в тестах → У-464c"
   },
   {
    "id": "У-001f",
@@ -2774,6 +2774,20 @@
    "source": "pack-174",
    "attempts": 0,
    "notes": "архив исчерпан до 0.7068; 4 отклонённых остаются пустыми"
+  },
+  {
+   "id": "У-464c",
+   "title": "Ревизия content-CRUD DELETE: какие нужны под guard У-464 (+ APP_ENV в тестах)",
+   "kind": "security",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-178",
+   "attempts": 0,
+   "notes": "questions.ts:64, lectures.ts:180, announcements.ts:85, telegram.ts:204 (draft reject), trainer-cards.ts:333, admin-parity/{community:55, homeworks:135, materials:117,139}; тесты не задают APP_ENV — fail-closed guard сломает их без правки"
   }
  ]
 }

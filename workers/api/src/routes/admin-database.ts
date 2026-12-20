@@ -4,6 +4,7 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { requireAdmin } from "../lib/permissions";
 import { createServiceClient } from "../lib/supabase";
+import { checkDestructiveAdmin } from "../lib/admin-guards";
 
 const dbAdmin = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const ALLOWED_TABLES = new Set([
@@ -222,6 +223,9 @@ dbAdmin.patch("/:id/rows/:table", requireAuth, async (c) => {
 
 dbAdmin.delete("/:id/rows/:table", requireAuth, async (c) => {
   const rid = requestId();
+  // У-464: удаление строки под service_role на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);
@@ -255,6 +259,9 @@ dbAdmin.delete("/:id/rows/:table", requireAuth, async (c) => {
 
 dbAdmin.post("/:id/sql", requireAuth, async (c) => {
   const rid = requestId();
+  // У-464: произвольный SQL под service_role на проде — только с ALLOW_DESTRUCTIVE_ADMIN=1.
+  const blocked = checkDestructiveAdmin(c, c.env);
+  if (blocked) return blocked;
   if (!(await requireAdmin(c))) return c.res;
   if (c.req.param("id") !== "supabase_primary") {
     const { body, status } = fail("NOT_FOUND", "Unknown connection", 404, rid);

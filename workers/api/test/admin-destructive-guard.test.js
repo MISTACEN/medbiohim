@@ -7,7 +7,7 @@
  *  - production + ALLOW_DESTRUCTIVE_ADMIN=1 → guard пропускает, работает прежняя логика;
  *  - development → guard пропускает.
  *
- * Проверяются все 5 эндпоинтов через настоящие Hono-приложения и настоящие
+ * Проверяются все 7 эндпоинтов через настоящие Hono-приложения и настоящие
  * обработчики; подменён только край lib/supabase.ts (bearer-токен и фейковая БД).
  *
  * Run: node --test test/admin-destructive-guard.test.js
@@ -109,14 +109,15 @@ function setup() {
 let modulesPromise = null;
 async function modules() {
   if (!modulesPromise) {
-    const [guard, attestations, account, parity, schedule] = await Promise.all([
+    const [guard, attestations, account, parity, schedule, database] = await Promise.all([
       import("../src/lib/admin-guards.ts"),
       import("../src/routes/admin-attestations.ts"),
       import("../src/routes/admin-account.ts"),
       import("../src/routes/admin-parity.ts"),
       import("../src/routes/admin-schedule.ts"),
+      import("../src/routes/admin-database.ts"),
     ]);
-    modulesPromise = Promise.resolve({ guard, attestations, account, parity, schedule });
+    modulesPromise = Promise.resolve({ guard, attestations, account, parity, schedule, database });
   }
   return modulesPromise;
 }
@@ -165,8 +166,8 @@ test("lib/admin-guards: матрица окружений (fail-closed для н
   }
 });
 
-test("5 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMIN_BLOCKED; с флагом и в dev — прежняя логика", async () => {
-  const { attestations, account, parity, schedule } = await modules();
+test("7 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMIN_BLOCKED; с флагом и в dev — прежняя логика", async () => {
+  const { attestations, account, parity, schedule, database } = await modules();
   setup();
 
   const app = new Hono();
@@ -174,6 +175,7 @@ test("5 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMI
   app.route("/", account.default);
   app.route("/", parity.default);
   app.route("/", schedule.default);
+  app.route("/", database.default);
 
   const cases = [
     {
@@ -216,6 +218,23 @@ test("5 эндпоинтов: в prod без флага — 403 DESTRUCTIVE_ADMI
       // isAdmin пройден, записи нет → прежний 404.
       passedStatus: 404,
       passedCode: "NOT_FOUND",
+    },
+    {
+      name: "POST /admin/database/:id/sql",
+      path: "/supabase_primary/sql",
+      method: "POST",
+      body: { sql: "select 1", confirm: true },
+      // requireAdmin пройден, service_role не настроен → прежний 503.
+      passedStatus: 503,
+      passedCode: "SERVICE_ROLE_REQUIRED",
+    },
+    {
+      name: "DELETE /admin/database/:id/rows/:table",
+      path: `/supabase_primary/rows/questions?id=${ENTRY_ID}`,
+      method: "DELETE",
+      // requireAdmin пройден, service_role не настроен → прежний 503.
+      passedStatus: 503,
+      passedCode: "SERVICE_ROLE_REQUIRED",
     },
   ];
 
