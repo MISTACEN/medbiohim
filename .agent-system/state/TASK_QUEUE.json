@@ -2346,14 +2346,14 @@
    "title": "Проверка P-189 (gemini proxy) — rad-hal2",
    "kind": "qa",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "verify-2",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave15 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "verify-2 (tokenrouter): P-189 gemini proxy — утечек ключа/секрета нет (проба A-G); тесты 15/15, typecheck 0; 3 Medium гейты keyless (media.ts:164, ai-grade.ts:48, route.ts:99 max_tokens) + 4 Low → P-189b/pack-160"
   },
   {
    "id": "VERIFY-3",
@@ -2402,14 +2402,14 @@
    "title": "Проверка MIGRATE-15 W1/W2/W4/W5 — rad-hal2",
    "kind": "qa",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "verify-6",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave15 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "verify-6 (tokenrouter): MIGRATE-15 W1-W5 — нарушений не найдено; гейт 46; portal-content 11/11"
   },
   {
    "id": "У-034b",
