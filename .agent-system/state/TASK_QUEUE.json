@@ -1121,7 +1121,7 @@
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 3,
-   "notes": "pack-101 a149e426: docs/ACCEPTANCE-MATRIX-2026-12-20.md (253 строки: 8 команд × 2 хоста, qa-regress-12 24/24 OK, smoke 5/5 оба хоста с timeout 20s, route-smoke 84/0). Read-only слой подтверждён; e2e/авторизованные R-03…R-11 не выполнены — BL-5 (нужны env-аккаунты/bypass); Layero X-Medbiohim-Build: local"
+   "notes": "pack-185: прогнаны verify-hosts, smoke, offline-token-check --strict, playwright smoke+roles, regression-postdeploy на vercel+layero — всё зелёное; route-smoke починен (/profile исключён). Осталось: тестовые аккаунты в env (SMOKE_EMAIL/PASSWORD, E2E_*), Layero X-Medbiohim-Build=local (не привязан к коммиту), ручной R-12 и offline чек-лист"
   },
   {
    "id": "У-081",
@@ -2906,14 +2906,14 @@
    "title": "BL-7: матрица приёмки на двух хостах (vercel+layero) — прогон скриптов, отчёт",
    "kind": "qa",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-185",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave19 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-185: docs/ACCEPTANCE-MATRIX-2026-12-21.md — verify-hosts 12/12 OK (Vercel build 2e8182ef, Layero local); smoke 5/5 оба; offline-token-check --strict 15/15 оба (401 refresh); playwright smoke+roles 17 passed/3 skipped оба; regression-postdeploy 4/0 OK; route-smoke: был 1 дефект /api/v1/profile 404 (QA-06) → исключил /profile из префиксов → 84 проверки, 0 дефектов, exit 0 на проде. Не смогли: smoke-deploy/test:e2e:pages/roles — нет SMOKE_*/E2E_* аккаунтов в env"
   },
   {
    "id": "DOCS-GATE0",

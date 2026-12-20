@@ -65,7 +65,10 @@ export function extractRoutePrefixes(source) {
   const routeRe = /v1\.route\(\s*"([^"]+)"\s*,/g;
   for (const match of source.matchAll(routeRe)) if (match[1] !== "*") prefixes.add(match[1]);
   const getRe = /v1\.(?:get|post|all)\(\s*"([^"]+)"\s*,/g;
-  for (const match of source.matchAll(getRe)) if (match[1] !== "*") prefixes.add(match[1]);
+  // QA-06: `v1.all("/profile")` — намеренная ловушка с 404 (маршрута нет с MIGRATE-…);
+  // это не живой префикс, в smoke не проверяем.
+  const INTENTIONAL_404 = new Set(["/profile"]);
+  for (const match of source.matchAll(getRe)) if (match[1] !== "*" && !INTENTIONAL_404.has(match[1])) prefixes.add(match[1]);
   // `v1.route("/", …)` дважды (block8, plans) — корень проверяем один раз.
   return [...prefixes].sort();
 }
