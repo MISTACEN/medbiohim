@@ -2696,14 +2696,14 @@
    "title": "Аудит переноса public/content → seeds/content (инвентарь, план, риски — read-only)",
    "kind": "docs",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-172",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave18 20.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-172: docs/MIGRATE-15-FINAL-AUDIT-2026-12-20.md — public/content 615 файлов/68МБ; рантайм-читателей 1 (portalContent.ts:354); tools/scripts/test 194 файла ссылаются; план 4 шага (2–4 дня); риски: 23 архивных банка (portal_mc_test:chem-archive% is_published=false), пустой NEXT_PUBLIC_MEDIA_BASE_URL, генераторы пишут в public/content, префикс ключей бакета content/…; package.json gate:content-static + CI-шаг — в pack-180"
   },
   {
    "id": "TEST-CARDS",
@@ -2788,6 +2788,34 @@
    "source": "pack-178",
    "attempts": 0,
    "notes": "questions.ts:64, lectures.ts:180, announcements.ts:85, telegram.ts:204 (draft reject), trainer-cards.ts:333, admin-parity/{community:55, homeworks:135, materials:117,139}; тесты не задают APP_ENV — fail-closed guard сломает их без правки"
+  },
+  {
+   "id": "MIGRATE-15-W8",
+   "title": "Архивные банки mc-chem-archive-* через API (закрыть portalContent.ts:354)",
+   "kind": "refactor",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-179",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "FINAL-AUDIT",
+   "attempts": 0,
+   "notes": "23 теста portal_mc_test:chem-archive% is_published=false; 23 опубликованных chem-archive:<key> (623 q); расхождения l3 27vs28, l8 22vs25, t-alkaloidy 16vs17"
+  },
+  {
+   "id": "MIGRATE-15-GATE",
+   "title": "Гейт content-static: allowlist контрактов/воркера + exit 0 + npm-скрипт + CI-шаг",
+   "kind": "infra",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-180",
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "FINAL-AUDIT",
+   "attempts": 0,
+   "notes": "23 находки: 1 реальный запрос (W8), 13 тестов-контрактов, 3 комментария, 6–7 маршрутов Hono"
   }
  ]
 }

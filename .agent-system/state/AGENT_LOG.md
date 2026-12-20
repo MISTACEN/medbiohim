@@ -153,3 +153,4 @@
 | 2026-12-20 23:15 | coordinator | verify-8 DONE (нарушений нет); У-464b → pack-178; дрейф дока поправлен | — | — | — | — |
 | 2026-12-20 23:25 | coordinator | pack-174 (У-001e batch4) DONE + применён: exam 347, chem 172 | — | — | — | — |
 | 2026-12-20 23:35 | coordinator | pack-178 (У-464b admin-database guard) DONE; У-464c в бэклог | — | — | — | — |
+| 2026-12-20 23:45 | coordinator | pack-172 (FINAL-AUDIT) DONE; запущены W8 (pack-179) и GATE (pack-180) | — | — | — | — |
