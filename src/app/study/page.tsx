@@ -92,16 +92,13 @@ export default function StudyPage() {
 
       <div className="grid gap-5 lg:grid-cols-3 lg:items-start">
         <div className="space-y-5 lg:col-span-2">
-          {/* QA-07: секция #day-goal есть в разметке сразу; до hub.ready — скелетон
-              с зарезервированной высотой, чтобы блок не сдвигал страницу. */}
+          {/* QA-07: оба слота (#day-goal, #minute-session) есть в разметке сразу;
+              до hub.ready — скелетоны с зарезервированной высотой, чтобы блок не сдвигал страницу. */}
           <section id="day-goal" className="scroll-mt-24" aria-label="Серия, цель дня и XP">
-            {hub.ready ? (
-              <>
-                <DailyGoalCard data={aside.summary.data} loading={aside.summary.loading} /> <MinuteSessionCard />
-              </>
-            ) : (
-              <DailyGoalCard data={null} loading />
-            )}
+            <DailyGoalCard data={hub.ready ? aside.summary.data : null} loading={!hub.ready || aside.summary.loading} />
+          </section>
+          <section id="minute-session" className="scroll-mt-24" aria-label="Микро-сессия">
+            {hub.ready ? <MinuteSessionCard /> : <MinuteSessionCard loading />}
           </section>
           <section id="today" className="scroll-mt-24">
             <TodayPlan refreshToken={hub.refreshToken} />

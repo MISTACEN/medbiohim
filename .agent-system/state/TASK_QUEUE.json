@@ -2640,14 +2640,14 @@
    "title": "QA-07b: MinuteSessionCard скелетон без резерва (~122px) + тест на скелетоны/aria-busy study",
    "kind": "bug",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-173",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "verify-7",
    "attempts": 0,
-   "notes": "verify-7: MinuteSessionCard.tsx:105-112 монтируется только при hub.ready — содержимое ниже сдвигается на ~122px; теста на min-h/aria-busy нет"
+   "notes": "pack-173: MinuteSessionCard loading-проп, скелетон min-h-[308px]+aria-busy; слот #minute-session всегда в /study (page.tsx 197≤200); тесты minute-session-card + study-loading-slots; study 120/120, fitness 6/6, design 4/4, tsc 0"
   },
   {
    "id": "У-001e",

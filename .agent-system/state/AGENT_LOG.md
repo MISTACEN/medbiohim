@@ -148,3 +148,4 @@
 | 2026-12-20 22:15 | coordinator | pack-168 (У-001d batch3) DONE + применён: exam no_ans 375, chem 200 | — | — | — | — |
 | 2026-12-20 22:30 | coordinator | pack-163 (У-034b) DONE + batch1 и batch2 explanations применены: cp_expl 51, dv_expl 158 | — | — | — | — |
 | 2026-12-20 22:40 | coordinator | wave18: 8 паков (У-034c, KEY-SHIFT, FINAL-AUDIT, QA-07b, У-001e, TEST-CARDS, verify-8, DOCS); очередь 192 | — | — | — | — |
+| 2026-12-20 22:55 | coordinator | pack-173 (QA-07b) DONE | — | — | — | — |

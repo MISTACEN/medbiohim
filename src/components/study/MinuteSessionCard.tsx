@@ -56,7 +56,7 @@ function days(count: number): string {
   return `${count} ${pluralRu(count, ["день", "дня", "дней"])}`;
 }
 
-export function MinuteSessionCard({ enabled = true }: { enabled?: boolean }) {
+export function MinuteSessionCard({ enabled = true, loading: forcedLoading = false }: { enabled?: boolean; loading?: boolean }) {
   const [data, setData] = useState<MicroSessionData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -64,7 +64,7 @@ export function MinuteSessionCard({ enabled = true }: { enabled?: boolean }) {
   const [reloadToken, setReloadToken] = useState(0);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || forcedLoading) return;
     let alive = true;
     setLoading(true);
     void (async () => {
@@ -81,7 +81,7 @@ export function MinuteSessionCard({ enabled = true }: { enabled?: boolean }) {
     return () => {
       alive = false;
     };
-  }, [enabled, reloadToken]);
+  }, [enabled, reloadToken, forcedLoading]);
 
   async function patch(body: { size?: number; enabled?: boolean }, key: string) {
     if (saving) return;
@@ -101,9 +101,15 @@ export function MinuteSessionCard({ enabled = true }: { enabled?: boolean }) {
 
   if (!enabled) return null;
 
-  if (loading) {
+  if (forcedLoading || loading) {
+    // QA-07: резерв высоты 308 px — высота загруженной карточки (~40 голова +
+    // 112 прогресс + 59 размер + 52 переключатель + 32 отступы), чтобы замена
+    // скелетона не сдвигала ленту ниже; aria-busy сообщает о загрузке.
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+      <div
+        className="min-h-[308px] rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+        aria-busy="true"
+      >
         <div className="h-5 w-36 animate-pulse rounded bg-[var(--border)]/40" aria-hidden />
         <div className="mt-3 h-2 animate-pulse rounded-full bg-[var(--border)]/30" aria-hidden />
         <div className="mt-3 h-9 w-40 animate-pulse rounded-full bg-[var(--border)]/30" aria-hidden />

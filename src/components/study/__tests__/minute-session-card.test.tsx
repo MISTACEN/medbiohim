@@ -50,6 +50,15 @@ beforeEach(() => {
 });
 
 describe("MinuteSessionCard", () => {
+  it("до готовности данных — скелетон с резервом высоты и aria-busy, без запроса", () => {
+    const { container } = render(<MinuteSessionCard loading />);
+
+    const skeleton = container.querySelector('[aria-busy="true"]');
+    expect(skeleton).not.toBeNull();
+    expect(skeleton).toHaveClass("min-h-[308px]");
+    expect(apiMock).not.toHaveBeenCalled();
+  });
+
   it("показывает прогресс дня, серию и ведёт начинать сессию", async () => {
     apiMock.mockResolvedValue(ok(state()));
     render(<MinuteSessionCard />);
