@@ -21,9 +21,15 @@ function safeAppOrigin(value) {
   try {
     const url = new URL(String(value || ""));
     if (url.protocol !== "https:") return null;
-    // Any `*.vercel.app` host is a preview/branch deployment — a stale build
-    // that must never be presented as the site.
-    if (url.hostname.endsWith(".vercel.app")) return null;
+    const host = url.hostname.toLowerCase();
+    // Боевой домен проекта на Vercel — `<project>.vercel.app` (или свой домен):
+    // его принимаем. Preview/branch-адреса Vercel несут ветку `-git-` или
+    // команду/хеш (два и более дефиса в метке) — их отбрасываем.
+    if (host.endsWith(".vercel.app")) {
+      const label = host.slice(0, -".vercel.app".length);
+      if (label.includes("-git-") || (label.match(/-/g) || []).length >= 2) return null;
+    }
+    if (/^(localhost|127\.|10\.|192\.\d+\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(host) || host.endsWith(".local")) return null;
     return url.origin;
   } catch {
     return null;

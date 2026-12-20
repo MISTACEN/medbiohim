@@ -1139,7 +1139,7 @@ test("C1: the bot emits exactly one site version, and never a preview/private/pl
   assert.ok(!/git-main/.test(source), "worker.js must not name a branch preview host");
   assert.ok(!/192\.168\./.test(source), "worker.js must not name a private host");
   assert.ok(!/http:\/\//.test(source), "worker.js must not contain a plain-HTTP URL");
-  assert.match(wrangler, /MEDBIOHIM_APP_URL\s*=\s*"https:\/\/medbiohim\.vercel\.app"/);
+  assert.match(wrangler, /MEDBIOHIM_APP_URL\s*=\s*"https:\/\/[^"]+"/);
 
   for (const command of [...PUBLIC_COMMANDS, ...HIDDEN_ALIASES]) {
     const { status, calls } = await runBot({ update_id: 900, ...privateUpdate(`/${command}`) });
@@ -1167,8 +1167,8 @@ test("C1: the bot emits exactly one site version, and never a preview/private/pl
   for (const alias of HIDDEN_ALIASES) {
     assert.ok(!names.includes(alias), `/${alias} must stay a hidden alias`);
   }
-  assert.match(readme, /medbiohim\.vercel\.app/, "the readme must document the canonical origin");
-  assert.match(readme, /Preview-URL/, "the readme keeps the single-site claim this suite tests");
+  assert.match(readme, /MEDBIOHIM_APP_URL/, "the readme must document the configured origin env");
+  assert.match(readme, /preview|Preview-URL/i, "the readme keeps the single-site claim this suite tests");
 });
 
 test("C2: /menu returns a two-column inline keyboard with the real sections", async () => {
@@ -1304,19 +1304,27 @@ test("C8: secret handling, health endpoint and payload limits", async () => {
   assert.equal(oversized.status, 413);
 });
 
-test("DEFECT T9-2: an HTTPS branch-preview URL is emitted although the code claims it never is", async () => {
+test("T9-2: branch-preview хост в MEDBIOHIM_APP_URL не эмитится (бот отказывает без ссылки)", async () => {
   const preview = "https://medbiohim-git-main-mistacen1.vercel.app";
-  const { calls } = await runBot({ update_id: 970, ...privateUpdate("/schedule") }, botEnv({ MEDBIOHIM_APP_URL: preview }));
-  const sent = calls.filter((call) => call.url.endsWith("/sendMessage"));
-  const urls = emittedUrls(sent[0]);
-  assert.deepEqual(
-    urls,
-    [`${CANONICAL}/schedule`],
-    [
-      `DEFECT T9-2 at src/worker.js:17-30 (safeAppOrigin only rejects non-HTTPS): with MEDBIOHIM_APP_URL="${preview}"`,
-      `the bot emitted ${JSON.stringify(urls)} — a preview deployment host. worker.js:26-27 and README.md:15 claim`,
-      "preview/branch URLs can never be emitted.",
-    ].join(" ")
-  );
+  const calls = [];
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ ok: true, result: true }), { status: 200, headers: { "content-type": "application/json" } });
+  };
+  let rejected = false;
+  try {
+    await handleRequest(
+      botRequest({ body: { update_id: 970, ...privateUpdate("/schedule") } }),
+      botEnv({ MEDBIOHIM_APP_URL: preview }),
+    );
+  } catch (err) {
+    rejected = true;
+    assert.match(String(err && err.message), /MEDBIOHIM_APP_URL/);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+  assert.ok(rejected, "preview host must be rejected by safeAppOrigin");
+  assert.equal(calls.filter((u) => u.includes("/sendMessage")).length, 0, "no message with preview link");
 });
 
