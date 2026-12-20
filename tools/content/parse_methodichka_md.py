@@ -7,10 +7,38 @@
 Ответы — `otvety.md`, таблицы «№ п/п | ответы» тройками колонок.
 Скрипт собирает пункты и ключи и пишет `data/chemistry/methodichka-<дата>.json`.
 """
-import json, re, pathlib, sys
+import argparse, json, re, pathlib, sys
 
 SRC = pathlib.Path(r"C:\Users\MISTACEN\Desktop\вуз\Химия\metodichka-1-zadaniya")
-OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "data/chemistry/methodichka-2026-12-14.json")
+OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else "data/chemistry/methodichka-2026-12-14.json")
+
+# Заголовок пункта:
+#   **44.** Текст                         — жирный только номер
+#   **44. Текст**                         — жирный весь заголовок
+#   **50-51. Установите соответствие.**   — диапазон номеров, жирный весь заголовок
+# После точки допускается произвольный пробел; тире — дефис или en/em dash.
+HEADER_RE = re.compile(
+    r"^\*\*\s*(?P<first>\d+)(?:\s*[-–—]\s*(?P<last>\d+))?\.\s*(?P<body>.*)$"
+)
+
+
+def match_header(line: str) -> dict | None:
+    """Разобрать строку-заголовок пункта; вернуть {'nums', 'text'} или None."""
+    match = HEADER_RE.match(line)
+    if not match:
+        return None
+    body = match.group("body").strip()
+    if body.startswith("**"):
+        body = body[2:].strip()
+    if body.endswith("**"):
+        body = body[:-2].strip()
+    numbers: list[int] = [int(match.group("first"))]
+    if match.group("last"):
+        numbers.append(int(match.group("last")))
+    return {
+        "nums": numbers,
+        "text": re.sub(r"\s+", " ", body).strip(),
+    }
 
 
 def parse_topic(path: pathlib.Path, topic: str) -> list[dict]:
@@ -30,15 +58,12 @@ def parse_topic(path: pathlib.Path, topic: str) -> list[dict]:
 
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.strip()
-        head = re.match(r"^\*\*(\d+)(?:[–-](\d+))?\.\*\*\s*(.*)$", line)
+        head = match_header(line)
         if head:
             flush()
-            numbers: list[int] = [int(head.group(1))]
-            if head.group(2):
-                numbers.append(int(head.group(2)))
             current = {
-                "nums": numbers,
-                "text": re.sub(r"\s+", " ", head.group(3)).strip(),
+                "nums": head["nums"],
+                "text": head["text"],
                 "options": [],
                 "table": [],
             }
@@ -87,28 +112,44 @@ def parse_answers(path: pathlib.Path) -> dict[str, dict[int, str]]:
     return answers
 
 
-files = sorted(SRC.glob("tema-*.md"))
-result, total = [], 0
-answers = parse_answers(SRC / "otvety.md")
-for file in files:
-    topic_number = re.match(r"tema-(\d+)-(\d+)", file.stem)
-    key = f"{topic_number.group(1)}.{topic_number.group(2)}" if topic_number else ""
-    for item in parse_topic(file, key):
-        item["answer"] = answers.get(key, {}).get(item["nums"][0], "")
-        result.append(item)
-        total += 1
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Разбор методичек (markdown) в JSON.")
+    parser.add_argument("out_pos", nargs="?", type=pathlib.Path, help="куда писать JSON (старый способ)")
+    parser.add_argument("--src", type=pathlib.Path, default=SRC, help="папка с tema-*.md и otvety.md")
+    parser.add_argument("--out", type=pathlib.Path, default=None, help="куда писать JSON")
+    parser.add_argument("--dry", action="store_true", help="только разобрать и напечатать статистику, не писать файл")
+    args = parser.parse_args(argv)
+    src = args.src
+    out = args.out or args.out_pos or OUT
 
-OUT.parent.mkdir(parents=True, exist_ok=True)
-OUT.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    files = sorted(src.glob("tema-*.md"))
+    result, total = [], 0
+    answers = parse_answers(src / "otvety.md")
+    for file in files:
+        topic_number = re.match(r"tema-(\d+)-(\d+)", file.stem)
+        key = f"{topic_number.group(1)}.{topic_number.group(2)}" if topic_number else ""
+        for item in parse_topic(file, key):
+            item["answer"] = answers.get(key, {}).get(item["nums"][0], "")
+            result.append(item)
+            total += 1
 
-with_options = sum(1 for item in result if item["options"])
-with_table = sum(1 for item in result if item["table"])
-with_answer = sum(1 for item in result if item["answer"])
-print(f"пунктов: {total} | с вариантами: {with_options} | таблицей: {with_table} | с ключом: {with_answer}")
-by_topic = {}
-for item in result:
-    by_topic.setdefault(item["topic"], [0, 0])
-    by_topic[item["topic"]][0] += 1
-    by_topic[item["topic"]][1] += 1 if item["answer"] else 0
-for topic, (count, answered) in list(by_topic.items()):
-    print(f"  {topic[:60]:60} {count:3} пунктов, ключей {answered}")
+    if not args.dry:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    with_options = sum(1 for item in result if item["options"])
+    with_table = sum(1 for item in result if item["table"])
+    with_answer = sum(1 for item in result if item["answer"])
+    suffix = " (dry)" if args.dry else ""
+    print(f"пунктов: {total} | с вариантами: {with_options} | таблицей: {with_table} | с ключом: {with_answer}{suffix}")
+    by_topic = {}
+    for item in result:
+        by_topic.setdefault(item["topic"], [0, 0])
+        by_topic[item["topic"]][0] += 1
+        by_topic[item["topic"]][1] += 1 if item["answer"] else 0
+    for topic, (count, answered) in list(by_topic.items()):
+        print(f"  {topic[:60]:60} {count:3} пунктов, ключей {answered}")
+
+
+if __name__ == "__main__":
+    main()
