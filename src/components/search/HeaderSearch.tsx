@@ -13,8 +13,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
 import { suggestSearch, type SearchSuggestion } from "@/lib/features-api";
-import { TYPE_ICON, librarySuggestions, searchMetaLabel } from "@/components/search/model";
-import { intentCommand } from "@/components/search/model";
+import { TYPE_ICON, actionCommands, intentCommand, librarySuggestions, searchMetaLabel } from "@/components/search/model";
+import type { PaletteAction } from "@/components/search/model";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { normalizeLibraryText } from "@/lib/library";
 
 const LIST_ID = "header-search-suggestions";
@@ -40,6 +41,7 @@ const COMMANDS: Array<{ label: string; href: string; keys: string; hint: string 
 
 export function HeaderSearch() {
   const router = useRouter();
+  const { toggleClassicMode } = useTheme();
   const inputRef = useRef<HTMLInputElement>(null);
   const seq = useRef(0);
   const [text, setText] = useState("");
@@ -122,6 +124,19 @@ export function HeaderSearch() {
     if (!term) return true;
     return normalizeLibraryText(command.label + " " + command.keys).includes(term);
   }).slice(0, 5);
+
+  // Команды действий (OS-COMMAND-CENTER): переход к форме или обратимое действие.
+  const actionRows = actionCommands(text).slice(0, 6);
+
+  function runAction(action: PaletteAction) {
+    setOpen(false);
+    setFocused(false);
+    if (action.href) {
+      router.push(action.href);
+      return;
+    }
+    if (action.run === "toggle-theme") toggleClassicMode();
+  }
 
   function goAllResults() {
     const term = text.trim();
@@ -226,6 +241,25 @@ export function HeaderSearch() {
               >
                 {intent.label}
               </button>
+            </div>
+          )}
+          {actionRows.length > 0 && (
+            <div className="border-b border-[var(--border)] px-3 py-2" data-testid="search-actions">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Действия</p>
+              <div className="flex flex-wrap gap-1.5">
+                {actionRows.map((action) => (
+                  <button
+                    key={action.id}
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => runAction(action)}
+                    title={action.hint}
+                    className="min-h-[44px] rounded-xl border border-[var(--primary)] bg-[var(--background)] px-2.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)]"
+                  >
+                    {action.label}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {commandRows.length > 0 && (

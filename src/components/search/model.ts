@@ -315,6 +315,44 @@ const INTENTS: Array<{
 ];
 
 /**
+ * Команды действий палитры (OS-COMMAND-CENTER, инкремент 1).
+ *
+ * В отличие от INTENTS это не разбор фразы, а готовый список «что сделать».
+ * Данные молча не меняются: создать объект можно только на экране-приёмнике,
+ * поэтому команда ведёт к существующей форме (`/builder`, `/cards?tab=packs`,
+ * `/bookmarks`). Единственное действие без перехода — переключение светлой и
+ * тёмной темы через ThemeProvider (обратимо, живёт в браузере).
+ * Параметров, которые экран не читает, здесь нет: `?tab=packs` читает
+ * `src/app/cards/page.tsx`, якорь `#section-interface` есть на `/settings`.
+ */
+export type PaletteAction = {
+  id: string;
+  label: string;
+  keys: string;
+  hint: string;
+  /** Переход к существующему экрану-приёмнику. */
+  href?: string;
+  /** Клиентское действие без перехода; разбирается в HeaderSearch. */
+  run?: "toggle-theme";
+};
+
+export const ACTIONS: readonly PaletteAction[] = [
+  { id: "note", label: "Заметка", keys: "заметка заметки записать конспект notes", hint: "мои заметки в закладках", href: "/bookmarks" },
+  { id: "card", label: "Карточка", keys: "карточка карточки srs пак колода создать", hint: "новый пак карточек · /cards?tab=packs", href: "/cards?tab=packs" },
+  { id: "material", label: "Создать материал", keys: "создать материал конспект черновик конструктор builder", hint: "конструктор материалов и черновики", href: "/builder" },
+  { id: "theme-toggle", label: "Переключить тему", keys: "тема темы светлая темная theme переключить", hint: "светлая ↔ тёмная (Classic)", run: "toggle-theme" },
+  { id: "theme-settings", label: "Настройки темы", keys: "настройки темы интерфейс оформление theme settings", hint: "выбор темы в настройках", href: "/settings#section-interface" },
+  { id: "help", label: "Помощь", keys: "помощь справка faq help", hint: "частые вопросы и как всё устроено", href: "/help" },
+];
+
+/** Команды действий, отфильтрованные по тому, что набрано в палитре. */
+export function actionCommands(query: string): PaletteAction[] {
+  const term = normalizeLibraryText(String(query || "").trim());
+  if (!term) return [...ACTIONS];
+  return ACTIONS.filter((action) => normalizeLibraryText(action.label + " " + action.keys).includes(term));
+}
+
+/**
  * Разбирает текст палитры в команду-намерение.
  *
  * Границы слов заданы через `(?=\s|$)` и якоря `^…$`, а не через `\b`: в

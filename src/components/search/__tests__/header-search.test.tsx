@@ -26,6 +26,15 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("@/components/theme/ThemeProvider", () => ({
+  useTheme: () => ({
+    theme: "classic-light",
+    meta: { id: "classic-light", family: "classic", dark: false },
+    setTheme: vi.fn(),
+    toggleClassicMode: vi.fn(),
+  }),
+}));
+
 vi.mock("@/lib/features-api", () => ({
   globalSearch: api.search,
   suggestSearch: api.suggest,

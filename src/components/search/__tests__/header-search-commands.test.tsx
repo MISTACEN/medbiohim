@@ -23,6 +23,17 @@ vi.mock("@/lib/features-api", () => ({
   suggestSearch: api.suggest,
 }));
 
+// HeaderSearch берёт переключение темы из ThemeProvider; в тесте команд
+// проверяем только показ палитры, сам провайдер подменён.
+vi.mock("@/components/theme/ThemeProvider", () => ({
+  useTheme: () => ({
+    theme: "classic-light",
+    meta: { id: "classic-light", family: "classic", dark: false },
+    setTheme: vi.fn(),
+    toggleClassicMode: vi.fn(),
+  }),
+}));
+
 vi.mock("@/lib/api", () => ({
   listSubjectsCatalog: async () => ({ ok: true, data: { items: [] } }),
 }));
