@@ -115,3 +115,4 @@
 | 2026-12-20 15:50 | coordinator | draft_subject_answers применён: ticket-banks biology 0 пустых, history 3; exam_questions biology 0, history 3 | — | — | — | — |
 | 2026-12-20 16:00 | coordinator | pack-108/У-001: черновик применён (87 строк), no_answer 520→433; У-001b BLOCKED, У-001c READY | — | — | — | — |
 | 2026-12-20 16:10 | coordinator | pack-128b/У-031 влит: 6/7 заполнено и применено, №20 → У-031b BLOCKED | — | — | — | — |
+| 2026-12-20 16:20 | coordinator | pack-132/У-139c влит (theme-contrast 20/20); откатан висячий var в HomeWidgets | — | — | — | — |

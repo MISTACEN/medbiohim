@@ -2038,14 +2038,14 @@
    "title": "axe color-contrast: .mt-4 #79808d на #0f172a 10px = 4.49:1 (нужно ≥4.5)",
    "kind": "a11y",
    "priority": "P3",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-132",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-105 20.12",
    "attempts": 0,
-   "notes": "docs/A11Y-AXE-2026-12-20.md — узел на / (главная); поправить цвет/размер под ≥4.5:1 в обеих темах"
+   "notes": "pack-132: узел — подпись <nav> в Sidebar.tsx:176 (mt-4 text-[10px] opacity-50 → #79808d на #0f172a 4.49:1); добавлен токен --sidebar-muted во все 7 тем (classic-light/dark #9aa9bc 7.46/8.43, midnight #a5b4fc 10.04, glass #4f6378 5.98–6.17); test/theme-contrast.test.mjs +2 теста (20/20), design-contract+a11y 8/8, vitest layout 29/29; коорд. откатил чужой недоделанный inline var(--text-muted-enhanced) в HomeWidgets.tsx"
   },
   {
    "id": "У-611b",
