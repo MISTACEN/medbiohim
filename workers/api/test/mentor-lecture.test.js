@@ -37,9 +37,9 @@ test("страница не обещает того, чего нет: мост �
 });
 
 test("до страниц PdfMentor можно дойти из интерфейса", async () => {
-  // Пункты навигации переехали из Sidebar.tsx в nav-config.ts (У-107/У-108):
-  // проверяем там, где теперь живёт единственный список разделов.
-  const nav = await read("src/components/layout/nav-config.ts");
+  // Пункты навигации: Sidebar.tsx → nav-config.ts (У-107/108) → единый
+  // манифест src/lib/navigation-manifest.ts (У-321). Проверяем манифест.
+  const nav = await read("src/lib/navigation-manifest.ts");
   assert.ok(nav.includes('href: "/mentor"'), "пункт PdfMentor есть в навигации");
 
   const material = await read("src/components/materials/MaterialBody.tsx");

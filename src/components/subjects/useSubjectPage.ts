@@ -10,9 +10,7 @@
  */
 import { useEffect, useState, type ComponentType } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  ClipboardList, FileQuestion, FlaskConical, FolderOpen, Globe, GraduationCap, ListChecks, TrendingUp,
-} from "lucide-react";
+import { ClipboardList, FileQuestion, FlaskConical, FolderOpen, Globe, GraduationCap, ListChecks, TrendingUp } from "lucide-react";
 import {
   getLecture,
   getMaterial,
@@ -26,11 +24,7 @@ import type { SubjectMaterial } from "@/lib/content-api";
 import { resolveSubjectSlug } from "@/lib/subjectSlug";
 import { platformsForSubject } from "@/data/external-platforms";
 import { LIBRARY_FILES } from "@/lib/library";
-import {
-  ATTESTATION_SUBNAV, GROUP_DEFAULT, GROUP_OF, MATERIAL_SUBNAV, NAV_LABELS,
-  PRACTICE_SUBNAV, TEST_SUBNAV, isTabId, navIdsFor, normalizeTab, openFailureMessage,
-  type GroupId, type TabId,
-} from "@/components/subjects/tabs-config";
+import { ATTESTATION_SUBNAV, GROUP_DEFAULT, GROUP_OF, MATERIAL_SUBNAV, NAV_LABELS, PRACTICE_SUBNAV, TEST_SUBNAV, isTabId, navIdsFor, normalizeTab, openFailureMessage, type GroupId, type TabId } from "@/components/subjects/tabs-config";
 import { loadSubjectAux, loadSubjectCore, SubjectNotFoundError, type Module, type Subject, type SubjectCoreLoad } from "@/components/subjects/subject-loaders";
 import { submoduleForSubject, subjectManifest, subjectTabLabel } from "@/modules/subjects";
 import { useSubjectCardSnapshot, useSubjectRouteId } from "@/components/subjects/useSubjectCardSnapshot";

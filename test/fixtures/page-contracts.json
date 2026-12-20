@@ -830,9 +830,9 @@
     "/tests/bank/[id]": {
       "page": "src/app/tests/bank/[id]/page.tsx",
       "auth": "user",
-      "maxRequests": 13,
+      "maxRequests": 14,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "13→14 (20.12): замыкание через barrel @/lib/api (AuthProvider: clearTokens/logoutSession/refreshSession/telegramWebAppLogin) — новых сетевых вызовов при загрузке банка нет, getTestBank+getBankProgress+me как было"
     },
     "/tests/methodical/[id]": {
       "page": "src/app/tests/methodical/[id]/page.tsx",
