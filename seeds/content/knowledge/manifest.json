@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10370,
     "shards": 41,
-    "bytes": 15108730,
+    "bytes": 15102026,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 655,
@@ -64,14 +64,14 @@
   ],
   "notIndexed": [
     {
-      "group": "public/content/portals/figures",
+      "group": "seeds/content/portals/figures",
       "pattern": "*",
       "count": 113,
       "bytes": 2260757,
       "reason": "изображения: текстового слоя нет (подписи — в JSON портала)"
     },
     {
-      "group": "public/content/portals",
+      "group": "seeds/content/portals",
       "pattern": "mc-index.json, ticket-banks/index.json",
       "count": 2,
       "bytes": 25445,
@@ -139,651 +139,651 @@
       "sha256": "07d7ecce81e7188edfa2c22a42b011205ef4879bc84b8d1b4406f6fa46c1ff5b",
       "bytes": 529674
     },
-    "public/content/knowledge-src/materials/histology.json": {
+    "seeds/content/knowledge-src/materials/histology.json": {
       "sha256": "218b8294a13e17b3f7995036a9fb9c5731481df77a00e18986177f6826042bf4",
       "bytes": 594615
     },
-    "public/content/lectures/chemistry/lec-chem-areny.md": {
+    "seeds/content/lectures/chemistry/lec-chem-areny.md": {
       "sha256": "275a81fc8b2c1804de8455d65d152ac62194e4571a90d91d174a4bfc2e6fe89d",
       "bytes": 22551
     },
-    "public/content/lectures/chemistry/lec-chem-fenoly-efiry.md": {
+    "seeds/content/lectures/chemistry/lec-chem-fenoly-efiry.md": {
       "sha256": "f2b8076677b08dc04862f1e34929d76b7aef8afc559d5c04690e4d1892ece186",
       "bytes": 22620
     },
-    "public/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md": {
+    "seeds/content/lectures/chemistry/lec-chem-galogenoproizvodnye.md": {
       "sha256": "1d5c52e5f9f8e8855b18aafcd4eb68d35bbbddf93bba8caa163a8a3de2b46209",
       "bytes": 22665
     },
-    "public/content/lectures/chemistry/lec-chem-karbonovye-kisloty.md": {
+    "seeds/content/lectures/chemistry/lec-chem-karbonovye-kisloty.md": {
       "sha256": "31543deccb42a71c3f95a706ebdccfbb18a01c1c1a731c9ad1a1d101440d12e9",
       "bytes": 23882
     },
-    "public/content/lectures/chemistry/lec-chem-kinetika-ravnovesie.md": {
+    "seeds/content/lectures/chemistry/lec-chem-kinetika-ravnovesie.md": {
       "sha256": "88fb05452b675b21180489d78d5447b38c7b369e48189e139728a1dc72ca0908",
       "bytes": 37487
     },
-    "public/content/lectures/chemistry/lec-chem-kompleksnye.md": {
+    "seeds/content/lectures/chemistry/lec-chem-kompleksnye.md": {
       "sha256": "15fb357e17a5d6afb1c863e7f77517388210fdcb23480afcd0a80ba6296ea06e",
       "bytes": 43055
     },
-    "public/content/lectures/chemistry/lec-chem-oksosoedineniya.md": {
+    "seeds/content/lectures/chemistry/lec-chem-oksosoedineniya.md": {
       "sha256": "cb19ccc0233e2ccb0013457edc3a98dc5c02ec278c321f6803500941fc2747ce",
       "bytes": 21142
     },
-    "public/content/lectures/chemistry/lec-chem-ovr.md": {
+    "seeds/content/lectures/chemistry/lec-chem-ovr.md": {
       "sha256": "f09ca7cb76c09845f950cbeaf564a19948b92b3773246019e570f9caf28b6d68",
       "bytes": 27584
     },
-    "public/content/lectures/chemistry/lec-chem-ph-gidroliz.md": {
+    "seeds/content/lectures/chemistry/lec-chem-ph-gidroliz.md": {
       "sha256": "3e74876e2756df3bcbdfd199f36469397d32e4b5583a1cd4b308d4c4d3f963ee",
       "bytes": 37757
     },
-    "public/content/lectures/chemistry/lec-chem-rastvory-osmos.md": {
+    "seeds/content/lectures/chemistry/lec-chem-rastvory-osmos.md": {
       "sha256": "1a207f5f8ffba8382d55af7b30eabbddb6ef4a20e34342d0dd586bd9bb2daf69",
       "bytes": 44815
     },
-    "public/content/lectures/chemistry/lec-chem-spirty.md": {
+    "seeds/content/lectures/chemistry/lec-chem-spirty.md": {
       "sha256": "1470c5282e58104ccd2d9e17c7c1f0a574ac0eb819ed692b71bd598489149a39",
       "bytes": 25504
     },
-    "public/content/lectures/chemistry/lec-chem-termodinamika.md": {
+    "seeds/content/lectures/chemistry/lec-chem-termodinamika.md": {
       "sha256": "c44d97588d88a500aec59197c97e878a6bfb8c51f0792ba12e1dc22eb64767ee",
       "bytes": 34450
     },
-    "public/content/lectures/histology/hist-00-gistotekhnika.md": {
+    "seeds/content/lectures/histology/hist-00-gistotekhnika.md": {
       "sha256": "413ab70c635cd0f0e2e36f2b17e62556852247d77ede778524a0ff6818dfc8a2",
       "bytes": 40471
     },
-    "public/content/lectures/histology/hist-01-citologiya-organelly.md": {
+    "seeds/content/lectures/histology/hist-01-citologiya-organelly.md": {
       "sha256": "85e38d193c41a1fa4aa3a97aa351d5d700e9c2dbca716e24f55a088736ea96a1",
       "bytes": 75198
     },
-    "public/content/lectures/histology/hist-02-citologiya-yadro-cikl.md": {
+    "seeds/content/lectures/histology/hist-02-citologiya-yadro-cikl.md": {
       "sha256": "f53f8e552c0b55836b7ee4c7449ad5ebdfa1a6b4e7589866b7c81974857ac638",
       "bytes": 52564
     },
-    "public/content/lectures/histology/hist-03-embriologiya.md": {
+    "seeds/content/lectures/histology/hist-03-embriologiya.md": {
       "sha256": "a6e83baf96c3a225353e62827fde900c5131b554185af8d0aac5cc67634e45f2",
       "bytes": 64638
     },
-    "public/content/lectures/histology/hist-04-epitelialnye-tkani.md": {
+    "seeds/content/lectures/histology/hist-04-epitelialnye-tkani.md": {
       "sha256": "3a3537f1b2b76d392877a75674862ee9cf82642fd0ff7e9a585d21ad364e7079",
       "bytes": 51440
     },
-    "public/content/lectures/histology/hist-05-krov.md": {
+    "seeds/content/lectures/histology/hist-05-krov.md": {
       "sha256": "19985bc6925fb351289da97e918ce38786ea5575ca2870edbe4940c506df7389",
       "bytes": 78743
     },
-    "public/content/lectures/histology/hist-06-sobstvenno-st.md": {
+    "seeds/content/lectures/histology/hist-06-sobstvenno-st.md": {
       "sha256": "53265532929cac937125d64fe679070ceb19a548e9c4da5c1b1354275b3fc233",
       "bytes": 48706
     },
-    "public/content/lectures/histology/hist-07-hryaschevye-kostnye.md": {
+    "seeds/content/lectures/histology/hist-07-hryaschevye-kostnye.md": {
       "sha256": "a1e10e1e2496f04626bb568120037c2969be38dad2dfefd756d98ece7e29a512",
       "bytes": 46241
     },
-    "public/content/lectures/histology/hist-08-myishechnye-tkani.md": {
+    "seeds/content/lectures/histology/hist-08-myishechnye-tkani.md": {
       "sha256": "221919f7c6c37cb678a11edb96a95f810d3ba77ae2527c73f1edce88f8232e55",
       "bytes": 49712
     },
-    "public/content/lectures/histology/hist-09-nervnaya-tkan.md": {
+    "seeds/content/lectures/histology/hist-09-nervnaya-tkan.md": {
       "sha256": "83134f018648ac36c3b83ddde4f0509aac4928e2a56e1fd56be73d263baa54a0",
       "bytes": 38257
     },
-    "public/content/lectures/histology/hist-10-nervnaya-sistema.md": {
+    "seeds/content/lectures/histology/hist-10-nervnaya-sistema.md": {
       "sha256": "0f8d4bef05a5c90e8055ea5e1029c171701ed024ef26d4e73a0a54fec8bdef71",
       "bytes": 31837
     },
-    "public/content/lectures/histology/hist-11-kora-mozzhechok-vns.md": {
+    "seeds/content/lectures/histology/hist-11-kora-mozzhechok-vns.md": {
       "sha256": "532453b2a1c1d7ef980afc346652475cb51a4f141265aaa4d0c6a3fefed69a61",
       "bytes": 49814
     },
-    "public/content/lectures/histology/hist-12-zrenie-obonyanie.md": {
+    "seeds/content/lectures/histology/hist-12-zrenie-obonyanie.md": {
       "sha256": "a0cc506586aca701f0eeb083ef9770c24005497b1932a3c518e763e0525a50ab",
       "bytes": 34016
     },
-    "public/content/lectures/histology/hist-13-sluh-vkus.md": {
+    "seeds/content/lectures/histology/hist-13-sluh-vkus.md": {
       "sha256": "38ea7cbbf16949cdc268c1add0b9103ee32cdec1f59a48111bba7e39a5e2b2e0",
       "bytes": 35707
     },
-    "public/content/lectures/histology/hist-14-serdechno-sosudistaya.md": {
+    "seeds/content/lectures/histology/hist-14-serdechno-sosudistaya.md": {
       "sha256": "5714e2c8d022a593d61c2181c81a2781263d08d3ef012b495018dbbddbf74bef",
       "bytes": 34669
     },
-    "public/content/lectures/histology/hist-15-endokrinnaya.md": {
+    "seeds/content/lectures/histology/hist-15-endokrinnaya.md": {
       "sha256": "12aef1703e9e4686181f1820ec3969ebabdfab3c370f3c071aa340dd2b5b3c1e",
       "bytes": 32488
     },
-    "public/content/lectures/histology/hist-16-krovetvorenie.md": {
+    "seeds/content/lectures/histology/hist-16-krovetvorenie.md": {
       "sha256": "a4e0f634d5833da4ea1a38d03b81994778f01f4758de6492d3364ae2c27afeea",
       "bytes": 25764
     },
-    "public/content/lectures/histology/hist-17-limfoidnye-organy.md": {
+    "seeds/content/lectures/histology/hist-17-limfoidnye-organy.md": {
       "sha256": "710b9e4bb7ef1a51f02688974ab839ae8a5f41cecd53ed0fde2a99510da278c8",
       "bytes": 26156
     },
-    "public/content/lectures/histology/hist-18-pishchevaritelnyy-kanal.md": {
+    "seeds/content/lectures/histology/hist-18-pishchevaritelnyy-kanal.md": {
       "sha256": "388137aeeda85a9920c0c56411b47ab272cab7934de085caddc06638eb788a39",
       "bytes": 29471
     },
-    "public/content/lectures/histology/hist-20-sredniy-otdel-zhkt.md": {
+    "seeds/content/lectures/histology/hist-20-sredniy-otdel-zhkt.md": {
       "sha256": "f71dd6c5258d6ca51dff06f422642e59bb2c7b7d4525e8440bca592e35bed86f",
       "bytes": 16076
     },
-    "public/content/lectures/histology/hist-21-bolshie-zhelezy-zhkt.md": {
+    "seeds/content/lectures/histology/hist-21-bolshie-zhelezy-zhkt.md": {
       "sha256": "d92e93401bab47328b7d7a63fac5de3c1bfc8caf29599efd4756bdd8b368da37",
       "bytes": 15219
     },
-    "public/content/lectures/histology/hist-22-dyhatelnaya-sistema.md": {
+    "seeds/content/lectures/histology/hist-22-dyhatelnaya-sistema.md": {
       "sha256": "2ab16f34b404df7935ee3fcd6238f007c130ecc08a29a4a462860f8e8bfa8059",
       "bytes": 11111
     },
-    "public/content/lectures/histology/hist-23-kozha.md": {
+    "seeds/content/lectures/histology/hist-23-kozha.md": {
       "sha256": "622299f98432ccfa78df49b62be08a821a8a92992018d70b8b27fb1e37c6add0",
       "bytes": 9519
     },
-    "public/content/lectures/histology/hist-24-vydelitelnaya-sistema.md": {
+    "seeds/content/lectures/histology/hist-24-vydelitelnaya-sistema.md": {
       "sha256": "a3141c623e5c3a53e3e95a6cf86e4fee019ebb6aad63e31be84eddfabbb8fc8a",
       "bytes": 13808
     },
-    "public/content/lectures/histology/hist-25-muzhskaya-polovaya-sistema.md": {
+    "seeds/content/lectures/histology/hist-25-muzhskaya-polovaya-sistema.md": {
       "sha256": "5551d80b1cc6b342676195f4e4620040e7527da22460786af9554dfec8341975",
       "bytes": 9386
     },
-    "public/content/lectures/histology/hist-26-zhenskaya-polovaya-sistema.md": {
+    "seeds/content/lectures/histology/hist-26-zhenskaya-polovaya-sistema.md": {
       "sha256": "df9617b53c312248568bae14216b4ae84da8ea82e0a28e71ba17be9f6d6450a8",
       "bytes": 15376
     },
-    "public/content/lectures/histology/hist-27-embriogenez-cheloveka.md": {
+    "seeds/content/lectures/histology/hist-27-embriogenez-cheloveka.md": {
       "sha256": "c3037e69bffe214cd3f62e567586926b531595288500710790b5f8bb5d1ac52e",
       "bytes": 10437
     },
-    "public/content/lectures/physiology/cardio-01.md": {
+    "seeds/content/lectures/physiology/cardio-01.md": {
       "sha256": "069c86edc2ae0395518eae1a03f23bd42e66ddb85288ac822b54a17997381515",
       "bytes": 28475
     },
-    "public/content/lectures/physiology/cardio-02.md": {
+    "seeds/content/lectures/physiology/cardio-02.md": {
       "sha256": "be4b1e1d9a5bbed401d2f5b16861a568350ed7d4707ff9553ed010fb1da6f309",
       "bytes": 35303
     },
-    "public/content/lectures/physiology/cardio-03.md": {
+    "seeds/content/lectures/physiology/cardio-03.md": {
       "sha256": "1187cee856722258feba4582a1e870d2def6a74c452e1a947d93f0ecdab57799",
       "bytes": 29887
     },
-    "public/content/lectures/physiology/cardio-04.md": {
+    "seeds/content/lectures/physiology/cardio-04.md": {
       "sha256": "0693650cfe3384b0d7b3ff094a949da5501f987035392cf4a03609d734a059f8",
       "bytes": 52111
     },
-    "public/content/lectures/physiology/cardio-05.md": {
+    "seeds/content/lectures/physiology/cardio-05.md": {
       "sha256": "154a758e1abfa12e82bae53c0811c56584377da3828faf9dcba7a64174a3822a",
       "bytes": 17566
     },
-    "public/content/lectures/physiology/digest-01.md": {
+    "seeds/content/lectures/physiology/digest-01.md": {
       "sha256": "d9f124cc65ae1b8f4b3f9f971ad6b07a366dc2154f7143d0bb74c9b3cd915618",
       "bytes": 25592
     },
-    "public/content/lectures/physiology/digest-02.md": {
+    "seeds/content/lectures/physiology/digest-02.md": {
       "sha256": "45448d4d36335217e475601de3f35b3fb8fe1e5392bde716917be5409b0db14f",
       "bytes": 25452
     },
-    "public/content/lectures/physiology/digest-03.md": {
+    "seeds/content/lectures/physiology/digest-03.md": {
       "sha256": "a5195de3403fc33658676c81cc4b231769e033d947ac2699a4805c19f5ab346b",
       "bytes": 20114
     },
-    "public/content/lectures/physiology/digest-04.md": {
+    "seeds/content/lectures/physiology/digest-04.md": {
       "sha256": "a3bfee73ef64539fac3247e02fb15c55192c70858e19011511744b28c69678a4",
       "bytes": 19594
     },
-    "public/content/lectures/physiology/digest-05.md": {
+    "seeds/content/lectures/physiology/digest-05.md": {
       "sha256": "32e53ee51375680892375a9a46724d82f0a2bf05d169310afbf6588fbe36b108",
       "bytes": 17794
     },
-    "public/content/lectures/physiology/krov-01.md": {
+    "seeds/content/lectures/physiology/krov-01.md": {
       "sha256": "557f459caf721227c354e3447d1d6b4f116c7383d28ebbc85509cd9849ee05e4",
       "bytes": 43710
     },
-    "public/content/lectures/physiology/krov-04.md": {
+    "seeds/content/lectures/physiology/krov-04.md": {
       "sha256": "e6e296fe87fd4af637d18067f4c0b60cea852cbac60171cbb6adea8637267320",
       "bytes": 14849
     },
-    "public/content/lectures/physiology/lec-44db6ebee0344e24.md": {
+    "seeds/content/lectures/physiology/lec-44db6ebee0344e24.md": {
       "sha256": "0ab0139e561c34e2b795df8a6779a250efc836722143f11d9bf9fd2ce4bdfc85",
       "bytes": 96409
     },
-    "public/content/lectures/physiology/lec-6940f5d6a7884a58.md": {
+    "seeds/content/lectures/physiology/lec-6940f5d6a7884a58.md": {
       "sha256": "8a805a9afa373532b73adfa153272c1efb3a8386b1aa250274a8f525a5ff205b",
       "bytes": 103763
     },
-    "public/content/lectures/physiology/lec-6fb509db7efb4fbd.md": {
+    "seeds/content/lectures/physiology/lec-6fb509db7efb4fbd.md": {
       "sha256": "233d5e6229c71433416d20fbd4a96d2863add39b4db3e93620e99fc7f3bed652",
       "bytes": 98618
     },
-    "public/content/lectures/physiology/lec-75da7a3c6a354eed.md": {
+    "seeds/content/lectures/physiology/lec-75da7a3c6a354eed.md": {
       "sha256": "a801c0af92c8632e60620028e0580ca1af1c2f226d7a45dcaed594598f9013e9",
       "bytes": 96999
     },
-    "public/content/lectures/physiology/lec-7689425cf2c14023.md": {
+    "seeds/content/lectures/physiology/lec-7689425cf2c14023.md": {
       "sha256": "271ecd5af0c0fe0e9ff9dd6c265d5c92c5204504b74b82495754ed200e6b4113",
       "bytes": 64475
     },
-    "public/content/lectures/physiology/lec-7a1a41c1be12466b.md": {
+    "seeds/content/lectures/physiology/lec-7a1a41c1be12466b.md": {
       "sha256": "44d2aebdf6f1b86c6267bb3d6e7d26a829d071fe6dcd3c4e6bdaaff2d8b9ff98",
       "bytes": 85334
     },
-    "public/content/lectures/physiology/lec-7f9d0be106de460f.md": {
+    "seeds/content/lectures/physiology/lec-7f9d0be106de460f.md": {
       "sha256": "c959b0275e37e7679f1216fcfb8cef118191446894aaa5182784021e072117d0",
       "bytes": 98074
     },
-    "public/content/lectures/physiology/lec-8c7c3b4980a04971.md": {
+    "seeds/content/lectures/physiology/lec-8c7c3b4980a04971.md": {
       "sha256": "59241b1283ff710a6a2a137ff0c8bd67d8ab5ac2dbaa690e750cb83deb38ac34",
       "bytes": 57154
     },
-    "public/content/lectures/physiology/lec-c549c1fe308d4bbb.md": {
+    "seeds/content/lectures/physiology/lec-c549c1fe308d4bbb.md": {
       "sha256": "5b5f363e23a238e005e5ea75949a33bbd2b6d6c3435f504c06e7e8e8bd82b2e1",
       "bytes": 175655
     },
-    "public/content/lectures/physiology/lec-f032784e3caf4e67.md": {
+    "seeds/content/lectures/physiology/lec-f032784e3caf4e67.md": {
       "sha256": "79fe6ce1cebef1970bf4b388a76807ed72adb3639d3346f99f9dca76e400db88",
       "bytes": 114464
     },
-    "public/content/lectures/physiology/lec-fc517dbd545b422c.md": {
+    "seeds/content/lectures/physiology/lec-fc517dbd545b422c.md": {
       "sha256": "17a909f79b13b7f91638b045bdbefbda136a23abae7ffa6aa0d8618de19fcc7e",
       "bytes": 126332
     },
-    "public/content/lectures/physiology/resp-01.md": {
+    "seeds/content/lectures/physiology/resp-01.md": {
       "sha256": "a879d435a66db1a6e7d24640d0fef14fbec4952eae43657ade673b6b9aaf06c8",
       "bytes": 21892
     },
-    "public/content/lectures/physiology/resp-02.md": {
+    "seeds/content/lectures/physiology/resp-02.md": {
       "sha256": "899632e46e58cf8345b3b2bd5db8b53ee8a1722111ffb11e229a947156721239",
       "bytes": 17629
     },
-    "public/content/lectures/physiology/resp-03.md": {
+    "seeds/content/lectures/physiology/resp-03.md": {
       "sha256": "2e77141452eee0b5f2b529f71a29226f424d4e8abe49539231ac5221c0d753b4",
       "bytes": 21681
     },
-    "public/content/lectures/physiology/sense-01.md": {
+    "seeds/content/lectures/physiology/sense-01.md": {
       "sha256": "a2a790342a2965d031112196ee82d9336f66154b62d34d878a1e686c657ae4af",
       "bytes": 28598
     },
-    "public/content/lectures/physiology/sense-02.md": {
+    "seeds/content/lectures/physiology/sense-02.md": {
       "sha256": "fed07366c450432775f188f456c6e737c89bd88b64e3d66d6421fa6be72cfd16",
       "bytes": 20249
     },
-    "public/content/lectures/physiology/sense-03.md": {
+    "seeds/content/lectures/physiology/sense-03.md": {
       "sha256": "363f0a68a193310bcb58cdb5a680588cc8941665e702cd95fd89dccd75a5ae26",
       "bytes": 19688
     },
-    "public/content/lectures/physiology/sense-04.md": {
+    "seeds/content/lectures/physiology/sense-04.md": {
       "sha256": "ebae10066f6d95a9be57d7e45d58e4dea448ec52b3ce6218a4e71c19fbb2d281",
       "bytes": 21070
     },
-    "public/content/portals/chem-sdf.json": {
+    "seeds/content/portals/chem-sdf.json": {
       "sha256": "a1a82605518d204542cca90e882d5c7218cf1d22ee390715da3fc32031518bd0",
       "bytes": 139239
     },
-    "public/content/portals/hoba-extra.json": {
+    "seeds/content/portals/hoba-extra.json": {
       "sha256": "4ea158251f7c9dcc6988d011e2c499d4da08bf0e1cd2754417b7d7ca59fac728",
       "bytes": 53700
     },
-    "public/content/portals/hoba-practical.json": {
+    "seeds/content/portals/hoba-practical.json": {
       "sha256": "d3fa63503e66fe675ef3c63b2ef9996c5005021761fe17f0b586bdeeafcb141f",
       "bytes": 247354
     },
-    "public/content/portals/hoba-tasks.json": {
+    "seeds/content/portals/hoba-tasks.json": {
       "sha256": "ba91c0fcc9a4c9178548426ce6bdda290fc532a1b2a7fd41080bccd2c2cd7790",
       "bytes": 20612
     },
-    "public/content/portals/hoba-theory.json": {
+    "seeds/content/portals/hoba-theory.json": {
       "sha256": "b1e256ac88f9e91f8f329ee1a6fadfad51ff260b265d16754a345f5c89c2386a",
       "bytes": 289982
     },
-    "public/content/portals/latin-recipes.json": {
+    "seeds/content/portals/latin-recipes.json": {
       "sha256": "016d1222bb35b0e109e487e7525da5b2690fed08a8f13c8af7cbd15c4624001e",
       "bytes": 25927
     },
-    "public/content/portals/lectures-bio.json": {
+    "seeds/content/portals/lectures-bio.json": {
       "sha256": "765dde690ce29f8a0f873f4f3b4d2e3e0375927c1bd20759e301ba9e4e31a2ee",
       "bytes": 394597
     },
-    "public/content/portals/lectures-chem-organic.json": {
+    "seeds/content/portals/lectures-chem-organic.json": {
       "sha256": "088e952d404fd6cd036d7d40507b3155e330291e46bf6f0fb2929c0181eeae34",
       "bytes": 1472554
     },
-    "public/content/portals/lectures-chem.json": {
+    "seeds/content/portals/lectures-chem.json": {
       "sha256": "08ae3cfa9695704d8420178be71a11058243e4b1a16eae2884fe812497355e4f",
       "bytes": 303634
     },
-    "public/content/portals/lectures-english.json": {
+    "seeds/content/portals/lectures-english.json": {
       "sha256": "8c904fcf7719c8a75584502b774207d550ea02b2475c498fb42f0dffe2f49de0",
       "bytes": 43291
     },
-    "public/content/portals/lectures-hist.json": {
+    "seeds/content/portals/lectures-hist.json": {
       "sha256": "5ffc8e003f5f6a4451042a688b850aa4ca937809e09b01dba691d9be16f95f82",
       "bytes": 49570
     },
-    "public/content/portals/lectures-history.json": {
+    "seeds/content/portals/lectures-history.json": {
       "sha256": "2b7229e6aea6869d5bbd00e0c4ee09cd5d3be10b415fde9dfd4d42cdaa7a53d9",
       "bytes": 156979
     },
-    "public/content/portals/lectures-latin.json": {
+    "seeds/content/portals/lectures-latin.json": {
       "sha256": "ddeca612c867280855a21af23ce923a4b58dc9781a1b26ec73f6629fcaa2ef75",
       "bytes": 131894
     },
-    "public/content/portals/lectures-math.json": {
+    "seeds/content/portals/lectures-math.json": {
       "sha256": "50989f1371c8ea71ce2d17d3f4ca2a3d5bf6ae5664615032675687a788aae556",
       "bytes": 163919
     },
-    "public/content/portals/lectures-phys.json": {
+    "seeds/content/portals/lectures-phys.json": {
       "sha256": "8d5df0917b2e78b88b1b967e84c7ac213cacb3daf035a71eca9147ec377ff473",
       "bytes": 219604
     },
-    "public/content/portals/mc-biology-bio-genetics.json": {
+    "seeds/content/portals/mc-biology-bio-genetics.json": {
       "sha256": "9844011af77ab592c0a972f16c509c8e9f2f0ae24fe1e0e7667a35903821846c",
       "bytes": 2549
     },
-    "public/content/portals/mc-biology-bio-helminths.json": {
+    "seeds/content/portals/mc-biology-bio-helminths.json": {
       "sha256": "e80095deed3a65a8a79b10cc3947b6e1812da151c2389c26df151d4b51923854",
       "bytes": 2073
     },
-    "public/content/portals/mc-biology-bio-protists.json": {
+    "seeds/content/portals/mc-biology-bio-protists.json": {
       "sha256": "52670a36a84a9e1baa8f5505c79fbb09de04a9506ca64d698198d88bcd225eaf",
       "bytes": 2261
     },
-    "public/content/portals/mc-biology-parasitology-arthropods-mc.json": {
+    "seeds/content/portals/mc-biology-parasitology-arthropods-mc.json": {
       "sha256": "0ab0fd45400e476418e31ee5be59b5987a87fcc459fbac11b0a28a5c5f275e7c",
       "bytes": 26283
     },
-    "public/content/portals/mc-chem-archive-l1.json": {
+    "seeds/content/portals/mc-chem-archive-l1.json": {
       "sha256": "22421afda40d7aa6a7ea83a3833f96339279d7427d7da5fb5b89e3060de6b6ab",
       "bytes": 85674
     },
-    "public/content/portals/mc-chem-archive-l10.json": {
+    "seeds/content/portals/mc-chem-archive-l10.json": {
       "sha256": "dde4c242fbe7bcf1e70e2f8317eb839cb57572058f7d265887518e45c0f87ddc",
       "bytes": 7366
     },
-    "public/content/portals/mc-chem-archive-l11.json": {
+    "seeds/content/portals/mc-chem-archive-l11.json": {
       "sha256": "de980de37984af52a8cc9329cc9e7a2c32c7967e179c9e7ce8d6ad95376bd9ab",
       "bytes": 30699
     },
-    "public/content/portals/mc-chem-archive-l14.json": {
+    "seeds/content/portals/mc-chem-archive-l14.json": {
       "sha256": "778f0000c17f6df454d97bc35ae55a9fea167f952cbc1315d51097767e5c32dd",
       "bytes": 53961
     },
-    "public/content/portals/mc-chem-archive-l15.json": {
+    "seeds/content/portals/mc-chem-archive-l15.json": {
       "sha256": "a091d578d97a929dd51afa8333d6b3d75184219033eea1f31e7320108b89b6cb",
       "bytes": 45593
     },
-    "public/content/portals/mc-chem-archive-l2.json": {
+    "seeds/content/portals/mc-chem-archive-l2.json": {
       "sha256": "fc3fca69893bb25ca2c1f903e48d719cf3ba765b03386048edec1fd33c5a85fc",
       "bytes": 25138
     },
-    "public/content/portals/mc-chem-archive-l3.json": {
+    "seeds/content/portals/mc-chem-archive-l3.json": {
       "sha256": "3bd711f996a14d6b3dc882ad025a9bfc80509aa76525856d04439e25b2fc59d2",
       "bytes": 41287
     },
-    "public/content/portals/mc-chem-archive-l4.json": {
+    "seeds/content/portals/mc-chem-archive-l4.json": {
       "sha256": "f1240a7a098b3c81192e10121bf893d6cc82783a493b8d9c7483568dd2a1eaef",
       "bytes": 61822
     },
-    "public/content/portals/mc-chem-archive-l6.json": {
+    "seeds/content/portals/mc-chem-archive-l6.json": {
       "sha256": "c85bcb6103f0076494cb5d6506ec41dd6debb1e51313df68267937819322be57",
       "bytes": 87075
     },
-    "public/content/portals/mc-chem-archive-l7.json": {
+    "seeds/content/portals/mc-chem-archive-l7.json": {
       "sha256": "3689debde6f8a1a87802a48de4bbafe10b1292b36d31a6226bb6129f577c6ce2",
       "bytes": 24222
     },
-    "public/content/portals/mc-chem-archive-l8.json": {
+    "seeds/content/portals/mc-chem-archive-l8.json": {
       "sha256": "c456665205064bd1f50d5773a67411ab5015f8740bbd5b18f07f75e80c61fee2",
       "bytes": 16153
     },
-    "public/content/portals/mc-chem-archive-t-alkaloidy.json": {
+    "seeds/content/portals/mc-chem-archive-t-alkaloidy.json": {
       "sha256": "c0f76e827be4a0212650a3be00bf33cefee701ae582ab785c824df8462b73814",
       "bytes": 25196
     },
-    "public/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json": {
+    "seeds/content/portals/mc-chem-archive-t-aminy-i-azokrasiteli.json": {
       "sha256": "a2ef2870cbfd887293ccb47922252532da36c1cdc275bb9abaa445b49f86323b",
       "bytes": 62255
     },
-    "public/content/portals/mc-chem-archive-t-dikarbonovye-kisloty.json": {
+    "seeds/content/portals/mc-chem-archive-t-dikarbonovye-kisloty.json": {
       "sha256": "cb85b0ca39b456453b6e49d8f772fed10deba55c280ca195c43071732686f06a",
       "bytes": 6127
     },
-    "public/content/portals/mc-chem-archive-t-geterotsikly.json": {
+    "seeds/content/portals/mc-chem-archive-t-geterotsikly.json": {
       "sha256": "2f1879203157dd55e46d81e7aa2580b955ba87baa8c3d42b3bef9440a99dc9a6",
       "bytes": 13158
     },
-    "public/content/portals/mc-chem-archive-t-kachestvennye-reaktsii.json": {
+    "seeds/content/portals/mc-chem-archive-t-kachestvennye-reaktsii.json": {
       "sha256": "a61f6f9f4e1f495e961cb92e75a166562b98b4c36c3c1fff5b977d55eb9c516a",
       "bytes": 12882
     },
-    "public/content/portals/mc-chem-archive-t-lipidy.json": {
+    "seeds/content/portals/mc-chem-archive-t-lipidy.json": {
       "sha256": "95dec1f731829ea2f12661f843fc4c8965654f3f75e87e50b29d51267271194e",
       "bytes": 25076
     },
-    "public/content/portals/mc-chem-archive-t-nukleinovye-kisloty-i-nukleotidy.json": {
+    "seeds/content/portals/mc-chem-archive-t-nukleinovye-kisloty-i-nukleotidy.json": {
       "sha256": "bd9d6f1a19999bd20e1d9b3af5b00f4b66cdd9e0bd1a5d24f882fe370a8b8898",
       "bytes": 29271
     },
-    "public/content/portals/mc-chem-archive-t-prochie-razdely.json": {
+    "seeds/content/portals/mc-chem-archive-t-prochie-razdely.json": {
       "sha256": "d16dbbeca645e590e9a671f431ed33dbe4347772bbf133bafb98d28aace46781",
       "bytes": 63294
     },
-    "public/content/portals/mc-chem-archive-t-sintez-lekarstvennyh-veschestv.json": {
+    "seeds/content/portals/mc-chem-archive-t-sintez-lekarstvennyh-veschestv.json": {
       "sha256": "b7d28c25a007c717227bfc428727f6eb16b074ac5c6536aff6227405d569f6ca",
       "bytes": 24433
     },
-    "public/content/portals/mc-chem-archive-t-steroidy.json": {
+    "seeds/content/portals/mc-chem-archive-t-steroidy.json": {
       "sha256": "7c4eb161d7a2f52feea0ea26fc707d8d5d6498990a380060e373c61f6cdd2105",
       "bytes": 31471
     },
-    "public/content/portals/mc-chem-archive-t-terpeny-i-terpenoidy.json": {
+    "seeds/content/portals/mc-chem-archive-t-terpeny-i-terpenoidy.json": {
       "sha256": "305d0275306cfe2375c7913ba6df7b7726ef9c7227adbb012095b9e3f42ac866",
       "bytes": 24701
     },
-    "public/content/portals/mc-chem-archive-t-uglevody.json": {
+    "seeds/content/portals/mc-chem-archive-t-uglevody.json": {
       "sha256": "c55a60210b34f6320e0def3ee518bf1209b6df023f3717fc37ba11e3d777ba98",
       "bytes": 28524
     },
-    "public/content/portals/mc-chem-book-3-10.json": {
+    "seeds/content/portals/mc-chem-book-3-10.json": {
       "sha256": "759979cac395a5a6e65c897de907c7d98b4d26f982cf95f694465d731281ac4f",
       "bytes": 19789
     },
-    "public/content/portals/mc-chem-book-3-11.json": {
+    "seeds/content/portals/mc-chem-book-3-11.json": {
       "sha256": "e849eb830042a19ac9796aa303348032220ba18d58458a53efb74dfb06ecdcf6",
       "bytes": 14766
     },
-    "public/content/portals/mc-chem-book-3-12.json": {
+    "seeds/content/portals/mc-chem-book-3-12.json": {
       "sha256": "7df726bd54c8555a35a8ae2d926b6012dede974a693ba3486f221e42ffa7adf1",
       "bytes": 16751
     },
-    "public/content/portals/mc-chem-book-3-13.json": {
+    "seeds/content/portals/mc-chem-book-3-13.json": {
       "sha256": "7df227af3fda505b042cc691549cd2018109fbd785d528dab8440655663d2479",
       "bytes": 27266
     },
-    "public/content/portals/mc-chem-book-3-4.json": {
+    "seeds/content/portals/mc-chem-book-3-4.json": {
       "sha256": "aad1779a35ae12c93f2d7a5d00f6e8417dfc9803d9bef4dd3c8625fa3b21ad6d",
       "bytes": 31974
     },
-    "public/content/portals/mc-chem-book-3-7.json": {
+    "seeds/content/portals/mc-chem-book-3-7.json": {
       "sha256": "70932d418c1c66612be4c877a1767af135374d2e2e3dd692bc65df3620c2d9ff",
       "bytes": 2235
     },
-    "public/content/portals/mc-chem-book-3-9.json": {
+    "seeds/content/portals/mc-chem-book-3-9.json": {
       "sha256": "17e0b5786fc201bdfa39d7b05eb283e3c0a92427be133473913a474a86f3afa4",
       "bytes": 6432
     },
-    "public/content/portals/mc-chem2-alkaloids.json": {
+    "seeds/content/portals/mc-chem2-alkaloids.json": {
       "sha256": "effd7fb1e8704ee040d101d8025d33429ed64755888b133ad3a39f4fb7703797",
       "bytes": 15548
     },
-    "public/content/portals/mc-chem3-2-1-metody-identifikacii-org.json": {
+    "seeds/content/portals/mc-chem3-2-1-metody-identifikacii-org.json": {
       "sha256": "c36dc7fa3ea50e922ff6828fa588fb248f7257fa5a5b6cdb974cbfb19610a225",
       "bytes": 18576
     },
-    "public/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json": {
+    "seeds/content/portals/mc-chem3-3-2-alkeny-alkiny-dieny.json": {
       "sha256": "08583299b15eb336c9d5351c7f568fe10ccef1b10e8cdf911ae6b11c042a3723",
       "bytes": 14888
     },
-    "public/content/portals/mc-chem3-3-3-monoyadernye-areny.json": {
+    "seeds/content/portals/mc-chem3-3-3-monoyadernye-areny.json": {
       "sha256": "49f12a9ea3d554c57073850cde84f87bf38ab47512adc6faeb66e8f6bbc5d158",
       "bytes": 15093
     },
-    "public/content/portals/mc-chem3-3-4-galogenproizvodnye-uglev.json": {
+    "seeds/content/portals/mc-chem3-3-4-galogenproizvodnye-uglev.json": {
       "sha256": "d6a71e327491d7162fac683a250f869b58610e3d4be84d9187a1df8b9e44f715",
       "bytes": 6077
     },
-    "public/content/portals/mc-chemistry-alcohols-phenols-ethers.json": {
+    "seeds/content/portals/mc-chemistry-alcohols-phenols-ethers.json": {
       "sha256": "39bdf673224dff538da72d6dac9693a8a60c23acc9e3c9701d30a78d0e77c794",
       "bytes": 27674
     },
-    "public/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json": {
+    "seeds/content/portals/mc-chemistry-organic-part2-aldegidy-ketony.json": {
       "sha256": "dcd122de56b9195c22604b9df2046f11352ced5789e0123467c269d4b84ad909",
       "bytes": 16986
     },
-    "public/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json": {
+    "seeds/content/portals/mc-chemistry-organic-part2-alkany-cikloalkany.json": {
       "sha256": "8b8fa183317f2fb84f08b2da68a082db215de9bbe5ec2cfa758f4ffaef670dc4",
       "bytes": 7403
     },
-    "public/content/portals/mc-chemistry-organic-part2-aminy.json": {
+    "seeds/content/portals/mc-chemistry-organic-part2-aminy.json": {
       "sha256": "0373eaaecea910f0ca6363e932459d7fb6f2c19ecb9cebe51f3c166293606fd2",
       "bytes": 5610
     },
-    "public/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
+    "seeds/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
       "sha256": "391b04657e58e6bf3e9c62ecea908c7b35a182c08833dafe4cae3fba4602e8ac",
       "bytes": 23918
     },
-    "public/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json": {
+    "seeds/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json": {
       "sha256": "e442b54efc311aadefe0feb387dd4008b648f827e410515ca8321878562b9b3b",
       "bytes": 16937
     },
-    "public/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json": {
+    "seeds/content/portals/mc-chemistry-organic-part2-karbonovye-kisloty.json": {
       "sha256": "3381e46ea73d8384892100e46d3bbd1033443bc6d16b91fc03702987cfa45f91",
       "bytes": 19570
     },
-    "public/content/portals/mc-histology-cito-embriologiya.json": {
+    "seeds/content/portals/mc-histology-cito-embriologiya.json": {
       "sha256": "5d6357feb5935903882810ba2326db30842ca27c5a21beb4cbc7da018932ee41",
       "bytes": 12623
     },
-    "public/content/portals/mc-histology-obschaya.json": {
+    "seeds/content/portals/mc-histology-obschaya.json": {
       "sha256": "01c8c908354fbe4ac6edae89cdfc29856c07d4fcf8841d469a936ba96130bc42",
       "bytes": 13785
     },
-    "public/content/portals/mc-history-hist-intro.json": {
+    "seeds/content/portals/mc-history-hist-intro.json": {
       "sha256": "83624124afbfb32d3488f2d01a320108ca572ddd55d1636797e20e67f45d6d06",
       "bytes": 1097
     },
-    "public/content/portals/mc-math-math-derivatives-basic.json": {
+    "seeds/content/portals/mc-math-math-derivatives-basic.json": {
       "sha256": "606a41e0e3f05d7c7b71f5bf5af9aed8a0355e9934167ad2db45e9aff6d80bfe",
       "bytes": 1655
     },
-    "public/content/portals/mc-math-math-vectors-basic.json": {
+    "seeds/content/portals/mc-math-math-vectors-basic.json": {
       "sha256": "f42d6c2c1fbe33544ac0fd5afd966e2a665b7f7357494265492e303e6e54cd6b",
       "bytes": 2181
     },
-    "public/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json": {
+    "seeds/content/portals/mc-organic-part1-enantiomeriya-diastereomeriya-st.json": {
       "sha256": "2d31ddc3db241a80b2f0710acc6357dde3b5a1409d476fa42f48d4bb27a83717",
       "bytes": 20547
     },
-    "public/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json": {
+    "seeds/content/portals/mc-organic-part1-himicheskaya-svyaz-elektronnye-e.json": {
       "sha256": "9ab4f83e555ae7882ad3cb8e0e74b29864c6065ad4e30556d71274be827a6b15",
       "bytes": 15484
     },
-    "public/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json": {
+    "seeds/content/portals/mc-organic-part1-kislotnost-i-osnovnost-organiche.json": {
       "sha256": "4648f5c971d34890fa17e0b7ecf71d32632fc709fd4e62a7d735545bbf10df5f",
       "bytes": 17173
     },
-    "public/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json": {
+    "seeds/content/portals/mc-organic-part1-klassifikaciya-i-nomenklatura-or.json": {
       "sha256": "d5f17a294057802a21b2fa792d4124b36cf9a7cded090f3e9a2429f6aee2f2bb",
       "bytes": 19222
     },
-    "public/content/portals/mc-orgchem-chem-kinetics.json": {
+    "seeds/content/portals/mc-orgchem-chem-kinetics.json": {
       "sha256": "1f2cc099cfa207e8fc592e90ca835390ab978697b4485eb67d5d1f05e6b95916",
       "bytes": 2228
     },
-    "public/content/portals/mc-physchem-selfcheck-1.json": {
+    "seeds/content/portals/mc-physchem-selfcheck-1.json": {
       "sha256": "275f2d34243c5c6da17d09b9f08dee685eb601bfd5ea3f78362b5b0829394075",
       "bytes": 30239
     },
-    "public/content/portals/mc-physchem-selfcheck-2.json": {
+    "seeds/content/portals/mc-physchem-selfcheck-2.json": {
       "sha256": "8b9641808d15dc18d0ed806cb00e0a3a7ddfc6c983588651214e0d96ee8a42c0",
       "bytes": 28187
     },
-    "public/content/portals/mc-physchem-selfcheck-3.json": {
+    "seeds/content/portals/mc-physchem-selfcheck-3.json": {
       "sha256": "ee6eca5a66259f93dd8ac0c6ec0b68c391463ae48d6bdfc3e9d173b67b8bf1f9",
       "bytes": 69743
     },
-    "public/content/portals/mc-physchem-selfcheck-4.json": {
+    "seeds/content/portals/mc-physchem-selfcheck-4.json": {
       "sha256": "991b5185119f8fa43608271ac52325dca67aa2dd39f31ea6d178482248962406",
       "bytes": 42026
     },
-    "public/content/portals/mc-physchem-selfcheck-5.json": {
+    "seeds/content/portals/mc-physchem-selfcheck-5.json": {
       "sha256": "8d9a78b9b50e60f809ab888b5223ccf66197a8f288c0b1ec781747b26d2daaca",
       "bytes": 13724
     },
-    "public/content/portals/mc-physics-phys-mech.json": {
+    "seeds/content/portals/mc-physics-phys-mech.json": {
       "sha256": "0e3877556dbc46b60713acb5e3b2339e3698682a152147a0cb923b5e8bcf368b",
       "bytes": 1420
     },
-    "public/content/portals/mc-physics-phys-optics.json": {
+    "seeds/content/portals/mc-physics-phys-optics.json": {
       "sha256": "3c67c3b071dd7c066fefbd992da2a93d38806dd3eacdcc787ed81e5bbb8e2b63",
       "bytes": 1564
     },
-    "public/content/portals/mc-physiology-physio-blood.json": {
+    "seeds/content/portals/mc-physiology-physio-blood.json": {
       "sha256": "2fdeaa3d96ad58772a2974b01a0d0d25e80cf30922e27b02fac043b559a2ce7d",
       "bytes": 1155
     },
-    "public/content/portals/mc-physiology-physio-cardio.json": {
+    "seeds/content/portals/mc-physiology-physio-cardio.json": {
       "sha256": "70c8cd10bac50b39120f3a72f6029769c0ac4d84176645922d1c0e0d1011a59b",
       "bytes": 1758
     },
-    "public/content/portals/mc-physiology-physio-digestion.json": {
+    "seeds/content/portals/mc-physiology-physio-digestion.json": {
       "sha256": "52e2b68c73b7460613fa72ea17d3ef33fa08de2f0cb00fecf31f0d729f750999",
       "bytes": 12830
     },
-    "public/content/portals/mc-physiology-physio-excitable.json": {
+    "seeds/content/portals/mc-physiology-physio-excitable.json": {
       "sha256": "a0eba5a3bb7a3bac6ada35f151aef6748d8b82d301f10f7ecd316888983173b1",
       "bytes": 14272
     },
-    "public/content/portals/mc-physiology-physio-respiration.json": {
+    "seeds/content/portals/mc-physiology-physio-respiration.json": {
       "sha256": "55cb988bea9f7504487547780729b6288bca8da2c7107fde6698e57866368a73",
       "bytes": 13155
     },
-    "public/content/portals/parasitology-tests.json": {
+    "seeds/content/portals/parasitology-tests.json": {
       "sha256": "685a53d059ec3221275b97ad22b416c9ba15d3a0293888d314431ba7302e9f24",
       "bytes": 103289
     },
-    "public/content/portals/ticket-banks/biology.json": {
+    "seeds/content/portals/ticket-banks/biology.json": {
       "sha256": "5ec96a1eb7de35f02acd651cb18e9aea96ee81a3f8524841479f40ac22288002",
       "bytes": 486917
     },
-    "public/content/portals/ticket-banks/histology.json": {
+    "seeds/content/portals/ticket-banks/histology.json": {
       "sha256": "f82ed34fdd25549fae8c41e345f9e946354f40acbc0af9e664ea7332effd9d0d",
       "bytes": 251948
     },
-    "public/content/portals/ticket-banks/history.json": {
+    "seeds/content/portals/ticket-banks/history.json": {
       "sha256": "d3a29fad0c14073e8b01cb592ca3ca1fc3654b8b92201dc79baaf7f793966acf",
       "bytes": 85121
     },
-    "public/content/portals/ticket-banks/inorganic_chemistry.json": {
+    "seeds/content/portals/ticket-banks/inorganic_chemistry.json": {
       "sha256": "6fa39282323d130790513696d8967b3df75a988b801c490aaa0c731aef119de4",
       "bytes": 708466
     },
-    "public/content/portals/ticket-banks/math.json": {
+    "seeds/content/portals/ticket-banks/math.json": {
       "sha256": "07662df65c43ef5004b19421af6f81d9a2a2cafce4999490cfe2b944e9926fb9",
       "bytes": 96580
     },
-    "public/content/portals/ticket-banks/organic_chemistry.json": {
+    "seeds/content/portals/ticket-banks/organic_chemistry.json": {
       "sha256": "0d99d3c1494ef2c1c88dd20e48b35b99c88d20f2ba9fdeb49bb3c5ed81e2174a",
       "bytes": 110171
     },
-    "public/content/portals/ticket-banks/physics.json": {
+    "seeds/content/portals/ticket-banks/physics.json": {
       "sha256": "a0edcc3812ea197ea6fc4fa89c3546ee4aa3f8ba11671af86c2c403fc66281f2",
       "bytes": 144686
     },
-    "public/content/portals/ticket-banks/physiology.json": {
+    "seeds/content/portals/ticket-banks/physiology.json": {
       "sha256": "bda80677480166e59f15bd16c40f91b352e826025d0edd24d470219627b554e5",
       "bytes": 2927
     }
@@ -791,27 +791,27 @@
   "subjects": {
     "physiology": {
       "chunks": 4629,
-      "bytes": 6589894,
+      "bytes": 6588931,
       "shards": [
         {
           "id": "vozbudimye",
           "title": "Возбудимые системы",
           "file": "physiology/vozbudimye.json",
-          "bytes": 579406,
+          "bytes": 579171,
           "chunks": 273
         },
         {
           "id": "vozbudimye-2",
           "title": "Возбудимые системы (часть 2)",
           "file": "physiology/vozbudimye-2.json",
-          "bytes": 578982,
+          "bytes": 578962,
           "chunks": 444
         },
         {
           "id": "cns",
           "title": "ЦНС",
           "file": "physiology/cns.json",
-          "bytes": 460399,
+          "bytes": 460238,
           "chunks": 244
         },
         {
@@ -825,70 +825,70 @@
           "id": "krov-endokrin",
           "title": "Кровь и эндокринная система",
           "file": "physiology/krov-endokrin.json",
-          "bytes": 459168,
+          "bytes": 458940,
           "chunks": 228
         },
         {
           "id": "krov-endokrin-2",
           "title": "Кровь и эндокринная система (часть 2)",
           "file": "physiology/krov-endokrin-2.json",
-          "bytes": 458444,
+          "bytes": 458419,
           "chunks": 289
         },
         {
           "id": "krov-endokrin-3",
           "title": "Кровь и эндокринная система (часть 3)",
           "file": "physiology/krov-endokrin-3.json",
-          "bytes": 457659,
+          "bytes": 457656,
           "chunks": 384
         },
         {
           "id": "dyhanie",
           "title": "Дыхание и выделение",
           "file": "physiology/dyhanie.json",
-          "bytes": 358970,
+          "bytes": 358934,
           "chunks": 264
         },
         {
           "id": "dyhanie-2",
           "title": "Дыхание и выделение (часть 2)",
           "file": "physiology/dyhanie-2.json",
-          "bytes": 357541,
+          "bytes": 357521,
           "chunks": 330
         },
         {
           "id": "serdce",
           "title": "Сердце и сосуды",
           "file": "physiology/serdce.json",
-          "bytes": 420023,
+          "bytes": 419934,
           "chunks": 254
         },
         {
           "id": "serdce-2",
           "title": "Сердце и сосуды (часть 2)",
           "file": "physiology/serdce-2.json",
-          "bytes": 421119,
+          "bytes": 421115,
           "chunks": 322
         },
         {
           "id": "pishchevarenie",
           "title": "Пищеварение и обмен веществ",
           "file": "physiology/pishchevarenie.json",
-          "bytes": 482167,
+          "bytes": 482103,
           "chunks": 311
         },
         {
           "id": "pishchevarenie-2",
           "title": "Пищеварение и обмен веществ (часть 2)",
           "file": "physiology/pishchevarenie-2.json",
-          "bytes": 480459,
+          "bytes": 480439,
           "chunks": 445
         },
         {
           "id": "sensornye",
           "title": "Сенсорные системы и ВНД",
           "file": "physiology/sensornye.json",
-          "bytes": 306896,
+          "bytes": 306846,
           "chunks": 199
         },
         {
@@ -902,236 +902,236 @@
           "id": "portal",
           "title": "Портал",
           "file": "physiology/portal.json",
-          "bytes": 3288,
+          "bytes": 3280,
           "chunks": 8
         }
       ]
     },
     "histology": {
       "chunks": 1265,
-      "bytes": 1996194,
+      "bytes": 1994929,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "histology/lectures.json",
-          "bytes": 534140,
+          "bytes": 533869,
           "chunks": 271
         },
         {
           "id": "lectures-2",
           "title": "Лекции (часть 2)",
           "file": "histology/lectures-2.json",
-          "bytes": 533294,
+          "bytes": 533030,
           "chunks": 264
         },
         {
           "id": "materials",
           "title": "Материалы",
           "file": "histology/materials.json",
-          "bytes": 334915,
+          "bytes": 334755,
           "chunks": 160
         },
         {
           "id": "materials-2",
           "title": "Материалы (часть 2)",
           "file": "histology/materials-2.json",
-          "bytes": 335187,
+          "bytes": 335019,
           "chunks": 168
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "histology/portal.json",
-          "bytes": 258658,
+          "bytes": 258256,
           "chunks": 402
         }
       ]
     },
     "chemistry": {
       "chunks": 2514,
-      "bytes": 3393353,
+      "bytes": 3390839,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "chemistry/lectures.json",
-          "bytes": 581829,
+          "bytes": 581542,
           "chunks": 287
         },
         {
           "id": "lectures-2",
           "title": "Лекции (часть 2)",
           "file": "chemistry/lectures-2.json",
-          "bytes": 580530,
+          "bytes": 580250,
           "chunks": 280
         },
         {
           "id": "lectures-3",
           "title": "Лекции (часть 3)",
           "file": "chemistry/lectures-3.json",
-          "bytes": 579872,
+          "bytes": 579597,
           "chunks": 275
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 550802,
+          "bytes": 550336,
           "chunks": 466
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 550663,
+          "bytes": 550048,
           "chunks": 615
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 549657,
+          "bytes": 549066,
           "chunks": 591
         }
       ]
     },
     "inorganic_chemistry": {
       "chunks": 572,
-      "bytes": 1051851,
+      "bytes": 1051279,
       "shards": [
         {
           "id": "portal",
           "title": "Портал",
           "file": "inorganic_chemistry/portal.json",
-          "bytes": 525965,
+          "bytes": 525666,
           "chunks": 299
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "inorganic_chemistry/portal-2.json",
-          "bytes": 525886,
+          "bytes": 525613,
           "chunks": 273
         }
       ]
     },
     "biology": {
       "chunks": 711,
-      "bytes": 1100881,
+      "bytes": 1100170,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "biology/lectures.json",
-          "bytes": 399752,
+          "bytes": 399568,
           "chunks": 184
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "biology/portal.json",
-          "bytes": 349715,
+          "bytes": 349381,
           "chunks": 334
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "biology/portal-2.json",
-          "bytes": 351414,
+          "bytes": 351221,
           "chunks": 193
         }
       ]
     },
     "physics": {
       "chunks": 225,
-      "bytes": 359839,
+      "bytes": 359614,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "physics/lectures.json",
-          "bytes": 218735,
+          "bytes": 218639,
           "chunks": 96
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "physics/portal.json",
-          "bytes": 141104,
+          "bytes": 140975,
           "chunks": 129
         }
       ]
     },
     "math": {
       "chunks": 122,
-      "bytes": 198422,
+      "bytes": 198300,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "math/lectures.json",
-          "bytes": 124068,
+          "bytes": 124004,
           "chunks": 64
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "math/portal.json",
-          "bytes": 74354,
+          "bytes": 74296,
           "chunks": 58
         }
       ]
     },
     "latin": {
       "chunks": 141,
-      "bytes": 116271,
+      "bytes": 116130,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "latin/lectures.json",
-          "bytes": 66862,
+          "bytes": 66821,
           "chunks": 41
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "latin/portal.json",
-          "bytes": 49409,
+          "bytes": 49309,
           "chunks": 100
         }
       ]
     },
     "english": {
       "chunks": 27,
-      "bytes": 48650,
+      "bytes": 48623,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "english/lectures.json",
-          "bytes": 48650,
+          "bytes": 48623,
           "chunks": 27
         }
       ]
     },
     "history": {
       "chunks": 164,
-      "bytes": 253375,
+      "bytes": 253211,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
           "file": "history/lectures.json",
-          "bytes": 172813,
+          "bytes": 172734,
           "chunks": 79
         },
         {
           "id": "portal",
           "title": "Портал",
           "file": "history/portal.json",
-          "bytes": 80562,
+          "bytes": 80477,
           "chunks": 85
         }
       ]

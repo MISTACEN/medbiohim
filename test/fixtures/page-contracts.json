@@ -162,6 +162,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/admin/jobs": {
+      "page": "src/app/admin/jobs/page.tsx",
+      "auth": "admin",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
     "/admin/lectures": {
       "page": "src/app/admin/lectures/page.tsx",
       "auth": "admin",
@@ -487,9 +494,9 @@
     "/group": {
       "page": "src/app/group/page.tsx",
       "auth": "user",
-      "maxRequests": 8,
+      "maxRequests": 14,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline +6: вкладка «Библиотека группы» на /group (GET /group-library + groups?mine для выбора групп, список участников/прав) — OS-CAT-03, 2026-12-21"
     },
     "/help": {
       "page": "src/app/help/page.tsx",
@@ -578,9 +585,9 @@
     "/library": {
       "page": "src/app/library/page.tsx",
       "auth": "user",
-      "maxRequests": 12,
+      "maxRequests": 13,
       "status": "baseline",
-      "note": "baseline +3: медиа-индекс через /content-collections и legacy MC через /tests (2026-12-15)"
+      "note": "baseline +4: медиа-индекс /content-collections и legacy MC /tests (2026-12-15); +1: вкладка «Библиотека группы» /group-library (OS-CAT-03, 2026-12-21)"
     },
     "/login": {
       "page": "src/app/login/page.tsx",
@@ -623,6 +630,13 @@
       "maxRequests": 8,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/notifications": {
+      "page": "src/app/notifications/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "baseline",
+      "note": "У-808: новый центр уведомлений — зафиксировано 9 (auth+staff через AuthProvider и модуль уведомлений; списка/отметки прочтения хватает на 2 вызова)"
     },
     "/own-quiz": {
       "page": "src/app/own-quiz/page.tsx",
@@ -966,13 +980,6 @@
       "maxRequests": 35,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
-    },
-    "/notifications": {
-      "page": "src/app/notifications/page.tsx",
-      "auth": "user",
-      "maxRequests": 9,
-      "status": "baseline",
-      "note": "У-808: новый центр уведомлений — зафиксировано 9 (auth+staff через AuthProvider и модуль уведомлений; списка/отметки прочтения хватает на 2 вызова)"
     }
   }
 }
