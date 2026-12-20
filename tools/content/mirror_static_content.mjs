@@ -4,17 +4,17 @@
 //   public/ — content/<путь в репо> (public/content), library/<…> (public/library),
 //   study/img/<…> (public/study/img): полная копия файлов, включая те, что не
 //   разобраны в таблицы (MIGRATE-9).
-// - Supabase Postgres, site_content: ключ static_content:<путь без .json>
-//   — только JSON из public/content (чтобы серверный маршрут читал контент без
-//   статики и без деплоя); JSON вне public/content — только объектом в Storage.
-//
-// Идемпотентно: storage сверяется по sha1 (манифест → storage_path),
-// БД — по тексту payload.
-// Манифест (что / где / когда) пишется в бакет и в tools/content/<base>-manifest.json.
+// MIGRATE-6 (вариант B′): зеркало больше НЕ пишет `site_content: static_content:*`.
+// Слой был мёртвым (0 читателей, кроме двух манифестов админки, которые
+// переезжают в `content_collections` через `tools/content/import_collections.mjs`);
+// слаг-импортёр контента — `npm run seed`. Прежняя запись в site_content
+// осталась только под явным флагом `--legacy-site-content` (для сверки/бэкапа).
 //
 // Запуск: node tools/content/mirror_static_content.mjs [--dry] [--src=public/content[,public/library,…]]
 //   по умолчанию зеркалятся public/content, public/library и public/study/img;
-//   --src=public/content — только контент (прежнее поведение).
+//   --src=public/content — только контент (прежнее поведение);
+//   --legacy-site-content — дополнительно писать JSON из public/content в
+//   site_content (static_content:*) — по умолчанию ВЫКЛЮЧЕНО.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -38,6 +38,8 @@ const SKIP = ((process.argv.find((a) => a.startsWith("--skip=")) || "").slice(7)
 
 const BUCKET = (process.argv.find((a) => a.startsWith("--bucket=")) || "--bucket=content-mirror").slice(9);
 const DRY = process.argv.includes("--dry");
+/** MIGRATE-6/B′: запись static_content:* в site_content выключена по умолчанию. */
+const LEGACY_SITE_CONTENT = process.argv.includes("--legacy-site-content");
 
 function loadEnv() {
   const env = {};
@@ -82,7 +84,7 @@ function describeSource(srcRel) {
   return { src, base, manifestName: `${base.replace(/\//g, "-")}-manifest.json` };
 }
 
-/** site_content — только для JSON из public/content (там его читает серверный маршрут). */
+/** site_content — только для JSON из public/content и только под --legacy-site-content. */
 const writesSiteContent = (base) => base === "content" || base.startsWith("content/");
 
 async function mirrorSource({ srcRel, url, headers, client }) {
@@ -135,8 +137,8 @@ async function mirrorSource({ srcRel, url, headers, client }) {
 
     if (rel.toLowerCase().endsWith(".json")) {
       jsonFiles += 1;
-      if (!writesSiteContent(base)) {
-        // JSON вне public/content — только объектом в Storage, site_content не трогаем.
+      if (!LEGACY_SITE_CONTENT || !writesSiteContent(base)) {
+        // MIGRATE-6/B′: JSON — только объектом в Storage, site_content не трогаем.
         result.push(entry);
         continue;
       }
@@ -171,7 +173,11 @@ async function mirrorSource({ srcRel, url, headers, client }) {
     `storage: залито ${uploaded} (${(uploadedBytes / 1e6).toFixed(1)} MB), без изменений ${skipped}` +
       (DRY ? `, к заливке ${pending} (${(pendingBytes / 1e6).toFixed(1)} MB) (dry)` : ""),
   );
-  console.log(`site_content: json ${jsonFiles}, записано ${dbWritten}, без изменений ${dbSame}${DRY ? " (dry)" : ""}`);
+  if (LEGACY_SITE_CONTENT) {
+    console.log(`site_content: json ${jsonFiles}, записано ${dbWritten}, без изменений ${dbSame}${DRY ? " (dry)" : ""}`);
+  } else {
+    console.log(`site_content: json ${jsonFiles}, не пишем (MIGRATE-6/B′; флаг --legacy-site-content отключён)`);
+  }
 
   if (DRY) {
     console.log(`(dry) манифест ${manifestName} бы содержал ${result.length} записей`);
@@ -182,7 +188,7 @@ async function mirrorSource({ srcRel, url, headers, client }) {
     generated_at: now,
     bucket: BUCKET,
     base_url: `${url}/storage/v1/object/public/${BUCKET}`,
-    note: "Зеркало статики из public: path — путь в репо, storage_path — ключ в бакете. JSON из public/content дополнительно лежит в site_content под ключом static_content:<путь без .json>.",
+    note: "Зеркало статики из public: path — путь в репо, storage_path — ключ в бакете. site_content: static_content:* не пишется (MIGRATE-6/B′; только с --legacy-site-content).",
     files: result,
   };
   fs.mkdirSync(path.dirname(manifestLocal), { recursive: true });
@@ -201,7 +207,7 @@ async function main() {
   const url = env.SUPABASE_URL;
   const key = env.SUPABASE_SERVICE_KEY || env.SUPABASE_SECRET_KEY;
   if (!url || !key) throw new Error("нет SUPABASE_URL / SUPABASE_SERVICE_KEY в .env.local");
-  if (!env.DB_URL) throw new Error("нет DB_URL в .env.local");
+  if (LEGACY_SITE_CONTENT && !env.DB_URL) throw new Error("нет DB_URL в .env.local");
   const headers = { apikey: key, Authorization: `Bearer ${key}` };
 
   if (!DRY) {
@@ -218,13 +224,15 @@ async function main() {
     }
   }
 
-  const client = new pg.Client({ connectionString: env.DB_URL.replace(/\?sslmode=\w+/, ""), ssl: { rejectUnauthorized: false } });
-  client.on("error", () => {});
-  if (!DRY) await client.connect();
+  const client = LEGACY_SITE_CONTENT
+    ? new pg.Client({ connectionString: env.DB_URL.replace(/\?sslmode=\w+/, ""), ssl: { rejectUnauthorized: false } })
+    : null;
+  if (client) client.on("error", () => {});
+  if (!DRY && client) await client.connect();
   try {
     for (const srcRel of SRCS) await mirrorSource({ srcRel, url, headers, client });
   } finally {
-    if (!DRY) await client.end().catch(() => {});
+    if (client && !DRY) await client.end().catch(() => {});
   }
 }
 

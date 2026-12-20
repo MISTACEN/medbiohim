@@ -83,7 +83,7 @@ Supabase. Остальные переменные из `.env.example` (Gemini, B
 | 11 | `upload_lectures_physiology` | `tools/physiology/upload_lectures.mjs` | то же для `public/content/lectures/physiology/*.md`. |
 | 12 | `seed_preparation_guides` | `tools/trainers/seed_preparation_guides.mjs` | `preparation_guides` + `preparation_structures` из `public/content/histology/preparation-guides-part2.json` и `preparation-structures-new.json`. |
 | 13 | `import_knowledge_db` | `tools/knowledge/import_knowledge_db.mjs` | `knowledge_shards`: строка манифеста и все шарды из `refs` `public/content/knowledge/manifest.json`. |
-| 14 | `mirror_static_content` | `tools/content/mirror_static_content.mjs` | бакет `content-mirror` (копия `public/content/**` + манифест) и зеркало `site_content: static_content:*` для JSON. |
+| 14 | `mirror_static_content` | `tools/content/mirror_static_content.mjs` | бакет `content-mirror` (копия `public/content/**` + манифест). `site_content: static_content:*` не пишется (MIGRATE-6/B′, с 2026-12-20; прежнее поведение — под флагом `--legacy-site-content`). |
 | 15 | `sync_lecture_media` | `tools/media/sync_to_supabase_storage.mjs` | бакет `lecture-media`: зеркало `public/library/lectures/**` + `media-manifest.json`. |
 | 16 | `upload_library` | `tools/histology/upload_library.mjs` | бакет `histology` + строки `materials` (предмет histology): атласы, учебники, видеолекции. |
 
@@ -156,10 +156,12 @@ Read-only: считает файлы репозитория и делает `SEL
   (`SRC = path.dirname(REPO)/на сайт`) и пропускается с `!! файл не найден`;
   `HISTOLOGY_SUBJECT` зашит UUID прод-БД (`tools/histology/upload_library.mjs:169`).
   Бакет `histology` скрипт сам не создаёт.
-- **Зеркало `static_content:*`** (шаг 14) по инвентарю 2026-12-19 — мёртвый
-  слой без потребителей в коде; шаг оставлен, потому что его пишет
-  `mirror_static_content.mjs`. Если слой не нужен — шаг можно пропустить, но
-  тогда не будет и копии в бакете `content-mirror` (она нужна медиа-контракту).
+- **Зеркало `static_content:*`** (шаг 14) — с 2026-12-20 (MIGRATE-6/B′, pack-119b)
+  шаг больше не пишет `site_content` (только бакет `content-mirror` + манифест).
+  Два манифеста админки (`em-captions`, `bonus-manifest`) переехали в
+  `content_collections` (`manifest:em-captions`, `manifest:bonus-manifest`,
+  шаг `import_collections`); остальные JSON уже сидят своими импортёрами.
+  Старая запись в `site_content` — только под `--legacy-site-content`.
 - **Идемпотентность**: большинство импортёров идемпотентны (upsert по
   ключам/`source_key`); повторный запуск безопасен. Исключения по эффекту:
   `sync_organic_plan` правит ещё и статический JSON в репозитории;

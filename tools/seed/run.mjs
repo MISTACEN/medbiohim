@@ -66,7 +66,8 @@ const STEPS = [
     env: ["db"],
     expect:
       "content_collections + content_collection_items: все наборы из public/content/** и src/data/** " +
-      "(lecture-set, ticket-bank, portal, physiology, histology, plans, study/library-media)",
+      "(lecture-set, ticket-bank, portal, physiology, histology, plans, study/library-media, " +
+      "manifest em-captions/bonus-manifest)",
   },
   {
     id: "import_mc_tests",
@@ -192,7 +193,7 @@ const STEPS = [
     env: ["db", "storage"],
     expect:
       "бакет content-mirror (public): копия public/content/** по ключам content/… + манифест; " +
-      "плюс site_content: static_content:* (зеркало JSON)",
+      "site_content не пишется (MIGRATE-6/B′)",
   },
   {
     id: "sync_lecture_media",

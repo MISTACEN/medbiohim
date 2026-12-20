@@ -45,6 +45,10 @@ const SOURCES = [
   "public/content/study/electronograms.json",
   "public/content/study/nerve-electronograms.json",
   "public/content/library-media.json",
+  // MIGRATE-6/B′: манифесты админки (раньше читались из site_content
+  // static_content:* маршрутом admin-content-extras) — теперь обычные наборы.
+  "public/content/em-captions.json",
+  "public/content/bonus-manifest.json",
   "src/data/chemical-elements.json",
   "src/data/preparations-exam-list-2026-11.json",
   "src/data/embryology-self-work.json",
@@ -93,6 +97,7 @@ function subjectFor(rel, data) {
 }
 
 function kindFor(rel) {
+  if (rel.endsWith("/em-captions.json") || rel.endsWith("/bonus-manifest.json")) return "manifest";
   if (rel.includes("/portals/lectures-")) return "lecture-set";
   if (rel.includes("/ticket-banks/") || rel.endsWith("/physiology/tickets.json")) return "ticket-bank";
   if (rel.endsWith("/portals/parasitology-tests.json")) return "test-set";
@@ -106,6 +111,9 @@ function kindFor(rel) {
 }
 
 function collectionKey(rel) {
+  // MIGRATE-6/B′: манифесты админки — один документ одной коллекцией.
+  if (rel === "public/content/em-captions.json") return "manifest:em-captions";
+  if (rel === "public/content/bonus-manifest.json") return "manifest:bonus-manifest";
   if (rel.startsWith("public/content/portals/lectures-")) return `lecture-set:${path.basename(rel, ".json").replace(/^lectures-/, "")}`;
   if (rel.startsWith("public/content/portals/ticket-banks/")) return `ticket-bank:${path.basename(rel, ".json")}`;
   if (rel.startsWith("public/content/portals/")) return `portal:${path.basename(rel, ".json")}`;
@@ -166,7 +174,11 @@ function buildCollections() {
       console.warn(`skip invalid json: ${rel}`);
       continue;
     }
-    const { items, rest } = extractItems(data);
+    // Манифесты админки храним одним документом: маршруту нужен весь объект
+    // (files[] + matching[] / preparations[]), а не разобранные элементы.
+    const wholeDoc =
+      rel === "public/content/em-captions.json" || rel === "public/content/bonus-manifest.json";
+    const { items, rest } = wholeDoc ? { items: [data], rest: {} } : extractItems(data);
     const seen = new Set();
     const rows = items.map((item, index) => ({
       item_key: itemKey(item, index, seen),
