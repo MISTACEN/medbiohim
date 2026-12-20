@@ -1093,7 +1093,7 @@
    "checks": [],
    "source": "BLOCKERS",
    "attempts": 1,
-   "notes": "pack-123: проект готов — docs/BL-3-PHYSICS-MATH-HOURS-2026-12-20.md + database/migrations/20261220draft_curriculum_physics_math.sql (2 INSERT в subject_gradebook_entries, rollback); ждёт утверждения владельца (108 ч/3 з.е. зачёт, 180 ч/5 з.е. экзамен)"
+   "notes": "pack-123: проект готов — docs/BL-3-PHYSICS-MATH-HOURS-2026-12-20.md + database/migrations/20261220draft_curriculum_physics_math.sql (2 INSERT в subject_gradebook_entries, rollback); ждёт утверждения владельца (108 ч/3 з.е. зачёт, 180 ч/5 з.е. экзамен) | 21.12: draft-цифры перевёрнуты относительно subjects (physics 108ч/3 зачёт, math 180ч/5 экзамен); нормализация → SUBJ-NORMALIZE (pack-195)"
   },
   {
    "id": "BL-5",
@@ -1359,7 +1359,7 @@
    "checks": [],
    "source": "wave1 финал 19.12",
    "attempts": 1,
-   "notes": "pack-107: все 7 банков full:* is_published=true (Физика 119/119, Общ.биология 180/180, История 85/85, Матан 31/31, Неорг.химия 161/161, Паразитология 216/246 — 30 архивных, Математика 27/40 — 13 закрыты); assignment-gate: назначений 0 → каталог показывает; блокер старта — RPC medbiohim_start_test_attempt: subject.course_number<>group.course_number без активной schedule_entry → 403; 5 банков курса 1 не стартуют; SQL-черновик database/migrations/20261220draft_publish_seed_tests.sql + docs/SEED-TESTS-PUBLISH-2026-12-20.md"
+   "notes": "pack-107: все 7 банков full:* is_published=true (Физика 119/119, Общ.биология 180/180, История 85/85, Матан 31/31, Неорг.химия 161/161, Паразитология 216/246 — 30 архивных, Математика 27/40 — 13 закрыты); assignment-gate: назначений 0 → каталог показывает; блокер старта — RPC medbiohim_start_test_attempt: subject.course_number<>group.course_number без активной schedule_entry → 403; 5 банков курса 1 не стартуют; SQL-черновик database/migrations/20261220draft_publish_seed_tests.sql + docs/SEED-TESTS-PUBLISH-2026-12-20.md | блокер RPC → см. У-032-BLOCKER (pack-192, волна 20)"
   },
   {
    "id": "У-033",
@@ -2864,8 +2864,8 @@
    "title": "Финал MIGRATE-15: перенос public/content → seeds/content (615 файлов, 194 ссылки в tools/scripts/test)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "READY",
-   "owner": null,
+   "status": "IN_PROGRESS",
+   "owner": "wave21/pack-202 (координатор-2)",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3032,14 +3032,14 @@
    "title": "Проверка утверждений ChatGPT-аудита 20.12 по фактам main/прод",
    "kind": "audit",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-194",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-194: docs/GPT-AUDIT-VERIFY-2026-12-21.md — устарело: W8/GATE (31a043ff), тесты физиологии/tabs (917f5956, 93fde4b1), У-034d IN_PROGRESS; подтверждено: RPC course-гейт блокирует 5 банков курса 1 (биология, история, неорганика, матанализ, biology legacy_ticks; у групп МБХ-201 c2 / МБ-301 c4 группы курса 1 нет), BL-3 (physics 108ч/3 зачёт, math 180ч/5 экзамен в subjects, а в curriculum_master.json — дисциплины Оптика/Механика/Мат.анализ…), Deploy Frontend падал на /profile 404 и на 31a043ff; draft BL-3 цифры перевёрнуты"
   },
   {
    "id": "SUBJ-NORMALIZE",
