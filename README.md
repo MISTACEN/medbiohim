@@ -102,6 +102,7 @@ npm run dev
 | [docs/DEPLOY-LAYERO.md](docs/DEPLOY-LAYERO.md) | Деплой и требования второго хоста |
 | [docs/WORKERS-TOPOLOGY.md](docs/WORKERS-TOPOLOGY.md) | Топология Cloudflare Workers |
 | [docs/HISTORY.md](docs/HISTORY.md) | Хронология выполненных работ |
+| [docs/AI-PROVIDER-OFFERS-AND-MODEL-CATALOG.md](docs/AI-PROVIDER-OFFERS-AND-MODEL-CATALOG.md) | Модельные профили для OS, офферы провайдеров и правила подключения через общую среду |
 
 ## Контент и достоверность
 
