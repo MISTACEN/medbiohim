@@ -178,3 +178,4 @@
 | 2026-12-21 07:00 | coordinator | pack-215 (stage2 черновик) влит; pack-244 DONE (LOC-2); хвост 219 → pack-250; stage2 код → pack-251; 225 упал 429 | library 16/16, design 4/4 | — | — | — |
 | 2026-12-21 08:05 | coordinator | волна 26: 18 паков (кап 20), разнесены по 6 провайдерам (munito 3, tokenharbor 6, radium 2, cloudflare 2, zromoonmathai 2, openrouter2 2, google2 1); 245/246/250/251/236-242 перезапущены + 252-259 новые | — | — | — | — |
 | 2026-12-21 18:30 | coordinator | проба 34 маршрутов: живы 14 (cloudflare 8, google2 3, munito alt+fast, tokenrouter 1214); tokenharbor ×3 — free allowance нет; zro 402, or2 429/404, munito glm/ds/standard 429, coarena 503; додекабрябезлимит2 = 404, cf-gemma-sea 8k токенов | probe | — | — | — |
+| 2026-12-22 09:25 | coordinator | ночью влиты У-034e (a0217d3b, 79/79) и У-813 (af004ffe); утром волна 28: 6 хвостовых паков на munito (41/alt/glm/ds/inkling) | — | — | — | — |
