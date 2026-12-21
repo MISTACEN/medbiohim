@@ -17,6 +17,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { resolveSubjectSlug, subjectDisplayName } from "@/lib/subjectSlug";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { friendlyApiError } from "@/lib/errors";
+import { readHighlightQuery } from "@/lib/search-highlight";
 
 import { KINDS, PAGE_SIZE, UUID, subjectRank, type SubjectOption } from "./model";
 
@@ -29,6 +30,9 @@ import { KINDS, PAGE_SIZE, UUID, subjectRank, type SubjectOption } from "./model
  */
 export function usePracticeData() {
   const searchParams = useSearchParams();
+  // Глубокая ссылка из поиска (У-813): `?highlight=<запрос>` (или старое `?q=`)
+  // подсвечивает совпадения в открытой карточке вопроса.
+  const highlightQuery = readHighlightQuery(searchParams);
   const { user, loading: authLoading } = useAuth();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -295,5 +299,6 @@ export function usePracticeData() {
     saveSelectedNote,
     actionError,
     detailRef, listRef,
+    highlightQuery,
   };
 }

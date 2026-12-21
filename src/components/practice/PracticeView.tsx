@@ -40,6 +40,7 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
     savedNote, setSavedNote, noteSaving, savedMessage, saveSelectedNote,
     actionError,
     detailRef, listRef,
+    highlightQuery,
   } = practice;
 
   // Глубокая ссылка из поиска (У-813): /practice?question=<id> открывает вопрос.
@@ -208,6 +209,7 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
           ) : (
             <QuestionDetail
               selected={selected}
+              highlightQuery={highlightQuery}
               activeSubjectLabel={activeSubjectLabel}
               showAnswer={showAnswer}
               draft={draft}

@@ -8,6 +8,7 @@ import {
   Save,
   Star,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { AnswerOption } from "@/components/questions/AnswerOption";
 import { displayOptionEntries } from "@/components/questions/optionOrder";
 import { QuestionReport } from "@/components/QuestionReport";
@@ -15,6 +16,7 @@ import type { BankQuestion } from "@/lib/api";
 import { questionTypeLabel } from "@/lib/question-types";
 import { subjectDisplayName } from "@/lib/subjectSlug";
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
+import { clearHighlightInElement, highlightInElement, revealFirstHighlight } from "@/lib/search-highlight";
 
 import {
   correctOptionIndexes,
@@ -26,6 +28,8 @@ import {
 
 export type QuestionDetailProps = {
   selected: BankQuestion;
+  /** Запрос подсветки из глубокой ссылки поиска (У-813): `?highlight=` / `?q=`. */
+  highlightQuery?: string;
   activeSubjectLabel: string;
   showAnswer: boolean;
   draft: string;
@@ -44,6 +48,7 @@ export type QuestionDetailProps = {
 /** Карточка вопроса: эталон, варианты ответа, заметка и избранное. */
 export function QuestionDetail({
   selected,
+  highlightQuery = "",
   activeSubjectLabel,
   showAnswer,
   draft,
@@ -58,8 +63,25 @@ export function QuestionDetail({
   onSaveNote,
   onBack,
 }: QuestionDetailProps) {
+  const rootRef = useRef<HTMLElement | null>(null);
+
+  // У-813: вопрос открыт из поиска — подсвечиваем совпадения в тексте вопроса,
+  // вариантах и эталоне. Текст может быть с формулами (ChemRichText), поэтому
+  // работаем с готовым DOM, а не с HighlightedText.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !highlightQuery) return;
+    const timer = window.setTimeout(() => {
+      if (highlightInElement(root, highlightQuery) > 0) revealFirstHighlight(root);
+    }, 60);
+    return () => {
+      window.clearTimeout(timer);
+      clearHighlightInElement(root);
+    };
+  }, [highlightQuery, selected]);
+
   return (
-    <article className="card space-y-4 p-4 sm:p-5">
+    <article ref={rootRef} className="card space-y-4 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 text-[11px]">

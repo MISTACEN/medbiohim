@@ -7,9 +7,11 @@ import { BookOpen, Eye, Search } from "lucide-react";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OPEN_LABEL, TYPE_ICON, TYPE_LABEL, searchMetaLabel } from "@/components/search/model";
 import type { SearchState } from "@/components/search/useSearchPage";
+import { appendHighlightParam } from "@/lib/search-highlight";
 
 export function SearchResults({ page }: { page: SearchState }) {
   const { items, lectureHits, partial } = page;
+  const highlightQuery = String(page.q || "").trim();
   // Preview выбранного результата (OS-02, Том VII): на широком экране справа
   // от списка — панель с полным фрагментом, ответом и ссылками. Активный
   // результат — тот, на который навели мышь или увели фокус с клавиатуры;
@@ -48,7 +50,7 @@ export function SearchResults({ page }: { page: SearchState }) {
             {lectureHits.map((hit) => (
               <li key={hit.id}>
                 <Link
-                  href={hit.href}
+                  href={appendHighlightParam(hit.href, highlightQuery)}
                   className="flex h-full items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 transition hover:border-[var(--primary)]"
                 >
                   <BookOpen className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" />
@@ -91,6 +93,7 @@ export function SearchResults({ page }: { page: SearchState }) {
       <ul className="space-y-3">
         {items.map((hit, index) => {
           const Icon = TYPE_ICON[hit.type] || BookOpen;
+          const resultHref = appendHighlightParam(hit.href, highlightQuery);
           return (
             <li
               key={hit.type + hit.id}
@@ -123,7 +126,7 @@ export function SearchResults({ page }: { page: SearchState }) {
                     </details>
                   )}
                   <div className="mt-2 flex flex-wrap gap-2">
-                    <Link href={hit.href} className="text-xs font-semibold text-[var(--primary)] hover:underline">
+                    <Link href={resultHref} className="text-xs font-semibold text-[var(--primary)] hover:underline">
                       {OPEN_LABEL[hit.type] || "Открыть раздел →"}
                     </Link>
                     <Link
@@ -185,7 +188,7 @@ export function SearchResults({ page }: { page: SearchState }) {
             </div>
           )}
           <div className="mt-3 flex flex-wrap gap-3">
-            <Link href={preview.href} className="text-sm font-semibold text-[var(--primary)] hover:underline">
+            <Link href={appendHighlightParam(preview.href, highlightQuery)} className="text-sm font-semibold text-[var(--primary)] hover:underline">
               {OPEN_LABEL[preview.type] || "Открыть раздел →"}
             </Link>
             <Link

@@ -17,6 +17,14 @@ import { readChemPanelOpen, writeChemPanelOpen } from "@/lib/lectures/chemPanelS
 import { resetPrintScope } from "@/lib/chemistry/export";
 import { lectureChemContext } from "@/lib/chemistry/lectureContext";
 import { useDialogA11y } from "@/components/ui/dialogA11y";
+import { HighlightedText } from "@/components/search/HighlightedText";
+import {
+  clearHighlightInElement,
+  highlightInElement,
+  highlightTerms,
+  readHighlightFromLocation,
+  revealFirstHighlight,
+} from "@/lib/search-highlight";
 
 // Химический модуль (таблица Менделеева, лаборатории, балансировщик реакций)
 // открывается кнопкой в правом нижнем углу поверх лекции — держим его вне
@@ -92,6 +100,53 @@ export function LectureView({
   // На телефоне читать по одному блоку неудобно: по умолчанию показываем
   // всю лекцию подряд, а переключатель оставляет режим «по блокам».
   const [readAll, setReadAll] = useState(false);
+  // Глубокая ссылка из поиска (У-813): `?highlight=<запрос>` (старое `?q=`)
+  // приходит сюда с /search — подсвечиваем заголовок и совпадения в тексте.
+  const [highlightQuery, setHighlightQuery] = useState("");
+  useEffect(() => {
+    setHighlightQuery(readHighlightFromLocation());
+  }, [id]);
+  // Блок с первым совпадением открываем сразу: по умолчанию лекция показана
+  // одним блоком, и без переключения подсветка осталась бы в скрытом разделе.
+  useEffect(() => {
+    if (!highlightQuery || blocks.length < 2) return;
+    const terms = highlightTerms(highlightQuery);
+    if (!terms.length) return;
+    const index = blocks.findIndex((block) => {
+      const hay = `${block.title}\n${block.markdown}`.toLowerCase().replace(/ё/g, "е");
+      return terms.some((term) => hay.includes(term));
+    });
+    if (index > 0) setActiveBlock(index);
+  }, [highlightQuery, blocks]);
+  // Подсветка в уже отрисованном тексте лекции (markdown → HTML): React-рендер
+  // текста идёт через dangerouslySetInnerHTML, поэтому расставляем <mark>
+  // обходом DOM. KaTeX/Mermaid и ленивые блоки дорисовываются после первого
+  // кадра — если совпадений ещё нет, пробуем несколько раз.
+  useEffect(() => {
+    const root = contentRef.current;
+    if (!root || !highlightQuery) return;
+    let cancelled = false;
+    let timer: number | null = null;
+    let tries = 0;
+    const run = () => {
+      if (cancelled) return;
+      clearHighlightInElement(root);
+      if (highlightInElement(root, highlightQuery) > 0) {
+        revealFirstHighlight(root);
+        return;
+      }
+      if (tries < 4) {
+        tries += 1;
+        timer = window.setTimeout(run, 300);
+      }
+    };
+    timer = window.setTimeout(run, 80);
+    return () => {
+      cancelled = true;
+      if (timer !== null) window.clearTimeout(timer);
+      clearHighlightInElement(root);
+    };
+  }, [highlightQuery, lecture, activeBlock, readAll, blocks.length]);
   // Химический модуль живёт в правой выдвижной панели: он тяжёлый, поэтому
   // монтируется только когда панель открыта, и не мешает чтению лекции.
   //
@@ -295,7 +350,9 @@ export function LectureView({
                     {moduleTitle || "Лекция"}
                     {submodule ? <span className="text-[var(--muted)]"> · {submodule.title}</span> : null}
                   </div>
-                  <h1 className="page-title mt-1 break-words">{lecture.title}</h1>
+                  <h1 className="page-title mt-1 break-words">
+                    <HighlightedText text={String(lecture.title || "")} query={highlightQuery} />
+                  </h1>
                   {lecture.published_at && (
                     <p className="page-subtitle">
                       Опубликовано: {new Date(lecture.published_at).toLocaleString("ru-RU")}
