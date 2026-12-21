@@ -3441,14 +3441,14 @@
    "title": "OS-AUTOMATION: триггеры/действия автоматизаций (инкр. 0 — дизайн)",
    "kind": "feature",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "w27/додекабрь",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-241: docs/OS-AUTOMATION-DESIGN-2026-12-21.md (260 строк): automation_rules/automation_runs, 8 триггеров (этап 1: time.daily_at, event.test_attempt_completed), 5 действий (notify.inapp, srs.create_card), движок cron+pull activity_events; этап 1 — OS-AUTOMATION-1"
   },
   {
    "id": "OS-CAT-01",
@@ -3783,6 +3783,20 @@
    "contract": "",
    "checks": [],
    "source": "pack-240",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "OS-AUTOMATION-1",
+   "title": "OS-AUTOMATION инкремент 1: миграция automation_rules/runs + lib/automation-rules.ts + jobs/automation-engine.ts + API /automations + тесты",
+   "kind": "feature",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-241",
    "attempts": 0,
    "notes": ""
   }
