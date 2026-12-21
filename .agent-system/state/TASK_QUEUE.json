@@ -3217,28 +3217,28 @@
    "title": "Дубли строк subjects «Физиология» — слить/удалить неактивные с бэкапом",
    "kind": "data",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w26-retry/g2-flash",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "21.12 18:40: google2 quota 429 — отложено до сброса лимитов (munito 00:00, google2 ~10:00)"
   },
   {
    "id": "У-813",
    "title": "Подсветка совпадения в глубоких ссылках поиска (закрывает У-845)",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w26-retry/g2-flash",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "21.12 18:40: google2 quota 429 — отложено до сброса лимитов (munito 00:00, google2 ~10:00)"
   },
   {
    "id": "B-277b",
