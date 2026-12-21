@@ -3130,14 +3130,14 @@
    "title": "Химия 3.8:53 — 5 опций из 6, верных 2 (b,e): вернуть 6-й вариант и 3-й верный по скану",
    "kind": "content",
    "priority": "P0",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "w27/додекабрь",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-246: already-done — скан стр.115 (книжн.75) 3.8:53 = 5 вариантов, ключ otvety.md 25, БД dvgmu-2016-p1-3.8:53 correct у b и e, answer «CH3CH2CH(OH)CH2COCH3, CH3CH(OH)CH(CH3)CH=O»; посылка про 6 вариантов — это 3.8:52; docs/CHEM-3.8-53-AUDIT"
   },
   {
    "id": "У-022b",
@@ -3797,6 +3797,20 @@
    "contract": "",
    "checks": [],
    "source": "pack-241",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "CHEM-q027-REIMPORT",
+   "title": "chem-part1-t3_8-q027 (черновик): текст 3.8:53, а options/answer от 3.8:27 — переимпорт; + мастер-документ dvgmu-2016-p1-3.8-53 только с одним answer_index",
+   "kind": "content",
+   "priority": "P2",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-246",
    "attempts": 0,
    "notes": ""
   }
