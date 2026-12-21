@@ -3427,14 +3427,14 @@
    "title": "OS-APP-CONSTRUCTOR: конструктор личных мини-инструментов (инкр. 0 — дизайн)",
    "kind": "feature",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "w26-retry3/g2-prev",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-240: docs/OS-APP-CONSTRUCTOR-DESIGN-2026-12-21.md (декларативная схема, os_app_definitions, 7 MVP-типов, Private→Shared→Public); инкремент 1 — OS-APP-CONSTRUCTOR-1"
   },
   {
    "id": "OS-AUTOMATION",
@@ -3652,7 +3652,7 @@
    "kind": "feature",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": "w26/or2-flint11",
+   "owner": "w26-retry/th2-41",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3769,6 +3769,20 @@
    "contract": "",
    "checks": [],
    "source": "wave25 21.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "OS-APP-CONSTRUCTOR-1",
+   "title": "OS-APP-CONSTRUCTOR инкремент 1: реестр блоков src/lib/apps/blocks.ts, миграция os_app_definitions, API /apps",
+   "kind": "feature",
+   "priority": "P3",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "pack-240",
    "attempts": 0,
    "notes": ""
   }
