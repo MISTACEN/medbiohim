@@ -3637,14 +3637,14 @@
    "title": "Отчёт MIGRATE-15-FINAL-MOVE (перенос seeds/content) + статус-блок",
    "kind": "docs",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "w26/g2-lite",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-242: docs/MIGRATE-15-FINAL-MOVE-2026-12-21.md (перенос c4f72070, гейт exit 0, public/library 578 + public/study/img 14 остаются, регрессия endpoints-registry от WIP workspaces.ts)"
   },
   {
    "id": "OS-CAT-04-UI",
