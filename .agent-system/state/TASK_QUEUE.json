@@ -2857,7 +2857,7 @@
    "checks": [],
    "source": "pack-170",
    "attempts": 0,
-   "notes": "список из отчёта pack-170; часть chem-part1 уже закрыта pack-171 (3.12:29/30) — перепроверить перед правкой; mcq — отдельно KEY-SHIFT-MCQ | 21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
+   "notes": "список из отчёта pack-170; часть chem-part1 уже закрыта pack-171 (3.12:29/30) — перепроверить перед правкой; mcq — отдельно KEY-SHIFT-MCQ | 21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
   },
   {
    "id": "MIGRATE-15-FINAL-MOVE",
@@ -3602,21 +3602,21 @@
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
   },
   {
    "id": "OS-COMMAND-CENTER-2",
    "title": "OS-COMMAND-CENTER инкремент 2: +4 команды и «Недавние» в палитре",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w27/g2-prev",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
   },
   {
    "id": "OS-AI-ORCHESTRATION-2",
@@ -3658,7 +3658,7 @@
    "checks": [],
    "source": "21.12",
    "attempts": 0,
-   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
   },
   {
    "id": "PALETTE-R4-R8-IMPL",
