@@ -6,6 +6,12 @@
 
 ---
 
+## Провайдеры моделей и пользовательские предложения
+
+Каталог офферов, существующих ключей, P0/P1 регистраций и website model profiles вынесен в [docs/AI-PROVIDER-OFFERS-AND-MODEL-CATALOG.md](docs/AI-PROVIDER-OFFERS-AND-MODEL-CATALOG.md). Каноническая техническая маршрутизация и provider registry PoC описаны в [PdfMentor docs/22-provider-routing-and-offer-allocation.md](https://github.com/MISTACEN/pdfmentor/blob/main/docs/22-provider-routing-and-offer-allocation.md).
+
+MEDBIOHIM OS показывает Auto / Fast / Main / Advanced / Voice / BYOK/Local и использует общую серверную маршрутизацию. Document-aware задачи сохраняют document/page/anchor citations и используют PdfMentor; не создаётся второй документный AI engine. Новые внешние providers не включаются в production до privacy/egress approval, live API tests и quota/budget gate.
+
 ## 0. Концепция
 
 **Два продукта, одна связанная учебная среда.** MEDBIOHIM OS и PdfMentor остаются самостоятельными продуктами, но не разделяют пользовательские функции стеной: часть document-learning возможностей PDFMentor должна быть доступна прямо из предметов, тем, библиотеки, тестов и диагностикума MEDBIOHIM. PDFMentor предоставляет общий документный движок и расширенный workspace; MEDBIOHIM предоставляет нативные точки входа, учебный контекст, права, тесты и прогресс. Один документ и одна обработка доступны из обоих интерфейсов.
