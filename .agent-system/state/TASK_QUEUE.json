@@ -2850,14 +2850,14 @@
    "title": "Сдвинутые ответы: 3.6:22, 3.11:17, 3.10:75/79/35, 3.11:41/42, 3.12:43, 3.9:57-59, 3.6:36/40, 1.2:11 (+18 mcq из KEY-SHIFT-MCQ)",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w27/bulk",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-170",
    "attempts": 0,
-   "notes": "список из отчёта pack-170; часть chem-part1 уже закрыта pack-171 (3.12:29/30) — перепроверить перед правкой; mcq — отдельно KEY-SHIFT-MCQ"
+   "notes": "список из отчёта pack-170; часть chem-part1 уже закрыта pack-171 (3.12:29/30) — перепроверить перед правкой; mcq — отдельно KEY-SHIFT-MCQ | 21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
   },
   {
    "id": "MIGRATE-15-FINAL-MOVE",
@@ -3357,14 +3357,14 @@
    "title": "OS-эпик: Workspace Layer — личные/учебные/групповые пространства (сущности нет)",
    "kind": "feature",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "w27/bulk",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
   },
   {
    "id": "OS-STORAGE-SYNC",
@@ -3595,14 +3595,14 @@
    "title": "Флаг MODULE_GATE_STRICT=1: moduleGate/teacherBlock fail-closed (503)",
    "kind": "security",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w27/lite",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
   },
   {
    "id": "OS-COMMAND-CENTER-2",
@@ -3651,14 +3651,14 @@
    "title": "UI выбора предмета (subject_id) в my-lectures/my-questions/own-quiz/card-packs + фильтр по предмету",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w27/scout",
+   "status": "BACKLOG",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
   },
   {
    "id": "PALETTE-R4-R8-IMPL",
