@@ -4,6 +4,13 @@ import { fail, ok, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { bodyJson } from "../lib/request-body";
+import {
+  auditReadDb,
+  recordVersionBestEffort,
+  registerAuditRoutes,
+  restorePatch,
+  snapshotOf,
+} from "../lib/content-audit";
 
 /**
  * Личный банк вопросов автора.
@@ -148,6 +155,8 @@ myQuestions.post("/", requireAuth, async (c) => {
   try {
     const store = await readStore(db);
     await writeStore(db, store, [question, ...store.items]);
+    // OS-CAT-06: первая версия — при создании; отказ журнала не отменяет сохранение.
+    await recordVersionBestEffort(c, "question", question.id, snapshotOf("question", question), "create");
     return c.json(ok({ question }, rid), 201);
   } catch (failure: any) {
     console.error("[my-questions:create]", failure?.message);
@@ -178,7 +187,15 @@ myQuestions.patch("/:id", requireAuth, async (c) => {
     if (problem) return error(c, rid, 422, "VALIDATION_ERROR", problem);
     store.items[index] = merged;
     await writeStore(db, store, store.items);
-    return c.json(ok({ question: merged }, rid));
+    const versionNo = await recordVersionBestEffort(
+      c,
+      "question",
+      id,
+      snapshotOf("question", merged),
+      "update",
+      (input as any).change_note ?? (input as any).note,
+    );
+    return c.json(ok({ question: merged, version_no: versionNo }, rid));
   } catch (failure: any) {
     console.error("[my-questions:update]", failure?.message);
     return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось сохранить вопрос");
@@ -203,6 +220,52 @@ myQuestions.delete("/:id", requireAuth, async (c) => {
     console.error("[my-questions:delete]", failure?.message);
     return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось удалить вопрос");
   }
+});
+
+/**
+ * OS-CAT-06: версии и сообщения об ошибках для личных вопросов.
+ *   GET  /my-questions/:id/versions            — история (автор; staff — тоже)
+ *   POST /my-questions/:id/versions/restore    — откат { version_no } (только автор)
+ *   POST /my-questions/:id/reports             — сообщить об ошибке { kind?, message }
+ *   GET  /my-questions/reports                 — свои сообщения (staff — все)
+ */
+registerAuditRoutes(myQuestions, {
+  entity: "question",
+  resolve: async (c, id) => {
+    const store = await readStore(auditReadDb(c));
+    const item = store.items.find((entry: any) => String(entry?.id || "") === id);
+    if (!item) return { ok: false, status: 404, code: "NOT_FOUND", message: "Вопрос не найден" };
+    return { ok: true, ownerId: String(item.author_id || "") };
+  },
+  restore: async (c, id, snapshot) => {
+    const db = auditReadDb(c);
+    const store = await readStore(db);
+    const index = store.items.findIndex((entry: any) => String(entry?.id || "") === id);
+    if (index < 0) return { ok: false, status: 404, code: "NOT_FOUND", message: "Вопрос не найден" };
+    const patch = restorePatch("question", snapshot);
+    if (!Object.keys(patch).length) {
+      return { ok: false, status: 422, code: "INVALID_VERSION", message: "В снимке версии нет полей вопроса" };
+    }
+    const merged = { ...store.items[index], ...patch, updated_at: new Date().toISOString() };
+    merged.options = normalizeOptions(merged.options);
+    const problem = validate(merged);
+    if (problem) return { ok: false, status: 422, code: "INVALID_VERSION", message: "Снимок версии не проходит проверку: " + problem };
+    store.items[index] = merged;
+    await writeStore(db, store, store.items);
+    return { ok: true, item: merged };
+  },
+  snapshot: async (c, id) => {
+    const store = await readStore(auditReadDb(c));
+    const item = store.items.find((entry: any) => String(entry?.id || "") === id);
+    return item ? snapshotOf("question", item) : null;
+  },
+  ownedIds: async (c, userId) => {
+    const store = await readStore(auditReadDb(c));
+    return store.items
+      .filter((entry: any) => own(entry, userId))
+      .map((entry: any) => String(entry?.id || ""))
+      .filter(Boolean);
+  },
 });
 
 export default myQuestions;

@@ -164,6 +164,15 @@ export const endpoints = {
     myLecture: (id: string): string => `/my-lectures/${enc(id)}`,
     myLecturePublish: (id: string): string => `/my-lectures/${enc(id)}/publish`,
     myLectureDelete: (id: string): string => `/my-lectures/${enc(id)}`,
+    // OS-CAT-06 (pack-255): версии и сообщения об ошибках пользовательского контента.
+    myLectureVersions: (id: string): string => `/my-lectures/${enc(id)}/versions`,
+    myLectureVersionRestore: (id: string): string => `/my-lectures/${enc(id)}/versions/restore`,
+    myLectureReport: (id: string): string => `/my-lectures/${enc(id)}/reports`,
+    myLectureReports: (): string => "/my-lectures/reports",
+    myQuestionVersions: (id: string): string => `/my-questions/${enc(id)}/versions`,
+    myQuestionVersionRestore: (id: string): string => `/my-questions/${enc(id)}/versions/restore`,
+    myQuestionReport: (id: string): string => `/my-questions/${enc(id)}/reports`,
+    myQuestionReports: (): string => "/my-questions/reports",
     subjectMaterials: (query?: string): string => withQuery("/subject-materials", query),
     contentSource: (id: string): string => `/content-sources/${enc(id)}`,
     contentCollections: (query?: string): string => withQuery("/content-collections", query),
@@ -529,6 +538,17 @@ export const endpoints = {
   },
 
   features: featuresEndpoints,
+
+  /**
+   * Рабочие пространства (OS-PERSONAL-SPACE, pack-256): `/api/v1/workspaces`.
+   * Контракт — docs/WORKSPACES-DESIGN-2026-12-21.md §3.
+   */
+  workspaces: {
+    list: (): string => "/workspaces",
+    detail: (id: string): string => `/workspaces/${enc(id)}`,
+    items: (id: string): string => `/workspaces/${enc(id)}/items`,
+    item: (id: string, itemId: string): string => `/workspaces/${enc(id)}/items/${enc(itemId)}`,
+  },
 
   block8: {
     sos: (): string => "/sos",

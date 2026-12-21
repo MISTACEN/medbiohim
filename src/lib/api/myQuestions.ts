@@ -30,3 +30,22 @@ export async function updateMyQuestion(id: string, payload: Record<string, unkno
 export async function deleteMyQuestion(id: string): Promise<any> {
   return api(endpoints.content.myQuestion(id), { method: "DELETE" }) as any;
 }
+
+// ── OS-CAT-06: версии и сообщения об ошибках ────────────────────────────────
+
+export async function listMyQuestionVersions(id: string, full = false): Promise<any> {
+  const path = endpoints.content.myQuestionVersions(id) + (full ? "?full=1" : "");
+  return api(path) as any;
+}
+
+export async function restoreMyQuestionVersion(id: string, versionNo: number): Promise<any> {
+  return api(endpoints.content.myQuestionVersionRestore(id), { method: "POST", body: JSON.stringify({ version_no: versionNo }) }) as any;
+}
+
+export async function reportMyQuestion(id: string, payload: { kind?: string; message: string }): Promise<any> {
+  return api(endpoints.content.myQuestionReport(id), { method: "POST", body: JSON.stringify(payload) }) as any;
+}
+
+export async function listMyQuestionReports(): Promise<any> {
+  return api(endpoints.content.myQuestionReports()) as any;
+}

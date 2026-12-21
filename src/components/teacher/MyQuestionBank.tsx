@@ -16,6 +16,7 @@ import {
   createMyQuestion,
   deleteMyQuestion,
   listMyQuestions,
+  reportMyQuestion,
   updateMyQuestion,
 } from "@/lib/api/myQuestions";
 import { describeApiError } from "@/lib/errors";
@@ -143,6 +144,20 @@ export function MyQuestionBank() {
     await load();
   }
 
+  // OS-CAT-06: сообщение об ошибке в вопросе — уходит в очередь content_reports.
+  async function report(id: string) {
+    const message = window.prompt("Пожаловаться на вопрос: что не так? Опишите ошибку (минимум 3 символа)");
+    if (message === null) return;
+    if (message.trim().length < 3) {
+      setNote("Опишите ошибку: минимум 3 символа");
+      return;
+    }
+    setBusy("report-" + id);
+    const result: any = await reportMyQuestion(id, { kind: "error", message: message.trim() });
+    setBusy("");
+    setNote(result?.ok ? "Сообщение об ошибке отправлено" : describeApiError(result?.error));
+  }
+
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -218,6 +233,15 @@ export function MyQuestionBank() {
                     title="Удалить"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy === "report-" + question.id}
+                    onClick={() => void report(question.id)}
+                    className="rounded-xl border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                    title="Сообщить об ошибке в вопросе"
+                  >
+                    {busy === "report-" + question.id ? "Отправляем…" : "Пожаловаться"}
                   </button>
                 </div>
               </div>

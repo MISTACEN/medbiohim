@@ -3525,14 +3525,14 @@
    "title": "Версии и репорты для /my-lectures, /my-questions, /card-packs",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "w27/додекабрь",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-191 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-255: версии пишутся в существующий content_versions (create/update/publish/restore); content_reports применён; API GET/POST :id/versions, versions/restore, reports; кнопка «Пожаловаться» в MyLectures/MyQuestionBank; тест 13/13; worker typecheck 0"
   },
   {
    "id": "OS-CAT-07",

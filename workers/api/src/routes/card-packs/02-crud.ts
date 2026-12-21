@@ -1,6 +1,8 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
+import { auditReadDb, auditService, recordVersionBestEffort } from "../../lib/content-audit";
 import { UUID, MAX_TITLE, normalizeItems, filterAllowedImageFiles, insertItems, err } from "./shared";
+import { packSnapshot, readPackItems } from "./05-audit";
 
 import type { CardPacksRouter } from "./types";
 
@@ -37,10 +39,12 @@ cardPacks.post("/", requireAuth, async (c) => {
         is_published: isPublished,
         published_at: isPublished ? new Date().toISOString() : null,
       })
-      .select("id,title,subject_slug,subject_id,source,is_published")
+      .select("id,title,description,subject_slug,subject_id,source,is_published")
       .single();
     if (packError) throw packError;
     await insertItems(db, pack.id, allowedItems);
+    // OS-CAT-06: версия 1 — сразу при создании пака.
+    await recordVersionBestEffort(c, "card_pack", pack.id, packSnapshot(pack, allowedItems), "create");
     return c.json(ok({ pack, card_count: allowedItems.length }, rid), 201);
   } catch (createError) {
     console.error("[card-packs:create]", createError);
@@ -72,10 +76,20 @@ cardPacks.patch("/:id", requireAuth, async (c) => {
       .from("card_packs")
       .update(patch)
       .eq("id", id).eq("owner_id", c.get("user").id)
-      .select("id,is_published")
+      .select("id,title,description,subject_slug,subject_id,is_published")
       .maybeSingle();
     if (error) throw error;
     if (!data) return err(c, rid, 404, "NOT_FOUND", "Пак не найден или не ваш");
+    // OS-CAT-06: снимок после правки. Правка пака не меняет карточки, но снимок
+    // хранит их состав — откат метаданных не должен опираться на «текущие» карточки.
+    if (auditService(c)) {
+      try {
+        const cardItems = await readPackItems(auditReadDb(c), id);
+        await recordVersionBestEffort(c, "card_pack", id, packSnapshot(data, cardItems), "update", input?.note);
+      } catch (auditError: any) {
+        console.error("[card-packs:patch:version]", auditError?.message);
+      }
+    }
     return c.json(ok({ pack: data }, rid));
   } catch (patchError) {
     console.error("[card-packs:patch]", patchError);

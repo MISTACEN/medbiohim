@@ -17,6 +17,7 @@ import {
   deleteMyLecture,
   listMyLectures,
   publishMyLecture,
+  reportMyLecture,
   updateMyLecture,
 } from "@/lib/api/myLectures";
 import { describeApiError } from "@/lib/errors";
@@ -143,6 +144,22 @@ export function MyLectures() {
     setItems((current) => current.filter((item) => item.id !== lecture.id));
   }
 
+  // OS-CAT-06: сообщение об ошибке в лекции — уходит в очередь content_reports.
+  async function report(lecture: LectureItem) {
+    if (!lecture.id) return;
+    const message = window.prompt("Пожаловаться на лекцию: что не так? Опишите ошибку (минимум 3 символа)");
+    if (message === null) return;
+    if (message.trim().length < 3) {
+      setNote("Опишите ошибку: минимум 3 символа");
+      return;
+    }
+    setBusy("report-" + lecture.id);
+    setError("");
+    const result: any = await reportMyLecture(lecture.id, { kind: "error", message: message.trim() });
+    setBusy("");
+    setNote(result?.ok ? "Сообщение об ошибке отправлено" : describeApiError(result?.error));
+  }
+
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -194,6 +211,15 @@ export function MyLectures() {
                 </Link>
                 <button type="button" onClick={() => openEdit(lecture)} className="rounded-xl border px-3 py-1.5 text-xs font-semibold">
                   Редактор
+                </button>
+                <button
+                  type="button"
+                  disabled={busy === "report-" + lecture.id}
+                  onClick={() => void report(lecture)}
+                  className="rounded-xl border px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
+                  title="Сообщить об ошибке в лекции"
+                >
+                  {busy === "report-" + lecture.id ? "Отправляем…" : "Пожаловаться"}
                 </button>
                 {lecture.status !== "published" && (
                   <button

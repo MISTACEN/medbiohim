@@ -1,6 +1,8 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
+import { recordVersionBestEffort } from "../../lib/content-audit";
 import { UUID, MAX_PACK_ITEMS, insertItems, err } from "./shared";
+import { packSnapshot } from "./05-audit";
 
 import type { CardPacksRouter } from "./types";
 
@@ -40,6 +42,8 @@ cardPacks.post("/:id/import", requireAuth, async (c) => {
     // Картинки опубликованного пака читаемы всеми (visibility=public при
     // загрузке) — при импорте переносим ссылку, бинарник не дублируем.
     await insertItems(db, copy.id, (items || []).map((item: any) => ({ front: String(item.front || ""), back: String(item.back || ""), image_file_id: item.image_file_id || null })));
+    // OS-CAT-06: импортированная копия получает свою версию 1.
+    await recordVersionBestEffort(c, "card_pack", copy.id, packSnapshot(source, items || []), "import", "Импорт опубликованного пака");
     return c.json(ok({ pack: copy, card_count: (items || []).length }, rid), 201);
   } catch (importError) {
     console.error("[card-packs:import]", importError);

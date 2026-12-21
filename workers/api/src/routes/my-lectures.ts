@@ -5,6 +5,13 @@ import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { checkLectureForPublish, syncPublishedLecture } from "../lib/lecture-quality";
 import { createServiceClient } from "../lib/supabase";
 import { bodyJson } from "../lib/request-body";
+import {
+  auditReadDb,
+  recordVersionBestEffort,
+  registerAuditRoutes,
+  restorePatch,
+  snapshotOf,
+} from "../lib/content-audit";
 
 /**
  * Авторские занятия: обычный пользователь видит, правит и публикует только
@@ -143,6 +150,8 @@ myLectures.post("/", requireAuth, async (c) => {
   try {
     const store = await readStore(service);
     await writeStore(service, store, [lecture, ...store.items]);
+    // OS-CAT-06: первая версия — сразу при создании; без журнала занятие всё равно сохранено.
+    await recordVersionBestEffort(c, "lecture", lecture.id, snapshotOf("lecture", lecture), "create");
     return c.json(ok({ lecture }, rid), 201);
   } catch (dbError: any) {
     console.error("[my-lectures:create]", dbError?.message);
@@ -181,7 +190,16 @@ myLectures.patch("/:id", requireAuth, async (c) => {
     };
     store.items[index] = updated;
     await writeStore(db, store, store.items);
-    return c.json(ok({ lecture: updated }, rid));
+    // OS-CAT-06: снимок после правки (что именно изменилось — видно по diff версий).
+    const versionNo = await recordVersionBestEffort(
+      c,
+      "lecture",
+      id,
+      snapshotOf("lecture", updated),
+      "update",
+      (input as any).change_note ?? (input as any).note,
+    );
+    return c.json(ok({ lecture: updated, version_no: versionNo }, rid));
   } catch (dbError: any) {
     console.error("[my-lectures:update]", dbError?.message);
     return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось сохранить занятие");
@@ -235,11 +253,69 @@ myLectures.post("/:id/publish", requireAuth, async (c) => {
     };
     await writeStore(db, store, store.items);
     const catalogSynced = await syncPublishedLecture(db, store.items[index], true);
+    await recordVersionBestEffort(c, "lecture", id, snapshotOf("lecture", store.items[index]), "publish", "Публикация");
     return c.json(ok({ lecture: store.items[index], catalog_synced: catalogSynced }, rid));
   } catch (dbError: any) {
     console.error("[my-lectures:publish]", dbError?.message);
     return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось опубликовать занятие");
   }
+});
+
+/**
+ * OS-CAT-06: версии и сообщения об ошибках для своих занятий.
+ *   GET  /my-lectures/:id/versions              — история (автор; staff — тоже)
+ *   POST /my-lectures/:id/versions/restore      — откат { version_no } (только автор)
+ *   POST /my-lectures/:id/reports               — сообщить об ошибке { kind?, message }
+ *   GET  /my-lectures/reports                   — свои сообщения (staff — все)
+ * Снимок пишется в public.content_versions (существующий журнал), сообщения —
+ * в public.content_reports (таблица из черновика 20261221draft_user_content_versions.sql;
+ * без миграции — 503 REPORTS_UNAVAILABLE).
+ */
+registerAuditRoutes(myLectures, {
+  entity: "lecture",
+  resolve: async (c, id) => {
+    const store = await readStore(auditReadDb(c));
+    const item = store.items.find((entry: any) => String(entry?.id || "") === id);
+    if (!item) return { ok: false, status: 404, code: "NOT_FOUND", message: "Занятие не найдено" };
+    return { ok: true, ownerId: ownerOf(item) };
+  },
+  restore: async (c, id, snapshot) => {
+    const db = auditReadDb(c);
+    const store = await readStore(db);
+    const index = store.items.findIndex((entry: any) => String(entry?.id || "") === id);
+    if (index < 0) return { ok: false, status: 404, code: "NOT_FOUND", message: "Занятие не найдено" };
+    const patch = restorePatch("lecture", snapshot);
+    if (!Object.keys(patch).length) {
+      return { ok: false, status: 422, code: "INVALID_VERSION", message: "В снимке версии нет полей занятия" };
+    }
+    if (patch.title !== undefined && !validText(patch.title, 500)) {
+      return { ok: false, status: 422, code: "INVALID_VERSION", message: "В снимке версии пустое название занятия" };
+    }
+    // Публикация не откатывается: status/published_at в снимке есть, в откат не входят.
+    const updated = { ...store.items[index], ...patch, updated_at: new Date().toISOString() };
+    store.items[index] = updated;
+    await writeStore(db, store, store.items);
+    if (updated.status === "published") {
+      try {
+        await syncPublishedLecture(db, updated, true);
+      } catch (syncError: any) {
+        console.error("[my-lectures:restore:sync]", syncError?.message);
+      }
+    }
+    return { ok: true, item: updated };
+  },
+  snapshot: async (c, id) => {
+    const store = await readStore(auditReadDb(c));
+    const item = store.items.find((entry: any) => String(entry?.id || "") === id);
+    return item ? snapshotOf("lecture", item) : null;
+  },
+  ownedIds: async (c, userId) => {
+    const store = await readStore(auditReadDb(c));
+    return store.items
+      .filter((entry: any) => ownerOf(entry) === userId)
+      .map((entry: any) => String(entry?.id || ""))
+      .filter(Boolean);
+  },
 });
 
 export default myLectures;
