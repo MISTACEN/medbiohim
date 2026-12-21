@@ -163,6 +163,24 @@ pnpm dev
 **3.4.** Изученные фрагменты и завершённые шаги маршрута возвращаются в MEDBIOHIM и могут влиять на карту знаний/слабые темы.
 **3.5.** Контекстные переходы сохраняют user, subject, topic, test/question, file_id, version, page_index и anchor_id.
 
+### Этап 3.5 — общий каталог AI-моделей и пользовательские предложения
+
+**Цель:** пользователь видит понятные профили качества в MEDBIOHIM OS, но provider registry, document-aware AI processing и управление egress/budgets остаются едиными и серверными.
+
+- Нативный выбор в OS: Auto / Fast (Base) / Main / Advanced / Voice / BYOK/Local.
+- Общий server-side catalog: provider, exact model ID, capabilities, контекст, цены, лимиты, регион, retention, last_verified_at и статус проверки.
+- Расширить PDFMentor AiGateway multi-provider registry: независимые endpoint/API secrets и точный adapter matching; текущего generic AI_BASE_URL/AI_API_KEY слота недостаточно для всех провайдеров одновременно.
+- Связать выбор профиля с контекстом MEDBIOHIM: subject/topic, test question, weak concept, learning goal; для документа — source/version/page/anchor.
+- Добавить Bridge API для получения разрешённых model profiles, запуска task по профилю и возврата model/usage/status; это новая спецификация, не существующий реализованный endpoint.
+- Egress/consent: provider-specific region, retention, deletion, user disclosure; по умолчанию не отправлять личные документы внешним провайдерам. Существующий default ru_only не обходить одной лишь OpenAI-compatible конфигурацией.
+- Учёт использования: платформа/проект/пользователь, дневные и месячные caps, лимит Advanced, метрики cost/tokens/latency и защита от параллельного обхода бюджета.
+- Voice — отдельные STT/TTS adapters (Deepgram/Speechmatics/ElevenLabs), а embeddings/reranking — отдельные adapters, не обычные chat completions.
+
+**DoD:** один и тот же public test corpus проходит через Base/Main/Advanced; видна модель и стоимость/квота; egress policy и user consent тестируются; нет ключей в браузере/логах; при достижении quota UI сообщает причину без скрытого перехода к платной или менее приватной модели.
+
+**Кандидаты первого PoC:** Klio (Main endpoint, небольшой trial credit), существующий SubQ Savant 1.4 (Advanced Preview), Keenable или Exa для публичного web research. Deepgram и Speechmatics сравниваются отдельно на русской медицинской речи. Все статусы и условия — в [docs/AI-PROVIDER-OFFERS-AND-MODEL-CATALOG.md](docs/AI-PROVIDER-OFFERS-AND-MODEL-CATALOG.md).
+
+
 ### Этап 4 — Диагностикум (гистология)
 
 **4.1.** 18 препаратов первого диагностикума
@@ -240,6 +258,8 @@ pnpm dev
 | **P1** | Маршруты обучения |
 | **P1** | Интеграция с тестами |
 | **P2** | Доска знаний |
+| **P1** | Общий AI provider registry, model profiles и egress/budget gate (этап 3.5) |
+| **P1** | Поиск и голосовые API — только после benchmark и privacy approval |
 | **P2** | Химический OCSR |
 
 ## 7. Следующий шаг
