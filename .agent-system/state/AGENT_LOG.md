@@ -176,3 +176,4 @@
 | 2026-12-21 06:25 | coordinator | применены user_content_subject (+card_packs/own_quizzes.subject_id), chem_mcq_options_fix, exam_answers_batch5 (347→317); влиты 216,224,226,229,230,234 | worker 12/12, vitest 18/18 | — | — | — |
 | 2026-12-21 06:35 | coordinator | применены/влиты: pack-211 (group-library API смонтирован), pack-220 (campaign99), pack-235 (verify-10), pack-227 (черновик OS-CAT-05, не применён — гейт); wave25: 5 паков (LOC-1/2, У-034e, У-067b, PALETTE-R4-R8) | 40/40 worker | — | — | — |
 | 2026-12-21 07:00 | coordinator | pack-215 (stage2 черновик) влит; pack-244 DONE (LOC-2); хвост 219 → pack-250; stage2 код → pack-251; 225 упал 429 | library 16/16, design 4/4 | — | — | — |
+| 2026-12-21 08:05 | coordinator | волна 26: 18 паков (кап 20), разнесены по 6 провайдерам (munito 3, tokenharbor 6, radium 2, cloudflare 2, zromoonmathai 2, openrouter2 2, google2 1); 245/246/250/251/236-242 перезапущены + 252-259 новые | — | — | — | — |
