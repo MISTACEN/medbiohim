@@ -25,5 +25,7 @@
     "src/lib/study/program.ts": 616,
     "src/lib/sim/catalog_physiology.ts": 611
   },
-  "unreachableRoutes": []
+  "unreachableRoutes": [
+    "workers/api/src/routes/apps.ts"
+  ]
 }
