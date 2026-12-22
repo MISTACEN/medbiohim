@@ -5,6 +5,7 @@ import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { checkLectureForPublish, syncPublishedLecture } from "../lib/lecture-quality";
 import { createServiceClient } from "../lib/supabase";
 import { bodyJson } from "../lib/request-body";
+import { guardVersion } from "../lib/version-conflict";
 import {
   auditReadDb,
   recordVersionBestEffort,
@@ -182,6 +183,9 @@ myLectures.patch("/:id", requireAuth, async (c) => {
     if (ownerOf(store.items[index]) !== String(user.id)) {
       return error(c, rid, 403, "FORBIDDEN", "Можно править только свои занятия");
     }
+    // OS-STORAGE-SYNC-2-GUARD: правка поверх изменившейся версии — 409 VERSION_CONFLICT.
+    const conflict = guardVersion({ headers: c.req.raw.headers, body: input }, store.items[index], rid);
+    if (conflict) return c.json(conflict.body, conflict.status as 409);
     const updated = {
       ...store.items[index],
       ...patch,

@@ -3,6 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { auditReadDb, auditService, recordVersionBestEffort } from "../../lib/content-audit";
 import { UUID, MAX_TITLE, normalizeItems, filterAllowedImageFiles, insertItems, err } from "./shared";
 import { packSnapshot, readPackItems } from "./05-audit";
+import { guardVersion } from "../../lib/version-conflict";
 
 import type { CardPacksRouter } from "./types";
 
@@ -72,6 +73,16 @@ cardPacks.patch("/:id", requireAuth, async (c) => {
   }
   const db = c.get("supabase");
   try {
+    // OS-STORAGE-SYNC-2-GUARD: правка поверх изменившейся версии — 409 VERSION_CONFLICT.
+    const { data: currentRow, error: currentError } = await db
+      .from("card_packs")
+      .select("id,updated_at")
+      .eq("id", id).eq("owner_id", c.get("user").id)
+      .maybeSingle();
+    if (currentError) throw currentError;
+    if (!currentRow) return err(c, rid, 404, "NOT_FOUND", "Пак не найден или не ваш");
+    const conflict = guardVersion({ headers: c.req.raw.headers, body: input }, currentRow, rid);
+    if (conflict) return c.json(conflict.body, conflict.status as 409);
     const { data, error } = await db
       .from("card_packs")
       .update(patch)

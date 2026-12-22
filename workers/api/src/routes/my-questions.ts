@@ -4,6 +4,7 @@ import { fail, ok, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { bodyJson } from "../lib/request-body";
+import { guardVersion } from "../lib/version-conflict";
 import {
   auditReadDb,
   recordVersionBestEffort,
@@ -177,6 +178,9 @@ myQuestions.patch("/:id", requireAuth, async (c) => {
     const index = store.items.findIndex((item: any) => String(item.id) === id);
     if (index < 0) return error(c, rid, 404, "NOT_FOUND", "Вопрос не найден");
     if (!own(store.items[index], user.id)) return error(c, rid, 403, "FORBIDDEN", "Можно править только свои вопросы");
+    // OS-STORAGE-SYNC-2-GUARD: правка поверх изменившейся версии — 409 VERSION_CONFLICT.
+    const conflict = guardVersion({ headers: c.req.raw.headers, body: input }, store.items[index], rid);
+    if (conflict) return c.json(conflict.body, conflict.status as 409);
     const subject = normalizeSubjectId(input);
     if (!subject.ok) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный subject_id");
     const patch = pick(input, EDITABLE);
