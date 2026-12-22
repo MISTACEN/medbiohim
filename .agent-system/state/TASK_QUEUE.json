@@ -3217,14 +3217,14 @@
    "title": "Дубли строк subjects «Физиология» — слить/удалить неактивные с бэкапом",
    "kind": "data",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": "coordinator/w29",
+   "status": "DONE",
+   "owner": "coordinator",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "21.12 18:40: google2 quota 429 — отложено до сброса лимитов (munito 00:00, google2 ~10:00) | 79e2d655: черновик database/migrations/20261222draft_subjects_merge_physiology.sql (34 стейтмента, dry-run ok: дубли 6949a72f и b1000000 → канон 6957e370; 84 строки academic_progress_history и др.); НЕ применён — перенос привязок, нужно решение/ревью; отчёт docs/SUBJECTS-DUPES-PHYSIOLOGY-2026-12-22.md"
+   "notes": "21.12 18:40: google2 quota 429 — отложено до сброса лимитов (munito 00:00, google2 ~10:00) | 79e2d655: черновик database/migrations/20261222draft_subjects_merge_physiology.sql (34 стейтмента, dry-run ok: дубли 6949a72f и b1000000 → канон 6957e370; 84 строки academic_progress_history и др.); НЕ применён — перенос привязок, нужно решение/ревью; отчёт docs/SUBJECTS-DUPES-PHYSIOLOGY-2026-12-22.md | применено координатором 22.12: дубли Физиологии слиты на канон 6957e370 (бэкап _backup_subjects_307: 2+93 строки); plan 1→2, dupB: ticket_banks 1→0, progress 84→0, states 4→2 (2 конфликта)"
   },
   {
    "id": "У-813",
