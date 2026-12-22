@@ -16,7 +16,7 @@
 
 ### Что осталось
 - IN_PROGRESS: У-022b ч.2 (exam hist 127; questions chem 253 missing + 141 self_check), EXAM-BATCH6 (вход готов: 34 id ratio 0.50–0.62, docs/EXAM-ANSWERS-CHEM-SOURCES §«Вне пакета»), B-277b (инвентарь 3.4/3.10), два провайдер-фейла — перезапуск следующей волной.
-- BLOCKED для владельца: У-636 (P0, PDF: печать или серверный PDF), SUBJ-NORMALIZE этап 2 (22 общих вопроса физики; далее §5B–D), У-608 (env GEMINI_VERCEL_PROXY_URL/SECRET), У-039 (формат бонус-набора/дубли), BL-3 (часы физики/математики), BL-5 (e2e/Vercel), У-023 (8 legacy physio), У-780? — см. TASK_QUEUE BLOCKED.
+- BLOCKED для владельца: У-636 (P0, PDF: печать или серверный PDF), SUBJ-NORMALIZE этап 2 (22 общих вопроса физики; далее §5B–D), У-608 (env GEMINI_VERCEL_PROXY_URL/SECRET), У-039 (формат бонус-набора/дубли), BL-3 (часы физики/математики), BL-5 (e2e/Vercel), У-023 (8 legacy physio) — полный список в TASK_QUEUE (BLOCKED).
 - Черновик `20261222draft_chem_u080b_unpublish.sql` применён с `--commit` (в файле оставлен `rollback;` как история).
 
 ---
