@@ -1,77 +1,41 @@
 {
- "updated": "2026-12-19T01:06:00+10:00",
- "source": "~/Documents/ai-cluster/routes-status-2026-12-18.json",
+ "updated": "2026-12-22T10:05:00+10:00",
+ "source": "route_probe.py (проба 23:24 UTC 21.12 и 00:05 UTC 22.12)",
  "alive": {
   "munito": [
    "standard",
    "alt",
+   "munito-41",
    "munito-glm",
-   "munito-ds",
-   "munito-kolibri"
+   "munito-ds"
   ],
-  "cloudflare": [
-   "bulk",
-   "lite",
-   "cf-coder",
-   "cf-scout",
-   "cf-mistral",
-   "cf-llama33",
-   "cf-granite",
-   "cf-gemma-sea"
-  ],
-  "radium": [
-   "rad-hal2",
-   "rad-hal2p",
-   "rad-tycho",
-   "rad-hal1"
+  "tokenrouter": [
+   "додекабрябезлимит"
   ],
   "openrouter2": [
-   "or2-flint",
-   "or2-flint11"
+   "or2-flint"
   ],
   "google2": [
    "g2-lite"
   ],
   "zromoonmathai": [
-   "zro-41",
-   "zro-ds4",
-   "zro-ds4z"
+   "zro-41"
   ],
-  "zromoonmathai_limited": [
-   "spare"
+  "coarena": [
+   "coa-ds"
   ],
-  "tokenrouter": [
-   "додекабрябезлимит",
-   "додекабрябезлимит2",
-   "tr1017"
+  "radium": [
+   "rad-hal2"
   ]
  },
  "dead": {
-  "tokenharbor": "429 Free allowance (ключ key_env, перепроверено 18.12 14:40)",
-  "tokenharbor2": "429 Free allowance isn't available",
-  "tokenharbor3": "429 Free allowance isn't available",
-  "tokenrouter": "только trnem — 403 insufficient balance; остальные три живые",
-  "coarena": "503 maintenance_mode",
-  "or2-muse": "404 unavailable for free",
-  "or2-gemma": "429 temporary",
-  "fast": "окно 32k < минимума Hermes 64k"
+  "cloudflare": "10k neurons/день (4006) — до сброса 00:00 UTC",
+  "tokenharbor": "Free allowance isn't available (×3 ключа)",
+  "munito_until_reset": "после 10:00 22.12 standard/alt/munito-ds снова 429 до 23.12 00:00 UTC",
+  "or2-flint": "free-models-per-day 429 до сброса",
+  "zro-41": "402 today's Free usage — 23ч",
+  "coa-ds": "429 free usage — 23ч",
+  "rad-hal2": "429 no credits (в probe 10:05 OK, затем отказ)"
  },
- "quotas": {
-  "munito": "4M токенов/день на модель (5 моделей = 5 бюджетов)",
-  "cloudflare": "10 000 neurons/день суммарно на все @cf-модели",
-  "radium": "кредит $25",
-  "google2": "20 запросов/день на ключ",
-  "tokenrouter": "1000/мес (сейчас 401)"
- },
- "note": "Правка 18.12 14:40: route_probe.py теперь берёт key_env из providers.<имя> конфига (раньше брал устаревшие TOKENROUTER_API_KEY/TOKENHARBOR_API_KEY). tokenrouter ожил.",
- "exhausted_today": {
-  "munito": [
-   "thinkingmachines/inkling-2-mini",
-   "deepseek-ai/deepseek-v4-flash",
-   "qwen/qwen3.8-27b",
-   "deepseek-ai/deepseek-v4.1-flash-1017"
-  ],
-  "until": "2026-12-19T00:00:00Z (10:00 +10)",
-  "note": "дневной лимит munito выбран 19.12 ~01:00; 6 задач перевыпущены на tokenrouter (deleg_9bb44de1)"
- }
+ "note": "Волна 29: munito-41 и додекабрябезлимит — основные живые маршруты; cloudflare и tokenharbor мертвы весь цикл."
 }

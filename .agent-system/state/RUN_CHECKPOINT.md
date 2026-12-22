@@ -1,3 +1,31 @@
+# RUN_CHECKPOINT — 2026-12-22 11:50 (Full Development Mode, цикл 09:22 → 11:50)
+
+## Итог цикла (координатор, волна 29)
+
+### Влито (9 коммитов, push в main)
+- `60726fda` OS-STORAGE-SYNC-2 (pack-265): клиент 409 → `conflict` в очереди, `lib/conflict.ts`, серверный `workers/api/src/lib/version-conflict.ts`, «сохранить обе версии». vitest offline 39/39, worker version-conflict 11/11, tsc 0. Точки вставки `guardVersion` в 3 PATCH-маршрута — в отчёте, не подключены.
+- `befbd2c1` KEY-SHIFT-2 (pack-267): **применено** — 36 сдвинутых open-ответов (chem-part1 19, dvgmu-2016-p1 17) приведены к JSON-эталону. Независимая сверка координатора: все 36 old_answer совпали с БД, все 36 new_answer — с answer JSON той же формулировки; dry-run → postflight 19/19 и 17/17 fixed → commit.
+- `d43f3bc5` MODULE-GATE-STRICT (pack-271): `MODULE_GATE_STRICT=1` → 503 `MODULE_GATE_UNAVAILABLE` вместо fail-open; по умолчанию без изменений; 8 тестов, worker 45/45.
+- `7d6df96e` OS-COMMAND-CENTER-2 (pack-272): +4 команды (тьютор, прогресс, мои тесты → `/tests?view=history`, настройки) + «Недавние» (localStorage `mb-cmd-recent`, макс 5); vitest search 53/53, tsc 0.
+- `bfd84b27` OS-AUTOMATION-1 (pack-273): черновик миграции `automation_rules`/`automation_runs`, `lib/automation-rules.ts`, `jobs/automation-engine.ts`, `routes/automations.ts`; **маршрут `v1.route("/automations")` и cron-вызов смонтированы координатором в `index.ts`**; 36 тестов, worker tsc 0. Миграция НЕ применена; `AUTOMATIONS_ENABLED=1` не задан (по дизайну — fail-closed «disabled»).
+- `a4fa7a45` OS-APP-CONSTRUCTOR-1 (pack-270): `src/shared/apps/blocks.ts` (7 типов блоков, валидатор; исправлено координатором: `data:text/html` ловится в середине строки, `<svg`/`onload=`, пустой `blocks` — ошибка), черновик `os_app_definitions`, `routes/apps.ts`; **маршрут `/apps` смонтирован**; vitest 17/17, worker 9/9. Миграция не применена.
+- `79e2d655` CHEM-q027-REIMPORT (pack-275) + У-307 (pack-274): **применено** — `chem-part1-t3_8-q027` (options/answer → 3.8:53, correct у b/e) и мастер-документ `dvgmu-2016-p1-3.8-53` (`answer_indexes [2,5]`), dry-run+apply fixed=1/1. У-307 — черновик слияния дублей subjects (dry-run 34 стейтмента ok), **не применён**.
+- `2859ec92` OS-PERSONAL-SPACE (pack-276): `/workspaces` (WorkspacesDashboard 147 / WorkspaceCreateForm 206 / WorkspaceDetailPanel 326), навигация; vitest 28/28, tsc 0, architecture-fitness 6/6.
+- `cffc4611` OS-CAT-04-UI (pack-277): `SubjectSelect` + `subject_id` в my-lectures/my-questions/own-quiz/card-packs + фильтр; вынесен `OwnQuizHistory` (page 196), `features-api` ровно 600; vitest 65/65, tsc 0.
+
+### Провайдеры в цикле (проба 23:24 UTC и 00:05 UTC)
+- До 00:00 UTC: живы `alt`, `додекабрябезлимит`, `g2-lite`, `rad-hal2`, `coa-ds`; munito остальные, cloudflare, tokenharbor, openrouter2, zro — 429/402.
+- Дети: pack-262/263/264/266/268/269/270/274/275/271 упали на 429 по ходу работы (частичные файлы в дереве — доведены координатором и следующими детьми), успешны 265, 267, 271 (glm, до лимита), 272 (munito-41), 273 (tokenrouter), 276, 277.
+- После 10:00 (00:00 UTC) munito ответил OK (all 5 моделей), но за первую волну лимит `standard`/`alt`/`munito-ds` выбран до 23.12 00:00 UTC; `munito-41` и `додекабрябезлимит` держат.
+
+### Что осталось
+- BLOCKED для владельца: решение по `MODULE_GATE_STRICT` (включать ли на проде), `AUTOMATIONS_ENABLED=1`, применение миграции `os_app_definitions` и `automation_rules` (черновики), решение по применению У-307 (перенос привязок дублей subjects), OS-CAT-05 (гейт accessibleSubjectIds), У-636 (PDF).
+- Волна 28 (второй координатор): 7 паков в IN_PROGRESS (У-080b, У-022b, B-277b, SUBJ-NORMALIZE-IMPL/STAGE2, OS-AI-ORCHESTRATION-2, EXAM-BATCH6).
+- Хвост: вставить `guardVersion` в `routes/my-lectures.ts:184`, `my-questions.ts:179`, `card-packs/02-crud.ts:74`; флак `src/components/workspaces/__tests__/dashboard.test.tsx` при совместном прогоне (повтор проходит 65/65).
+- У-307 черновик ждёт решения; `subjects_one_active_per_slug` в прод-БД отсутствует.
+
+---
+
 # RUN_CHECKPOINT — 2026-12-21 05:20 (Full Development Mode, цикл 22:02 → 05:20)
 
 ## Итог цикла (координатор-2, волна 21)

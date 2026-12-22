@@ -2850,14 +2850,14 @@
    "title": "Сдвинутые ответы: 3.6:22, 3.11:17, 3.10:75/79/35, 3.11:41/42, 3.12:43, 3.9:57-59, 3.6:36/40, 1.2:11 (+18 mcq из KEY-SHIFT-MCQ)",
    "kind": "content",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-170",
    "attempts": 0,
-   "notes": "список из отчёта pack-170; часть chem-part1 уже закрыта pack-171 (3.12:29/30) — перепроверить перед правкой; mcq — отдельно KEY-SHIFT-MCQ | 21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
+   "notes": "список из отчёта pack-170; часть chem-part1 уже закрыта pack-171 (3.12:29/30) — перепроверить перед правкой; mcq — отдельно KEY-SHIFT-MCQ | 21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса | befbd2c1: 36 open-строк (chem-part1 19 + dvgmu-2016-p1 17) исправлены по JSON-эталону; сверка new_answer=JSON по тексту 19/19+17/17; SQL применён, postflight 19/19 и 17/17 fixed"
   },
   {
    "id": "MIGRATE-15-FINAL-MOVE",
@@ -3218,13 +3218,13 @@
    "kind": "data",
    "priority": "P2",
    "status": "BACKLOG",
-   "owner": null,
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "21.12 18:40: google2 quota 429 — отложено до сброса лимитов (munito 00:00, google2 ~10:00)"
+   "notes": "21.12 18:40: google2 quota 429 — отложено до сброса лимитов (munito 00:00, google2 ~10:00) | 79e2d655: черновик database/migrations/20261222draft_subjects_merge_physiology.sql (34 стейтмента, dry-run ok: дубли 6949a72f и b1000000 → канон 6957e370; 84 строки academic_progress_history и др.); НЕ применён — перенос привязок, нужно решение/ревью; отчёт docs/SUBJECTS-DUPES-PHYSIOLOGY-2026-12-22.md"
   },
   {
    "id": "У-813",
@@ -3273,14 +3273,14 @@
    "title": "moduleGate/teacherBlock fail-open (catch→next, нет ключа → allowed=*): решить, нужен ли fail-closed",
    "kind": "security",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-218 — только предложение (флаг MODULE_GATE_STRICT); реализация → pack-236"
+   "notes": "pack-218 — только предложение (флаг MODULE_GATE_STRICT); реализация → pack-236 | закрыто флагом MODULE_GATE_STRICT (pack-271, d43f3bc5); fail-closed доступен, включать — решение владельца"
   },
   {
    "id": "ADMIN-DELETE-GUARD-5",
@@ -3357,14 +3357,14 @@
    "title": "OS-эпик: Workspace Layer — личные/учебные/групповые пространства (сущности нет)",
    "kind": "feature",
    "priority": "P1",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве"
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 2859ec92: /workspaces UI (dashboard + форма создания + панель элементов), навигация; vitest 28/28, tsc 0, architecture-fitness 6/6"
   },
   {
    "id": "OS-STORAGE-SYNC",
@@ -3595,28 +3595,28 @@
    "title": "Флаг MODULE_GATE_STRICT=1: moduleGate/teacherBlock fail-closed (503)",
    "kind": "security",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса | d43f3bc5: MODULE_GATE_STRICT=1 → 503 вместо fail-open, 8 тестов; по умолчанию поведение прежнее; включать на проде — решение владельца (секрет)"
   },
   {
    "id": "OS-COMMAND-CENTER-2",
    "title": "OS-COMMAND-CENTER инкремент 2: +4 команды и «Недавние» в палитре",
    "kind": "feature",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": "21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
+   "notes": "21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса | 7d6df96e: +4 команды (тьютор/прогресс/мои тесты/настройки) и «Недавние» (localStorage, макс 5); vitest search 53/53"
   },
   {
    "id": "OS-AI-ORCHESTRATION-2",
@@ -3651,14 +3651,14 @@
    "title": "UI выбора предмета (subject_id) в my-lectures/my-questions/own-quiz/card-packs + фильтр по предмету",
    "kind": "feature",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "21.12",
    "attempts": 0,
-   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса"
+   "notes": "21.12 18:59: cloudflare 10k neurons/day исчерпан (429 code 4006) — ждёт сброса; частичные файлы UI /workspaces в дереве | 21.12 19:00: лимиты (google2 quota ~23ч, cloudflare neurons) — ждёт сброса | cffc4611: SubjectSelect + subject_id в my-lectures/my-questions/own-quiz/card-packs и фильтр; vitest 65/65 (среди них 10 новых), tsc 0; page ≤200, features-api 600"
   },
   {
    "id": "PALETTE-R4-R8-IMPL",
@@ -3679,14 +3679,14 @@
    "title": "OS-STORAGE-SYNC инкремент 2: продюсер conflict (409 VERSION_CONFLICT, «сохранить обе версии»)",
    "kind": "feature",
    "priority": "P3",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "60726fda: 409 VERSION_CONFLICT на клиенте (очередь не снимает запись), lib/version-conflict.ts на сервере, «сохранить обе версии»; vitest 39/39, worker 11/11, tsc 0"
   },
   {
    "id": "EXAM-BATCH6",
@@ -3777,42 +3777,42 @@
    "title": "OS-APP-CONSTRUCTOR инкремент 1: реестр блоков src/lib/apps/blocks.ts, миграция os_app_definitions, API /apps",
    "kind": "feature",
    "priority": "P3",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-240",
    "attempts": 0,
-   "notes": ""
+   "notes": "a4fa7a45: blocks.ts (17 тестов), routes/apps.ts (9 тестов) смонтирован в index.ts, черновик os_app_definitions (не применён)"
   },
   {
    "id": "OS-AUTOMATION-1",
    "title": "OS-AUTOMATION инкремент 1: миграция automation_rules/runs + lib/automation-rules.ts + jobs/automation-engine.ts + API /automations + тесты",
    "kind": "feature",
    "priority": "P3",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-241",
    "attempts": 0,
-   "notes": ""
+   "notes": "bfd84b27: миграция-черновик automation_rules/runs, lib/automation-rules.ts, jobs/automation-engine.ts, routes/automations.ts (36 тестов), смонтирован + cron; AUTOMATIONS_ENABLED=1 — не задан"
   },
   {
    "id": "CHEM-q027-REIMPORT",
    "title": "chem-part1-t3_8-q027 (черновик): текст 3.8:53, а options/answer от 3.8:27 — переимпорт; + мастер-документ dvgmu-2016-p1-3.8-53 только с одним answer_index",
    "kind": "content",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator/w29",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-246",
    "attempts": 0,
-   "notes": ""
+   "notes": "79e2d655: chem-part1-t3_8-q027 options/answer и мастер-документ 3.8:53 (answer_indexes [2,5]) приведены к эталону JSON; dry-run+apply fixed=1/1"
   }
  ]
 }
