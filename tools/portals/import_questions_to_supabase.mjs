@@ -14,11 +14,17 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 const DRY = process.argv.includes("--dry");
 
 // slug банка → целевой subject_id в Supabase (проверено по существующим вопросам)
+// ВАЖНО (SUBJ-NORMALIZE этап 2, §5A): physics/math СОЗНАТЕЛЬНО убраны.
+// Черновик database/migrations/20261221draft_subject_normalization_stage2.sql переносит
+// 88 вопросов физики в mechanics_electricity и математику в математический_анализ,
+// сохраняя source_key = legacy_qbs:<slug>:<id>. Конфликт (subject_id, source_key)
+// после переноса не сработает, и повторный запуск вставил бы 119+40 дублей обратно
+// в контейнеры physics/math. Маппинг возвращать только вместе с новыми целевыми
+// subject_id/source_key после применения SQL (docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5A).
+const STAGE2_PENDING = new Set(["physics", "math"]);
 const SUBJECT_IDS = {
   biology: "1be32569-f151-45a4-8b41-b39698888416",
   inorganic_chemistry: "11dd4339-8328-4c9c-b70f-f5818356ef4b",
-  physics: "95a82e82-42a7-4bdb-8694-9dddd0d7b4c1",
-  math: "d4094aa8-0c3a-48a7-965e-8c89585248bf",
   математический_анализ: "9ae0d620-1673-496e-9d35-5be5936fc2b7",
   history: "a8fb6e4f-cdc4-45a5-842f-41d5c71bcc9e",
   physiology: "6957e370-029e-4a9d-a6d2-fedf645328a9",
@@ -59,6 +65,7 @@ async function connectWithRetry(retries = 4) {
   // Пулы Supabase иногда рвут соединение: повторяем идемпотентный проход,
   // пока вставляется хотя бы одна строка.
   let totalInserted = 0;
+  const skippedNotice = new Set();
   for (let pass = 1; pass <= 5; pass += 1) {
     const client = await connectWithRetry();
     console.log(`проход ${pass}: connected`);
@@ -69,7 +76,15 @@ async function connectWithRetry(retries = 4) {
         for (const item of bank.items) {
           const slug = item.subject_slug === "математический_анализ" ? "математический_анализ" : bank.subject_slug;
           const subjectId = SUBJECT_IDS[slug];
-          if (!subjectId) continue;
+          if (!subjectId) {
+            if (STAGE2_PENDING.has(slug)) {
+              if (!skippedNotice.has(slug)) {
+                skippedNotice.add(slug);
+                console.log(`  пропущен банк ${slug}: этап 2 нормализации (docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5A) — повторный импорт создал бы дубли`);
+              }
+            }
+            continue;
+          }
           const sourceKey = `legacy_qbs:${slug}:${item.id}`;
           const type = TYPE_MAP[String(item.type || "open").toLowerCase()] || "open";
           if (DRY) continue;

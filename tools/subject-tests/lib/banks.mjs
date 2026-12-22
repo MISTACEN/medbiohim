@@ -15,6 +15,12 @@ export const BANKS = {
   legacy_ticks: { subject: "biology", title: "Паразитология", order: 2 },
   "legacy_qbs:history": { subject: "history", title: "История России", order: 1 },
   "legacy_qbs:inorganic_chemistry": { subject: "inorganic_chemistry", title: "Неорганическая химия", order: 1 },
+  // ВНИМАНИЕ (SUBJ-NORMALIZE этап 2, docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5A):
+  // после применения 20261221draft_subject_normalization_stage2.sql вопросы физики
+  // переезжают в mechanics_electricity (88) и optics (4 mcq), математика — в
+  // математический_анализ (40, 13 из них уже archived). Маппинг subject здесь
+  // НЕ меняем, пока SQL не применён (иначе preflight сидера сломается); после
+  // применения — обновить subject/key вместе с сидером.
   "legacy_qbs:physics": { subject: "physics", title: "Физика", order: 1 },
   "legacy_qbs:math": { subject: "math", title: "Математика", order: 1 },
   "legacy_qbs:математический_анализ": {
