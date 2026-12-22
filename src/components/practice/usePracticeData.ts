@@ -21,13 +21,7 @@ import { readHighlightQuery } from "@/lib/search-highlight";
 
 import { KINDS, PAGE_SIZE, UUID, subjectRank, type SubjectOption } from "./model";
 
-/**
- * Данные и действия страницы «База вопросов».
- *
- * Состояние фильтров, загрузка предметов/списка/счётчиков и работа с
- * избранным и заметками живут здесь, а разметка — в компонентах списка,
- * фильтров и карточки вопроса.
- */
+/** Данные и действия страницы «База вопросов»: фильтры, загрузка, избранное и заметки. */
 export function usePracticeData() {
   const searchParams = useSearchParams();
   // Глубокая ссылка из поиска (У-813): `?highlight=<запрос>` (или старое `?q=`)

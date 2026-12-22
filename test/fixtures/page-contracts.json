@@ -641,9 +641,9 @@
     "/own-quiz": {
       "page": "src/app/own-quiz/page.tsx",
       "auth": "user",
-      "maxRequests": 2,
+      "maxRequests": 3,
       "status": "baseline",
-      "note": "свой конспект → тест: список моих тестов при загрузке + генерация по кнопке"
+      "note": "свой конспект → тест: список моих тестов при загрузке + генерация по кнопке; +1 — select предмета (OwnQuizHistory/SubjectSelect, OS-CAT-04-UI pack-277)"
     },
     "/periodic": {
       "page": "src/app/periodic/page.tsx",
@@ -984,9 +984,9 @@
     "/workspaces": {
       "page": "src/app/workspaces/page.tsx",
       "auth": "user",
-      "maxRequests": 8,
+      "maxRequests": 10,
       "status": "baseline",
-      "note": "OS-PERSONAL-SPACE (pack-268): GET /workspaces + ленивые справочники /subjects и /groups?mine=1 в форме создания"
+      "note": "OS-PERSONAL-SPACE (pack-276): GET /workspaces + ленивые справочники /subjects, /groups?mine=1, фильтр по типу (10 запросов)"
     }
   }
 }
