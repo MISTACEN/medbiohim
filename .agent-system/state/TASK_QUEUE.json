@@ -2011,7 +2011,7 @@
    "kind": "content",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": "w30/munito-glm",
+   "owner": "w31/th2-v4",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3145,7 +3145,7 @@
    "kind": "content",
    "priority": "P1",
    "status": "IN_PROGRESS",
-   "owner": "w30/munito-glm",
+   "owner": "w31/th3-v4",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3246,7 +3246,7 @@
    "kind": "content",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": "ждёт tokenharbor 13:41",
+   "owner": "w31/th1-v4",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3624,7 +3624,7 @@
    "kind": "feature",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": "ждёт (or2 выбран до 10:00 23.12)",
+   "owner": "w31/th2-41",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3694,7 +3694,7 @@
    "kind": "content",
    "priority": "P3",
    "status": "IN_PROGRESS",
-   "owner": "ждёт tokenharbor 13:41",
+   "owner": "w31/th3-41",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3764,7 +3764,7 @@
    "kind": "refactor",
    "priority": "P1",
    "status": "IN_PROGRESS",
-   "owner": "w30/or2-flint",
+   "owner": "w31/th1-41",
    "files": [],
    "contract": "",
    "checks": [],
@@ -3819,8 +3819,8 @@
    "title": "OS-STORAGE-SYNC-2: подключить guardVersion (409 VERSION_CONFLICT) в PATCH my-lectures / my-questions / card-packs",
    "kind": "feature",
    "priority": "P2",
-   "status": "BACKLOG",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator",
    "files": [
     "workers/api/src/routes/my-lectures.ts:184",
     "workers/api/src/routes/my-questions.ts:179",
@@ -3832,7 +3832,7 @@
    ],
    "source": "pack-265 (волна 29)",
    "attempts": 0,
-   "notes": "pack-265 (60726fda): клиент и helper готовы; в 3 PATCH-маршрута вставить guardVersion(...) → if (conflict) return c.json(conflict.body, conflict.status as 409) после проверки владельца; строки вставки — docs/OS-STORAGE-SYNC-2-2026-12-21.md"
+   "notes": "guardVersion подключён в PATCH my-lectures/my-questions/card-packs (каркас из 60726fda + карта-пак); version-conflict 11/11, card-packs+user-content-subject+contracts 44/44, tsc 0"
   }
  ]
 }
