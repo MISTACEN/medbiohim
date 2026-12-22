@@ -3151,7 +3151,7 @@
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report | 22.12 23:58 pack-280: EXAM-BATCH6 применён (9 эталонов; пустых 256, chem 81). Итого после волны 32: пустых exam 317→256 (chem 142→81). Осталось: hist 127 (pack-258 второго координатора — черновик), questions chem 253 missing + 141 self_check, 22 chem без источника, 12 report chem, 21 report batch6"
+   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report | 22.12 23:58 pack-280: EXAM-BATCH6 применён (9 эталонов; пустых 256, chem 81). Итого после волны 32: пустых exam 317→256 (chem 142→81). Осталось: hist 127 (pack-258 второго координатора — черновик), questions chem 253 missing + 141 self_check, 22 chem без источника, 12 report chem, 21 report batch6 | 23.12 00:55 pack-258 (через делегирование): черновик 20261222draft_exam_answers_chem_sources2.sql применён координатором — 9 эталонов (5 chem: 89c3389f, 2a32ffa9, 5841189a, 3d3f0a01, 24e275db; 4 hist: 1b7dc66f, d3129dce, e28cdde0, 463ce1c6), пустых 256→247, chem 81→76, hist 154→150. Осталось (по отчёту): chem 14 reject + 17 report + 20 без источника (18 legacy-физхимия); hist 11 неполных + 139 без источника (19 «Препарат:»). docs/EXAM-ANSWERS-CHEM-SOURCES2-2026-12-22.md"
   },
   {
    "id": "CAMPAIGN-99-CONNECT",
@@ -3252,7 +3252,7 @@
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-282 7cc2e847: детский прогон (g2-lite) посчитал черновики data/chemistry/book (8/4/5/12/5) вместо банков сайта seeds/content/portals/mc-chem-book-3-* (3.4=54, 3.10=38, 3.11=30, 3.12=35 из них 2 без ответа, 3.13=45, все с ответами). Отчёт исправлен координатором; осталось: сверить 3.4 (54 vs 60 в книге) и 3.10 (38 vs 20 по плану 09.12 — план устарел), список manual из data/chemistry/methodichki-2026-12-09/inventory.json, 2 пустых 3.12"
+   "notes": "pack-282 7cc2e847: детский прогон (g2-lite) посчитал черновики data/chemistry/book (8/4/5/12/5) вместо банков сайта seeds/content/portals/mc-chem-book-3-* (3.4=54, 3.10=38, 3.11=30, 3.12=35 из них 2 без ответа, 3.13=45, все с ответами). Отчёт исправлен координатором; осталось: сверить 3.4 (54 vs 60 в книге) и 3.10 (38 vs 20 по плану 09.12 — план устарел), список manual из data/chemistry/methodichki-2026-12-09/inventory.json, 2 пустых 3.12 | 23.12 00:55 pack-254 (через делегирование): 16 недостающих mcq/open (3.4 №41,42,55,59; 3.10 №32,48; 3.11 №10,18; 3.12 №27; 3.13 №27,43,47,55,57,58,59) в chem-part1 — черновик 20261222draft_chem_b277b_add.sql применён координатором: questions 9772→9788 (+16, source_key chem-part1-t3_*, created последние 20 мин). 67 match уже в dvgmu как type='matching' (не дублировали); 25 архивных chem-part1 не тронуты. docs/CHEM-B277B-2026-12-22.md"
   },
   {
    "id": "AUTH-REFRESH-RATELIMIT",
