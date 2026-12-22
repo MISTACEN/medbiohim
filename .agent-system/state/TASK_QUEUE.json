@@ -3511,14 +3511,14 @@
    "title": "Заполнить groups.stream/semester, subjects.specialty_slug; фильтр каталога по группе",
    "kind": "data",
    "priority": "P2",
-   "status": "BACKLOG",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-191 21.12",
    "attempts": 0,
-   "notes": "pack-227: черновик готов (МБ-301 semester=7; 106 subjects→mbh); НЕ применён — гейт accessibleSubjectIds (tests/shared.ts:118-147) скроет тесты у 30/40 пользователей без активной группы; нужно решение по гейту"
+   "notes": "pack-227: черновик готов (МБ-301 semester=7; 106 subjects→mbh); НЕ применён — гейт accessibleSubjectIds (tests/shared.ts:118-147) скроет тесты у 30/40 пользователей без активной группы; нужно решение по гейту | применено 23.12: 20261221draft_stream_specialty_fill — subjects mbh 109/null 5, МБ-301 semester 7; после фикса гейта"
   },
   {
    "id": "OS-CAT-06",
@@ -3749,14 +3749,14 @@
    "title": "Решение по гейту accessibleSubjectIds: прохождение тестов пользователями без активной группы (до заполнения specialty_slug)",
    "kind": "security",
    "priority": "P2",
-   "status": "BLOCKED",
+   "status": "DONE",
    "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave25 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "23.12 (координатор): accessibleSubjectIds больше не ограничивает пользователей без активной группы (hasSpecialty); тест accessible-subject-ids.test.js 3/3; 39/39 contracts/route-guards/curriculum-plan"
   },
   {
    "id": "SUBJ-NORMALIZE-STAGE2",

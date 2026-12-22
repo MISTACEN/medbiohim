@@ -138,11 +138,16 @@ export async function accessibleSubjectIds(db: any, userId: string, subjectIds: 
       return group?.is_active === true && specialty ? [specialty] : [];
     }));
   }
+  // OS-CAT-05-GATE: если у пользователя нет ни одного активного членства в
+  // группе (специальность неизвестна — например, сотрудник или студент без
+  // группы), ограничение по specialty не применяется: иначе после заполнения
+  // subjects.specialty_slug он теряет доступ ко всем тестам.
+  const hasSpecialty = specialties.size > 0;
   return new Set(ids.filter((id) => {
     const subject: any = subjectById.get(id);
     if (!subject) return false;
     const specialty = String(subject.specialty_slug || "").trim().toLowerCase();
-    return !specialty || specialties.has(specialty);
+    return !specialty || !hasSpecialty || specialties.has(specialty);
   }));
 }
 
