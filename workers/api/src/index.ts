@@ -66,6 +66,7 @@ import workspaces from "./routes/workspaces";
 import jobsStatus from "./routes/jobs-status";
 import notifications from "./routes/notifications";
 import automations from "./routes/automations";
+import apps from "./routes/apps";
 import announcements from "./routes/announcements";
 import contentChangelog from "./routes/content-changelog";
 import knowledge from "./routes/knowledge";
@@ -313,6 +314,7 @@ v1.route("/settings", settings);
 // Уведомления — личные и не привязаны к модулю: без гейта "group".
 v1.route("/notifications", notifications);
 v1.route("/automations", automations);
+v1.route("/apps", apps);
 v1.route("/announcements", announcements);
 v1.route("/content-changelog", contentChangelog);
 // MIGRATE-3: индекс знаний из БД (клиент — API first, статика fallback).

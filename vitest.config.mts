@@ -28,6 +28,8 @@ export default defineConfig({
             "src/app/api/**/__tests__/**/*.test.ts",
             // У-749: нормализованный ключ текста вопроса (паритет с SQL).
             "src/shared/questions/__tests__/**/*.test.ts",
+            // OS-APP-CONSTRUCTOR-1: реестр блоков мини-инструментов.
+            "src/shared/apps/__tests__/**/*.test.ts",
           ],
           exclude: ["src/lib/__tests__/api.test.ts", "src/lib/__tests__/api-retest.test.ts", "src/lib/__tests__/session.test.ts"],
         },
