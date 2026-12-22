@@ -3151,7 +3151,7 @@
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report"
+   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report | 22.12 23:58 pack-280: EXAM-BATCH6 применён (9 эталонов; пустых 256, chem 81). Итого после волны 32: пустых exam 317→256 (chem 142→81). Осталось: hist 127 (pack-258 второго координатора — черновик), questions chem 253 missing + 141 self_check, 22 chem без источника, 12 report chem, 21 report batch6"
   },
   {
    "id": "CAMPAIGN-99-CONNECT",
@@ -3246,13 +3246,13 @@
    "kind": "content",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": null,
+   "owner": "pack-282 (частично)",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "волна 32 (22.12): не выполнен — провайдеры исчерпаны (g2-lite 429 на 6-м вызове; cloudflare 10k neurons выбраны; radium/coarena — биллинг). План: docs/CHEM-B277-PLAN.md (3.4: 45 manual, 3.10: 5 manual)"
+   "notes": "pack-282 7cc2e847: детский прогон (g2-lite) посчитал черновики data/chemistry/book (8/4/5/12/5) вместо банков сайта seeds/content/portals/mc-chem-book-3-* (3.4=54, 3.10=38, 3.11=30, 3.12=35 из них 2 без ответа, 3.13=45, все с ответами). Отчёт исправлен координатором; осталось: сверить 3.4 (54 vs 60 в книге) и 3.10 (38 vs 20 по плану 09.12 — план устарел), список manual из data/chemistry/methodichki-2026-12-09/inventory.json, 2 пустых 3.12"
   },
   {
    "id": "AUTH-REFRESH-RATELIMIT",
@@ -3693,14 +3693,14 @@
    "title": "exam_questions batch6: 38 id с ratio 0.50–0.62 (ручной разбор, ожидаемо мало принятых)",
    "kind": "content",
    "priority": "P3",
-   "status": "IN_PROGRESS",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-280",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "21.12",
    "attempts": 0,
-   "notes": "волна 32 (22.12): не выполнен — провайдеры исчерпаны (coarena 429 free usage, radium нет кредитов, google2/cloudflare лимит). Вход готов: docs/EXAM-ANSWERS-CHEM-SOURCES-2026-12-22.md раздел «Вне пакета — EXAM-BATCH6» (34 id, ratio 0.50–0.62) + scratch/pack-279/outside.json + ranked-v3.json; пустых chem после pack-279 = 90"
+   "notes": "pack-280 7cc2e847: 34 id полосы 0.50–0.62 разобраны (принять 9, отклонить 4, report 21; нормализация SequenceMatcher autojunk=False); SQL 9 UPDATE дословно из mc-chem-archive (сверка координатора 9/9), dry-run 9×rowCount 1 → --commit: пустых 265→256, chem 90→81. Параллельно те же 34 id разобрал pack-257 (второй координатор) — вердикты совпали (9/4/21); применён вариант pack-280. docs/EXAM-ANSWERS-BATCH6-2026-12-22.md"
   },
   {
    "id": "REFACTOR-LOC-1",

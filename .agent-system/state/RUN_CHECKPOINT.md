@@ -104,3 +104,12 @@
 - loc-budgets пересчитан `audit-loc --write`: RichLectureEditor 1017, HistologyMaterials 684, ImageLightbox 671 (+ ряд уменьшений).
 - questions.ts вынесен suggest-fix → routes/question-fixes.ts (бюджет ≤ 400 соблюдён).
 - leftover: `docs/QA-REGRESS-12-2026-12-20.md` (pack-74) уже влит ранее; BL-6 хвост в offline-token-check.mjs/ auth-cookies (422→401) — не сделан.
+
+
+## Дополнение волны 32 (00:10, заход 3)
+
+- `7cc2e847` EXAM-BATCH6 (pack-280): **применено** — 34 id полосы ratio 0.50–0.62 разобраны (принять 9, отклонить 4, report 21); 9 ответов дословно из `mc-chem-archive-*` (сверка координатора 9/9), dry-run 9×rowCount 1 → `--commit`: пустых exam **265→256**, chem **90→81**. Параллельно те же 34 id разобрал pack-257 второго координатора — вердикты совпали (9/4/21), применён вариант pack-280.
+- B-277b (pack-282): отчёт-поправка — детский прогон (g2-lite) посчитал черновики `data/chemistry/book/`, а не банки сайта; факт по `seeds/content/portals/mc-chem-book-3-*`: 3.4=54, 3.10=38, 3.11=30, 3.12=35 (2 без ответа), 3.13=45; план 09.12 устарел. Задача остаётся открытой в части сверки номеров/`manual`.
+- Чужие незакоммиченные файлы второго координатора: `database/migrations/20261222draft_exam_answers_chem_sources2.sql` (pack-258), `scratch/` в корне репо — не трогал.
+- Vault: `06 Аудиты/Волна 32 — итог цикла 22.12.2026.md`, `03 Контент/Банки и билеты/Эталоны exam_questions химии — 52 (22.12.2026).md`, ссылки в картах блоков; `basic-memory` CLI не запустился (ImportError pydantic_core), `sync_counts.py` в vault не найден.
+
