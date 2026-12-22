@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { BookOpen, Loader2, Plus, Save } from "lucide-react";
 import { RichLectureEditor } from "@/components/editor/RichLectureEditor";
+import { SubjectSelect } from "@/components/SubjectSelect";
 import {
   createMyLecture,
   deleteMyLecture,
@@ -25,6 +26,8 @@ import { describeApiError } from "@/lib/errors";
 type LectureItem = {
   id: string;
   title?: string;
+  /** OS-CAT-04: предмет занятия — строка `subjects` (необязателен). */
+  subject_id?: string;
   subject_slug?: string;
   topic?: string;
   body_md?: string;
@@ -41,7 +44,7 @@ type EditorAttachment = {
   mime_type?: string;
 };
 
-const EMPTY = { title: "", subject_slug: "", topic: "", body_md: "", body_html: "" };
+const EMPTY = { title: "", subject_id: "", subject_slug: "", topic: "", body_md: "", body_html: "" };
 
 export function MyLectures() {
   const [items, setItems] = useState<LectureItem[]>([]);
@@ -53,15 +56,17 @@ export function MyLectures() {
   const [editId, setEditId] = useState<string | null>(null);
   const [draft, setDraft] = useState({ ...EMPTY });
   const [attachments, setAttachments] = useState<EditorAttachment[]>([]);
+  // OS-CAT-04: фильтр списка по предмету — `?subject_id=` в /my-lectures.
+  const [filterSubjectId, setFilterSubjectId] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    const result: any = await listMyLectures();
+    const result: any = await listMyLectures(filterSubjectId || undefined);
     if (result?.ok) setItems(Array.isArray(result.data?.items) ? result.data.items : []);
     else setError(describeApiError(result?.error));
     setLoading(false);
-  }, []);
+  }, [filterSubjectId]);
 
   useEffect(() => {
     void load();
@@ -78,6 +83,7 @@ export function MyLectures() {
   function openEdit(lecture: LectureItem) {
     setDraft({
       title: String(lecture.title || ""),
+      subject_id: String(lecture.subject_id || ""),
       subject_slug: String(lecture.subject_slug || ""),
       topic: String(lecture.topic || ""),
       body_md: String(lecture.body_md || ""),
@@ -102,6 +108,7 @@ export function MyLectures() {
     }
     const payload = {
       title: draft.title,
+      subject_id: draft.subject_id || null,
       subject_slug: draft.subject_slug || "general",
       topic: draft.topic,
       body_md: draft.body_md,
@@ -169,6 +176,16 @@ export function MyLectures() {
         <button type="button" onClick={openCreate} className="btn-secondary inline-flex items-center gap-1">
           <Plus className="h-4 w-4" /> Новая лекция
         </button>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2">
+        <SubjectSelect
+          value={filterSubjectId}
+          onChange={(next) => setFilterSubjectId(next)}
+          label="Фильтр по предмету"
+          emptyLabel="Все предметы"
+          testId="my-lectures-subject-filter"
+        />
       </div>
 
       {note && <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
@@ -257,11 +274,10 @@ export function MyLectures() {
               className="rounded-xl border p-2 text-sm"
               placeholder="Название занятия"
             />
-            <input
-              value={draft.subject_slug}
-              onChange={(e) => setDraft({ ...draft, subject_slug: e.target.value })}
-              className="rounded-xl border p-2 text-sm"
-              placeholder="Предмет (slug), например histology"
+            <SubjectSelect
+              value={draft.subject_id}
+              onChange={(next, option) => setDraft({ ...draft, subject_id: next, subject_slug: option?.slug || "" })}
+              testId="my-lectures-subject"
             />
             <input
               value={draft.topic}

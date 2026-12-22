@@ -10,13 +10,15 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { BookOpenCheck, FileText, Loader2, RefreshCw, Sparkles } from "lucide-react";
+import { FileText, Loader2, Sparkles } from "lucide-react";
 import { OwnQuizRunner, type OwnQuiz } from "@/components/own-quiz/OwnQuizRunner";
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { describeApiError } from "@/lib/errors";
 import { extractPdfText } from "@/lib/pdf-text";
 import { QuizKindSelect, type QuizKind } from "@/components/own-quiz/QuizKindSelect";
+import { SubjectSelect } from "@/components/SubjectSelect";
+import { OwnQuizHistory } from "@/components/own-quiz/OwnQuizHistory";
 
 type QuizSummary = { id: string; title: string; count: number; created_at: string };
 
@@ -26,6 +28,10 @@ export default function OwnQuizPage() {
   const [count, setCount] = useState(5);
   // Квизли-паритет: закрытые варианты, открытые вопросы с эталоном или смесь.
   const [kind, setKind] = useState<QuizKind>("closed");
+  // OS-CAT-04: предмет своего теста (`subjects.id`, необязателен) — уходит в POST /own-quiz.
+  const [subjectId, setSubjectId] = useState("");
+  // Фильтр списка «Мои тесты» — `?subject_id=` в GET /own-quiz.
+  const [listSubjectId, setListSubjectId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [quiz, setQuiz] = useState<OwnQuiz | null>(null);
@@ -35,10 +41,11 @@ export default function OwnQuizPage() {
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    void api<{ items: QuizSummary[] }>(endpoints.features.ownQuizList()).then((result: any) => {
+    const query = listSubjectId ? `?subject_id=${encodeURIComponent(listSubjectId)}` : "";
+    void api<{ items: QuizSummary[] }>(endpoints.features.ownQuizList() + query).then((result: any) => {
       if (result?.ok) setHistory(result.data?.items || []);
     });
-  }, []);
+  }, [listSubjectId]);
 
   function resetRun(next: OwnQuiz | null) {
     setQuiz(next);
@@ -85,7 +92,7 @@ export default function OwnQuizPage() {
     setBusy(true);
     const result: any = await api(endpoints.features.ownQuizCreate(), {
       method: "POST",
-      body: JSON.stringify({ text, title, count, kind }),
+      body: JSON.stringify({ text, title, count, kind, subject_id: subjectId || null }),
     });
     setBusy(false);
     if (!result?.ok) {
@@ -152,6 +159,9 @@ export default function OwnQuizPage() {
           placeholder="Название (необязательно)"
           className="min-h-[44px] w-full rounded-xl border px-3 text-sm"
         />
+        <div className="max-w-xs">
+          <SubjectSelect value={subjectId} onChange={(next) => setSubjectId(next)} emptyLabel="— без предмета —" testId="own-quiz-subject" />
+        </div>
         <textarea
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -174,22 +184,12 @@ export default function OwnQuizPage() {
         {error && <p className="text-sm font-semibold text-[var(--status-critical-fg)]" data-testid="own-quiz-error">{error}</p>}
       </div>
 
-      {history.length > 0 && (
-        <section className="card p-4">
-          <p className="flex items-center gap-2 text-sm font-bold"><BookOpenCheck className="h-4 w-4" /> Мои тесты</p>
-          <ul className="mt-2 divide-y">
-            {history.map((item) => (
-              <li key={item.id}>
-                <button type="button" onClick={() => void openQuiz(item.id)} className="flex min-h-[44px] w-full items-center justify-between gap-2 py-2 text-left text-sm">
-                  <span className="truncate">{item.title}</span>
-                  <span className="shrink-0 text-xs text-slate-500">{item.count} вопр.</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 flex items-center gap-1 text-[11px] text-slate-400"><RefreshCw className="h-3 w-3" /> тесты хранятся в вашем профиле</p>
-        </section>
-      )}
+      <OwnQuizHistory
+        history={history}
+        listSubjectId={listSubjectId}
+        onListSubjectChange={setListSubjectId}
+        onOpen={(id) => void openQuiz(id)}
+      />
     </div>
   );
 }

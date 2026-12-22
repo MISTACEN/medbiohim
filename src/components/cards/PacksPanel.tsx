@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { uploadCardPhoto, cardPhotoUrl } from "@/lib/api";
 import { CardText } from "@/components/cards/CardText";
+import { SubjectSelect } from "@/components/SubjectSelect";
 import {
   cardPacksMine, cardPacksShared, cardPack, cardPackCreate, cardPackPatch, cardPackDelete, cardPackAiGenerate, cardPackImport,
   type CardPack, type CardPackItem, type CardPackAiDraft,
@@ -57,7 +58,12 @@ export function PacksPanel() {
   const [creating, setCreating] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  // OS-CAT-04: предмет пака — выбор из каталога (`subjects.id`), слаг едет
+  // вместе с ним: его ждут ИИ-генерация по лекциям и старые паки.
+  const [subjectId, setSubjectId] = useState("");
   const [subjectSlug, setSubjectSlug] = useState("");
+  // Фильтр списка своих паков — `?subject_id=` в /card-packs.
+  const [filterSubjectId, setFilterSubjectId] = useState("");
   const [draftItems, setDraftItems] = useState<PackDraftItem[]>([{ front: "", back: "" }]);
   const [aiTopic, setAiTopic] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
@@ -97,14 +103,14 @@ export function PacksPanel() {
   const reload = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const response = await cardPacksMine();
+    const response = await cardPacksMine(undefined, filterSubjectId || undefined);
     setLoading(false);
     if (!response.ok) {
       setError(describeApiError(response.error));
       return;
     }
     setPacks(response.data.items || []);
-  }, []);
+  }, [filterSubjectId]);
 
   useEffect(() => { void reload(); }, [reload]);
 
@@ -180,6 +186,7 @@ export function PacksPanel() {
     const response = await cardPackCreate({
       title: title.trim(),
       description: description.trim(),
+      subject_id: subjectId || null,
       subject_slug: subjectSlug || null,
       source: draftItems.some((item) => item.source) ? "ai" : "user",
       is_published: publish,
@@ -191,7 +198,7 @@ export function PacksPanel() {
       return;
     }
     setCreating(false);
-    setTitle(""); setDescription(""); setSubjectSlug(""); setAiTopic(""); setAiNote(null);
+    setTitle(""); setDescription(""); setSubjectId(""); setSubjectSlug(""); setAiTopic(""); setAiNote(null);
     setDraftItems([{ front: "", back: "" }]);
     await reload();
   }
@@ -287,13 +294,22 @@ export function PacksPanel() {
   // ── Список паков + создание ──────────────────────────────────────────────
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-2">
         <p className="text-sm text-[var(--muted)]">
           Свои паки: создайте вручную или попросите ИИ собрать определения дословно из лекций предмета.
         </p>
-        <button type="button" onClick={() => setCreating((c) => !c)} className="btn-primary inline-flex items-center gap-2">
-          <Plus aria-hidden="true" className="h-4 w-4" /> Новый пак
-        </button>
+        <div className="flex flex-wrap items-end gap-2">
+          <SubjectSelect
+            value={filterSubjectId}
+            onChange={(next) => setFilterSubjectId(next)}
+            label="Фильтр по предмету"
+            emptyLabel="Все предметы"
+            testId="card-packs-subject-filter"
+          />
+          <button type="button" onClick={() => setCreating((c) => !c)} className="btn-primary inline-flex items-center gap-2">
+            <Plus aria-hidden="true" className="h-4 w-4" /> Новый пак
+          </button>
+        </div>
       </div>
 
       {error ? <div className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div> : null}
@@ -302,7 +318,11 @@ export function PacksPanel() {
         <div className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
           <div className="grid gap-2 sm:grid-cols-2">
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Название пака" className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm" />
-            <input value={subjectSlug} onChange={(e) => setSubjectSlug(e.target.value)} placeholder="Предмет (slug), напр. histology" className="rounded-xl border border-[var(--border)] px-3 py-2 text-sm" />
+            <SubjectSelect
+              value={subjectId}
+              onChange={(next, option) => { setSubjectId(next); setSubjectSlug(option?.slug || ""); }}
+              testId="card-packs-subject"
+            />
           </div>
           <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Описание (необязательно)" className="w-full rounded-xl border border-[var(--border)] px-3 py-2 text-sm" />
 

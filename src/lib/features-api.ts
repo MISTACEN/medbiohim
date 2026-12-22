@@ -386,9 +386,9 @@ export type CardPack = {
 export type CardPackItem = { id: string; front: string; back: string; order_index: number };
 export type CardPackAiDraft = { topic: string; subject_slug: string; cards: Array<{ front: string; back: string; source: string }>; provider: string; model: string };
 
-export async function cardPacksMine(subject_slug?: string) {
-  const q = subject_slug ? `?subject_slug=${encodeURIComponent(subject_slug)}` : "";
-  return api<{ items: CardPack[] }>(`/card-packs${q}`, { timeoutMs: 30000 });
+export async function cardPacksMine(subject_slug?: string, subject_id?: string) {
+  const q = new URLSearchParams({ ...(subject_slug && { subject_slug }), ...(subject_id && { subject_id }) }).toString();
+  return api<{ items: CardPack[] }>(`/card-packs${q ? `?${q}` : ""}`, { timeoutMs: 30000 });
 }
 export async function cardPacksShared(subject_slug?: string) {
   const q = subject_slug ? `?subject_slug=${encodeURIComponent(subject_slug)}&` : "?";
@@ -397,7 +397,7 @@ export async function cardPacksShared(subject_slug?: string) {
 export async function cardPack(id: string) {
   return api<{ pack: CardPack & { created_at: string }; items: CardPackItem[] }>(`/card-packs/${encodeURIComponent(id)}`, { timeoutMs: 30000 });
 }
-export async function cardPackCreate(payload: { title: string; description?: string; subject_slug?: string | null; source?: "user" | "ai"; is_published?: boolean; items: Array<{ front: string; back: string }> }) {
+export async function cardPackCreate(payload: { title: string; description?: string; subject_slug?: string | null; subject_id?: string | null; source?: "user" | "ai"; is_published?: boolean; items: Array<{ front: string; back: string }> }) {
   return api<{ pack: { id: string }; card_count: number }>("/card-packs", { method: "POST", body: JSON.stringify(payload), timeoutMs: 60000 });
 }
 export async function cardPackPatch(id: string, patch: { title?: string; description?: string; is_published?: boolean }) {

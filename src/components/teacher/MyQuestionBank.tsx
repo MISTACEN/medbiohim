@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import { HelpCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { ChemRichText } from "@/modules/subjects/submodules/chem-text";
 import { ExplanationBody } from "@/components/test-prep/ExplanationBlocks";
+import { SubjectSelect } from "@/components/SubjectSelect";
 import {
   createMyQuestion,
   deleteMyQuestion,
@@ -28,6 +29,8 @@ type QuestionItem = {
   options: string[];
   answer: string;
   explanation?: string;
+  /** OS-CAT-04: предмет вопроса — строка `subjects` (необязателен). */
+  subject_id?: string | null;
   subject_slug?: string;
   topic?: string;
 };
@@ -39,6 +42,7 @@ type Draft = {
   options: string[];
   answer: string;
   explanation: string;
+  subject_id: string;
   subject_slug: string;
   topic: string;
 };
@@ -50,6 +54,7 @@ const EMPTY: Draft = {
   options: ["", ""],
   answer: "",
   explanation: "",
+  subject_id: "",
   subject_slug: "",
   topic: "",
 };
@@ -67,15 +72,17 @@ export function MyQuestionBank() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
+  // OS-CAT-04: фильтр списка по предмету — `?subject_id=` в /my-questions.
+  const [filterSubjectId, setFilterSubjectId] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
-    const result: any = await listMyQuestions();
+    const result: any = await listMyQuestions(filterSubjectId || undefined);
     if (result?.ok) setItems(Array.isArray(result.data?.items) ? result.data.items : []);
     else setError(describeApiError(result?.error));
     setLoading(false);
-  }, []);
+  }, [filterSubjectId]);
 
   useEffect(() => {
     void load();
@@ -118,6 +125,7 @@ export function MyQuestionBank() {
       options: draft.kind === "open" ? [] : draft.options.filter((o) => o.trim()),
       answer: draft.answer,
       explanation: draft.explanation,
+      subject_id: draft.subject_id || null,
       subject_slug: draft.subject_slug || "general",
       topic: draft.topic,
     };
@@ -169,6 +177,16 @@ export function MyQuestionBank() {
         </button>
       </div>
 
+      <div className="flex flex-wrap items-end gap-2">
+        <SubjectSelect
+          value={filterSubjectId}
+          onChange={(next) => setFilterSubjectId(next)}
+          label="Фильтр по предмету"
+          emptyLabel="Все предметы"
+          testId="my-question-bank-subject-filter"
+        />
+      </div>
+
       {note && <div className="rounded-xl border border-[var(--primary-border)] bg-[var(--primary-soft)] p-3 text-sm text-[var(--primary)]">{note}</div>}
       {error && <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-sm text-[var(--status-critical-fg)]">{error}</div>}
       {loading && (
@@ -217,6 +235,7 @@ export function MyQuestionBank() {
                       options: question.options?.length ? [...question.options] : ["", ""],
                       answer: question.answer || "",
                       explanation: question.explanation || "",
+                      subject_id: question.subject_id || "",
                       subject_slug: question.subject_slug || "",
                       topic: question.topic || "",
                     })}
@@ -262,11 +281,10 @@ export function MyQuestionBank() {
               <option value="multiple">Несколько ответов</option>
               <option value="open">Открытый ответ</option>
             </select>
-            <input
-              value={draft.subject_slug}
-              onChange={(e) => setDraft({ ...draft, subject_slug: e.target.value })}
-              className="rounded-xl border p-2 text-sm"
-              placeholder="Предмет (slug), например histology"
+            <SubjectSelect
+              value={draft.subject_id}
+              onChange={(next, option) => setDraft({ ...draft, subject_id: next, subject_slug: option?.slug || "" })}
+              testId="my-question-bank-subject"
             />
             <input
               value={draft.topic}
