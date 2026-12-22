@@ -61,7 +61,8 @@ describe("команды действий палитры", () => {
       expect(labels).toContain(required);
     }
     expect(ACTIONS.length).toBeGreaterThanOrEqual(5);
-    expect(ACTIONS.length).toBeLessThanOrEqual(6);
+    // Инкремент 2 (OS-COMMAND-CENTER-2): 6 команд из инкремента 1 + 4 новые.
+    expect(ACTIONS.length).toBeLessThanOrEqual(10);
     for (const action of ACTIONS) {
       expect(Boolean(action.href) || Boolean(action.run)).toBe(true);
     }

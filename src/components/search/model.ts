@@ -343,6 +343,14 @@ export const ACTIONS: readonly PaletteAction[] = [
   { id: "theme-toggle", label: "Переключить тему", keys: "тема темы светлая темная theme переключить", hint: "светлая ↔ тёмная (Classic)", run: "toggle-theme" },
   { id: "theme-settings", label: "Настройки темы", keys: "настройки темы интерфейс оформление theme settings", hint: "выбор темы в настройках", href: "/settings#section-interface" },
   { id: "help", label: "Помощь", keys: "помощь справка faq help", hint: "частые вопросы и как всё устроено", href: "/help" },
+  // Инкремент 2: классы «спросить тьютора», «аналитика/прогресс», «мои тесты»,
+  // «профиль». Адреса сверены с экранами-приёмниками: `/tools` читает `?tab=tutor`
+  // (сам `/tutor` — лишь редирект туда), `/progress` — отдельная страница,
+  // `/tests` читает `?view=history`, на `/settings` есть якорь `#section-account`.
+  { id: "tutor", label: "Спросить тьютора", keys: "тьютор tutor ии ai спросить объясни вопрос чат", hint: "ИИ-тьютор · /tools?tab=tutor", href: "/tools?tab=tutor" },
+  { id: "progress", label: "Прогресс", keys: "прогресс progress аналитика статистика результаты точность темы", hint: "прогресс по предметам и темам · /progress", href: "/progress" },
+  { id: "my-tests", label: "Мои тесты", keys: "мои тесты сессия история попытки попыток результаты tests my", hint: "история попыток и результаты · /tests?view=history", href: "/tests?view=history" },
+  { id: "profile", label: "Профиль", keys: "профиль аккаунт настройки settings profile учетная запись почта аватар", hint: "профиль и аккаунт · /settings#section-account", href: "/settings#section-account" },
 ];
 
 /** Команды действий, отфильтрованные по тому, что набрано в палитре. */
@@ -350,6 +358,13 @@ export function actionCommands(query: string): PaletteAction[] {
   const term = normalizeLibraryText(String(query || "").trim());
   if (!term) return [...ACTIONS];
   return ACTIONS.filter((action) => normalizeLibraryText(action.label + " " + action.keys).includes(term));
+}
+
+/** Команда действия по её id (нужна блоку «Недавние»: там хранится только id). */
+export function findAction(id: string): PaletteAction | undefined {
+  const key = String(id || "").trim();
+  if (!key) return undefined;
+  return ACTIONS.find((action) => action.id === key);
 }
 
 /**

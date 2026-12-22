@@ -13,8 +13,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
 import { suggestSearch, type SearchSuggestion } from "@/lib/features-api";
-import { TYPE_ICON, actionCommands, intentCommand, librarySuggestions, searchMetaLabel } from "@/components/search/model";
+import { TYPE_ICON, actionCommands, findAction, intentCommand, librarySuggestions, searchMetaLabel } from "@/components/search/model";
 import type { PaletteAction } from "@/components/search/model";
+import { loadRecent, recordRecent, type RecentCommand } from "@/lib/search-recent";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { normalizeLibraryText } from "@/lib/library";
 
@@ -53,6 +54,17 @@ export function HeaderSearch() {
   const [active, setActive] = useState(-1);
   // Панель открыта, пока поле в фокусе: команды должны быть видны до ввода.
   const [focused, setFocused] = useState(false);
+  // «Недавние» команды (OS-COMMAND-CENTER, инкремент 2): id и подпись из localStorage.
+  const [recent, setRecent] = useState<RecentCommand[]>([]);
+
+  useEffect(() => {
+    try {
+      setRecent(loadRecent(window.localStorage));
+    } catch {
+      // localStorage недоступен (приватный режим/политика) — блок просто пуст
+      setRecent([]);
+    }
+  }, []);
 
   // C11: Ctrl/Cmd+K — фокус в поиск из любого места платформы.
   useEffect(() => {
@@ -126,9 +138,19 @@ export function HeaderSearch() {
   }).slice(0, 5);
 
   // Команды действий (OS-COMMAND-CENTER): переход к форме или обратимое действие.
-  const actionRows = actionCommands(text).slice(0, 6);
+  // Всего команд 10 — при пустом запросе показываем все (раньше их было 6 и срез
+  // на 6 не скрывал ничего); при вводе срез оставляет первые 6 совпадений.
+  const actionRows = actionCommands(text).slice(0, 10);
+
+  // «Недавние» показываем только при пустом запросе и только если они есть.
+  const recentRows = !text.trim() ? recent : [];
 
   function runAction(action: PaletteAction) {
+    try {
+      setRecent(recordRecent(window.localStorage, { id: action.id, label: action.label }));
+    } catch {
+      // не сохранилось — команда всё равно выполняется
+    }
     setOpen(false);
     setFocused(false);
     if (action.href) {
@@ -136,6 +158,11 @@ export function HeaderSearch() {
       return;
     }
     if (action.run === "toggle-theme") toggleClassicMode();
+  }
+
+  function runRecent(entry: RecentCommand) {
+    const action = findAction(entry.id);
+    if (action) runAction(action);
   }
 
   function goAllResults() {
@@ -229,6 +256,25 @@ export function HeaderSearch() {
           <div className="border-b border-[var(--border)] px-3 py-2 text-[11px] text-[var(--muted)]">
             {loading ? "ищем…" : !text.trim() ? "команды или начните вводить запрос" : empty ? EMPTY_HINT : (hint || "подсказки") + " · ↑↓ выбрать, Enter открыть"}
           </div>
+          {recentRows.length > 0 && (
+            <div className="border-b border-[var(--border)] px-3 py-2" data-testid="search-recent">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Недавние</p>
+              <div className="flex flex-wrap gap-1.5">
+                {recentRows.map((entry) => (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => runRecent(entry)}
+                    title="недавняя команда"
+                    className="min-h-[44px] rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--primary)] hover:text-[var(--primary)]"
+                  >
+                    {entry.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {intent && (
             <div className="border-b border-[var(--border)] px-3 py-2" data-testid="search-intent">
               <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Действие</p>
