@@ -48,6 +48,8 @@ CAPS = {
                    "note": "10k neurons/день на аккаунт, общий на все @cf-модели"},
     "tokenrouter": {"kind": "none",
                     "note": "токен-квоты нет; лимит — concurrency + cache-only admission (429 транзиентны)"},
+    "tokenrouter2": {"kind": "none",
+                     "note": "2-й аккаунт tokenrouter (свой ключ), тот же 1214-free, без токен-квоты"},
     "tokenharbor": {"kind": "hourly", "note": "free allowance почасовой, не суточный"},
     "openrouter2": {"kind": "requests", "limit": 50, "per": "account",
                     "note": "free-models-per-day на аккаунт"},
@@ -220,7 +222,9 @@ def print_brief(data: dict) -> None:
         else:
             line += f" ({m['verdict']})"
         print(line)
-    print("  tokenrouter/1214-free: без токен-квоты → option `додекабрябезлимит` (ставить большинство детей)")
+    print("  tokenrouter/1214-free: без токен-квоты → option `додекабрябезлимит` (аккаунт 1)")
+    print("  tokenrouter2/1214-free: без токен-квоты → option `додекабрябезлимит2` (аккаунт 2, свой ключ)")
+    print("  вдвоём: до 40 детей одновременно (20 на аккаунт), чередовать option 1/2")
     print("  правило: munito-модель — максимум 1–2 ребёнка/день и только короткие задачи; длинные циклы — на tokenrouter")
 
 
