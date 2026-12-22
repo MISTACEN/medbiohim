@@ -134,6 +134,14 @@ export type Env = {
    */
   ALLOW_DESTRUCTIVE_ADMIN?: string;
   /**
+   * "1" включает строгий (fail-closed) режим moduleGate/teacherBlock: при
+   * недоступности БД, service-клиента или неМигрировавшем реестре разделов
+   * ответы 503 MODULE_GATE_UNAVAILABLE вместо fail-open пропуска (next() /
+   * allowed={"*"}). Распознаётся ТОЛЬКО значение "1" (не "true" — см.
+   * lib/module-access.ts). Поведение по умолчанию не меняется.
+   */
+  MODULE_GATE_STRICT?: string;
+  /**
    * База публичного бакета медиа (docs/architecture/STATIC-FREE-PLAN-2026-12-19.md §2):
    * `https://<project>.supabase.co/storage/v1/object/seeds/content-mirror`.
    * Приоритет для статики `/library/...`: MEDIA_BASE_URL → APP_ORIGIN → пусто.

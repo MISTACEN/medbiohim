@@ -71,6 +71,11 @@ TELEGRAM_BOT_VERIFY_INGEST_URL = "https://medbiohim-telegram.ryazansevegor.worke
 # Cloudflare Workers AI — основной сортировщик. GigaChat не обязателен.
 AI_SORT_PROVIDER = "cloudflare"
 CLOUDFLARE_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8"
+# MODULE_GATE_STRICT ("1") — fail-closed режим moduleGate/teacherBlock:
+# недоступность БД/сервис-клиента/неМигрировавший реестр → 503
+# MODULE_GATE_UNAVAILABLE вместо fail-open. По умолчанию не задан (fail-open);
+# при включении задавать секретом Cloudflare (или здесь, по решению владельца),
+# распознаётся только строка "1".
 
 # Fallback only for routes still 501 on this Worker. Not a second production API.
 [[services]]

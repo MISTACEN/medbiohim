@@ -162,6 +162,27 @@ export async function effectiveModuleAccess(
 type GateContext = Context<{ Bindings: Env; Variables: AuthVariables }>;
 
 /**
+ * Strict-режим (pack-218/29): MODULE_GATE_STRICT === "1" включает fail-closed
+ * поведение moduleGate/teacherBlock. Распознаётся ТОЛЬКО строка "1"
+ * (не "true" и не число) — чтобы нельзя было случайно включить режим,
+ * задав непустое «правдоподобное» значение. Без флага поведение прежнее.
+ */
+export function isModuleGateStrict(env: Env): boolean {
+  return env?.MODULE_GATE_STRICT === "1";
+}
+
+/** 503-ответ строгого режима: раздел не вычислить, а не «доступен всем». */
+function gateUnavailable(c: GateContext, rid: string) {
+  const { body, status } = fail(
+    "MODULE_GATE_UNAVAILABLE",
+    "Сервис контроля доступа временно недоступен. Попробуйте позже.",
+    503,
+    rid,
+  );
+  return c.json(body, status as 503);
+}
+
+/**
  * Промежуточный слой маршрута: пропускает только тех, кому открыт раздел.
  * Ставится после requireAuth. teacher проходит ТОЛЬКО в авторский preview
  * теста; все студенческие разделы для него закрыты (директива владельца:
@@ -217,6 +238,10 @@ export function moduleGate(
         return c.json(body, status as 403);
       }
       const access = await effectiveModuleAccess(c.env, c.get("user").id, roles);
+      // Strict-режим: если доступ вычислить не удалось (service-клиент не
+      // сконфигурирован или реестр не мигрирован) — не открываем раздел всем
+      // (allowed={"*"}), а отвечаем 503 MODULE_GATE_UNAVAILABLE.
+      if (isModuleGateStrict(c.env) && !access.resolved) return gateUnavailable(c, rid);
       if (access.allowed.has("*") || access.allowed.has(moduleKey)) return next();
       const { body, status } = fail(
         "MODULE_FORBIDDEN",
@@ -226,8 +251,10 @@ export function moduleGate(
       );
       return c.json(body, status as 403);
     } catch (gateError) {
-      // БД недоступна: не блокируем весь сайт, но фиксируем инцидент.
+      // БД недоступна: по умолчанию не блокируем весь сайт (fail-open), но
+      // фиксируем инцидент. В строгом режиме (MODULE_GATE_STRICT=1) — 503.
       console.error("[module-access:gate]", moduleKey, gateError);
+      if (isModuleGateStrict(c.env)) return gateUnavailable(c, rid);
       return next();
     }
   };
@@ -264,7 +291,9 @@ export function teacherBlock() {
       );
       return c.json(body, status as 403);
     } catch (blockError) {
+      // По умолчанию fail-open (см. moduleGate); в строгом режиме — 503.
       console.error("[module-access:teacher-block]", blockError);
+      if (isModuleGateStrict(c.env)) return gateUnavailable(c, rid);
       return next();
     }
   };
