@@ -3813,6 +3813,26 @@
    "source": "pack-246",
    "attempts": 0,
    "notes": "79e2d655: chem-part1-t3_8-q027 options/answer и мастер-документ 3.8:53 (answer_indexes [2,5]) приведены к эталону JSON; dry-run+apply fixed=1/1"
+  },
+  {
+   "id": "STORAGE-SYNC-2-GUARD",
+   "title": "OS-STORAGE-SYNC-2: подключить guardVersion (409 VERSION_CONFLICT) в PATCH my-lectures / my-questions / card-packs",
+   "kind": "feature",
+   "priority": "P2",
+   "status": "BACKLOG",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/my-lectures.ts:184",
+    "workers/api/src/routes/my-questions.ts:179",
+    "workers/api/src/routes/card-packs/02-crud.ts:74"
+   ],
+   "contract": "",
+   "checks": [
+    "cd workers/api && node --test test/version-conflict.test.js"
+   ],
+   "source": "pack-265 (волна 29)",
+   "attempts": 0,
+   "notes": "pack-265 (60726fda): клиент и helper готовы; в 3 PATCH-маршрута вставить guardVersion(...) → if (conflict) return c.json(conflict.body, conflict.status as 409) после проверки владельца; строки вставки — docs/OS-STORAGE-SYNC-2-2026-12-21.md"
   }
  ]
 }
