@@ -121,6 +121,7 @@ export const SITE_IA: readonly IaSection[] = [
     entry: "/settings",
     items: [
       { id: "settings", label: "Настройки", href: "/settings", description: "Профиль, оформление, данные." },
+      { id: "workspaces", label: "Пространства", href: "/workspaces", description: "Личные, учебные и групповые рабочие пространства." },
       { id: "bookmarks", label: "Закладки", href: "/bookmarks", description: "Сохранённые страницы и вопросы." },
       { id: "changelog", label: "Что нового", href: "/changelog", description: "Изменения на платформе." },
       { id: "help", label: "Помощь", href: "/help", description: "Инструкции и ответы на вопросы." },
