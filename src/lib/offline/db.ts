@@ -67,5 +67,10 @@ export function createIndexedDbStore(): OutboxStore | null {
     remove(id: number) {
       return request<undefined>((store) => store.delete(id) as IDBRequest<undefined>);
     },
+    update(item: OutboxItem) {
+      // put по keyPath "id": перезапись той же записи (признак конфликта, повтор).
+      if (item.id == null) return Promise.resolve();
+      return request<IDBValidKey>((store) => store.put(item)).then(() => undefined);
+    },
   };
 }

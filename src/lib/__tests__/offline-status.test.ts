@@ -41,6 +41,13 @@ describe("deriveSyncState: шесть состояний синхронизац�
 
   it("conflict: сервер сообщил о конфликте версий", () => {
     expect(deriveSyncState({ online: true, pending: 1, lastSend: "conflict" })).toBe("conflict");
+    // Неразрешённый конфликт важнее «идёт отправка»: запись ждёт решения, а не повтора.
+    expect(deriveSyncState({ online: true, pending: 2, sending: true, lastSend: "conflict" })).toBe(
+      "conflict",
+    );
+    // Без сети конфликт всё равно честнее показать, чем «ждёт подключения».
+    expect(deriveSyncState({ online: false, pending: 2, lastSend: "conflict" })).toBe("conflict");
+    expect(SYNC_STATE_LABELS.conflict).toBe("Конфликт версий");
   });
 
   it("все шесть состояний достижимы и подписаны по-русски", () => {
