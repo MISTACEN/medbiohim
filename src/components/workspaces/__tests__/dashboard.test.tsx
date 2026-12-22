@@ -99,6 +99,8 @@ function makeHandler({
         group_id: body.group_id ?? null,
       };
       if (createBody) Object.assign(created, createBody);
+      // Как настоящий API: созданное пространство появляется в следующем GET /workspaces.
+      (spaces as Record<string, unknown>[]).push(created);
       return envelope({ workspace: created });
     }
     if (path === "/api/v1/subjects") return envelope({ items: subjects });
@@ -215,7 +217,9 @@ describe("Рабочие пространства: создание", () => {
         group_id: null,
       });
     });
-    expect(await screen.findByText("Мои конспекты")).toBeInTheDocument();
+    // После создания список перерисовывается: ждём появления новой карточки
+    // (waitFor перепроверяет, если узел успел смениться — флейк в CI).
+    await waitFor(() => expect(screen.getByText("Мои конспекты")).toBeInTheDocument());
   });
 
   it("учебное пространство: предмет из справочника уходит в POST", async () => {
