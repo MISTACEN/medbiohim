@@ -980,6 +980,13 @@
       "maxRequests": 35,
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+    },
+    "/workspaces": {
+      "page": "src/app/workspaces/page.tsx",
+      "auth": "user",
+      "maxRequests": 8,
+      "status": "baseline",
+      "note": "OS-PERSONAL-SPACE (pack-268): GET /workspaces + ленивые справочники /subjects и /groups?mine=1 в форме создания"
     }
   }
 }

@@ -30,6 +30,7 @@ import {
   HelpCircle,
   Info,
   LayoutDashboard,
+  Folders,
 } from "lucide-react";
 import {
   NAV_MANIFEST,
@@ -59,6 +60,7 @@ const NAV_ICONS: Readonly<Record<string, LucideIcon>> = {
   "/mentor": BookOpen,
   "/university": Landmark,
   "/tools": Wrench,
+  "/workspaces": Folders,
   "/workshop": Layers,
   "/attestations": ClipboardList,
   "/teacher": ClipboardList,
