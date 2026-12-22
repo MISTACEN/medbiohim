@@ -1,3 +1,26 @@
+# RUN_CHECKPOINT — 2026-12-22 23:55 (Full Development Mode, цикл 21:29 → 23:55, волна 32)
+
+## Итог цикла (координатор, волна 32; параллельно работает второй координатор)
+
+Очередь на старте: DONE 252, IN_PROGRESS 7 (осиротевшие волны 28/31), BLOCKED 12, BACKLOG 1 (У-636 — решение владельца).
+
+### Влито (4 коммита, push в main)
+- `dc2f2655` OS-AI-ORCHESTRATION-2 (pack-278): исключение источников контекста в тьюторе — `filterSiteMaterials`/`resultFragmentId`/`materialsPromptFor` в `knowledge.ts`, `excludedFragmentIds`/`excludeAllSources` + `toggleFragment`/`excludeAll`/`includeAll` в `useTutorChat` (send и askVoice), переключатели «Не отправлять» и «Не отправлять материалы сайта» в `AgentContextPanel`, новый `agent-context-exclude.test.tsx` (4 теста). vitest tutor 18/208, tsc 0. Второй координатор донёс CI-бюджет (`2c7df007`: useExcludedSources/messageText, useTutorChat 430≤431, ai-modes тест).
+- `7becc93f` У-022b ч.1 (pack-279): **применено** — 52 эталона `exam_questions` chem (51 дословно из `mc-chem-archive-*.json`, 1 из `ticket-banks/inorganic_chemistry.json`); независимая сверка координатора: 52/52 ответа дословно в `seeds/content/portals/**`, dry-run 52×rowCount 1 → `--commit`: пустых 317→**265**, chem 142→**90**.
+- `5f3c7828` У-080b (pack-281): **применено** — `dvgmu-2016-p1-3.1:48` и `:49` сняты с публикации и архивированы (как `:50` от 13.12; explanation уже совпадал); dry-run 1/1+1/1 → commit, verify `archived_at=2026-12-22T13:48:57Z`, `test_answers` 0.
+- `f7977a51` SUBJ-NORMALIZE §5A (pack-283): импортёр `import_questions_to_supabase.mjs` больше не возвращает дубли physics/math в контейнеры (STAGE2_PENDING, сообщение при пропуске), комментарии в `banks.mjs`; `node --check` ok, `seed-plan` 10/10, `--dry` показывает пропуск math/physics.
+
+### Провайдеры (проба 23:50 RTZ)
+- Живы: `додекабрябезлимит` (tokenrouter; 2 тяжёлых ребёнка подряд — 28 и 113 вызовов), google2 g2-lite/flash/prev (квота на минуту, 429 после ~6–18 вызовов), cloudflare (до выбора 10k neurons). Мертвы: coarena (429 free usage до 00:00 UTC), radium (нет кредитов), munito (дневной лимит до 00:00 UTC), tokenharbor ×3, openrouter2 (free-models-per-day).
+- Дети: 278 (tokenrouter) и 279 (tokenrouter) выполнены; 281 (g2-prev и lite) — доведён координатором; 283 (g2-flash, cf-coder) — доведён координатором; 280 (rad-hal2 → 429), 282 (g2-lite → 429) не выполнены.
+
+### Что осталось
+- IN_PROGRESS: У-022b ч.2 (exam hist 127; questions chem 253 missing + 141 self_check), EXAM-BATCH6 (вход готов: 34 id ratio 0.50–0.62, docs/EXAM-ANSWERS-CHEM-SOURCES §«Вне пакета»), B-277b (инвентарь 3.4/3.10), два провайдер-фейла — перезапуск следующей волной.
+- BLOCKED для владельца: У-636 (P0, PDF: печать или серверный PDF), SUBJ-NORMALIZE этап 2 (22 общих вопроса физики; далее §5B–D), У-608 (env GEMINI_VERCEL_PROXY_URL/SECRET), У-039 (формат бонус-набора/дубли), BL-3 (часы физики/математики), BL-5 (e2e/Vercel), У-023 (8 legacy physio), У-780? — см. TASK_QUEUE BLOCKED.
+- Черновик `20261222draft_chem_u080b_unpublish.sql` применён с `--commit` (в файле оставлен `rollback;` как история).
+
+---
+
 # RUN_CHECKPOINT — 2026-12-22 11:50 (Full Development Mode, цикл 09:22 → 11:50)
 
 ## Итог цикла (координатор, волна 29)

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -2010,14 +2010,14 @@
    "title": "Химия 3.1:48, 3.1:49 — рисунок или снять с публикации",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w31/th2-v4",
+   "status": "DONE",
+   "owner": "pack-281",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-281 5f3c7828: 3.1:48 (2c331a8b) и 3.1:49 (06ba230a) сняты с публикации и архивированы (как 3.1:50 от 13.12); explanation уже совпадал; dry-run begin…rollback rowCount 1/1 → --commit; verify is_published=false archived_at=2026-12-22T13:48:57Z, test_answers 0; docs/CHEM-U080B-2026-12-22.md; картинка ответа per-question в разборе — решение владельца"
   },
   {
    "id": "MIGRATE-6b",
@@ -3145,13 +3145,13 @@
    "kind": "content",
    "priority": "P1",
    "status": "IN_PROGRESS",
-   "owner": "w31/th3-v4",
+   "owner": "pack-279 (ч.1)",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже"
+   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report"
   },
   {
    "id": "CAMPAIGN-99-CONNECT",
@@ -3246,13 +3246,13 @@
    "kind": "content",
    "priority": "P2",
    "status": "IN_PROGRESS",
-   "owner": "w31/th1-v4",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "волна 32 (22.12): не выполнен — провайдеры исчерпаны (g2-lite 429 на 6-м вызове; cloudflare 10k neurons выбраны; radium/coarena — биллинг). План: docs/CHEM-B277-PLAN.md (3.4: 45 manual, 3.10: 5 manual)"
   },
   {
    "id": "AUTH-REFRESH-RATELIMIT",
@@ -3329,14 +3329,14 @@
    "title": "Вариант Б этап 1 (20261221draft_subject_normalization_physics_math.sql): активировать optics s3 и mechanics_electricity s2; затем контентный этап 2",
    "kind": "data",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "BLOCKED",
    "owner": "coordinator(этап1)+pack-215(этап2)",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "этап1 применён: optics (s3 108/3 зачёт) и mechanics_electricity (s2 144/4 экзамен) активны, slug задан; этап2 — черновик SQL (pack-215) | этап2: черновик 452 строки + отчёт §5 (pack-215); НЕ применён — нужны правки кода (§5) = pack-251 и решение по 22 общим вопросам физики"
+   "notes": "этап1 применён: optics (s3 108/3 зачёт) и mechanics_electricity (s2 144/4 экзамен) активны, slug задан; этап2 — черновик SQL (pack-215) | этап2: черновик 452 строки + отчёт §5 (pack-215); НЕ применён — нужны правки кода (§5) = pack-251 и решение по 22 общим вопросам физики | 22.12: §5A закрыта (pack-283 f7977a51); этап2 SQL не применён — ждёт решения владельца по 22 общим вопросам физики"
   },
   {
    "id": "OS-COMMAND-CENTER",
@@ -3623,14 +3623,14 @@
    "title": "OS-AI-ORCHESTRATION инкремент 2: исключение источников контекста в тьюторе",
    "kind": "feature",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "w31/th2-41",
+   "status": "DONE",
+   "owner": "pack-278",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave24 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-278 dc2f2655 (+ 2c7df007 — CI-бюджет: useExcludedSources/messageText, useTutorChat 430≤431): исключение источников контекста в тьюторе — filterSiteMaterials/resultFragmentId/materialsPromptFor в knowledge.ts, excludedFragmentIds/excludeAllSources + toggleFragment/excludeAll/includeAll в useTutorChat (send и askVoice), переключатели «Не отправлять» в AgentContextPanel; новый тест agent-context-exclude 4 теста; vitest tutor 18 файлов/208 тестов, tsc 0"
   },
   {
    "id": "MIGRATE-15-FINAL-MOVE-DOC",
@@ -3694,13 +3694,13 @@
    "kind": "content",
    "priority": "P3",
    "status": "IN_PROGRESS",
-   "owner": "w31/th3-41",
+   "owner": null,
    "files": [],
    "contract": "",
    "checks": [],
    "source": "21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "волна 32 (22.12): не выполнен — провайдеры исчерпаны (coarena 429 free usage, radium нет кредитов, google2/cloudflare лимит). Вход готов: docs/EXAM-ANSWERS-CHEM-SOURCES-2026-12-22.md раздел «Вне пакета — EXAM-BATCH6» (34 id, ratio 0.50–0.62) + scratch/pack-279/outside.json + ranked-v3.json; пустых chem после pack-279 = 90"
   },
   {
    "id": "REFACTOR-LOC-1",
@@ -3763,14 +3763,14 @@
    "title": "SUBJ-NORMALIZE этап 2: правки кода/тестов §5 + применение SQL (после решения по physics 22 общих)",
    "kind": "refactor",
    "priority": "P1",
-   "status": "IN_PROGRESS",
-   "owner": "w31/th1-41",
+   "status": "BLOCKED",
+   "owner": "coordinator(§5A)+pack-215(этап2)",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave25 21.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "§5A сделана pack-283 f7977a51 (импортёр не возвращает дубли physics/math в контейнеры; banks.mjs комментарии; seed-plan 10/10, dry-run ok); §5B–D (subjectSlug/portalContent/learning/modules/admin questions/plans/search/knowledge + 8 тестов) ждут применения SQL этапа 2. Блокер: решение владельца по 22 общим вопросам физики (docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5E). SQL этапа 2 НЕ применён"
   },
   {
    "id": "OS-APP-CONSTRUCTOR-1",
