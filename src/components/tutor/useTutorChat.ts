@@ -32,11 +32,11 @@ import {
   resolveSubject,
   sectionFromLocation,
   spokenSourcesSuffix,
-  stripMaterialsPrompt,
   wrapMaterialsPrompt,
   type TutorContextFragment,
   type TutorSourceChip,
 } from "./knowledge";
+import {useExcludedSources} from "./useExcludedSources";
 
 import { VOICE_STYLE_SUFFIX, TRANSCRIBE_LIMIT_B64 } from "./voice-style";
 export { VOICE_STYLE_SUFFIX, TRANSCRIBE_LIMIT_B64 };
@@ -44,18 +44,8 @@ export { VOICE_STYLE_SUFFIX, TRANSCRIBE_LIMIT_B64 };
 import { AUDIO_TRANSCRIBE_TIMEOUT_MS, CALL_CHAT_TIMEOUT_MS, sendCallMessage } from "./call/engine/voiceChat";
 export { AUDIO_TRANSCRIBE_TIMEOUT_MS, CALL_CHAT_TIMEOUT_MS };
 
-/** Суффикс стиля нужен только модели — в истории переписки его не показываем. */
-export function stripVoiceStyle(content: string): string {
-  return content.endsWith(VOICE_STYLE_SUFFIX)
-    ? content.slice(0, -VOICE_STYLE_SUFFIX.length)
-    : content;
-}
-
-/** Служебные суффиксы (стиль звонка, блок материалов) в ленте не показываем. */
-function cleanUserMessage<T extends { role: string; content: string }>(message: T): T {
-  if (message.role !== "user") return message;
-  return { ...message, content: stripMaterialsPrompt(stripVoiceStyle(message.content)) };
-}
+import { cleanUserMessage } from "./messageText";
+export { stripVoiceStyle } from "./messageText";
 
 /**
  * Данные и действия страницы AI-тьютора: история чатов, загрузка беседы,
@@ -88,10 +78,7 @@ export function useTutorChat() {
   const [sourcesByMessage,setSourcesByMessage]=useState<Record<string,TutorSourceChip[]>>({});
   // Снимок последнего поиска для панели «Что видит ИИ»: null — поиска ещё не было.
   const [contextFragments,setContextFragments]=useState<TutorContextFragment[]|null>(null);
-  // Что студент исключил из контекста (OS-AI-ORCHESTRATION, инкремент 2):
-  // id фрагментов и общий запрет материалов сайта. Исключённое не уходит в модель.
-  const [excludedFragmentIds,setExcludedFragmentIds]=useState<string[]>([]);
-  const [excludeAllSources,setExcludeAllSources]=useState(false);
+  const {excludedFragmentIds,excludeAllSources,toggleFragment,excludeAll,includeAll,resetExcluded}=useExcludedSources(contextFragments);
   const bottomRef=useRef<HTMLDivElement>(null);
   const pickerRef=useRef<HTMLDivElement>(null);
   const inputRef=useRef<HTMLTextAreaElement>(null);
@@ -121,13 +108,12 @@ export function useTutorChat() {
     setSubjectSlug(r.data.conversation.subject_slug||"");
     setSourcesByMessage({});
     setContextFragments(null);
-    setExcludedFragmentIds([]);
-    setExcludeAllSources(false);
+    resetExcluded();
     setMessages(r.data.messages
       .filter(m=>m.role!=="system")
       .map(cleanUserMessage));
     setMobileList(false);
-  }, []);
+  }, [resetExcluded]);
 
   // «Спросить тьютора» из поиска кладёт вопрос в sessionStorage — раньше он не читался.
   useEffect(() => {
@@ -191,7 +177,7 @@ export function useTutorChat() {
       subject_slug:subjectSlug||undefined,
     });
     if(!r.ok){setError(describeApiError(r.error));return;}
-    setItems(x=>[r.data.conversation,...x]);setConversation(r.data.conversation);setMessages([]);setContextFragments(null);setExcludedFragmentIds([]);setExcludeAllSources(false);setMobileList(false);setError(null);
+    setItems(x=>[r.data.conversation,...x]);setConversation(r.data.conversation);setMessages([]);setContextFragments(null);resetExcluded();setMobileList(false);setError(null);
     setTimeout(()=>inputRef.current?.focus(),50);
   }
 
@@ -239,26 +225,6 @@ export function useTutorChat() {
     setNotesResult(null);
     inputRef.current?.focus();
   }
-
-  /** Исключить/вернуть один фрагмент «Найденных фрагментов». */
-  function toggleFragment(id:string){
-    const key=String(id);
-    // Общий запрет снимаем, вернув один источник: остальные остаются
-    // исключёнными поштучно — так кнопка «Вернуть» у фрагмента честная.
-    if(excludeAllSources){
-      const others=(contextFragments||[]).map(f=>f.id).filter(x=>x!==key);
-      setExcludeAllSources(false);
-      setExcludedFragmentIds(others);
-      return;
-    }
-    setExcludedFragmentIds(ids=>ids.includes(key)?ids.filter(x=>x!==key):[...ids,key]);
-  }
-
-  /** «Не отправлять материалы сайта»: исключить весь блок целиком. */
-  function excludeAll(){ setExcludeAllSources(true); }
-
-  /** Вернуть все источники в контекст. */
-  function includeAll(){ setExcludeAllSources(false); setExcludedFragmentIds([]); }
 
   async function send(){
     const q=input.trim();
