@@ -141,6 +141,14 @@ export function fragmentExcerpt(text: unknown, limit: number = CONTEXT_EXCERPT_C
 }
 
 /**
+ * Идентификатор фрагмента для панели и исключения: тот же id, что отдал
+ * индекс, а без него — стабильный `fragment-N` по позиции в выдаче.
+ */
+export function resultFragmentId(item: KnowledgeResult, index: number): string {
+  return String(item?.id || `fragment-${index}`);
+}
+
+/**
  * Фрагменты для панели «Что видит ИИ»: только заголовок источника и короткий
  * отрывок. Полный блок «Материалы сайта» и правило ответа сюда не попадают —
  * панель показывает источники, а не системный промпт целиком.
@@ -155,7 +163,7 @@ export function contextFragmentsOf(
     .filter((item): item is KnowledgeResult => Boolean(item && item.source))
     .slice(0, safeLimit)
     .map((item, index) => ({
-      id: String(item.id || `fragment-${index}`),
+      id: resultFragmentId(item, index),
       title: fragmentTitle(item.source),
       excerpt: fragmentExcerpt(item.text),
     }));
@@ -204,8 +212,7 @@ export async function lookupSiteMaterials(
 
     let prompt = "";
     try {
-      const block = buildContextBlock(results) || "";
-      prompt = block ? block + "\n\n" + ANSWER_RULE : "";
+      prompt = materialsPromptFor(results);
     } catch {
       prompt = "";
     }
@@ -220,6 +227,49 @@ export async function lookupSiteMaterials(
   } catch {
     return emptyMaterials();
   }
+}
+
+/**
+ * Блок «Материалы сайта» для промпта из заданных фрагментов (без маркеров —
+ * их добавляет `wrapMaterialsPrompt`). Пустой список → пустая строка: если
+ * студент исключил все источники, блок не уходит вовсе.
+ */
+export function materialsPromptFor(results: KnowledgeResult[]): string {
+  if (!Array.isArray(results) || !results.length) return "";
+  try {
+    const block = buildContextBlock(results) || "";
+    return block ? block + "\n\n" + ANSWER_RULE : "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Материалы сайта без исключённых студентом источников: результаты
+ * фильтруются по id фрагментов, блок «Материалы сайта» и чипы источников
+ * пересобираются из оставшихся. Ничего не исключено — возвращаются те же
+ * материалы байт-в-байт (поведение по умолчанию не меняется).
+ */
+export function filterSiteMaterials(
+  materials: SiteMaterials,
+  options: { excludedIds?: string[]; excludeAll?: boolean } = {},
+): SiteMaterials {
+  const results = Array.isArray(materials?.results) ? materials.results : [];
+  if (!results.length) return materials;
+  const excluded = new Set((options.excludedIds || []).map((id) => String(id)));
+  const kept = options.excludeAll
+    ? []
+    : results.filter((item, index) => !excluded.has(resultFragmentId(item, index)));
+  if (kept.length === results.length) return materials;
+  if (!kept.length) return emptyMaterials();
+
+  let citations: TutorSourceChip[] = [];
+  try {
+    citations = citationsOf(kept);
+  } catch {
+    citations = [];
+  }
+  return { results: kept, citations, prompt: materialsPromptFor(kept) };
 }
 
 /**

@@ -27,6 +27,7 @@ import {
   CHAT_MATERIALS_LIMIT,
   VOICE_MATERIALS_LIMIT,
   contextFragmentsOf,
+  filterSiteMaterials,
   lookupSiteMaterials,
   resolveSubject,
   sectionFromLocation,
@@ -87,6 +88,10 @@ export function useTutorChat() {
   const [sourcesByMessage,setSourcesByMessage]=useState<Record<string,TutorSourceChip[]>>({});
   // Снимок последнего поиска для панели «Что видит ИИ»: null — поиска ещё не было.
   const [contextFragments,setContextFragments]=useState<TutorContextFragment[]|null>(null);
+  // Что студент исключил из контекста (OS-AI-ORCHESTRATION, инкремент 2):
+  // id фрагментов и общий запрет материалов сайта. Исключённое не уходит в модель.
+  const [excludedFragmentIds,setExcludedFragmentIds]=useState<string[]>([]);
+  const [excludeAllSources,setExcludeAllSources]=useState(false);
   const bottomRef=useRef<HTMLDivElement>(null);
   const pickerRef=useRef<HTMLDivElement>(null);
   const inputRef=useRef<HTMLTextAreaElement>(null);
@@ -116,6 +121,8 @@ export function useTutorChat() {
     setSubjectSlug(r.data.conversation.subject_slug||"");
     setSourcesByMessage({});
     setContextFragments(null);
+    setExcludedFragmentIds([]);
+    setExcludeAllSources(false);
     setMessages(r.data.messages
       .filter(m=>m.role!=="system")
       .map(cleanUserMessage));
@@ -184,7 +191,7 @@ export function useTutorChat() {
       subject_slug:subjectSlug||undefined,
     });
     if(!r.ok){setError(describeApiError(r.error));return;}
-    setItems(x=>[r.data.conversation,...x]);setConversation(r.data.conversation);setMessages([]);setContextFragments(null);setMobileList(false);setError(null);
+    setItems(x=>[r.data.conversation,...x]);setConversation(r.data.conversation);setMessages([]);setContextFragments(null);setExcludedFragmentIds([]);setExcludeAllSources(false);setMobileList(false);setError(null);
     setTimeout(()=>inputRef.current?.focus(),50);
   }
 
@@ -233,6 +240,26 @@ export function useTutorChat() {
     inputRef.current?.focus();
   }
 
+  /** Исключить/вернуть один фрагмент «Найденных фрагментов». */
+  function toggleFragment(id:string){
+    const key=String(id);
+    // Общий запрет снимаем, вернув один источник: остальные остаются
+    // исключёнными поштучно — так кнопка «Вернуть» у фрагмента честная.
+    if(excludeAllSources){
+      const others=(contextFragments||[]).map(f=>f.id).filter(x=>x!==key);
+      setExcludeAllSources(false);
+      setExcludedFragmentIds(others);
+      return;
+    }
+    setExcludedFragmentIds(ids=>ids.includes(key)?ids.filter(x=>x!==key):[...ids,key]);
+  }
+
+  /** «Не отправлять материалы сайта»: исключить весь блок целиком. */
+  function excludeAll(){ setExcludeAllSources(true); }
+
+  /** Вернуть все источники в контекст. */
+  function includeAll(){ setExcludeAllSources(false); setExcludedFragmentIds([]); }
+
   async function send(){
     const q=input.trim();
     if(attachFile&&notesBusy===false){ const f=attachFile; setAttachFile(null); setInput(""); await sendNotes(f); return; }
@@ -243,7 +270,10 @@ export function useTutorChat() {
     // «Материалы сайта». Нет индекса/ошибка — уходит как раньше.
     const materials=await lookupSiteMaterials(q,{subject:resolveSubject(subjectSlug),section:sectionFromLocation(),limit:CHAT_MATERIALS_LIMIT});
     setContextFragments(contextFragmentsOf(materials.results));
-    const r=await aiSendMessage(conversation.id,q+wrapMaterialsPrompt(materials.prompt),provider,subjectSlug||undefined,mode,provider!=="auto"&&provider!=="custom"&&model?model:undefined,images.length?images:undefined);
+    // Исключённые студентом фрагменты в модель не уходят: блок «Материалы
+    // сайта» и чипы источников собираются из оставшихся результатов.
+    const usable=filterSiteMaterials(materials,{excludedIds:excludedFragmentIds,excludeAll:excludeAllSources});
+    const r=await aiSendMessage(conversation.id,q+wrapMaterialsPrompt(usable.prompt),provider,subjectSlug||undefined,mode,provider!=="auto"&&provider!=="custom"&&model?model:undefined,images.length?images:undefined);
     setImages([]);
     setLoading(false);
     if(!r.ok){setError(describeApiError(r.error));return;}
@@ -254,7 +284,7 @@ export function useTutorChat() {
     setModel(r.data.conversation.model||"");
     setItems(x=>x.map(c=>c.id===conversation.id?r.data.conversation:c));
     setMessages(m=>[...m.filter(x=>!x.id.startsWith("local-")),cleanUserMessage(r.data.user_message),r.data.assistant_message]);
-    if(materials.citations.length) setSourcesByMessage(s=>({...s,[r.data.assistant_message.id]:materials.citations}));
+    if(usable.citations.length) setSourcesByMessage(s=>({...s,[r.data.assistant_message.id]:usable.citations}));
   }
 
   function fileToBase64(file: File): Promise<string> {
@@ -308,8 +338,8 @@ export function useTutorChat() {
 
   /** Контекст отправки для звонка лежит в ref: askVoice должен оставаться
    *  стабильным, иначе движок звонка пересоздаёт слушание на каждой реплике. */
-  const voiceCtx=useRef({conversation,provider,model,subjectSlug,mode});
-  useEffect(()=>{voiceCtx.current={conversation,provider,model,subjectSlug,mode};});
+  const voiceCtx=useRef({conversation,provider,model,subjectSlug,mode,excludedFragmentIds,excludeAllSources});
+  useEffect(()=>{voiceCtx.current={conversation,provider,model,subjectSlug,mode,excludedFragmentIds,excludeAllSources};});
 
   const openCall=useCallback(()=>{setError(null);setCallOpen(true);},[]);
 
@@ -339,7 +369,9 @@ export function useTutorChat() {
     // читают вслух, длинный список источников на слух бесполезен.
     const materials=await lookupSiteMaterials(q,{subject:resolveSubject(ctx.subjectSlug),section:sectionFromLocation(),limit:VOICE_MATERIALS_LIMIT});
     setContextFragments(contextFragmentsOf(materials.results, VOICE_MATERIALS_LIMIT));
-    const r=await sendCallMessage(conversationId,q+wrapMaterialsPrompt(materials.prompt)+VOICE_STYLE_SUFFIX,ctx);
+    // Исключения из панели «Что видит ИИ» действуют и в звонке.
+    const usable=filterSiteMaterials(materials,{excludedIds:ctx.excludedFragmentIds,excludeAll:ctx.excludeAllSources});
+    const r=await sendCallMessage(conversationId,q+wrapMaterialsPrompt(usable.prompt)+VOICE_STYLE_SUFFIX,ctx);
     if(!r.ok){
           setMessages(m=>m.filter(x=>x.id!==localId));
           const reason=describeApiError(r.error);
@@ -356,9 +388,9 @@ export function useTutorChat() {
     // Сервер уже сохранил пару «вопрос—ответ» — показываем её, а локальную
     // реплику убираем, чтобы в ленте не было дубля.
     setMessages(m=>[...m.filter(x=>!x.id.startsWith("local-")),cleanUserMessage(r.data.user_message),r.data.assistant_message]);
-    if(materials.citations.length) setSourcesByMessage(s=>({...s,[r.data.assistant_message.id]:materials.citations}));
+    if(usable.citations.length) setSourcesByMessage(s=>({...s,[r.data.assistant_message.id]:usable.citations}));
     // Источник проговариваем названием: «по лекции ЦНС» — ссылку на слух не передать.
-    return r.data.assistant_message.content+spokenSourcesSuffix(materials.results);
+    return r.data.assistant_message.content+spokenSourcesSuffix(usable.results);
   },[]);
 
   /**
@@ -422,6 +454,7 @@ export function useTutorChat() {
     keyboardInset, modelsFor, anyPlatformAvailable,
     loadConversation, newChat, removeChat, send, askVoice, transcribeTurn, checkOral,
     sourcesByMessage, sourcesFor, contextFragments,
+    excludedFragmentIds, excludeAllSources, toggleFragment, excludeAll, includeAll,
     pickAttachment, onKeyDown, chooseProvider, applyCnsStarter,
     callOpen, openCall, closeCall, callTriggerRef,
   };

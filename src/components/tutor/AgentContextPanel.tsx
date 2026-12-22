@@ -7,6 +7,10 @@
  * тему и предмет беседы, фрагменты последнего поиска (заголовок + короткий
  * отрывок), число сообщений истории и паспорт агента. Системный промпт,
  * служебные инструкции и полные тексты фрагментов сюда не выводятся.
+ *
+ * Инкремент 2: у каждого фрагмента и у всего блока «Материалы сайта» есть
+ * переключатель «Не отправлять» — исключённое не уходит в модель (см.
+ * `filterSiteMaterials` в knowledge.ts). Запросов к серверу панель не делает.
  */
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Bot, ChevronDown, ChevronUp, Eye, MessageSquare, ShieldCheck } from "lucide-react";
@@ -93,6 +97,14 @@ export function AgentContextPanel({ chat }: { chat: TutorChatView }) {
   const historyCount = chat.messages.filter((message) => message.role === "user" || message.role === "assistant").length;
   const fragments = chat.contextFragments;
   const activeAgents = agents.filter((agent) => agent.is_active !== false);
+  // Исключения из контекста (OS-AI-ORCHESTRATION, инкремент 2): их ведёт
+  // useTutorChat, панель только показывает состояние и переключает его.
+  const excludedIds = chat.excludedFragmentIds || [];
+  const excludeAll = Boolean(chat.excludeAllSources);
+  const isExcluded = (id: string) => excludeAll || excludedIds.includes(id);
+  const excludedCount = fragments
+    ? (excludeAll ? fragments.length : fragments.filter((fragment) => excludedIds.includes(fragment.id)).length)
+    : 0;
 
   return (
     <div className="mb-2">
@@ -134,6 +146,18 @@ export function AgentContextPanel({ chat }: { chat: TutorChatView }) {
           <div>
             <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
               <BookOpen className="h-3 w-3" aria-hidden /> Найденные фрагменты
+              {fragments !== null && fragments.length > 0 && (
+                <span className="ml-auto inline-flex items-center gap-1 normal-case tracking-normal">
+                  <span className="rounded-full bg-[var(--primary-soft)] px-1.5 text-[10px] text-[var(--primary)]">
+                    уйдёт в модель: {fragments.length - excludedCount} из {fragments.length}
+                  </span>
+                  {excludedCount > 0 && (
+                    <span className="rounded-full bg-[var(--status-warn-bg)] px-1.5 text-[10px] text-[var(--status-warn-fg)]">
+                      исключено {excludedCount}
+                    </span>
+                  )}
+                </span>
+              )}
             </p>
             {fragments === null ? (
               <p className="mt-1 text-[var(--muted)]">Появятся после вопроса: поиск идёт по последнему сообщению.</p>
@@ -141,14 +165,43 @@ export function AgentContextPanel({ chat }: { chat: TutorChatView }) {
               <p className="mt-1 text-[var(--muted)]">По последнему вопросу материалов сайта не найдено.</p>
             ) : (
               <ul className="mt-1 space-y-1.5">
-                {fragments.map((fragment) => (
-                  <li key={fragment.id}>
-                    <p className="font-semibold text-[var(--text)]">{fragment.title}</p>
-                    <p className="text-[var(--muted)]">{fragment.excerpt}</p>
-                  </li>
-                ))}
+                {fragments.map((fragment) => {
+                  const excluded = isExcluded(fragment.id);
+                  return (
+                    <li
+                      key={fragment.id}
+                      data-excluded={excluded ? "true" : undefined}
+                      className="flex items-start justify-between gap-2"
+                    >
+                      <div className={excluded ? "line-through opacity-60" : undefined}>
+                        <p className="font-semibold text-[var(--text)]">{fragment.title}</p>
+                        <p className="text-[var(--muted)]">{fragment.excerpt}</p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-pressed={excluded}
+                        aria-label={`Не отправлять: ${fragment.title}`}
+                        title={excluded ? "Вернуть фрагмент в контекст" : "Не отправлять этот фрагмент модели"}
+                        onClick={() => chat.toggleFragment(fragment.id)}
+                        className="shrink-0 rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)] transition hover:border-[var(--primary)]/60 hover:text-[var(--primary)]"
+                      >
+                        {excluded ? "Вернуть" : "Не отправлять"}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
+            {/* Общий запрет: весь блок «Материалы сайта» не уходит в модель. */}
+            <button
+              type="button"
+              aria-pressed={excludeAll}
+              aria-label="Не отправлять материалы сайта"
+              onClick={() => (excludeAll ? chat.includeAll() : chat.excludeAll())}
+              className="mt-1.5 rounded-full border border-[var(--border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)] transition hover:border-[var(--primary)]/60 hover:text-[var(--primary)]"
+            >
+              {excludeAll ? "Материалы сайта не отправляются" : "Не отправлять материалы сайта"}
+            </button>
           </div>
 
           <div>
@@ -186,6 +239,7 @@ export function AgentContextPanel({ chat }: { chat: TutorChatView }) {
 
           <p className="border-t border-dashed border-[var(--border)] pt-2 text-[10px] text-[var(--muted)]">
             Системный промпт, служебные инструкции и полные тексты фрагментов не показываются.
+            Исключённые источники не уходят в модель.
           </p>
         </section>
       )}
