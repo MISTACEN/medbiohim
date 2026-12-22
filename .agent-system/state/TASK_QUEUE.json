@@ -3778,13 +3778,13 @@
    "kind": "feature",
    "priority": "P3",
    "status": "DONE",
-   "owner": "coordinator/w29",
+   "owner": "coordinator",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "pack-240",
    "attempts": 0,
-   "notes": "a4fa7a45: blocks.ts (17 тестов), routes/apps.ts (9 тестов) смонтирован в index.ts, черновик os_app_definitions (не применён)"
+   "notes": "pack-270: реестр блоков src/shared/apps/blocks.ts, валидатор, API /apps (смонтирован); миграция os_app_definitions/os_app_runs применена координатором 22.12 (RLS вкл.)"
   },
   {
    "id": "OS-AUTOMATION-1",
