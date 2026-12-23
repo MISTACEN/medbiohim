@@ -52,8 +52,16 @@ teacher.get("/tests", requireAuth, async (c) => {
         const chunk = testIds.slice(i, i + COUNT_CHUNK) as string[];
         let from = 0;
         for (;;) {
+          // В question_count идут только живые вопросы: `!inner` + фильтры по
+          // встроенной таблице отбрасывают связи с архивными и неопубликованными
+          // вопросами (иначе преподаватель видел 129 вместо 67 у embryology).
+          // Тот же приём, что в routes/tests/catalog-snapshot.ts.
           const { data: links, error: linksError } = await db.from("test_questions")
-            .select("test_id").in("test_id", chunk).range(from, from + 999);
+            .select("test_id,questions!inner(id,is_published,archived_at)")
+            .in("test_id", chunk)
+            .eq("questions.is_published", true)
+            .is("questions.archived_at", null)
+            .range(from, from + 999);
           if (linksError) throw linksError;
           for (const link of links || []) {
             const key = String((link as any).test_id || "");
