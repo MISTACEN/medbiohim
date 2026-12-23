@@ -50,6 +50,9 @@ export default defineConfig({
             "src/hooks/__tests__/**/*.test.tsx",
             "src/components/**/__tests__/**/*.test.tsx",
             "src/modules/**/__tests__/**/*.test.tsx",
+            // PREP-ERROR-LINE (pack-301): страницы /tests/preparation/[id] — экран отказа
+            // (одна строка ошибки вместо двух). Узкий glob: admin-страницы не входят.
+            "src/app/tests/**/__tests__/**/*.test.tsx",
             // TS-тесты воркера: логика маршрутов проверяется настоящим кодом,
             // `node --test` такие файлы не берёт (цепочка импортов без расширений).
             "workers/api/vitest/**/*.spec.ts",

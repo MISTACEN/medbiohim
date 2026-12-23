@@ -35,12 +35,18 @@ function PreparationInner() {
     return (
       <div className="mx-auto max-w-3xl space-y-4 p-6">
         <div className="rounded-xl border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-4 text-sm text-[var(--status-critical-fg)]">
-          <div className="font-semibold">Не удалось загрузить вопросы сессии.</div>
-          <div className="mt-1">
-            {page.error || (page.questions.length === 0
-              ? "Сессия создана, но API не вернул список вопросов."
-              : "Сохранённая позиция вопроса была вне диапазона.")}
-          </div>
+          {page.error ? (
+            <div className="font-semibold">{page.error}</div>
+          ) : (
+            <>
+              <div className="font-semibold">Не удалось загрузить вопросы сессии.</div>
+              <div className="mt-1">
+                {page.questions.length === 0
+                  ? "Сессия создана, но API не вернул список вопросов."
+                  : "Сохранённая позиция вопроса была вне диапазона."}
+              </div>
+            </>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {page.questions.length > 0 && (
