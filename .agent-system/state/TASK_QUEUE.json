@@ -4245,6 +4245,47 @@
    "title": "Банк книги 3.12 в seeds: answer null у 49/51 + selfCheck:true, а в прод-БД ответы есть (расхождение)",
    "kind": "content",
    "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-303",
+   "files": [
+    "seeds/content/portals/mc-chem-book-3-12.json",
+    "seeds/content/knowledge/chemistry/portal-2.json",
+    "seeds/content/knowledge/chemistry/portal-3.json",
+    "seeds/content/knowledge/manifest.json"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "координатор 23.12",
+   "attempts": 0,
+   "notes": "pack-303 18962b79: seeds/content/portals/mc-chem-book-3-12.json — id49 answer «содержит ядро пиридина» (answer_source otvety.md:469, ключ 2; подтверждено methodichka-2026-12-14.json), id51 «пиррол и пиридин» (otvety.md:471 ключ 3; по химии спорно — pack-288), selfCheck false; answer:null → 0, count/len 35. ВЫВОД: банк chem-book-3-12 served из прод-БД (public.tests → test_questions → questions, source:'db' — workers/api/src/routes/tests/03-banks.ts:284, portalContent.ts:355 статический JSON не читает); в БД 12 вопросов (импорт 12-вопросного черновика data/chemistry/book/mc-chem-book-3-12.json), 23 id (21–37,41,43–45,52,53) в БД нет — не потеря, а неимпортированный остаток; seeds — источник для инструментов и индекса знаний. Индекс знаний пересобран координатором (portal-2/portal-3/manifest), knowledge_shards в прод переимпортированы (sha совпали). Остатки → CHEM-BOOK-312-BADANS (id42/47) и решение по 23 id"
+  },
+  {
+   "id": "QA-SELFCHECK-LIVE-2",
+   "title": "Живая QA прода после pack-301/302: одна строка отказа подготовки, банк самопроверок без «РЕШЕНИЯ»",
+   "kind": "qa",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-304",
+   "files": [
+    "docs/QA-SELFCHECK-LIVE-2-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "browser_vault вход",
+    "422 NO_GRADABLE_QUESTIONS control+exam",
+    "вопрос 30 = 52 знака",
+    "самопроверка 4 = 25 вопросов",
+    "регресс обычного теста 201"
+   ],
+   "source": "волна 38, координатор 23.12",
+   "attempts": 1,
+   "notes": "pack-304 934bb844: прод = d51820ad (x-medbiohim-build). ?mode=control и ?mode=exam на c750deea… → 422 NO_GRADABLE_QUESTIONS, на экране ОДНА строка текста про самопроверку, «Не удалось загрузить вопросы сессии.» в DOM 0; API ?mode=solution 30 вопросов, max text 255, №30 = 52 знака, «РЕШЕНИЕ ТИПОВЫХ» 0; самопроверка 4 (fcea1b5e…) — 25 вопросов, артефакта PC4-6#2 нет; обычный тест 77d9e553… в контроле 201, «КОНТРОЛЬНЫЙ», 1/10, варианты A–E. След: одна сессия подготовки 0a381784-d811-454a-8e75-c74908df82f4 (10 вопросов, in_progress, ответов 0). Скриншоты cache/scratch/pack-304/ (6 шт)"
+  },
+  {
+   "id": "CHEM-BOOK-312-BADANS",
+   "title": "Банк книги 3.12: ответы id 42 («изониазид» при вопросе о витамине PP) и id 47 («этанол» при вопросе о таутомерии) не соответствуют вопросу",
+   "kind": "content",
+   "priority": "P2",
    "status": "READY",
    "owner": null,
    "files": [
@@ -4252,9 +4293,9 @@
    ],
    "contract": "",
    "checks": [],
-   "source": "координатор 23.12",
+   "source": "pack-303 (чужой файл) 23.12",
    "attempts": 0,
-   "notes": "прод-БД (SELECT 23.12): portal_mc:chem-book-3-12:49 answer_status=known, answer «содержит ядро пиридина»; :51 known, «пиррол и пиридин». seeds: 49/51 answer:null, selfCheck:true → банк книги показывает «эталон не заполнен». Кроме того в БД только 12 строк portal_mc:chem-book-3-12 (13..15,38..40,42,46..49,51) из 35 в seeds — проверить, чем served банк (seeds JSON или БД). 51: ключ otvety.md:471 = «3» (пиррол и пиридин), по химии спорно (pack-288) — пометить в отчёте, не утверждать"
+   "notes": "pack-303: id42 «Противопеллагрическому витамину (витамин PP) соответствует структура …» варианты никотинамид/изониазид/пиридоксин/тиамин/рибофлавин — answer «изониазид» (book2-vision-page), ожидается «никотинамид» (витамин PP = никотинамид/никотиновая кислота); id47 «Лактим-лактамная и кето-енольная таутомерия характерны для…» варианты урацил/ацетон/этанол/уксусная/молочная — answer «этанол», ожидается «урацил». Сверить с книгой (tema-3-12.md, otvety.md:460-471) и поправить seeds + (если эта строка есть в прод-БД portal_mc:chem-book-3-12:42/47 — проверить SELECT) черновик SQL. Также pack-303: в seeds у 49/51 нет поля correct (появилось у соседей)"
   }
  ]
 }
