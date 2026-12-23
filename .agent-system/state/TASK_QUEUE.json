@@ -3245,14 +3245,14 @@
    "title": "Химия 3.4, 3.10–3.13 — добрать задания сборника (B-277 partial)",
    "kind": "content",
    "priority": "P2",
-   "status": "IN_PROGRESS",
-   "owner": "pack-282 (частично)",
+   "status": "DONE",
+   "owner": "pack-282 + координатор",
    "files": [],
    "contract": "",
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-282 7cc2e847: детский прогон (g2-lite) посчитал черновики data/chemistry/book (8/4/5/12/5) вместо банков сайта seeds/content/portals/mc-chem-book-3-* (3.4=54, 3.10=38, 3.11=30, 3.12=35 из них 2 без ответа, 3.13=45, все с ответами). Отчёт исправлен координатором; осталось: сверить 3.4 (54 vs 60 в книге) и 3.10 (38 vs 20 по плану 09.12 — план устарел), список manual из data/chemistry/methodichki-2026-12-09/inventory.json, 2 пустых 3.12 | 23.12 00:55 pack-254 (через делегирование): 16 недостающих mcq/open (3.4 №41,42,55,59; 3.10 №32,48; 3.11 №10,18; 3.12 №27; 3.13 №27,43,47,55,57,58,59) в chem-part1 — черновик 20261222draft_chem_b277b_add.sql применён координатором: questions 9772→9788 (+16, source_key chem-part1-t3_*, created последние 20 мин). 67 match уже в dvgmu как type='matching' (не дублировали); 25 архивных chem-part1 не тронуты. docs/CHEM-B277B-2026-12-22.md"
+   "notes": "pack-282 7cc2e847: детский прогон (g2-lite) посчитал черновики data/chemistry/book (8/4/5/12/5) вместо банков сайта seeds/content/portals/mc-chem-book-3-* (3.4=54, 3.10=38, 3.11=30, 3.12=35 из них 2 без ответа, 3.13=45, все с ответами). Отчёт исправлен координатором; осталось: сверить 3.4 (54 vs 60 в книге) и 3.10 (38 vs 20 по плану 09.12 — план устарел), список manual из data/chemistry/methodichki-2026-12-09/inventory.json, 2 пустых 3.12 | 23.12 00:55 pack-254 (через делегирование): 16 недостающих mcq/open (3.4 №41,42,55,59; 3.10 №32,48; 3.11 №10,18; 3.12 №27; 3.13 №27,43,47,55,57,58,59) в chem-part1 — черновик 20261222draft_chem_b277b_add.sql применён координатором: questions 9772→9788 (+16, source_key chem-part1-t3_*, created последние 20 мин). 67 match уже в dvgmu как type='matching' (не дублировали); 25 архивных chem-part1 не тронуты. docs/CHEM-B277B-2026-12-22.md | 23.12 23:25 координатор (SELECT прод-БД): «недобор» 3.4 (13 блоков) и 3.10 (24 блока) — это задания «Установите соответствие», они УЖЕ в прод-БД как type=matching, source_key dvgmu-2016-p1-3.4:* (13) и dvgmu-2016-p1-3.10:* (24), все is_published=true (всего matching 242; 3.4:9/11/13 — «…Основной продукт монохлорирования», 3.10:1 — «Структурная формула → Название кислоты»); добавлять их в банк книги = дубль. 3.12 id49/id51: в прод-БД ответы есть (portal_mc:chem-book-3-12:49 «содержит ядро пиридина», :51 «пиррол и пиридин», answer_status=known), в seeds банка — answer:null + selfCheck:true (расхождение → CHEM-BOOK-SEEDS-312). Числа «60»/«20» в docs/CHEM-B277-PLAN.md — устаревшие (pack-288: книга 3.4 = 67 блоков/80 номеров, 3.10 = 62/86). Задача закрыта"
   },
   {
    "id": "AUTH-REFRESH-RATELIMIT",
@@ -4178,6 +4178,83 @@
    "source": "волна 33-36, 23.12.2026 вечер",
    "attempts": 0,
    "notes": "23.12 21:35 pack-300 (58e8e5f7): begin(...,experienceOverride) + startExperience передаёт nextExperience; авто-старт deep-link из эффекта; attemptModeFromSearch + ?mode= в attempts и detail; planner.js strict+selected>0 → 422 NO_GRADABLE_QUESTIONS; остаток: page.tsx:38 статический заголовок «Не удалось загрузить вопросы сессии.» + error (вне allowlist); задеплоить фронт 58e8e5f7"
+  },
+  {
+   "id": "PREP-ERROR-LINE-1",
+   "title": "Экран отказа подготовки: одна строка ошибки вместо двух (заголовок + page.error)",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-301",
+   "files": [
+    "src/app/tests/preparation/[id]/page.tsx",
+    "src/app/tests/preparation/[id]/__tests__/error-line.test.tsx",
+    "vitest.config.mts"
+   ],
+   "contract": "",
+   "checks": [
+    "vitest src/app/tests 3/3",
+    "tsc 0",
+    "fitness 6/6",
+    "portal-content 11/11"
+   ],
+   "source": "QA pack-299 п.4c / SELF-CHECK-UI-MODE остаток 1",
+   "attempts": 1,
+   "notes": "pack-301 a2d536a0: page.tsx:38-49 — при непустом page.error показывается только он (font-semibold), статический заголовок и подстановка — только при пустом; тест error-line.test.tsx (3 кейса, RED подтверждён); витрина: src/app/tests/**/__tests__/**/*.test.tsx добавлен в dom.include vitest.config.mts:53-55 (раньше тесты страниц src/app не запускались — админ-страницы по-прежнему вне include); tsc 0, fitness 6/6, portal-content 11/11. Остаток: живой ре-скрин на проде после деплоя"
+  },
+  {
+   "id": "SELFCHECK-TEXT-CLEAN-1",
+   "title": "Self-check физхимии: 6 вопросов с вклеенным «РЕШЕНИЕ ТИПОВЫХ ЗАДАЧ» — обрезка text + дубль PC4-6",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-302",
+   "files": [
+    "seeds/content/portals/mc-physchem-selfcheck-1..4.json",
+    "database/migrations/20261223draft_selfcheck_text_cleanup.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "portal-content 11/11",
+    "fitness 6/6",
+    "pglast 11 statements ok",
+    "PREFLIGHT/POSTFLIGHT 6/6"
+   ],
+   "source": "QA pack-299 п.6 / координатор 23.12",
+   "attempts": 1,
+   "notes": "pack-302 b5e591b3 + применено координатором: PC1-30 11564→52, PC2-15 14214→104, PC3-30 9548→169, PC3-136 26192→289 (маркер «Р е ш е н и е»), PC4-25 2571→123 — тексты = сами вопросы; portal_mc:physchem-selfcheck-4:PC4-6#2 (18509 знаков решения) снят с публикации и в архив (is_published=false, archived_at=now()); seeds: дубль PC4-6 удалён, count 26→25. Прод-БД после: банки 30/15/31/25 опубл.+1 архив/39, max len 213–330. SQL применён (md5_ok 6/6). Остаток: 4 чанка в seeds/content/knowledge/chemistry/portal-3.json (247, 272, 314, 372) содержат «РЕШЕНИЕ ТИПОВЫХ ЗАДАЧ» — SELFCHECK-KNOWLEDGE-CHUNKS; перестроить поисковый корпус тьютора"
+  },
+  {
+   "id": "SELFCHECK-KNOWLEDGE-CHUNKS",
+   "title": "Знания тьютора: 4 чанка portal-3.json с вклеенным решением самопроверки физхимии — очистить и переиндексировать",
+   "kind": "content",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "seeds/content/knowledge/chemistry/portal-3.json"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "pack-302 чужой файл 23.12",
+   "attempts": 0,
+   "notes": "pack-302: seeds/content/knowledge/chemistry/portal-3.json — чанки 247, 272, 314, 372 (qa:chemistry/mc-physchem-selfcheck-{1..4}:PC…) содержат «Вопрос для самопроверки: … РЕШЕНИЕ ТИПОВЫХ ЗАДАЧ …» (1012–1192 знака, 4 из 591). Вопросы в БД/seeds уже обрезаны (SELFCHECK-TEXT-CLEAN-1); здесь — пересобрать чанки из обрезанных банков (tools/knowledge? см. import_knowledge_db.mjs и сборку индекса) и переимпортировать knowledge_shards"
+  },
+  {
+   "id": "CHEM-BOOK-SEEDS-312",
+   "title": "Банк книги 3.12 в seeds: answer null у 49/51 + selfCheck:true, а в прод-БД ответы есть (расхождение)",
+   "kind": "content",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "seeds/content/portals/mc-chem-book-3-12.json"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "координатор 23.12",
+   "attempts": 0,
+   "notes": "прод-БД (SELECT 23.12): portal_mc:chem-book-3-12:49 answer_status=known, answer «содержит ядро пиридина»; :51 known, «пиррол и пиридин». seeds: 49/51 answer:null, selfCheck:true → банк книги показывает «эталон не заполнен». Кроме того в БД только 12 строк portal_mc:chem-book-3-12 (13..15,38..40,42,46..49,51) из 35 в seeds — проверить, чем served банк (seeds JSON или БД). 51: ключ otvety.md:471 = «3» (пиррол и пиридин), по химии спорно (pack-288) — пометить в отчёте, не утверждать"
   }
  ]
 }
