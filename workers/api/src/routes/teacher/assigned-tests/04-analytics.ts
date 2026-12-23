@@ -35,15 +35,23 @@ teacher.get("/test-assignments/:id/analytics", requireAuth, async (c) => {
       return error(c, rid, 403, "FORBIDDEN", "Аналитика доступна только для своих тестов или подключённых админом");
     }
 
+    // Аналитика — только по живым вопросам: архивные и неопубликованные
+    // студенты уже не получают, а в прод-БД сотни связей test_questions с
+    // архивными вопросами (в тесте histology-mbh:embryology — 62 из 129).
+    // Раньше такие строки попадали в аналитику с текстом вопроса и нулевым
+    // прогрессом. Фильтр в select + JS: PostgREST-фильтр по embedded-связи
+    // отрезал бы строки целиком и потребовал !inner, а тут поведение явное.
     const { data: links, error: linksError } = await service
       .from("test_questions")
-      .select("order_index,question:questions(id,text)")
+      .select("order_index,question:questions(id,text,is_published,archived_at)")
       .eq("test_id", testId)
       .order("order_index", { ascending: true });
     if (linksError) throw linksError;
     const questions = (links || [])
       .map((link: any) => (Array.isArray(link.question) ? link.question[0] : link.question))
-      .filter(Boolean);
+      .filter((question: any) => Boolean(question)
+        && question.is_published === true
+        && question.archived_at == null);
     if (!questions.length) {
       return c.json(ok({ test_title: testTitle, items: [] }, rid));
     }

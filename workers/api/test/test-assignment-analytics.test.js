@@ -39,3 +39,23 @@ test("аналитика не считает тренировку и берёт 
   const latestIndex = code.indexOf("const latest = new Map");
   assert.ok(orderIndex > -1 && latestIndex > orderIndex, "сортировка стоит до выбора последнего ответа");
 });
+
+test("аналитика показывает только живые вопросы: архивные и неопубликованные скрыты", async () => {
+  const code = await readFile(analyticsFile, "utf8");
+  assert.match(
+    code,
+    /question:questions\(id,text,is_published,archived_at\)/,
+    "выборка связей читает признаки публикации и архива",
+  );
+  assert.match(code, /question\.is_published === true/, "неопубликованный вопрос не попадает в аналитику");
+  assert.match(code, /question\.archived_at == null/, "архивный вопрос не попадает в аналитику");
+  const linksFrom = code.indexOf('.from("test_questions")');
+  const liveFilter = code.indexOf("question.archived_at == null");
+  const emptyCheck = code.indexOf("if (!questions.length)");
+  assert.ok(
+    linksFrom > -1 && liveFilter > linksFrom && liveFilter < emptyCheck,
+    "фильтр живых вопросов стоит до проверки пустого списка и до запроса результатов",
+  );
+  const idsLine = code.indexOf("const questionIds = questions.map");
+  assert.ok(liveFilter < idsLine, "questionIds строится уже по отфильтрованным вопросам");
+});
