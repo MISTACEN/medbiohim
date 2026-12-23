@@ -40,6 +40,18 @@ export type TestMeta = {
 
 export type AttemptRunnerController = ReturnType<typeof useAttemptRunner>;
 
+/**
+ * SELF-CHECK-UI-MODE: «Попытка» (`/tests/attempt/<id>`, «Контролируемое
+ * тестирование») — это контроль. Без `mode` в запросе сервер не применяет
+ * строгую политику (`isStrictMode("")` = false): тест из одних самопроверок
+ * создавал попытку и отдавал студенту все вопросы без эталона. `?mode=exam` в
+ * ссылке — экзамен; всё остальное (и отсутствие параметра) — контроль.
+ */
+export function attemptModeFromSearch(search: string): "control" | "exam" {
+  const raw = new URLSearchParams(search).get("mode");
+  return raw === "exam" ? "exam" : "control";
+}
+
 export function useAttemptRunner(testId: string) {
   const { user } = useAuth();
   const [attemptId, setAttemptId] = useState("");
@@ -69,8 +81,12 @@ export function useAttemptRunner(testId: string) {
     const controller = new AbortController();
     void (async () => {
       try {
-        // 1) Запуск попытки (RPC создаёт snapshot и возвращает attempt)
-        const start = await api<any>(endpoints.tests.attemptStart(testId), { method: "POST", body: JSON.stringify(user?.groupId ? { group_id: user.groupId } : {}) });
+        // 1) Запуск попытки (RPC создаёт snapshot и возвращает attempt).
+        // SELF-CHECK-UI-MODE: mode обязателен — без него строгий guard
+        // (`NO_GRADABLE_QUESTIONS`) не срабатывает, и тест из одних
+        // самопроверок отдаёт студенту все вопросы под видом контроля.
+        const mode = attemptModeFromSearch(typeof window === "undefined" ? "" : window.location.search);
+        const start = await api<any>(`${endpoints.tests.attemptStart(testId)}?mode=${mode}`, { method: "POST", body: JSON.stringify(user?.groupId ? { group_id: user.groupId } : {}) });
         if (!start.ok) {
           // Попытка не создана. Раньше на любой сбой (истёкший дедлайн, 401, 5xx,
           // лимит) мы молча уходили в свободную тренировку — и студент думал, что
@@ -89,8 +105,10 @@ export function useAttemptRunner(testId: string) {
         }
         const attempt = start.data?.attempt;
         if (!attempt?.id) { setError("Попытка не создана"); setLoading(false); return; }
-        // 2) Вопросы теста через обычный GET (используется раннером подготовки)
-        const t = await api<any>(endpoints.tests.detail(testId));
+        // 2) Вопросы теста через обычный GET (используется раннером подготовки).
+        // Тот же mode: в контроле/экзамене чтение теста тоже отсекает вопросы
+        // без эталона, и список совпадает со снимком попытки.
+        const t = await api<any>(endpoints.tests.detail(testId, `mode=${mode}`));
         if (!t.ok) { setErrorCode(String(t.error?.code || "")); setError(describeApiError(t.error)); setLoading(false); return; }
         if (!controller.signal.aborted) {
           setAttemptId(attempt.id);

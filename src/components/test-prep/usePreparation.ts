@@ -98,7 +98,23 @@ export function usePreparation() {
           : "prepare"
   );
 
-  async function begin(m: PreparationMode, n?: number, count?: number | "all", scope?: "bank", only?: "wrong") {
+  /**
+   * `experienceOverride` — опыт, с которым стартует сессия. `setExperience` в
+   * том же такте не меняет значение в замыкании `begin`: без явного аргумента
+   * клик «Контрольный»/«Экзамен» отправлял старый `experience` («prepare» на
+   * свежей странице) и создавал подготовку с ярлыком контроля (SELF-CHECK-UI-MODE).
+   */
+  async function begin(
+    m: PreparationMode,
+    n?: number,
+    count?: number | "all",
+    scope?: "bank",
+    only?: "wrong",
+    experienceOverride?: Experience,
+  ) {
+    // Всё, что уходит на сервер и сверяется с его ответом, читает это значение,
+    // а не состояние `experience` (оно обновится только на следующем рендере).
+    const startExperienceValue = experienceOverride ?? experience;
     setMode(m);
     setLoading(true);
     setError("");
@@ -110,7 +126,7 @@ export function usePreparation() {
       : null;
     // У-818: `only` последним аргументом — сервер оставит только мои ошибки.
     const started = () => startPreparation(id, m, m === "count" ? (n ?? limit) : undefined, user?.groupId,
-      experience, m === "sequential" ? range : null, count, scope, topicKeys, undefined, only);
+      startExperienceValue, m === "sequential" ? range : null, count, scope, topicKeys, undefined, only);
     let s = await started();
     // B-023: у студента уже есть незавершённая сессия в другом режиме (например,
     // «подготовка», а он открыл контрольную). Раньше сервер молча отдавал её и
@@ -118,7 +134,7 @@ export function usePreparation() {
     // сам переключится на её mode/experience: прогресс не теряется, режим не
     // подменяется незаметно.
     if (!s.ok && s.error?.code === "SESSION_MODE_CONFLICT") {
-      s = await startPreparation(id, m, m === "count" ? (n ?? limit) : undefined, user?.groupId, experience,
+      s = await startPreparation(id, m, m === "count" ? (n ?? limit) : undefined, user?.groupId, startExperienceValue,
         m === "sequential" ? range : null,
         count, scope, topicKeys,
         { resumeExisting: true },
@@ -142,7 +158,7 @@ export function usePreparation() {
         setMode((prev) => (prev === resumedMode ? prev : resumedMode));
       }
       const resumedExperience = d.data.session?.experience;
-      if (["prepare", "solve", "exam", "control"].includes(resumedExperience) && resumedExperience !== experience) {
+      if (["prepare", "solve", "exam", "control"].includes(resumedExperience) && resumedExperience !== startExperienceValue) {
         setExperience(resumedExperience);
       }
       const loadedQuestions: PreparationQuestion[] = Array.isArray(d.data.questions) ? d.data.questions : [];
@@ -199,22 +215,25 @@ export function usePreparation() {
     const wantsBankScope = (search.get("scope") || "").trim().toLowerCase() === "bank";
     const n = Math.max(1, Number(search.get("count") || limit));
     if (!wantsFullPass && !wantsBankScope) setLimit(n);
-    setExperience(
-      requested === "exam"
-        ? "exam"
-        : requested === "control"
-          ? "control"
-          : requested === "solve"
-            ? "solve"
-            : "prepare",
-    );
+    const nextExperience: Experience = requested === "exam"
+      ? "exam"
+      : requested === "control"
+        ? "control"
+        : requested === "solve"
+          ? "solve"
+          : "prepare";
+    setExperience(nextExperience);
     // count=all уходит и в режим (старый сервер отдаёт весь банк по mode=full),
     // и в `count` (новый сервер упорядочивает вопросы по темам и считает groups).
+    // Опыт передаём явно: `setExperience` выше в этом же такте ещё не меняет
+    // значение `experience` в замыкании `begin`.
     void begin(
       flow === "sequential" ? "sequential" : wantsFullPass || wantsBankScope ? "full" : "count",
       flow === "sequential" || wantsFullPass || wantsBankScope ? undefined : n,
       wantsFullPass || wantsBankScope ? "all" : undefined,
       wantsBankScope ? "bank" : undefined,
+      undefined,
+      nextExperience,
     );
     // The URL is the only trigger for auto-start; `begin` is intentionally not a dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -441,7 +460,11 @@ export function usePreparation() {
 
   function startExperience(nextExperience: Experience, startMode: PreparationMode = "count", only?: "wrong") {
     setExperience(nextExperience);
-    void begin(startMode, startMode === "count" ? limit : undefined, undefined, undefined, only);
+    // SELF-CHECK-UI-MODE: опыт уходит в запрос явным аргументом — `setExperience`
+    // в этом же такте оставляет в замыкании `begin` старый `experience`
+    // («prepare» на свежей странице), и «Контрольный»/«Экзамен» создавали
+    // сессию подготовки, рисуя шапку контроля.
+    void begin(startMode, startMode === "count" ? limit : undefined, undefined, undefined, only, nextExperience);
   }
 
   function toggleOption(item: { id: string; options?: unknown }, isMulti: boolean, key: string) {

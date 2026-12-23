@@ -782,6 +782,12 @@ function verdictRevealed(session) {
  */
 const STRICT_EXPERIENCES = new Set(["control", "exam"]);
 const NO_ANSWER_STATUSES = new Set(["missing", "self_check"]);
+// SELF-CHECK-UI-MODE: коды и текст для строгого опыта, когда после отсева
+// вопросов без эталона не осталось ни одного оцениваемого. Дублирует
+// `workers/api/src/routes/tests/answer-status.ts` (NO_GRADABLE_QUESTIONS /
+// SELF_CHECK_ONLY_MESSAGE), чтобы подготовка отвечала так же, как старт попытки.
+const NO_GRADABLE_QUESTIONS = "NO_GRADABLE_QUESTIONS";
+const SELF_CHECK_ONLY_MESSAGE = "Тест состоит только из вопросов-самопроверок — откройте его в режиме решения";
 
 /** Нормализованный статус «без эталона» (`missing` / `self_check`) либо "". */
 function noAnswerStatus(question) {
@@ -1264,6 +1270,13 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     const strictMode = STRICT_EXPERIENCES.has(requestedExperience);
     const usable = strictMode ? selected.filter((row) => !noAnswerStatus(questionById.get(row.id))) : selected;
     if (!usable.length) {
+      // SELF-CHECK-UI-MODE: в контроле/экзамене отсев вопросов без эталона
+      // (`self_check`/`missing`) оставил пустую выборку — это тест из одних
+      // самопроверок. Отвечаем кодом и текстом воркера (NO_GRADABLE_QUESTIONS),
+      // а не «в тесте нет вопросов с эталоном»: студенту ясно, что делать.
+      if (strictMode && selected.length > 0) {
+        return fail(422, NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE);
+      }
       return fail(422, "NO_QUESTIONS", strictMode
         ? "В тесте нет вопросов с эталоном"
         : "В тесте нет доступных опубликованных вопросов");

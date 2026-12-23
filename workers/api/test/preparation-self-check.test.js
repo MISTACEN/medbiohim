@@ -256,13 +256,29 @@ test("pack-284: control/exam — self_check и missing не попадают в 
   }
 });
 
-test("pack-284: control — если в тесте только self_check/missing, старт отвечает 422 NO_QUESTIONS", async () => {
+test("pack-284/SELF-CHECK-UI-MODE: control/exam — если в тесте только self_check/missing, старт отвечает 422 NO_GRADABLE_QUESTIONS", async () => {
   const onlyNoAnswer = QUESTIONS.filter((row) => row.id !== Q_KNOWN);
-  const { fetcher } = makeFetcher(onlyNoAnswer);
-  const result = await start(fetcher, "control", 3);
-  assert.equal(result.ok, false, JSON.stringify(result));
-  assert.equal(result.status, 422);
-  assert.equal(result.code, "NO_QUESTIONS");
+  for (const experience of ["control", "exam"]) {
+    const { fetcher, state } = makeFetcher(onlyNoAnswer);
+    const result = await start(fetcher, experience, 3);
+    assert.equal(result.ok, false, `${experience}: ` + JSON.stringify(result));
+    assert.equal(result.status, 422, experience);
+    // Тот же код и текст, что у старта попытки (answer-status.ts), а не
+    // «в тесте нет вопросов с эталоном»: студенту ясно, что тест — самопроверка.
+    assert.equal(result.code, "NO_GRADABLE_QUESTIONS", experience);
+    assert.match(String(result.message), /самопровер/i, `${experience}: ${result.message}`);
+    assert.equal(state.sessions.length, 0, `${experience}: сессия не создаётся`);
+  }
+});
+
+test("pack-284/SELF-CHECK-UI-MODE: prepare/solve — тест из одних самопроверок стартует как раньше", async () => {
+  const onlyNoAnswer = QUESTIONS.filter((row) => row.id !== Q_KNOWN);
+  for (const experience of ["prepare", "solve"]) {
+    const { fetcher } = makeFetcher(onlyNoAnswer);
+    const result = await start(fetcher, experience, 3);
+    assert.equal(result.ok, true, `${experience}: ` + JSON.stringify(result));
+    assert.deepEqual([...result.data.question_ids].sort(), [Q_SELF, Q_MISSING].sort(), experience);
+  }
 });
 
 test("pack-284: prepare — выборка не изменилась (все три вопроса остаются)", async () => {
