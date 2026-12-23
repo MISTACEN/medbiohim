@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10298,
     "shards": 41,
-    "bytes": 14949380,
+    "bytes": 14949384,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 654,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4837,
-      "chars": 3175241
+      "chars": 3175245
     },
     {
       "corpus": "material",
@@ -596,8 +596,8 @@
       "bytes": 14766
     },
     "seeds/content/portals/mc-chem-book-3-12.json": {
-      "sha256": "e7472107693f2855a2e913406b405061c88546ee0380bf93f5d9188b3647fade",
-      "bytes": 17105
+      "sha256": "d984306ba4470267d99b0fd62c219f3f935a790f3ce38f81bddf72b364851b8d",
+      "bytes": 17424
     },
     "seeds/content/portals/mc-chem-book-3-13.json": {
       "sha256": "7df227af3fda505b042cc691549cd2018109fbd785d528dab8440655663d2479",
@@ -652,8 +652,8 @@
       "bytes": 5610
     },
     "seeds/content/portals/mc-chemistry-organic-part2-geterocikly.json": {
-      "sha256": "391b04657e58e6bf3e9c62ecea908c7b35a182c08833dafe4cae3fba4602e8ac",
-      "bytes": 23918
+      "sha256": "d8e2a774966abc92485dfdfdca3efa4f94f695a1899e51d4f54244fd902e7ac0",
+      "bytes": 24051
     },
     "seeds/content/portals/mc-chemistry-organic-part2-geterofunkcionalnye.json": {
       "sha256": "e442b54efc311aadefe0feb387dd4008b648f827e410515ca8321878562b9b3b",
@@ -950,7 +950,7 @@
     },
     "chemistry": {
       "chunks": 2442,
-      "bytes": 3238193,
+      "bytes": 3238197,
       "shards": [
         {
           "id": "lectures",
@@ -984,7 +984,7 @@
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 498799,
+          "bytes": 498803,
           "chunks": 530
         },
         {

@@ -138,11 +138,11 @@
         "тиамин",
         "рибофлавин"
       ],
-      "answer": "изониазид",
+      "answer": "никотинамид",
       "selfCheck": false,
       "page": 147,
-      "answer_source": "book2-vision-page",
-      "correct": 1
+      "answer_source": "fix 24.12: витамин PP = никотинамид (ключ книги 2 перевёрнут: в скане варианты-картинки; pack-303/305)",
+      "correct": 0
     },
     {
       "id": 46,
@@ -172,11 +172,11 @@
         "уксусная кислота",
         "молочная кислота"
       ],
-      "answer": "этанол",
+      "answer": "урацил",
       "selfCheck": false,
       "page": 147,
-      "answer_source": "book2-vision-page",
-      "correct": 2
+      "answer_source": "fix 24.12: лактим-лактамная таутомерия — урацил (ключ книги 3 перевёрнут: в скане варианты-картинки; pack-303/305)",
+      "correct": 0
     },
     {
       "id": 48,
