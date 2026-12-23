@@ -113,3 +113,24 @@
 - Чужие незакоммиченные файлы второго координатора: `database/migrations/20261222draft_exam_answers_chem_sources2.sql` (pack-258), `scratch/` в корне репо — не трогал.
 - Vault: `06 Аудиты/Волна 32 — итог цикла 22.12.2026.md`, `03 Контент/Банки и билеты/Эталоны exam_questions химии — 52 (22.12.2026).md`, ссылки в картах блоков; `basic-memory` CLI не запустился (ImportError pydantic_core), `sync_counts.py` в vault не найден.
 
+
+## Волна 33–34 (23.12.2026, 18:45–22:15) — вечерний цикл
+
+- **pack-284 (SELF-CHECK-STATUS) `51dc89e7`**: `answer-status.ts` — `NO_ANSWER_STATUSES = {'missing','self_check'}` (в control/exam не попадают, в solution пометка своим статусом); `portalContent.ts:292` ловит self_check; миграция `20261223draft_b109_self_check_score.sql` **применена** в прод-БД (`medbiohim_finish_test_attempt`: `NOT IN ('missing','self_check')` ×2, сверено с live-телом 6562 б). Тесты: воркер 14/14, tsc 0, fitness 6/6, vitest 9/9.
+- **Волна 33 (10 брифов, 7 маршрутов, 0 мёртвых)**: 7 completed, 3 упали на 429 (standard/inkling, or2-flint, munito-ds) → перевыпущены на tokenrouter, все 3 completed.
+  - pack-285 (Q-CHEM-MISSING): 280 → **278 принято** (253 `mc-chem-archive` II-N — сверка координатора 253/253: 143 exact + 110 archive⊂db; 25 из otvety.md/карточек, выборочно 3/3), 2 report (служебные заметки). **Применено: chem questions 280→2.**
+  - pack-289 (Q-HIST-MISSING): 165 → 20 принято (citologiya-embriologiya 15, db 4, anat 1), 8 откл., 3 report, 134 нет источника. **Применено: hist questions 165→145.**
+  - pack-286 (EXAM-CHEM-RESIDUE): 76 → принять 7 / откл. 12 / report 41 / нет источника 16. **Применено: exam chem 76→69.**
+  - pack-287 (HIST-EXAM-VERDICT): 150 → 0 exact, 14 replace-source (ответ близнеца с оговорками), 136 candidate-lecture (конспекты `h24-corpus`, не эталон).
+  - pack-290/291/292: physio 19 → 0; minor 12 → 0 (+1 report); other-residue 21 → 0 (+3 report). Хвосты совпадают с пустыми пунктами банков.
+  - pack-288 (B-277B): книга 3.4 blocks 67/numbers 80 (в банке 54), 3.10 62/86 (38), 3.11 36/44 (30), 3.12 45/55 (35; пустые 49,51 — ответы найдены: «содержит ядро пиридина», ключ 3), 3.13 56/68 (45). Числа 60/20 в плане 09.12 устарели.
+  - **Итог прод-БД 23.12 20:00:** questions missing **476→178** (hist 145, physio 19, physics 7, history 3, chem 2, БАВ 1, inorg 1) + self_check 141; exam missing **247→240** (hist 150, chem 69, physio 10, physics 7, history 3, inorg 1).
+  - Коммит `1e6621be`.
+- **Волна 34 (3 пака, tokenrouter) `d78c2b27`** — по аудиту pack-293 (29 ok / 8 needs-fix / 8 question):
+  - pack-295: `planner.js` — `NO_ANSWER_STATUSES`/`noAnswerStatus()` (:784-790), фильтр control/exam (:1262), `answer_status` в выдаче (:1517-1521), финиш без безэталонных в total/percent/topic.total (:1675-1693); +6 тестов `preparation-self-check`.
+  - pack-296: `06-retest.ts:174-191`, `07-review.ts:83-93,140` — оцениваемые отдельно от «слабых»/знаменателя; миграция `20261223draft_b109_retest_self_check.sql` **применена** (live-тело совпало с 20261205120000_test_retest.sql); `shared.ts:7-8` BANK_QUESTION_COLUMNS не отдаёт answer_status → `loadAnswerStatuses`.
+  - pack-297: `04-attempts.ts:116-122` preflight → **422 NO_GRADABLE_QUESTIONS** до RPC, :133-143 второй рубеж; `answer-status.ts:115-159` добавления; `tools/chem/fix-745.sql:13` не переводит self_check→missing; +10 тестов.
+  - **Гейты:** workers 1503/1503 + tsc 0; integrations/cloudflare-api 412/412; architecture-fitness 6/6; корневой tsc 0.
+- **Остаток self_check (аудит):** `03-banks.ts:272` (GET /tests/:id?mode=control) всё ещё 200 с `questions: []`; `current_index` в `patchFull` = число оцениваемых (решение); фронт `CODE_TEXT` без NO_GRADABLE_QUESTIONS; состоявшиеся до фикса попытки с self_check в знаменателе не пересчитывались (0 попыток с self_check в прод на 18:45).
+- **Провайдеры 23.12:** tokenrouter ×2 — ок (13 детей, 0 сбоев, ночью был 13-часовой подвис 5 детей); munito-41/munito-glm — ок по 1 ребёнку; or2-flint, g2-lite — ок; **429 днём:** standard/inkling, munito-ds, or2-flint (free-models-per-day), cloudflare (bulk/lite/cf-mistral), tokenharbor ×2, munito alt 404.
+- **Vault:** `06 Аудиты/Волна 33-34 — итог цикла 23.12.2026.md`.

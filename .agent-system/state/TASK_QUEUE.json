@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -3151,7 +3151,7 @@
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report | 22.12 23:58 pack-280: EXAM-BATCH6 применён (9 эталонов; пустых 256, chem 81). Итого после волны 32: пустых exam 317→256 (chem 142→81). Осталось: hist 127 (pack-258 второго координатора — черновик), questions chem 253 missing + 141 self_check, 22 chem без источника, 12 report chem, 21 report batch6 | 23.12 00:55 pack-258 (через делегирование): черновик 20261222draft_exam_answers_chem_sources2.sql применён координатором — 9 эталонов (5 chem: 89c3389f, 2a32ffa9, 5841189a, 3d3f0a01, 24e275db; 4 hist: 1b7dc66f, d3129dce, e28cdde0, 463ce1c6), пустых 256→247, chem 81→76, hist 154→150. Осталось (по отчёту): chem 14 reject + 17 report + 20 без источника (18 legacy-физхимия); hist 11 неполных + 139 без источника (19 «Препарат:»). docs/EXAM-ANSWERS-CHEM-SOURCES2-2026-12-22.md"
+   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report | 22.12 23:58 pack-280: EXAM-BATCH6 применён (9 эталонов; пустых 256, chem 81). Итого после волны 32: пустых exam 317→256 (chem 142→81). Осталось: hist 127 (pack-258 второго координатора — черновик), questions chem 253 missing + 141 self_check, 22 chem без источника, 12 report chem, 21 report batch6 | 23.12 00:55 pack-258 (через делегирование): черновик 20261222draft_exam_answers_chem_sources2.sql применён координатором — 9 эталонов (5 chem: 89c3389f, 2a32ffa9, 5841189a, 3d3f0a01, 24e275db; 4 hist: 1b7dc66f, d3129dce, e28cdde0, 463ce1c6), пустых 256→247, chem 81→76, hist 154→150. Осталось (по отчёту): chem 14 reject + 17 report + 20 без источника (18 legacy-физхимия); hist 11 неполных + 139 без источника (19 «Препарат:»). docs/EXAM-ANSWERS-CHEM-SOURCES2-2026-12-22.md | 23.12 вечер (волна 33): применено в прод 305 эталонов — questions chem 280→2 (pack-285), questions hist 165→145 (pack-289), exam chem 76→69 (pack-286); questions осталось 178 (hist 145, physio 19, physics 7, history 3, chem 2, БАВ 1, inorg 1), exam 240 (hist 150, chem 69, physio 10, physics 7, history 3, inorg 1). Вердикты: physio 0/19, minor 0/12, other-residue 0/21, hist exam 0 exact/14 replace-source/136 candidate-lecture — остаток BLOCKED (нужен автор/источник кафедры)"
   },
   {
    "id": "CAMPAIGN-99-CONNECT",
@@ -3833,6 +3833,283 @@
    "source": "pack-265 (волна 29)",
    "attempts": 0,
    "notes": "guardVersion подключён в PATCH my-lectures/my-questions/card-packs (каркас из 60726fda + карта-пак); version-conflict 11/11, card-packs+user-content-subject+contracts 44/44, tsc 0"
+  },
+  {
+   "id": "SELF-CHECK-STATUS",
+   "title": "self_check (141 физхимия, 5 тестов) не исключается из control/exam и из знаменателя оценки попытки",
+   "kind": "bugfix",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-284 (волна 33)",
+   "files": [
+    "workers/api/src/routes/tests/answer-status.ts",
+    "workers/api/test/tests-answer-status.test.js",
+    "database/migrations/20261223draft_b109_self_check_score.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "workers/api node --test tests-answer-status",
+    "tsc",
+    "architecture-fitness"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД: questions self_check 141, tests 5)",
+   "attempts": 0,
+   "notes": "23.12 18:45 pack-284 (координатор): политика NO_ANSWER_STATUSES (missing+self_check) в answer-status.ts, 14/14 тестов воркера, tsc 0, architecture-fitness 6/6; миграция 20261223draft_b109_self_check_score.sql применена в прод-БД (prosrc: 2× NOT IN ('missing','self_check'), старого условия нет); portalContent.ts:292 тоже ловит self_check; legacy-mc-self-check+portal-mc-content 9/9"
+  },
+  {
+   "id": "Q-CHEM-MISSING",
+   "title": "questions химия: 281 вопрос answer_status='missing' — поиск эталонов в источниках репо",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-285 (волна 33, перевыпуск)",
+   "files": [
+    "docs/QUESTION-ANSWERS-CHEM-2026-12-23.md",
+    "database/migrations/20261223draft_question_answers_chem.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "снимок scratch/cycle33/questions-empty.json",
+    "pglast draft"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД)",
+   "attempts": 0,
+   "notes": "23.12 04:44 ребёнок волны 33 завис на tokenrouter (interrupted 17:52, файла нет) — перевыпуск волной 34 | 23.12 19:55 pack-285: 278 эталонов приняты (253 archive II-N сверено координатором 253/253: 143 exact + 110 archive⊂db; 25 из otvety.md/карточек — выборочно 3/3), 2 report (служебные заметки). Применено в прод: questions missing 476→198 (chem 280→2); 141 self_check не тронуты"
+  },
+  {
+   "id": "EXAM-CHEM-RESIDUE",
+   "title": "exam_questions химия: остаток 76 пустых эталонов (report/нет источника) — глубокий добор по смыслу",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-286 (волна 33, перевыпуск)",
+   "files": [
+    "docs/EXAM-ANSWERS-CHEM-RESIDUE-2026-12-23.md",
+    "database/migrations/20261223draft_exam_answers_chem_residue.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "снимок scratch/cycle33/exam-empty.json",
+    "сверка id с прошлыми вердиктами"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД 247 пустых, chem 76)",
+   "attempts": 0,
+   "notes": "23.12 04:44 ребёнок волны 33 завис на tokenrouter (interrupted 17:52, файла нет) — перевыпуск волной 34 | 23.12 19:50 pack-286: 76 разобраны (принять 7 / отклонить 12 / report 41 / нет источника 16); 7 применены в прод: exam chem 76→69; остаток 69 (41 report + 16 нет источника + 12 отклонено) — BLOCKED (нужен источник кафедры/автор)"
+  },
+  {
+   "id": "HIST-EXAM-VERDICT",
+   "title": "exam_questions гистология: 150 пустых эталонов — вердикт по источникам (корпус h24 «Ответ не опубликован», лекции, банки)",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-287 (волна 33, перевыпуск)",
+   "files": [
+    "docs/EXAM-ANSWERS-HIST-VERDICT-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "снимок scratch/cycle33/exam-empty.json",
+    "нормализованное сравнение autojunk=False"
+   ],
+   "source": "координатор 23.12",
+   "attempts": 0,
+   "notes": "23.12 04:44 ребёнок волны 33 завис на tokenrouter (interrupted 17:52, файла нет) — перевыпуск волной 34 | 23.12 19:20 pack-287: 150 hist — 0 exact, 14 replace-source (близнецы с ответом, но с оговоркой), 136 candidate-lecture (конспекты .tmp/h24-corpus, не эталон). Вывод: 136 — авторская работа; 14 — решение владельца (принимать ли ответ близнеца)"
+  },
+  {
+   "id": "B-277B-CHECK",
+   "title": "Химия 3.4/3.10–3.13: сверка банков сайта с книгой (54 vs 60, 38 vs 20), manual-список, 2 пустых в 3.12",
+   "kind": "audit",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-288 (волна 33, перевыпуск)",
+   "files": [
+    "docs/CHEM-B277B-CHECK-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "seeds/content/portals/mc-chem-book-3-*.json счётчики"
+   ],
+   "source": "docs/CHEM-B277B-2026-12-22.md «что осталось»",
+   "attempts": 0,
+   "notes": "23.12 04:44 ребёнок волны 33 завис на tokenrouter (interrupted 17:52, файла нет) — перевыпуск волной 34 | 23.12 19:10 pack-288: сверка — книга 3.4 blocks 67/numbers 80 (в банке 54, нет 26 номеров/13 блоков), 3.10 62/86 (в банке 38, нет 48/24 блока), 3.11 36/44 (30), 3.12 45/55 (35, пустые 49,51 → ответы найдены: «содержит ядро пиридина» / ключ 3), 3.13 56/68 (45). «60» и «20» в плане 09.12 — устаревшие числа; match-блоки 13+24+8+10+12 лежат в data/chemistry/part1-collection-2026-11.json"
+  },
+  {
+   "id": "Q-HIST-MISSING",
+   "title": "questions гистология: 165 answer_status='missing' — поиск эталонов в источниках",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-289 (волна 33)",
+   "files": [
+    "docs/QUESTION-ANSWERS-HIST-2026-12-23.md",
+    "database/migrations/20261223draft_question_answers_hist.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "снимок scratch/cycle33/questions-empty.json"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД 18:45)",
+   "attempts": 0,
+   "notes": "23.12 19:50 pack-289: 165 → принять 20 (citologiya-embriologiya 15, db:questions 4, anat 1), отклонить 8, report 3, без источника 134. Применено в прод: hist questions 165→145. Все 165 is_published=false — публикацию не меняли"
+  },
+  {
+   "id": "Q-PHYSIO-MISSING",
+   "title": "questions физиология: 19 answer_status='missing' — поиск эталонов",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-290 (волна 33)",
+   "files": [
+    "docs/QUESTION-ANSWERS-PHYSIO-2026-12-23.md",
+    "database/migrations/20261223draft_question_answers_physio.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "снимок scratch/cycle33/questions-empty.json"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД 18:45)",
+   "attempts": 0,
+   "notes": "23.12 19:00 pack-290: 19 физиологии — принять 0, candidate-lecture 16 (конспекты лекций, не эталон), нет источника 3; SQL-черновик 0 UPDATE"
+  },
+  {
+   "id": "Q-OTHER-MISSING",
+   "title": "questions мелкие предметы: 12 missing (физика 7, история 3, неорганика 1, БАВ 1) — поиск эталонов",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-291 (волна 33)",
+   "files": [
+    "docs/QUESTION-ANSWERS-MINOR-2026-12-23.md",
+    "database/migrations/20261223draft_question_answers_minor.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "снимок scratch/cycle33/questions-empty.json"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД 18:45)",
+   "attempts": 0,
+   "notes": "23.12 21:10 pack-291 (перевыпуск, tokenrouter): 12 → принять 0, report 1 (история 1990-е, слайды), нет источника 11; хвост пустых ровно совпадает с хвостами банков физика/история/неорганика; SQL 0 UPDATE"
+  },
+  {
+   "id": "EXAM-OTHER-RESIDUE",
+   "title": "exam_questions не-химия: 21 пустой эталон (физиология 10, физика 7, история 3, неорганика 1)",
+   "kind": "content",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-292 (волна 33)",
+   "files": [
+    "docs/EXAM-ANSWERS-OTHER-RESIDUE-2026-12-23.md",
+    "database/migrations/20261223draft_exam_answers_other_residue.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "снимок scratch/cycle33/exam-empty.json"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД 18:45)",
+   "attempts": 0,
+   "notes": "23.12 21:05 pack-292 (перевыпуск, tokenrouter2): 21 → принять 0, report 3 (сенсорные 3223a102, f9980fe5 + история 5b4e0c12), нет источника 18; SQL 0 UPDATE. Отдельно 21d2ac61 — одиночный КВ покрывает вопрос целиком, но уже эталон строки 777271ae… → решение координатора"
+  },
+  {
+   "id": "SELF-CHECK-AUDIT",
+   "title": "Аудит: где в коде/SQL answer_status='missing' остался единственным статусом «без эталона» (self_check просачивается)",
+   "kind": "audit",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-293 (волна 33)",
+   "files": [
+    "docs/SELF-CHECK-STATUS-AUDIT-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "read-only"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД 18:45)",
+   "attempts": 0,
+   "notes": "23.12 21:15 pack-293 (перевыпуск, tokenrouter): docs/SELF-CHECK-STATUS-AUDIT-2026-12-23.md — 29 ok / 8 needs-fix / 8 question. Главное: прод-воркер preparation.ts берёт реализацию из integrations/cloudflare-api/src/planner.js:783 (isMissingAnswer только 'missing') → self_check занижает percent в подготовке; 06-retest.ts:171-176 тащит self_check в повтор; 07-review.ts:129 раздувает total; SQL medbiohim_start_retest_attempt (20261205120000_test_retest.sql:82-96); tools/chem/fix-745.sql:8-13 перезапишет self_check→missing"
+  },
+  {
+   "id": "SELF-CHECK-TESTS-UX",
+   "title": "5 тестов «Физическая химия · Самопроверка 1–5» (100% self_check): что теперь в control/exam — пустая выборка; варианты UX",
+   "kind": "audit",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-294 (волна 33)",
+   "files": [
+    "docs/SELF-CHECK-TESTS-UX-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "read-only"
+   ],
+   "source": "координатор 23.12 (снимок прод-БД 18:45)",
+   "attempts": 0,
+   "notes": "23.12 19:00 pack-294 (g2-lite, слабый отчёт — есть «вероятно»): API отдаёт попытку с questions: [] в control/exam для 5 самопроверочных тестов; нужен серверный guard и/или скрытие режимов в каталоге"
+  },
+  {
+   "id": "SELF-CHECK-FIX-PLANNER",
+   "title": "self_check в подготовке (planner.js): фильтр control/exam, пометка answer_status, total/percent без безэталонных",
+   "kind": "fix",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-295 (волна 34)",
+   "files": [
+    "integrations/cloudflare-api/src/planner.js",
+    "workers/api/test/preparation-self-check.test.js",
+    "docs/SELF-CHECK-FIX-PLANNER-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "workers 1503/1503",
+    "integratsions 412/412",
+    "architecture-fitness 6/6"
+   ],
+   "source": "аудит pack-293 (SELF-CHECK-STATUS-AUDIT)",
+   "attempts": 0,
+   "notes": "23.12 22:05 d78c2b27: NO_ANSWER_STATUSES+noAnswerStatus() planner.js:784-790; фильтр :1262; пометка :1517-1521; финиш :1675-1693; 6 новых тестов preparation-self-check 6/6; остаток: current_index = число оцениваемых (решение координатора), B6 продуктовое"
+  },
+  {
+   "id": "SELF-CHECK-FIX-RETEST",
+   "title": "ретест и разбор попытки: self_check/missing не «слабые» и не в знаменателе + миграция medbiohim_start_retest_attempt",
+   "kind": "fix",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-296 (волна 34)",
+   "files": [
+    "workers/api/src/routes/tests/06-retest.ts",
+    "workers/api/src/routes/tests/07-review.ts",
+    "workers/api/test/tests-selfcheck-retest-review.test.js",
+    "database/migrations/20261223draft_b109_retest_self_check.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "workers 1503/1503",
+    "миграция применена"
+   ],
+   "source": "аудит pack-293 (SELF-CHECK-STATUS-AUDIT)",
+   "attempts": 0,
+   "notes": "23.12 22:05 d78c2b27: 06-retest.ts:174-191 gradable; 07-review.ts:83-93,140 total по оцениваемым; миграция применена (prosrc NOT IN ('missing','self_check')); tests-selfcheck-retest-review 5+12 pass; BANK_QUESTION_COLUMNS shared.ts:7-8 не выбирает answer_status → loadAnswerStatuses"
+  },
+  {
+   "id": "SELF-CHECK-GUARD",
+   "title": "пустая выборка в control/exam (5 тестов «Самопроверка») → 422 NO_GRADABLE_QUESTIONS; сузить tools/chem/fix-745.sql",
+   "kind": "fix",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-297 (волна 34)",
+   "files": [
+    "workers/api/src/routes/tests/04-attempts.ts",
+    "workers/api/src/routes/tests/answer-status.ts",
+    "tools/chem/fix-745.sql",
+    "workers/api/test/tests-selfcheck-empty-attempt.test.js"
+   ],
+   "contract": "",
+   "checks": [
+    "workers 1503/1503",
+    "tsc 0"
+   ],
+   "source": "аудит pack-293 (SELF-CHECK-STATUS-AUDIT)",
+   "attempts": 0,
+   "notes": "23.12 22:05 d78c2b27: 04-attempts.ts:116-122 preflight (loadPublishedQuestionStatuses) → 422 NO_GRADABLE_QUESTIONS до RPC; :133-143 второй рубеж; answer-status.ts:115-159 добавления; fix-745.sql:13 not in (missing,self_check); 10 новых тестов; остаток: 03-banks.ts:272 всё ещё 200 с [] в GET"
   }
  ]
 }
