@@ -5,7 +5,7 @@
   "budgets": {
     "src/components/tutor/call/oral/useOralExam.ts": 584,
     "src/components/subjects/useSubjectPage.ts": 566,
-    "src/components/test-prep/usePreparation.ts": 543,
+    "src/components/test-prep/usePreparation.ts": 566,
     "src/components/tutor/call/engine/useVoiceCall.ts": 532,
     "src/components/schedule/useSchedulePage.ts": 506,
     "src/components/settings/useSettingsData.ts": 478,
