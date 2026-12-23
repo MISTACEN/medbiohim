@@ -207,6 +207,7 @@
         "способен к лактим-лактамной таутомерии"
       ],
       "answer": "содержит ядро пиридина",
+      "correct": 1,
       "selfCheck": false,
       "page": 147,
       "answer_source": "otvety.md:469 (ключ 2; подтверждено methodichka-2026-12-14.json)"
@@ -223,6 +224,7 @@
         "хинолин и изохинолин"
       ],
       "answer": "пиррол и пиридин",
+      "correct": 2,
       "selfCheck": false,
       "page": 149,
       "answer_source": "otvety.md:471 (ключ 3; по химии спорно — pack-288, docs/CHEM-B277B-CHECK-2026-12-23.md §5)"
