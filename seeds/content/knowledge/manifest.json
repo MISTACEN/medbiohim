@@ -3,12 +3,12 @@
   "generator": "tools/knowledge/build_index.mjs",
   "sourcesCount": 170,
   "stats": {
-    "chunks": 10297,
+    "chunks": 10298,
     "shards": 41,
-    "bytes": 14948233,
+    "bytes": 14949380,
     "lectures": 69,
     "colloquiumFiles": 7,
-    "duplicatesRemoved": 655,
+    "duplicatesRemoved": 654,
     "imagesReplacedByCaption": 285,
     "quizzesSkipped": 353,
     "longQuestionsSplit": 14,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4837,
-      "chars": 3174926
+      "chars": 3175241
     },
     {
       "corpus": "material",
@@ -596,8 +596,8 @@
       "bytes": 14766
     },
     "seeds/content/portals/mc-chem-book-3-12.json": {
-      "sha256": "7df726bd54c8555a35a8ae2d926b6012dede974a693ba3486f221e42ffa7adf1",
-      "bytes": 16751
+      "sha256": "f2814433c7c85e61953bc58a444bf069d4216f945fbaae58a09395ced78fe369",
+      "bytes": 17065
     },
     "seeds/content/portals/mc-chem-book-3-13.json": {
       "sha256": "7df227af3fda505b042cc691549cd2018109fbd785d528dab8440655663d2479",
@@ -949,8 +949,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2441,
-      "bytes": 3237046,
+      "chunks": 2442,
+      "bytes": 3238193,
       "shards": [
         {
           "id": "lectures",
@@ -984,15 +984,15 @@
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 498230,
+          "bytes": 498799,
           "chunks": 530
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 498559,
-          "chunks": 654
+          "bytes": 499137,
+          "chunks": 655
         }
       ]
     },

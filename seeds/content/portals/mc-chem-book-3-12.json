@@ -206,9 +206,10 @@
         "является производным пурина",
         "способен к лактим-лактамной таутомерии"
       ],
-      "answer": null,
-      "selfCheck": true,
-      "page": 147
+      "answer": "содержит ядро пиридина",
+      "selfCheck": false,
+      "page": 147,
+      "answer_source": "otvety.md:469 (ключ 2; подтверждено methodichka-2026-12-14.json)"
     },
     {
       "id": 51,
@@ -221,9 +222,10 @@
         "фуран и тиофен",
         "хинолин и изохинолин"
       ],
-      "answer": null,
-      "selfCheck": true,
-      "page": 149
+      "answer": "пиррол и пиридин",
+      "selfCheck": false,
+      "page": 149,
+      "answer_source": "otvety.md:471 (ключ 3; по химии спорно — pack-288, docs/CHEM-B277B-CHECK-2026-12-23.md §5)"
     },
     {
       "id": 21,
