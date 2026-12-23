@@ -3,7 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { callerRoles, canAdminister, requireTeachingCapability } from "../../lib/permissions";
 import { UUID, invalid, accessibleSubjectIds, recentAttemptTestIds, loadBankQuestionLinks } from "./shared";
 import { isMultiAnswerQuestion, mayRevealTestAnswers } from "./answer-reveal";
-import { applyAnswerStatusPolicy, normalizeAttemptMode } from "./answer-status";
+import { applyAnswerStatusPolicy, normalizeAttemptMode, isStrictMode, NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE } from "./answer-status";
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 import { createServiceClient } from "../../lib/supabase";
 
@@ -269,7 +269,18 @@ tests.get("/:id", requireAuth, async (c) => {
     // B-109: без эталона вопрос не оценивается — в контроле и экзамене его не
     // показываем вовсе, в решении оставляем с пометкой `answer_status: "missing"`.
     // Конверт ответа не меняем: его форма закреплена контрактным тестом.
+    const beforePolicy = questions.length;
     questions = await applyAnswerStatusPolicy(db, questions, mode);
+    // SELF-CHECK-GET-GUARD: тест из одних самопроверок в строгом режиме —
+    // тот же 422, что и на старте попытки (`04-attempts.ts:116-122`): пустой
+    // экран с `questions: []` студенту не отдаём, а отправляем его в режим
+    // решения. Тест без единого опубликованного вопроса (`beforePolicy === 0`)
+    // — не «одни самопроверки»: такая выдача прежняя (200, `questions: []`);
+    // пустой тест отдельно отвергает старт попытки (`NO_QUESTIONS`).
+    if (isStrictMode(mode) && beforePolicy > 0 && questions.length === 0) {
+      const { body, status } = fail(NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE, 422, rid);
+      return c.json(body, status as 422);
+    }
     return c.json(ok({ test, questions, source: "db", view: bankView ? "bank" : "test" }, rid));
   } catch {
     const { body, status } = fail("DB_UNAVAILABLE", "Тест недоступен", 503, rid);
