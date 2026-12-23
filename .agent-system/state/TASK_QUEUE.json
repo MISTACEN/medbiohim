@@ -4229,8 +4229,8 @@
    "title": "Знания тьютора: 4 чанка portal-3.json с вклеенным решением самопроверки физхимии — очистить и переиндексировать",
    "kind": "content",
    "priority": "P3",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "coordinator2 (сборка) + coordinator (импорт)",
    "files": [
     "seeds/content/knowledge/chemistry/portal-3.json"
    ],
@@ -4238,7 +4238,7 @@
    "checks": [],
    "source": "pack-302 чужой файл 23.12",
    "attempts": 0,
-   "notes": "pack-302: seeds/content/knowledge/chemistry/portal-3.json — чанки 247, 272, 314, 372 (qa:chemistry/mc-physchem-selfcheck-{1..4}:PC…) содержат «Вопрос для самопроверки: … РЕШЕНИЕ ТИПОВЫХ ЗАДАЧ …» (1012–1192 знака, 4 из 591). Вопросы в БД/seeds уже обрезаны (SELFCHECK-TEXT-CLEAN-1); здесь — пересобрать чанки из обрезанных банков (tools/knowledge? см. import_knowledge_db.mjs и сборку индекса) и переимпортировать knowledge_shards"
+   "notes": "индекс пересобран faaf3afd (coordinator2 23:25): chemistry/portal, portal-2, portal-3, biology/portal, manifest — 42 файла; координатор 23:40: `node tools/knowledge/import_knowledge_db.mjs --apply` → 42 строки knowledge_shards; проверка SELECT: sha chemistry/portal-3 43037449e085, portal-2 52bc37b1ca0d, portal b31592528bb7, biology/portal 5e2e4a2ebf84, manifest 7361a82d7d15; payload like '%РЕШЕНИЕ ТИПОВЫХ ЗАДАЧ%' → 0 строк (было 4 чанка). CI b7435001 красный на tools/knowledge/__tests__/idempotent (--check) — закрыто faaf3afd"
   },
   {
    "id": "CHEM-BOOK-SEEDS-312",
