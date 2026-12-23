@@ -5,12 +5,16 @@
  * эталона `answer_status = 'missing'`, а `20261207150000_b109_exclude_missing_from_score.sql`
  * убирает их из подсчёта попытки. Значит, в контроле и экзамене такой вопрос —
  * чистая потеря времени: он не идёт в зачёт, а студент на него отвечает.
+ * Второй статус без эталона — `self_check` (вопрос-самопроверка физхимии:
+ * эталона у него нет и не будет), поэтому политика одна на оба статуса
+ * (`NO_ANSWER_STATUSES`).
  *
  * Политика выдачи одна на все поверхности тестов:
- * - `control`, `exam` — вопросы с `answer_status = 'missing'` в выборку не
- *   попадают (`mode=control|exam`, у подготовки — `experience`);
- * - `solution` (клиентский алиас `solve`) — остаются, но с пометкой
- *   `answer_status: "missing"`, чтобы интерфейс не обещал проверку;
+ * - `control`, `exam` — вопросы с `answer_status` из `NO_ANSWER_STATUSES`
+ *   (`missing`, `self_check`) в выборку не попадают (`mode=control|exam`,
+ *   у подготовки — `experience`);
+ * - `solution` (клиентский алиас `solve`) — остаются, но со своей пометкой
+ *   `answer_status`, чтобы интерфейс не обещал проверку;
  * - режим не указан или это обычная подготовка — поведение прежнее.
  *
  * Неизвестное значение режима — это `null`: роут отвечает 422. Молча угадывать
@@ -19,6 +23,12 @@
  */
 
 export type AttemptMode = "" | "control" | "exam" | "solution";
+
+/**
+ * Статусы без эталона: оценивать вопрос нечем, в контроль/экзамен он не идёт
+ * (B-109). `missing` — дефект данных, `self_check` — вопрос-самопроверка.
+ */
+export const NO_ANSWER_STATUSES = new Set(["missing", "self_check"]);
 
 const STRICT_MODES = new Set<AttemptMode>(["control", "exam"]);
 const KNOWN_MODES: Record<string, AttemptMode> = {
@@ -42,7 +52,7 @@ export function isStrictMode(mode: AttemptMode): boolean {
 
 /** Пометка из БД/снимка. Без `answer_status` не гадаем по пустому эталону. */
 export function questionIsMissingAnswer(row: any): boolean {
-  return String(row?.answer_status ?? "").trim().toLowerCase() === "missing";
+  return NO_ANSWER_STATUSES.has(String(row?.answer_status ?? "").trim().toLowerCase());
 }
 
 const STATUS_CHUNK = 100;
@@ -76,7 +86,8 @@ export async function loadAnswerStatuses(db: any, ids: string[]): Promise<Map<st
 
 /**
  * Применяет политику к списку вопросов попытки. Возвращает новый массив:
- * вопросы без эталона отброшены в `control`/`exam` и помечены в `solution`.
+ * вопросы без эталона (`NO_ANSWER_STATUSES`) отброшены в `control`/`exam`
+ * и помечены своим статусом в `solution`.
  */
 export async function applyAnswerStatusPolicy(db: any, questions: unknown, mode: AttemptMode): Promise<any[]> {
   const list = Array.isArray(questions) ? (questions as any[]) : [];
@@ -84,6 +95,9 @@ export async function applyAnswerStatusPolicy(db: any, questions: unknown, mode:
   const statuses = await loadAnswerStatuses(db, list.map((question) => String(question?.id ?? "")));
   const statusOf = (question: any) =>
     String(statuses?.get(String(question?.id ?? "")) ?? question?.answer_status ?? "").trim().toLowerCase();
-  if (isStrictMode(mode)) return list.filter((question) => statusOf(question) !== "missing");
-  return list.map((question) => (statusOf(question) === "missing" ? { ...question, answer_status: "missing" } : question));
+  if (isStrictMode(mode)) return list.filter((question) => !NO_ANSWER_STATUSES.has(statusOf(question)));
+  return list.map((question) => {
+    const status = statusOf(question);
+    return NO_ANSWER_STATUSES.has(status) ? { ...question, answer_status: status } : question;
+  });
 }

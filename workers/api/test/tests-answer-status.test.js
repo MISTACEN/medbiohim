@@ -173,6 +173,8 @@ function question(id, opts) {
 const KNOWN_ID = "c2000000-0000-4000-8000-000000000001";
 const MISSING_ID = "c2000000-0000-4000-8000-000000000002";
 const KNOWN2_ID = "c2000000-0000-4000-8000-000000000003";
+// B-109: вопрос-самопроверка физхимии — эталона нет и не будет.
+const SELF_CHECK_ID = "c2000000-0000-4000-8000-000000000004";
 
 const QUESTIONS = [
   question(KNOWN_ID, { options: [option("Альфа", true), option("Бета", false)], answer: "Альфа" }),
@@ -180,6 +182,14 @@ const QUESTIONS = [
   question(MISSING_ID, { options: [option("Гамма", false), option("Дельта", false)], answer: "", answer_status: "missing" }),
   question(KNOWN2_ID, { options: [option("Эпсилон", true), option("Дзета", false)], answer: "Эпсилон" }),
 ];
+
+const SELF_CHECK_QUESTION = question(SELF_CHECK_ID, {
+  type: "open",
+  options: [],
+  answer: "",
+  answer_status: "self_check",
+});
+const SELF_CHECK_QUESTIONS = [...QUESTIONS, SELF_CHECK_QUESTION];
 
 const LINKS = QUESTIONS.map((row, index) => ({ test_id: TEST_ID, order_index: index, question: row }));
 
@@ -198,13 +208,14 @@ const TEST_ROW = {
   archived_at: null,
 };
 
-function stateWithAttemptRpc() {
+function stateWithAttemptRpc(questions = QUESTIONS) {
+  const links = questions.map((row, index) => ({ test_id: TEST_ID, order_index: index, question: row }));
   const rpc = async () => ({
     data: {
       ok: true,
       data: {
         attempt: { id: "a2000000-0000-4000-8000-000000000001", test_id: TEST_ID, user_id: USER.id, status: "in_progress" },
-        questions: QUESTIONS.map((row) => ({ id: row.id, text: row.text, answer: row.answer, options: row.options })),
+        questions: questions.map((row) => ({ id: row.id, text: row.text, answer: row.answer, options: row.options })),
       },
     },
     error: null,
@@ -212,8 +223,8 @@ function stateWithAttemptRpc() {
   return makeDb(
     {
       tests: { rows: [TEST_ROW] },
-      test_questions: { rows: LINKS },
-      questions: { rows: QUESTIONS },
+      test_questions: { rows: links },
+      questions: { rows: questions },
       subjects: { rows: [] },
       group_memberships: { rows: [] },
       test_attempts: { rows: [] },
@@ -258,6 +269,53 @@ test("решение: вопрос остаётся с пометкой answer_s
   assert.equal(missing.answer_status, "missing");
   const known = body.data.questions.find((item) => item.id === KNOWN_ID);
   assert.equal(known.answer_status, undefined, "вопрос с эталоном пометку не получает");
+});
+
+/* ---- B-109: self_check — вопрос-самопроверка без эталона ---- */
+
+test("self_check: в контроле не попадает в выборку, questions с эталоном не затронуты", async () => {
+  const { response, body } = await call(stateWithAttemptRpc(SELF_CHECK_QUESTIONS), `/${TEST_ID}?mode=control`);
+  assert.equal(response.status, 200, JSON.stringify(body));
+  assert.deepEqual(ids(body.data.questions), [KNOWN_ID, KNOWN2_ID]);
+  assert.equal(body.data.questions.some((item) => item.id === SELF_CHECK_ID), false);
+  assert.equal(body.data.questions.some((item) => item.id === MISSING_ID), false);
+});
+
+test("self_check: в экзамене не попадает в выборку", async () => {
+  const { response, body } = await call(stateWithAttemptRpc(SELF_CHECK_QUESTIONS), `/${TEST_ID}?mode=exam`);
+  assert.equal(response.status, 200, JSON.stringify(body));
+  assert.deepEqual(ids(body.data.questions), [KNOWN_ID, KNOWN2_ID]);
+  assert.equal(body.data.questions.some((item) => item.id === SELF_CHECK_ID), false);
+});
+
+test("self_check: в решении остаётся с пометкой answer_status=self_check", async () => {
+  const { response, body } = await call(stateWithAttemptRpc(SELF_CHECK_QUESTIONS), `/${TEST_ID}?mode=solution`);
+  assert.equal(response.status, 200, JSON.stringify(body));
+  assert.deepEqual(ids(body.data.questions), [KNOWN_ID, MISSING_ID, KNOWN2_ID, SELF_CHECK_ID]);
+  const selfCheck = body.data.questions.find((item) => item.id === SELF_CHECK_ID);
+  assert.equal(selfCheck.answer_status, "self_check");
+  assert.equal(body.data.questions.find((item) => item.id === MISSING_ID).answer_status, "missing");
+  const known = body.data.questions.find((item) => item.id === KNOWN_ID);
+  assert.equal(known.answer_status, undefined, "вопрос с эталоном пометку не получает");
+});
+
+test("self_check: старт попытки в контроле вычищает вопрос-самопроверку", async () => {
+  const { response, body } = await call(
+    stateWithAttemptRpc(SELF_CHECK_QUESTIONS),
+    `/${TEST_ID}/start?mode=control`,
+    { method: "POST" },
+  );
+  assert.equal(response.status, 200, JSON.stringify(body));
+  assert.deepEqual(ids(body.data.questions), [KNOWN_ID, KNOWN2_ID]);
+});
+
+test("questionIsMissingAnswer считает статусы без эталона: missing и self_check", async () => {
+  const { questionIsMissingAnswer } = await import("../src/routes/tests/answer-status.ts");
+  assert.equal(questionIsMissingAnswer({ answer_status: "missing" }), true);
+  assert.equal(questionIsMissingAnswer({ answer_status: "self_check" }), true);
+  assert.equal(questionIsMissingAnswer({ answer_status: " Self_Check " }), true);
+  assert.equal(questionIsMissingAnswer({ answer_status: "known" }), false);
+  assert.equal(questionIsMissingAnswer({}), false);
 });
 
 test("без режима: поведение прежнее, пометок нет", async () => {

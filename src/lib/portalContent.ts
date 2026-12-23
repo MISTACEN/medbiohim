@@ -289,7 +289,8 @@ function mapLegacyQuestion(q: any): PortalMcQuestion | null {
     : [];
   const answer = typeof q?.answer === "string" ? q.answer : "";
   const media = Array.isArray(q?.media) && q.media[0]?.url ? mediaUrl(String(q.media[0].url)) || undefined : undefined;
-  const selfCheck = q?.answer_status === "missing" || q?.has_answer === false;
+  // `self_check` — вопрос-самопроверка физхимии без эталона (B-109, answer_status).
+  const selfCheck = q?.answer_status === "missing" || q?.answer_status === "self_check" || q?.has_answer === false;
   if (selfCheck) {
     return {
       id: q.id,
