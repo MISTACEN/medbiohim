@@ -1212,7 +1212,12 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     const rangeFrom = Number.parseInt(String(body.from ?? ""), 10);
     const rangeTo = Number.parseInt(String(body.to ?? ""), 10);
     if (!bankScope && Number.isFinite(rangeFrom) && Number.isFinite(rangeTo) && rangeFrom >= 1 && rangeTo >= rangeFrom) {
-      ids = ids.slice(rangeFrom - 1, rangeTo);
+      // Позиции «вопросы from–to» считаем только по живому банку: архивные и
+      // неопубликованные строки test_questions не должны занимать места в срезе,
+      // иначе студент получает меньше вопросов, чем просил (pack-312).
+      const liveRows = await rowsByIds(c, "questions", ids, { select: "id", is_published: "eq.true", archived_at: "is.null" });
+      const liveSet = new Set(liveRows.map((row) => String(row.id || "")));
+      ids = ids.filter((id) => liveSet.has(id)).slice(rangeFrom - 1, rangeTo);
     }
     if (!ids.length) return fail(422, "NO_QUESTIONS", "В тесте нет опубликованных вопросов");
     // У-818: «только мои ошибки» — набор ограничиваем вопросами, где мой
