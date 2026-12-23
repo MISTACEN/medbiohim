@@ -1140,7 +1140,9 @@ export async function startSupabasePreparation(request, env, testId, input = {},
   const requestedLimit = requestedCount != null && requestedCount !== "all" ? requestedCount : body.question_limit;
   const questionLimit = fullBank ? null : mode === "count" ? Math.max(1, Math.min(200, Number.parseInt(String(requestedLimit ?? 10), 10) || 10)) : null;
   try {
-    const tests = await c.rows("tests", { select: "id,title,subject_id,module_id,topic_id,is_published", id: "eq." + testId, is_published: "eq.true", limit: "1" });
+    // Архивный тест не стартует подготовку, даже если публикация не снята
+    // (teacher/tests.ts при архивации is_published не трогает) — pack-315.
+    const tests = await c.rows("tests", { select: "id,title,subject_id,module_id,topic_id,is_published", id: "eq." + testId, is_published: "eq.true", archived_at: "is.null", limit: "1" });
     if (!tests[0]) return fail(404, "NOT_FOUND", "Тест не найден или не опубликован");
     const groupResult = await groupFor(c.rows, c.identity.id, String(body.group_id || ""));
     if (!groupResult.ok) return groupResult;

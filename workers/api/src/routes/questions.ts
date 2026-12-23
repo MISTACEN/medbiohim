@@ -272,7 +272,9 @@ questions.post("/mini-quiz/check", requireAuth, async (c) => {
     return c.json(b, status as 422);
   }
   try {
-    const { data, error } = await readDb.from("questions").select("id,type,text,answer,options,is_published").eq("id", questionId).eq("is_published", true).maybeSingle();
+    // Архивный вопрос по id не отдаётся: иначе текстом снятого с публикации
+    // вопроса можно было пользоваться как обычным (pack-315).
+    const { data, error } = await readDb.from("questions").select("id,type,text,answer,options,is_published").eq("id", questionId).eq("is_published", true).is("archived_at", null).maybeSingle();
     if (error || !data) {
       const { body: b, status } = fail("NOT_FOUND", "Question not found", 404, rid);
       return c.json(b, status as 404);

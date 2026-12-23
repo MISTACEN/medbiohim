@@ -22,8 +22,10 @@ export function registerOverview(admin: AdminApp) {
       const [groups, subjects, tests, questions, scheduleEntries, site, announcements] = await Promise.all([
         db.from("groups").select("id", { count: "exact", head: true }).eq("is_active", true),
         db.from("subjects").select("id", { count: "exact", head: true }).eq("is_active", true),
-        db.from("tests").select("id", { count: "exact", head: true }),
-        db.from("questions").select("id", { count: "exact", head: true }),
+        // Архивные тесты и вопросы в счётчики сводки не входят: плитки
+        // «Тесты»/«Вопросы» — размер живого банка (pack-315).
+        db.from("tests").select("id", { count: "exact", head: true }).is("archived_at", null),
+        db.from("questions").select("id", { count: "exact", head: true }).is("archived_at", null),
         db.from("schedule_entries").select("id", { count: "exact", head: true }),
         db.from("site_content").select("key,payload").eq("key", "site").maybeSingle(),
         db.from("site_content").select("payload").eq("key", "announcements").maybeSingle()

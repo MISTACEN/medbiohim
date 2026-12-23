@@ -44,7 +44,7 @@ function request(body) {
   });
 }
 
-function preparationFetcher(calls = []) {
+function preparationFetcher(calls = [], { archivedTest = false } = {}) {
   return async (input, init = {}) => {
     const url = new URL(String(input));
     calls.push({ path: url.pathname, method: init.method || "GET", params: url.searchParams, body: init.body });
@@ -53,7 +53,13 @@ function preparationFetcher(calls = []) {
       return json([{ group_id: GROUP_ID, groups: { id: GROUP_ID, name: "МБХ-201", is_active: true, specialty_slug: "mbh", course_number: 2 } }]);
     }
     if (url.pathname === "/rest/v1/tests") {
-      return json([{ id: TEST_ID, title: "Эмбриология", subject_id: null, module_id: null, topic_id: null, is_published: true }]);
+      // PostgREST-семантика: строка архивного теста (archived_at не null) не
+      // проходит фильтр `archived_at=is.null`. Если планировщик фильтр не задал,
+      // архивный тест вернулся бы и подготовка стартовала бы.
+      const archivedAt = archivedTest ? "2026-12-01T00:00:00Z" : null;
+      const wantsLive = url.searchParams.get("archived_at") === "is.null";
+      if (archivedAt && wantsLive) return json([]);
+      return json([{ id: TEST_ID, title: "Эмбриология", subject_id: null, module_id: null, topic_id: null, is_published: true, archived_at: archivedAt }]);
     }
     if (url.pathname === "/rest/v1/test_questions") return json(LINKS);
     if (url.pathname === "/rest/v1/questions") {
@@ -85,6 +91,34 @@ test("preparation range from-to counts positions over the live bank, skipping ar
   assert.equal(result.data.total_questions, 4);
   assert.deepEqual(result.data.question_ids, LIVE_IDS);
   for (const archived of ARCHIVED_IDS) assert.equal(result.data.question_ids.includes(archived), false);
+});
+
+test("preparation start asks only for a live test: archived_at=is.null in the tests query", async () => {
+  const calls = [];
+  const result = await startSupabasePreparation(
+    request({ group_id: GROUP_ID, mode: "sequential", from: 1, to: 2 }),
+    env, TEST_ID, { group_id: GROUP_ID, mode: "sequential", from: 1, to: 2 },
+    preparationFetcher(calls),
+  );
+  assert.equal(result.ok, true, JSON.stringify(result));
+  const testCall = calls.find((call) => call.path === "/rest/v1/tests");
+  assert.ok(testCall, "планировщик читает тест");
+  assert.equal(testCall.params.get("archived_at"), "is.null");
+  assert.equal(testCall.params.get("is_published"), "eq.true");
+});
+
+test("archived test (is_published=true, archived_at not null) does not start preparation: 404 NOT_FOUND", async () => {
+  const calls = [];
+  const result = await startSupabasePreparation(
+    request({ group_id: GROUP_ID, mode: "sequential", from: 1, to: 2 }),
+    env, TEST_ID, { group_id: GROUP_ID, mode: "sequential", from: 1, to: 2 },
+    preparationFetcher(calls, { archivedTest: true }),
+  );
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 404);
+  assert.equal(result.code, "NOT_FOUND");
+  // Дальше чтения теста подготовка не идёт: ни связи, ни вопросы не читаются.
+  assert.deepEqual(calls.map((call) => call.path), ["/auth/v1/user", "/rest/v1/tests"]);
 });
 
 test("preparation range from-to keeps live bank order for a later window", async () => {
