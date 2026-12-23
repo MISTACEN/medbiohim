@@ -4350,6 +4350,145 @@
    "source": "pack-306 (аудит 71) 24.12",
    "attempts": 0,
    "notes": "24.12: pack-306 доказал подстановку ключа одноимённого №50: текст «Лактим-лактамная таутомерия характерна для вещества» = 3.12 №50, ключ «5» (otvety.md:470; part1-collection:19855; рисунок m1-p103-t50 вар.5 = урацил). seeds: answer+acceptedAnswers → «5». Индекс знаний пересобран (portal-2, manifest), knowledge_shards переимпортированы (42 строки). Импорт в прод: questions_new 1, links_new 1 → 3-13 тест 44→45; прод-БД: portal_mc:chem-book-3-13:50 answer=5, answer_status=known, is_published=true (fddb646a). Гейты: portal-content 11/11, chem-source-coverage 5/5, idempotent 3/3, fitness 6/6."
+  },
+  {
+   "id": "ARCH-LINKS-READPATH",
+   "title": "Архивные вопросы в опубликованных тестах: 955 связей в 56 тестах (766 в 53 опубликованных) — где фильтра нет",
+   "kind": "audit",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-308",
+   "files": [
+    "docs/ARCHIVED-LINKS-AUDIT-2026-12-24.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave41 24.12",
+   "attempts": 0,
+   "notes": "волна 41 pack-308: 30 путей чтения проверено; студент — 0 LEAK, 22 FILTERED, 1 COUNT-ONLY (planner.js:1214-1216 срез from/to до фильтра archived). Преподаватель/админ: 04-analytics.ts:39-43 LEAK текста архивного вопроса, teacher/tests.ts:55-62 и admin/overview.ts:94-108 COUNT-ONLY. Вердикт: чинить данные (убрать 955 связей) + код-минимум. docs/ARCHIVED-LINKS-AUDIT-2026-12-24.md, коммит 9e7569e4"
+  },
+  {
+   "id": "ARCH-LINKS-CLEANUP-DRAFT",
+   "title": "Черновик SQL: убрать 955 связей test_questions с архивными вопросами (rollback, rowCount 955)",
+   "kind": "data",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-309",
+   "files": [
+    "database/migrations/20261224draft_unlink_archived_test_questions.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave41 24.12",
+   "attempts": 0,
+   "notes": "волна 41 pack-309: database/migrations/20261224draft_unlink_archived_test_questions.sql (304 строки; бэкап _backup_test_questions_archived_309, PREFLIGHT 2 на 56 тестов = 955/766, guard 955|0, DELETE по archived_at is not null, POSTFLIGHT 1-3, rollback; pglast 14 операторов OK); коммит 55fedbbf. НЕ применён — нет additive-разрешения (DELETE 955), нужен ответ владельца"
+  },
+  {
+   "id": "KNOWLEDGE-CHECK-CI",
+   "title": "Гейт knowledge:check не стоит в CI (code-check.yml) и predeploy:audit — добавить",
+   "kind": "chore",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-310",
+   "files": [
+    ".github/workflows/code-check.yml",
+    "scripts/predeploy-audit.mjs",
+    "docs/KNOWLEDGE-INDEX.md"
+   ],
+   "contract": "",
+   "checks": [
+    "npm run knowledge:check",
+    "node scripts/predeploy-audit.mjs"
+   ],
+   "source": "wave41 24.12",
+   "attempts": 0,
+   "notes": "волна 41 pack-310: шаг Knowledge index freshness gate в .github/workflows/code-check.yml, проверка в scripts/predeploy-audit.mjs, абзац в docs/KNOWLEDGE-INDEX.md; локально knowledge:check exit 0, predeploy:audit FAIL 0 WARN 1; коммит aed26616"
+  },
+  {
+   "id": "CHEM-SEEDS-DB-DIFF-9",
+   "title": "Оставшиеся 9 расхождений seeds↔прод-БД по числу вопросов (l4 +2, l6 +1, l8 −2, t-aminy −1, l3 −1, 3-4 −1 сверх флагнутых, σ1 alcohols дубли)",
+   "kind": "audit",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-311",
+   "files": [
+    "docs/CHEM-SEEDS-DB-DIFF-2026-12-24.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave41 24.12",
+   "attempts": 0,
+   "notes": "волна 41 pack-311: все 9 расхождений — дубли, потерь импорта нет. l4/l6 — старые канонические копии в БД (chem-archive:l4:10, l4:14, l6:4) при живых portal_mc I-40/I-44/I-64; l8 II-167≡II-139, II-175≡II-177; t-aminy II-281≡II-279; l3 II-122≡II-120; 3-4 B34-23≡B34-21 (+3 flagged); alcohols 67 уникальных texts = БД, 13 клонов в seeds; PC4-6#2 архивный. docs/CHEM-SEEDS-DB-DIFF-2026-12-24.md, коммит 4f0b4855"
+  },
+  {
+   "id": "ARCH-LINKS-APPLY",
+   "title": "Применить 20261224draft_unlink_archived_test_questions.sql (DELETE 955 связей test_questions↔архив) — не additive, нужно решение владельца",
+   "kind": "data",
+   "priority": "P1",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [
+    "database/migrations/20261224draft_unlink_archived_test_questions.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave41 24.12",
+   "attempts": 0,
+   "notes": "миграция готова и проверена pglast (pack-309); в ней бэкап-таблица + guard 955|0 + rollback; автономно не применена, т.к. правило волны — только additive-миграции. Одно слово владельца — применяю"
+  },
+  {
+   "id": "PLANNER-RANGE-FILTER",
+   "title": "Подготовка: срез «вопросы from–to» считается вместе с архивными (planner.js:1214-1216)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-312",
+   "files": [
+    "integrations/cloudflare-api/src/planner.js"
+   ],
+   "contract": "",
+   "checks": [
+    "cd integrations/cloudflare-api && node --test"
+   ],
+   "source": "wave41 pack-308",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "TEACHER-COUNT-LIVE",
+   "title": "Список тестов преподавателя: question_count считает архивные связи (teacher/tests.ts:55-62)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-313",
+   "files": [
+    "workers/api/src/routes/teacher/tests.ts"
+   ],
+   "contract": "",
+   "checks": [
+    "cd workers/api && npm run check"
+   ],
+   "source": "wave41 pack-308",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "TEACHER-ANALYTICS-FILTER",
+   "title": "Аналитика назначенного теста: архивные вопросы попадают в items (04-analytics.ts:39-43)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "IN_PROGRESS",
+   "owner": "pack-314",
+   "files": [
+    "workers/api/src/routes/teacher/assigned-tests/04-analytics.ts"
+   ],
+   "contract": "",
+   "checks": [
+    "cd workers/api && npm run check"
+   ],
+   "source": "wave41 pack-308",
+   "attempts": 0,
+   "notes": ""
   }
  ]
 }
