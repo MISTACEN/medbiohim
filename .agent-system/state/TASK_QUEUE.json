@@ -3151,7 +3151,7 @@
    "checks": [],
    "source": "wave20 21.12",
    "attempts": 0,
-   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report | 22.12 23:58 pack-280: EXAM-BATCH6 применён (9 эталонов; пустых 256, chem 81). Итого после волны 32: пустых exam 317→256 (chem 142→81). Осталось: hist 127 (pack-258 второго координатора — черновик), questions chem 253 missing + 141 self_check, 22 chem без источника, 12 report chem, 21 report batch6 | 23.12 00:55 pack-258 (через делегирование): черновик 20261222draft_exam_answers_chem_sources2.sql применён координатором — 9 эталонов (5 chem: 89c3389f, 2a32ffa9, 5841189a, 3d3f0a01, 24e275db; 4 hist: 1b7dc66f, d3129dce, e28cdde0, 463ce1c6), пустых 256→247, chem 81→76, hist 154→150. Осталось (по отчёту): chem 14 reject + 17 report + 20 без источника (18 legacy-физхимия); hist 11 неполных + 139 без источника (19 «Препарат:»). docs/EXAM-ANSWERS-CHEM-SOURCES2-2026-12-22.md | 23.12 вечер (волна 33): применено в прод 305 эталонов — questions chem 280→2 (pack-285), questions hist 165→145 (pack-289), exam chem 76→69 (pack-286); questions осталось 178 (hist 145, physio 19, physics 7, history 3, chem 2, БАВ 1, inorg 1), exam 240 (hist 150, chem 69, physio 10, physics 7, history 3, inorg 1). Вердикты: physio 0/19, minor 0/12, other-residue 0/21, hist exam 0 exact/14 replace-source/136 candidate-lecture — остаток BLOCKED (нужен автор/источник кафедры)"
+   "notes": "pack-225 упал по 429 (tokenrouter), не выполнен — перезапуск позже | 22.12 pack-279 7becc93f: ч.1 применена — 52 эталона chem (51 архив + 1 ticket-banks inorganic) дословно, dry-run 52×rowCount 1 → commit: пустых 317→265, chem 142→90. Осталось: exam hist 127, questions chem 253 missing + 141 self_check, 34 id EXAM-BATCH6 (ratio 0.50–0.62), 22 без источника, 12 report | 22.12 23:58 pack-280: EXAM-BATCH6 применён (9 эталонов; пустых 256, chem 81). Итого после волны 32: пустых exam 317→256 (chem 142→81). Осталось: hist 127 (pack-258 второго координатора — черновик), questions chem 253 missing + 141 self_check, 22 chem без источника, 12 report chem, 21 report batch6 | 23.12 00:55 pack-258 (через делегирование): черновик 20261222draft_exam_answers_chem_sources2.sql применён координатором — 9 эталонов (5 chem: 89c3389f, 2a32ffa9, 5841189a, 3d3f0a01, 24e275db; 4 hist: 1b7dc66f, d3129dce, e28cdde0, 463ce1c6), пустых 256→247, chem 81→76, hist 154→150. Осталось (по отчёту): chem 14 reject + 17 report + 20 без источника (18 legacy-физхимия); hist 11 неполных + 139 без источника (19 «Препарат:»). docs/EXAM-ANSWERS-CHEM-SOURCES2-2026-12-22.md | 23.12 вечер (волна 33): применено в прод 305 эталонов — questions chem 280→2 (pack-285), questions hist 165→145 (pack-289), exam chem 76→69 (pack-286); questions осталось 178 (hist 145, physio 19, physics 7, history 3, chem 2, БАВ 1, inorg 1), exam 240 (hist 150, chem 69, physio 10, physics 7, history 3, inorg 1). Вердикты: physio 0/19, minor 0/12, other-residue 0/21, hist exam 0 exact/14 replace-source/136 candidate-lecture — остаток BLOCKED (нужен автор/источник кафедры) | 23.12 21:35: self_check-направление (SELF-CHECK-*) закрыто: аудит 29 ok/8 needs-fix → фиксы planner/06-retest/07-review/04-attempts/03-banks/usePreparation/useAttemptRunner + 2 миграции применены (finish_test_attempt, start_retest_attempt); живая QA нашла UI-баг stale experience — исправлен"
   },
   {
    "id": "CAMPAIGN-99-CONNECT",
@@ -4110,6 +4110,74 @@
    "source": "аудит pack-293 (SELF-CHECK-STATUS-AUDIT)",
    "attempts": 0,
    "notes": "23.12 22:05 d78c2b27: 04-attempts.ts:116-122 preflight (loadPublishedQuestionStatuses) → 422 NO_GRADABLE_QUESTIONS до RPC; :133-143 второй рубеж; answer-status.ts:115-159 добавления; fix-745.sql:13 not in (missing,self_check); 10 новых тестов; остаток: 03-banks.ts:272 всё ещё 200 с [] в GET"
+  },
+  {
+   "id": "SELF-CHECK-GET-GUARD",
+   "title": "GET /tests/:id?mode=control|exam для теста из одних самопроверок → 422 NO_GRADABLE_QUESTIONS",
+   "kind": "fix",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-298 (волна 35)",
+   "files": [
+    "workers/api/src/routes/tests/03-banks.ts",
+    "workers/api/test/tests-selfcheck-get-guard.test.js",
+    "docs/SELF-CHECK-GET-GUARD-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "workers 1491/1491 + check 1513/1513",
+    "tsc 0",
+    "fitness 6/6"
+   ],
+   "source": "волна 33-36, 23.12.2026 вечер",
+   "attempts": 0,
+   "notes": "23.12 21:05 pack-298 (e2d5b3cc): 03-banks.ts:280-284 guard (isStrictMode && beforePolicy>0 && questions.length===0) → 422 NO_GRADABLE_QUESTIONS; 9 новых тестов tests-selfcheck-get-guard (RED подтверждён); check-745.sql marked_self_check; view=bank&mode=control тоже 422"
+  },
+  {
+   "id": "QA-SELF-CHECK-LIVE",
+   "title": "Живая QA прода: «Физическая химия · Самопроверка 1» в контроле/экзамене — что видит студент",
+   "kind": "qa",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-299 (волна 35, browser)",
+   "files": [
+    "docs/QA-SELF-CHECK-LIVE-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "browser_vault логин",
+    "X-Medbiohim-Build = b57b75f7"
+   ],
+   "source": "волна 33-36, 23.12.2026 вечер",
+   "attempts": 0,
+   "notes": "23.12 21:20 pack-299: воркер на проде отдаёт 422 NO_GRADABLE_QUESTIONS (API ок), но UI: клик «Контрольный»/«Экзамен» → experience:\"prepare\" (stale experience в startExperience), «Попытка» → POST без mode → 200 и 30 вопросов. Найдено: usePreparation.ts:442, useAttemptRunner.ts:73; также ?mode=control deep-link даёт NO_QUESTIONS + две строки. Следы: 4 сессии подготовки и 2 попытки in_progress без ответов"
+  },
+  {
+   "id": "SELF-CHECK-UI-MODE",
+   "title": "UI: startExperience/useAttemptRunner шлют старый experience и без mode — самопроверки в контроле; planner NO_QUESTIONS → NO_GRADABLE_QUESTIONS",
+   "kind": "fix",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-300 (волна 36)",
+   "files": [
+    "src/components/test-prep/usePreparation.ts",
+    "src/components/test-prep/useAttemptRunner.ts",
+    "integrations/cloudflare-api/src/planner.js",
+    "workers/api/test/preparation-self-check.test.js",
+    "src/components/test-prep/__tests__/self-check-ui-mode.test.tsx",
+    "docs/SELF-CHECK-UI-MODE-2026-12-23.md"
+   ],
+   "contract": "",
+   "checks": [
+    "vitest test-prep+subjects 335/335",
+    "workers 1513/1513",
+    "integrations 412/412",
+    "tsc 0",
+    "fitness 6/6"
+   ],
+   "source": "волна 33-36, 23.12.2026 вечер",
+   "attempts": 0,
+   "notes": "23.12 21:35 pack-300 (58e8e5f7): begin(...,experienceOverride) + startExperience передаёт nextExperience; авто-старт deep-link из эффекта; attemptModeFromSearch + ?mode= в attempts и detail; planner.js strict+selected>0 → 422 NO_GRADABLE_QUESTIONS; остаток: page.tsx:38 статический заголовок «Не удалось загрузить вопросы сессии.» + error (вне allowlist); задеплоить фронт 58e8e5f7"
   }
  ]
 }
