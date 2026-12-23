@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-24 wave42",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4516,8 +4516,8 @@
    "title": "Дубли живых связей в тестах chem-archive-l4 (2) и l6 (1): два вопроса с одинаковым текстом в одном тесте",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-316",
    "files": [
     "workers/api/src/routes/tests/04-attempts.ts"
    ],
@@ -4525,7 +4525,167 @@
    "checks": [],
    "source": "wave41 pack-311",
    "attempts": 0,
-   "notes": "pack-311: chem-archive:l4:10 при живой portal_mc:chem-archive-l4:I-40 (текст 405/405), chem-archive:l4:14 при I-44, chem-archive:l6:4 при I-64 — оба ряда живые (is_published, не архив). Проверить, попадает ли один текст дважды в попытку студента (в workers/api/src дедупликации по тексту нет; planner dedupe только в bankScope); если да — черновик SQL на снятие 3 старых канонических связей/строк (вместе с ARCH-LINKS-APPLY)"
+   "notes": "pack-311: chem-archive:l4:10 при живой portal_mc:chem-archive-l4:I-40 (текст 405/405), chem-archive:l4:14 при I-44, chem-archive:l6:4 при I-64 — оба ряда живые (is_published, не архив). Проверить, попадает ли один текст дважды в попытку студента (в workers/api/src дедупликации по тексту нет; planner dedupe только в bankScope); если да — черновик SQL на снятие 3 старых канонических связей/строк (вместе с ARCH-LINKS-APPLY) | 24.12 волна 42 pack-316: подтверждено (SELECT+pg_get_functiondef): RPC medbiohim_start_test_attempt не дедуплицирует по тексту/ответу → оба вопроса в попытке; 3 пары (текст равен, ответы различаются скобками), счётчики новые 42/47, старые 40(32 живых)/46. Черновик 20261224draft_unlink_dup_live_links.sql (бэкап+guard 3|0+DELETE 3 пар (test_id,question_id)+POSTFLIGHT+rollback, pglast 15 stmt, НЕ применён). Отчёт docs/MC-LIVE-DUP-LINKS-2026-12-24.md. Применение — BLOCKED DUP-LINKS-APPLY."
+  },
+  {
+   "id": "DUP-LINKS-APPLY",
+   "title": "Применить 20261224draft_unlink_dup_live_links.sql (DELETE 3 дублирующих живых связей test_questions в portal_mc_test:chem-archive-l4/l6) — не additive, нужно решение владельца",
+   "kind": "data",
+   "priority": "P2",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [
+    "database/migrations/20261224draft_unlink_dup_live_links.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave42 24.12",
+   "attempts": 0,
+   "notes": "pack-316: бэкап-таблица + guard (3|0) + DELETE 3 пар + POSTFLIGHT (40/46 живых; старые тесты не тронуты; 15986→15983) + rollback; pglast 15 операторов. Ждёт «да» владельца (можно одним решением с ARCH-LINKS-APPLY)."
+  },
+  {
+   "id": "CATALOG-DUP-CARDS",
+   "title": "Дубли карточек каталога: legacy chem-archive:<X> ↔ portal_mc_test:chem-archive-<X> (23 пары; 2 видны двумя карточками, 14 показывали старую вместо новой)",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-317",
+   "files": [
+    "workers/api/src/routes/tests/catalog-dedupe.ts",
+    "workers/api/test/catalog-dedupe-legacy.test.js",
+    "docs/CATALOG-DUP-CARDS-2026-12-24.md",
+    "database/migrations/20261224draft_archive_legacy_chem_tests.sql"
+   ],
+   "contract": "",
+   "checks": [
+    "workers/api node --test test/catalog-dedupe-legacy.test.js (7/7)",
+    "npx tsc --noEmit"
+   ],
+   "source": "wave42 24.12",
+   "attempts": 0,
+   "notes": "pack-317: правило legacyChemArchiveTwins() — chem-archive:<X> скрывается при наличии portal_mc_test:chem-archive-<X> (до правила 90%, не входит в kept); 23 пары → старая скрыта, новая видна; попытки на legacy = 4 (l1), подготовка 17/10; вариант B — черновик 20261224draft_archive_legacy_chem_tests.sql (BLOCKED CATALOG-LEGACY-ARCHIVE)."
+  },
+  {
+   "id": "CATALOG-LEGACY-ARCHIVE",
+   "title": "Архивация 23 legacy-тестов chem-archive:<X> (вариант B, черновик 20261224draft_archive_legacy_chem_tests.sql) — гигиена данных, нужно решение владельца",
+   "kind": "data",
+   "priority": "P3",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [
+    "database/migrations/20261224draft_archive_legacy_chem_tests.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave42 24.12",
+   "attempts": 0,
+   "notes": "pack-317: бэкап 23 строк, guard 23|0, update is_published=false, archived_at=now(); 4 попытки и 27 строк подготовки остаются в истории; код-правило pack-317 уже скрывает legacy-карточки, поэтому B — только гигиена."
+  },
+  {
+   "id": "ARCH-READS-NONTEST",
+   "title": "Фильтр archived_at в не-тестовых чтениях questions: questions-confidence total/состояния, favorites, notes + аудит 17 путей",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-318",
+   "files": [
+    "workers/api/src/routes/questions-confidence.ts",
+    "workers/api/src/routes/favorites.ts",
+    "workers/api/src/routes/notes.ts",
+    "workers/api/test/archived-reads-nontest.test.js",
+    "docs/ARCHIVED-READS-NONTEST-2026-12-24.md"
+   ],
+   "contract": "",
+   "checks": [
+    "workers/api node --test test/archived-reads-nontest.test.js (3/3)",
+    "npx tsc --noEmit"
+   ],
+   "source": "wave42 24.12",
+   "attempts": 0,
+   "notes": "pack-318: +.eq(is_published,true).is(archived_at,null) в 3 маршрутах (тесты падали 3/3 до правки); аудит 17 путей: 5 новых LEAK-текст — questions-practice.ts:215 (/hooks), questions-practice.ts:261 (POST /answer, эталон), ai/chat.ts:233, lib/mastery-source.ts:197, admin-parity/problem-center.ts:19 (только админ) → новые READY ARCH-LEAK-*."
+  },
+  {
+   "id": "QA-CATALOG-DUP",
+   "title": "Живая QA прода: дубли карточек каталога и дубль вопроса в банке chem-archive-l4",
+   "kind": "qa",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-319",
+   "files": [
+    "docs/QA-CATALOG-DUP-2026-12-24.md"
+   ],
+   "contract": "",
+   "checks": [
+    "browser_vault вход ok",
+    "GET /api/v1/tests?limit=500 → 248 тестов, 24 пары одинаковых title, 2 пары видны на экране"
+   ],
+   "source": "wave42 24.12",
+   "attempts": 0,
+   "notes": "pack-319 (прод 7ec0ad84, воркер 3620c97e): на экране студента обе карточки только у «Занятие 4» (32 в теме 1.4 + 42 в «Банки вопросов») и «Занятие 10» (8+8); банк aac86ed3 — 42 вопроса, «основания по Брендесту» 2 раза (short_answer 1951b6d3 + open ba71c150), старый d7071c26 — 32 вопроса, 1 раз; смоук 3 страниц ok; следов нет."
+  },
+  {
+   "id": "ARCH-LEAK-HOOKS",
+   "title": "questions-practice.ts: /hooks (215) и POST /answer (261) читают архивный вопрос без archived_at — текст и эталон",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/questions-practice.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave42 pack-318",
+   "attempts": 0,
+   "notes": "аудит docs/ARCHIVED-READS-NONTEST-2026-12-24.md: GET /hooks — eq(topic_id)+is_hook+is_published, select text → текст архивного; POST /answer — eq(id)+is_published, при revealAnswers отдаёт correct_indexes/answer_display/explanation для архивного."
+  },
+  {
+   "id": "ARCH-LEAK-AI-CHAT",
+   "title": "ai/chat.ts:233 — пояснение архивного вопроса уходит в ответ как эталон-цитата (archived_at не читается)",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/ai/chat.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave42 pack-318",
+   "attempts": 0,
+   "notes": "аудит: select explanation,is_published по id; JS режет только is_published===false; archived_at не читается → цитата эталона архивного в ответе ИИ."
+  },
+  {
+   "id": "ARCH-LEAK-MASTERY",
+   "title": "lib/mastery-source.ts:197 — prompt очереди отработки отдаёт текст архивного вопроса (свои id из снимков)",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/lib/mastery-source.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave42 pack-318",
+   "attempts": 0,
+   "notes": "аудит: select id,topic_id,subject_id,text,type по id из своих снимков; text → prompt (:255,:269). Решить: фильтровать archived_at или заменить текст."
+  },
+  {
+   "id": "ARCH-LEAK-PROBLEM-CENTER",
+   "title": "admin-parity/problem-center.ts:19 — центр проблем отдаёт админу текст и эталон архивного вопроса",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/admin-parity/problem-center.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave42 pack-318",
+   "attempts": 0,
+   "notes": "аудит: select id,text,answer,options по question_reports.question_id, gate ADMIN_ONLY — утечка только админу; решить, нужен ли архивный вопрос в центре проблем."
   }
  ]
 }
