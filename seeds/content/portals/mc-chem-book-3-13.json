@@ -442,9 +442,9 @@
       "id": 50,
       "kind": "text",
       "text": "Лактим-лактамная таутомерия характерна для вещества",
-      "answer": "1,2,3,5",
+      "answer": "5",
       "acceptedAnswers": [
-        "1,2,3,5"
+        "5"
       ],
       "page": null,
       "selfCheck": false,

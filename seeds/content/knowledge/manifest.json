@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10298,
     "shards": 41,
-    "bytes": 14949384,
+    "bytes": 14949378,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 654,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4837,
-      "chars": 3175245
+      "chars": 3175239
     },
     {
       "corpus": "material",
@@ -600,8 +600,8 @@
       "bytes": 17424
     },
     "seeds/content/portals/mc-chem-book-3-13.json": {
-      "sha256": "7df227af3fda505b042cc691549cd2018109fbd785d528dab8440655663d2479",
-      "bytes": 27266
+      "sha256": "547c6721541a464e02a1a331d0046ba784b60a8b5808947ed2476451600b87b7",
+      "bytes": 27254
     },
     "seeds/content/portals/mc-chem-book-3-4.json": {
       "sha256": "aad1779a35ae12c93f2d7a5d00f6e8417dfc9803d9bef4dd3c8625fa3b21ad6d",
@@ -950,7 +950,7 @@
     },
     "chemistry": {
       "chunks": 2442,
-      "bytes": 3238197,
+      "bytes": 3238191,
       "shards": [
         {
           "id": "lectures",
@@ -984,7 +984,7 @@
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 498803,
+          "bytes": 498797,
           "chunks": 530
         },
         {
