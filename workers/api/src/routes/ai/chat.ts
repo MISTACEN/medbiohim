@@ -222,24 +222,27 @@ ai.post("/oral-evaluate", requireAuth, async (c) => {
 /**
  * Пояснение кафедры к вопросу — эталон для цитаты проверяющего.
  *
- * Берётся только опубликованный вопрос и только непустое пояснение; любой сбой
- * (нет строки, короткий текст, ошибка базы) честно означает «эталона нет»:
- * проверяющий ответит без ссылки, а не со ссылкой на пустоту.
+ * Берётся только опубликованный и не архивный вопрос и только непустое
+ * пояснение; любой сбой (нет строки, архивный вопрос, короткий текст, ошибка
+ * базы) честно означает «эталона нет»: проверяющий ответит без ссылки, а не
+ * со ссылкой на эталон архивного вопроса.
  */
 async function loadQuestionExplanation(db: any, questionId: string): Promise<string> {
   if (!db) return "";
   try {
     const { data, error } = await db
       .from("questions")
-      .select("explanation,is_published")
+      .select("explanation,is_published,archived_at")
       .eq("id", questionId)
       .maybeSingle();
     if (error) {
       console.error("[ai:check:explanation]", error.message || error);
       return "";
     }
-    const text = String((data as any)?.explanation || "").trim();
-    if ((data as any)?.is_published === false || text.length < 24) return "";
+    const row = data as any;
+    const text = String(row?.explanation || "").trim();
+    // Архивный вопрос — не эталон: его пояснение устарело и цитатой быть не может.
+    if (row?.is_published === false || row?.archived_at || text.length < 24) return "";
     return text.slice(0, 4000);
   } catch (error) {
     console.error("[ai:check:explanation]", error instanceof Error ? error.message : String(error));

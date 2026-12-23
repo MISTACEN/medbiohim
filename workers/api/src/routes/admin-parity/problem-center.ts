@@ -15,8 +15,11 @@ parity.get("/problem-center", requireAuth, async (c) => {
       .order("created_at", { ascending: false }).limit(500);
     if (reportsError) throw reportsError;
     const questionIds = [...new Set((reports || []).map((x: any) => x.question_id).filter(Boolean))];
+    // Центр проблем — только для админа (gate выше): текст и эталон архивного
+    // вопроса нужны для разбора жалобы, поэтому не фильтруем, а отдаём
+    // `archived_at` и `is_published`, чтобы интерфейс видел, что вопрос архивный.
     const { data: questions, error: questionsError } = questionIds.length
-      ? await db.from("questions").select("id,text,answer,options,type,subject_id").in("id", questionIds)
+      ? await db.from("questions").select("id,text,answer,options,type,subject_id,archived_at,is_published").in("id", questionIds)
       : { data: [], error: null };
     if (questionsError) throw questionsError;
     const questionMap = Object.fromEntries((questions || []).map((x: any) => [String(x.id), x]));
