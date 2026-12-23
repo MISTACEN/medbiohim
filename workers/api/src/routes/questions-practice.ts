@@ -216,7 +216,7 @@ practice.get("/hooks", requireAuth, async (c) => {
       .select("id,type,text,options,media")
       .eq("topic_id", topicId)
       .eq("is_hook", true)
-      .eq("is_published", true)
+      .eq("is_published", true).is("archived_at", null)
       .limit(3);
     if (error) throw error;
     const items = ((data || []) as any[]).map((row) => {
@@ -261,7 +261,7 @@ practice.post("/answer", requireAuth, async (c) => {
       .from("questions")
       .select("id,type,text,answer,options,explanation,answer_pattern,solution_steps,subject_id,topic_id,is_published")
       .eq("id", questionId)
-      .eq("is_published", true)
+      .eq("is_published", true).is("archived_at", null)
       .maybeSingle();
     if (error) throw error;
     if (!data) {
