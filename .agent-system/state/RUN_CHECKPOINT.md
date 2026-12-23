@@ -143,3 +143,8 @@
 - **Остаток по self_check-направлению:** статический заголовок «Не удалось загрузить вопросы сессии.» в `src/app/tests/preparation/[id]/page.tsx:38` (вне allowlist, даёт две строки при 422); `current_index` в `planner.js patchFull` = число оцениваемых (решение); прод-фронт ждёт деплоя `58e8e5f7`.
 - **Очередь 289:** DONE 272, BLOCKED 14, IN_PROGRESS 2 (У-022b, B-277b — зонтичные), BACKLOG 1 (У-636). READY = 0.
 - **CI после pack-300:** `MEDBIOHIM code checks` покраснел на `test/controller-budget.test.mjs` — `usePreparation.ts` 566 > baseline 543 (+23: `experienceOverride` и комментарии). Baseline поднят осознанно `543→566` (`ec63b799`, скрипт `scripts/architecture-metrics.mjs --write-controller-baseline`), `npm test` 704 (703 pass, 4 skipped), CI на `ec63b799` зелёный. Прод-фронт задеплоен из `58e8e5f7` (Deploy MEDBIOHIM Frontend success), API — оттуда же.
+
+### Проверка «подвиса 13ч» и остатка self_check (23.12 23:05, второй координатор)
+
+- **«13-часовой подвис 5 детей» — не баг провайдера/воркера.** 5 субагентов (04:44–04:56, tokenrouter/tokenrouter2) замерли на `waiting for model response`, все оборваны в 17:52 `cron_inactivity_watchdog`. В `agent.log.1`: нет ни одной записи с 04:57 до 17:52 (и в `gateway.log` тоже), затем в 17:52 — `Stream stale for 46539s (threshold 600s)` и пачка stale-kill. То есть машина спала/была выключена 13 часов, при возобновлении watchdog сработал штатно. Чинить нечего; при ночных волнах помнить, что сон ПК убивает инбаунд-стримы детей.
+- **Остаток «состоявшиеся до фикса попытки с self_check в знаменателе»** — проверено по прод-БД: `test_attempts` 414 (409 завершённых), попыток со `self_check` вопросами в `question_snapshot` — **0** (`attempts_selfcheck=0`). Пересчитывать нечего.
