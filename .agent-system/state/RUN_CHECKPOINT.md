@@ -200,3 +200,5 @@
 - **Добор 02:40 (CHEM-BOOK-313-50-FIX):** seeds 3-13 id 50 «1,2,3,5» → **«5»** (ключ 3.12 №50, `otvety.md:470`; рисунок `m1-p103-t50` вар. 5 = урацил); индекс знаний пересобран (portal-2, manifest), `knowledge_shards` переимпортированы (42 строки); в прод-БД влит 1 вопрос (`fddb646a`, answer 5, known, published) + 1 связь → тест 3-13 **44→45**. Гейты: portal-content 11/11, chem-source-coverage 5/5, idempotent 3/3, fitness 6/6.
 - **Очередь 298:** DONE **281**, BLOCKED **15** (новый: CHEM-BOOK-NEW-71-FIX — 7 suspect ждут подтверждения кафедры), READY 0, IN_PROGRESS 1 (У-022b), BACKLOG 1 (У-636).
 - **Осталось/блокеры:** 14 прежних BLOCKED без изменений (решения владельца/автор: У-608, У-117, У-614, У-078, У-079, BL-3, BL-5, У-039, У-023, У-035, У-001b, У-031b, SUBJ-NORMALIZE-IMPL, SUBJ-NORMALIZE-STAGE2) + У-636 BACKLOG + CHEM-BOOK-NEW-71-FIX (7 suspect).
+
+- **CI волны 40:** `1e535022` code checks success (8m40s), `8786ccac` code checks success (5m53s); smoke и Package source — success на обоих.
