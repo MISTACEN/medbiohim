@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 wave42",
+ "updated": "2026-12-24 wave43",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4628,8 +4628,8 @@
    "title": "questions-practice.ts: /hooks (215) и POST /answer (261) читают архивный вопрос без archived_at — текст и эталон",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-320",
    "files": [
     "workers/api/src/routes/questions-practice.ts"
    ],
@@ -4637,15 +4637,15 @@
    "checks": [],
    "source": "wave42 pack-318",
    "attempts": 0,
-   "notes": "аудит docs/ARCHIVED-READS-NONTEST-2026-12-24.md: GET /hooks — eq(topic_id)+is_hook+is_published, select text → текст архивного; POST /answer — eq(id)+is_published, при revealAnswers отдаёт correct_indexes/answer_display/explanation для архивного."
+   "notes": "аудит docs/ARCHIVED-READS-NONTEST-2026-12-24.md: GET /hooks — eq(topic_id)+is_hook+is_published, select text → текст архивного; POST /answer — eq(id)+is_published, при revealAnswers отдаёт correct_indexes/answer_display/explanation для архивного. | 24.12 волна 43 pack-320: .is(\"archived_at\", null) в GET /hooks (219) и POST /answer (264; архивный → 404); тест practice-archived-leaks.test.js 3/3 (до правки 1/3); tsc 0; fitness 6/6."
   },
   {
    "id": "ARCH-LEAK-AI-CHAT",
    "title": "ai/chat.ts:233 — пояснение архивного вопроса уходит в ответ как эталон-цитата (archived_at не читается)",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-321",
    "files": [
     "workers/api/src/routes/ai/chat.ts"
    ],
@@ -4653,15 +4653,15 @@
    "checks": [],
    "source": "wave42 pack-318",
    "attempts": 0,
-   "notes": "аудит: select explanation,is_published по id; JS режет только is_published===false; archived_at не читается → цитата эталона архивного в ответе ИИ."
+   "notes": "аудит: select explanation,is_published по id; JS режет только is_published===false; archived_at не читается → цитата эталона архивного в ответе ИИ. | 24.12 волна 43 pack-321: select explanation,is_published,archived_at; archived_at → \"\" (chat.ts:235,245); тест archived-leaks-ai-mastery.test.js."
   },
   {
    "id": "ARCH-LEAK-MASTERY",
    "title": "lib/mastery-source.ts:197 — prompt очереди отработки отдаёт текст архивного вопроса (свои id из снимков)",
    "kind": "bug",
    "priority": "P3",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-321",
    "files": [
     "workers/api/src/lib/mastery-source.ts"
    ],
@@ -4669,15 +4669,15 @@
    "checks": [],
    "source": "wave42 pack-318",
    "attempts": 0,
-   "notes": "аудит: select id,topic_id,subject_id,text,type по id из своих снимков; text → prompt (:255,:269). Решить: фильтровать archived_at или заменить текст."
+   "notes": "аудит: select id,topic_id,subject_id,text,type по id из своих снимков; text → prompt (:255,:269). Решить: фильтровать archived_at или заменить текст. | 24.12 волна 43 pack-321: вариант б — select +archived_at, у архивного text=\"\" (тема/счётчики сохранены, prompt null); mastery-source.ts:203-208."
   },
   {
    "id": "ARCH-LEAK-PROBLEM-CENTER",
    "title": "admin-parity/problem-center.ts:19 — центр проблем отдаёт админу текст и эталон архивного вопроса",
    "kind": "bug",
    "priority": "P3",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-321",
    "files": [
     "workers/api/src/routes/admin-parity/problem-center.ts"
    ],
@@ -4685,7 +4685,7 @@
    "checks": [],
    "source": "wave42 pack-318",
    "attempts": 0,
-   "notes": "аудит: select id,text,answer,options по question_reports.question_id, gate ADMIN_ONLY — утечка только админу; решить, нужен ли архивный вопрос в центре проблем."
+   "notes": "аудит: select id,text,answer,options по question_reports.question_id, gate ADMIN_ONLY — утечка только админу; решить, нужен ли архивный вопрос в центре проблем. | 24.12 волна 43 pack-321: select +archived_at,is_published, текст не фильтруется (админ видит признак архивности); problem-center.ts:22."
   }
  ]
 }
