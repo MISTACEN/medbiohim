@@ -21,6 +21,12 @@ DOCX, дословно повторяющие `.md`, и 7 записей `materi
 
 Текущее состояние: **9633 чанков в 40 шардах** (13,7 МБ), 10 предметов.
 
+Проверка актуальности: `npm run knowledge:check` — входит в CI
+(`.github/workflows/code-check.yml`, шаг рядом с content static gate) и в
+преддеплойный аудит (`npm run predeploy:audit` → `scripts/predeploy-audit.mjs`).
+При расхождении `seeds/content/**` и индекса — exit 1; пересборка:
+`npm run knowledge:build`.
+
 ## Формат индекса
 
 `public/content/knowledge/manifest.json`:

@@ -91,6 +91,25 @@ for (const file of codeFiles) {
 if (escaped.length) fail("literal escaped-newline source artifacts: " + escaped.join(", "));
 else pass("no literal escaped-newline source artifacts");
 
+// Гейт актуальности индекса знаний (docs/KNOWLEDGE-INDEX.md): если seeds/content/**
+// меняли, а шарды/манифест не пересобирали, CI остаётся зелёным, а ИИ-репетитор
+// отдаёт устаревшие чанки. build_index.mjs --check ничего не пишет, только сравнивает.
+if (existsSync(join(root, "tools/knowledge/build_index.mjs"))) {
+  const r = spawnSync(process.execPath, ["tools/knowledge/build_index.mjs", "--check"], {
+    cwd: root,
+    stdio: "pipe",
+    encoding: "utf8"
+  });
+  if (r.status === 0) pass("knowledge index is up to date (build_index.mjs --check)");
+  else {
+    const output = ((r.stdout || "") + (r.stderr || "")).trim();
+    fail("knowledge index is stale; run `npm run knowledge:build` (node tools/knowledge/build_index.mjs)" +
+      (output ? "\n" + output : ""));
+  }
+} else {
+  warn("tools/knowledge/build_index.mjs not found; knowledge index freshness not checked");
+}
+
 const proxyPath = join(root, "src/app/api/v1/[...path]/route.ts");
 if (existsSync(proxyPath)) {
   const proxy = await readFile(proxyPath, "utf8");

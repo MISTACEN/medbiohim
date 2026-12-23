@@ -52,6 +52,8 @@ jobs:
         run: node scripts/check-contrast.mjs
       - name: "Content static gate (MIGRATE-15)"
         run: node scripts/content-static-gate.mjs
+      - name: Knowledge index freshness gate
+        run: npm run knowledge:check
       # --- Contract checks ---
       - name: Verify Vercel API proxy uses Cloudflare only
         run: |
