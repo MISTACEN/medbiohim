@@ -32,7 +32,9 @@ confidence.get("/confidence", requireAuth, async (c) => {
       .from("user_question_states")
       .select("question_id,confidence,questions!inner(topic_id)")
       .eq("user_id", c.get("user").id)
-      .eq("questions.topic_id", topicId);
+      .eq("questions.topic_id", topicId)
+      .eq("questions.is_published", true)
+      .is("questions.archived_at", null);
     if (error) throw error;
     const rows = ((states || []) as any[]).map((row) => ({ confidence: row.confidence }));
     const counts = confidenceCounts(rows);
@@ -40,7 +42,8 @@ confidence.get("/confidence", requireAuth, async (c) => {
       .from("questions")
       .select("id", { count: "exact", head: true })
       .eq("topic_id", topicId)
-      .eq("is_published", true);
+      .eq("is_published", true)
+      .is("archived_at", null);
     return c.json(ok({ ...counts, total: Number(total ?? 0) }, rid));
   } catch (error) {
     console.error("[questions:confidence]", error);

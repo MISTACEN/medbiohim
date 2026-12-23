@@ -31,7 +31,7 @@ async function hydrateNotes(db: any, items: any[]): Promise<any[]> {
     info.set(`${type}:${id}`, { title, href });
   try {
     if (uuidIdsByType.get("question")?.length) {
-      const { data } = await db.from("questions").select("id,text,subject_id").in("id", uuidIdsByType.get("question")!).limit(500);
+      const { data } = await db.from("questions").select("id,text,subject_id").in("id", uuidIdsByType.get("question")!).eq("is_published", true).is("archived_at", null).limit(500);
       for (const q of data || [])
         put("question", q.id, String(q.text || "").slice(0, 140) || null, q.subject_id ? `/practice?subject_id=${q.subject_id}` : "/practice");
     }
