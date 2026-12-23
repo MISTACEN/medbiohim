@@ -12,6 +12,8 @@
 //   - exact text/answer duplicate: reuses the canonical question id, links it to the test
 //     and does not create a second question.
 // Questions without a verifiable answer are skipped and counted as needs_review.
+// Archived questions (archived_at is not null) are never recreated or revived:
+// they are skipped and counted as skipped_archived.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -126,6 +128,7 @@ async function main() {
     links_new: 0,
     needs_review: 0,
     missing_subject: 0,
+    skipped_archived: 0,
   };
   try {
     const subjects = new Map();
@@ -141,6 +144,15 @@ async function main() {
       if (q.source_key) questionBySource.set(String(q.source_key), String(q.id));
       const fp = fingerprint(q.subject_id, q.text, q.answer);
       if (!questionByFingerprint.has(fp)) questionByFingerprint.set(fp, String(q.id));
+    }
+    // Архивные строки (archived_at is not null) в questionBySource не попадают,
+    // но уникальность (subject_id, source_key) всё ещё держат: такие вопросы
+    // нельзя ни переиспользовать, ни вставлять заново — только пропускать.
+    const archivedBySource = new Set();
+    for (const row of (await client.query(
+      "select source_key from public.questions where archived_at is not null and source_key like 'portal_mc:%'",
+    )).rows) {
+      if (row.source_key) archivedBySource.add(String(row.source_key));
     }
     const testsBySource = new Map();
     for (const t of (await client.query(
@@ -178,6 +190,12 @@ async function main() {
         idSeen.set(rawQid, seen);
         const qid = seen > 1 ? `${rawQid}#${seen}` : rawQid;
         const sourceKey = `portal_mc:${fileId}:${qid}`;
+        // Архивный вопрос не воскрешаем и не дублируем: строку с тем же source_key
+        // уже держит archived_at (решение от 16.12), поэтому пункт пропускаем целиком.
+        if (archivedBySource.has(sourceKey)) {
+          totals.skipped_archived += 1;
+          continue;
+        }
         const normalized = normalizeQuestion(q);
         let questionId = questionBySource.get(sourceKey) || null;
         let action = questionId ? "existing_source" : "new";
