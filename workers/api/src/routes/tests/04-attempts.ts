@@ -5,7 +5,7 @@ import { createServiceClient } from "../../lib/supabase";
 import { gradeMatchAnswer, isMatchQuestionType } from "../../lib/match-grading";
 import { UUID, invalid, rpcResult } from "./shared";
 import { assignmentGate } from "./assignment-gate";
-import { applyAnswerStatusPolicy, normalizeAttemptMode } from "./answer-status";
+import { applyAnswerStatusPolicy, normalizeAttemptMode, isStrictMode, allQuestionsWithoutAnswer, loadPublishedQuestionStatuses, NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE } from "./answer-status";
 
 import type { TestsRouter } from "./types";
 import { attachQuestionCases } from "../../lib/cases";
@@ -86,6 +86,13 @@ async function applyMatchGrades(c: any, attemptId: string): Promise<void> {
   }
 }
 
+/**
+ * SELF-CHECK-GUARD: тест, в котором не осталось ни одного оцениваемого
+ * вопроса. В `control`/`exam` такая попытка бессмысленна: политика B-109
+ * выбрасывает самопроверки, и студент получал `questions: []` вместо
+ * объяснения. Отвечаем 422 в общем конверте ошибок роута (`fail`), а состав
+ * теста проверяем до RPC (`loadPublishedQuestionStatuses`, answer-status.ts).
+ */
 export function registerAttemptRoutes(tests: TestsRouter) {
 async function startAttempt(c: any, rid: string, testId: string) {
   const db = c.get("supabase");
@@ -102,17 +109,37 @@ async function startAttempt(c: any, rid: string, testId: string) {
       const { body, status } = fail(gate.code, gate.message, 409, rid);
       return c.json(body, status as 409);
     }
+    // SELF-CHECK-GUARD: RPC создаёт попытку (и расходует лимит назначения),
+    // поэтому тест из одних самопроверок отсекаем ДО его вызова: в
+    // control/exam после политики B-109 в выборке не осталось бы ни одного
+    // вопроса, и студент получал бы пустой тест.
+    if (isStrictMode(mode)) {
+      const composition = await loadPublishedQuestionStatuses(createServiceClient(c.env) ?? db, testId);
+      if (allQuestionsWithoutAnswer(composition)) {
+        const { body, status } = fail(NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE, 422, rid);
+        return c.json(body, status as 422);
+      }
+    }
     const { data, error } = await db.rpc("medbiohim_start_test_attempt", { p_test_id: testId, p_group_id: groupId || null });
     // У-016: лимит времени назначения (если задан) — клиенту вместе с попыткой.
     if (!error && gate.timeLimitSec) attachAssignmentTimeLimit(data, gate.timeLimitSec);
     // B-109: вопросы без эталона не оцениваются, поэтому в контроле и экзамене
     // их не выдаём. Снимок чистим до attachQuestionMedia — лишний вопрос не
     // должен доехать до клиента ни в каком поле.
-    if (Array.isArray((data as any)?.questions)) {
-      (data as any).questions = await applyAnswerStatusPolicy(db, (data as any).questions, mode);
+    // SELF-CHECK-GUARD: пустая после фильтра выборка в строгом режиме — не
+    // «тест без вопросов», а тест из одних самопроверок: 422, а не 200 с
+    // `questions: []`. Это второй рубеж: первый — проверка состава до RPC
+    // (она не срабатывает, если состав прочитать не удалось).
+    let strictEmptied = false;
+    for (const root of [data as any, (data as any)?.data]) {
+      if (!root || typeof root !== "object" || !Array.isArray(root.questions)) continue;
+      const before = root.questions.length;
+      root.questions = await applyAnswerStatusPolicy(db, root.questions, mode);
+      if (isStrictMode(mode) && before > 0 && root.questions.length === 0) strictEmptied = true;
     }
-    if (Array.isArray((data as any)?.data?.questions)) {
-      (data as any).data.questions = await applyAnswerStatusPolicy(db, (data as any).data.questions, mode);
+    if (strictEmptied) {
+      const { body, status } = fail(NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE, 422, rid);
+      return c.json(body, status as 422);
     }
     await attachQuestionMedia(db, (data as any)?.questions, createServiceClient(c.env));
     await attachQuestionCases(createServiceClient(c.env) as any, (data as any)?.questions);

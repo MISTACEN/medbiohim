@@ -773,14 +773,20 @@ function verdictRevealed(session) {
 }
 
 /**
- * B-109: вопрос без эталона (`answer_status = 'missing'`) не оценивается —
- * SQL-финиш такие вопросы не считает. В контроле и экзамене он только тратит
- * время студента, поэтому в выборку не попадает; в решении остаётся с пометкой.
+ * B-109 / pack-284: вопрос без эталона не оценивается — SQL-финиш такие
+ * вопросы не считает. Политика та же, что в воркере
+ * (`workers/api/src/routes/tests/answer-status.ts`): без эталона — не только
+ * `missing`, но и `self_check` (самопроверка без эталона). В контроле и
+ * экзамене такой вопрос только тратит время студента, поэтому в выборку не
+ * попадает; в решении и тренировке остаётся со своим статусом в пометке.
  */
 const STRICT_EXPERIENCES = new Set(["control", "exam"]);
+const NO_ANSWER_STATUSES = new Set(["missing", "self_check"]);
 
-function isMissingAnswer(question) {
-  return String(question?.answer_status || "").trim().toLowerCase() === "missing";
+/** Нормализованный статус «без эталона» (`missing` / `self_check`) либо "". */
+function noAnswerStatus(question) {
+  const status = String(question?.answer_status || "").trim().toLowerCase();
+  return NO_ANSWER_STATUSES.has(status) ? status : "";
 }
 
 /** Нейтральное подтверждение сохранения: ни вердикта, ни эталона. */
@@ -1252,10 +1258,11 @@ export async function startSupabasePreparation(request, env, testId, input = {},
       : mode === "sequential"
         ? selectAttemptQuestions(candidates, candidates.length, { shuffle: false })
         : selectAttemptQuestions(candidates, Math.min(candidates.length, questionLimit ?? candidates.length));
-    // B-109: позиция без эталона не оценивается, поэтому в контроле и экзамене
-    // она не попадает ни в снимок, ни в groups, ни в total_questions.
+    // B-109 / pack-284: позиция без эталона (`missing` или `self_check`) не
+    // оценивается, поэтому в контроле и экзамене она не попадает ни в снимок,
+    // ни в groups, ни в total_questions.
     const strictMode = STRICT_EXPERIENCES.has(requestedExperience);
-    const usable = strictMode ? selected.filter((row) => !isMissingAnswer(questionById.get(row.id))) : selected;
+    const usable = strictMode ? selected.filter((row) => !noAnswerStatus(questionById.get(row.id))) : selected;
     if (!usable.length) {
       return fail(422, "NO_QUESTIONS", strictMode
         ? "В тесте нет вопросов с эталоном"
@@ -1304,9 +1311,11 @@ export async function startSupabasePreparation(request, env, testId, input = {},
         topic_title: topicMeta.get(String(q.topic_id || ""))?.title ?? null,
         topic_order_index: topicMeta.get(String(q.topic_id || ""))?.order_index ?? null,
         created_at: q.created_at ?? null,
-        // B-109: пометка едет в снимке — иначе режим решения не смог бы
-        // отличить вопрос без эталона от обычного после сохранения сессии.
-        answer_status: isMissingAnswer(q) ? "missing" : (q.answer_status ?? null),
+        // B-109 / pack-284: пометка едет в снимке — иначе режим решения не смог
+        // бы отличить вопрос без эталона от обычного после сохранения сессии.
+        // Свой статус сохраняем: `missing` остаётся `missing`, `self_check` —
+        // `self_check`, остальные значения — как пришли из БД.
+        answer_status: noAnswerStatus(q) || (q.answer_status ?? null),
       };
     });
     // Берём не только in_progress, но и abandoned: abandoned появлялась при старте
@@ -1505,9 +1514,11 @@ export async function getSupabasePreparation(request, env, sessionId, fetcher = 
     const groups = groupAttemptQuestions(groupedRows);
     const questions = ids.map((id) => byId.get(id)).filter(Boolean).map((q) => {
       const pub = publicPreparationQuestion(q, completed);
-      // B-109: вопрос без эталона не оценивается. В режиме решения он остаётся,
-      // но с пометкой — интерфейс не обещает проверку такого ответа.
-      if (isMissingAnswer(q)) pub.answer_status = "missing";
+      // B-109 / pack-284: вопрос без эталона не оценивается. В решении он
+      // остаётся, но со своим статусом (`missing` — эталона нет, `self_check`
+      // — самопроверка): интерфейс не обещает проверку такого ответа.
+      const noAnswer = noAnswerStatus(q);
+      if (noAnswer) pub.answer_status = noAnswer;
       const meta = groupedById.get(String(q.id));
       if (meta) {
         pub.topic_title = meta.topic_title;
@@ -1661,7 +1672,13 @@ export async function finishSupabasePreparation(request, env, sessionId, fetcher
     const byQuestion = new Map(results.map((r) => [String(r.question_id), r]));
     let correct = 0, unresolved = 0, selfAssessed = 0;
     const topics = new Map();
-    for (const id of ids) {
+    // B-109 / pack-284: вопрос без эталона (`missing` / `self_check`) не
+    // оценивается и не может стать `is_correct === true`. Если считать его в
+    // total, занижались «Верно X из Y · Z%» и росло «Проверка не завершена»,
+    // поэтому такие вопросы вне total, ведомости по темам, percent и answered.
+    const gradableIds = ids.filter((id) => !noAnswerStatus(byId.get(id)));
+    const gradableSet = new Set(gradableIds);
+    for (const id of gradableIds) {
       const q = byId.get(id) || {}, row = byQuestion.get(id);
       if (row && row.is_correct === true) correct++;
       // Вердикт «совпало/не совпало» студент поставил сам — считаем отдельно,
@@ -1673,7 +1690,7 @@ export async function finishSupabasePreparation(request, env, sessionId, fetcher
       const topic = topics.get(topicId); topic.total++; if (row && row.is_correct === true) topic.correct++;
     }
     for (const topic of topics.values()) topic.percent = topic.total ? Math.round(topic.correct / topic.total * 10000) / 100 : 0;
-    const total = ids.length, answered = results.length, now = new Date().toISOString();
+    const total = gradableIds.length, answered = results.filter((r) => gradableSet.has(String(r.question_id))).length, now = new Date().toISOString();
     // Уникальный ключ (user_id, test_id, status): старая completed-сессия этого теста
     // не даст перевести текущую в completed (23505). Удаляем её вместе с результатами.
     try {

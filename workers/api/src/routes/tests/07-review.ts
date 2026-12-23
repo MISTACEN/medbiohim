@@ -21,6 +21,7 @@ import { UUID, invalid, loadBankQuestionLinks } from "./shared";
 import { createServiceClient } from "../../lib/supabase";
 import { buildReviewQuestions, snapshotQuestionIds } from "../../lib/attempt-review";
 import { confidenceLabel, confidenceOf } from "../../lib/confidence";
+import { NO_ANSWER_STATUSES, loadAnswerStatuses } from "./answer-status";
 
 import type { TestsRouter } from "./types";
 
@@ -79,7 +80,17 @@ export function registerReviewRoutes(tests: TestsRouter) {
         (answerRows || []) as any[],
         snapshotQuestionIds(attempt.question_snapshot),
       );
-      const wrong = questions.filter((q) => q.is_correct === false).length;
+      // B-109: вопрос без эталона (`missing`, `self_check`) остаётся в списке
+      // ответов — студент его видел, — но в знаменатель «ошибок N из total» не
+      // входит: оценивать его нечем. В выборке `test_questions` колонки
+      // `answer_status` нет, поэтому статус читаем отдельной пачкой из
+      // `questions`; при недоступности — из поля самого вопроса.
+      const statuses = await loadAnswerStatuses(readDb, questions.map((item) => String(item.id)));
+      const gradable = questions.filter((item) => {
+        const status = String(statuses?.get(String(item.id)) ?? item.answer_status ?? "").trim().toLowerCase();
+        return !NO_ANSWER_STATUSES.has(status);
+      });
+      const wrong = gradable.filter((q) => q.is_correct === false).length;
 
       // Уровни уверенности (Том II): смотрим историю ответов по этим вопросам во
       // всех сессиях, а не только в этой попытке. Только показ — «узнаю /
@@ -126,7 +137,7 @@ export function registerReviewRoutes(tests: TestsRouter) {
           finished_at: attempt.finished_at,
         },
         questions: withConfidence,
-        total: questions.length,
+        total: gradable.length,
         wrong,
         revealed: true,
       }, rid));

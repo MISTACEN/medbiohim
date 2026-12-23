@@ -3,6 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 import { UUID, invalid } from "./shared";
+import { NO_ANSWER_STATUSES, loadAnswerStatuses } from "./answer-status";
 
 import type { TestsRouter } from "./types";
 
@@ -18,7 +19,9 @@ import type { TestsRouter } from "./types";
  *      `medbiohim_start_retest_attempt`, прямого insert в test_attempts нет.
  *
  * «До» считается по снимку исходной попытки: correct = вопросы, у которых в
- * test_answers is_correct = true; total = число вопросов снимка. Неотвеченные
+ * test_answers is_correct = true; total = число оцениваемых вопросов снимка
+ * (вопросы без эталона — `missing`, `self_check`, см. `NO_ANSWER_STATUSES` —
+ * в знаменатель и в «слабые» не входят: оценивать их нечем). Неотвеченные
  * считаются ошибками. «После» = before.correct + исправленные в повторе,
  * но не больше before.total — так «3 из 12 → 11 из 12» читается как
  * «три знал, восемь добрал на повторе, один так и остался слабым».
@@ -168,12 +171,24 @@ export async function buildRetestPayload(db: any, userId: string, attemptId: str
   const sourceAnswers = await loadAnswers(db, String(source.id));
   const correct = correctQuestionIds(sourceAnswers);
 
-  const total = snapshot.length;
-  const beforeCorrect = snapshot.reduce((count, question) => count + (correct.has(String(question?.id ?? "")) ? 1 : 0), 0);
-
-  const weak = snapshot
+  // B-109: у вопроса без эталона (`missing`, `self_check`) нет и не будет
+  // оценки, поэтому он не может быть «слабым»: в `total`, `before.correct` и
+  // `weak` он не входит. Статус — из `questions` (источник правды), при
+  // недоступности таблицы — из поля `answer_status` самого снимка.
+  const statuses = await loadAnswerStatuses(db, snapshot.map((question) => String(question?.id ?? "")));
+  const statusOf = (question: AnyRow) =>
+    String(statuses?.get(String(question?.id ?? "")) ?? question?.answer_status ?? "").trim().toLowerCase();
+  const gradable = snapshot
     .map((question, index) => ({ question, number: index + 1 }))
-    .filter(({ question }) => !correct.has(String(question?.id ?? "")));
+    .filter(({ question }) => !NO_ANSWER_STATUSES.has(statusOf(question)));
+
+  const total = gradable.length;
+  const beforeCorrect = gradable.reduce(
+    (count, { question }) => count + (correct.has(String(question?.id ?? "")) ? 1 : 0),
+    0,
+  );
+
+  const weak = gradable.filter(({ question }) => !correct.has(String(question?.id ?? "")));
 
   let after: { correct: number; total: number } | null = null;
   let retest: AnyRow | null = null;

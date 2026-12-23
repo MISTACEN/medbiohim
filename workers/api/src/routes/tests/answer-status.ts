@@ -101,3 +101,59 @@ export async function applyAnswerStatusPolicy(db: any, questions: unknown, mode:
     return NO_ANSWER_STATUSES.has(status) ? { ...question, answer_status: status } : question;
   });
 }
+
+/**
+ * SELF-CHECK-GUARD: ни одного оцениваемого вопроса не осталось — все
+ * опубликованные вопросы теста без эталона (`NO_ANSWER_STATUSES`).
+ *
+ * По этому предикату роут старта попытки отсекает `control`/`exam` до
+ * вызова RPC: иначе попытка создаётся, а после фильтра `questions: []` —
+ * студент получает пустой тест. Пустой список — `false`: это не «тест из
+ * самопроверок», а тест без вопросов, его отдельно отвергает RPC
+ * (`NO_QUESTIONS`), поведение не меняем.
+ */
+export function allQuestionsWithoutAnswer(questions: unknown): boolean {
+  const list = Array.isArray(questions) ? (questions as any[]) : [];
+  if (!list.length) return false;
+  return list.every((question) => questionIsMissingAnswer(question));
+}
+
+/** SELF-CHECK-GUARD: код и текст 422, когда в строгом режиме нечего решать. */
+export const NO_GRADABLE_QUESTIONS = "NO_GRADABLE_QUESTIONS";
+export const SELF_CHECK_ONLY_MESSAGE = "Тест состоит только из вопросов-самопроверок — откройте его в режиме решения";
+
+const COMPOSITION_PAGE = 500;
+
+/**
+ * Состав теста для проверки ДО вызова RPC (он создаёт попытку и расходует
+ * лимит назначения): только опубликованные вопросы, как в снимке RPC —
+ * `is_published = true AND archived_at IS NULL`.
+ *
+ * `null` — состав прочитать не удалось (таблица/колонка недоступна): тогда
+ * не блокируем старт, а решает guard после фильтра. Страницы по 500, как в
+ * `loadBankQuestionLinks`: PostgREST отдаёт не больше 1000 строк за запрос.
+ */
+export async function loadPublishedQuestionStatuses(readDb: any, testId: string): Promise<any[] | null> {
+  const questions: any[] = [];
+  try {
+    for (let from = 0; from < 100_000; from += COMPOSITION_PAGE) {
+      const { data, error } = await readDb
+        .from("test_questions")
+        .select("question:questions(id,answer_status,is_published,archived_at)")
+        .eq("test_id", testId)
+        .order("order_index", { ascending: true })
+        .range(from, from + COMPOSITION_PAGE - 1);
+      if (error) return null;
+      const page = Array.isArray(data) ? data : [];
+      for (const link of page) {
+        const question = Array.isArray(link?.question) ? link.question[0] : link?.question;
+        if (!question || question.is_published !== true || question.archived_at != null) continue;
+        questions.push(question);
+      }
+      if (page.length < COMPOSITION_PAGE) break;
+    }
+    return questions;
+  } catch {
+    return null;
+  }
+}
