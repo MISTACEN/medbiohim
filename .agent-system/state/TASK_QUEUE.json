@@ -4510,6 +4510,22 @@
    "source": "wave41 pack-308",
    "attempts": 0,
    "notes": "волна 41 pack-315: planner.js:1143 archived_at is.null в чтении теста; questions.ts:275 .is(archived_at,null) в mini-quiz/check; admin/overview.ts:25-28 счётчики tests/questions с archived_at is.null; тесты preparation-range-live (расширен), mini-quiz-archived.test.js, admin-overview-archived.test.js; integrations 418/418, workers/api check 1525/1525; коммит 3620c97e; остался planner.js:1474 (getSupabasePreparation — восстановление сессии, не трогали)"
+  },
+  {
+   "id": "MC-LIVE-DUP-LINKS",
+   "title": "Дубли живых связей в тестах chem-archive-l4 (2) и l6 (1): два вопроса с одинаковым текстом в одном тесте",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/tests/04-attempts.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave41 pack-311",
+   "attempts": 0,
+   "notes": "pack-311: chem-archive:l4:10 при живой portal_mc:chem-archive-l4:I-40 (текст 405/405), chem-archive:l4:14 при I-44, chem-archive:l6:4 при I-64 — оба ряда живые (is_published, не архив). Проверить, попадает ли один текст дважды в попытку студента (в workers/api/src дедупликации по тексту нет; planner dedupe только в bankScope); если да — черновик SQL на снятие 3 старых канонических связей/строк (вместе с ARCH-LINKS-APPLY)"
   }
  ]
 }
