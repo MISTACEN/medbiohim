@@ -4441,7 +4441,7 @@
    "title": "Подготовка: срез «вопросы from–to» считается вместе с архивными (planner.js:1214-1216)",
    "kind": "bug",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-312",
    "files": [
     "integrations/cloudflare-api/src/planner.js"
@@ -4452,14 +4452,14 @@
    ],
    "source": "wave41 pack-308",
    "attempts": 0,
-   "notes": ""
+   "notes": "волна 41 pack-312: planner.js:1214-1221 — срез from–to по живому множеству (rowsByIds questions is_published=eq.true&archived_at=is.null до slice); тест preparation-range-live.test.js (2 кейса, падал до правки); integrations/cloudflare-api node --test 416/416; коммит 1edaa7cb"
   },
   {
    "id": "TEACHER-COUNT-LIVE",
    "title": "Список тестов преподавателя: question_count считает архивные связи (teacher/tests.ts:55-62)",
    "kind": "bug",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-313",
    "files": [
     "workers/api/src/routes/teacher/tests.ts"
@@ -4470,14 +4470,14 @@
    ],
    "source": "wave41 pack-308",
    "attempts": 0,
-   "notes": ""
+   "notes": "волна 41 pack-313: teacher/tests.ts:55-65 — select test_id,questions!inner(id,is_published,archived_at) + eq is_published + is archived_at null (приём из catalog-snapshot.ts); тест teacher-tests-question-count.test.js (4 теста, 1005 живых пагинация); workers/api npm run check 1517/1517; коммит 7086c963"
   },
   {
    "id": "TEACHER-ANALYTICS-FILTER",
    "title": "Аналитика назначенного теста: архивные вопросы попадают в items (04-analytics.ts:39-43)",
    "kind": "bug",
    "priority": "P1",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-314",
    "files": [
     "workers/api/src/routes/teacher/assigned-tests/04-analytics.ts"
@@ -4488,7 +4488,28 @@
    ],
    "source": "wave41 pack-308",
    "attempts": 0,
-   "notes": ""
+   "notes": "волна 41 pack-314: 04-analytics.ts:38-57 — select questions(id,text,is_published,archived_at) + JS-фильтр is_published===true && archived_at==null до проверки пустого списка; тесты test-assignment-analytics-archive.test.js (2) + обновлён test-assignment-analytics.test.js; workers/api check 1525/1525; коммит d33ddc49"
+  },
+  {
+   "id": "ARCHIVED-HOLES",
+   "title": "Три дыры фильтра archived_at: тест подготовки (planner.js:1143), mini-quiz (questions.ts:275), счётчики админ-сводки (overview.ts)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-315",
+   "files": [
+    "integrations/cloudflare-api/src/planner.js",
+    "workers/api/src/routes/questions.ts",
+    "workers/api/src/routes/admin/overview.ts"
+   ],
+   "contract": "",
+   "checks": [
+    "cd integrations/cloudflare-api && node --test",
+    "cd workers/api && npm run check"
+   ],
+   "source": "wave41 pack-308",
+   "attempts": 0,
+   "notes": "волна 41 pack-315: planner.js:1143 archived_at is.null в чтении теста; questions.ts:275 .is(archived_at,null) в mini-quiz/check; admin/overview.ts:25-28 счётчики tests/questions с archived_at is.null; тесты preparation-range-live (расширен), mini-quiz-archived.test.js, admin-overview-archived.test.js; integrations 418/418, workers/api check 1525/1525; коммит 3620c97e; остался planner.js:1474 (getSupabasePreparation — восстановление сессии, не трогали)"
   }
  ]
 }
