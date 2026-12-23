@@ -3,9 +3,9 @@
   "generator": "tools/knowledge/build_index.mjs",
   "sourcesCount": 170,
   "stats": {
-    "chunks": 10370,
+    "chunks": 10297,
     "shards": 41,
-    "bytes": 15102026,
+    "bytes": 14948233,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 655,
@@ -20,7 +20,7 @@
     "docxDuplicateFiles": 4,
     "docxCoversSkipped": 3,
     "portalFiles": 92,
-    "portalQuestions": 1965,
+    "portalQuestions": 1964,
     "portalTickets": 1177,
     "portalCheatChunks": 5,
     "portalLectureChunks": 1497,
@@ -52,8 +52,8 @@
     {
       "corpus": "portal",
       "files": 92,
-      "chunks": 4838,
-      "chars": 3256748
+      "chunks": 4837,
+      "chars": 3174926
     },
     {
       "corpus": "material",
@@ -704,20 +704,20 @@
       "bytes": 2228
     },
     "seeds/content/portals/mc-physchem-selfcheck-1.json": {
-      "sha256": "275f2d34243c5c6da17d09b9f08dee685eb601bfd5ea3f78362b5b0829394075",
-      "bytes": 30239
+      "sha256": "995314e704d12eb051dd57ec373f21a79edaed845bd2b9f736a3c7fda90b2431",
+      "bytes": 12580
     },
     "seeds/content/portals/mc-physchem-selfcheck-2.json": {
-      "sha256": "8b9641808d15dc18d0ed806cb00e0a3a7ddfc6c983588651214e0d96ee8a42c0",
-      "bytes": 28187
+      "sha256": "769754ff266e21f378c8d142c553ff2e433136ea4d812a4d16f33854e56babbb",
+      "bytes": 7120
     },
     "seeds/content/portals/mc-physchem-selfcheck-3.json": {
-      "sha256": "ee6eca5a66259f93dd8ac0c6ec0b68c391463ae48d6bdfc3e9d173b67b8bf1f9",
-      "bytes": 69743
+      "sha256": "66c53801199cc40044b1da73108495afc654a6b1392c39ec8aae2ea5b92250c0",
+      "bytes": 14854
     },
     "seeds/content/portals/mc-physchem-selfcheck-4.json": {
-      "sha256": "991b5185119f8fa43608271ac52325dca67aa2dd39f31ea6d178482248962406",
-      "bytes": 42026
+      "sha256": "e88b930cb406d6e2dc069e0c743c0909b8a06c2e5122e97a1f751a503713fd03",
+      "bytes": 10165
     },
     "seeds/content/portals/mc-physchem-selfcheck-5.json": {
       "sha256": "8d9a78b9b50e60f809ab888b5223ccf66197a8f288c0b1ec781747b26d2daaca",
@@ -949,8 +949,8 @@
       ]
     },
     "chemistry": {
-      "chunks": 2514,
-      "bytes": 3390839,
+      "chunks": 2441,
+      "bytes": 3237046,
       "shards": [
         {
           "id": "lectures",
@@ -977,22 +977,22 @@
           "id": "portal",
           "title": "Портал",
           "file": "chemistry/portal.json",
-          "bytes": 550336,
-          "chunks": 466
+          "bytes": 498868,
+          "chunks": 415
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 550048,
-          "chunks": 615
+          "bytes": 498230,
+          "chunks": 530
         },
         {
           "id": "portal-3",
           "title": "Портал (часть 3)",
           "file": "chemistry/portal-3.json",
-          "bytes": 549066,
-          "chunks": 591
+          "bytes": 498559,
+          "chunks": 654
         }
       ]
     },
