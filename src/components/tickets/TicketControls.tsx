@@ -5,7 +5,7 @@ import { Loader2, RefreshCw } from "lucide-react";
 import type { TicketsPageState } from "@/components/tickets/useTicketsPage";
 
 export function TicketControls({ page }: { page: TicketsPageState }) {
-  const { banks, bankId, setBankId, count, setCount, mode, setMode, loading, generate, selected } = page;
+  const { usableBanks, hiddenEmpty, legacySelected, bankId, setBankId, count, setCount, mode, setMode, loading, generate, selected } = page;
 
   return (
     <div className="card grid gap-3 p-5 md:grid-cols-4">
@@ -15,7 +15,7 @@ export function TicketControls({ page }: { page: TicketsPageState }) {
         onChange={(e) => setBankId(e.target.value)}
       >
         <option value="">— выберите банк —</option>
-        {banks.map((b) => (
+        {usableBanks.map((b) => (
           <option key={b.id} value={b.id}>
             {b.title} ({b.count})
           </option>
@@ -49,6 +49,12 @@ export function TicketControls({ page }: { page: TicketsPageState }) {
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         Сгенерировать{selected ? ` · ${selected.subject}` : ""}
       </button>
+      {legacySelected || hiddenEmpty > 0 ? (
+        <p className="text-xs text-[var(--muted)] md:col-span-4">
+          {legacySelected ? "Legacy-банк: вопросы перенесены из старой базы — эталон может быть неполным. " : ""}
+          {hiddenEmpty > 0 ? `Скрыто пустых банков без опубликованных вопросов: ${hiddenEmpty}.` : ""}
+        </p>
+      ) : null}
     </div>
   );
 }

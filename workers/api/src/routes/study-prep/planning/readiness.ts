@@ -22,25 +22,74 @@ export async function prepReadinessForEvents(
   );
   if (!candidates.length) return result;
 
-  const subjectIds = [...new Set(candidates.map((event) => event.subject_id).filter(Boolean) as string[])];
+  const rawSubjectIds = [...new Set(candidates.map((event) => event.subject_id).filter(Boolean) as string[])];
+  const eventNameById = new Map<string, string>();
+  for (const event of candidates) {
+    const id = event.subject_id ? String(event.subject_id) : "";
+    if (id && event.subject_name && !eventNameById.has(id)) eventNameById.set(id, String(event.subject_name));
+  }
 
   // slug предмета — для ссылок на план предмета.
   const slugById = new Map<string, string>();
   const nameById = new Map<string, string>();
-  if (subjectIds.length) {
+  const activeById = new Map<string, boolean>();
+  if (rawSubjectIds.length) {
     const { data: subjects, error } = await supabase
       .from("subjects")
-      .select("id,slug,name")
-      .in("id", subjectIds)
+      .select("id,slug,name,is_active")
+      .in("id", rawSubjectIds)
       .limit(200);
     if (error) console.warn("[study-prep:subjects]", error.message);
     for (const subject of subjects || []) {
       if (subject?.id) {
         slugById.set(String(subject.id), String(subject.slug || ""));
         nameById.set(String(subject.id), String(subject.name || ""));
+        activeById.set(String(subject.id), subject.is_active !== false);
       }
     }
   }
+
+  // В subjects бывают дубли с одним названием: расписание может ссылаться на
+  // выключенную строку без slug, а темы и прогресс лежат у активного дубля.
+  // Для таких событий подставляем активный предмет с тем же названием, чтобы
+  // план подготовки не оставался пустым из-за расхождения id.
+  const subjectAlias = new Map<string, string>();
+  const unresolvedNames = new Set<string>();
+  for (const rawId of rawSubjectIds) {
+    const slug = slugById.get(rawId) || "";
+    if (slug && activeById.get(rawId) !== false) continue;
+    const name = nameById.get(rawId) || eventNameById.get(rawId) || "";
+    if (name) unresolvedNames.add(name);
+  }
+  if (unresolvedNames.size) {
+    const { data: activeRows, error } = await supabase
+      .from("subjects")
+      .select("id,slug,name")
+      .in("name", [...unresolvedNames])
+      .eq("is_active", true)
+      .not("slug", "is", null)
+      .limit(200);
+    if (error) console.warn("[study-prep:subject-alias]", error.message);
+    const aliasByName = new Map<string, { id: string; slug: string }>();
+    for (const row of activeRows || []) {
+      const name = String(row?.name || "");
+      if (row?.id && name && row?.slug && !aliasByName.has(name)) {
+        aliasByName.set(name, { id: String(row.id), slug: String(row.slug) });
+      }
+    }
+    for (const rawId of rawSubjectIds) {
+      const slug = slugById.get(rawId) || "";
+      if (slug && activeById.get(rawId) !== false) continue;
+      const name = nameById.get(rawId) || eventNameById.get(rawId) || "";
+      const alias = aliasByName.get(name);
+      if (!alias) continue;
+      subjectAlias.set(rawId, alias.id);
+      slugById.set(rawId, alias.slug);
+      if (!nameById.get(rawId)) nameById.set(rawId, name);
+    }
+  }
+  // id, по которым ищем темы: активный дубль вместо выключенной строки.
+  const subjectIds = [...new Set(rawSubjectIds.map((id) => subjectAlias.get(id) || id))];
 
   // Освоенность: user_topic_progress уже загружен вызывающим кодом.
   const percentByTopic = new Map<string, number>();
@@ -114,11 +163,12 @@ export async function prepReadinessForEvents(
   // материал после прошлой контрольной точки, а не весь семестр — окно тем
   // сужается с «всё до даты события» до «после прошлой аттестации».
   const prevControlDateBySubject = new Map<string, string>();
-  if (subjectIds.length) {
+  const lookupIds = [...new Set([...rawSubjectIds, ...subjectIds])];
+  if (lookupIds.length) {
     const { data: prevEvents, error: prevError } = await supabase
       .from("schedule_entries")
       .select("subject_id,date")
-      .in("subject_id", subjectIds)
+      .in("subject_id", lookupIds)
       .in("event_kind", [...PREP_KINDS])
       .not("date", "is", null)
       .lt("date", today)
@@ -126,7 +176,8 @@ export async function prepReadinessForEvents(
       .limit(200);
     if (prevError) console.warn("[study-prep:prev-controls]", prevError.message);
     for (const row of prevEvents || []) {
-      const subjectId = String(row?.subject_id || "");
+      const rawId = String(row?.subject_id || "");
+      const subjectId = subjectAlias.get(rawId) || rawId;
       const date = String(row?.date || "");
       // Наиболее свежая прошлая аттестация предмета.
       if (subjectId && date && !prevControlDateBySubject.has(subjectId)) {
@@ -138,7 +189,9 @@ export async function prepReadinessForEvents(
   for (const event of candidates) {
     const id = String(event.id);
     const eventDate = String(event.date);
-    const subjectId = event.subject_id ? String(event.subject_id) : "";
+    const rawSubjectId = event.subject_id ? String(event.subject_id) : "";
+    // Если расписание ссылается на выключенный дубль, темы ищем у активного.
+    const subjectId = rawSubjectId ? subjectAlias.get(rawSubjectId) || rawSubjectId : "";
     const fromPlan = subjectId ? planTopicsBySubject.get(subjectId) || [] : [];
     // Темы, пройденные к дате события (по плану предмета — сверху ближайшие).
     // Узкое окно «после прошлой аттестации» применяется, только если в нём есть
@@ -178,8 +231,8 @@ export async function prepReadinessForEvents(
     }
 
     result.set(id, {
-      subject_slug: subjectId ? slugById.get(subjectId) || null : null,
-      subject_name: String(event.subject_name || (subjectId ? nameById.get(subjectId) : "") || "") || null,
+      subject_slug: rawSubjectId ? slugById.get(rawSubjectId) || slugById.get(subjectId) || null : null,
+      subject_name: String(event.subject_name || (rawSubjectId ? nameById.get(rawSubjectId) || nameById.get(subjectId) : "") || "") || null,
       event_date: eventDate,
       days_left: Math.max(0, diffDays(today, eventDate)),
       // Если ни по одной теме события нет строки прогресса, процент не измерен:

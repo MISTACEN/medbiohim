@@ -12,6 +12,11 @@ import { describeApiError } from "@/lib/errors";
 import { compareRu } from "@/lib/collation";
 import { type Bank } from "@/components/tickets/model";
 
+/** Старые банки с пометкой legacy: эталон мог переноситься из старой базы. */
+function isLegacyBank(bank: Bank): boolean {
+  return /legacy/i.test(String(bank.title || ""));
+}
+
 export function useTicketsPage() {
   const search = useSearchParams();
   const fromSubject = useMemo(() => {
@@ -37,21 +42,35 @@ export function useTicketsPage() {
         return;
       }
       const items = (res.data.items || []) as Bank[];
+      // Пустые банки (0 опубликованных вопросов) не предлагаем выбрать:
+      // генерация из них всё равно вернёт «в банке нет вопросов».
+      const usable = items.filter((b) => Number(b.count) > 0);
       setBanks([...items].sort((a, b) => compareRu(String(a.title || ""), String(b.title || ""))));
       if (fromSubject) {
-        const hit = items.find((b) => subjectSlugMatches(b.subject_slug, fromSubject));
-        if (hit) {
+        const hit = usable.find((b) => subjectSlugMatches(b.subject_slug, fromSubject))
+          || items.find((b) => subjectSlugMatches(b.subject_slug, fromSubject));
+        if (hit && Number(hit.count) > 0) {
           setBankId(hit.id);
-          setNote(`Банк: ${hit.title}`);
+          setNote(
+            isLegacyBank(hit)
+              ? `Банк «${hit.title}» — legacy: вопросы перенесены из старой базы, эталон может быть неполным.`
+              : `Банк: ${hit.title}`,
+          );
+        } else if (hit) {
+          setBankId("");
+          setNote(`Для «${fromSubject}» банк билетов пока пуст: опубликованных вопросов в нём нет.`);
         } else {
           setBankId("");
-          setNote(
-            `Для «${fromSubject}» своего банка билетов нет. Чужой предмет не подставляем (гистология ≠ неорганика).`
-          );
+          setNote(`Для «${fromSubject}» своего банка билетов нет. Чужой предмет не подставляем.`);
         }
       } else {
         setBankId("");
-        setNote("Выберите банк билетов вручную.");
+        const hidden = items.length - usable.length;
+        setNote(
+          hidden > 0
+            ? `Выберите банк билетов вручную. Скрыто пустых банков: ${hidden}.`
+            : "Выберите банк билетов вручную.",
+        );
       }
     });
   }, [fromSubject]);
@@ -72,10 +91,15 @@ export function useTicketsPage() {
   }
 
   const selected = banks.find((b) => b.id === bankId);
+  const usableBanks = banks.filter((b) => Number(b.count) > 0);
+  const hiddenEmpty = banks.length - usableBanks.length;
 
   return {
     fromSubject,
     banks,
+    usableBanks,
+    hiddenEmpty,
+    legacySelected: selected ? isLegacyBank(selected) : false,
     bankId,
     setBankId,
     count,

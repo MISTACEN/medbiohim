@@ -2,6 +2,8 @@
 
 /** Подготовка к тесту: режим → попытка → разбор. Состояние — в хуке домена. */
 import { Suspense, useEffect } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { flushPendingAnswers } from "@/lib/api";
 import { LoadingBar } from "@/components/ui/LoadingBar";
 import { PreparationModePicker } from "@/components/test-prep/PreparationModePicker";
@@ -10,6 +12,23 @@ import { PreparationRunner } from "@/components/test-prep/PreparationRunner";
 import { usePreparation } from "@/components/test-prep/usePreparation";
 
 const LOADING_TEXT = <div className="p-8 text-center text-sm text-slate-500">Загрузка…</div>;
+
+/** S1-C: явный вход в устный экзаменатор с этой подготовки (раньше маршрута не было в UI). */
+function OralEntryLink() {
+  const params = useParams<{ id: string }>();
+  const id = String(params?.id || "");
+  if (!id) return null;
+  return (
+    <div className="mx-auto max-w-3xl px-6 pt-4">
+      <Link
+        href={`/tests/preparation/${id}/oral`}
+        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--primary)]"
+      >
+        Отвечать устно (ИИ-экзаменатор)
+      </Link>
+    </div>
+  );
+}
 
 function PreparationInner() {
   const page = usePreparation();
@@ -20,7 +39,14 @@ function PreparationInner() {
     void flushPendingAnswers();
   }, []);
 
-  if (!page.mode) return <PreparationModePicker page={page} />;
+  if (!page.mode) {
+    return (
+      <>
+        <OralEntryLink />
+        <PreparationModePicker page={page} />
+      </>
+    );
+  }
   if (page.loading && !page.session) {
     return (
       <>

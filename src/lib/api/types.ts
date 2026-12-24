@@ -50,6 +50,20 @@ export type StudyPlanDay = {
   items: StudyPlanItem[];
 };
 
+/** Состав аттестации события (S1-D): воркер подмешивает программу в план. */
+export type StudyPlanAttestation = {
+  slug: string;
+  title: string;
+  stages_count: number;
+  tests_count: number;
+  tasks_count: number;
+  pass_score: number | null;
+  test_id: string | null;
+};
+
+/** Четыре честных индикатора готовности (S1-H); без данных — null/0 тем. */
+export type StudyPlanIndicators = { viewed: number; total: number; durable: number };
+
 /** План подготовки к событию (/study-prep/plan). */
 export type StudyPlan = {
   id: string | null;
@@ -62,6 +76,12 @@ export type StudyPlan = {
   mastery_pct: number | null;
   status: string;
   generated_by: string;
+  /** S1-B: дневной бюджет времени (минуты, 5..240). */
+  daily_minutes?: number | null;
+  /** S1-D: программа аттестации, если она есть у предмета. */
+  attestation?: StudyPlanAttestation | null;
+  /** S1-H: индикаторы «просмотрено / узнаю / могу рассказать / устойчиво». */
+  indicators?: StudyPlanIndicators | null;
 };
 
 /** Слабая тема (/academic/state → weak_topics). */

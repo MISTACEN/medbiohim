@@ -29,7 +29,7 @@ function TicketsPageInner() {
       <div>
         <h1 className="page-title">Экзаменационные билеты</h1>
         <p className="page-subtitle">
-          Не карточки SRS. {fromSubject ? `Фильтр: ${fromSubject}` : "Выберите банк"}
+          Случайные вопросы из банка билетов: эталон открывается кнопкой. {fromSubject ? `Фильтр: ${fromSubject}` : "Выберите банк"}
         </p>
       </div>
 

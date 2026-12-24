@@ -89,6 +89,8 @@ export const NAV_MANIFEST: readonly NavManifestItem[] = [
   { href: "/bookmarks", label: "Закладки", mobile: true, group: "account" },
   // Рабочие пространства: личные/учебные/групповые (OS-PERSONAL-SPACE, pack-268).
   { href: "/workspaces", label: "Пространства", mobile: true, group: "account" },
+  // Мини-приложения: конструктор экранов из готовых блоков (OS-APP-CONSTRUCTOR).
+  { href: "/apps", label: "Приложения", mobile: true, group: "account" },
   { href: "/help", label: "Помощь", mobile: true, group: "account" },
   { href: "/about", label: "О проекте", mobile: true, group: "account" },
   { href: "/tech", label: "Как устроен сайт", mobile: true, group: "account" },

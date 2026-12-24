@@ -25,6 +25,7 @@ import { requireAuth } from "../middleware/auth";
 import { fail, ok, requestId } from "../lib/response";
 import {
   APP_KINDS,
+  FORBIDDEN_KEYS,
   SCHEMA_LIMITS,
   isAppKind,
   validateAppDefinition,
@@ -49,6 +50,41 @@ function error(c: any, rid: string, status: number, code: string, message: strin
 /** Таблица не создана — 42P01; иначе — тоже сбой БД, но детали разные. */
 function dbUnavailableDetails(dbError: unknown): { code: "42P01" } | undefined {
   return String((dbError as { code?: unknown })?.code || "") === "42P01" ? { code: "42P01" } : undefined;
+}
+
+const RUN_FIELDS = "id,app_id,user_id,state,created_at,updated_at";
+const RUN_STATE_MAX_BYTES = 32768;
+
+function stateHasForbiddenKey(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(stateHasForbiddenKey);
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value as Record<string, unknown>).some(
+    ([key, child]) => (FORBIDDEN_KEYS as readonly string[]).includes(key.toLowerCase()) || stateHasForbiddenKey(child),
+  );
+}
+
+/** Состояние прогона: чистый JSON-объект до 32 КиБ без HTML/JS-ключей. */
+export function validateRunState(value: unknown): string | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "state: ожидается JSON-объект";
+  if (stateHasForbiddenKey(value)) return "state: запрещённые ключи (HTML/JS)";
+  try {
+    if (JSON.stringify(value).length > RUN_STATE_MAX_BYTES) return `state: не больше ${RUN_STATE_MAX_BYTES} байт`;
+  } catch {
+    return "state: не сериализуется в JSON";
+  }
+  return null;
+}
+
+/** Читаемое приложение (своё или публичное); чужое приватное — 404. */
+async function readableApp(db: any, id: string, userId: string): Promise<{ ok: true; app: any } | { ok: false }> {
+  const { data, error: readError } = await db
+    .from("os_app_definitions")
+    .select("id,owner_id,is_public")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError) throw readError;
+  if (!data || (String(data.owner_id) !== userId && data.is_public !== true)) return { ok: false };
+  return { ok: true, app: data };
 }
 
 /** Свои + публичные, слияние по id, сортировка и пагинация в коде. */
@@ -148,6 +184,80 @@ apps.get("/:id", requireAuth, async (c) => {
   } catch (dbError) {
     console.error("[apps:get]", dbError);
     return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось загрузить приложение", dbUnavailableDetails(dbError));
+  }
+});
+
+/** GET /:id/run — состояние прогона текущего пользователя (или null). */
+apps.get("/:id/run", requireAuth, async (c) => {
+  const rid = requestId();
+  const db = c.get("supabase") as any;
+  const user = c.get("user");
+  const id = String(c.req.param("id") ?? "");
+  if (!UUID_RE.test(id)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный идентификатор приложения");
+  try {
+    const readable = await readableApp(db, id, user.id);
+    if (!readable.ok) return error(c, rid, 404, "NOT_FOUND", "Приложение не найдено");
+    const { data: rows, error: runError } = await db
+      .from("os_app_runs")
+      .select(RUN_FIELDS)
+      .eq("app_id", id)
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(1);
+    if (runError) throw runError;
+    return c.json(ok({ run: (rows || [])[0] ?? null }, rid));
+  } catch (dbError) {
+    console.error("[apps:run:get]", dbError);
+    return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось загрузить прогресс приложения", dbUnavailableDetails(dbError));
+  }
+});
+
+/** PUT /:id/run — сохранить состояние прогона (одна строка на пару app+user). */
+apps.put("/:id/run", requireAuth, async (c) => {
+  const rid = requestId();
+  const db = c.get("supabase") as any;
+  const user = c.get("user");
+  const id = String(c.req.param("id") ?? "");
+  if (!UUID_RE.test(id)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный идентификатор приложения");
+  let payload: unknown = null;
+  try {
+    payload = await c.req.json();
+  } catch {
+    payload = null;
+  }
+  const state = (payload as { state?: unknown } | null)?.state;
+  const stateError = validateRunState(state);
+  if (stateError) return error(c, rid, 422, "VALIDATION_ERROR", stateError);
+  try {
+    const readable = await readableApp(db, id, user.id);
+    if (!readable.ok) return error(c, rid, 404, "NOT_FOUND", "Приложение не найдено");
+    const { data: existingRows, error: readError } = await db
+      .from("os_app_runs")
+      .select("id")
+      .eq("app_id", id)
+      .eq("user_id", user.id)
+      .order("updated_at", { ascending: false })
+      .limit(1);
+    if (readError) throw readError;
+    const existing = (existingRows || [])[0];
+    const saved = existing?.id
+      ? await db
+          .from("os_app_runs")
+          .update({ state, updated_at: new Date().toISOString() })
+          .eq("id", existing.id)
+          .eq("user_id", user.id)
+          .select(RUN_FIELDS)
+          .maybeSingle()
+      : await db
+          .from("os_app_runs")
+          .insert({ app_id: id, user_id: user.id, state })
+          .select(RUN_FIELDS)
+          .maybeSingle();
+    if (saved.error) throw saved.error;
+    return c.json(ok({ run: saved.data }, rid));
+  } catch (dbError) {
+    console.error("[apps:run:put]", dbError);
+    return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось сохранить прогресс приложения", dbUnavailableDetails(dbError));
   }
 });
 

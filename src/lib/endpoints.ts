@@ -538,7 +538,8 @@ export const endpoints = {
   },
 
   features: featuresEndpoints,
-
+  apps: { list: (): string => "/apps", detail: (id: string): string => `/apps/${enc(id)}`, run: (id: string): string => `/apps/${enc(id)}/run` },
+  attestationProgress: { get: (subject: string, slug: string): string => `/attestation-progress?subject_slug=${enc(subject)}&slug=${enc(slug)}`, put: (): string => "/attestation-progress" },
   /**
    * Рабочие пространства (OS-PERSONAL-SPACE, pack-256): `/api/v1/workspaces`.
    * Контракт — docs/WORKSPACES-DESIGN-2026-12-21.md §3.
@@ -549,7 +550,6 @@ export const endpoints = {
     items: (id: string): string => `/workspaces/${enc(id)}/items`,
     item: (id: string, itemId: string): string => `/workspaces/${enc(id)}/items/${enc(itemId)}`,
   },
-
   block8: {
     sos: (): string => "/sos",
     inviteInfo: (token: string): string => `/invites/${encodeURIComponent(token)}`,

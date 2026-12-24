@@ -36,6 +36,7 @@ import submissions from "./routes/submissions";
 import planner from "./routes/planner";
 import academic from "./routes/academic";
 import studyPrep from "./routes/study-prep";
+import attestationProgress from "./routes/attestation-progress";
 import studyOverview from "./routes/study-overview";
 import attendance from "./routes/attendance";
 import lectures from "./routes/lectures";
@@ -263,6 +264,8 @@ v1.route("/planner", studentOnly(planner));
 v1.route("/academic", gatedModule("academic", academic));
 // Фаза 1: готовность к событию и сохранённый план подготовки по дням.
 v1.route("/study-prep", gatedModule("academic", studyPrep));
+// S1-A: серверный прогресс аттестаций (замена localStorage) — та же рамка доступа.
+v1.route("/attestation-progress", gatedModule("academic", attestationProgress));
 // У-223/У-379: BFF-сводка /study — включается клиентом только по триггеру.
 v1.route("/study", gatedModule("academic", studyOverview));
 v1.route("/attendance", studentOnly(attendance));

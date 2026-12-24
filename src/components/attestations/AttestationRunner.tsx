@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -25,6 +25,7 @@ import { FullPassBlock } from "@/components/attestations/FullPassBlock";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { summarizeAttestationProgress } from "@/lib/attestation-progress";
 import { attestationStorageKey, parseAttestationProgress, serializeAttestationProgress } from "@/lib/attestation-storage";
+import { useAttestationServerSync } from "@/lib/attestation-sync";
 
 type Progress = {
   read: string[];
@@ -61,6 +62,10 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [hydrated, setHydrated] = useState(false);
+  // S1-A: серверный прогресс важнее локальной полки (тот же формат), правки
+  // пишутся на сервер с debounce; отказ API не ломает страницу.
+  const serverSync = useAttestationServerSync(attestation.subject_slug, attestation.slug, user?.id ?? null);
+  const serverAppliedRef = useRef(false);
 
   useEffect(() => {
     // Смена пользователя (ключ сменился) — читаем его полку заново: чужие «решено»
@@ -79,12 +84,22 @@ export default function AttestationRunner({ attestation }: { attestation: Attest
   }, [storageKey]);
 
   useEffect(() => {
+    if (!serverSync.serverState || serverAppliedRef.current) return;
+    serverAppliedRef.current = true;
+    const saved = serverSync.serverState;
+    setProgress({ read: saved.read, correct: saved.correct, tasks: saved.tasks, checked: saved.checked });
+    setAnswers(saved.answers);
+    setDrafts(saved.drafts);
+  }, [serverSync.serverState]);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       localStorage.setItem(storageKey, serializeAttestationProgress({ ...progress, answers, drafts }));
     } catch {
       /* ignore quota / privacy mode */
     }
+    serverSync.push({ ...progress, answers, drafts });
   }, [progress, answers, drafts, storageKey, hydrated]);
 
   const stages = useMemo(() => attestation.stages || [], [attestation.stages]);

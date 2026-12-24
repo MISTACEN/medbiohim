@@ -15,7 +15,6 @@ import {
   CalendarDays,
   ClipboardCheck,
   GraduationCap,
-  ListChecks,
   MessagesSquare,
   RotateCcw,
   ShieldCheck,
@@ -199,20 +198,11 @@ export function AgendaTimeline({ agenda, loading, onPrep, onPlan }: {
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1.5 text-xs">
-          {prep && onPlan ? (
-            <button
-              type="button"
-              onClick={() => onPlan(item)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1.5 font-semibold text-[var(--primary)] transition hover:brightness-95"
-            >
-              <ListChecks className="h-3.5 w-3.5" /> План
-            </button>
-          ) : null}
           {prep ? (
             <button
               type="button"
-              onClick={() => onPrep(item)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/40 px-3 py-1.5 font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)]"
+              onClick={() => (onPlan || onPrep)(item)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1.5 font-semibold text-[var(--primary)] transition hover:brightness-95"
             >
               <Sparkles className="h-3.5 w-3.5" /> Готовиться
             </button>

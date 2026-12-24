@@ -10,14 +10,19 @@
  * Если миграция study_plans ещё не применена, воркер отдаёт предпросмотр и
  * честно помечает, что отметки не сохраняются.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarClock, Layers, Loader2, RefreshCw, Save, X } from "lucide-react";
+import { ArrowRight, CalendarClock, Layers, Loader2, Mic, RefreshCw, Save, Sparkles, X } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
-import { compressStudyPlan, generateStudyPlan, getStudyPlan, toggleStudyPlanItem } from "@/lib/api/misc";
+import { PrepChecklistBody } from "@/components/study/PrepChecklist";
+import PrepDebts, { collectPrepDebts } from "@/components/study/PrepDebts";
+import { siteFocusHref } from "@/components/site-focus";
+import { compressStudyPlan, generateStudyPlan, getStudyPlan, toggleStudyPlanItem, updateStudyPlanBudget } from "@/lib/api/misc";
 import { describeApiError } from "@/lib/errors";
-import type { StudyPlan } from "@/lib/api/types";
+import type { AcademicDebt, MyAssignment, StudyPlan } from "@/lib/api/types";
 import { EVENT_LABEL, type AgendaItem } from "@/lib/study/agenda";
+
+const BUDGET_OPTIONS = [15, 30, 60] as const;
 
 function barTone(pct: number): string {
   if (pct >= 70) return "bg-[var(--status-ok-fg)]";
@@ -25,7 +30,12 @@ function barTone(pct: number): string {
   return "bg-[var(--status-critical-fg)]";
 }
 
-export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => void }) {
+export function PrepPlan({ item, onClose, debts, assignments }: {
+  item: AgendaItem;
+  onClose: () => void;
+  debts?: AcademicDebt[] | null;
+  assignments?: MyAssignment[] | null;
+}) {
   const eventId = item.scheduleEntryId ?? null;
   const [plan, setPlan] = useState<StudyPlan | null>(null);
   const [persisted, setPersisted] = useState(false);
@@ -33,6 +43,13 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [compressNote, setCompressNote] = useState<string | null>(null);
+  const [showAi, setShowAi] = useState(false);
+  const [budget, setBudget] = useState<number | null>(null);
+
+  const debtRows = useMemo(
+    () => collectPrepDebts({ debts, assignments, eventDate: item.date, subjectName: item.subject }),
+    [debts, assignments, item.date, item.subject],
+  );
 
   useEffect(() => {
     if (!eventId) {
@@ -48,6 +65,17 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
         setPlan(result.data.plan);
         setPersisted(result.data.persisted);
         setNotice(result.data.service_notice ?? null);
+        // Черновик ещё не в study_plans: сохраняем сразу, чтобы «Готовиться» была
+        // одним экраном (план + акценты), а отметки не терялись после закрытия.
+        if (!result.data.persisted && !result.data.plan.id) {
+          const saved = await generateStudyPlan(eventId);
+          if (cancelled) return;
+          if (saved.ok) {
+            setPlan(saved.data.plan);
+            setPersisted(saved.data.persisted);
+            setNotice(saved.data.service_notice ?? null);
+          }
+        }
       } else {
         setError(describeApiError(result.error));
       }
@@ -88,6 +116,26 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
     setCompressNote(`Повторения сжаты: ${result.data.moved} карточек доступны с ${when}.`);
   }, [plan]);
 
+  // S1-B: смена дневного бюджета — сохранённый план пересобирает воркер
+  // (отметки переносятся), черновик пересобирается предпросмотром.
+  const changeBudget = useCallback(async (minutes: number) => {
+    setBudget(minutes);
+    const current = plan;
+    if (!current) return;
+    if (current.id && persisted) {
+      const result = await updateStudyPlanBudget(current.id, minutes);
+      if (result.ok) setPlan(result.data.plan);
+      return;
+    }
+    if (!eventId) return;
+    const result = await getStudyPlan(eventId, { cache: "no-store" }, minutes);
+    if (result.ok) {
+      setPlan(result.data.plan);
+      setPersisted(result.data.persisted);
+      setNotice(result.data.service_notice ?? null);
+    }
+  }, [plan, persisted, eventId]);
+
   const toggle = useCallback(
     (dayDate: string, index: number) => {
       const current = plan;
@@ -118,6 +166,14 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
   const kindLabel = EVENT_LABEL[item.kind] || "занятие";
   const totalItems = plan?.days.reduce((sum, day) => sum + day.items.length, 0) ?? 0;
   const doneItems = plan?.days.reduce((sum, day) => sum + day.items.filter((entry) => entry.done).length, 0) ?? 0;
+  const effectiveBudget = budget ?? plan?.daily_minutes ?? 30;
+  const indicators = plan?.indicators ?? null;
+  // S1-C: устный прогон — билет аттестации, а без неё — экзаменатор в звонке.
+  const oralHref = plan?.attestation?.test_id
+    ? `/tests/preparation/${plan.attestation.test_id}/oral`
+    : item.subjectSlug
+      ? siteFocusHref({ subjectSlug: item.subjectSlug, kind: "colloquium" })
+      : null;
 
   return (
     <Modal
@@ -132,7 +188,7 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="prep-plan-title" className="flex items-center gap-2 text-lg font-bold">
-              <CalendarClock className="h-5 w-5 text-[var(--primary)]" /> План подготовки
+              <CalendarClock className="h-5 w-5 text-[var(--primary)]" /> Подготовка к событию
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)]">
               {item.title} · {kindLabel}
@@ -144,6 +200,8 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {debtRows.length ? <div className="mt-4"><PrepDebts rows={debtRows} /></div> : null}
 
         {busy && !plan ? (
           <p className="mt-4 inline-flex items-center gap-2 text-sm text-[var(--muted)]">
@@ -159,7 +217,7 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
                   Готовность: {readiness == null ? "нет данных" : `${readiness}%`}
                 </span>
                 <span className="text-xs text-[var(--muted)]">
-                  {plan.topics.length ? `тем события: ${plan.topics.length}` : "темы не найдены в плане предмета"}
+                  {plan.topics.length ? `тем события: ${plan.topics.length}` : "темы события пока не привязаны — начнём с программы и диагностики"}
                   {totalItems ? ` · шагов: ${doneItems} из ${totalItems}` : ""}
                 </span>
               </div>
@@ -198,6 +256,62 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
                 </ul>
               ) : null}
             </div>
+
+            <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+              <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
+                {indicators && indicators.total ? `Просмотрено ${indicators.viewed} из ${indicators.total}` : "Просмотрено: не измерено"}
+              </span>
+              <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
+                Узнаю в тесте: {readiness == null ? "не измерено" : `${readiness}%`}
+              </span>
+              <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
+                {plan.attestation ? `Могу рассказать: порог ${plan.attestation.pass_score ?? 70}%` : "Могу рассказать: не измерено"}
+              </span>
+              <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
+                {indicators && indicators.total ? `Устойчиво 3+ дня: ${indicators.durable} из ${indicators.total}` : "Устойчиво: не измерено"}
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="text-[var(--muted)]">Бюджет дня:</span>
+              {BUDGET_OPTIONS.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  onClick={() => void changeBudget(minutes)}
+                  aria-pressed={effectiveBudget === minutes}
+                  className={
+                    "rounded-full border px-2.5 py-1 font-semibold transition " +
+                    (effectiveBudget === minutes
+                      ? "border-transparent bg-[var(--primary-soft)] text-[var(--primary)]"
+                      : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--primary)]/50")
+                  }
+                >
+                  {minutes} мин
+                </button>
+              ))}
+            </div>
+
+            {plan.attestation ? (
+              <div className="mt-3 rounded-xl border border-[var(--border)] px-3 py-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Программа аттестации</p>
+                <p className="mt-0.5 text-sm text-[var(--text)]">
+                  {plan.attestation.title} · этапов {plan.attestation.stages_count} · тестов {plan.attestation.tests_count} · задач {plan.attestation.tasks_count}
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-3 text-xs font-semibold">
+                  <Link href={`/subjects/${plan.subject_slug ?? item.subjectSlug ?? ""}/attestations/${plan.attestation.slug}`} className="text-[var(--primary)]">
+                    Программа →
+                  </Link>
+                  {plan.attestation.test_id ? (
+                    <Link href={`/tests?open=${plan.attestation.test_id}`} className="text-[var(--primary)]">Полный проход →</Link>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+            {oralHref ? (
+              <Link href={oralHref} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--primary)]">
+                <Mic className="h-3.5 w-3.5" /> Устный прогон голосом
+              </Link>
+            ) : null}
 
             {compressNote ? <p className="mt-2 text-xs text-[var(--status-ok-fg)]">{compressNote}</p> : null}
 
@@ -238,6 +352,26 @@ export function PrepPlan({ item, onClose }: { item: AgendaItem; onClose: () => v
                 </li>
               ))}
             </ol>
+
+            <div className="mt-4 rounded-xl border border-[var(--border)] px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">Акценты ИИ</p>
+                <button
+                  type="button"
+                  onClick={() => setShowAi((value) => !value)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold transition hover:border-[var(--primary)]/50"
+                >
+                  <Sparkles className="h-3.5 w-3.5" /> {showAi ? "Скрыть" : "Показать акценты"}
+                </button>
+              </div>
+              {showAi ? (
+                <PrepChecklistBody item={item} />
+              ) : (
+                <p className="mt-1 text-xs text-[var(--muted)]">
+                  Подсказки ИИ по темам события поверх плана — по запросу, чтобы не тратить квоту.
+                </p>
+              )}
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
               <p className="max-w-sm text-xs text-[var(--muted)]">

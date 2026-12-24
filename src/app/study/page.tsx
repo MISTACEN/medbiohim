@@ -40,7 +40,6 @@ import { StudyShortcuts } from "@/components/study/StudyShortcuts";
 import { LazyBelowFold } from "@/components/study/LazyBelowFold";
 import { LeagueCard } from "@/components/study/LeagueCard";
 import { MistakeLog } from "@/components/study/MistakeLog"; import { MinuteSessionCard } from "@/components/study/MinuteSessionCard"; import { ExamChecklist } from "@/components/study/ExamChecklist";
-import { PrepChecklist } from "@/components/study/PrepChecklist";
 import { PrepPlan } from "@/components/study/PrepPlan";
 import { PresenceBadge } from "@/components/study/PresenceBadge";
 import { RecentActivity } from "@/components/study/RecentActivity";
@@ -83,6 +82,7 @@ function SessionGate({ loading }: { loading: boolean }) {
 export default function StudyPage() {
   const hub = useStudyHub();
   const { aside } = hub;
+  const prepItem = hub.prepTarget ?? hub.planTarget;
 
   return (
     <StudyDataProvider value={hub.sources}>
@@ -189,8 +189,7 @@ export default function StudyPage() {
         <SessionGate loading={hub.session.status === "loading"} />
       )}
 
-      {hub.prepTarget ? <PrepChecklist item={hub.prepTarget} onClose={() => hub.setPrepTarget(null)} /> : null}
-      {hub.planTarget ? <PrepPlan item={hub.planTarget} onClose={() => hub.setPlanTarget(null)} /> : null}
+      {prepItem ? <PrepPlan item={prepItem} debts={hub.academic?.debts ?? null} assignments={hub.assignments} onClose={() => { hub.setPrepTarget(null); hub.setPlanTarget(null); }} /> : null}
     </div>
     </StudyDataProvider>
   );

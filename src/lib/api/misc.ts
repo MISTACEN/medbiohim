@@ -226,11 +226,11 @@ export async function getAcademicState(options: RequestInit = {}) { return api<A
 export async function saveAcademicState(payload: Record<string, unknown>) { return api<any>(endpoints.misc.academicState(), { method: "PUT", body: JSON.stringify(payload) }); }
 export async function generateAcademicAiPlan(options: RequestInit = {}) { return api<{ plan: AcademicPlan; items: AcademicPlanItem[]; source_state: AcademicState }>(endpoints.misc.academicAiPlan(), { ...options, method: "POST", body: "{}" }); }
 /** Фаза 1: план подготовки к событию — сохранённый или предпросмотр правилами. */
-export async function getStudyPlan(eventId: string, options: RequestInit = {}) {
-  return api<{ plan: StudyPlan; persisted: boolean; service_notice?: string }>(
-    endpoints.misc.studyPrepPlan(eventId),
-    options,
-  );
+export async function getStudyPlan(eventId: string, options: RequestInit = {}, minutes?: number) {
+  const path = minutes
+    ? `${endpoints.misc.studyPrepPlan(eventId)}&minutes=${encodeURIComponent(String(minutes))}`
+    : endpoints.misc.studyPrepPlan(eventId);
+  return api<{ plan: StudyPlan; persisted: boolean; service_notice?: string }>(path, options);
 }
 export async function generateStudyPlan(eventId: string) {
   return api<{ plan: StudyPlan; persisted: boolean; service_notice?: string }>(
@@ -249,6 +249,13 @@ export async function toggleStudyPlanItem(planId: string, payload: { day: string
   return api<{ plan: StudyPlan; persisted: boolean }>(endpoints.misc.studyPrepPlanItem(planId), {
     method: "PATCH",
     body: JSON.stringify(payload),
+  });
+}
+/** S1-B: сменить дневной бюджет плана — воркер пересобирает дни с переносом отметок. */
+export async function updateStudyPlanBudget(planId: string, dailyMinutes: number) {
+  return api<{ plan: StudyPlan; persisted: boolean }>(endpoints.misc.studyPrepPlanItem(planId), {
+    method: "PATCH",
+    body: JSON.stringify({ daily_minutes: dailyMinutes }),
   });
 }
 export async function listNotes(options: RequestInit = {}) { return api<any>(endpoints.misc.notes(), options); }

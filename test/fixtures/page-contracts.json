@@ -323,6 +323,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/apps": {
+      "page": "src/app/apps/page.tsx",
+      "auth": "user",
+      "maxRequests": 9,
+      "status": "contract",
+      "note": "MEDBIOHIM OS: конструктор мини-приложений — список, редактор и запуск блоков; прогресс в os_app_runs (9: apps+auth+7 api)"
+    },
     "/archive": {
       "page": "src/app/archive/page.tsx",
       "auth": "public",
@@ -774,9 +781,9 @@
     "/subjects/[id]/attestations/[slug]": {
       "page": "src/app/subjects/[id]/attestations/[slug]/page.tsx",
       "auth": "user",
-      "maxRequests": 11,
+      "maxRequests": 12,
       "status": "contract",
-      "note": "8 → 11 (У-811): прогресс аттестации принадлежит пользователю, для ключа хранилища нужен его id через useAuth; статическая поверхность выросла на модуль AuthProvider (me/refresh), в рантайме дополнительных запросов нет — провайдер уже в оболочке"
+      "note": "11 → 12 (S1-A): серверный прогресс аттестации — новая группа endpoints.attestationProgress в замыкании раннера; при 503/офлайне раннер работает на localStorage"
     },
     "/subjects/[id]/colloquium": {
       "page": "src/app/subjects/[id]/colloquium/page.tsx",

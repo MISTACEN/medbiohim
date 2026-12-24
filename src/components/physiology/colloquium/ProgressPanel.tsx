@@ -52,7 +52,13 @@ export default function ProgressPanel({ items, topics, map, onNext }: {
       <div>
         <h3 className="text-xs font-extrabold uppercase tracking-wide text-[var(--muted)]">Слабые темы</h3>
         {weak.length === 0 ? (
-          <p className="mt-1 text-sm text-[var(--muted)]">Слабых тем нет — так держать.</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {summary.total === 0
+              ? "В этом разделе пока нет вопросов."
+              : summary.attempted === 0
+                ? "По темам ещё нет попыток — слабые места станут видны после первых ответов."
+                : "Слабых тем нет — так держать."}
+          </p>
         ) : (
           <ul className="mt-2 flex flex-wrap gap-2">
             {weak.map((topic) => (
