@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 wave43",
+ "updated": "2026-12-24 волна 44 (pack-322..324 DONE; READY 3: ARCH-GUARDS, TEACHER-ARCHIVED-SOURCES, BANK-FALSE-ERROR)",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4686,6 +4686,125 @@
    "source": "wave42 pack-318",
    "attempts": 0,
    "notes": "аудит: select id,text,answer,options по question_reports.question_id, gate ADMIN_ONLY — утечка только админу; решить, нужен ли архивный вопрос в центре проблем. | 24.12 волна 43 pack-321: select +archived_at,is_published, текст не фильтруется (админ видит признак архивности); problem-center.ts:22."
+  },
+  {
+   "id": "QA-CATALOG-DEDUPE-LIVE",
+   "title": "Живая QA прода после деплоя скрытия legacy-дублей каталога (pack-317)",
+   "kind": "qa",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-322",
+   "files": [
+    "docs/QA-CATALOG-DEDUPE-2026-12-24.md"
+   ],
+   "contract": "",
+   "checks": [
+    "browser_vault вход ok (ryazansevegor@hotmail.com, roles admin)",
+    "GET /api/v1/tests?limit=500 → total 248, items 248, X-Medbiohim-Build 59381649",
+    "с duplicate_of 29 карточек, видимых 219; legacy chem-archive:* видимых 0; видимых дубль-групп title 0"
+   ],
+   "source": "wave44 24.12",
+   "attempts": 0,
+   "notes": "pack-322 (прод 59381649): на экране «Занятие 4» (42 вопр.), «Занятие 10» (8), «Химическая кинетика» (5) — по одной карточке; old id в HTML 0 вхождений; aac86ed3 → 42 вопроса, duplicate_of null; pack-319: было 27 скрытых/221 видимых → 29/219. Новое наблюдение (READY BANK-FALSE-ERROR): на /tests/bank/<id> воспроизводимо console.error [route:tests/bank] NOT_FOUND «Материал не найден» при всех fetch 200. docs/QA-CATALOG-DEDUPE-2026-12-24.md"
+  },
+  {
+   "id": "OWNER-DECISIONS-SHEET",
+   "title": "Сводный лист решений владельца: 18 BLOCKED + BACKLOG + У-022b (один документ с да/нет)",
+   "kind": "docs",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-323",
+   "files": [
+    "docs/OWNER-DECISIONS-2026-12-24.md"
+   ],
+   "contract": "",
+   "checks": [
+    "покрытие 20/20 = 18 BLOCKED + 1 BACKLOG (У-636) + 1 IN_PROGRESS (У-022b), сверено скриптом с TASK_QUEUE.json"
+   ],
+   "source": "wave44 24.12",
+   "attempts": 0,
+   "notes": "pack-323: docs/OWNER-DECISIONS-2026-12-24.md (68 строк): §1 миграции (ARCH-LINKS-APPLY, DUP-LINKS-APPLY, CATALOG-LEGACY-ARCHIVE, SUBJ-NORMALIZE-IMPL/STAGE2), §2 контент (9), §3 доступы (5), §4 У-022b, §5 шаблон ответа одной строкой. guard/POSTFLIGHT/rollback — из самих SQL-черновиков."
+  },
+  {
+   "id": "ARCHIVED-READS-AUDIT-2",
+   "title": "Второй проход аудита чтений questions: тестовые/srs/search/teacher/staff/admin/workshop/tickets + legacy integrations/cloudflare-api",
+   "kind": "audit",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-324",
+   "files": [
+    "docs/ARCHIVED-READS-AUDIT-2-2026-12-24.md"
+   ],
+   "contract": "",
+   "checks": [
+    "74 чтения questions в 44 файлах (57 workers/api/src + 17 integrations/cloudflare-api/src)",
+    "утечек архивного вопроса студенту в прод-контуре 0",
+    "5 кандидатов: 3 CANDIDATE + 2 страховки"
+   ],
+   "source": "wave44 24.12",
+   "attempts": 0,
+   "notes": "pack-324: docs/ARCHIVED-READS-AUDIT-2-2026-12-24.md (188 строк). FILTERED 48(SQL)+6(JS), OK-BY-PUBLISHED 1, SAFE-BY-ID 7, HISTORICAL 1, ADMIN-ONLY 7, health 1, CANDIDATE 3. Кандидаты: integrations/cloudflare-api/src/test-attempts.js:47/:244 (shadow, is_published не читается); teacher/review.ts:151 и teacher/students.ts:299 (текст+эталон архивного преподавателю); страховки search/sources/questions.ts:11 (.is(archived_at,null)) и tests/shared.ts:8 (BANK_QUESTION_COLUMNS без !inner-фильтров). Из них READY: ARCH-GUARDS, TEACHER-ARCHIVED-SOURCES."
+  },
+  {
+   "id": "ARCH-GUARDS",
+   "title": "Страховки archived_at: search/sources/questions.ts:11 (+ .is(archived_at,null)) и tests/shared.ts:8 (BANK_QUESTION_COLUMNS → вопросы только живые)",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/search/sources/questions.ts",
+    "workers/api/src/routes/tests/shared.ts",
+    "workers/api/test/archived-guards.test.js"
+   ],
+   "contract": "",
+   "checks": [
+    "node --test test/archived-guards.test.js",
+    "node --test test/search-*.test.js"
+   ],
+   "source": "wave44 pack-324",
+   "attempts": 0,
+   "notes": "аудит ARCHIVED-READS-AUDIT-2 §5.4/§5.5: сегодня утечки нет (все 1094 архивных is_published=false), правило одностороннее. 5.4 — одна строка. 5.5 — question:questions(…is_published,archived_at…) без !inner; отсев JS в 4 вызовах (03-banks.ts:65, :208, attempt-review.ts:88, admin/tests.ts:64); сделать questions!inner + .eq(questions.is_published,true).is(questions.archived_at,null) в loadBankQuestionLinks:22-27, JS-проверки оставить."
+  },
+  {
+   "id": "TEACHER-ARCHIVED-SOURCES",
+   "title": "teacher/review.ts:151 и teacher/students.ts:299 — преподавателю уходит текст и эталон архивного вопроса (archived_at не читается)",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/teacher/review.ts",
+    "workers/api/src/routes/teacher/students.ts",
+    "workers/api/test/teacher-archived-reads.test.js"
+   ],
+   "contract": "",
+   "checks": [
+    "node --test test/teacher-archived-reads.test.js"
+   ],
+   "source": "wave44 pack-324",
+   "attempts": 0,
+   "notes": "аудит ARCHIVED-READS-AUDIT-2 §5.2/§5.3: select(id,text,answer) по id из ответов студентов без фильтров; students.ts:330 отдаёт etalon при detail_level>=3. Сделать по конвенции pack-321: archived_at в select, у архивного не отдавать эталон (text пустой или пометка «вопрос в архиве»), студент не затронут (гейт requireTeachingCapability)."
+  },
+  {
+   "id": "BANK-FALSE-ERROR",
+   "title": "/tests/bank/<id>: ложный console.error [route:tests/bank] NOT_FOUND «Материал не найден» на монтировании (все fetch 200, банк рисуется)",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "src/app/tests/bank/[id]/page.tsx",
+    "src/components/tests-hub/bank/useTestBank.ts",
+    "src/components/tests/RouteFailure.tsx"
+   ],
+   "contract": "",
+   "checks": [
+    "npx vitest run src/components/tests"
+   ],
+   "source": "wave44 pack-322 (живая QA)",
+   "attempts": 0,
+   "notes": "QA-CATALOG-DEDUPE: 2 из 2 загрузок /tests/bank/aac86ed3-… — console.error из RouteFailure (scope tests/bank), на экране ошибки нет, 42 вопроса и все fetch 200. Вероятно: page.tsx:50 if (error || !test) срабатывает до первой загрузки (loading ещё false, test null) → RouteFailure с {code:'NOT_FOUND'} логирует. Проверить useTestBank (начальный loading) и порядок условий; починить минимально."
   }
  ]
 }
