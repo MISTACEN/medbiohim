@@ -85,6 +85,10 @@ function makeDb(tables = {}) {
       eq(column, value) { equals[column] = String(value); return builder; },
       in(column, values) { inFilters.push({ column, values: (values || []).map(String) }); return builder; },
       not(column, operator, value) { nots.push([column, operator, value]); return builder; },
+      // pack-325 (ARCH-GUARDS): фильтр по вложенному ресурсу (`question.is_published`,
+      // `question.archived_at is null`) — обычный PostgREST-фильтр по алиасу;
+      // `is null` сверяем строкой "null", как устроен `eq` выше.
+      is(column, value) { equals[column] = value === null ? "null" : String(value); return builder; },
       order(column, options = {}) { orders.push([column, options]); return builder; },
       limit(value) { limit = value; return builder; },
       range(start, end) { from = start; to = end; return builder; },

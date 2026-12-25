@@ -5,7 +5,7 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}
 
 /** Колонки вопроса, нужные и превью автору, и банку подготовки. */
 export const BANK_QUESTION_COLUMNS =
-  "order_index,question:questions(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))";
+  "order_index,question:questions!inner(id,subject_id,module_id,topic_id,type,text,answer,options,explanation,media,difficulty,is_published,archived_at,topic:topics(title))";
 
 const BANK_QUESTION_PAGE = 500;
 
@@ -22,6 +22,10 @@ export async function loadBankQuestionLinks(readDb: any, testId: string) {
     const { data, error } = await readDb.from("test_questions")
       .select(BANK_QUESTION_COLUMNS)
       .eq("test_id", testId)
+      // Живой банк в SQL (страховка §5.5): фильтры по алиасу `question` (он же
+      // форма ответа `row.question`); JS-проверки в вызовах — вторая линия.
+      .eq("question.is_published", true)
+      .is("question.archived_at", null)
       .order("order_index", { ascending: true })
       .order("question_id", { ascending: true })
       .range(from, from + BANK_QUESTION_PAGE - 1);

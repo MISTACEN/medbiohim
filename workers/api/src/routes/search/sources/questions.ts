@@ -9,6 +9,7 @@ export async function addQuestions(ctx: SourceContext) {
       .from("questions")
       .select("id,text,answer,subject_id,topic_id,subjects(name,slug),topics(title)")
       .eq("is_published", true)
+      .is("archived_at", null)
       .order("created_at", { ascending: false })
       .limit(80);
     if (subjectSlug) {
