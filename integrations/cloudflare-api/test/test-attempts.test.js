@@ -11,7 +11,7 @@ const question = {
   id: questionId, subject_id: subjectId, module_id: null, topic_id: null, type: "mcq",
   text: "Выберите правильный вариант", answer: "A",
   options: [{ label: "A", correct: true }, { label: "B", correct: false }],
-  difficulty: 1, archived_at: null, modules: null, topics: null,
+  difficulty: 1, archived_at: null, is_published: true, modules: null, topics: null,
 };
 function makeRequest(path) {
   return new Request("https://worker.example/api/v1" + path, { headers: { authorization: "Bearer user-token" } });

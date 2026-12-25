@@ -44,7 +44,7 @@ function snapshotFromRows(rows) {
   const snapshot = [];
   for (const link of rows) {
     const q = rel(link.questions);
-    if (!q || !q.id || q.archived_at) continue;
+    if (!q || !q.id || q.is_published !== true || q.archived_at) continue;
     const optionsValue = typeof q.options === "string" ? (() => { try { return JSON.parse(q.options); } catch { return []; } })() : q.options;
     const module = rel(q.modules), topic = rel(q.topics);
     snapshot.push({
@@ -241,8 +241,9 @@ async function loadTest(call, testId) {
 
 async function loadTestQuestions(call, testId) {
   const links = await call("test_questions", {
-    select: "test_id,question_id,order_index,questions(id,subject_id,module_id,topic_id,type,text,answer,options,difficulty,archived_at,modules(title),topics(title))",
+    select: "test_id,question_id,order_index,questions(id,subject_id,module_id,topic_id,type,text,answer,options,difficulty,archived_at,is_published,modules(title),topics(title))",
     test_id: "eq." + testId,
+    "questions.is_published": "eq.true",
     order: "order_index.asc,question_id.asc",
     limit: "1000",
   });
