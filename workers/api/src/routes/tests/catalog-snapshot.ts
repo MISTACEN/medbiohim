@@ -25,6 +25,9 @@ const QUESTION_ID_CHUNK = 120;
 /* Одновременных страниц: воркер не должен открывать десятки соединений к
  * PostgREST сразу (10 000 связей — это 12 страниц). */
 const LINK_PAGE_PARALLEL = 4;
+/** Для счётчиков и дублей достаточно текста, ответа и вариантов; флаги
+ *  публикации отсекает SQL, в тело ответа их тащить незачем. */
+const LINK_COLUMNS = "test_id,question_id,questions!inner(text,answer,options)";
 
 export type CatalogSnapshot = {
   tests: any[];
@@ -71,19 +74,15 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
   const questionSets = new Map<string, Set<string>>();
   const ids = tests.map((item: any) => String(item.id || "")).filter(Boolean);
   if (ids.length) {
-    // PostgREST отдаёт не больше max-rows (обычно 1000) строк за запрос, а связей
-    // у предмета тысячи: без постраничного чтения последние банки выглядели как
-    // «0 вопросов». Число строк считается head-запросом, страницы читаются
-    // параллельно (LINK_PAGE_PARALLEL), а id — пачками (LINK_ID_CHUNK), иначе
-    // `.in` с тысячами UUID не влезает в URL.
-    const pageQuery = (chunkIds: string[], from: number) => db.from("test_questions")
-      .select("test_id,question_id,questions!inner(id,text,answer,options,is_published,archived_at)")
-      .in("test_id", chunkIds)
-      .eq("questions.is_published", true)
-      .is("questions.archived_at", null)
-      .order("test_id", { ascending: true })
-      .order("question_id", { ascending: true })
-      .range(from, from + LINK_READ_PAGE - 1);
+    // Один проход по test_questions: и счётчики, и отпечатки вопросов. Раньше
+    // был head-счёт на каждую пачку и ещё одно полное сканирование связей
+    // («есть ли связи вообще»): на боевом каталоге (14 тыс. живых связей,
+    // ~8 МБ текста вопросов) это давало ~40 запросов к PostgREST, и каталог
+    // не укладывался в лимит времени Worker (503 DB_UNAVAILABLE за ~27 с).
+    // Теперь число страниц берётся из `count` первой страницы, страницы идут
+    // параллельно, а связи «вообще» ищутся только для тестов, у которых нет
+    // ни одного живого вопроса (обычно таких нет вовсе).
+    const fingerprints = new Map<string, string>();
     const consume = (links: any[] | null) => {
       for (const link of links || []) {
         const tid = String(link.test_id);
@@ -91,49 +90,72 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
         let set = questionSets.get(tid);
         if (!set) { set = new Set<string>(); questionSets.set(tid, set); }
         const question = Array.isArray((link as any).questions) ? (link as any).questions[0] : (link as any).questions;
-        set.add(testQuestionFingerprint(question, String((link as any).question_id)));
-      }
-    };
-    const readLinkChunk = async (chunkIds: string[]) => {
-      const { count: totalLinks, error: countError } = await db.from("test_questions")
-        .select("test_id,questions!inner(id)", { count: "exact", head: true })
-        .in("test_id", chunkIds)
-        .eq("questions.is_published", true)
-        .is("questions.archived_at", null);
-      if (!countError && typeof totalLinks === "number") {
-        const pageCount = Math.ceil(totalLinks / LINK_READ_PAGE);
-        for (let start = 0; start < pageCount; start += LINK_PAGE_PARALLEL) {
-          const pages = await Promise.all(Array.from(
-            { length: Math.min(LINK_PAGE_PARALLEL, pageCount - start) },
-            (_, index) => pageQuery(chunkIds, (start + index) * LINK_READ_PAGE),
-          ));
-          const failed = pages.find((page) => page.error);
-          if (failed) throw failed.error;
-          for (const page of pages) consume(page.data as any[] | null);
+        const qid = String((link as any).question_id);
+        // Один вопрос встречается в нескольких тестах: отпечаток считаем один раз.
+        let fingerprint = fingerprints.get(qid);
+        if (fingerprint === undefined) {
+          fingerprint = testQuestionFingerprint(question, qid);
+          fingerprints.set(qid, fingerprint);
         }
-        return;
-      }
-      // head-счёт не удался — прежний последовательный путь.
-      for (let from = 0; ; from += LINK_READ_PAGE) {
-        const { data: links, error: linkError } = await pageQuery(chunkIds, from);
-        if (linkError) throw linkError;
-        consume(links as any[] | null);
-        if (!links || links.length < LINK_READ_PAGE) break;
+        set.add(fingerprint);
       }
     };
+    // `count: exact` на join с фильтром вопросов стоит 3–5 с на боевых данных
+    // (и под RLS студента ещё дороже), поэтому число страниц определяем по
+    // неполной странице: первая страница пачки — отдельно, дальше по 4
+    // страницы параллельно, пока в пачке встретится короткая.
+    const liveLinksQuery = (chunkIds: string[], from: number) => db.from("test_questions")
+      .select(LINK_COLUMNS)
+      .in("test_id", chunkIds)
+      .eq("questions.is_published", true)
+      .is("questions.archived_at", null)
+      .order("test_id", { ascending: true })
+      .order("question_id", { ascending: true })
+      .range(from, from + LINK_READ_PAGE - 1);
+    const readLinkChunk = async (chunkIds: string[]) => {
+      const first = await liveLinksQuery(chunkIds, 0);
+      if (first.error) throw first.error;
+      const firstRows = (first.data || []) as any[];
+      consume(firstRows);
+      if (firstRows.length < LINK_READ_PAGE) return;
+      for (let from = LINK_READ_PAGE; ; from += LINK_READ_PAGE * LINK_PAGE_PARALLEL) {
+        const pages = await Promise.all(Array.from(
+          { length: LINK_PAGE_PARALLEL },
+          (_, index) => liveLinksQuery(chunkIds, from + index * LINK_READ_PAGE),
+        ));
+        const failed = pages.find((page) => page.error);
+        if (failed) throw failed.error;
+        let done = false;
+        for (const page of pages) {
+          const rows = (page.data || []) as any[];
+          consume(rows);
+          // Неполная страница — конец выборки: следующие страницы пачки пусты.
+          if (rows.length < LINK_READ_PAGE) done = true;
+        }
+        if (done) return;
+      }
+    };
+    // Пачки test_id читаются одновременно: у крупного предмета их 1–2, и
+    // последовательный обход просто складывал их время.
+    const chunks: string[][] = [];
     for (let offset = 0; offset < ids.length; offset += LINK_ID_CHUNK) {
-      await readLinkChunk(ids.slice(offset, offset + LINK_ID_CHUNK));
+      chunks.push(ids.slice(offset, offset + LINK_ID_CHUNK));
     }
+    await Promise.all(chunks.map((chunkIds) => readLinkChunk(chunkIds)));
   }
   // Есть ли у теста связи в test_questions ВООБЩЕ (включая черновые/архивные
-  // вопросы). Фолбэк по теме/модулю ниже — только для банков из методичек, у
-  // которых связей нет вовсе: иначе тест, у которого все связи черновые, получал
-  // бы число вопросов темы вместо честного 0, хотя `GET /tests/:id` отдаст [].
+  // вопросы). Проверяем только тесты без живых вопросов: именно для них это
+  // отличает «связи есть, но все черновые» (честный 0) от банка из методички
+  // без связей (фолбэк по теме/модулю ниже). Ошибка не должна ронять каталог
+  // и не должна менять поведение: фолбэк по теме/модулю остаётся доступным.
   const testsWithAnyLinks = new Set<string>();
-  if (ids.length) {
+  const zeroLiveIds = tests
+    .filter((item: any) => !(counts.get(String(item.id)) || 0) && (item.topic_id || item.module_id))
+    .map((item: any) => String(item.id));
+  if (zeroLiveIds.length) {
     let anyLinksFailed = false;
-    for (let offset = 0; offset < ids.length && !anyLinksFailed; offset += LINK_ID_CHUNK) {
-      const chunkIds = ids.slice(offset, offset + LINK_ID_CHUNK);
+    for (let offset = 0; offset < zeroLiveIds.length && !anyLinksFailed; offset += LINK_ID_CHUNK) {
+      const chunkIds = zeroLiveIds.slice(offset, offset + LINK_ID_CHUNK);
       for (let from = 0; ; from += LINK_READ_PAGE) {
         const { data: anyLinks, error: anyLinksError } = await db.from("test_questions")
           .select("test_id")
@@ -146,8 +168,6 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
         if (rows.length < LINK_READ_PAGE) break;
       }
     }
-    // Ошибка не должна ронять каталог и не должна менять поведение: как раньше,
-    // фолбэк по теме/модулю остаётся доступным.
     if (anyLinksFailed) testsWithAnyLinks.clear();
   }
   // Банки из методичек созданы без test_questions, но у них есть тема/раздел.

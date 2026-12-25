@@ -1,5 +1,6 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
+import { createServiceClient } from "../../lib/supabase";
 import { visibleTestIds } from "./assignment-gate";
 import { paginate, parsePage } from "../../lib/pagination";
 import { UUID, invalid, accessibleSubjectIds, normalizeChemistryItem } from "./shared";
@@ -48,7 +49,14 @@ tests.get("/", requireAuth, async (c) => {
       if (!subjects?.[0]?.id) return c.json(ok({ items: [] }, rid));
       subjectId = String(subjects[0].id);
     }
-    const catalog = await loadTestsCatalogCached(db, subjectId);
+    // Снапшот каталога не зависит от пользователя и содержит только
+    // опубликованные неархивные строки (фильтры — в catalog-snapshot.ts).
+    // Читаем его сервис-клиентом, когда он настроен: RLS-политика на
+    // test_questions — EXISTS по tests на каждую связь, и на 14 тыс. связей
+    // это лишние секунды. Доступ к предметам и назначениям ниже по-прежнему
+    // проверяется пользовательским клиентом.
+    const readDb = createServiceClient(c.env) ?? db;
+    const catalog = await loadTestsCatalogCached(readDb, subjectId);
     const scopedIds = catalog.tests.map((item: any) => String(item.subject_id || "")).filter(Boolean);
     const allowedSubjectIds = await accessibleSubjectIds(db, user.id, scopedIds);
     const subjectItems = catalog.tests.filter((item: any) => !item.subject_id || allowedSubjectIds.has(String(item.subject_id)));

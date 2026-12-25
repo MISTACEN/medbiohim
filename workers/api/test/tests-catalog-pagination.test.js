@@ -296,6 +296,37 @@ test("B-039: связи читаются пачками, `.in` не уносит
   );
 });
 
+test("B-039: каталог читает связи одним проходом, без head-счёта и второго сканирования", async () => {
+  // На боевом каталоге (14 тыс. связей) лишние запросы и последовательные
+  // раунды давали 503 DB_UNAVAILABLE: шаг пагинации берёт число строк из
+  // count первой страницы, а «есть ли связи вообще» спрашиваем только у
+  // тестов без живых вопросов (здесь таких нет).
+  const rows = Array.from({ length: 300 }, (_, index) => testRow(index + 1));
+  const links = rows.map((row, index) => ({
+    test_id: row.id,
+    question_id: `q${index}`,
+    questions: {
+      id: `q${index}`,
+      text: `Вопрос ${index}`,
+      answer: "A",
+      options: [],
+      is_published: true,
+      archived_at: null,
+    },
+  }));
+  const state = makeDb({ tests: { rows }, test_questions: { rows: links } });
+
+  const data = await get(state, "?limit=500");
+  assert.equal(data.items.length, 300);
+  assert.ok(data.items.every((item) => item.questions_count === 1));
+
+  const reads = state.calls.filter((call) => call.table === "test_questions");
+  assert.equal(reads.length, 3, "по одному запросу на пачку из 120 тестов (связи короткие — одна страница)");
+  assert.ok(reads.every((call) => !call.head), "head-счёт на каждую пачку больше не нужен");
+  assert.ok(reads.every((call) => call.inFilter.values.length <= 120), "пачки по-прежнему не больше 120 id");
+  assert.ok(reads.every((call) => call.range[0] === 0), "короткая первая страница сразу закрывает пачку, лишних страниц нет");
+});
+
 test("B-039: счётчик вопросов по теме не режется на 20 000", async () => {
   const TOPIC = "b2000000-0000-4000-8000-000000000001";
   const rows = [testRow(1, { topic_id: TOPIC })];
