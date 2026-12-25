@@ -175,9 +175,9 @@ export default function AppEditor({ initial, onSaved, onCancel }: Props) {
                   placeholder="Заголовок блока (необязательно)"
                   className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--card)] px-2.5 py-1.5 text-xs text-[var(--text)]"
                 />
-                <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Выше" className="rounded-lg border border-[var(--border)] p-1.5 disabled:opacity-40"><ArrowUp className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => move(index, 1)} disabled={index === blocks.length - 1} aria-label="Ниже" className="rounded-lg border border-[var(--border)] p-1.5 disabled:opacity-40"><ArrowDown className="h-3.5 w-3.5" /></button>
-                <button type="button" onClick={() => setBlocks((prev) => prev.filter((_, i) => i !== index))} aria-label="Удалить блок" className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--status-critical-fg)]"><Trash2 className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => move(index, -1)} disabled={index === 0} aria-label="Выше" className="rounded-xl border border-[var(--border)] p-1.5 disabled:opacity-40"><ArrowUp className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => move(index, 1)} disabled={index === blocks.length - 1} aria-label="Ниже" className="rounded-xl border border-[var(--border)] p-1.5 disabled:opacity-40"><ArrowDown className="h-3.5 w-3.5" /></button>
+                <button type="button" onClick={() => setBlocks((prev) => prev.filter((_, i) => i !== index))} aria-label="Удалить блок" className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--status-critical-fg)]"><Trash2 className="h-3.5 w-3.5" /></button>
               </div>
 
               <div className="mt-3 grid gap-2 sm:grid-cols-2">
