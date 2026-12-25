@@ -5254,11 +5254,12 @@
     "tsc 0",
     "vitest automations 8/8",
     "node --test contracts 21/21",
-    "eslint 0"
+    "eslint 0",
+    "prod API smoke: create/list/preview/patch/422/delete"
    ],
    "source": "Freebuff 25.12.2026",
    "attempts": 1,
-   "notes": "Миграция 20261222draft_automation_rules.sql применена (RLS 7 политик, 7 индексов, строк 0/0). Осталось: Worker secret AUTOMATIONS_ENABLED=1 + deploy Worker (нет Cloudflare auth)."
+   "notes": "Миграция 20261222draft_automation_rules.sql применена (RLS 7 политик, 7 индексов, строк 0/0). Worker задеплоен, секрет AUTOMATIONS_ENABLED=1 установлен (workflow de56d8f5). Живая API-проверка на Vercel пройдена. Layero отстаёт (404 /automation) — нет механизма деплоя Layero."
   }
  ]
 }
