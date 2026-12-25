@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 46 завершена: pack-328, pack-329, pack-330 DONE; READY 0",
+ "updated": "2026-12-25 волна 47: pack-331/333/334 completed (отчёты в docs/2026-12-25*), pack-332 перезапуск (429), pack-335/336 новые из аудита счётчиков",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4863,6 +4863,106 @@
    "source": "cron 25.12 (CI run 51693892801 — failure)",
    "attempts": 0,
    "notes": "25.12 pack-330 49574e57: AppEditor.tsx 3× rounded-lg → rounded-xl (контракт: карточка 2xl, контрол xl, чип full); apps.ts шапка-комментарий больше не содержит литералов путей (тест видит строки в комментариях). design-contract+endpoints-registry 8/8; эти 2 теста были единственными падениями корневого набора (698/704 в CI)"
+  },
+  {
+   "id": "PUB-TEST-DRAFT-Q",
+   "title": "235 черновых вопросов внутри 39 опубликованных тестов — откуда и что делать (аудит + черновик SQL)",
+   "kind": "audit",
+   "priority": "P1",
+   "status": "READY_TO_INTEGRATE",
+   "owner": "pack-331",
+   "files": [
+    "docs/PUB-TEST-DRAFT-Q-2026-12-25.md",
+    "database/migrations/20261225draft_publish_draft_questions_in_published_tests.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "замер координатора 25.12 (прод-БД)",
+   "attempts": 0,
+   "notes": "pack-331 completed: отчёт docs/PUB-TEST-DRAFT-Q-2026-12-25.md + черновик 20261225draft_publish_draft_questions_in_published_tests.sql (pglast 15, guard 144|0, НЕ применён). Итог: 235 связей = 211 уник.; близнецы: опубл. 66 (в тесте 22), архивный 106, черновой 12, нет 27; кандидаты к публикации 144 вопроса/158 связей; не трогать 67 (66 близнецов + 1 missing). Блокер: слово владельца (варианты: публиковать 144 vs снять 235 связей)."
+  },
+  {
+   "id": "DUP-IN-TEST-Q",
+   "title": "34 группы точных дублей (text+answer+media) внутри 12 опубликованных тестов — 39 лишних вхождений (аудит + черновик SQL)",
+   "kind": "audit",
+   "priority": "P1",
+   "status": "READY",
+   "owner": "pack-332",
+   "files": [
+    "docs/DUP-IN-TEST-Q-2026-12-25.md",
+    "database/migrations/20261225draft_unlink_dup_in_test_questions.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "замер координатора 25.12 (прод-БД)",
+   "attempts": 0,
+   "notes": "34 группы/73 строки/39 лишних/12 тестов; гистология b6d1e6b5 (Сосочки языка ×6 и др.) из histology-mbh-card-feed-prep-*; химия manual:chemistry-alcohols-phenols-ethers:q65..q72 и dvgmu-2016-p1-1.4:28..32; RPC medbiohim_start_test_attempt без дедупликации (волна 42)"
+  },
+  {
+   "id": "QA-DUP-LIVE",
+   "title": "Живая QA прода: дубли в банке и счётчики карточки vs банк у тестов с черновиками",
+   "kind": "qa",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-333",
+   "files": [
+    "docs/QA-DUP-LIVE-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "замер координатора 25.12 (прод-БД)",
+   "attempts": 0,
+   "notes": "pack-333 completed: docs/QA-DUP-LIVE-2026-12-25.md, прод 00ce9ece. Дубли стемов видны студенту (API+DOM: 8× «орто-, пара-ориентантом» в 3099bcdb; b6d1e6b5 178 вопросов, 32 группы повторов (text,options,answer); d7982947 — 5×, не 4), но варианты/фото различаются — не побайтовые копии; черновики НЕ протекают: карточка и банк 26/34, админский тест-деталь тоже 26/34; смоук ok, console.error 0. Дополняет DUP-IN-TEST-Q."
+  },
+  {
+   "id": "COUNT-PATHS-AUDIT",
+   "title": "Счётчики/чтения test_questions без фильтра is_published/archived_at — аудит после 235 черновиков и дублей",
+   "kind": "audit",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-334",
+   "files": [
+    "docs/COUNT-PATHS-AUDIT-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "замер координатора 25.12 (прод-БД)",
+   "attempts": 0,
+   "notes": "pack-334 completed: docs/COUNT-PATHS-AUDIT-2026-12-25.md. Прод-контур фильтрован (расхождений из-за 235 черновиков кодом не подтверждено). COUNT-ONLY: admin/overview.ts:28 (черновики в плитке Вопросы), admin/overview.ts:104-110 (validate маскирует тест без живых), shadow supabase-auth.js:1728-1743,1800 (questions_count по всем связям), catalog-snapshot.ts:130-169 (фолбэк при 0 живых), test_assignments.question_count (хранимое). Дубли считаются дважды везде (catalog-snapshot.ts:90, RPC без DISTINCT) — лечится данными. Правки → pack-335/pack-336."
+  },
+  {
+   "id": "ADMIN-OVERVIEW-COUNTS",
+   "title": "admin/overview: плитка Вопросов без черновиков + validate по живым вопросам (pack-334 п.1-2)",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": "pack-335",
+   "files": [
+    "workers/api/src/routes/admin/overview.ts",
+    "workers/api/test/admin-overview-draft-counts.test.js"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "COUNT-PATHS-AUDIT 25.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "SHADOW-PUBLISHED-COUNTS",
+   "title": "shadow supabase-auth listSupabasePublishedTests: questions_count только по живым вопросам (pack-334 п.3)",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "READY",
+   "owner": "pack-336",
+   "files": [
+    "integrations/cloudflare-api/src/supabase-auth.js",
+    "integrations/cloudflare-api/test/supabase-auth-published-counts.test.js"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "COUNT-PATHS-AUDIT 25.12",
+   "attempts": 0,
+   "notes": ""
   }
  ]
 }
