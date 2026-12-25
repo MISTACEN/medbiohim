@@ -24,7 +24,14 @@ export async function attachQuestionMedia(db: any, questions: unknown, reader: a
   );
   if (!ids.length) return;
   try {
-    const { data, error } = await reader.from("questions").select("id,media").in("id", ids);
+    // Только живой опубликованный вопрос: черновик не должен подставлять своё
+    // медиа в вопрос из уже выданного снимка (pack-349).
+    const { data, error } = await reader
+      .from("questions")
+      .select("id,media")
+      .in("id", ids)
+      .eq("is_published", true)
+      .is("archived_at", null);
     if (error || !Array.isArray(data)) return;
     const byId = new Map<string, unknown[]>(
       data.map((row: any) => [String(row.id), Array.isArray(row.media) ? row.media : []]),

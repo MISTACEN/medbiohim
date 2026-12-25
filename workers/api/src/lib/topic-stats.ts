@@ -34,7 +34,12 @@ async function topicStatsFromAnswers(db: any, userId: string): Promise<TopicStat
   }
   if (!byQuestion.size) return [];
 
-  const { data: questions } = await db.from("questions").select("id,topic_id").in("id", [...byQuestion.keys()]);
+  // Живые опубликованные вопросы: черновик не должен сдвигать счёт темы (pack-349).
+  const { data: questions } = await db
+    .from("questions")
+    .select("id,topic_id")
+    .in("id", [...byQuestion.keys()])
+    .eq("is_published", true);
   const topicByQuestion = new Map<string, string>();
   for (const question of (questions || []) as Row[]) {
     if (question?.topic_id) topicByQuestion.set(String(question.id), String(question.topic_id));
@@ -68,7 +73,12 @@ async function topicStatsFromStates(db: any, userId: string): Promise<TopicStat[
   if (!rows.length) return [];
 
   const ids = [...new Set(rows.map((row) => String(row.question_id)).filter(Boolean))].slice(0, 500);
-  const { data: questions } = await db.from("questions").select("id,topic_id").in("id", ids);
+  // Живые опубликованные вопросы: черновик не должен попадать в счёт темы (pack-349).
+  const { data: questions } = await db
+    .from("questions")
+    .select("id,topic_id")
+    .in("id", ids)
+    .eq("is_published", true);
   const topicOf = new Map<string, string>();
   for (const question of (questions || []) as Row[]) if (question?.topic_id) topicOf.set(String(question.id), String(question.topic_id));
   const topicIds = [...new Set(topicOf.values())];

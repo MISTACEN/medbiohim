@@ -114,7 +114,13 @@ nextStep.get("/next-step", requireAuth, async (c) => {
     const questionMeta = new Map<string, { topic_id: string | null; subject_id: string | null }>();
     for (let i = 0; i < touchedIds.length; i += 200) {
       const chunk = touchedIds.slice(i, i + 200);
-      const { data } = await db.from("questions").select("id,topic_id,subject_id").in("id", chunk);
+      // Только живой опубликованный вопрос: черновик не должен попадать в
+      // «провалы по темам» (pack-349).
+      const { data } = await db
+        .from("questions")
+        .select("id,topic_id,subject_id")
+        .in("id", chunk)
+        .eq("is_published", true);
       for (const row of (data || []) as any[]) {
         questionMeta.set(String(row.id), { topic_id: row.topic_id ?? null, subject_id: row.subject_id ?? null });
       }
