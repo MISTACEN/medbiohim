@@ -324,10 +324,10 @@ test("test variant builder is a single atomic server-side transaction (MA10)", a
     "build-variants must be admin+moderator only",
   );
   assert.match(route, /medbiohim_build_test_variants/);
-  assert.match(route, /createServiceClient\\(c\\.env\\)/, "RPC must use the server-only service client");
-  assert.match(route, /if \\(!serviceDb\\) return error\\(c, rid, 503,/, "missing service credentials must fail closed");
-  assert.match(route, /await serviceDb\\.rpc\\("medbiohim_build_test_variants"/);
-  assert.doesNotMatch(route, /await db\\.rpc\\("medbiohim_build_test_variants"/, "never call the SECURITY DEFINER RPC with the user client");
+  assert.ok(route.includes("createServiceClient(c.env)"), "RPC must use the server-only service client");
+  assert.ok(route.includes("if (!serviceDb) return error(c, rid, 503,"), "missing service credentials must fail closed");
+  assert.ok(route.includes('await serviceDb.rpc("medbiohim_build_test_variants"'));
+  assert.ok(!route.includes('await db.rpc("medbiohim_build_test_variants"'), "never call the SECURITY DEFINER RPC with the user client");
   assert.match(route, /VALIDATION_ERROR/);
   assert.doesNotMatch(route, /\.from\("tests"\)/);
   assert.doesNotMatch(route, /\.from\("test_questions"\)/);
@@ -350,10 +350,12 @@ test("test variant builder is a single atomic server-side transaction (MA10)", a
   // P0 hardening: direct browser roles must not execute the SECURITY DEFINER
   // function. Only the server-side service client may invoke it after the API gate.
   const privilegeMigration = await source("../../../database/migrations/20261225120000_secure_test_variant_builder_rpc.sql");
-  assert.match(privilegeMigration, /REVOKE ALL ON FUNCTION public\\.medbiohim_build_test_variants[\\s\\S]*FROM public, anon, authenticated/i);
-  assert.match(privilegeMigration, /GRANT EXECUTE ON FUNCTION public\\.medbiohim_build_test_variants[\\s\\S]*TO service_role/i);
-  assert.doesNotMatch(privilegeMigration, /TO authenticated/i);
-  assert.doesNotMatch(privilegeMigration, /TO anon/i);
+  assert.ok(privilegeMigration.includes("REVOKE ALL ON FUNCTION public.medbiohim_build_test_variants"));
+  assert.ok(privilegeMigration.includes("FROM public, anon, authenticated"));
+  assert.ok(privilegeMigration.includes("GRANT EXECUTE ON FUNCTION public.medbiohim_build_test_variants"));
+  assert.ok(privilegeMigration.includes("TO service_role"));
+  assert.ok(!privilegeMigration.includes("TO authenticated"));
+  assert.ok(!privilegeMigration.includes("TO anon"));
 
   // Клиент больше не собирает варианты цепочкой запросов и не «откатывает»
   // частичный успех архивацией.
