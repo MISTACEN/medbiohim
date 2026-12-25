@@ -85,7 +85,7 @@ export function registerTests(admin: AdminApp) {
   });
 
   admin.post("/tests/build-variants", requireAuth, async (c) => {
-    const rid = requestId(), db = c.get("supabase"), user = c.get("user"), input = await bodyJson(c);
+    const rid = requestId(), user = c.get("user"), input = await bodyJson(c);
     // Сборка вариантов из платформенного пула — задача admin и moderator.
     // Преподаватель получит создание СВОИХ тестов через teacher-маршрут, когда
     // такой флоу появится; RPC уже пишет p_actor_id как автора (план §10).
@@ -111,7 +111,13 @@ export function registerTests(admin: AdminApp) {
     if (maxAttempts !== null && (!Number.isInteger(maxAttempts) || maxAttempts < 0)) return error(c, rid, 422, "VALIDATION_ERROR", "Количество попыток должно быть целым неотрицательным числом.");
 
     try {
-      const { data, error: rpcError } = await db.rpc("medbiohim_build_test_variants", {
+      // The SECURITY DEFINER RPC is callable only by service_role. Keep the
+      // end-user authorization gate above, then invoke it with the server key.
+      // Never fall back to the user-scoped client: a missing service key must
+      // fail closed rather than re-enable direct authenticated RPC execution.
+      const serviceDb = createServiceClient(c.env);
+      if (!serviceDb) return error(c, rid, 503, "DB_UNAVAILABLE", "Сервис сборки тестов временно недоступен.");
+      const { data, error: rpcError } = await serviceDb.rpc("medbiohim_build_test_variants", {
         p_actor_id: user.id,
         p_title: title,
         p_subject_id: subjectId,
