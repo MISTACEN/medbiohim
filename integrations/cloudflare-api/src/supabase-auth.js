@@ -1679,6 +1679,22 @@ export async function setSupabaseHomeworkProgress(request, homeworkId, done, env
 }
 
 
+/** Counts only links whose embedded question is live (published and not archived). */
+function countLiveQuestionLinks(links) {
+  const counts = new Map();
+  for (const link of links) {
+    // questions!inner(...) rows always carry the embed; if a legacy response lacks it,
+    // the SQL-side questions.is_published/questions.archived_at filters above are authoritative.
+    if (Object.prototype.hasOwnProperty.call(link, "questions")) {
+      const question = Array.isArray(link.questions) ? link.questions[0] : link.questions;
+      if (!question || question.is_published !== true || question.archived_at) continue;
+    }
+    const testId = String(link.test_id);
+    counts.set(testId, (counts.get(testId) || 0) + 1);
+  }
+  return counts;
+}
+
 /** Published test catalog only; never returns question answer keys or attempts. */
 export async function listSupabasePublishedTests(request, env, filters = {}, fetcher = fetch) {
   const identity = await authenticateSupabaseRequest(request, env, fetcher);
@@ -1726,8 +1742,10 @@ export async function listSupabasePublishedTests(request, env, filters = {}, fet
     });
     if (!items.length) return { ok: true, data: { items: [], count: 0 } };
     const linksEndpoint = new URL("/rest/v1/test_questions", base);
-    linksEndpoint.searchParams.set("select", "test_id,order_index");
+    linksEndpoint.searchParams.set("select", "test_id,order_index,questions!inner(id,is_published,archived_at)");
     linksEndpoint.searchParams.set("test_id", "in.(" + items.map((item) => String(item.id)).filter(Boolean).join(",") + ")");
+    linksEndpoint.searchParams.set("questions.is_published", "eq.true");
+    linksEndpoint.searchParams.set("questions.archived_at", "is.null");
     linksEndpoint.searchParams.set("order", "test_id.asc,order_index.asc");
     linksEndpoint.searchParams.set("limit", "10000");
     const linksResponse = await fetcher(linksEndpoint.toString(), {
@@ -1739,8 +1757,7 @@ export async function listSupabasePublishedTests(request, env, filters = {}, fet
     if (!linksResponse.ok) throw new Error("Test-question links query failed");
     const links = await linksResponse.json();
     if (!Array.isArray(links)) throw new Error("Invalid test-question links response");
-    const counts = new Map();
-    for (const link of links) counts.set(String(link.test_id), (counts.get(String(link.test_id)) || 0) + 1);
+    const counts = countLiveQuestionLinks(links);
     const sourceKeys = [...new Set(items.map((item) => String(item.source_key || "")).filter(Boolean))];
     const sourceMap = new Map();
     if (sourceKeys.length) {
