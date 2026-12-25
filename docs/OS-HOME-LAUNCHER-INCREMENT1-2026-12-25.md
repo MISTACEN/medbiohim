@@ -28,7 +28,14 @@
 
 ## 3. Деплой и живая проверка
 
-Заполняется после push и CI.
+| Что | Результат |
+|---|---|
+| Коммит в `main` | `46f9b0b3` (7 файлов, +312/−3). |
+| CI `MEDBIOHIM code checks` | success на `46f9b0b3` (backend, workers-api, frontend). |
+| Деплой фронта `Deploy MEDBIOHIM Frontend` | success; `X-Medbiohim-Build: 46f9b0b34f030fa457ae16dafc0e4c5741a571f4` на `https://medbiohim.vercel.app/api/v1/health`. |
+| Главная (Vercel) | `/` → 200, «Медбиохим» в разметке; `node tools/ops/smoke.mjs --base=https://medbiohim.vercel.app` 5/5 OK. |
+| CI `MEDBIOHIM smoke` | **failure** на `46f9b0b3` (и на предыдущих коммитах `ce3dc2ee`, `de56d8f5`, `bec215b4`, `377271c9`, `ff931ac0`, `7df63abc`): шаг «каталог» — `GET /api/v1/tests` под сессией отвечает 503 `DB_UNAVAILABLE` через ~27 с. Воспроизведено вручную под `SMOKE_EMAIL`: `/api/v1/subjects` 200 за 1 с, `/api/v1/tests` 503 за 27 с (`DB_UNAVAILABLE`, `Тесты недоступны`). Причина не в этом коммите: чтение каталога (`workers/api/src/routes/tests/catalog-snapshot.ts`) на каждой сборке снапшота читает ~14 тыс. связей `test_questions` с вложенными вопросами (18 страниц + head-счётчики + добор ссылок), локальный Postgres отдаёт 0,5–1,5 с на страницу, суммарно дольше таймаута Worker. Требует отдельной задачи (лёгкий снапшот/агрегат в SQL или кэш вне изолята). |
+| Живые виджеты под входом | Не проверялись в браузере: новые зоны не входят в `DEFAULT_LAYOUT`, для показа нужно добавить их через «Добавить блок» в раскладке главной. Юнит-тесты (4 шт.) проходят. |
 
 ## 4. Что не сделано / риски
 
