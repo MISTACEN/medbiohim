@@ -350,12 +350,12 @@ test("test variant builder is a single atomic server-side transaction (MA10)", a
   // P0 hardening: direct browser roles must not execute the SECURITY DEFINER
   // function. Only the server-side service client may invoke it after the API gate.
   const privilegeMigration = await source("../../../database/migrations/20261225120000_secure_test_variant_builder_rpc.sql");
-  assert.ok(privilegeMigration.includes("REVOKE ALL ON FUNCTION public.medbiohim_build_test_variants"));
-  assert.ok(privilegeMigration.includes("FROM public, anon, authenticated"));
-  assert.ok(privilegeMigration.includes("GRANT EXECUTE ON FUNCTION public.medbiohim_build_test_variants"));
-  assert.ok(privilegeMigration.includes("TO service_role"));
-  assert.ok(!privilegeMigration.includes("TO authenticated"));
-  assert.ok(!privilegeMigration.includes("TO anon"));
+  assert.ok(privilegeMigration.toLowerCase().includes("revoke all on function public.medbiohim_build_test_variants"));
+  assert.ok(privilegeMigration.toLowerCase().includes("from public, anon, authenticated"));
+  assert.ok(privilegeMigration.toLowerCase().includes("grant execute on function public.medbiohim_build_test_variants"));
+  assert.ok(privilegeMigration.toLowerCase().includes("to service_role"));
+  assert.ok(!privilegeMigration.toLowerCase().includes("to authenticated"));
+  assert.ok(!privilegeMigration.toLowerCase().includes("to anon"));
 
   // Клиент больше не собирает варианты цепочкой запросов и не «откатывает»
   // частичный успех архивацией.
