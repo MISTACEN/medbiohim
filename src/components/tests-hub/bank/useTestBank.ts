@@ -65,7 +65,7 @@ export function useTestBank(params: Promise<{ id: string }>) {
     setContext(queryContext);
   }, [queryContext]);
 
-  const { data: load, loading, reload } = useApiRequest<{
+  const { data: load, error: requestError, loading, reload } = useApiRequest<{
     testId: string;
     test: ApiTest | null;
     questions: BankQuestion[];
@@ -114,7 +114,15 @@ export function useTestBank(params: Promise<{ id: string }>) {
   const test = load?.test ?? null;
   const progress = load?.progress ?? null;
   const isAdmin = load?.isAdmin ?? false;
-  const error = load?.error ?? "";
+  /**
+   * BANK-FALSE-ERROR: `ready` — первый ответ API уже получен. До него `load`
+   * равен null, и по `error === ""` + `test === null` нельзя судить «не
+   * найден»: `useApiRequest` до включения (`enabled: !authLoading`) отдаёт
+   * `loading: false`, а `loading: true` ставит уже в эффекте — на промежуточном
+   * рендере страница монтировала RouteFailure с ложным NOT_FOUND.
+   */
+  const ready = load !== null;
+  const error = load?.error || requestError || "";
   const errorCode = load?.errorCode ?? "";
   const questions = useMemo(
     () => (load?.questions ?? []).map((q) => questionEdits[q.id] ? { ...q, ...questionEdits[q.id] } : q),
@@ -229,6 +237,7 @@ export function useTestBank(params: Promise<{ id: string }>) {
 
   return {
     loading,
+    ready,
     authLoading,
     error,
     errorCode,

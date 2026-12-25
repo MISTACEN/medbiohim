@@ -30,13 +30,19 @@ function TestBankPageInner({ params }: { params: Promise<{ id: string }> }) {
     }
   }
   const {
-    loading, error, test, questions, progress, context,
+    loading, ready, error, test, questions, progress, context,
     completedCorrect, answered, total, percent,
   } = bank;
 
   // Сначала ждём bootstrap сессии: иначе на холодной загрузке авторизованный
   // студент видит «Войдите» (тот же дефект, что P-107 на /materials).
-  if (bank.authLoading || loading) return <div className="card p-8 text-sm text-slate-500">Загрузка банка…</div>;
+  // BANK-FALSE-ERROR: ждём и первый ответ API (`ready`): до него `loading` у
+  // `useApiRequest` ещё false (он стартует с loading=enabled, а enabled=false,
+  // пока идёт проверка сессии), и раньше этот промежуточный рендер видел
+  // error="" + test=null и монтировал RouteFailure с ложным NOT_FOUND.
+  if (bank.authLoading || loading || (!ready && !error)) {
+    return <div className="card p-8 text-sm text-slate-500">Загрузка банка…</div>;
+  }
 
   if (!hasToken()) {
     return (
