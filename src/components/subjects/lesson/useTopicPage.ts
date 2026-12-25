@@ -19,7 +19,7 @@ import { useParams } from "next/navigation";
 import { getLecture, listLectures } from "@/lib/api/content";
 import { useLectureBody } from "./useLectureBody";
 import { listSubjectsCatalog } from "@/lib/api";
-import { listTests } from "@/lib/api/tests";
+import { listTestsAll } from "@/lib/api/tests";
 import { getSubjectPlan } from "@/lib/api/subjects";
 import { DB_FIRST_PLAN_SLUGS } from "@/lib/subject-plan-static";
 import { selectTopicTests } from "@/lib/topic-tests";
@@ -88,8 +88,8 @@ export function useTopicPage() {
         // между вкладками. no-store заставлял заново тянуть 1,4 МБ на каждый переход.
         listLectures(slug || undefined),
         ...(subjectIds.length
-          ? subjectIds.map((id) => listTests(id))
-          : testSlugs.map((value) => listTests(undefined, undefined, value || undefined))),
+          ? subjectIds.map((id) => listTestsAll(id))
+          : testSlugs.map((value) => listTestsAll(undefined, undefined, value || undefined))),
       ]);
       if (cancelled) return;
 

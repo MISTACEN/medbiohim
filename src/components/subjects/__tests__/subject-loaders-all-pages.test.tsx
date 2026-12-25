@@ -1,0 +1,116 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * CATALOG-ALL-SUBJECTS (pack-350): страница предмета (loadSubjectCore) и
+ * страница темы (useTopicPage) звали listTests, а он берёт только первую
+ * страницу GET /tests (200 строк, has_more: true) — список тестов предмета
+ * обрезался. Оба потребителя переведены на listTestsAll: здесь apiCached
+ * отдаёт две страницы (2 теста + 1 тест), и оба обязаны увидеть все 3 теста.
+ */
+
+const cache = vi.hoisted(() => ({ apiCached: vi.fn() }));
+const api = vi.hoisted(() => ({ getSubject: vi.fn(), listSubjectsCatalog: vi.fn(), getSubjectPlan: vi.fn() }));
+const content = vi.hoisted(() => ({ listLectures: vi.fn(), getLecture: vi.fn() }));
+const subjects = vi.hoisted(() => ({ getSubjectPlan: vi.fn() }));
+
+vi.mock("@/lib/api/cache", () => ({ apiCached: cache.apiCached }));
+
+// Частичный мок: listTests/listTestsAll остаются настоящими из @/lib/api/tests,
+// подменены только соседние источники данных страницы.
+vi.mock("@/lib/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api")>()),
+  getSubject: api.getSubject,
+  listSubjectsCatalog: api.listSubjectsCatalog,
+  getSubjectPlan: api.getSubjectPlan,
+}));
+
+vi.mock("@/lib/api/content", () => content);
+vi.mock("@/lib/api/subjects", () => subjects);
+vi.mock("@/lib/content-api", () => ({ listSubjectMaterials: vi.fn() }));
+vi.mock("next/navigation", () => ({ useParams: () => ({ id: "physiology", n: "2" }) }));
+
+import { loadSubjectCore } from "@/components/subjects/subject-loaders";
+import { useTopicPage } from "@/components/subjects/lesson/useTopicPage";
+
+const row = (id: string, title: string) => ({ id, title, subject_id: "subj-1" });
+
+const page = (items: unknown[], extra: Record<string, unknown>) => ({
+  ok: true as const,
+  requestId: "r-1",
+  data: { items, total: 3, limit: 500, offset: 0, ...extra },
+});
+
+/** Первая страница — 2 теста и has_more: true, вторая — 1 тест и конец каталога. */
+function mockTwoPages() {
+  cache.apiCached.mockImplementation(async (path: string) => {
+    if (String(path).includes("offset=2")) {
+      return page([row("t3", "Тест третий")], { has_more: false, offset: 2 });
+    }
+    return page([row("t1", "Тест первый"), row("t2", "Тест второй")], { has_more: true, offset: 0 });
+  });
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockTwoPages();
+});
+
+describe("CATALOG-ALL-SUBJECTS: страница предмета видит все страницы тестов", () => {
+  it("loadSubjectCore собирает тесты с обеих страниц, а не только первую", async () => {
+    api.listSubjectsCatalog.mockResolvedValue({
+      ok: true,
+      requestId: "r-1",
+      data: { items: [{ id: "subj-1", slug: "physiology", name: "Физиология" }] },
+    });
+    api.getSubject.mockResolvedValue({
+      ok: true,
+      requestId: "r-1",
+      data: { id: "subj-1", name: "Физиология", slug: "physiology" },
+    });
+    api.getSubjectPlan.mockResolvedValue({ ok: true, requestId: "r-1", data: { weeks: [] } });
+
+    const core = await loadSubjectCore({
+      params: Promise.resolve({ id: "physiology" }),
+      authLoading: false,
+      groupId: undefined,
+      signal: new AbortController().signal,
+    });
+
+    expect(core.ready).toBe(true);
+    if (!core.ready) return;
+    expect(core.resourceErrors.tests).toBeUndefined();
+    expect(core.tests.map((t) => t.id)).toEqual(["t1", "t2", "t3"]);
+    expect(cache.apiCached).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("CATALOG-ALL-SUBJECTS: страница темы видит все страницы тестов", () => {
+  it("useTopicPage собирает тесты с обеих страниц, а не только первую", async () => {
+    api.listSubjectsCatalog.mockResolvedValue({
+      ok: true,
+      requestId: "r-1",
+      data: { items: [{ id: "subj-1", slug: "physiology" }] },
+    });
+    content.listLectures.mockResolvedValue({
+      ok: true,
+      requestId: "r-1",
+      data: { items: [{ id: "lec-2", title: "Кровь", topic: "Занятие 2", body_markdown: "текст" }] },
+    });
+    content.getLecture.mockResolvedValue({ ok: false });
+    subjects.getSubjectPlan.mockResolvedValue({
+      ok: true,
+      requestId: "r-1",
+      data: { plan: { subject: "Физиология", weeks: [] } },
+    });
+
+    const { result } = renderHook(() => useTopicPage());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    // tests в состояние хука наружу не отдаётся — читаем их через поиск по теме.
+    act(() => result.current.setQuery("тест"));
+
+    expect(result.current.searchResults.tests.map((t) => t.id)).toEqual(["t1", "t2", "t3"]);
+    expect(cache.apiCached).toHaveBeenCalledTimes(2);
+  });
+});

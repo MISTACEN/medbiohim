@@ -319,7 +319,8 @@ test("ticket bank catalog reads canonical banks and generates source-backed ques
 });
 
 test("subject test pages keep catalog queries scoped to canonical subject, course, and semester", () => {
-  assert.ok(subjectPageSource.includes("listTests(s.id, groupId, slug, s.course_number ?? 2, s.semester ?? 3"));
+  // pack-350: страница предмета листает все страницы каталога через listTestsAll (та же область).
+  assert.ok(subjectPageSource.includes("listTestsAll(s.id, groupId, slug, s.course_number ?? 2, s.semester ?? 3"));
   // D9: каталог тестов запрашивается с AbortSignal, чтобы смена предмета или
   // unmount отменяли медленный ответ, а не перезаписывали новое состояние.
   assert.ok(subjectPageSource.includes("s.semester ?? 3, { signal })"));

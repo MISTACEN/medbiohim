@@ -8,7 +8,7 @@ import {
   listLectures,
   listMaterials,
   listSubjectsCatalog,
-  listTests,
+  listTestsAll,
   type ApiTest,
   type SubjectPlan,
 } from "@/lib/api";
@@ -117,7 +117,7 @@ export async function loadSubjectCore({
       // arrive. Slow auxiliary panels (progress, tickets, media and CMS)
       // should not leave the whole subject page on a skeleton.
       const planRequest = slug ? getSubjectPlan(slug, s.course_number ?? 2, s.semester ?? 3, { signal }) : Promise.resolve({ ok: false } as any);
-      const testsRequest = listTests(s.id, groupId, slug, s.course_number ?? 2, s.semester ?? 3, { signal });
+      const testsRequest = listTestsAll(s.id, groupId, slug, s.course_number ?? 2, s.semester ?? 3, { signal });
       const [pr, tt] = await Promise.all([planRequest, testsRequest]);
       if (pr.ok) {
         const planData = pr.data.plan || pr.data;

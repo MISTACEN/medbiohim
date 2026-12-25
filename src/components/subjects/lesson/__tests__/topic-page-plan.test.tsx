@@ -18,7 +18,12 @@ vi.mock("@/lib/api/content", () => ({
   listLectures: (...args: unknown[]) => listLectures(...args),
   getLecture: (...args: unknown[]) => getLecture(...args),
 }));
-vi.mock("@/lib/api/tests", () => ({ listTests: (...args: unknown[]) => listTests(...args) }));
+// CATALOG-ALL-SUBJECTS (pack-350): хук листает все страницы через listTestsAll —
+// оба имени ведут в тот же мок, проверки теста не меняются.
+vi.mock("@/lib/api/tests", () => ({
+  listTests: (...args: unknown[]) => listTests(...args),
+  listTestsAll: (...args: unknown[]) => listTests(...args),
+}));
 vi.mock("@/lib/api/subjects", () => ({ getSubjectPlan: (...args: unknown[]) => getSubjectPlan(...args) }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "physiology", n: "2" }) }));
 

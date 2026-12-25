@@ -27,6 +27,9 @@ vi.mock("@/lib/api", () => ({
   listLectures: (...a: unknown[]) => api.listLectures(...a),
   listMaterials: (...a: unknown[]) => api.listMaterials(...a),
   listTests: (...a: unknown[]) => api.listTests(...a),
+  // CATALOG-ALL-SUBJECTS (pack-350): loadSubjectCore листает все страницы через
+  // listTestsAll — оба имени ведут в тот же мок, проверки теста не меняются.
+  listTestsAll: (...a: unknown[]) => api.listTests(...a),
 }));
 vi.mock("@/lib/content-api", () => ({ listSubjectMaterials: vi.fn() }));
 
