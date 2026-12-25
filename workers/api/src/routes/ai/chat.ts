@@ -165,6 +165,13 @@ ai.post("/oral-evaluate", requireAuth, async (c) => {
     const { body, status } = fail("RATE_LIMIT", "Слишком много оценок подряд. Подождите пару минут.", 429, rid);
     return c.json(body, status as 429);
   }
+  // Суточная квота (минута ограничена выше): проверка до вызова модели.
+  const quota = await aiDailyQuota(c.env, "oral_exam", user.id);
+  if (!quota.allowed) {
+    await logAiQuotaRejection(c.env, { route: "POST /ai/oral-evaluate", feature: "oral_exam", userId: user.id, requestId: rid });
+    const { body, status } = fail("AI_DAILY_LIMIT", aiQuotaMessage(quota, "oral_exam"), 429, rid);
+    return c.json(body, status as 429);
+  }
   let payload: { question?: string; reference?: string; answer?: string } = {};
   try { payload = await c.req.json(); } catch {
     const { body, status } = fail("VALIDATION", "Некорректный JSON", 400, rid);
@@ -191,10 +198,19 @@ ai.post("/oral-evaluate", requireAuth, async (c) => {
         'score — целое 0-10; verdict — одной фразой «Принято»/«Почти»/«Не принято» с кратким обоснованием;',
         'missed — важное из эталона, чего нет в ответе (пустой массив если всё названо);',
         'mistakes — фактические ошибки ответа; follow_up — уточняющий вопрос экзаменатора.',
-        reference ? "\n=== ЭТАЛОН ===\n" + reference : "\n(Эталона нет: оценивай ответ сам по медицинским знаниям.)",
-      ].join("\n"),
+        reference ? "" : "(Эталона нет: оценивай ответ сам по медицинским знаниям.)",
+      ].filter(Boolean).join("\n"),
     },
-    { role: "user", content: "Вопрос билета: " + question + "\n\nОтвет студента: " + answer },
+    // Эталон идёт в user-часть, а не в system: инструкции экзаменатора —
+    // отдельно от проверяемого материала (как в oral-check / open-answer-ai).
+    {
+      role: "user",
+      content: [
+        "Вопрос билета: " + question,
+        reference ? "=== ЭТАЛОН ===\n" + reference : "",
+        "Ответ студента: " + answer,
+      ].filter(Boolean).join("\n\n"),
+    },
   ];
   try {
     const result = await trackedGeneration(c.env, messages, "auto", 0.2, {
@@ -265,6 +281,13 @@ ai.post("/check-answer", requireAuth, async (c) => {
   const rl = await rateLimit(c.env, `ai:check:${user.id}`, 40, 300);
   if (!rl.allowed) {
     const { body, status } = fail("RATE_LIMIT", "Слишком много проверок подряд. Подождите пару минут.", 429, rid);
+    return c.json(body, status as 429);
+  }
+  // Суточная квота тьютора (минута ограничена выше): проверка до вызова модели.
+  const quota = await aiDailyQuota(c.env, "tutor_chat", user.id);
+  if (!quota.allowed) {
+    await logAiQuotaRejection(c.env, { route: "POST /ai/check-answer", feature: "tutor_chat", userId: user.id, requestId: rid });
+    const { body, status } = fail("AI_DAILY_LIMIT", aiQuotaMessage(quota, "tutor_chat"), 429, rid);
     return c.json(body, status as 429);
   }
   // Паспорт «проверяющий» решает, можно ли проверять: без действия `check` или
