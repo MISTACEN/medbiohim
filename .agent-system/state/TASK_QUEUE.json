@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 45 интегрирована (pack-325/326/327 DONE); READY 0",
+ "updated": "2026-12-25 волна 46: pack-328 DONE, pack-330 DONE (CI-возврат), pack-329 QA-BANK-LIVE-3 в работе",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4805,6 +4805,64 @@
    "source": "wave44 pack-322 (живая QA)",
    "attempts": 0,
    "notes": "QA-CATALOG-DEDUPE: 2 из 2 загрузок /tests/bank/aac86ed3-… — console.error из RouteFailure (scope tests/bank), на экране ошибки нет, 42 вопроса и все fetch 200. Вероятно: page.tsx:50 if (error || !test) срабатывает до первой загрузки (loading ещё false, test null) → RouteFailure с {code:'NOT_FOUND'} логирует. Проверить useTestBank (начальный loading) и порядок условий; починить минимально. 25.12 волна 45 pack-327 21e1f5d1: useTestBank отдаёт ready (load !== null) и error с учётом requestError; page.tsx держит «Загрузка банка…» пока !ready && !error — RouteFailure не монтируется до первого ответа; тест bank-false-error.test.tsx 5 кейсов (первая загрузка без console.error, 404/401/403/0 test — как раньше); vitest 9/9 (с route-failure), tsc 0"
+  },
+  {
+   "id": "SHADOW-TESTQUESTIONS-PUBLISHED",
+   "title": "integrations/cloudflare-api/src/test-attempts.js:244 — loadTestQuestions без is_published; черновик вопроса уходит студенту в shadow GET /tests/:id",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-328",
+   "files": [
+    "integrations/cloudflare-api/src/test-attempts.js",
+    "integrations/cloudflare-api/test/test-attempts-published.test.js"
+   ],
+   "contract": "",
+   "checks": [
+    "node --test test/test-attempts-published.test.js",
+    "npm test (integrations/cloudflare-api)"
+   ],
+   "source": "wave44 pack-324 (ARCHIVED-READS-AUDIT-2 §5.1)",
+   "attempts": 0,
+   "notes": "последний CANDIDATE аудита-2: архив отсечён в snapshotFromRows:47, черновик (is_published=false) — нет. workers/api аналог закрыт pack-325. | 25.12 волна 46 pack-328 7d0f1663: test-attempts.js:244 select +is_published и фильтр questions.is_published=eq.true (:246), snapshotFromRows:47 отсев q.is_published!==true; фикстура test-attempts.test.js:14 +is_published:true; новый test-attempts-published.test.js 3/3; integrations npm test 421/421"
+  },
+  {
+   "id": "QA-BANK-LIVE-3",
+   "title": "Живая QA прода после pack-325/326/327: /tests/bank/<id> без ложного console.error, 404-экран, каталог, поиск",
+   "kind": "qa",
+   "priority": "P3",
+   "status": "IN_PROGRESS",
+   "owner": "pack-329",
+   "files": [
+    "docs/QA-BANK-LIVE-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [
+    "browser: /tests/bank/aac86ed3-7fc2-4004-930d-a44b4955b57b ×2 — 0 записей [route:tests/bank] в console.error",
+    "browser: /tests/bank/00000000-0000-4000-8000-000000000000 — «Материал не найден» + 1 запись NOT_FOUND"
+   ],
+   "source": "wave45 pack-327 / wave46",
+   "attempts": 0,
+   "notes": "ждёт деплоя 21e1f5d1 (Vercel frontend) + 521275de/bdf8129b (CF worker)."
+  },
+  {
+   "id": "CI-STUDY1-GATES",
+   "title": "Красный MEDBIOHIM code checks после волны 45: design-contract (AppEditor rounded-lg) + endpoints-registry (пути в комментарии apps.ts)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-330",
+   "files": [
+    "src/components/apps/AppEditor.tsx",
+    "src/lib/api/apps.ts"
+   ],
+   "contract": "",
+   "checks": [
+    "node --test test/design-contract.test.mjs test/endpoints-registry.test.mjs"
+   ],
+   "source": "cron 25.12 (CI run 51693892801 — failure)",
+   "attempts": 0,
+   "notes": "25.12 pack-330 49574e57: AppEditor.tsx 3× rounded-lg → rounded-xl (контракт: карточка 2xl, контрол xl, чип full); apps.ts шапка-комментарий больше не содержит литералов путей (тест видит строки в комментариях). design-contract+endpoints-registry 8/8; эти 2 теста были единственными падениями корневого набора (698/704 в CI)"
   }
  ]
 }
