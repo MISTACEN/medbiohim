@@ -297,20 +297,23 @@ teacher.get("/students/:id/test/:testId/answers", requireAuth, async (c) => {
     const questionIds = [...new Set(allRows.map((row) => String(row.question_id)))];
     const { data: questions, error: questionsError } = await service
       .from("questions")
-      .select("id,text,answer,archived_at")
+      .select("id,text,answer,archived_at,is_published")
       .in("id", questionIds as string[])
       .limit(1000);
     if (questionsError) throw questionsError;
-    const questionTexts = new Map<string, { text: string; etalon: string; archived: boolean }>();
+    const questionTexts = new Map<string, { text: string; etalon: string; archived: boolean; draft: boolean }>();
     for (const question of questions || []) {
-      // Архивный вопрос: формулировка и эталон устарели — не отдаём их
-      // (конвенция pack-321: текст недоступен, эталона нет); признак
-      // архивности уходит в строку разбора.
+      // Архивный или черновой вопрос: формулировка и эталон устарели/не
+      // опубликованы — не отдаём их (конвенция pack-321: текст недоступен,
+      // эталона нет); признаки уходят в строку разбора.
       const archived = Boolean((question as any).archived_at);
+      const draft = (question as any).is_published === false;
+      const hidden = archived || draft;
       questionTexts.set(String(question.id), {
-        text: archived ? "" : String((question as any).text || "").slice(0, 500),
-        etalon: archived ? "" : String((question as any).answer || "").slice(0, 500),
+        text: hidden ? "" : String((question as any).text || "").slice(0, 500),
+        etalon: hidden ? "" : String((question as any).answer || "").slice(0, 500),
         archived,
+        draft,
       });
     }
     const seen = new Set<string>();
@@ -324,6 +327,7 @@ teacher.get("/students/:id/test/:testId/answers", requireAuth, async (c) => {
         question_id: key,
         text: meta?.text || "—",
         archived: Boolean(meta?.archived),
+        draft: Boolean(meta?.draft),
         student_answer: detailLevel >= 2 ? String(row.answer_text || "").slice(0, 1000) : null,
         is_correct: row.is_correct,
         score: row.score ?? null,
