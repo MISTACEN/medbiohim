@@ -125,9 +125,36 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
       await readLinkChunk(ids.slice(offset, offset + LINK_ID_CHUNK));
     }
   }
+  // Есть ли у теста связи в test_questions ВООБЩЕ (включая черновые/архивные
+  // вопросы). Фолбэк по теме/модулю ниже — только для банков из методичек, у
+  // которых связей нет вовсе: иначе тест, у которого все связи черновые, получал
+  // бы число вопросов темы вместо честного 0, хотя `GET /tests/:id` отдаст [].
+  const testsWithAnyLinks = new Set<string>();
+  if (ids.length) {
+    let anyLinksFailed = false;
+    for (let offset = 0; offset < ids.length && !anyLinksFailed; offset += LINK_ID_CHUNK) {
+      const chunkIds = ids.slice(offset, offset + LINK_ID_CHUNK);
+      for (let from = 0; ; from += LINK_READ_PAGE) {
+        const { data: anyLinks, error: anyLinksError } = await db.from("test_questions")
+          .select("test_id")
+          .in("test_id", chunkIds)
+          .order("test_id", { ascending: true })
+          .range(from, from + LINK_READ_PAGE - 1);
+        if (anyLinksError) { anyLinksFailed = true; break; }
+        const rows = (anyLinks || []) as any[];
+        for (const link of rows) testsWithAnyLinks.add(String(link.test_id));
+        if (rows.length < LINK_READ_PAGE) break;
+      }
+    }
+    // Ошибка не должна ронять каталог и не должна менять поведение: как раньше,
+    // фолбэк по теме/модулю остаётся доступным.
+    if (anyLinksFailed) testsWithAnyLinks.clear();
+  }
   // Банки из методичек созданы без test_questions, но у них есть тема/раздел.
   // Считаем вопросы по теме теста, иначе такой банк выглядит пустым («0 вопросов»).
-  const emptyScoped = tests.filter((item: any) => !(counts.get(String(item.id)) || 0) && (item.topic_id || item.module_id));
+  const emptyScoped = tests.filter((item: any) => !(counts.get(String(item.id)) || 0)
+    && (item.topic_id || item.module_id)
+    && !testsWithAnyLinks.has(String(item.id)));
   if (emptyScoped.length) {
     const topicIds = [...new Set(emptyScoped.map((item: any) => String(item.topic_id || "")).filter((v: string) => UUID.test(v)))];
     const moduleIds = [...new Set(emptyScoped.map((item: any) => String(item.module_id || "")).filter((v: string) => UUID.test(v)))];
