@@ -453,3 +453,60 @@ test("модуль разбора: ключ, схема и поиск вопро
   assert.match(prompt, /Ответ в ключе: Б\) Второй/);
   assert.ok(!prompt.includes("Мой ответ"), "общий разбор не знает выбора студента");
 });
+
+test("живой вопрос из кэша отдаётся на GET и на POST и модель не зовёт", async () => {
+  const state = setup();
+  const app = await compose();
+  const generated = await (await post(app, { question_id: QUESTION_ID })).json();
+  state.generations = 0;
+
+  const cachedGet = await get(app);
+  assert.equal(cachedGet.status, 200);
+  const getBody = await cachedGet.json();
+  assert.equal(getBody.data.cached, true);
+  assert.equal(getBody.data.markdown, generated.data.markdown);
+
+  const cachedPost = await post(app, { question_id: QUESTION_ID });
+  assert.equal(cachedPost.status, 200);
+  const postBody = await cachedPost.json();
+  assert.equal(postBody.data.cached, true);
+  assert.equal(postBody.data.markdown, generated.data.markdown);
+
+  assert.equal(state.generations, 0, "живой вопрос из кэша не платит за генерацию");
+  assert.equal(state.tables.site_content.length, 1);
+});
+
+test("архивный и черновой вопрос разбор не отдаёт: 404 на GET и на POST, даже если он в кэше", async () => {
+  const state = setup();
+  const app = await compose();
+  const generated = await (await post(app, { question_id: QUESTION_ID })).json();
+  state.generations = 0;
+  assert.equal(state.tables.site_content.length, 1, "готовый разбор в кэше есть");
+
+  // Вопрос ушёл в архив — разбор (эталон) по нему больше не отдаётся.
+  state.tables.questions[0].archived_at = "2026-12-26T00:00:00.000Z";
+
+  const archivedGet = await get(app);
+  assert.equal(archivedGet.status, 404);
+  const archivedGetBody = await archivedGet.json();
+  assert.equal(archivedGetBody.error.code, "NOT_FOUND");
+  assert.equal(JSON.stringify(archivedGetBody).includes(generated.data.markdown), false, "разбор архивного вопроса не ушёл в ответ GET");
+
+  const archivedPost = await post(app, { question_id: QUESTION_ID });
+  assert.equal(archivedPost.status, 404);
+  const archivedPostBody = await archivedPost.json();
+  assert.equal(archivedPostBody.error.code, "NOT_FOUND");
+  assert.equal(JSON.stringify(archivedPostBody).includes(generated.data.markdown), false, "кэш-ветка POST не отдаёт разбор архивного вопроса");
+  assert.equal(state.generations, 0, "по архивному вопросу модель не зовут даже с force");
+
+  const archivedForced = await post(app, { question_id: QUESTION_ID, force: true });
+  assert.equal(archivedForced.status, 404);
+  assert.equal(state.generations, 0);
+
+  // Черновой вопрос (is_published = false) — тот же 404.
+  state.tables.questions[0].archived_at = null;
+  state.tables.questions[0].is_published = false;
+  assert.equal((await get(app)).status, 404);
+  assert.equal((await post(app, { question_id: QUESTION_ID })).status, 404);
+  assert.equal(state.generations, 0);
+});

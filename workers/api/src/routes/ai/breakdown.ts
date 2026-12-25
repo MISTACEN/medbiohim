@@ -17,6 +17,9 @@
  *    эталон не получает: разбор отдаётся только после ответа на вопрос
  *    (строка в `test_preparation_results`) или вне активной попытки — так же,
  *    как клиент показывает «Объяснить · ИИ» лишь после проверки ответа.
+ *  - архивный/черновой вопрос (`is_published = false` или `archived_at`
+ *    заполнен) разбор не отдаёт ни из кэша, ни свежим — 404, как для
+ *    несуществующего вопроса: эталон устарел, а факт существования не раскрываем.
  */
 import { Hono } from "hono";
 
@@ -153,6 +156,34 @@ async function readCached(db: any, questionId: string): Promise<{ record: Breakd
   }
 }
 
+/**
+ * Живой ли вопрос: `is_published = true AND archived_at IS NULL` — то же
+ * условие, что у банка вопросов и у `loadQuestion`.
+ *
+ * Разбор — это эталон вопроса, поэтому архивный/черновой вопрос его не отдаёт
+ * ни из кэша, ни свежим: ответ 404, такой же, как для несуществующего вопроса,
+ * — сам факт существования вопроса не раскрываем. Ошибка БД закрывает доступ
+ * (fail closed), как и в `revealGate`.
+ */
+async function liveQuestion(db: any, questionId: string): Promise<{ live: boolean; failed: boolean }> {
+  try {
+    const { data, error: dbError } = await db
+      .from("questions")
+      .select("is_published,archived_at")
+      .eq("id", questionId)
+      .maybeSingle();
+    if (dbError) {
+      console.error("[ai:breakdown:status]", dbError?.message || dbError);
+      return { live: false, failed: true };
+    }
+    const row: any = data || null;
+    return { live: Boolean(row) && row.is_published === true && row.archived_at == null, failed: false };
+  } catch (statusError) {
+    console.error("[ai:breakdown:status]", statusError instanceof Error ? statusError.message : String(statusError));
+    return { live: false, failed: true };
+  }
+}
+
 async function loadQuestion(db: any, questionId: string) {
   const { data, error: dbError } = await db
     .from("questions")
@@ -187,6 +218,13 @@ ai.get("/breakdown", requireAuth, async (c) => {
   if (!UUID.test(questionId)) return error(c, rid, 422, "VALIDATION", "Нужен корректный question_id");
 
   const db = store(c);
+
+  // Статус вопроса — до гейта и до кэша: архивному/черновому вопросу разбор не
+  // отдаётся даже готовым из site_content, а 404 не зависит от прав студента.
+  const status = await liveQuestion(db, questionId);
+  if (status.failed) return error(c, rid, 503, "DB_UNAVAILABLE", "Разбор временно недоступен");
+  if (!status.live) return error(c, rid, 404, "NOT_FOUND", "Разбор ещё не готов");
+
   const gate = await revealGate(db, user.id, questionId);
   if (!gate.allowed) return gateResponse(c, rid, gate);
 
@@ -215,6 +253,12 @@ ai.post("/breakdown", requireAuth, async (c) => {
   const force = payload.force === true;
 
   const db = store(c);
+
+  // Разбор архивного/чернового вопроса не отдаём даже готовым из кэша: статус
+  // вопроса проверяется до кэш-ветки (и до гейта). 404 — как для несуществующего.
+  const status = await liveQuestion(db, questionId);
+  if (status.failed) return error(c, rid, 503, "DB_UNAVAILABLE", "Вопрос временно недоступен");
+  if (!status.live) return error(c, rid, 404, "NOT_FOUND", "Вопрос не найден или не опубликован");
 
   // Кэш проверяем до гейта и до квоты: готовый разбор ничего не стоит, но
   // эталон в нём всё равно нельзя отдавать незавершённой попытке.
