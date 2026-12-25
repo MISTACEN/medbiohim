@@ -6,6 +6,9 @@
  * запросах счётчиков стоит `archived_at is null`, и архивные строки в числа не
  * входят.
  *
+ * pack-339: плитка «Тесты» дополнительно отсеивает черновики —
+ * `is_published = true` рядом с `archived_at is null` (как у «Вопросов»).
+ *
  * Настоящий Hono, настоящий routes/admin/overview.ts, настоящие middleware/auth
  * и routes/admin/shared.ts; подменён только край lib/supabase.ts.
  *
@@ -117,9 +120,10 @@ function setup() {
       { id: "s2", is_active: true },
     ],
     tests: [
-      { id: "t1", archived_at: null },
-      { id: "t2", archived_at: null },
-      { id: "t3", archived_at: "2026-11-20T00:00:00.000Z" },
+      // pack-339: плитка «Тесты» считает только опубликованные живые (is_published=true, archived_at is null).
+      { id: "t1", archived_at: null, is_published: true },
+      { id: "t2", archived_at: null, is_published: true },
+      { id: "t3", archived_at: "2026-11-20T00:00:00.000Z", is_published: true },
     ],
     questions: [
       { id: "q1", archived_at: null, is_published: true },
@@ -191,7 +195,8 @@ test("GET /admin/overview: счётчики tests и questions не включа
   // Фильтр архива стоит именно в запросах счётчиков.
   const testsQuery = state.queries.find((q) => q.table === "tests" && q.head);
   assert.ok(testsQuery, "COUNT по tests был");
-  assert.deepEqual(testsQuery.filters, ["archived_at is null"]);
+  // pack-339: к фильтру архива добавлен отсев черновиков — плитка «Тесты» считает только живые опубликованные.
+  assert.deepEqual(testsQuery.filters, ["archived_at is null", "is_published eq true"]);
   const questionsQuery = state.queries.find((q) => q.table === "questions" && q.head);
   assert.ok(questionsQuery, "COUNT по questions был");
   // pack-335: к фильтру архива добавлен отсев черновиков — плитка «Вопросы» считает только живые.

@@ -2,12 +2,17 @@
  * pack-335 (ADMIN-OVERVIEW-COUNTS): плитка «Вопросы» без черновиков и
  * content/validate считает только живой банк вопросов.
  *
+ * pack-339 (ADMIN-TESTS-TILE): плитка «Тесты» тоже без черновиков
+ * (`is_published = true`), а content/validate получил тип замечания
+ * `draft_question_in_published_test` — черновой вопрос в опубликованном тесте.
+ *
  * 1) GET /admin/overview: COUNT по questions брал `archived_at is null` без
  *    `is_published = true`, поэтому черновики, сцепленные с опубликованными
- *    тестами, попадали в плитку «Вопросы».
+ *    тестами, попадали в плитку «Вопросы». COUNT по tests считал так же.
  * 2) GET /admin/content/validate: counts[tid] считался по всем связям теста,
  *    поэтому тест, у которого все вопросы черновые/архивные, не попадал в
- *    published_test_without_questions.
+ *    published_test_without_questions; черновые связи в опубликованных тестах
+ *    нигде не показывались — теперь это draft_question_in_published_test.
  *
  * Настоящий Hono, настоящий routes/admin/overview.ts, настоящие middleware/auth
  * и routes/admin/shared.ts; подменён только край lib/supabase.ts.
@@ -113,7 +118,7 @@ const LIVE = (id) => ({ id, is_published: true, archived_at: null });
 const DRAFT = (id) => ({ id, is_published: false, archived_at: null });
 const ARCHIVED = (id) => ({ id, is_published: true, archived_at: "2026-11-21T00:00:00.000Z" });
 
-function setup() {
+function setup(overrides = {}) {
   const tables = {
     groups: [{ id: "g1", is_active: true }],
     subjects: [{ id: "s1", is_active: true }],
@@ -124,6 +129,8 @@ function setup() {
       { id: "t2", title: "Тест из черновиков", is_published: true, archived_at: null },
       // архивный тест — в проверку «без вопросов» не входит
       { id: "t3", title: "Архивный тест", is_published: true, archived_at: "2026-11-20T00:00:00.000Z" },
+      // pack-339: черновой неархивный тест — в плитку «Тесты» не входит
+      { id: "t4", title: "Черновой тест", is_published: false, archived_at: null },
     ],
     questions: [
       { ...LIVE("q1"), title: "живой 1" },
@@ -152,6 +159,7 @@ function setup() {
       { key: "announcements", payload: [] },
     ],
     user_preparations: [],
+    ...overrides,
   };
   const rolesByToken = { [ADMIN_TOKEN]: ["admin"] };
   const state = {
@@ -197,7 +205,8 @@ test("GET /admin/overview: плитка «Вопросы» не считает �
   const counts = result.body.data.counts;
   // 8 вопросов: 2 живых, 5 черновиков, 1 архивный → в плитке только 2.
   assert.equal(counts.questions, 2, "черновики и архив в плитку «Вопросы» не входят");
-  assert.equal(counts.tests, 2, "плитка «Тесты» по-прежнему не считает архив");
+  // 4 теста: 2 опубликованных живых, 1 черновой (t4) и 1 архивный (t3) → в плитке 2.
+  assert.equal(counts.tests, 2, "черновой и архивный тесты в плитку «Тесты» не входят");
   // В запросе счётчика вопросов стоят оба фильтра.
   const questionsQuery = state.queries.find((q) => q.table === "questions" && q.head);
   assert.ok(questionsQuery, "COUNT по questions был");
@@ -219,4 +228,93 @@ test("GET /admin/content/validate: тест без живых вопросов �
     .sort();
   assert.deepEqual(flagged, ["t2"], "t2 (все вопросы черновые/архивные) — без живых вопросов; t1 — с живыми");
   assert.equal(data.count, issues.length);
+});
+
+test("pack-339: плитка «Тесты» не считает черновые тесты", async () => {
+  const state = setup();
+  const result = await request("/overview", { token: ADMIN_TOKEN });
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.ok, true);
+  const counts = result.body.data.counts;
+  // t1, t2 — опубликованные живые; t3 — архивный; t4 — черновой неархивный → 2.
+  assert.equal(counts.tests, 2, "черновой тест t4 в плитку «Тесты» не входит");
+  const testsQuery = state.queries.find((q) => q.table === "tests" && q.head);
+  assert.ok(testsQuery, "COUNT по tests был");
+  assert.deepEqual(testsQuery.filters, ["archived_at is null", "is_published eq true"]);
+});
+
+test("pack-339: validate находит черновую связь в опубликованном тесте (draft_question_in_published_test)", async () => {
+  setup({
+    tests: [{ id: "t1", title: "Опубликованный тест", is_published: true, archived_at: null }],
+    questions: [
+      { ...LIVE("q1"), title: "живой 1" },
+      { ...LIVE("q2"), title: "живой 2" },
+      { ...DRAFT("q3"), title: "черновик 1" },
+    ],
+    test_questions: [
+      { test_id: "t1", question_id: "q1" },
+      { test_id: "t1", question_id: "q2" },
+      { test_id: "t1", question_id: "q3" },
+    ],
+  });
+  const result = await request("/content/validate", { token: ADMIN_TOKEN });
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  const issues = result.body.data.issues;
+  const draftIssues = issues.filter((i) => i.type === "draft_question_in_published_test");
+  assert.deepEqual(draftIssues, [
+    { type: "draft_question_in_published_test", test_id: "t1", title: "Опубликованный тест", draft_links: 1 },
+  ], "2 живых + 1 черновая связь → draft_links: 1");
+  assert.deepEqual(
+    issues.filter((i) => i.type === "published_test_without_questions"),
+    [],
+    "живые вопросы у теста есть — в published_test_without_questions он не попадает",
+  );
+  assert.deepEqual(
+    issues.filter((i) => i.type === "orphan_test_link" || i.type === "orphan_question_link"),
+    [],
+    "ссылки целые — сирот быть не должно",
+  );
+});
+
+test("pack-339: у теста только черновые связи — и published_test_without_questions, и draft_question_in_published_test", async () => {
+  setup({
+    tests: [{ id: "t2", title: "Тест из черновиков", is_published: true, archived_at: null }],
+    questions: [
+      { ...DRAFT("q6"), title: "черновик 1" },
+      { ...DRAFT("q7"), title: "черновик 2" },
+      { ...ARCHIVED("q8"), title: "архивный" },
+    ],
+    test_questions: [
+      { test_id: "t2", question_id: "q6" },
+      { test_id: "t2", question_id: "q7" },
+      { test_id: "t2", question_id: "q8" },
+    ],
+  });
+  const result = await request("/content/validate", { token: ADMIN_TOKEN });
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  const issues = result.body.data.issues;
+  const noLive = issues.filter((i) => i.type === "published_test_without_questions");
+  assert.deepEqual(noLive, [{ type: "published_test_without_questions", id: "t2", title: "Тест из черновиков" }]);
+  const draftIssues = issues.filter((i) => i.type === "draft_question_in_published_test");
+  assert.deepEqual(draftIssues, [
+    { type: "draft_question_in_published_test", test_id: "t2", title: "Тест из черновиков", draft_links: 2 },
+  ], "черновые q6, q7 → draft_links: 2; архивный q8 не считается");
+});
+
+test("pack-339: validate по умолчанию — draft_links только по черновым живым вопросам опубликованных живых тестов", async () => {
+  setup();
+  const result = await request("/content/validate", { token: ADMIN_TOKEN });
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  const issues = result.body.data.issues;
+  const draftIssues = issues
+    .filter((i) => i.type === "draft_question_in_published_test")
+    .map((i) => ({ test_id: i.test_id, draft_links: i.draft_links }))
+    .sort((a, b) => a.test_id.localeCompare(b.test_id));
+  // t1: q3,q4,q5 — черновые; t2: q6,q7 — черновые, q8 — архивный (не считается);
+  // t3 — архивный тест, t4 — черновой тест: оба в тип не входят.
+  assert.deepEqual(draftIssues, [
+    { test_id: "t1", draft_links: 3 },
+    { test_id: "t2", draft_links: 2 },
+  ]);
+  assert.equal(result.body.data.count, issues.length);
 });

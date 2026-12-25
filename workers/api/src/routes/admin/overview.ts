@@ -22,9 +22,9 @@ export function registerOverview(admin: AdminApp) {
       const [groups, subjects, tests, questions, scheduleEntries, site, announcements] = await Promise.all([
         db.from("groups").select("id", { count: "exact", head: true }).eq("is_active", true),
         db.from("subjects").select("id", { count: "exact", head: true }).eq("is_active", true),
-        // Архивные тесты и вопросы в счётчики сводки не входят: плитки
-        // «Тесты»/«Вопросы» — размер живого банка (pack-315).
-        db.from("tests").select("id", { count: "exact", head: true }).is("archived_at", null),
+        // Архивные и черновые тесты/вопросы в счётчики сводки не входят: плитки
+        // «Тесты»/«Вопросы» — размер живого банка (pack-315, pack-339).
+        db.from("tests").select("id", { count: "exact", head: true }).is("archived_at", null).eq("is_published", true),
         db.from("questions").select("id", { count: "exact", head: true }).is("archived_at", null).eq("is_published", true),
         db.from("schedule_entries").select("id", { count: "exact", head: true }),
         db.from("site_content").select("key,payload").eq("key", "site").maybeSingle(),
@@ -105,15 +105,31 @@ async function readAll(
       const liveQuestionIds = new Set(
         (questions.data || []).filter((x: any) => x.is_published === true && x.archived_at == null).map((x: any) => String(x.id)),
       );
+      // pack-339: черновые живые вопросы (is_published === false, archived_at == null) —
+      // отдельный счёт по тестам, чтобы validate показывал черновые связи в опубликованных.
+      const draftQuestionIds = new Set(
+        (questions.data || []).filter((x: any) => x.is_published === false && x.archived_at == null).map((x: any) => String(x.id)),
+      );
       const counts: Record<string, number> = {};
+      const draftCounts: Record<string, number> = {};
       const issues: any[] = [];
       for (const link of links.data || []) {
         const tid = String((link as any).test_id), qid = String((link as any).question_id);
         if (liveQuestionIds.has(qid)) counts[tid] = (counts[tid] || 0) + 1;
+        if (draftQuestionIds.has(qid)) draftCounts[tid] = (draftCounts[tid] || 0) + 1;
         if (!testIds.has(tid)) issues.push({ type: "orphan_test_link", test_id: tid, question_id: qid });
         if (!questionIds.has(qid)) issues.push({ type: "orphan_question_link", test_id: tid, question_id: qid });
       }
       for (const test of tests.data || []) if ((test as any).is_published && !(test as any).archived_at && !(counts[String((test as any).id)] > 0)) issues.push({ type: "published_test_without_questions", id: (test as any).id, title: (test as any).title || "" });
+      // pack-339: черновой вопрос в опубликованном живом тесте — одно замечание на тест,
+      // draft_links = число связей с черновыми живыми вопросами. Архивные вопросы сюда не
+      // идут (они и так невидимы), черновые/архивные тесты — тоже.
+      for (const test of tests.data || []) {
+        const t = test as any;
+        if (!t.is_published || t.archived_at) continue;
+        const draftLinks = draftCounts[String(t.id)] || 0;
+        if (draftLinks > 0) issues.push({ type: "draft_question_in_published_test", test_id: t.id, title: t.title || "", draft_links: draftLinks });
+      }
       // У-519b: список ["mc","mcq","case"] — это НЕ таксономия типов вопросов из канона
       // (integrations/cloudflare-api/src/question-format.js): там "case" — открытый тип,
       // а "mc"/"mcq" — закрытые. Здесь проверяется только узкий исторический набор типов
