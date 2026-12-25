@@ -33,6 +33,39 @@ teacher.get("/test-assignments/:id/export", requireAuth, async (c) => {
       return error(c, rid, 403, "FORBIDDEN", "Ведомость доступна только для своих тестов или подключённых админом");
     }
 
+    // GAP-2: экспорт разрешён только с уровнем детализации 4
+    // (миграция 20261107130000_result_detail_levels). Порядок чтения — как в
+    // students.ts: максимум detail_level по назначениям teacher_assignments
+    // преподавателя на цель этого назначения (группа / студенты); строк нет —
+    // прежний дефолт 4, админ — полный уровень.
+    if (!isAdmin) {
+      const targetStudentIds = (assignment.test_assignment_students || [])
+        .map((link: any) => String(link.student_id));
+      const levelFilters: Array<[string, string[]]> = [];
+      if (assignment.group_id) levelFilters.push(["group_id", [String(assignment.group_id)]]);
+      if (targetStudentIds.length) levelFilters.push(["student_id", targetStudentIds]);
+      let detailLevel = 4;
+      let hasLevels = false;
+      for (const [column, values] of levelFilters) {
+        const { data: levelRows, error: levelError } = await service
+          .from("teacher_assignments")
+          .select("detail_level")
+          .eq("teacher_id", userId)
+          .in(column, values)
+          .limit(100);
+        if (levelError) throw levelError;
+        const levels = (levelRows || []).map((row: any) => Number(row.detail_level) || 4);
+        if (levels.length) {
+          const rowMax = Math.max(...levels);
+          detailLevel = hasLevels ? Math.max(detailLevel, rowMax) : rowMax;
+          hasLevels = true;
+        }
+      }
+      if (hasLevels && detailLevel < 4) {
+        return error(c, rid, 403, "FORBIDDEN", "Экспорт доступен при уровне детализации 4");
+      }
+    }
+
     // Целевая аудитория: группа или персональный список.
     const targets = new Map<string, string>();
     const group = Array.isArray(assignment.groups) ? assignment.groups[0] : assignment.groups;

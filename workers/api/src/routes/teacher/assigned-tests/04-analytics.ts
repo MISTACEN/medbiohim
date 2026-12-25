@@ -35,6 +35,38 @@ teacher.get("/test-assignments/:id/analytics", requireAuth, async (c) => {
       return error(c, rid, 403, "FORBIDDEN", "Аналитика доступна только для своих тестов или подключённых админом");
     }
 
+    // GAP-2: аналитика — уровень 4 (миграция 20261107130000_result_detail_levels).
+    // Как в students.ts: максимум detail_level по назначениям teacher_assignments
+    // преподавателя, накрывающим цель этого назначения (группа / студенты);
+    // строк нет — прежний дефолт 4, админ — полный уровень.
+    if (!isAdmin) {
+      const targetStudentIds = (assignment.test_assignment_students || [])
+        .map((link: any) => String(link.student_id));
+      const levelFilters: Array<[string, string[]]> = [];
+      if (assignment.group_id) levelFilters.push(["group_id", [String(assignment.group_id)]]);
+      if (targetStudentIds.length) levelFilters.push(["student_id", targetStudentIds]);
+      let detailLevel = 4;
+      let hasLevels = false;
+      for (const [column, values] of levelFilters) {
+        const { data: levelRows, error: levelError } = await service
+          .from("teacher_assignments")
+          .select("detail_level")
+          .eq("teacher_id", userId)
+          .in(column, values)
+          .limit(100);
+        if (levelError) throw levelError;
+        const levels = (levelRows || []).map((row: any) => Number(row.detail_level) || 4);
+        if (levels.length) {
+          const rowMax = Math.max(...levels);
+          detailLevel = hasLevels ? Math.max(detailLevel, rowMax) : rowMax;
+          hasLevels = true;
+        }
+      }
+      if (hasLevels && detailLevel < 4) {
+        return error(c, rid, 403, "FORBIDDEN", "Аналитика доступна при уровне детализации 4");
+      }
+    }
+
     // Аналитика — только по живым вопросам: архивные и неопубликованные
     // студенты уже не получают, а в прод-БД сотни связей test_questions с
     // архивными вопросами (в тесте histology-mbh:embryology — 62 из 129).
