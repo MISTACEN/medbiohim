@@ -56,7 +56,9 @@ tests.get("/", requireAuth, async (c) => {
     // это лишние секунды. Доступ к предметам и назначениям ниже по-прежнему
     // проверяется пользовательским клиентом.
     const readDb = createServiceClient(c.env) ?? db;
+    const snapshotStarted = Date.now();
     const catalog = await loadTestsCatalogCached(readDb, subjectId);
+    const snapshotMs = Date.now() - snapshotStarted;
     const scopedIds = catalog.tests.map((item: any) => String(item.subject_id || "")).filter(Boolean);
     const allowedSubjectIds = await accessibleSubjectIds(db, user.id, scopedIds);
     const subjectItems = catalog.tests.filter((item: any) => !item.subject_id || allowedSubjectIds.has(String(item.subject_id)));
@@ -75,6 +77,7 @@ tests.get("/", requireAuth, async (c) => {
     const page = parsePage(new URL(c.req.url).searchParams, { defaultLimit: CATALOG_PAGE_SIZE, maxLimit: CATALOG_MAX_LIMIT });
     const slice = paginate(items as any[], page);
     c.header("x-mbh-catalog-source", catalog.source);
+    c.header("x-mbh-catalog-ms", String(snapshotMs));
     return c.json(ok({
       // B-203: явная проекция вместо `...item`. Вложенные `subjects`/`topics`
       // нужны были только для сборки ответа (название, slug, курс, семестр) и
