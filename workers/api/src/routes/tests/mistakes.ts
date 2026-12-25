@@ -99,7 +99,7 @@ export function registerMistakesRoutes(tests: TestsRouter) {
         try {
           const { data: questions } = await readDb
             .from("questions")
-            .select("id,text,type")
+            .select("id,text,type,is_published,archived_at")
             .in("id", questionIds)
             .limit(questionIds.length);
           for (const question of (questions || []) as AnyRow[]) {
@@ -115,11 +115,15 @@ export function registerMistakesRoutes(tests: TestsRouter) {
         const test = nested(attempt?.tests);
         const subject = nested(test?.subjects);
         const question = questionById.get(String(row.question_id || ""));
+        // Черновой (is_published=false) и архивный вопрос не отдают формулировку
+        // студенту: запись журнала остаётся (свой неверный ответ и тест видны),
+        // но текст вопроса пустой.
+        const hiddenQuestion = Boolean(question) && (question?.is_published === false || Boolean(question?.archived_at));
         return {
           id: String(row.id || ""),
           attempt_id: String(row.attempt_id || attempt?.id || ""),
           question_id: String(row.question_id || ""),
-          question_text: String(question?.text || ""),
+          question_text: hiddenQuestion ? "" : String(question?.text || ""),
           question_type: question?.type ? String(question.type) : null,
           answer_text: row.answer_text == null ? "" : String(row.answer_text),
           score: row.score == null ? null : Number(row.score),

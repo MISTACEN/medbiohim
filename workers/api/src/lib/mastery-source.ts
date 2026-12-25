@@ -194,17 +194,18 @@ export async function loadMastery(
   // text/type/archived_at), id берутся только из снимков попыток самого
   // пользователя.
   //
-  // Архивный вопрос из расчёта не выбрасываем (id — из попыток самого
-  // пользователя, тема нужна для плана), но его текст в очередь не отдаём:
-  // формулировка архивного вопроса устарела, `prompt` остаётся пустым (null),
-  // как и у вопроса без строки в базе. Тема и числа мастерства не меняются.
+  // Архивный или черновой (is_published=false) вопрос из расчёта не выбрасываем
+  // (id — из попыток самого пользователя, тема нужна для плана), но его текст
+  // в очередь не отдаём: формулировка устарела или ещё не опубликована,
+  // `prompt` остаётся пустым (null), как и у вопроса без строки в базе.
+  // Тема и числа мастерства не меняются.
   const questionIds = [...new Set([...sourceQuestionIds, ...windowFacts.keys()])];
   const questionRows = questionIds.length
-    ? (await db.from("questions").select("id,topic_id,subject_id,text,type,archived_at").in("id", questionIds).limit(1000)).data || []
+    ? (await db.from("questions").select("id,topic_id,subject_id,text,type,is_published,archived_at").in("id", questionIds).limit(1000)).data || []
     : [];
   const questionById = new Map((questionRows as any[]).map((row) => [
     String(row.id),
-    row?.archived_at ? { ...row, text: "" } : row,
+    row?.archived_at || row?.is_published === false ? { ...row, text: "" } : row,
   ]));
   const topicIds = [...new Set((questionRows as any[]).map((row) => String(row.topic_id || "")).filter(Boolean))];
   const topicRows = topicIds.length

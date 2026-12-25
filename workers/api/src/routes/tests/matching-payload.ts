@@ -91,11 +91,20 @@ export async function hydrateMatchingColumns(
   if (!matching.length) return;
   const ids = matching.map((q) => String(q.id));
   try {
-    const { data } = await supabase.from("questions").select("id, options, answer").in("id", ids);
+    // Только опубликованная и неархивная строка: черновик мог быть в снимке
+    // сессии, если вопрос сняли с публикации позже; тогда строки нет и ниже
+    // `continue` — у вопроса останутся колонки из снимка сессии.
+    const { data } = await supabase
+      .from("questions")
+      .select("id, options, answer")
+      .in("id", ids)
+      .eq("is_published", true)
+      .is("archived_at", null);
     const rows = Array.isArray(data) ? data : [];
     const byId = new Map(rows.map((row: any) => [String(row.id), row]));
     for (const question of matching) {
       const row: any = byId.get(String(question.id));
+      if (!row) continue;
       const raw = Array.isArray(row?.options) ? (row.options as any[]) : [];
       const rights = raw.filter((option) => option && typeof option === "object" && String(option.side ?? "") === "right");
       if (!rights.length) continue;
