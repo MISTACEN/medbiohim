@@ -1,5 +1,7 @@
 # Блокеры
 
+> **26.12.2026 (волна 50):** новый P0 на решение владельца — `SEC-001-RPC-REVOKE-APPLY`: в прод-БД `medbiohim_build_test_variants` (SECURITY DEFINER) исполнима ролью `authenticated` (anon=false); внутренняя проверка роли в функции опирается только на `p_actor_id`, т.е. любой вошедший может обойти staff-гейт прямым PostgREST-вызовом. Маршрут `admin/tests.ts` уже на service-клиенте; миграция `database/migrations/20261225120000_secure_test_variant_builder_rpc.sql` (revoke у public/anon/authenticated, grant service_role) готова, но не применена — revoke не additive, нужно слово владельца. Детали — `docs/SEC-GRANTS-INVENTORY-2026-12-26.md` §5(а). Также ждут решения: SEC-004 revoke anon у 20 функций (5 user-param — auth.uid() или service-only), SEC-003 остаток `20261216140000` (гранты diagnosticum_attempts/sessions), TEACHER-DETAIL-LEVEL-DEFAULT (GAP-1), TEACHER-AUDIT-ACCESS.
+
 > **24.12.2026:** актуальный свод блокеров — 18 BLOCKED + 1 BACKLOG (У-636) + У-022b — в `docs/OWNER-DECISIONS-2026-12-24.md` (собран pack-323: по каждому пункту вопрос «да/нет», что будет после «да», откат). Таблица BL-1…BL-7 ниже — историческая (сверка 19.12, pack-13); часть закрыта, формулировки устарели.
 
 | ID | Задача | Причина | Что нужно | Когда |

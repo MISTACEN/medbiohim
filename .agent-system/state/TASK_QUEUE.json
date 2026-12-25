@@ -5431,8 +5431,8 @@
    "title": "routes/ai/chat.ts: /oral-evaluate и /check-answer без суточной квоты (aiDailyQuota), эталон в system-части /oral-evaluate",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-360 (235d2782)",
    "files": [
     "workers/api/src/routes/ai/chat.ts"
    ],
@@ -5440,15 +5440,15 @@
    "checks": [],
    "source": "wave50 26.12",
    "attempts": 0,
-   "notes": "pack-358 F2/F3/F8/F17: в chat.ts:160-220 только rateLimit(20,300), квоты oral_exam/tutor_chat нет; chat.ts:194 эталон в system; chat.ts:259-364 квота tutor_chat не работает. Правка: aiDailyQuota(\"oral_exam\"|\"tutor_chat\"), reference в user-часть, тест (новый файл ai-chat-quota.test.js)."
+   "notes": "pack-358 F2/F3/F8/F17: в chat.ts:160-220 только rateLimit(20,300), квоты oral_exam/tutor_chat нет; chat.ts:194 эталон в system; chat.ts:259-364 квота tutor_chat не работает. Правка: aiDailyQuota(\"oral_exam\"|\"tutor_chat\"), reference в user-часть, тест (новый файл ai-chat-quota.test.js). | 26.12 волна 51: chat.ts:170-178 квота oral_exam в /oral-evaluate, :294-302 квота tutor_chat в /check-answer (429 AI_DAILY_LIMIT + logAiQuotaRejection), эталон перенесён в user-часть :207-219; тест ai-chat-quota-ref.test.js 6/6; координатор: ai-usage-wiring.test.js 3→4 (добавилось 4-е место квоты tutor_chat), chat.ts ужат 401→389 строк (бюджет 400, architecture-fitness); workers/api 1629/1629."
   },
   {
    "id": "AI-BREAKDOWN-ARCHIVE-CACHE",
    "title": "routes/ai/breakdown.ts: архивный/черновой вопрос отдаётся из кэша разбора (GET и кэш-ветка POST не читают is_published/archived_at)",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-361 (589020f8)",
    "files": [
     "workers/api/src/routes/ai/breakdown.ts"
    ],
@@ -5456,15 +5456,15 @@
    "checks": [],
    "source": "wave50 26.12",
    "attempts": 0,
-   "notes": "pack-358 F1: breakdown.ts:183-198 GET читает readCached без проверки статуса вопроса; is_published/archived_at только в loadQuestion:232. Правка: проверка статуса в GET и в кэш-ветке POST; кейс в test/ai-breakdown.test.js."
+   "notes": "pack-358 F1: breakdown.ts:183-198 GET читает readCached без проверки статуса вопроса; is_published/archived_at только в loadQuestion:232. Правка: проверка статуса в GET и в кэш-ветке POST; кейс в test/ai-breakdown.test.js. | 26.12 волна 51: breakdown.ts:168-185 хелпер liveQuestion (is_published=true + archived_at is null), GET :221-225 и POST :257-262 — архивный/черновой → 404 NOT_FOUND до кэша и гейта; тест ai-breakdown.test.js 15/15 (+2 кейса)."
   },
   {
    "id": "AI-NOTES-LIMIT",
    "title": "routes/ai/notes.ts: квота notes_file не работает для не-аудио; текст молча режется 60000 до 12000",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-362 (d15bae6e)",
    "files": [
     "workers/api/src/routes/ai/notes.ts"
    ],
@@ -5472,15 +5472,15 @@
    "checks": [],
    "source": "wave50 26.12",
    "attempts": 0,
-   "notes": "pack-358 F4/F5: notes.ts:65-78,126,141,153 + helpers/providers.ts:43; аудио-квота есть, notes_file нет; content.slice(0,12000). Правка: aiDailyQuota(\"notes_file\") для не-аудио, честный признак усечения/source_chars; тест."
+   "notes": "pack-358 F4/F5: notes.ts:65-78,126,141,153 + helpers/providers.ts:43; аудио-квота есть, notes_file нет; content.slice(0,12000). Правка: aiDailyQuota(\"notes_file\") для не-аудио, честный признак усечения/source_chars; тест. | 26.12 волна 51: notes.ts:88-114 квота notes_file для не-аудио (429 AI_DAILY_LIMIT), :41 константа 12000, :157-198 source_chars/used_chars/truncated; тест ai-notes-file-quota.test.js 6/6. Остаток: предел 12000 продублирован в notes.ts — вынести в helpers/providers.ts."
   },
   {
    "id": "TEACHER-DETAIL-EXPORT",
    "title": "Экспорт и аналитика назначений не читают teacher_assignments.detail_level (миграция 20261107130000: экспорт только с уровнем 4)",
    "kind": "bug",
    "priority": "P1",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-364 (94a0a125)",
    "files": [
     "workers/api/src/routes/teacher/assigned-tests/04-analytics.ts",
     "workers/api/src/routes/teacher/assigned-tests/05-export.ts"
@@ -5489,15 +5489,15 @@
    "checks": [],
    "source": "wave50 26.12",
    "attempts": 0,
-   "notes": "pack-357 GAP-2: 05-export.ts:12-34 и 04-analytics.ts:12-34 проверяют только capability/canSeeTestResults; detail_level не читается. Правка: максимум detail_level по назначениям преподавателя на цель назначения; <4 → 403 (аналитика/экспорт = уровень 4). В прод-БД сейчас 3 teacher_assignments, все detail_level=4, персональных 0 — правка никого не отрезает."
+   "notes": "pack-357 GAP-2: 05-export.ts:12-34 и 04-analytics.ts:12-34 проверяют только capability/canSeeTestResults; detail_level не читается. Правка: максимум detail_level по назначениям преподавателя на цель назначения; <4 → 403 (аналитика/экспорт = уровень 4). В прод-БД сейчас 3 teacher_assignments, все detail_level=4, персональных 0 — правка никого не отрезает. | 26.12 волна 51: 04-analytics.ts:38-68 и 05-export.ts:36-67 читают detail_level по teacher_assignments (group_id/student_id назначения, максимум; нет строк → 4), <4 → 403 FORBIDDEN; тест teacher-assignment-detail-level.test.js 5/5; смежные 26/26."
   },
   {
    "id": "TEACHER-TESTS-SCOPE",
    "title": "teacher/tests.ts: предмет теста не сверяется с teacher_subjects (GAP-3); владелец теста без проверки роли (GAP-5); review.ts:183 чужая капабилити (GAP-4)",
    "kind": "bug",
    "priority": "P1",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-363 (1be1c0ec)",
    "files": [
     "workers/api/src/routes/teacher/tests.ts",
     "workers/api/src/routes/teacher/review.ts"
@@ -5506,7 +5506,7 @@
    "checks": [],
    "source": "wave50 26.12",
    "attempts": 0,
-   "notes": "pack-357 GAP-3/GAP-4/GAP-5: tests.ts:120,131-134 (только формат и существование subject_id; loadTeacherSubjectIds не зовётся), tests.ts:310-315 (только существование user), review.ts:183 content.manage вместо teacher.submissions.grade. Правка + тесты."
+   "notes": "pack-357 GAP-3/GAP-4/GAP-5: tests.ts:120,131-134 (только формат и существование subject_id; loadTeacherSubjectIds не зовётся), tests.ts:310-315 (только существование user), review.ts:183 content.manage вместо teacher.submissions.grade. Правка + тесты. | 26.12 волна 51: tests.ts:136-145 GAP-3 (не-админ: subjectId ∈ loadTeacherSubjectIds иначе 403), :326-330 GAP-5 (владелец — только преподаватель, 422), review.ts:183 GAP-4 (teacher.submissions.grade); тест teacher-scope-gaps.test.js 8/8."
   },
   {
    "id": "TEACHER-DETAIL-LEVEL-DEFAULT",
@@ -5569,6 +5569,69 @@
    "source": "wave50 26.12",
    "attempts": 0,
    "notes": "26.12: RLS+revoke на diagnosticum_feedback_backup_20261205 уже применены (20261226060000). Остаток файла сужает гранты diagnosticum_attempts (колонки) и diagnosticum_sessions — требует проверки, что /diagnosticum/mistakes и /diagnosticum/stats уже на service-клиенте (условие из шапки файла). Решение владельца."
+  },
+  {
+   "id": "QA-WAVE50-51-LIVE",
+   "title": "Живая проверка прода после волн 50–51: сборка 94a0a125, заголовки каталога через прокси, админ-кейсы после RLS, /tests 219",
+   "kind": "qa",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "coordinator (26.12)",
+   "files": [
+    "docs/SEC-GRANTS-INVENTORY-2026-12-26.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave51 26.12",
+   "attempts": 0,
+   "notes": "26.12 browser_vault (admin): прод-сборка X-Medbiohim-Build=94a0a125; GET /api/v1/tests?limit=500 → 200, total 248, items 248, x-mbh-catalog-ms=89, x-mbh-catalog-source=rpc, x-medbiohim-proxy=cloudflare-only (до pack-355 заголовков не было); GET /api/v1/admin/cases → 200, items 1 (RLS-политика staff работает с админ-JWT); /tests h1 «Тесты и банки вопросов», строка «Все предметы · 219»; anon-ключом cases/case_questions/backup → 401 (до 26.12: 200/206/206)."
+  },
+  {
+   "id": "TESTASSIGN-RLS-SCOPE",
+   "title": "Политика test_assignments_teacher_write (20261207140000:235-244) не привязана к области преподавателя; у authenticated сейчас 7 грантов на test_assignments/test_assignment_students (вкл. INSERT/UPDATE/DELETE)",
+   "kind": "security",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "database/migrations/20261226060000_rls_cases_feedback_backup.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave51 26.12",
+   "attempts": 0,
+   "notes": "pack-357 §4 + замер координатора 26.12: grantee authenticated — 7 прав на test_assignments и test_assignment_students (ср. документ 20261107090000:95 ожидал только SELECT). Правка: в with check политики test_assignments_teacher_write добавить exists(teacher_assignments … group_id), либо снять write-гранты у authenticated; проверить, что студентские/преподавательские маршруты пишут через service-клиент. Черновик SQL + pglast, не применять без проверки."
+  },
+  {
+   "id": "AI-NOTES-LIMIT-CONST",
+   "title": "notes.ts:41 дублирует предел 12000 из helpers/providers.ts:43 — вынести в экспорт providers.ts и импортировать",
+   "kind": "refactor",
+   "priority": "P3",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/ai/notes.ts",
+    "workers/api/src/routes/ai/helpers/providers.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave51 26.12",
+   "attempts": 0,
+   "notes": "pack-362 хвост: константа NOTES_MODEL_MESSAGE_MAX_CHARS продублирована (правка providers.ts была вне мандата); тест ai-notes-file-quota.test.js:167 сверяет поведение."
+  },
+  {
+   "id": "TEACHER-AUDIT-ACCESS",
+   "title": "Аудит доступа преподавателя к именам/результатам студентов (§6 MEDOS плана) не реализован: ни одного audit-вызова в routes/teacher/**",
+   "kind": "feature",
+   "priority": "P2",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "wave51 26.12",
+   "attempts": 0,
+   "notes": "pack-357 §3-§4: MEDOS §6:274 требует «assignment scope and audit»; в routes/teacher/** grep audit пуст. Нужно решение владельца: что писать (кто/что смотрел), в какую таблицу, срок хранения."
   }
  ]
 }
