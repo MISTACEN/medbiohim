@@ -35,6 +35,8 @@ export type CatalogSnapshot = {
   questionSets: Map<string, Set<string>>;
   /** Сработал предохранитель MAX_CATALOG_TESTS — ответ честно помечается. */
   truncated: boolean;
+  /** Откуда взят снимок: RPC-функция или постраничный запасной путь. */
+  source: "rpc" | "pages";
 };
 
 /**
@@ -216,7 +218,7 @@ async function loadTestsCatalogByPages(db: any, subjectId: string): Promise<Cata
     }
   }
 
-  return { tests, counts, questionSets, truncated };
+  return { tests, counts, questionSets, truncated, source: "pages" };
 }
 
 const CATALOG_RPC = "medbiohim_tests_catalog_snapshot";
@@ -249,7 +251,7 @@ async function loadTestsCatalogFromRpc(db: any, subjectId: string): Promise<Cata
     Object.entries(((data as any).sets || {}) as Record<string, unknown>)
       .map(([id, list]) => [id, new Set(Array.isArray(list) ? list.map(String) : [])]),
   );
-  return { tests, counts, questionSets, truncated: (data as any).truncated === true };
+  return { tests, counts, questionSets, truncated: (data as any).truncated === true, source: "rpc" };
 }
 
 async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnapshot> {

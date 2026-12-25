@@ -74,6 +74,7 @@ tests.get("/", requireAuth, async (c) => {
     // что каталог длиннее страницы, вместо молчаливой обрезки.
     const page = parsePage(new URL(c.req.url).searchParams, { defaultLimit: CATALOG_PAGE_SIZE, maxLimit: CATALOG_MAX_LIMIT });
     const slice = paginate(items as any[], page);
+    c.header("x-mbh-catalog-source", catalog.source);
     return c.json(ok({
       // B-203: явная проекция вместо `...item`. Вложенные `subjects`/`topics`
       // нужны были только для сборки ответа (название, slug, курс, семестр) и
