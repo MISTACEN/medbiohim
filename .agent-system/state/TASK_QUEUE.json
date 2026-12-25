@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE; OS-AUTOMATION-2 DONE (25.12, Freebuff): automation_rules применена, UI /automation; OS-HOME-LAUNCHER-1 DONE (25.12, Freebuff): зоны «Недавнее» и «Состояние платформы»",
+ "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE; OS-AUTOMATION-2 DONE (25.12, Freebuff): automation_rules применена, UI /automation; OS-HOME-LAUNCHER-1 DONE (25.12, Freebuff): зоны «Недавнее» и «Состояние платформы»; CATALOG-TESTS-RPC-1 DONE (25.12, Freebuff): GET /api/v1/tests через RPC-снапшот, smoke зелёный",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -5286,6 +5286,34 @@
    "source": "Freebuff 25.12.2026",
    "attempts": 1,
    "notes": "HOME_WIDGET_IDS: recent, platformState (не в DEFAULT_LAYOUT). Бюджет главной 28/28. PlatformStateWidget без новых запросов; RecentWidget — getRecentActivity(5)."
+  },
+  {
+   "id": "CATALOG-TESTS-RPC-1",
+   "title": "GET /api/v1/tests: RPC-снапшот каталога (tests/counts/sets) вместо ~10 МБ и ~20 запросов; постраничный путь ускорен и оставлен запасным",
+   "kind": "fix",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "Freebuff",
+   "files": [
+    "database/migrations/20261225160000_tests_catalog_snapshot_rpc.sql",
+    "database/migrations/20261225170000_tests_catalog_snapshot_authenticated.sql",
+    "workers/api/src/routes/tests/catalog-snapshot.ts",
+    "workers/api/src/routes/tests/01-catalog.ts",
+    "workers/api/test/tests-catalog-pagination.test.js",
+    "docs/CATALOG-TESTS-RPC-2026-12-25.md"
+   ],
+   "contract": "API-CONTRACTS.md (GET /api/v1/tests)",
+   "checks": [
+    "workers/api tsc 0",
+    "workers/api npm test 1596/1596",
+    "паритет SQL/JS отпечатка 7812/7812 (0 расхождений)",
+    "счётчики и duplicate_of RPC = JS-путь (29 и 4, 0 расхождений)",
+    "прод GET /api/v1/tests 200, x-mbh-catalog-source: rpc",
+    "CI Deploy MEDBIOHIM API success, MEDBIOHIM smoke success на 1a31f5e5"
+   ],
+   "source": "Freebuff 25.12.2026",
+   "attempts": 1,
+   "notes": "Миграции 20261225160000 и 20261225170000 применены в прод-БД. RPC только для service_role и authenticated (опубликованный каталог + md5-отпечатки, без текстов вопросов); anon/public без доступа. Холодный запрос ~9-13 с (снимок 3-5 с), повтор из кэша изолята быстрый. Layero отстаёт."
   }
  ]
 }
