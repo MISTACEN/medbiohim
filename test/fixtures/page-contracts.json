@@ -988,6 +988,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/automation": {
+      "page": "src/app/automation/page.tsx",
+      "auth": "user",
+      "maxRequests": 6,
+      "status": "contract",
+      "note": "OS-AUTOMATION этап 2: список правил, форма, предпросмотр без записи, журнал срабатываний"
+    },
     "/workspaces": {
       "page": "src/app/workspaces/page.tsx",
       "auth": "user",

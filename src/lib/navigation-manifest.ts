@@ -91,6 +91,8 @@ export const NAV_MANIFEST: readonly NavManifestItem[] = [
   { href: "/workspaces", label: "Пространства", mobile: true, group: "account" },
   // Мини-приложения: конструктор экранов из готовых блоков (OS-APP-CONSTRUCTOR).
   { href: "/apps", label: "Приложения", mobile: true, group: "account" },
+  // Автоматизации: личные правила «триггер → условие → действие» (OS-AUTOMATION, этап 2).
+  { href: "/automation", label: "Автоматизации", mobile: true, group: "account" },
   { href: "/help", label: "Помощь", mobile: true, group: "account" },
   { href: "/about", label: "О проекте", mobile: true, group: "account" },
   { href: "/tech", label: "Как устроен сайт", mobile: true, group: "account" },

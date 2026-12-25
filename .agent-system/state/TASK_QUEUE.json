@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE",
+ "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE; OS-AUTOMATION-2 DONE (25.12, Freebuff): automation_rules применена, UI /automation",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -5232,6 +5232,33 @@
    "source": "pack-345 + координатор 25.12",
    "attempts": 0,
    "notes": ""
+  },
+  {
+   "id": "OS-AUTOMATION-2",
+   "title": "OS-AUTOMATION этап 2: миграция automation_rules применена + UI /automation (список, форма, предпросмотр, журнал) и клиент API",
+   "kind": "feature",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "Freebuff",
+   "files": [
+    "src/app/automation/page.tsx",
+    "src/components/automations/AutomationsDashboard.tsx",
+    "src/components/automations/RuleForm.tsx",
+    "src/components/automations/model.ts",
+    "src/lib/api/automations.ts",
+    "src/lib/endpoints.ts",
+    "docs/OS-AUTOMATION-INCREMENT2-2026-12-25.md"
+   ],
+   "contract": "docs/OS-AUTOMATION-DESIGN-2026-12-21.md §8",
+   "checks": [
+    "tsc 0",
+    "vitest automations 8/8",
+    "node --test contracts 21/21",
+    "eslint 0"
+   ],
+   "source": "Freebuff 25.12.2026",
+   "attempts": 1,
+   "notes": "Миграция 20261222draft_automation_rules.sql применена (RLS 7 политик, 7 индексов, строк 0/0). Осталось: Worker secret AUTOMATIONS_ENABLED=1 + deploy Worker (нет Cloudflare auth)."
   }
  ]
 }

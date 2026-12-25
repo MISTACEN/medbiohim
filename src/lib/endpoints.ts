@@ -21,7 +21,6 @@ export const API_URL: string = "/api/v1";
 const enc = encodeURIComponent;
 const withQuery = (path: string, query?: string): string => (query ? `${path}?${query}` : path);
 import { featuresEndpoints } from "./endpoints/features.ts";
-
 export const endpoints = {
   /** Аутентификация и сессия. */
   auth: {
@@ -539,6 +538,7 @@ export const endpoints = {
 
   features: featuresEndpoints,
   apps: { list: (): string => "/apps", detail: (id: string): string => `/apps/${enc(id)}`, run: (id: string): string => `/apps/${enc(id)}/run` },
+  automations: { list: (): string => "/automations", detail: (id: string): string => `/automations/${enc(id)}`, preview: (id: string): string => `/automations/${enc(id)}/preview`, runs: (ruleId?: string): string => (ruleId ? `/automations/runs?rule_id=${enc(ruleId)}` : "/automations/runs"), ruleRuns: (id: string): string => `/automations/${enc(id)}/runs` },
   attestationProgress: { get: (subject: string, slug: string): string => `/attestation-progress?subject_slug=${enc(subject)}&slug=${enc(slug)}`, put: (): string => "/attestation-progress" },
   /**
    * Рабочие пространства (OS-PERSONAL-SPACE, pack-256): `/api/v1/workspaces`.
