@@ -31,7 +31,7 @@
 - **CI/прод по pack-354:** `0a44bb2d` — code checks **красный** (`endpoints-registry`: в комментарии `tests.ts` был литерал `/tests`); комментарий переписан → `28f864e9` code checks **success** (6m7s), smoke/Package/Deploy Frontend success; прод отдаёт `28f864e9`. Повторная живая проверка: `/tests` — «Все предметы · 219» за 2 с без ошибки, `?limit=500` 4021/873/1004 мс, 248/219.
 
 ### Очередь после волны 49
-DONE **331**, READY **0**, BLOCKED **18**, IN_PROGRESS 1 (У-022b — зонтичная, остатки требуют источника кафедры), BACKLOG 1 (У-636 — решение владельца). Все READY закрыты.
+DONE **333** (331 после трёх паков + pack-353 ASSIGN-GATE-ERRORS + pack-354 CATALOG-COLD-TIMEOUT), READY **0**, BLOCKED **18**, IN_PROGRESS 1 (У-022b — зонтичная, остатки требуют источника кафедры), BACKLOG 1 (У-636 — решение владельца). Все READY закрыты.
 
 ### Что осталось
 - Новых READY нет. Единственная зацепка для следующей волны — проброс `x-mbh-catalog-ms`/`x-mbh-catalog-source` в прокси Next (мелкая правка, не заводилась).
