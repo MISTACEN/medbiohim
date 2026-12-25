@@ -116,6 +116,26 @@ describe("home layout", () => {
 
   it("lists hidden widgets in palette order", () => {
     const layout = defaultHomeLayout().filter((widget) => widget.id !== "tests");
-    expect(hiddenWidgetIds(layout)).toEqual(["tests", "note"]);
+    expect(hiddenWidgetIds(layout)).toEqual(["tests", "note", "recent", "platformState"]);
+  });
+
+  it("accepts the OS-HOME-LAUNCHER zones and keeps old saved layouts valid", () => {
+    const withLauncher = parseLayout([
+      { id: "today", span: "full" },
+      { id: "recent", span: "half" },
+      { id: "platformState", span: "third" },
+    ]);
+    expect(withLauncher).toEqual([
+      { id: "today", span: "full" },
+      { id: "recent", span: "half" },
+      { id: "platformState", span: "third" },
+    ]);
+    // Старая раскладка без новых зон остаётся валидной и не мигрирует.
+    const old = defaultHomeLayout();
+    expect(migrateLayout(old)).toEqual(old);
+    expect(migrateLayout([{ id: "academic", span: "full" }, { id: "tests", span: "half" }])).toEqual([
+      { id: "academic", span: "full" },
+      { id: "tests", span: "half" },
+    ]);
   });
 });

@@ -7,6 +7,7 @@ import { TodaySummary } from "@/components/home/TodaySummary";
 import { DailyChemistryTask } from "@/components/home/DailyChemistryTask";
 import { DailyQuestion } from "@/components/home/DailyQuestion";
 import { QuickActionsWidget } from "@/components/home/QuickActionsWidget";
+import { PlatformStateWidget, RecentWidget } from "@/components/home/HomeLauncherWidgets";
 import { homeworkStatusLabel, str } from "@/components/home/dashboard-model";
 import type { HomeDashboardState } from "@/components/home/useHomeDashboard";
 
@@ -273,5 +274,7 @@ export function homeWidgets(page: HomeDashboardState) {
     announcements: <AnnouncementsWidget page={page} />,
     debts: <DebtsWidget page={page} />,
     note: <NoteWidget page={page} />,
+    recent: <RecentWidget />,
+    platformState: <PlatformStateWidget page={page} />,
   };
 }

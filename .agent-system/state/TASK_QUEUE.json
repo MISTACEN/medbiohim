@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE; OS-AUTOMATION-2 DONE (25.12, Freebuff): automation_rules применена, UI /automation",
+ "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE; OS-AUTOMATION-2 DONE (25.12, Freebuff): automation_rules применена, UI /automation; OS-HOME-LAUNCHER-1 DONE (25.12, Freebuff): зоны «Недавнее» и «Состояние платформы»",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -5260,6 +5260,32 @@
    "source": "Freebuff 25.12.2026",
    "attempts": 1,
    "notes": "Миграция 20261222draft_automation_rules.sql применена (RLS 7 политик, 7 индексов, строк 0/0). Worker задеплоен, секрет AUTOMATIONS_ENABLED=1 установлен (workflow de56d8f5). Живая API-проверка на Vercel пройдена. Layero отстаёт (404 /automation) — нет механизма деплоя Layero."
+  },
+  {
+   "id": "OS-HOME-LAUNCHER-1",
+   "title": "OS-HOME-LAUNCHER пак 1: зоны главной «Недавнее» (лента активности) и «Состояние платформы» (синхронизация, degraded_sources, транспорт API)",
+   "kind": "feature",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "Freebuff",
+   "files": [
+    "src/lib/home-layout.ts",
+    "src/components/home/HomeLauncherWidgets.tsx",
+    "src/components/home/HomeWidgets.tsx",
+    "src/lib/__tests__/home-layout.test.ts",
+    "src/components/home/__tests__/launcher-widgets.test.tsx",
+    "docs/OS-HOME-LAUNCHER-INCREMENT1-2026-12-25.md"
+   ],
+   "contract": "docs/MEDBIOHIM-OS-EPICS-2026-12-21.md (OS-HOME-LAUNCHER)",
+   "checks": [
+    "tsc 0",
+    "vitest home+home-layout 39/39",
+    "node --test contracts 21/21",
+    "eslint 0"
+   ],
+   "source": "Freebuff 25.12.2026",
+   "attempts": 1,
+   "notes": "HOME_WIDGET_IDS: recent, platformState (не в DEFAULT_LAYOUT). Бюджет главной 28/28. PlatformStateWidget без новых запросов; RecentWidget — getRecentActivity(5)."
   }
  ]
 }

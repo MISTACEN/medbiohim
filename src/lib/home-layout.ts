@@ -21,6 +21,11 @@ export const HOME_WIDGET_IDS = [
   "announcements",
   "debts",
   "note",
+  // OS-HOME-LAUNCHER (пак 1): зоны «Недавнее» и «Состояние платформы».
+  // Не входят в DEFAULT_LAYOUT: старые сохранённые раскладки остаются валидными,
+  // пользователь добавляет их в «Добавить блок» при желании.
+  "recent",
+  "platformState",
 ] as const;
 
 export type HomeWidgetId = (typeof HOME_WIDGET_IDS)[number];
@@ -53,6 +58,8 @@ export const HOME_WIDGET_LABELS: Record<HomeWidgetId, string> = {
   announcements: "Объявления",
   debts: "Академические долги",
   note: "Моя заметка",
+  recent: "Недавнее",
+  platformState: "Состояние платформы",
 };
 
 export const HOME_WIDGET_HINTS: Record<HomeWidgetId, string> = {
@@ -67,6 +74,8 @@ export const HOME_WIDGET_HINTS: Record<HomeWidgetId, string> = {
   announcements: "Объявления группы",
   debts: "Долги, которые видит академический модуль",
   note: "Свободный текст: что не забыть сегодня",
+  recent: "Последние учебные события: тесты, лекции, тьютор, карточки",
+  platformState: "Синхронизация, доступность данных главной и транспорт API",
 };
 
 // Адаптивная сетка: одна колонка на телефоне, две на планшете и ноутбуке
