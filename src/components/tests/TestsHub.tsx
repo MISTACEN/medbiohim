@@ -20,7 +20,7 @@ import { ChevronDown, Loader2, Search, SlidersHorizontal } from "lucide-react";
 import {
   getTestCurriculumMap,
   hasToken,
-  listTests,
+  listTestsAll,
   type ApiTest,
 } from "@/lib/api";
 import { resolveSubjectSlug, subjectSlugMatches } from "@/lib/subjectSlug";
@@ -119,7 +119,7 @@ export function TestsHub({
         const requestSubjectId = UUID.test(subjectId) ? subjectId : undefined;
         const requestSubjectSlug = requestSubjectId ? undefined : (subjectSlug || undefined);
         const [testsRes, mapRes] = await Promise.all([
-          listTests(requestSubjectId, user?.groupId, requestSubjectSlug, course ?? undefined, semester ?? undefined, { signal }),
+          listTestsAll(requestSubjectId, user?.groupId, requestSubjectSlug, course ?? undefined, semester ?? undefined, { signal }),
           getTestCurriculumMap(requestSubjectId, user?.groupId, { signal }),
         ]);
         if (!testsRes.ok) throw new Error(describeApiError(testsRes.error) || "Не удалось загрузить меню тестов.");

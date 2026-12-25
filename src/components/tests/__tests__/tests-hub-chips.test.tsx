@@ -18,6 +18,8 @@ vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
   hasToken: api.hasToken,
   listTests: api.listTests,
+  // CATALOG-SHOW-ALL (pack-345): хаб грузит каталог через listTestsAll — тот же мок.
+  listTestsAll: api.listTests,
   getTestCurriculumMap: api.getTestCurriculumMap,
 }));
 

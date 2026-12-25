@@ -6,18 +6,66 @@ import { api } from "./client";
 import { apiCached } from "./cache";
 import { filterSafe, isTestItem } from "@/lib/guards";
 import { endpoints } from "../endpoints";
-import type { TestListData } from "./types";
+import type { ApiResult, ApiSuccess, TestListData } from "./types";
 
-export async function listTests(subjectId?: string, groupId?: string, subjectSlug?: string, course?: number, semester?: number, options: RequestInit = {}) {
+function buildTestsQuery(subjectId?: string, groupId?: string, subjectSlug?: string, course?: number, semester?: number) {
   const q = new URLSearchParams();
   if (subjectId) q.set("subject_id", subjectId);
   if (groupId) q.set("group_id", groupId);
   if (subjectSlug) q.set("subject_slug", subjectSlug);
   if (course != null) q.set("course", String(course));
   if (semester != null) q.set("semester", String(semester));
+  return q;
+}
+
+export async function listTests(subjectId?: string, groupId?: string, subjectSlug?: string, course?: number, semester?: number, options: RequestInit = {}) {
+  const q = buildTestsQuery(subjectId, groupId, subjectSlug, course, semester);
   const r = await apiCached<TestListData>(endpoints.tests.list(q.toString() || undefined), options);
   if (r?.ok && r.data) r.data = { ...r.data, items: filterSafe(r.data?.items, isTestItem) };
   return r;
+}
+
+/** Потолок `limit` и предохранитель обхода каталога (CATALOG-SHOW-ALL). */
+const TESTS_PAGE_LIMIT = 500;
+const TESTS_MAX_PAGES = 10;
+
+/**
+ * Весь каталог тестов, а не первая страница API (CATALOG-SHOW-ALL).
+ *
+ * `GET /tests` без `limit/offset` отдаёт первую страницу (`CATALOG_PAGE_SIZE`
+ * = 200 строк) и `has_more: true`, поэтому каталог терял остальные видимые
+ * тесты. Здесь страницы листаются с `limit=500` (максимум API), `offset`
+ * сдвигается на число реально полученных строк, пока сервер говорит
+ * `has_more: true`; склеенные `items` один раз проходят `filterSafe`.
+ * Отказ любой страницы — отказ целиком (как у `listTests`): молча усечённый
+ * каталог хуже честной ошибки с кнопкой «Повторить». Предохранитель — не
+ * больше 10 страниц. `listTests` не тронут: у него другие потребители.
+ */
+export async function listTestsAll(
+  subjectId?: string,
+  groupId?: string,
+  subjectSlug?: string,
+  course?: number,
+  semester?: number,
+  options: RequestInit = {},
+): Promise<ApiResult<TestListData>> {
+  const items: unknown[] = [];
+  let first: ApiSuccess<TestListData> | null = null;
+  let offset = 0;
+  for (let pageNo = 0; pageNo < TESTS_MAX_PAGES; pageNo += 1) {
+    const q = buildTestsQuery(subjectId, groupId, subjectSlug, course, semester);
+    q.set("limit", String(TESTS_PAGE_LIMIT));
+    if (offset > 0) q.set("offset", String(offset));
+    const r = await apiCached<TestListData>(endpoints.tests.list(q.toString()), options);
+    if (!r?.ok || !r.data) return r;
+    if (!first) first = r;
+    const pageItems = Array.isArray(r.data.items) ? r.data.items : [];
+    items.push(...pageItems);
+    if (r.data.has_more !== true || pageItems.length === 0) break;
+    offset += pageItems.length;
+  }
+  const base: ApiSuccess<TestListData> = first ?? { ok: true, data: { items: [] }, requestId: "" };
+  return { ...base, data: { ...base.data, items: filterSafe(items, isTestItem) } };
 }
 export async function getChemistryMaster(params: Record<string, unknown> = {}, options: RequestInit = {}) {
   const q = new URLSearchParams();

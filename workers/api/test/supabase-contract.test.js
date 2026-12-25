@@ -326,7 +326,8 @@ test("subject test pages keep catalog queries scoped to canonical subject, cours
   assert.ok(subjectTestsPageSource.includes("subjectSlug={info?.slug}"));
   assert.ok(subjectTestsPageSource.includes("course={info?.course}"));
   assert.ok(subjectTestsPageSource.includes("semester={info?.semester}"));
-  assert.ok(testsHubSource.includes("listTests(requestSubjectId, user?.groupId, requestSubjectSlug, course ?? undefined, semester ?? undefined"));
+  // pack-345: каталог /tests читает все страницы через listTestsAll (та же область: предмет, группа, курс, семестр).
+  assert.ok(testsHubSource.includes("listTestsAll(requestSubjectId, user?.groupId, requestSubjectSlug, course ?? undefined, semester ?? undefined"));
   assert.ok(testsHubSource.includes("semester ?? undefined, { signal })"));
 });
 
