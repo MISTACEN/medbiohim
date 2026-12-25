@@ -412,6 +412,51 @@ test("B-040: chemistry-random без документов отвечает EMPTY
   assert.deepEqual(data.documents, { loaded: 0, total: 0, truncated: false });
 });
 
+test("B-207: каталог берёт готовый снимок из RPC одним запросом", async () => {
+  const state = makeDb({});
+  const t1 = testRow(1);
+  const t2 = testRow(2);
+  const rpcCalls = [];
+  state.db.rpc = async (name, args) => {
+    rpcCalls.push({ name, args });
+    return {
+      data: {
+        tests: [t1, t2],
+        counts: { [t1.id]: 2, [t2.id]: 2 },
+        // одинаковый состав — второй тест дубль первого (как в findDuplicateTests)
+        sets: { [t1.id]: ["fp-a", "fp-b"], [t2.id]: ["fp-a", "fp-b"] },
+        truncated: false,
+      },
+      error: null,
+    };
+  };
+
+  const data = await get(state, "?limit=500");
+  assert.equal(data.items.length, 2);
+  assert.ok(data.items.every((item) => item.questions_count === 2));
+  const byId = new Map(data.items.map((item) => [item.id, item]));
+  assert.equal(byId.get(t2.id).duplicate_of, t1.id, "дубль банка вычислен из sets RPC");
+  assert.equal(byId.get(t1.id).duplicate_of, null);
+  assert.equal(rpcCalls.length, 1, "один RPC-вызов на снимок");
+  assert.equal(rpcCalls[0].name, "medbiohim_tests_catalog_snapshot");
+  assert.equal(rpcCalls[0].args.p_subject_id, null);
+  assert.equal(
+    state.calls.filter((call) => ["tests", "test_questions", "questions"].includes(call.table)).length,
+    0,
+    "при живом RPC таблицы каталога не читаются",
+  );
+});
+
+test("B-207: без RPC-функции каталог откатывается на постраничный путь", async () => {
+  const rows = [testRow(1), testRow(2)];
+  const state = makeDb({ tests: { rows }, test_questions: { rows: [] } });
+  state.db.rpc = async () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function" } });
+
+  const data = await get(state, "");
+  assert.equal(data.items.length, 2);
+  assert.ok(state.calls.some((call) => call.table === "tests"), "сработал запасной путь чтения таблиц");
+});
+
 test("B-203: повторный каталог в пределах TTL не перечитывает tests", async () => {
   const rows = [testRow(1), testRow(2)];
   const state = makeDb({ tests: { rows } });

@@ -46,7 +46,7 @@ export type CatalogSnapshot = {
  * памяти, но страницами и без потолка; SQL-агрегат (`count(*) group by`) —
  * отдельная задача с миграцией.
  */
-async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnapshot> {
+async function loadTestsCatalogByPages(db: any, subjectId: string): Promise<CatalogSnapshot> {
   const tests: any[] = [];
   let truncated = false;
   for (let from = 0; ; from += TESTS_READ_PAGE) {
@@ -217,6 +217,45 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
   }
 
   return { tests, counts, questionSets, truncated };
+}
+
+const CATALOG_RPC = "medbiohim_tests_catalog_snapshot";
+
+/**
+ * Снимок каталога одним RPC (database/migrations/20261225160000_tests_catalog_snapshot_rpc.sql).
+ * На боевых данных это один ответ ~0,7 МБ вместо ~10 МБ и ~20 запросов к
+ * PostgREST. Возвращает null, если функция ещё не применена или недоступна
+ * этой роли, — тогда работает прежний постраничный путь.
+ */
+async function loadTestsCatalogFromRpc(db: any, subjectId: string): Promise<CatalogSnapshot | null> {
+  if (typeof db?.rpc !== "function") return null;
+  const { data, error } = await db.rpc(CATALOG_RPC, { p_subject_id: subjectId || null });
+  if (error) {
+    const code = String((error as any).code || "");
+    const message = String((error as any).message || "");
+    if (code === "PGRST202" || code === "42883" || code === "42501" ||
+        /could not find the function|does not exist|permission denied/i.test(message)) {
+      return null;
+    }
+    throw error;
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  const tests = Array.isArray((data as any).tests) ? (data as any).tests : [];
+  const counts = new Map<string, number>(
+    Object.entries(((data as any).counts || {}) as Record<string, unknown>)
+      .map(([id, value]) => [id, Number(value) || 0]),
+  );
+  const questionSets = new Map<string, Set<string>>(
+    Object.entries(((data as any).sets || {}) as Record<string, unknown>)
+      .map(([id, list]) => [id, new Set(Array.isArray(list) ? list.map(String) : [])]),
+  );
+  return { tests, counts, questionSets, truncated: (data as any).truncated === true };
+}
+
+async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnapshot> {
+  const fromRpc = await loadTestsCatalogFromRpc(db, subjectId);
+  if (fromRpc) return fromRpc;
+  return loadTestsCatalogByPages(db, subjectId);
 }
 
 /**
