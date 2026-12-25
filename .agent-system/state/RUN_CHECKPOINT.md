@@ -16,6 +16,13 @@
 ### Провайдеры (02:05–02:40 RTZ)
 - tokenrouter и tokenrouter2 — `HTTP 429` на каждом из 3 повторов у обоих детей (350, 352); munito-glm — «daily free limit… resets at 2026-12-26 00:00 UTC» (10:00 RTZ). tokenrouter2 довёл одного ребёнка (351, 13 вызовов). До 10:00 RTZ волны бессмысленны, кроме tokenrouter «через раз».
 
+### Добор 03:20 — pack-353 ASSIGN-GATE-ERRORS (координатор, по дефекту 2 отчёта 7df63abc)
+- Прошлый QA-отчёт (`9c5bfc0b`, 25.12 16:22–16:56) был перезаписан новым; восстановлен отдельным файлом `docs/QA-WAVE48B-LIVE-2026-12-25-7df63abc.md` с пометкой «Заменён» (в новом отчёте — ссылка и строка 14).
+- **Дефект 2:** `workers/api/src/routes/tests/assignment-gate.ts:135-150` — `visibleTestIds` глотала ошибки чтений `group_memberships`/`test_assignment_students` → при сбое `myGroups`/`myPersonal` пустые, назначенный тест (`b62756f9`) молча выпадал (247/218). Исправлено: `if (membershipsError) throw membershipsError; if (personalError) throw personalError;` — маршрут (`01-catalog.ts:125-129`) отдаёт 503 `DB_UNAVAILABLE` и пишет `[tests:catalog]`.
+- **Тест:** `workers/api/test/assignment-gate-visible.test.js` — 4 кейса (ошибки не глотаются ×2, гейт по группе/персоне/без назначений, персональная выдача); RED на HEAD подтверждён (2 падения `Missing expected rejection`, прогон через временную копию модуля, копия удалена).
+- **Гейты:** `cd workers/api && npm run check` → tsc 0, **1602/1602**; `node --test test/assignment-gate-visible.test.js test/test-assignment-gate.test.js` 15/15; корень `architecture-fitness` + `endpoints-registry` 10/10.
+- Дефект 1 (холодный `/tests` дольше клиентского таймаута 12 с) закрыт коммитами 25–26.12 (`3d3c252f` RPC-снимок, `0f467092` общий Upstash-кэш): замеры каталога 0,84–1,7 с, 503 нет.
+
 ### Очередь после волны 49
 DONE **331**, READY **0**, BLOCKED **18**, IN_PROGRESS 1 (У-022b — зонтичная, остатки требуют источника кафедры), BACKLOG 1 (У-636 — решение владельца). Все READY закрыты.
 

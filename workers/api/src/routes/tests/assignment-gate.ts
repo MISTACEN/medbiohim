@@ -132,13 +132,20 @@ export async function visibleTestIds(db: any, userId: string, testIds: string[])
   const rows = (assignments || []) as Array<{ id: string; test_id: string; group_id: string | null }>;
   if (!rows.length) return visible;
 
-  const { data: memberships } = await db
+  // Ошибку этих двух чтений нельзя глотать: при сбое (таймаут на холодном
+  // изоляте) myGroups/myPersonal оставались пустыми, и назначенный тест
+  // молча исчезал из каталога (247/218 вместо 248/219, QA-WAVE48B-LIVE 25.12).
+  // Теперь ошибка уходит наверх — маршрут отвечает 503 DB_UNAVAILABLE и
+  // пишет `[tests:catalog]`, а не отдаёт неполный список без признаков сбоя.
+  const { data: memberships, error: membershipsError } = await db
     .from("group_memberships").select("group_id")
     .eq("user_id", userId).eq("is_active", true).limit(200);
+  if (membershipsError) throw membershipsError;
   const myGroups = new Set((memberships || []).map((row: any) => String(row.group_id)));
-  const { data: personal } = await db
+  const { data: personal, error: personalError } = await db
     .from("test_assignment_students").select("assignment_id")
     .eq("student_id", userId).limit(500);
+  if (personalError) throw personalError;
   const myPersonal = new Set((personal || []).map((row: any) => String(row.assignment_id)));
 
   const allowedTests = new Set<string>();

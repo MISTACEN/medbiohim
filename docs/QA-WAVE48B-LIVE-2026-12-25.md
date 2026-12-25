@@ -1,5 +1,7 @@
 # QA-WAVE48B-LIVE — живая проверка прода 0f467092 (каталог 219 на экране, RPC-снимок и общий кэш, банки, /study, консоль)
 
+**Предыдущий отчёт по той же задаче (сборка `7df63abc`, 25.12 16:22–16:56 RTZ):** `docs/QA-WAVE48B-LIVE-2026-12-25-7df63abc.md` — там найдены два дефекта холодного чтения (обрыв `/tests` на 12 с и каталог 247/218). Ниже — проверка прода `0f467092` после RPC-снимка и общего кэша; второй дефект закрыт кодом (см. п. 14).
+
 **Дата:** 26.12.2026, 02:05–02:45 RTZ (UTC+10:00), волна 49 (pack-352)
 **Прод:** https://medbiohim.vercel.app — `X-Medbiohim-Build: 0f467092a9ad8714e087909892945be771b4bff9` у `/api/v1/tests` (401 без токена — заголовок виден), у ответов каталога и у документов; `X-Medbiohim-Api-Mode: cloudflare-only`, `x-mbh-api-source: cloudflare`. Это верхушка `main` (`0f467092`, 26.12 00:13 +1000). CI на `0f467092`: code checks, smoke, Deploy API, Deploy Frontend, Package — success.
 **Второй хост:** `https://medbiohim.layero.app/api/v1/tests` → 401, `x-medbiohim-build: local` (известное состояние Layero — сборка не привязана к коммиту), `x-medbiohim-api-mode: cloudflare-only`, `x-mbh-api-source: cloudflare`.
@@ -21,6 +23,7 @@
 | 11. Смоук `/` | 200, консоль чистая | `title` «Медбиохим — образовательная платформа», 2 826 знаков, «Привет, Admin»; 17 запросов — все 200; `console.error` 0, `fail` 0; слов «Требуется авторизация» / «Что-то пошло не так» / «Не удалось загрузить» нет | **ok** |
 | 12. Следы в прод-БД | новых попыток нет | `GET /api/v1/my/attempts` → 200, `total: 10`, верх `fd4055e9` in_progress `2026-12-23T11:07:33Z`, `481b550d` `2026-12-23T11:00:21Z`, `adcb09fe` `2026-12-12T13:08:28Z` — те же, что в QA-DUP-LIVE / QA-WAVE48-LIVE | **ok** |
 | 13. Отчёт | этот файл | `docs/QA-WAVE48B-LIVE-2026-12-25.md` | **ok** |
+| 14. Дефект 2 прошлого отчёта (каталог 247/218 на холодном чтении) | назначенный тест не пропадает молча | закрыт кодом: `workers/api/src/routes/tests/assignment-gate.ts:135-150` — ошибки чтений `group_memberships` и `test_assignment_students` больше не глотаются (`if (membershipsError) throw membershipsError; if (personalError) throw personalError;`), маршрут отдаёт 503 `DB_UNAVAILABLE` и пишет `[tests:catalog]` вместо неполного списка. Тест `workers/api/test/assignment-gate-visible.test.js` 4 кейса (RED на HEAD подтверждён: 2 падения `Missing expected rejection`); `cd workers/api && npm run check` → 1602/1602, tsc 0 | **ok** (pack-353) |
 
 ## Дефекты
 
