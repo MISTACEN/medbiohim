@@ -32,6 +32,7 @@ import {
   LayoutDashboard,
   Folders,
   Blocks,
+  Zap,
 } from "lucide-react";
 import {
   NAV_MANIFEST,
@@ -63,6 +64,7 @@ const NAV_ICONS: Readonly<Record<string, LucideIcon>> = {
   "/tools": Wrench,
   "/workspaces": Folders,
   "/apps": Blocks,
+  "/automation": Zap,
   "/workshop": Layers,
   "/attestations": ClipboardList,
   "/teacher": ClipboardList,
