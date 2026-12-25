@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 47: pack-331/333/334 completed (отчёты в docs/2026-12-25*), pack-332 перезапуск (429), pack-335/336 новые из аудита счётчиков",
+ "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4869,7 +4869,7 @@
    "title": "235 черновых вопросов внутри 39 опубликованных тестов — откуда и что делать (аудит + черновик SQL)",
    "kind": "audit",
    "priority": "P1",
-   "status": "READY_TO_INTEGRATE",
+   "status": "DONE",
    "owner": "pack-331",
    "files": [
     "docs/PUB-TEST-DRAFT-Q-2026-12-25.md",
@@ -4879,14 +4879,14 @@
    "checks": [],
    "source": "замер координатора 25.12 (прод-БД)",
    "attempts": 0,
-   "notes": "pack-331 completed: отчёт docs/PUB-TEST-DRAFT-Q-2026-12-25.md + черновик 20261225draft_publish_draft_questions_in_published_tests.sql (pglast 15, guard 144|0, НЕ применён). Итог: 235 связей = 211 уник.; близнецы: опубл. 66 (в тесте 22), архивный 106, черновой 12, нет 27; кандидаты к публикации 144 вопроса/158 связей; не трогать 67 (66 близнецов + 1 missing). Блокер: слово владельца (варианты: публиковать 144 vs снять 235 связей)."
+   "notes": "pack-331 completed: отчёт docs/PUB-TEST-DRAFT-Q-2026-12-25.md + черновик 20261225draft_publish_draft_questions_in_published_tests.sql (pglast 15, guard 144|0, НЕ применён). Итог: 235 связей = 211 уник.; близнецы: опубл. 66 (в тесте 22), архивный 106, черновой 12, нет 27; кандидаты к публикации 144 вопроса/158 связей; не трогать 67 (66 близнецов + 1 missing). Блокер: слово владельца (варианты: публиковать 144 vs снять 235 связей). | 2026-12-25 13:55 волна 47/48: pack-331 влит (d7ac4a96) — docs/PUB-TEST-DRAFT-Q-2026-12-25.md + черновик 20261225draft_publish_draft_questions_in_published_tests.sql (pglast 15, publish 144 из 211 уник., guard 144|0; НЕ применён, ждёт решения владельца)"
   },
   {
    "id": "DUP-IN-TEST-Q",
    "title": "34 группы точных дублей (text+answer+media) внутри 12 опубликованных тестов — 39 лишних вхождений (аудит + черновик SQL)",
    "kind": "audit",
    "priority": "P1",
-   "status": "READY",
+   "status": "DONE",
    "owner": "pack-332",
    "files": [
     "docs/DUP-IN-TEST-Q-2026-12-25.md",
@@ -4896,7 +4896,7 @@
    "checks": [],
    "source": "замер координатора 25.12 (прод-БД)",
    "attempts": 0,
-   "notes": "34 группы/73 строки/39 лишних/12 тестов; гистология b6d1e6b5 (Сосочки языка ×6 и др.) из histology-mbh-card-feed-prep-*; химия manual:chemistry-alcohols-phenols-ethers:q65..q72 и dvgmu-2016-p1-1.4:28..32; RPC medbiohim_start_test_attempt без дедупликации (волна 42)"
+   "notes": "34 группы/73 строки/39 лишних/12 тестов; гистология b6d1e6b5 (Сосочки языка ×6 и др.) из histology-mbh-card-feed-prep-*; химия manual:chemistry-alcohols-phenols-ethers:q65..q72 и dvgmu-2016-p1-1.4:28..32; RPC medbiohim_start_test_attempt без дедупликации (волна 42) | pack-332 (повтор после 429, влит 8fc29397): docs/DUP-IN-TEST-Q-2026-12-25.md (34 группы / 73 связи / 39 лишних в 12 опубл. тестах; критерий md5(text_key)+btrim(answer)+media, text_key is not null; гистология с разными фото — не входит) + черновик 20261225draft_unlink_dup_in_test_questions.sql (pglast 14, begin..rollback, бэкап _backup_test_questions_dup_in_test_332, guard 39|0 и 34/73, preflight 15986→15947). НЕ применён — DELETE не additive, ждёт слова владельца"
   },
   {
    "id": "QA-DUP-LIVE",
@@ -4935,7 +4935,7 @@
    "title": "admin/overview: плитка Вопросов без черновиков + validate по живым вопросам (pack-334 п.1-2)",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
+   "status": "DONE",
    "owner": "pack-335",
    "files": [
     "workers/api/src/routes/admin/overview.ts",
@@ -4945,14 +4945,14 @@
    "checks": [],
    "source": "COUNT-PATHS-AUDIT 25.12",
    "attempts": 0,
-   "notes": ""
+   "notes": "pack-335 влит d1e972e6: overview.ts:28 плитка «Вопросы» + .eq(is_published,true); content/validate counts[tid] только по живым вопросам (liveQuestionIds); новый test/admin-overview-draft-counts.test.js (2 теста) + фикстура admin-overview-archived.test.js (is_published:true, фильтры archived_at is null + is_published eq true); workers check 1567/1567, tsc 0"
   },
   {
    "id": "SHADOW-PUBLISHED-COUNTS",
    "title": "shadow supabase-auth listSupabasePublishedTests: questions_count только по живым вопросам (pack-334 п.3)",
    "kind": "bug",
    "priority": "P3",
-   "status": "READY",
+   "status": "DONE",
    "owner": "pack-336",
    "files": [
     "integrations/cloudflare-api/src/supabase-auth.js",
@@ -4961,6 +4961,275 @@
    "contract": "",
    "checks": [],
    "source": "COUNT-PATHS-AUDIT 25.12",
+   "attempts": 0,
+   "notes": "pack-336 влит 795981a7: supabase-auth.js listSupabasePublishedTests — select questions!inner(id,is_published,archived_at) + questions.is_published=eq.true + questions.archived_at=is.null, countLiveQuestionLinks(); test/supabase-auth-published-counts.test.js 3/3; integrations npm test 424/424"
+  },
+  {
+   "id": "CATALOG-FALLBACK-LIVE",
+   "title": "catalog-snapshot: фолбэк questions_count по теме/модулю — только если у теста связей нет вовсе (0 живых связей ≠ нет связей)",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-337",
+   "files": [
+    "workers/api/src/routes/tests/catalog-snapshot.ts",
+    "workers/api/test/catalog-fallback-scope.test.js"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "COUNT-PATHS-AUDIT 25.12 (pack-334) кандидат 4",
+   "attempts": 0,
+   "notes": "pack-337 влит 9ef00114: catalog-snapshot.ts:128-157 testsWithAnyLinks (чтение test_questions без фильтра по вопросу, при ошибке — прежнее поведение), emptyScoped && !testsWithAnyLinks.has(id); test/catalog-fallback-scope.test.js 2 теста (RED 3!==0 → GREEN), tests-catalog-pagination 12/12, tsc 0; workers check 1576/1576"
+  },
+  {
+   "id": "ASSIGN-QCOUNT-NULL",
+   "title": "/tests/assignments: question_count=null → живой счёт связей (в прод-БД 1 назначение с null при 27 живых)",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-338",
+   "files": [
+    "workers/api/src/routes/tests/02-history.ts",
+    "workers/api/test/tests-assignments-question-count.test.js"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "COUNT-PATHS-AUDIT 25.12 (pack-334) кандидат 5",
+   "attempts": 0,
+   "notes": "pack-338 влит 4050e15c: 02-history.ts:134-168 живой счёт по test_questions+questions!inner оба фильтра (чанки 20, страницы по 1000, try/catch → колонка), :192 question_count = liveCount>0 ? liveCount : (row.question_count ?? null); test/tests-assignments-question-count.test.js 3 теста; workers check 1576/1576"
+  },
+  {
+   "id": "ADMIN-TESTS-TILE",
+   "title": "admin/overview: плитка «Тесты» без черновиков + validate: draft_question_in_published_test",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-339",
+   "files": [
+    "workers/api/src/routes/admin/overview.ts",
+    "workers/api/test/admin-overview-draft-counts.test.js",
+    "workers/api/test/admin-overview-archived.test.js"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "замер координатора 25.12 (3 черновых теста) + COUNT-PATHS-AUDIT",
+   "attempts": 0,
+   "notes": "pack-339 влит 4564ecc7: overview.ts:27 плитка «Тесты» + .eq(is_published,true); validate draftQuestionIds/draftCounts → новый тип draft_question_in_published_test {test_id,title,draft_links} по живым опубл. тестам; фикстуры обоих тестов + 4 новых теста; workers check 1576/1576; в прод-БД 3 черновых теста (248 опубл.)"
+  },
+  {
+   "id": "DRAFT-READS-AUDIT",
+   "title": "Аудит чтений questions по id без is_published: может ли черновой текст/эталон уйти студенту (8 мест + новые)",
+   "kind": "audit",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-340",
+   "files": [
+    "docs/DRAFT-READS-AUDIT-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "COUNT-PATHS-AUDIT 25.12 «Осталось»",
+   "attempts": 0,
+   "notes": "pack-340 влит 105c7c6a: docs/DRAFT-READS-AUDIT-2026-12-25.md (140 строк) — 15 чтений по id без is_published: LEAK-DRAFT 3 (mistakes.ts:101, matching-payload.ts:94, mastery-source.ts:203) + по снимку 2 (06-retest.ts:170-221, 04-attempts.ts:258-292); NEEDS-CODE 5 мест (teacher/students.ts:299, teacher/review.ts:156, question-media.ts:27, topic-stats.ts:37,71, me-next-step.ts:117); SAFE 6. Расхождение 211/235 черновиков — свести запросом (§4.6)"
+  },
+  {
+   "id": "TEXTKEY-BACKFILL",
+   "title": "63 живых вопроса с text_key IS NULL (54 chem-book): правила вычисления text_key + черновик SQL бэкфила",
+   "kind": "data",
+   "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-341",
+   "files": [
+    "docs/TEXTKEY-BACKFILL-2026-12-25.md",
+    "database/migrations/20261225draft_backfill_text_key.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "DUP-IN-TEST-Q 25.12 §6.3 + замер координатора",
+   "attempts": 0,
+   "notes": "pack-341 влит 8e3c6e7b: docs/TEXTKEY-BACKFILL-2026-12-25.md + database/migrations/20261225draft_backfill_text_key.sql (499 строк, pglast 18, begin..rollback, бэкап _backup_textkey_341, guard 63|0, postflight; НЕ применён). Формула: public.medbiohim_question_text_key(text) из 20261219230100_question_text_key.sql:18-35; 63 NULL — импортёры (import_mc_tests.mjs:254-259 и др.) вставляют без text_key"
+  },
+  {
+   "id": "HIST-ANSWER-PHOTO",
+   "title": "Гистология b6d1e6b5: 32 группы/63 вхождения «один ответ на разные фото» — что это и варианты решения",
+   "kind": "audit",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-342",
+   "files": [
+    "docs/HIST-ANSWER-PHOTO-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "DUP-IN-TEST-Q 25.12 §2.2/§9",
+   "attempts": 0,
+   "notes": "pack-342 влит 0bba18ec: docs/HIST-ANSWER-PHOTO-2026-12-25.md (155 строк) — 32 группы/63 вхождения — не дубли, а замысел «один ответ — узнай препарат по фото» (6 разных файлов «Сосочки языка» md5 различны, 0 точных дублей по media); варианты A–D, рекомендация владельцу"
+  },
+  {
+   "id": "QA-WAVE48-LIVE",
+   "title": "Живая QA прода после деплоя волны 48: каталог 248/29/219, карточка vs банк, консоль, смоук",
+   "kind": "qa",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-343",
+   "files": [
+    "docs/QA-WAVE48-LIVE-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "координатор 25.12",
+   "attempts": 0,
+   "notes": "pack-343 влит 5f433026: docs/QA-WAVE48-LIVE-2026-12-25.md — прод-сборка 795981a7, каталог API 248/29/219/0, карточка=банк (216/73/26), console.error 0, смоук 200; НАЙДЕН дефект: /tests показывает первую страницу API (200 из 248 строк, видимых 171 из 219) — 48 тестов не видны → pack-345"
+  },
+  {
+   "id": "OWNER-DECISIONS-2",
+   "title": "Новый лист решений владельца 25.12: 235 черновиков, 39 дублей связей, гистология-фото, text_key — одним сообщением",
+   "kind": "docs",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-344",
+   "files": [
+    "docs/OWNER-DECISIONS-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "координатор 25.12",
+   "attempts": 0,
+   "notes": "pack-344 влит 3b68d8b3 (повтор на tokenrouter2 после 429 munito-glm): docs/OWNER-DECISIONS-2026-12-25.md (87 строк) — A 235 черновиков (A1 publish 144 / A2 снять 235 / A3 ничего; A2 без SQL), B 39 дублей связей + закрыть одним «да» с DUP-LINKS (3) и ARCH-LINKS (955), guard'ы на 15986 остановятся при последовательном применении (арифметика 14989) — пересчёт; C гистология (оставить — рекомендация), D text_key 63 (прогноз до 7 новых групп); блок «скопировать и дописать»"
+  },
+  {
+   "id": "CATALOG-SHOW-ALL",
+   "title": "Каталог /tests показывает только первую страницу API (200 из 248; видимых 171 из 219) — догрузка страниц listTestsAll",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-345",
+   "files": [
+    "src/lib/api/tests.ts",
+    "src/components/tests/TestsHub.tsx"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "QA-WAVE48-LIVE 25.12 (pack-343)",
+   "attempts": 0,
+   "notes": "pack-345 влит 09c136f8: src/lib/api/tests.ts:44-72 listTestsAll (limit=500, offset по числу отданных строк, до 10 страниц, ошибка любой страницы → ok:false), TestsHub.tsx:23,122 на listTestsAll; tests-hub-all-pages.test.tsx 4 теста; фикстуры tests-hub-chips/error (+listTestsAll: api.listTests); supabase-contract.test.js:332 обновлён координатором (listTestsAll); vitest components/tests 65/65, workers check 1593/1593, tsc 0, fitness 6/6. Прод-деплой 7df63abc"
+  },
+  {
+   "id": "DRAFT-LEAK-STUDENT",
+   "title": "Черновой вопрос не утекает студенту: mistakes.ts, matching-payload.ts, mastery-source.ts",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-346",
+   "files": [
+    "workers/api/src/routes/tests/mistakes.ts",
+    "workers/api/src/routes/tests/matching-payload.ts",
+    "workers/api/src/lib/mastery-source.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "DRAFT-READS-AUDIT 25.12 (pack-340) LEAK-DRAFT",
+   "attempts": 0,
+   "notes": "pack-346 влит ee456f3b: mistakes.ts:102-126 (JS-маска: hiddenQuestion is_published===false||archived_at → question_text ''), matching-payload.ts:94-110 (.eq(is_published,true).is(archived_at,null), no row → continue), mastery-source.ts:204-208 (is_published в select + маска text '') ; test/draft-leaks-student.test.js 3 теста (RED 3 fail → pass), workers check 1593/1593, tsc 0"
+  },
+  {
+   "id": "DRAFT-LEAK-SNAPSHOT",
+   "title": "Снимок попытки: retest и cards не показывают черновой/архивный вопрос (06-retest.ts, 04-attempts.ts)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-347",
+   "files": [
+    "workers/api/src/routes/tests/06-retest.ts",
+    "workers/api/src/routes/tests/04-attempts.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "DRAFT-READS-AUDIT 25.12 (pack-340) LEAK-DRAFT по снимку",
+   "attempts": 0,
+   "notes": "pack-347 влит e1180174: answer-status.ts:95,106-128 новые экспорты questionIsHidden/loadHiddenQuestionIds (loadAnswerStatuses не тронута), 06-retest.ts:178-191 скрытые исключены из gradable (total/weak/before), 04-attempts.ts:281-290 cards фильтруют hidden; test/draft-leaks-snapshot.test.js 6 тестов (RED 5 fail → pass); осталось: RPC medbiohim_start_retest_attempt (20261205120000_test_retest.sql:81-91) копирует weak без is_published — нужна additive-миграция"
+  },
+  {
+   "id": "DRAFT-TEACHER-GUARDS",
+   "title": "Преподавательские чтения не показывают текст/эталон чернового вопроса (teacher/students.ts, teacher/review.ts)",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-348",
+   "files": [
+    "workers/api/src/routes/teacher/students.ts",
+    "workers/api/src/routes/teacher/review.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "DRAFT-READS-AUDIT 25.12 (pack-340) NEEDS-CODE",
+   "attempts": 0,
+   "notes": "pack-348 влит 4920541d: teacher/students.ts:300-330 (is_published в select, hidden=archived||is_published===false, draft:true), teacher/review.ts:69-82,160 (shapeAnswer: question_text '—', etalon null); test/draft-teacher-guards.test.js (RED 2 fail → 13/13); workers check 1593/1593"
+  },
+  {
+   "id": "DRAFT-META-FILTERS",
+   "title": "is_published в метаданных чтениях: question-media.ts, topic-stats.ts, me-next-step.ts",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-349",
+   "files": [
+    "workers/api/src/lib/question-media.ts",
+    "workers/api/src/lib/topic-stats.ts",
+    "workers/api/src/routes/me-next-step.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "DRAFT-READS-AUDIT 25.12 (pack-340) NEEDS-CODE",
+   "attempts": 0,
+   "notes": "pack-349 влит 7df63abc: question-media.ts:27-34 (.eq(is_published,true).is(archived_at,null)), topic-stats.ts:37-42,71-81 (.eq(is_published,true) оба пути), me-next-step.ts:117-123 (.eq(is_published,true)); test/draft-meta-filters.test.js 6 тестов (RED 4 fail → pass); workers check 1593/1593"
+  },
+  {
+   "id": "CATALOG-ALL-SUBJECTS",
+   "title": "subject-loaders.ts:120 и useTopicPage.ts:91-92 зовут listTests (первая страница 200) — перевести на listTestsAll",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "READY",
+   "owner": "",
+   "files": [
+    "src/components/subjects/subject-loaders.ts",
+    "src/components/subjects/lesson/useTopicPage.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "pack-345 остаток 25.12",
+   "attempts": 0,
+   "notes": ""
+  },
+  {
+   "id": "RETEST-RPC-DRAFTS",
+   "title": "RPC medbiohim_start_retest_attempt копирует weak-вопросы из снимка без is_published/archived_at — additive-миграция",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": "",
+   "files": [
+    "database/migrations/20261205120000_test_retest.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "DRAFT-READS-AUDIT §3 / pack-347 25.12",
+   "attempts": 0,
+   "notes": "нужна новая additive-миграция (create or replace function) с EXISTS-фильтром по questions.is_published/archived_at; черновик + guard, не применять"
+  },
+  {
+   "id": "QA-WAVE48B-LIVE",
+   "title": "Живая QA прода после деплоя 7df63abc: каталог показывает 219 видимых (не 171), карточка=банк, консоль 0",
+   "kind": "qa",
+   "priority": "P2",
+   "status": "READY",
+   "owner": "",
+   "files": [
+    "docs/QA-WAVE48B-LIVE-2026-12-25.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "pack-345 + координатор 25.12",
    "attempts": 0,
    "notes": ""
   }

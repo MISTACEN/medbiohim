@@ -1,3 +1,26 @@
+# RUN_CHECKPOINT — 2026-12-25 15:25 (Full Development Mode, цикл 13:48 → 15:25, волны 48а+48б)
+
+## Итог цикла (координатор, волны 48а+48б)
+
+Очередь на старте: DONE 307, READY 3 (pack-332/335/336 — работа волны 47 лежала незакоммиченной), READY_TO_INTEGRATE 1 (pack-331), IN_PROGRESS 1 (У-022b), BLOCKED 18, BACKLOG 1 (У-636). Замеры координатора по прод-БД 25.12: tests 248 опубл. / 3 черновых / 3 архивных; test_assignments — 1 строка (question_count null при 27 живых); 63 живых вопроса с text_key IS NULL (54 chem-book); 2 in-progress попытки 11.12 с 2 черновиками в question_snapshot; 0 опубл. тестов с 0 живых связей (фолбэк каталога латентный).
+
+### Влито (16 коммитов, push 795981a7 → 7df63abc)
+- **Волна 48а (интеграция волны 47 + 3 новых)**: `8fc29397` pack-332 DUP-IN-TEST-Q — docs/DUP-IN-TEST-Q-2026-12-25.md + черновик `20261225draft_unlink_dup_in_test_questions.sql` (911 строк, pglast 14, begin..rollback, бэкап, guard 39|0, preflight 15986→15947; НЕ применён). `d1e972e6` pack-335 — admin/overview: плитка «Вопросы» +изп. (было 235 черновиков), validate counts[tid] только по живым; `admin-overview-archived.test.js` фикстура (is_published true, фильтр `archived_at is null` + `is_published eq true`). `795981a7` pack-336 — shadow supabase-auth listSupabasePublishedTests: `questions!inner(id,is_published,archived_at)` + два фильтра, `countLiveQuestionLinks`. `9ef00114` pack-337 — catalog-snapshot: `testsWithAnyLinks` (фолбэк по теме только когда связей нет вовсе; ошибка чтения → старые условия). `4050e15c` pack-338 — /tests/assignments: живой счёт вместо null-колонки (liveCount>0? liveCount : колонка). `4564ecc7` pack-339 — плитка «Тесты» +is_published (3 черновых теста в прод), validate: новый тип `draft_question_in_published_test`.
+- **Волна 48б (10 паков, 6 детей)**: `105c7c6a` pack-340 DRAFT-READS-AUDIT — docs/DRAFT-READS-AUDIT-2026-12-25.md (15 чтений по id без is_published: LEAK-DRAFT 3 + снимок 2, NEEDS-CODE 5, SAFE 6; 7 SQL для координатора). `8e3c6e7b` pack-341 TEXTKEY-BACKFILL — формула `public.medbiohim_question_text_key` (20261219230100_question_text_key.sql:18-35), черновик 499 строк, pglast 18, guard 63|0 (НЕ применён). `0bba18ec` pack-342 HIST-ANSWER-PHOTO — 32 группы/63 вхождения = замысел «один ответ — узнай препарат по фото», 0 точных дублей по media; рекомендация «оставить». `5f433026` pack-343 QA-WAVE48-LIVE — прод-сборка 795981a7, каталог API 248/29/219/0, карточка=банк (216/73/26), console.error 0, смоук 200; НАЙДЕН дефект: /tests показывает первую страницу API (200 из 248, видимых 171 из 219) — 48 тестов не видны. `3b68d8b3` pack-344 OWNER-DECISIONS-2 — docs/OWNER-DECISIONS-2026-12-25.md (87 строк: A 235 черновиков, B 39 дублей, C гистология, D text_key 63, «скопировать и дописать»). `09c136f8` pack-345 CATALOG-SHOW-ALL — `listTestsAll` (src/lib/api/tests.ts:44-72; limit=500, offset по отданным строкам, ≤10 страниц), TestsHub на неё; 4 vitest-теста; `supabase-contract.test.js:332` поправлен координатором (ждал строку `listTests(`); 48 тестов каталога вернулись. `ee456f3b` pack-346 DRAFT-LEAK-STUDENT — mistakes (JS-маска), matching-payload (фильтры + continue), mastery-source (is_published + маска текста). `e1180174` pack-347 DRAFT-LEAK-SNAPSHOT — answer-status новые экспорты (`questionIsHidden`, `loadHiddenQuestionIds`), 06-retest/04-attempts фильтруют скрытых. `4920541d` pack-348 DRAFT-TEACHER-GUARDS — teacher students/review: hidden = archived||is_published===false, `draft:true`. `7df63abc` pack-349 DRAFT-META-FILTERS — question-media, topic-stats ×2, me-next-step + `.eq(is_published,true)`.
+
+### Проверки координатора
+- workers/api: `npm run check` → **1593/1593 pass**, tsc 0 (после правки supabase-contract.test.js, 1 из 1593 был красный из-за устаревшей строковой проверки `listTests(`).
+- root: `tsc --noEmit` exit 0; `node --test test/architecture-fitness.test.mjs` 6/6; `npx vitest run src/components/tests/__tests__` 65/65.
+- integrations/cloudflare-api: `npm test` 424/424 (pack-336).
+- pglast: 20261225draft_unlink_dup_in_test_questions.sql → 14 операторов; 20261225draft_backfill_text_key.sql → 18.
+
+### Следующий шаг
+- READY 3: CATALOG-ALL-SUBJECTS (subject-loaders.ts:120, useTopicPage.ts:91-92 → listTestsAll), RETEST-RPC-DRAFTS (additive-миграция RPC medbiohim_start_retest_attempt), QA-WAVE48B-LIVE (каталог 219 на экране после деплоя 7df63abc) — волна 49.
+- BLOCKED для владельца: A (235 черновиков: публиковать 144 / снять 235 / ничего), B (39 дублей связей; можно одним «да» с DUP-LINKS 3 и ARCH-LINKS 955 — guard'ы на 15986, пересчитать), C (гистология-фото), D (text_key 63); плюс старые: У-636 (PDF, P0), SUBJ-NORMALIZE этап 2, У-608, У-039, BL-3, BL-5, У-023, У-035, У-614, У-117, У-078, У-079, У-001b, У-031b, CHEM-BOOK-NEW-71-FIX, ARCH-LINKS-APPLY, DUP-LINKS-APPLY, CATALOG-LEGACY-ARCHIVE. Сводно — docs/OWNER-DECISIONS-2026-12-25.md.
+- Провайдеры 25.12: tokenrouter (`додекабрябезлимит`/`додекабрябезлимит2`) — 16 детей прошли без сбоев; munito glm-5.3-flash — 429 дневной лимит (сброс 00:00 UTC = 10:00 RTZ), 1 ребёнок упал и перевыпущен на tokenrouter2.
+
+---
+
 # RUN_CHECKPOINT — 2026-12-22 23:55 (Full Development Mode, цикл 21:29 → 23:55, волна 32)
 
 ## Итог цикла (координатор, волна 32; параллельно работает второй координатор)
