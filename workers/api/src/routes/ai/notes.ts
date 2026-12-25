@@ -31,6 +31,14 @@ const NOTES_MAX_BASE64 = 12_000_000;
 const NOTES_AUDIO_MAX_BASE64 = 5_600_000;
 /** Аудио-запись превращается в конспект (Groq Whisper) — квота в день. */
 const NOTES_AUDIO_DAILY_LIMIT = 5;
+/**
+ * Предел текста одного сообщения модели: `generate()` в `helpers/providers.ts`
+ * режет `content` каждого сообщения до 12 000 символов. Раньше файл молча
+ * терял всё сверх этого — теперь notes.ts считает тот же предел сам и честно
+ * отдаёт `source_chars` / `used_chars` / `truncated`.
+ * Значение обязано совпадать с `helpers/providers.ts:43`.
+ */
+const NOTES_MODEL_MESSAGE_MAX_CHARS = 12_000;
 
 ai.post("/notes-from-file", requireAuth, async (c) => {
   const rid = requestId();
@@ -77,11 +85,36 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
     }
   }
 
+  // Тип источника определяем до квоты: неподдерживаемый файл — 422, а не
+  // списанный лимит.
+  const isPdf = mime === "application/pdf" || /\.pdf$/i.test(filename);
+  const isImage = !isAudio && /^image\//.test(mime);
+  const isText = !isAudio && (/^text\//.test(mime) || /\.(txt|md|markdown)$/i.test(filename));
+  if (!isAudio) {
+    if (!isPdf && !isImage && !isText) {
+      const { body, status } = fail("UNSUPPORTED_TYPE", "Поддерживаются PDF, изображения (JPG/PNG/WebP), аудио (mp3/m4a/ogg/wav) и текстовые файлы", 422, rid);
+      return c.json(body, status as 422);
+    }
+    // Суточная квота на конспект из файлов (PDF, фото, текст) — 15 в сутки.
+    // Проверяется до разбора файла и до вызова модели; отказ пишется в журнал.
+    const fileQuota = await aiDailyQuota(c.env, "notes_file", user.id);
+    if (!fileQuota.allowed) {
+      await logAiQuotaRejection(c.env, {
+        route: "POST /ai/notes-from-file",
+        feature: "notes_file",
+        userId: user.id,
+        requestId: rid,
+      });
+      const { body, status } = fail("AI_DAILY_LIMIT", aiQuotaMessage(fileQuota, "notes_file"), 429, rid);
+      return c.json(body, status as 429);
+    }
+  }
+
   // 1) Извлечь текст источника.
   let sourceText = "";
   let sourceKind = mime;
   try {
-    if (mime === "application/pdf" || /\.pdf$/i.test(filename)) {
+    if (isPdf) {
       const document = await getDocumentProxy(decodeBase64Url(base64));
       const { text } = await extractText(document, { mergePages: true });
       sourceText = String(text || "").replace(/\u0000/g, "").trim();
@@ -90,7 +123,7 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
         const { body, status } = fail("EMPTY_DOCUMENT", "В PDF нет текстового слоя (это скан). Конспект из сканов пока недоступен.", 422, rid);
         return c.json(body, status as 422);
       }
-    } else if (/^image\//.test(mime)) {
+    } else if (isImage) {
       const extracted = await extractImageText(c.env, base64, mime);
       sourceText = extracted.text;
       sourceKind = "image";
@@ -106,12 +139,9 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
         const { body, status } = fail(extracted.code, extracted.message, 503, rid);
         return c.json(body, status as 503);
       }
-    } else if (/^text\//.test(mime) || /\.(txt|md|markdown)$/i.test(filename)) {
+    } else {
       sourceText = decodeBase64Text(base64).trim();
       sourceKind = "text";
-    } else {
-      const { body, status } = fail("UNSUPPORTED_TYPE", "Поддерживаются PDF, изображения (JPG/PNG/WebP), аудио (mp3/m4a/ogg/wav) и текстовые файлы", 422, rid);
-      return c.json(body, status as 422);
     }
   } catch (error) {
     console.error("[ai:notes-extract]", error instanceof Error ? error.message : String(error));
@@ -123,7 +153,17 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
     const { body, status } = fail("TEXT_TOO_SHORT", "В файле слишком мало текста для конспекта", 422, rid);
     return c.json(body, status as 422);
   }
+  // Сколько текста пришло из файла — до любого усечения: это честный source_chars.
+  const sourceChars = sourceText.length;
   sourceText = sourceText.slice(0, 60000);
+  // Провайдер (helpers/providers.ts:43) режет каждое сообщение до 12 000
+  // символов, поэтому в модель уходит только начало текста — с учётом
+  // заголовка «Источник (...):». Остальное честно помечается truncated.
+  const sourceLabel = "Источник (" + sourceKind + ", " + (filename || "без имени") + "):\n\n";
+  const sourceAllowance = Math.max(0, NOTES_MODEL_MESSAGE_MAX_CHARS - sourceLabel.length);
+  const usedText = sourceText.slice(0, sourceAllowance);
+  const usedChars = usedText.length;
+  const truncated = usedChars < sourceChars;
 
   // 2) Конспект любым доступным провайдером (текст уже извлечён — мультимодальность не нужна).
   const messages: ChatMessage[] = [
@@ -138,7 +178,7 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
         "Верни только markdown конспекта, без вступлений и пояснений.",
       ].join("\n"),
     },
-    { role: "user", content: "Источник (" + sourceKind + ", " + (filename || "без имени") + "):\n\n" + sourceText },
+    { role: "user", content: sourceLabel + usedText },
   ];
   try {
     const result = await trackedGeneration(c.env, messages, "auto", 0.2, {
@@ -146,11 +186,13 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
       feature: "notes_file",
       userId: user.id,
       requestId: rid,
-      metadata: { source_kind: sourceKind, source_chars: sourceText.length },
+      metadata: { source_kind: sourceKind, source_chars: sourceChars, used_chars: usedChars, truncated },
     });
     return c.json(ok({
       notes_markdown: result.text,
-      source_chars: sourceText.length,
+      source_chars: sourceChars,
+      used_chars: usedChars,
+      truncated,
       provider: result.provider,
       model: result.model,
     }, rid));
