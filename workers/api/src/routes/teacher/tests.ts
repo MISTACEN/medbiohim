@@ -13,7 +13,8 @@ import {
 } from "../../lib/permissions";
 
 import { createServiceClient } from "../../lib/supabase";
-import { UUID, error, teacherSubjects, uniqueIds, type TeacherEnv } from "./_shared";
+import { loadTeacherSubjectIds } from "../../lib/teacher-scope";
+import { UUID, error, subjectTargetIsTeacher, teacherSubjects, uniqueIds, type TeacherEnv } from "./_shared";
 
 const teacher = new Hono<TeacherEnv>();
 
@@ -132,6 +133,16 @@ teacher.post("/tests", requireAuth, async (c) => {
       .from("subjects").select("id").eq("id", subjectId).maybeSingle();
     if (subjectError) throw subjectError;
     if (!subject) return error(c, rid, 404, "NOT_FOUND", "Предмет не найден");
+    // GAP-3 (аудит 2026-12-26): предмет теста — только из назначенных
+    // преподавателю администратором (teacher_subjects). Формат UUID и
+    // существование предмета сами по себе не дают права создавать по нему тест.
+    const callerRoleCodes = await callerRoles(service, userId);
+    if (!canAdminister(callerRoleCodes)) {
+      const assignedSubjects = await loadTeacherSubjectIds(service, userId);
+      if (!assignedSubjects.includes(subjectId)) {
+        return error(c, rid, 403, "FORBIDDEN", "Предмет не назначен вам администратором");
+      }
+    }
     // Личный банк автора: чужие вопросы не подсунуть даже подменой id.
     const { data: storeRows, error: storeError } = await service
       .from("site_content").select("payload")
@@ -312,6 +323,11 @@ teacher.patch("/tests/:id/owner", requireAuth, async (c) => {
         .select("id").eq("id", teacherId).maybeSingle();
       if (personError) throw personError;
       if (!person) return error(c, rid, 404, "NOT_FOUND", "Преподаватель не найден");
+      // GAP-5 (аудит 2026-12-26): владельцем теста может быть только
+      // преподаватель (или админ) — как в PUT /teacher/subjects (core.ts).
+      if (!(await subjectTargetIsTeacher(db, teacherId))) {
+        return error(c, rid, 422, "VALIDATION_ERROR", "Владельцем теста может быть только преподаватель");
+      }
     }
     const { data, error: updateError } = await db.from("tests")
       .update({ created_by: teacherId || null })

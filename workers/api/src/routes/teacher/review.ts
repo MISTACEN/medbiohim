@@ -180,7 +180,7 @@ review.get("/review/open-answers", requireAuth, async (c) => {
 
 review.post("/review/open-answers", requireAuth, async (c) => {
   const rid = requestId();
-  if (!(await requireTeachingCapability(c, "teacher.content.manage"))) return c.res;
+  if (!(await requireTeachingCapability(c, "teacher.submissions.grade"))) return c.res;
   const userId = c.get("user").id;
   let input: any = {};
   try { input = await c.req.json(); } catch {
