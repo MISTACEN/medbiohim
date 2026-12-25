@@ -138,13 +138,61 @@ test("isPlanStale: прошлые даты при живом событии — 
   assert.equal(isPlanStale(past, "2026-12-24"), false, "исторический план не пересобирается");
 });
 
-test("planIndicators: просмотрено/устойчиво, без тем — нули", () => {
+test("planIndicators: 4 шкалы, без попыток — null («не измерено»), а не 0", () => {
   const topics = [
     { topic_id: "t1", title: "A", mastery_pct: 80, last_attempt_at: "2026-12-01T10:00:00Z" },
     { topic_id: "t2", title: "B", mastery_pct: 30 },
     { topic_id: "t3", title: "C", mastery_pct: 90, last_attempt_at: "2026-12-22T10:00:00Z" },
   ];
   const indicators = planIndicators(topics, "2026-12-24");
-  assert.deepEqual(indicators, { viewed: 3, total: 3, durable: 1 }, "устойчиво — только тема с верным ответом 3+ дней назад и освоенностью ≥70");
-  assert.deepEqual(planIndicators([], "2026-12-24"), { viewed: 0, total: 0, durable: 0 });
+  assert.deepEqual(indicators, {
+    total: 3, measured: 3, viewed: 3, recognized: 2, speakable: null, durable: 1,
+  }, "устойчиво — только тема с верным ответом 3+ дней назад и освоенностью ≥70");
+  const empty = planIndicators(topics.map((t) => ({ ...t, mastery_pct: 0, last_attempt_at: null })), "2026-12-24");
+  assert.equal(empty.viewed, null, "0 попыток — «не измерено», а не «просмотрено 0»");
+  assert.equal(empty.recognized, null);
+  assert.equal(empty.durable, null);
+  assert.deepEqual(planIndicators([], "2026-12-24"), { total: 0, measured: 0, viewed: null, recognized: null, speakable: null, durable: null });
+});
+
+test("окно тем: зачёт берёт весь семестр до даты, промежуточная КР — после прошлой контрольной", async () => {
+  const { prepReadinessForEvents } = await import("../src/routes/study-prep/planning/readiness.ts");
+  const ACTIVE = "11111111-1111-4111-8111-111111111111";
+  const DUP = "22222222-2222-4222-8222-222222222222";
+  const tables = {
+    subjects: [
+      { id: DUP, slug: null, name: "Химия", is_active: false },
+      { id: ACTIVE, slug: "chemistry_organic_physical", name: "Химия", is_active: true },
+    ],
+    curriculum_items: [
+      { subject_id: ACTIVE, topic_id: "t-early", title: "Тема 1 сентября", planned_date: "2026-09-10", is_active: true, item_type: "lesson" },
+      { subject_id: ACTIVE, topic_id: "t-mid", title: "Тема ноября", planned_date: "2026-11-20", is_active: true, item_type: "lesson" },
+      { subject_id: ACTIVE, topic_id: "t-late", title: "Тема декабря", planned_date: "2026-12-15", is_active: true, item_type: "lesson" },
+    ],
+    modules: [],
+    topics: [],
+    schedule_entries: [{ subject_id: DUP, date: "2026-12-01", event_kind: "control_work" }],
+  };
+  const fake = {
+    from(table) {
+      let rows = [...(tables[table] || [])];
+      const api = {
+        select() { return api; },
+        in(col, vals) { rows = rows.filter((r) => vals.includes(r[col])); return api; },
+        eq(col, val) { rows = rows.filter((r) => r[col] === val); return api; },
+        not(col, op, val) { rows = op === "is" && val === null ? rows.filter((r) => r[col] != null) : rows; return api; },
+        lte(col, val) { rows = rows.filter((r) => r[col] != null && r[col] <= val); return api; },
+        lt(col, val) { rows = rows.filter((r) => r[col] != null && r[col] < val); return api; },
+        order(col, opts = {}) { rows.sort((a, b) => String(a[col]).localeCompare(String(b[col])) * (opts.ascending === false ? -1 : 1)); return api; },
+        limit(n) { rows = rows.slice(0, n); return api; },
+        then(resolve, reject) { return Promise.resolve({ data: rows, error: null }).then(resolve, reject); },
+      };
+      return api;
+    },
+  };
+  const mkEvent = (id, kind) => ({ id, date: "2027-01-13", event_kind: kind, subject_id: DUP, subject_name: "Химия" });
+  const map = await prepReadinessForEvents(fake, [mkEvent("ev-credit", "credit"), mkEvent("ev-kr", "control_work")], []);
+  assert.equal(map.get("ev-credit").subject_slug, "chemistry_organic_physical", "выключенный дубль заменён активным");
+  assert.deepEqual(map.get("ev-credit").topics.map((t) => t.title), ["Тема декабря", "Тема ноября", "Тема 1 сентября"], "зачёт берёт весь семестр, а не только после КР");
+  assert.deepEqual(map.get("ev-kr").topics.map((t) => t.title), ["Тема декабря"], "промежуточная КР — только после прошлой контрольной 01.12");
 });

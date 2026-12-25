@@ -62,7 +62,14 @@ export type StudyPlanAttestation = {
 };
 
 /** Четыре честных индикатора готовности (S1-H); без данных — null/0 тем. */
-export type StudyPlanIndicators = { viewed: number; total: number; durable: number };
+export type StudyPlanIndicators = {
+  total: number;
+  measured: number;
+  viewed: number | null;
+  recognized: number | null;
+  speakable: number | null;
+  durable: number | null;
+};
 
 /** План подготовки к событию (/study-prep/plan). */
 export type StudyPlan = {

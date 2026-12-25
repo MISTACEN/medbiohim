@@ -1,6 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
+import { getRedis } from "../../lib/redis";
 import { visibleTestIds } from "./assignment-gate";
 import { paginate, parsePage } from "../../lib/pagination";
 import { UUID, invalid, accessibleSubjectIds, normalizeChemistryItem } from "./shared";
@@ -57,7 +58,13 @@ tests.get("/", requireAuth, async (c) => {
     // проверяется пользовательским клиентом.
     const readDb = createServiceClient(c.env) ?? db;
     const snapshotStarted = Date.now();
-    const catalog = await loadTestsCatalogCached(readDb, subjectId);
+    const store = getRedis(c.env);
+    let waitUntil: ((task: Promise<unknown>) => void) | undefined;
+    try {
+      const ctx: any = (c as any).executionCtx;
+      if (ctx && typeof ctx.waitUntil === "function") waitUntil = (task) => ctx.waitUntil(task);
+    } catch { /* тестовое окружение без ExecutionContext */ }
+    const catalog = await loadTestsCatalogCached(readDb, subjectId, { store, waitUntil });
     const snapshotMs = Date.now() - snapshotStarted;
     const scopedIds = catalog.tests.map((item: any) => String(item.subject_id || "")).filter(Boolean);
     const allowedSubjectIds = await accessibleSubjectIds(db, user.id, scopedIds);

@@ -259,16 +259,16 @@ export function PrepPlan({ item, onClose, debts, assignments }: {
 
             <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
               <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
-                {indicators && indicators.total ? `Просмотрено ${indicators.viewed} из ${indicators.total}` : "Просмотрено: не измерено"}
+                {indicators?.viewed != null ? `Просмотрено: ${indicators.viewed} из ${indicators.measured}` : "Просмотрено: не измерено"}
               </span>
               <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
-                Узнаю в тесте: {readiness == null ? "не измерено" : `${readiness}%`}
+                {indicators?.recognized != null ? `Узнаю в тесте: ${indicators.recognized} из ${indicators.measured}` : "Узнаю в тесте: не измерено"}
               </span>
               <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
-                {plan.attestation ? `Могу рассказать: порог ${plan.attestation.pass_score ?? 70}%` : "Могу рассказать: не измерено"}
+                {indicators?.speakable != null ? `Могу рассказать: ${indicators.speakable} из ${indicators.measured}` : "Могу рассказать: не измерено"}
               </span>
               <span className="rounded-full border border-[var(--border)] px-2 py-0.5 text-[var(--muted)]">
-                {indicators && indicators.total ? `Устойчиво 3+ дня: ${indicators.durable} из ${indicators.total}` : "Устойчиво: не измерено"}
+                {indicators?.durable != null ? `Устойчиво 3+ дня: ${indicators.durable} из ${indicators.measured}` : "Устойчиво: не измерено"}
               </span>
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">

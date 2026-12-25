@@ -197,7 +197,11 @@ export async function prepReadinessForEvents(
     // Узкое окно «после прошлой аттестации» применяется, только если в нём есть
     // темы: пустое окно (нет curriculum-строк после прошлой КР) откатывается к
     // прежнему поведению, чтобы план подготовки не опустел.
-    const prevDate = prevControlDateBySubject.get(subjectId || "");
+    // Зачёт и экзамен — итоговые на весь семестр: сужать их до «после прошлой
+    // контрольной» нельзя (теряется большая часть программы). Окно после прошлой
+    // контрольной применяем только к промежуточным КР/коллоквиумам.
+    const isFinal = event.event_kind === "exam" || event.event_kind === "credit";
+    const prevDate = isFinal ? "" : prevControlDateBySubject.get(subjectId || "") || "";
     const narrowed = prevDate ? fromPlan.filter((entry) => entry.date > prevDate && entry.date <= eventDate) : [];
     const relevant = narrowed.length ? narrowed : fromPlan.filter((entry) => entry.date <= eventDate);
 

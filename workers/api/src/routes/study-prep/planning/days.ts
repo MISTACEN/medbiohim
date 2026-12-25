@@ -309,15 +309,33 @@ export function isPlanStale(plan: { event_date?: string | null; days?: PrepDay[]
 }
 
 /** Четыре честных индикатора готовности: без данных — null, а не 0. */
-export type PlanIndicators = { viewed: number; total: number; durable: number };
+export type PlanIndicators = {
+  total: number;
+  measured: number;
+  viewed: number | null;
+  recognized: number | null;
+  speakable: number | null;
+  durable: number | null;
+};
+
+/** Порог «узнаю в тесте» — освоенность темы от 50% по ответам. */
+const RECOGNIZED_MIN_PCT = 50;
 
 export function planIndicators(topics: PrepTopic[], today: string): PlanIndicators {
-  const withData = topics.filter((topic) => topic.topic_id);
-  const viewed = withData.filter((topic) => topic.mastery_pct > 0).length;
-  const durable = withData.filter((topic) => {
+  const withData = (topics || []).filter((topic) => topic.topic_id);
+  // Тема считается измеренной, только если по ней были ответы: last_attempt_at
+  // ставится из реальных попыток, либо освоенность уже больше нуля.
+  const measured = withData.filter((topic) => Boolean(topic.last_attempt_at) || topic.mastery_pct > 0);
+  if (!measured.length) {
+    return { total: withData.length, measured: 0, viewed: null, recognized: null, speakable: null, durable: null };
+  }
+  const viewed = measured.filter((topic) => topic.mastery_pct > 0).length;
+  const recognized = measured.filter((topic) => topic.mastery_pct >= RECOGNIZED_MIN_PCT).length;
+  const durable = measured.filter((topic) => {
     if (topic.mastery_pct < WEAK_PERCENT) return false;
     const last = topic.last_attempt_at ? String(topic.last_attempt_at).slice(0, 10) : "";
     return Boolean(last) && diffDays(last, today) >= 3;
   }).length;
-  return { viewed, total: topics.length, durable };
+  // Результаты устных ответов в план тем пока не передаются — честное «не измерено».
+  return { total: withData.length, measured: measured.length, viewed, recognized, speakable: null, durable };
 }

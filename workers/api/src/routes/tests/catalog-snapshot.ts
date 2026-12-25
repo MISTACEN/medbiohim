@@ -8,6 +8,7 @@
  * неархивные строки, а проверка доступа к предметам остаётся в маршруте.
  */
 import { createTtlCache } from "../../lib/ttl-cache";
+import { cached, type CacheStore } from "../../lib/cache";
 import { UUID, testQuestionFingerprint } from "./shared";
 
 /** Размеры страниц при чтении Supabase: PostgREST отдаёт не больше max-rows
@@ -266,8 +267,59 @@ async function loadTestsCatalog(db: any, subjectId: string): Promise<CatalogSnap
  */
 const catalogCache = createTtlCache<CatalogSnapshot>({ ttlMs: 60_000, limit: 32 });
 
-export async function loadTestsCatalogCached(db: any, subjectId: string): Promise<CatalogSnapshot> {
-  return catalogCache.get(subjectId || "*", () => loadTestsCatalog(db, subjectId));
+/** JSON-форма для Upstash: Map/Set в JSON не сериализуются, храним массивами. */
+type CachedSnapshotPayload = {
+  tests: any[];
+  counts: Record<string, number>;
+  questionSets: Record<string, string[]>;
+  truncated: boolean;
+  source: "rpc" | "pages";
+};
+
+function toPayload(snap: CatalogSnapshot): CachedSnapshotPayload {
+  const counts: Record<string, number> = {};
+  for (const [k, v] of snap.counts.entries()) counts[k] = v;
+  const questionSets: Record<string, string[]> = {};
+  for (const [k, set] of snap.questionSets.entries()) questionSets[k] = [...set];
+  return { tests: snap.tests, counts, questionSets, truncated: snap.truncated, source: snap.source };
+}
+
+function fromPayload(payload: CachedSnapshotPayload): CatalogSnapshot {
+  if (!payload || !Array.isArray(payload.tests) || !payload.counts || !payload.questionSets) {
+    throw new Error("bad_cached_snapshot");
+  }
+  return {
+    tests: payload.tests,
+    counts: new Map(Object.entries(payload.counts).map(([k, v]) => [k, Number(v)])),
+    questionSets: new Map(Object.entries(payload.questionSets).map(([k, v]) => [k, new Set(Array.isArray(v) ? v : [])])),
+    truncated: Boolean(payload.truncated),
+    source: payload.source === "pages" ? "pages" : "rpc",
+  };
+}
+
+export async function loadTestsCatalogCached(
+  db: any,
+  subjectId: string,
+  options: { store?: CacheStore | null; waitUntil?: (task: Promise<unknown>) => void } = {},
+): Promise<CatalogSnapshot> {
+  const key = subjectId || "*";
+  return catalogCache.get(key, async () => {
+    if (!options.store) return loadTestsCatalog(db, subjectId);
+    try {
+      // Второй слой — общий для всех изолятов Upstash (SWR): устаревший снимок
+      // отдаётся сразу, а обновление идёт в фоне через waitUntil.
+      const payload = await cached<CachedSnapshotPayload>(
+        "tests:catalog-snapshot",
+        { v: 1, subjectId: key },
+        async () => toPayload(await loadTestsCatalog(db, subjectId)),
+        { store: options.store, waitUntil: options.waitUntil },
+      );
+      return fromPayload(payload);
+    } catch {
+      // Повреждённая запись или сбой Redis не должны ронять каталог.
+      return loadTestsCatalog(db, subjectId);
+    }
+  });
 }
 
 /**
