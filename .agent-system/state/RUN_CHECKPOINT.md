@@ -28,6 +28,7 @@
 - **Исправлено:** `src/lib/api/tests.ts` — `TESTS_CATALOG_TIMEOUT_MS = 30_000`, `listTestsAll` передаёт в `apiCached` `callOptions` с `timeoutMs` (явный `timeoutMs` вызывающего сохраняется); остальные GET остаются 12 с.
 - **Тесты:** `tests-hub-all-pages.test.tsx` +2 кейса (30 000 по умолчанию, 45 000 от вызывающего) → 6/6; `tests-hub-error`, `tests-hub-chips`, `subject-loaders-all-pages` 6/6; `npx tsc --noEmit` exit 0.
 - Заголовок `x-mbh-catalog-ms` так и не виден снаружи (прокси не пробрасывает) — наблюдение.
+- **CI/прод по pack-354:** `0a44bb2d` — code checks **красный** (`endpoints-registry`: в комментарии `tests.ts` был литерал `/tests`); комментарий переписан → `28f864e9` code checks **success** (6m7s), smoke/Package/Deploy Frontend success; прод отдаёт `28f864e9`. Повторная живая проверка: `/tests` — «Все предметы · 219» за 2 с без ошибки, `?limit=500` 4021/873/1004 мс, 248/219.
 
 ### Очередь после волны 49
 DONE **331**, READY **0**, BLOCKED **18**, IN_PROGRESS 1 (У-022b — зонтичная, остатки требуют источника кафедры), BACKLOG 1 (У-636 — решение владельца). Все READY закрыты.
