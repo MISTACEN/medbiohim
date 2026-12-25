@@ -145,7 +145,9 @@ async function proxy(req: NextRequest, pathParts: string[]) {
   }
 
   const out = new NextResponse(buf, { status: upstream.status, statusText: upstream.statusText });
-  for (const h of ["content-type", "location", "content-disposition", "etag", "last-modified", "x-request-id"]) {
+  // Диагностика каталога воркера: время сборки снимка и его источник видны
+  // снаружи через прокси (QA 25.12 фиксировала их отсутствие на публичных хостах).
+  for (const h of ["content-type", "location", "content-disposition", "etag", "last-modified", "x-request-id", "x-mbh-catalog-ms", "x-mbh-catalog-source"]) {
     const value = upstream.headers.get(h);
     if (value) out.headers.set(h, value);
   }

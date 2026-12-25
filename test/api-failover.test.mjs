@@ -42,3 +42,36 @@ test("Cloudflare proxy preserves caller request context and uses a bounded timeo
     "bootstrap-заголовок удалён из allowlist прокси",
   );
 });
+
+test("диагностические заголовки каталога пробрасываются через прокси", () => {
+  // Белый список ответа — это цикл, читающий `upstream.headers.get(h)` и
+  // переносящий значение в `out.headers`; запросный список читает `req.headers`.
+  const responseList = route.match(
+    /for \(const h of (\[[^\]]+\])\) \{\s*\n\s*const value = upstream\.headers\.get\(h\);/,
+  );
+  assert.ok(responseList, "не найден цикл белого списка заголовков ответа");
+  const responseHeaders = JSON.parse(responseList[1]);
+  assert.ok(
+    responseHeaders.includes("x-mbh-catalog-ms"),
+    "x-mbh-catalog-ms обязан пробрасываться из ответа воркера клиенту",
+  );
+  assert.ok(
+    responseHeaders.includes("x-mbh-catalog-source"),
+    "x-mbh-catalog-source обязан пробрасываться из ответа воркера клиенту",
+  );
+  // Прежние заголовки ответа не потеряны.
+  for (const h of ["content-type", "location", "content-disposition", "etag", "last-modified", "x-request-id"]) {
+    assert.ok(responseHeaders.includes(h), `заголовок ответа ${h} пропал из белого списка`);
+  }
+
+  // Запросный белый список не изменился: диагностические заголовки не уходят вверх.
+  const requestList = route.match(
+    /for \(const h of (\[[^\]]+\])\) \{\s*\n\s*const v = req\.headers\.get\(h\);/,
+  );
+  assert.ok(requestList, "не найден цикл белого списка заголовков запроса");
+  assert.deepEqual(
+    JSON.parse(requestList[1]),
+    ["content-type", "authorization", "accept", "x-request-id", "sec-fetch-site"],
+    "запросный белый список прокси должен остаться прежним",
+  );
+});
