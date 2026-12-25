@@ -5344,6 +5344,231 @@
    "source": "живая QA 26.12 (сборка 7b3b3ee8) — «Не удалось загрузить меню тестов / Сервер отвечает слишком долго» на первом заходе",
    "attempts": 1,
    "notes": "pack-354 (координатор 26.12): src/lib/api/tests.ts — TESTS_CATALOG_TIMEOUT_MS = 30000, listTestsAll передаёт callOptions с timeoutMs (явный timeoutMs вызывающего сохраняется), остальные GET по-прежнему 12 с (client.ts:139); тесты tests-hub-all-pages +2 кейса (6/6); tsc 0. Воспроизведено на проде: сразу после деплоя 7b3b3ee8 /tests показал «Не удалось загрузить меню тестов / Сервер отвечает слишком долго», после «Повторить» — 219 и 0,8–1,1 с; до фикса холодный снимок 9–13 с > 12 с"
+  },
+  {
+   "id": "PROXY-DIAG-HEADERS",
+   "title": "Next-прокси не пробрасывает x-mbh-catalog-ms / x-mbh-catalog-source — диагностика каталога не видна снаружи",
+   "kind": "bug",
+   "priority": "P3",
+   "status": "DONE",
+   "owner": "pack-355 (f4fd265d)",
+   "files": [
+    "src/app/api/v1/[...path]/route.ts",
+    "test/api-failover.test.mjs"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "26.12 волна 50: белый список заголовков ответа в route.ts:150 += x-mbh-catalog-ms, x-mbh-catalog-source; тест в test/api-failover.test.mjs (4/4); tsc 0; endpoints-registry 4/4. Ждёт деплоя фронта."
+  },
+  {
+   "id": "SEC-GRANTS-INVENTORY",
+   "title": "Инвентарь SECURITY DEFINER/RLS/EXECUTE grants прод-БД: 69 функций (20 anon / 48 authenticated), 3 таблицы без RLS, 2 view",
+   "kind": "audit",
+   "priority": "P0",
+   "status": "DONE",
+   "owner": "pack-356 (85b6056c)",
+   "files": [
+    "docs/SEC-GRANTS-INVENTORY-2026-12-26.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "26.12 волна 50: дампы координатора (69/20/48/0 без search_path/3 таблицы/2 view); SEC-006 search_path закрыт; SEC-001 подтверждён (medbiohim_build_test_variants authenticated=true — миграция 20261225120000 не применена); прод-гранты шире миграций у me_streak/me_today/questions_topic_progress/questions_topic_closed_counts; cases/case_questions читаются пользовательским клиентом admin/cases.ts."
+  },
+  {
+   "id": "TEACHER-GUARD-AUDIT",
+   "title": "Аудит серверных гейтов и области доступа маршрутов преподавателя/админа: 25 teacher + 110 admin",
+   "kind": "audit",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-357 (85b6056c)",
+   "files": [
+    "docs/TEACHER-GUARD-AUDIT-2026-12-26.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "26.12 волна 50: гейты и область у всех 25 teacher-маршрутов есть; GAP-1 fail-open detail_level=4 в students.ts:146/241 (дефолт 4, персональные назначения не учитываются); GAP-2 экспорт/аналитика 05-export.ts/04-analytics.ts не читают detail_level; GAP-3 tests.ts:120 предмет не сверяется с teacher_subjects; GAP-4 review.ts:183 капабилити content.manage вместо submissions.grade; GAP-5 tests.ts:310 владелец теста без проверки роли; политика test_assignments_teacher_write не привязана к области; аудита доступа к данным студентов нет."
+  },
+  {
+   "id": "AI-SCENARIOS-AUDIT",
+   "title": "Аудит ИИ-сценариев routes/ai/*: 8 P2 + 7 P3 (квоты oral-evaluate/check-answer/notes_file, архивный кэш breakdown, эталон в system, дедлайн aiRunText)",
+   "kind": "audit",
+   "priority": "P2",
+   "status": "DONE",
+   "owner": "pack-358 (85b6056c)",
+   "files": [
+    "docs/AI-SCENARIOS-AUDIT-2026-12-26.md"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "26.12 волна 50: P1 0, P2 8, P3 7, NEEDS-CHECK 3; голого fetch без таймаута нет; F1 архивный кэш breakdown отдаёт эталон (breakdown.ts:183-198); F2 /oral-evaluate без суточной квоты; F3 /check-answer без квоты; F4-F5 notes_file квота не работает и текст режется 60000 до 12000; F6 recordProviderProbe без waitUntil; F7 нет общего дедлайна aiRunText; F8 эталон в system /oral-evaluate; F9-F15 маппинг и валидация. Готово к волне 51 пп.1-6."
+  },
+  {
+   "id": "SEC-CASES-RLS-APPLY",
+   "title": "Утечка через PostgREST: cases/case_questions/diagnosticum_feedback_backup_20261205 без RLS и с полными правами anon — закрыта (RLS + политика admin/moderator + revoke anon)",
+   "kind": "security",
+   "priority": "P0",
+   "status": "DONE",
+   "owner": "coordinator (26.12, 06:20)",
+   "files": [
+    "database/migrations/20261226060000_rls_cases_feedback_backup.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "26.12: подтверждено живым запросом с anon-ключом: cases 200/1 строка, case_questions 206/3, backup 206/138 (user_id, feedback). До: anon и authenticated по 21 праву (всё). Миграция 20261226060000 применена в прод: RLS true×3, политики cases_staff_all_v1/case_questions_staff_all_v1 (ALL, admin/moderator через private.has_app_role), revoke all anon на cases/case_questions, revoke all anon+authenticated на backup. После: anon-ключ → 401 на всех трёх; симуляция под admin — cases 1, case_questions 3 (как было); student — 0/0. pglast 12 операторов. Откат — в шапке файла."
+  },
+  {
+   "id": "AI-CHAT-QUOTA-REF",
+   "title": "routes/ai/chat.ts: /oral-evaluate и /check-answer без суточной квоты (aiDailyQuota), эталон в system-части /oral-evaluate",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/ai/chat.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "pack-358 F2/F3/F8/F17: в chat.ts:160-220 только rateLimit(20,300), квоты oral_exam/tutor_chat нет; chat.ts:194 эталон в system; chat.ts:259-364 квота tutor_chat не работает. Правка: aiDailyQuota(\"oral_exam\"|\"tutor_chat\"), reference в user-часть, тест (новый файл ai-chat-quota.test.js)."
+  },
+  {
+   "id": "AI-BREAKDOWN-ARCHIVE-CACHE",
+   "title": "routes/ai/breakdown.ts: архивный/черновой вопрос отдаётся из кэша разбора (GET и кэш-ветка POST не читают is_published/archived_at)",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/ai/breakdown.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "pack-358 F1: breakdown.ts:183-198 GET читает readCached без проверки статуса вопроса; is_published/archived_at только в loadQuestion:232. Правка: проверка статуса в GET и в кэш-ветке POST; кейс в test/ai-breakdown.test.js."
+  },
+  {
+   "id": "AI-NOTES-LIMIT",
+   "title": "routes/ai/notes.ts: квота notes_file не работает для не-аудио; текст молча режется 60000 до 12000",
+   "kind": "bug",
+   "priority": "P2",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/ai/notes.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "pack-358 F4/F5: notes.ts:65-78,126,141,153 + helpers/providers.ts:43; аудио-квота есть, notes_file нет; content.slice(0,12000). Правка: aiDailyQuota(\"notes_file\") для не-аудио, честный признак усечения/source_chars; тест."
+  },
+  {
+   "id": "TEACHER-DETAIL-EXPORT",
+   "title": "Экспорт и аналитика назначений не читают teacher_assignments.detail_level (миграция 20261107130000: экспорт только с уровнем 4)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/teacher/assigned-tests/04-analytics.ts",
+    "workers/api/src/routes/teacher/assigned-tests/05-export.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "pack-357 GAP-2: 05-export.ts:12-34 и 04-analytics.ts:12-34 проверяют только capability/canSeeTestResults; detail_level не читается. Правка: максимум detail_level по назначениям преподавателя на цель назначения; <4 → 403 (аналитика/экспорт = уровень 4). В прод-БД сейчас 3 teacher_assignments, все detail_level=4, персональных 0 — правка никого не отрезает."
+  },
+  {
+   "id": "TEACHER-TESTS-SCOPE",
+   "title": "teacher/tests.ts: предмет теста не сверяется с teacher_subjects (GAP-3); владелец теста без проверки роли (GAP-5); review.ts:183 чужая капабилити (GAP-4)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "READY",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/teacher/tests.ts",
+    "workers/api/src/routes/teacher/review.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "pack-357 GAP-3/GAP-4/GAP-5: tests.ts:120,131-134 (только формат и существование subject_id; loadTeacherSubjectIds не зовётся), tests.ts:310-315 (только существование user), review.ts:183 content.manage вместо teacher.submissions.grade. Правка + тесты."
+  },
+  {
+   "id": "TEACHER-DETAIL-LEVEL-DEFAULT",
+   "title": "students.ts: fail-open detail_level=4 в карточке студента: дефолт 4 при пустом наборе, персональные назначения не учитываются (GAP-1)",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [
+    "workers/api/src/routes/teacher/students.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "pack-357 GAP-1: students.ts:146,165-166,241,260-261 (Number(row.detail_level)||4; group_id IN coveringGroupIds — student_id-назначения не попадают). Нужно решение владельца: дефолт 1 (fail-closed) или 4; тест draft-teacher-guards.test.js:220 ждёт 4. В прод-БД все 3 назначения detail_level=4, персональных 0."
+  },
+  {
+   "id": "SEC-001-RPC-REVOKE-APPLY",
+   "title": "Применить 20261225120000_secure_test_variant_builder_rpc.sql: у authenticated EXECUTE на SECURITY DEFINER medbiohim_build_test_variants (обход staff-гейта через p_actor_id)",
+   "kind": "security",
+   "priority": "P0",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [
+    "database/migrations/20261225120000_secure_test_variant_builder_rpc.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "26.12 подтверждено дампом: anon=false, authenticated=true, service_role=true; внутренняя проверка роли опирается только на p_actor_id (20261029_atomic_test_variant_builder.sql:45-55); маршрут admin/tests.ts:92,118-121 уже на service-клиенте fail-closed. Ждёт слова владельца (revoke у authenticated — не additive)."
+  },
+  {
+   "id": "SEC-004-REVOKE-DRAFT",
+   "title": "Черновик миграции SEC-004: revoke execute from anon у 20 функций + authenticated у 4 лишних; решение по 5 user-param (auth.uid() или service-only + убрать fallback)",
+   "kind": "security",
+   "priority": "P1",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "pack-356 §3.1/§5(б): 20 anon-исполняемых (11 RLS-хелперов — оставить authenticated; 2 trigger-only; 5 user-param; 2 data RPC). Нужно решение владельца по 5 user-param и по fallback createServiceClient(e) ?? supabase (me-next-step.ts:48, questions.ts:129, subjects.ts:115)."
+  },
+  {
+   "id": "SEC-003-RLS-BACKUP-APPLY",
+   "title": "Применить 20261216140000_diagnosticum_answer_leak_guard.sql (RLA backup-таблицы уже закрыта миграцией 20261226060000; остаток — сужение грантов diagnosticum_attempts/sessions)",
+   "kind": "security",
+   "priority": "P1",
+   "status": "BLOCKED",
+   "owner": null,
+   "files": [
+    "database/migrations/20261216140000_diagnosticum_answer_leak_guard.sql"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "wave50 26.12",
+   "attempts": 0,
+   "notes": "26.12: RLS+revoke на diagnosticum_feedback_backup_20261205 уже применены (20261226060000). Остаток файла сужает гранты diagnosticum_attempts (колонки) и diagnosticum_sessions — требует проверки, что /diagnosticum/mistakes и /diagnosticum/stats уже на service-клиенте (условие из шапки файла). Решение владельца."
   }
  ]
 }
