@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 волна 44 (pack-322..324 DONE; READY 3: ARCH-GUARDS, TEACHER-ARCHIVED-SOURCES, BANK-FALSE-ERROR)",
+ "updated": "2026-12-25 волна 45 интегрирована (pack-325/326/327 DONE); READY 0",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4750,8 +4750,8 @@
    "title": "Страховки archived_at: search/sources/questions.ts:11 (+ .is(archived_at,null)) и tests/shared.ts:8 (BANK_QUESTION_COLUMNS → вопросы только живые)",
    "kind": "bug",
    "priority": "P3",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-325",
    "files": [
     "workers/api/src/routes/search/sources/questions.ts",
     "workers/api/src/routes/tests/shared.ts",
@@ -4764,15 +4764,15 @@
    ],
    "source": "wave44 pack-324",
    "attempts": 0,
-   "notes": "аудит ARCHIVED-READS-AUDIT-2 §5.4/§5.5: сегодня утечки нет (все 1094 архивных is_published=false), правило одностороннее. 5.4 — одна строка. 5.5 — question:questions(…is_published,archived_at…) без !inner; отсев JS в 4 вызовах (03-banks.ts:65, :208, attempt-review.ts:88, admin/tests.ts:64); сделать questions!inner + .eq(questions.is_published,true).is(questions.archived_at,null) в loadBankQuestionLinks:22-27, JS-проверки оставить."
+   "notes": "аудит ARCHIVED-READS-AUDIT-2 §5.4/§5.5: сегодня утечки нет (все 1094 архивных is_published=false), правило одностороннее. 5.4 — одна строка. 5.5 — question:questions(…is_published,archived_at…) без !inner; отсев JS в 4 вызовах (03-banks.ts:65, :208, attempt-review.ts:88, admin/tests.ts:64); сделать questions!inner + .eq(questions.is_published,true).is(questions.archived_at,null) в loadBankQuestionLinks:22-27, JS-проверки оставить. 25.12 волна 45 pack-325 521275de: search/sources/questions.ts + .is(archived_at,null); tests/shared.ts BANK_QUESTION_COLUMNS -> question:questions!inner + .eq(question.is_published,true).is(question.archived_at,null) в loadBankQuestionLinks; тест archived-guards 3/3; координатор добавил is() в фейк-БД tests-selfcheck-retest-review (без него 2 теста падали 503 REVIEW_UNAVAILABLE). workers/api check 1565/1565 + tsc 0, fitness 6/6"
   },
   {
    "id": "TEACHER-ARCHIVED-SOURCES",
    "title": "teacher/review.ts:151 и teacher/students.ts:299 — преподавателю уходит текст и эталон архивного вопроса (archived_at не читается)",
    "kind": "bug",
    "priority": "P3",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-326",
    "files": [
     "workers/api/src/routes/teacher/review.ts",
     "workers/api/src/routes/teacher/students.ts",
@@ -4784,15 +4784,15 @@
    ],
    "source": "wave44 pack-324",
    "attempts": 0,
-   "notes": "аудит ARCHIVED-READS-AUDIT-2 §5.2/§5.3: select(id,text,answer) по id из ответов студентов без фильтров; students.ts:330 отдаёт etalon при detail_level>=3. Сделать по конвенции pack-321: archived_at в select, у архивного не отдавать эталон (text пустой или пометка «вопрос в архиве»), студент не затронут (гейт requireTeachingCapability)."
+   "notes": "аудит ARCHIVED-READS-AUDIT-2 §5.2/§5.3: select(id,text,answer) по id из ответов студентов без фильтров; students.ts:330 отдаёт etalon при detail_level>=3. Сделать по конвенции pack-321: archived_at в select, у архивного не отдавать эталон (text пустой или пометка «вопрос в архиве»), студент не затронут (гейт requireTeachingCapability). 25.12 волна 45 pack-326 bdf8129b: teacher/review.ts (select +archived_at, shapeAnswer: у архивного question_text «—», etalon null, archived:true), teacher/students.ts (select +archived_at, text/etalon пустые, archived:true в строке); тест teacher-archived-reads 2/2; workers/api check 1565/1565"
   },
   {
    "id": "BANK-FALSE-ERROR",
    "title": "/tests/bank/<id>: ложный console.error [route:tests/bank] NOT_FOUND «Материал не найден» на монтировании (все fetch 200, банк рисуется)",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": null,
+   "status": "DONE",
+   "owner": "pack-327",
    "files": [
     "src/app/tests/bank/[id]/page.tsx",
     "src/components/tests-hub/bank/useTestBank.ts",
@@ -4804,7 +4804,7 @@
    ],
    "source": "wave44 pack-322 (живая QA)",
    "attempts": 0,
-   "notes": "QA-CATALOG-DEDUPE: 2 из 2 загрузок /tests/bank/aac86ed3-… — console.error из RouteFailure (scope tests/bank), на экране ошибки нет, 42 вопроса и все fetch 200. Вероятно: page.tsx:50 if (error || !test) срабатывает до первой загрузки (loading ещё false, test null) → RouteFailure с {code:'NOT_FOUND'} логирует. Проверить useTestBank (начальный loading) и порядок условий; починить минимально."
+   "notes": "QA-CATALOG-DEDUPE: 2 из 2 загрузок /tests/bank/aac86ed3-… — console.error из RouteFailure (scope tests/bank), на экране ошибки нет, 42 вопроса и все fetch 200. Вероятно: page.tsx:50 if (error || !test) срабатывает до первой загрузки (loading ещё false, test null) → RouteFailure с {code:'NOT_FOUND'} логирует. Проверить useTestBank (начальный loading) и порядок условий; починить минимально. 25.12 волна 45 pack-327 21e1f5d1: useTestBank отдаёт ready (load !== null) и error с учётом requestError; page.tsx держит «Загрузка банка…» пока !ready && !error — RouteFailure не монтируется до первого ответа; тест bank-false-error.test.tsx 5 кейсов (первая загрузка без console.error, 404/401/403/0 test — как раньше); vitest 9/9 (с route-failure), tsc 0"
   }
  ]
 }
