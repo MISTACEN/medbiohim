@@ -297,15 +297,20 @@ teacher.get("/students/:id/test/:testId/answers", requireAuth, async (c) => {
     const questionIds = [...new Set(allRows.map((row) => String(row.question_id)))];
     const { data: questions, error: questionsError } = await service
       .from("questions")
-      .select("id,text,answer")
+      .select("id,text,answer,archived_at")
       .in("id", questionIds as string[])
       .limit(1000);
     if (questionsError) throw questionsError;
-    const questionTexts = new Map<string, { text: string; etalon: string }>();
+    const questionTexts = new Map<string, { text: string; etalon: string; archived: boolean }>();
     for (const question of questions || []) {
+      // Архивный вопрос: формулировка и эталон устарели — не отдаём их
+      // (конвенция pack-321: текст недоступен, эталона нет); признак
+      // архивности уходит в строку разбора.
+      const archived = Boolean((question as any).archived_at);
       questionTexts.set(String(question.id), {
-        text: String((question as any).text || "").slice(0, 500),
-        etalon: String((question as any).answer || "").slice(0, 500),
+        text: archived ? "" : String((question as any).text || "").slice(0, 500),
+        etalon: archived ? "" : String((question as any).answer || "").slice(0, 500),
+        archived,
       });
     }
     const seen = new Set<string>();
@@ -318,6 +323,7 @@ teacher.get("/students/:id/test/:testId/answers", requireAuth, async (c) => {
       const item: Record<string, unknown> = {
         question_id: key,
         text: meta?.text || "—",
+        archived: Boolean(meta?.archived),
         student_answer: detailLevel >= 2 ? String(row.answer_text || "").slice(0, 1000) : null,
         is_correct: row.is_correct,
         score: row.score ?? null,

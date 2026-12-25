@@ -61,6 +61,10 @@ function shapeAnswer(
   user: any,
   testTitle: string | null,
 ) {
+  // Архивный вопрос: формулировка и эталон устарели — преподавателю их не
+  // отдаём (конвенция pack-321: текста нет, эталона нет). Строка очереди
+  // остаётся, чтобы преподаватель видел и мог оценить ответ студента.
+  const archived = Boolean(question?.archived_at);
   return {
     kind,
     id: String(row.id),
@@ -69,8 +73,9 @@ function shapeAnswer(
     test_id: String(row.test_id ?? row.attempt?.test_id ?? ""),
     test_title: testTitle,
     question_id: String(row.question_id),
-    question_text: question ? String(question.text || "").slice(0, 500) : "—",
-    etalon: question ? String(question.answer || "").slice(0, 500) || null : null,
+    question_text: question ? (archived ? "—" : String(question.text || "").slice(0, 500)) : "—",
+    etalon: question && !archived ? String(question.answer || "").slice(0, 500) || null : null,
+    archived,
     student_answer: String(row.answer_text || "").slice(0, 2000),
     grading_status: row.grading_status || null,
     grading_feedback: row.grading_feedback || null,
@@ -148,7 +153,7 @@ review.get("/review/open-answers", requireAuth, async (c) => {
     const questionIds = [...new Set(inScope.map((item) => String(item.row.question_id)))];
     const userIds = [...new Set(inScope.map((item) => item.userId))];
     const [questionsRes, peopleRes] = await Promise.all([
-      service.from("questions").select("id,text,answer").in("id", questionIds as string[]).limit(1000),
+      service.from("questions").select("id,text,answer,archived_at").in("id", questionIds as string[]).limit(1000),
       service.from("users").select("id,full_name,display_name,email").in("id", userIds as string[]).limit(1000),
     ]);
     if (questionsRes.error) throw questionsRes.error;
