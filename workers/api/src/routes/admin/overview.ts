@@ -25,7 +25,7 @@ export function registerOverview(admin: AdminApp) {
         // Архивные тесты и вопросы в счётчики сводки не входят: плитки
         // «Тесты»/«Вопросы» — размер живого банка (pack-315).
         db.from("tests").select("id", { count: "exact", head: true }).is("archived_at", null),
-        db.from("questions").select("id", { count: "exact", head: true }).is("archived_at", null),
+        db.from("questions").select("id", { count: "exact", head: true }).is("archived_at", null).eq("is_published", true),
         db.from("schedule_entries").select("id", { count: "exact", head: true }),
         db.from("site_content").select("key,payload").eq("key", "site").maybeSingle(),
         db.from("site_content").select("payload").eq("key", "announcements").maybeSingle()
@@ -99,11 +99,17 @@ async function readAll(
       if (tests.error || questions.error || links.error || exam.error) return error(c, rid, 503, "VALIDATION_FAILED", "Не удалось проверить данные");
       const testIds = new Set((tests.data || []).map((x: any) => String(x.id)));
       const questionIds = new Set((questions.data || []).map((x: any) => String(x.id)));
+      // pack-335: связь с черновиком (или архивом) не делает тест «с вопросами» —
+      // counts[tid] считается только по живым вопросам, поэтому опубликованный
+      // тест, у которого все вопросы черновые, попадает в published_test_without_questions.
+      const liveQuestionIds = new Set(
+        (questions.data || []).filter((x: any) => x.is_published === true && x.archived_at == null).map((x: any) => String(x.id)),
+      );
       const counts: Record<string, number> = {};
       const issues: any[] = [];
       for (const link of links.data || []) {
         const tid = String((link as any).test_id), qid = String((link as any).question_id);
-        counts[tid] = (counts[tid] || 0) + 1;
+        if (liveQuestionIds.has(qid)) counts[tid] = (counts[tid] || 0) + 1;
         if (!testIds.has(tid)) issues.push({ type: "orphan_test_link", test_id: tid, question_id: qid });
         if (!questionIds.has(qid)) issues.push({ type: "orphan_question_link", test_id: tid, question_id: qid });
       }

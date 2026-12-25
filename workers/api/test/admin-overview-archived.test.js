@@ -122,11 +122,11 @@ function setup() {
       { id: "t3", archived_at: "2026-11-20T00:00:00.000Z" },
     ],
     questions: [
-      { id: "q1", archived_at: null },
-      { id: "q2", archived_at: null },
-      { id: "q3", archived_at: null },
-      { id: "q4", archived_at: "2026-11-21T00:00:00.000Z" },
-      { id: "q5", archived_at: "2026-11-22T00:00:00.000Z" },
+      { id: "q1", archived_at: null, is_published: true },
+      { id: "q2", archived_at: null, is_published: true },
+      { id: "q3", archived_at: null, is_published: true },
+      { id: "q4", archived_at: "2026-11-21T00:00:00.000Z", is_published: true },
+      { id: "q5", archived_at: "2026-11-22T00:00:00.000Z", is_published: true },
     ],
     schedule_entries: [{ id: "se1" }, { id: "se2" }, { id: "se3" }, { id: "se4" }],
     site_content: [
@@ -194,7 +194,8 @@ test("GET /admin/overview: счётчики tests и questions не включа
   assert.deepEqual(testsQuery.filters, ["archived_at is null"]);
   const questionsQuery = state.queries.find((q) => q.table === "questions" && q.head);
   assert.ok(questionsQuery, "COUNT по questions был");
-  assert.deepEqual(questionsQuery.filters, ["archived_at is null"]);
+  // pack-335: к фильтру архива добавлен отсев черновиков — плитка «Вопросы» считает только живые.
+  assert.deepEqual(questionsQuery.filters, ["archived_at is null", "is_published eq true"]);
 });
 
 test("GET /admin/overview: не-админу сводка не показывается (403)", async () => {
