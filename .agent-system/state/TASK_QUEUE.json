@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 46: pack-328 DONE, pack-330 DONE (CI-возврат), pack-329 QA-BANK-LIVE-3 в работе",
+ "updated": "2026-12-25 волна 46 завершена: pack-328, pack-329, pack-330 DONE; READY 0",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -4831,7 +4831,7 @@
    "title": "Живая QA прода после pack-325/326/327: /tests/bank/<id> без ложного console.error, 404-экран, каталог, поиск",
    "kind": "qa",
    "priority": "P3",
-   "status": "IN_PROGRESS",
+   "status": "DONE",
    "owner": "pack-329",
    "files": [
     "docs/QA-BANK-LIVE-2026-12-25.md"
@@ -4843,7 +4843,7 @@
    ],
    "source": "wave45 pack-327 / wave46",
    "attempts": 0,
-   "notes": "ждёт деплоя 21e1f5d1 (Vercel frontend) + 521275de/bdf8129b (CF worker)."
+   "notes": "ждёт деплоя 21e1f5d1 (Vercel frontend) + 521275de/bdf8129b (CF worker). | 25.12 волна 46 pack-329: живая QA (browser_vault, сборка X-Medbiohim-Build e3afd542) — банк aac86ed3 ×2: 6 запросов все 200, console.error 0 (до фикса 2/2), h1 «Архив заданий · Занятие 4…», 42 вопроса; /tests/bank/00000000-… → «Материал не найден» + ровно 1 запись NOT_FOUND; каталог total 248 / duplicate_of 29 / видимых 219 / дубль-групп 0; поиск q=почки&type=questions 200 total 12; смоук /,/tests,/tests/bank ok 0 ошибок; следов нет (10 попыток, последняя 23.12). Отчёт docs/QA-BANK-LIVE-2026-12-25.md; наблюдение: GET /tests?limit=500 ≈8,1 с (холодный кэш Upstash)"
   },
   {
    "id": "CI-STUDY1-GATES",
