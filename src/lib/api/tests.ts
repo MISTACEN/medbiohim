@@ -3,6 +3,7 @@
  * (TECH-AUDIT-PLAN-2026-10-27 §6, D5).
  */
 import { api } from "./client";
+import type { ApiRequestInit } from "./client";
 import { apiCached } from "./cache";
 import { filterSafe, isTestItem } from "@/lib/guards";
 import { endpoints } from "../endpoints";
@@ -28,6 +29,14 @@ export async function listTests(subjectId?: string, groupId?: string, subjectSlu
 /** Потолок `limit` и предохранитель обхода каталога (CATALOG-SHOW-ALL). */
 const TESTS_PAGE_LIMIT = 500;
 const TESTS_MAX_PAGES = 10;
+/**
+ * Таймаут каталога. Общий GET-таймаут `client.ts:139` — 12 с, а холодный
+ * изолят Worker собирает снимок каталога 9–13 с: сразу после деплоя первый
+ * заход на `/tests` обрывался ошибкой «Сервер отвечает слишком долго» и
+ * требовал «Повторить» (живая QA 26.12.2026, сборка `7b3b3ee8`). Для каталога
+ * даём 30 с; остальные GET остаются на 12 с.
+ */
+const TESTS_CATALOG_TIMEOUT_MS = 30_000;
 
 /**
  * Весь каталог тестов, а не первая страница API (CATALOG-SHOW-ALL).
@@ -52,11 +61,16 @@ export async function listTestsAll(
   const items: unknown[] = [];
   let first: ApiSuccess<TestListData> | null = null;
   let offset = 0;
+  // Каталог — единственный GET, которому мало 12 с (см. TESTS_CATALOG_TIMEOUT_MS).
+  const callOptions: ApiRequestInit = {
+    ...(options as ApiRequestInit),
+    timeoutMs: (options as ApiRequestInit).timeoutMs ?? TESTS_CATALOG_TIMEOUT_MS,
+  };
   for (let pageNo = 0; pageNo < TESTS_MAX_PAGES; pageNo += 1) {
     const q = buildTestsQuery(subjectId, groupId, subjectSlug, course, semester);
     q.set("limit", String(TESTS_PAGE_LIMIT));
     if (offset > 0) q.set("offset", String(offset));
-    const r = await apiCached<TestListData>(endpoints.tests.list(q.toString()), options);
+    const r = await apiCached<TestListData>(endpoints.tests.list(q.toString()), callOptions);
     if (!r?.ok || !r.data) return r;
     if (!first) first = r;
     const pageItems = Array.isArray(r.data.items) ? r.data.items : [];

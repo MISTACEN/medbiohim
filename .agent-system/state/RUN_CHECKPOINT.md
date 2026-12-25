@@ -23,6 +23,12 @@
 - **Гейты:** `cd workers/api && npm run check` → tsc 0, **1602/1602**; `node --test test/assignment-gate-visible.test.js test/test-assignment-gate.test.js` 15/15; корень `architecture-fitness` + `endpoints-registry` 10/10.
 - Дефект 1 (холодный `/tests` дольше клиентского таймаута 12 с) закрыт коммитами 25–26.12 (`3d3c252f` RPC-снимок, `0f467092` общий Upstash-кэш): замеры каталога 0,84–1,7 с, 503 нет.
 
+### Добор 04:05 — pack-354 CATALOG-COLD-TIMEOUT (координатор)
+- После деплоя `7b3b3ee8` первый (холодный) заход на `/tests` снова показал «Не удалось загрузить меню тестов / Сервер отвечает слишком долго»; «Повторить» → 219 видимых, замеры 0,8–1,1 с. Причина та же, что в отчёте 7df63abc: холодный снимок каталога 9–13 с > общего GET-таймаута 12 с (`src/lib/api/client.ts:139`), который `listTestsAll` не переопределял.
+- **Исправлено:** `src/lib/api/tests.ts` — `TESTS_CATALOG_TIMEOUT_MS = 30_000`, `listTestsAll` передаёт в `apiCached` `callOptions` с `timeoutMs` (явный `timeoutMs` вызывающего сохраняется); остальные GET остаются 12 с.
+- **Тесты:** `tests-hub-all-pages.test.tsx` +2 кейса (30 000 по умолчанию, 45 000 от вызывающего) → 6/6; `tests-hub-error`, `tests-hub-chips`, `subject-loaders-all-pages` 6/6; `npx tsc --noEmit` exit 0.
+- Заголовок `x-mbh-catalog-ms` так и не виден снаружи (прокси не пробрасывает) — наблюдение.
+
 ### Очередь после волны 49
 DONE **331**, READY **0**, BLOCKED **18**, IN_PROGRESS 1 (У-022b — зонтичная, остатки требуют источника кафедры), BACKLOG 1 (У-636 — решение владельца). Все READY закрыты.
 

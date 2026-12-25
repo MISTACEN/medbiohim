@@ -99,6 +99,24 @@ describe("CATALOG-SHOW-ALL: listTestsAll листает страницы", () =>
     expect(cache.apiCached).toHaveBeenCalledTimes(2);
   });
 
+  it("таймаут каталога — 30 с, а не общий GET-таймаут 12 с (холодный изолят, QA 26.12)", async () => {
+    cache.apiCached.mockImplementation(async () => page([row("t1", "Первый")], { has_more: false }));
+
+    await listTestsAll();
+
+    const [, opts] = cache.apiCached.mock.calls[0];
+    expect((opts as { timeoutMs?: number }).timeoutMs).toBe(30000);
+  });
+
+  it("явный timeoutMs вызывающего не перетирается", async () => {
+    cache.apiCached.mockImplementation(async () => page([row("t1", "Первый")], { has_more: false }));
+
+    await listTestsAll(undefined, undefined, undefined, undefined, undefined, { timeoutMs: 45000 } as RequestInit);
+
+    const [, opts] = cache.apiCached.mock.calls[0];
+    expect((opts as { timeoutMs?: number }).timeoutMs).toBe(45000);
+  });
+
   it("предохранитель: не больше 10 страниц, даже если сервер всегда говорит has_more", async () => {
     cache.apiCached.mockImplementation(async () => page([row("x", "Тест")], { has_more: true }));
 

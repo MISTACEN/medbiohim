@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26 волна 49: pack-350 CATALOG-ALL-SUBJECTS DONE (a0988088, 25.12 17:11: listTestsAll в subject-loaders.ts и useTopicPage.ts, тест subject-loaders-all-pages); pack-351 RETEST-RPC-DRAFTS DONE (dd2f97a5: миграция 20261225draft_retest_rpc_draft_guard.sql применена в прод-БД; проверка координатора 26.12: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER); pack-352 QA-WAVE48B-LIVE DONE (docs/QA-WAVE48B-LIVE-2026-12-25.md: прод 0f467092, каталог 248/29/219/0, экран «Все предметы · 219», замер 842–2431 мс, банки 42=42 и 73=73, /study и / 0 ошибок, следов нет); Freebuff-коммиты 25–26.12 (3d3c252f..0f467092): RPC-снапшот каталога, общий Upstash-кэш, окно тем зачёта; CATALOG-TESTS-RPC-1 DONE; + pack-353 ASSIGN-GATE-ERRORS DONE (координатор 26.12: assignment-gate.ts ошибки чтений не глотаются, 503 вместо молчаливой потери назначенного теста; тест 4 кейса, workers check 1602/1602); отчёты QA-WAVE48B-LIVE (0f467092) и -7df63abc разведены",
+ "updated": "2026-12-26 волна 49: pack-350 CATALOG-ALL-SUBJECTS DONE (a0988088, 25.12 17:11: listTestsAll в subject-loaders.ts и useTopicPage.ts, тест subject-loaders-all-pages); pack-351 RETEST-RPC-DRAFTS DONE (dd2f97a5: миграция 20261225draft_retest_rpc_draft_guard.sql применена в прод-БД; проверка координатора 26.12: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER); pack-352 QA-WAVE48B-LIVE DONE (docs/QA-WAVE48B-LIVE-2026-12-25.md: прод 0f467092, каталог 248/29/219/0, экран «Все предметы · 219», замер 842–2431 мс, банки 42=42 и 73=73, /study и / 0 ошибок, следов нет); Freebuff-коммиты 25–26.12 (3d3c252f..0f467092): RPC-снапшот каталога, общий Upstash-кэш, окно тем зачёта; CATALOG-TESTS-RPC-1 DONE; + pack-353 ASSIGN-GATE-ERRORS DONE (координатор 26.12: assignment-gate.ts ошибки чтений не глотаются, 503 вместо молчаливой потери назначенного теста; тест 4 кейса, workers check 1602/1602); отчёты QA-WAVE48B-LIVE (0f467092) и -7df63abc разведены; + pack-354 CATALOG-COLD-TIMEOUT DONE (listTestsAll timeoutMs 30 с; холодный /tests после деплоя больше не должен падать на 12 с)",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -5328,6 +5328,22 @@
    "source": "QA-WAVE48B-LIVE 7df63abc (pack-352-child) 25.12",
    "attempts": 1,
    "notes": "pack-353 (координатор 26.12): workers/api/src/routes/tests/assignment-gate.ts:135-150 — error из group_memberships и test_assignment_students бросается наверх (маршрут 01-catalog.ts:125-129 → 503 DB_UNAVAILABLE + [tests:catalog]); тест workers/api/test/assignment-gate-visible.test.js (4 кейса, RED на HEAD: 2 падения); workers/api npm run check 1602/1602, tsc 0; architecture-fitness+endpoints-registry 10/10. Первый дефект (холодный /tests > 12 с) закрыт RPC-снимком и общим Upstash-кэшем 0f467092 (замер 0,84–1,7 с)"
+  },
+  {
+   "id": "CATALOG-COLD-TIMEOUT",
+   "title": "Холодный /tests после деплоя рвётся по общему GET-таймауту 12 с (сборка снимка 9–13 с) — каталогу нужен свой таймаут",
+   "kind": "bug",
+   "priority": "P1",
+   "status": "DONE",
+   "owner": "pack-354",
+   "files": [
+    "src/lib/api/tests.ts"
+   ],
+   "contract": "",
+   "checks": [],
+   "source": "живая QA 26.12 (сборка 7b3b3ee8) — «Не удалось загрузить меню тестов / Сервер отвечает слишком долго» на первом заходе",
+   "attempts": 1,
+   "notes": "pack-354 (координатор 26.12): src/lib/api/tests.ts — TESTS_CATALOG_TIMEOUT_MS = 30000, listTestsAll передаёт callOptions с timeoutMs (явный timeoutMs вызывающего сохраняется), остальные GET по-прежнему 12 с (client.ts:139); тесты tests-hub-all-pages +2 кейса (6/6); tsc 0. Воспроизведено на проде: сразу после деплоя 7b3b3ee8 /tests показал «Не удалось загрузить меню тестов / Сервер отвечает слишком долго», после «Повторить» — 219 и 0,8–1,1 с; до фикса холодный снимок 9–13 с > 12 с"
   }
  ]
 }
