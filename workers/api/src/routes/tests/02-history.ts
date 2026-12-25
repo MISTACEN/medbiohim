@@ -131,6 +131,43 @@ tests.get("/assignments", requireAuth, async (c) => {
       }
     }
     const data = [...byId.values()];
+    // Живой счёт вопросов: колонка test_assignments.question_count не
+    // пересчитывается при правке состава теста (замер 25.12.2026 по прод-БД:
+    // у единственного назначения question_count = null при 27 живых связях —
+    // студент видел пустое число). Считаем связи test_questions с вопросами,
+    // которые реально попадают в прохождение: is_published = true и
+    // archived_at is null — тот же приём, что в routes/teacher/tests.ts.
+    // Чанки по 20 тестов и страницы по 1000 строк: PostgREST отдаёт не больше
+    // 1000 строк за запрос, иначе хвост связей молча теряется.
+    // Ошибка счётчика не должна ронять список назначений: тогда тихо отдаём
+    // значение колонки.
+    const liveCounts = new Map<string, number>();
+    try {
+      const countTestIds = [...new Set((data || []).map((row: any) => String(row.test_id || "")).filter(Boolean))];
+      const COUNT_CHUNK = 20;
+      for (let i = 0; i < countTestIds.length; i += COUNT_CHUNK) {
+        const chunk = countTestIds.slice(i, i + COUNT_CHUNK);
+        let from = 0;
+        for (;;) {
+          const { data: links, error: linksError } = await db.from("test_questions")
+            .select("test_id,questions!inner(id,is_published,archived_at)")
+            .in("test_id", chunk)
+            .eq("questions.is_published", true)
+            .is("questions.archived_at", null)
+            .range(from, from + 999);
+          if (linksError) throw linksError;
+          for (const link of (links || []) as any[]) {
+            const key = String(link?.test_id || "");
+            if (key) liveCounts.set(key, (liveCounts.get(key) || 0) + 1);
+          }
+          if (!links || links.length < 1000) break;
+          from += 1000;
+        }
+      }
+    } catch (countError) {
+      console.error("[tests:assignments:question-count]", countError);
+      liveCounts.clear();
+    }
     // Имена преподавателей вторым запросом: embed users неоднозначен
     // (created_by + вторая FK) и валил весь список с PGRST201.
     const teacherIds = [...new Set((data || []).map((row: any) => String(row.tests?.created_by || (Array.isArray(row.tests) ? row.tests[0]?.created_by : null) || "")).filter(Boolean))];
@@ -140,6 +177,7 @@ tests.get("/assignments", requireAuth, async (c) => {
     const teacherNames = new Map((teachers || []).map((t: any) => [String(t.id), String(t.display_name || t.full_name || "Преподаватель")]));
     const items = (data || []).map((row: any) => {
       const test = Array.isArray(row.tests) ? row.tests[0] : row.tests;
+      const liveCount = liveCounts.get(String(row.test_id || "")) || 0;
       return {
         id: row.id,
         test_id: row.test_id,
@@ -149,7 +187,9 @@ tests.get("/assignments", requireAuth, async (c) => {
         due_at: row.due_at,
         time_limit_sec: row.time_limit_sec,
         max_attempts: row.max_attempts,
-        question_count: row.question_count,
+        // Живой счёт авторитетнее колонки; если связей нет или счётчик упал —
+        // значение колонки как есть (null остаётся null, а не превращается в 0).
+        question_count: liveCount > 0 ? liveCount : (row.question_count ?? null),
         instructions: row.instructions,
         teacher_name: teacherNames.get(String(test?.created_by || "")) || null,
         created_at: row.created_at,
