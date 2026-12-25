@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 волна 48b интегрирована (pack-344..349 DONE, 6 коммитов; push 7df63abc); READY 3: CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE; OS-AUTOMATION-2 DONE (25.12, Freebuff): automation_rules применена, UI /automation; OS-HOME-LAUNCHER-1 DONE (25.12, Freebuff): зоны «Недавнее» и «Состояние платформы»; CATALOG-TESTS-RPC-1 DONE (25.12, Freebuff): GET /api/v1/tests через RPC-снапшот, smoke зелёный",
+ "updated": "2026-12-26 волна 49: pack-350 CATALOG-ALL-SUBJECTS DONE (a0988088, 25.12 17:11: listTestsAll в subject-loaders.ts и useTopicPage.ts, тест subject-loaders-all-pages); pack-351 RETEST-RPC-DRAFTS DONE (dd2f97a5: миграция 20261225draft_retest_rpc_draft_guard.sql применена в прод-БД; проверка координатора 26.12: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER); pack-352 QA-WAVE48B-LIVE DONE (docs/QA-WAVE48B-LIVE-2026-12-25.md: прод 0f467092, каталог 248/29/219/0, экран «Все предметы · 219», замер 842–2431 мс, банки 42=42 и 73=73, /study и / 0 ошибок, следов нет); Freebuff-коммиты 25–26.12 (3d3c252f..0f467092): RPC-снапшот каталога, общий Upstash-кэш, окно тем зачёта; CATALOG-TESTS-RPC-1 DONE",
  "campaign": "wave1-2",
  "statuses": [
   "BACKLOG",
@@ -5189,8 +5189,8 @@
    "title": "subject-loaders.ts:120 и useTopicPage.ts:91-92 зовут listTests (первая страница 200) — перевести на listTestsAll",
    "kind": "bug",
    "priority": "P3",
-   "status": "READY",
-   "owner": "",
+   "status": "DONE",
+   "owner": "pack-350",
    "files": [
     "src/components/subjects/subject-loaders.ts",
     "src/components/subjects/lesson/useTopicPage.ts"
@@ -5198,40 +5198,40 @@
    "contract": "",
    "checks": [],
    "source": "pack-345 остаток 25.12",
-   "attempts": 0,
-   "notes": ""
+   "attempts": 1,
+   "notes": "pack-350 a0988088 (25.12 17:11, влито до старта волны 49): subject-loaders.ts и useTopicPage.ts на listTestsAll; тест subject-loaders-all-pages тест 116 строк; координатор 26.12 проверил: HEAD/прод 0f467092, на проде каталог /tests «Все предметы · 219» (было 171), /tests вкладка предмета живая; повторный запуск ребёнка 26.12 попытался откатить правку — правка восстановлена из HEAD, коммит не потребовался"
   },
   {
    "id": "RETEST-RPC-DRAFTS",
    "title": "RPC medbiohim_start_retest_attempt копирует weak-вопросы из снимка без is_published/archived_at — additive-миграция",
    "kind": "bug",
    "priority": "P2",
-   "status": "READY",
-   "owner": "",
+   "status": "DONE",
+   "owner": "pack-351",
    "files": [
     "database/migrations/20261205120000_test_retest.sql"
    ],
    "contract": "",
    "checks": [],
    "source": "DRAFT-READS-AUDIT §3 / pack-347 25.12",
-   "attempts": 0,
-   "notes": "нужна новая additive-миграция (create or replace function) с EXISTS-фильтром по questions.is_published/archived_at; черновик + guard, не применять"
+   "attempts": 1,
+   "notes": "pack-351 dd2f97a5: database/migrations/20261225draft_retest_rpc_draft_guard.sql (471 строка, pglast 7 операторов, основа — b109 self_check) НЕ просто черновик — применена координатором 25.12 ~17:05; проверка координатора 26.12 по прод-БД: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER (len 7246); отчёт docs/RETEST-RPC-DRAFT-GUARD-2026-12-25.md уточнён fb45d4c9"
   },
   {
    "id": "QA-WAVE48B-LIVE",
    "title": "Живая QA прода после деплоя 7df63abc: каталог показывает 219 видимых (не 171), карточка=банк, консоль 0",
    "kind": "qa",
    "priority": "P2",
-   "status": "READY",
-   "owner": "",
+   "status": "DONE",
+   "owner": "pack-352",
    "files": [
     "docs/QA-WAVE48B-LIVE-2026-12-25.md"
    ],
    "contract": "",
    "checks": [],
    "source": "pack-345 + координатор 25.12",
-   "attempts": 0,
-   "notes": ""
+   "attempts": 1,
+   "notes": "pack-352: docs/QA-WAVE48B-LIVE-2026-12-25.md — прод 0f467092 (CI зелёный), API каталога 248/29/219/0 черновиков, экран /tests «Все предметы · 219» (сумма по предметам 219), замеры 2431/1229/1017/1414/924 и 1698/1043/842/895/842 мс, 503 нет; банки aac86ed3 42=42, 3099bcdb 73=73; /tests 14 запросов 200, console.error 0; /study 23 запроса 200, 0 ошибок; / 17 запросов 200; my/attempts total 10 (следов нет); наблюдение: x-mbh-catalog-ms не пробрасывается прокси Next"
   },
   {
    "id": "OS-AUTOMATION-2",

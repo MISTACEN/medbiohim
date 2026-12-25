@@ -1,3 +1,30 @@
+# RUN_CHECKPOINT — 2026-12-26 02:50 (Full Development Mode, цикл 02:04 → 02:50, волна 49)
+
+## Итог цикла (координатор)
+
+Очередь на старте: DONE 328, READY 3 (CATALOG-ALL-SUBJECTS, RETEST-RPC-DRAFTS, QA-WAVE48B-LIVE), BLOCKED 18, IN_PROGRESS 1 (У-022b), BACKLOG 1 (У-636). HEAD `0f467092` (26.12 00:13, Freebuff: RPC-снимок каталога + общий Upstash-кэш + окно тем зачёта), CI на нём зелёный (code checks, smoke, Deploy API, Deploy Frontend, Package), прод-сборка = `0f467092a9ad…` (Vercel), Layero — `local`.
+
+### Что оказалось уже сделанным до старта волны
+- **pack-350 CATALOG-ALL-SUBJECTS** — коммит `a0988088` (25.12 17:11): `subject-loaders.ts` и `useTopicPage.ts` на `listTestsAll`, тест `subject-loaders-all-pages.test.tsx` (116 строк). Ребёнок волны 49 попытался ПЕРЕВЕРНУТЬ правку (listTestsAll → listTests) и упал на 429; координатор восстановил оба файла из HEAD (`git show HEAD:…`), `git diff` пуст — коммит не потребовался.
+- **pack-351 RETEST-RPC-DRAFTS** — коммит `dd2f97a5` (25.12 17:11): `database/migrations/20261225draft_retest_rpc_draft_guard.sql` (471 строка, pglast 7 операторов, основа — b109 self_check) **и миграция применена в прод-БД** ~17:05. Ребёнок волны 49 (tokenrouter2) только уточнил отчёт `docs/RETEST-RPC-DRAFT-GUARD-2026-12-25.md` (82→80 строк) — влито `fb45d4c9`.
+- **Проверка координатора по прод-БД (26.12 02:40, pg):** `pg_get_functiondef('public.medbiohim_start_retest_attempt')` → `has_draft_guard: true` (`qx.is_published = true`), `has_archived_check: true`, `has_b109_self_check: true`, `has_security_definer: true`, len 7246. В `in_progress` попытках 6 штук (27/30/59/53/27+… вопросов в снимке), по всем снимкам 196 вопросов: живых 162, скрытых 34 (снимки заморожены — ожидаемо). `tests` 254 / опубл. 248.
+
+### Влито
+- `fb45d4c9` — уточнение отчёта pack-351 (миграция применена, сверка с b109, pglast 7).
+- **pack-352 QA-WAVE48B-LIVE** — `docs/QA-WAVE48B-LIVE-2026-12-25.md` (выполнено координатором в браузере, т. к. tokenrouter 429 ×2 аккаунта, munito-glm — дневной лимит): прод `0f467092`, каталог API `total 248 / items 248 / duplicate_of 29 / видимых 219 / черновиков 0`; экран `/tests` — «Все предметы · **219**» (сумма по предметам 219; было 171), 14 запросов 200, console.error 0; замеры `?limit=500&offset=0`: серия 1 — 2431/1229/1017/1414/924 мс, серия 2 — 1698/1043/842/895/842 мс (min 842, median 895, max 1698), 503 нет; банки: `aac86ed3` 42 = 42, `3099bcdb` 73 = 73, 6 запросов 200, console.error 0; `/study` 23 запроса 200, 0 ошибок, без error boundary; `/` 17 запросов 200; `my/attempts` total 10 (следов нет). Наблюдение: `x-mbh-catalog-ms` / `x-mbh-catalog-source` (коммит `1a31f5e5`, `01-catalog.ts:86-87`) воркер ставит, но прокси Next (`src/app/api/v1/[...path]/route.ts`) их не пробрасывает (ни Vercel, ни Layero) — косметика, задача не заводилась.
+
+### Провайдеры (02:05–02:40 RTZ)
+- tokenrouter и tokenrouter2 — `HTTP 429` на каждом из 3 повторов у обоих детей (350, 352); munito-glm — «daily free limit… resets at 2026-12-26 00:00 UTC» (10:00 RTZ). tokenrouter2 довёл одного ребёнка (351, 13 вызовов). До 10:00 RTZ волны бессмысленны, кроме tokenrouter «через раз».
+
+### Очередь после волны 49
+DONE **331**, READY **0**, BLOCKED **18**, IN_PROGRESS 1 (У-022b — зонтичная, остатки требуют источника кафедры), BACKLOG 1 (У-636 — решение владельца). Все READY закрыты.
+
+### Что осталось
+- Новых READY нет. Единственная зацепка для следующей волны — проброс `x-mbh-catalog-ms`/`x-mbh-catalog-source` в прокси Next (мелкая правка, не заводилась).
+- BLOCKED для владельца без изменений (лист решений — `docs/OWNER-DECISIONS-2026-12-25.md`): ARCH-LINKS-APPLY (955 связей), DUP-LINKS-APPLY (3), CATALOG-LEGACY-ARCHIVE (23 legacy-теста), SUBJ-NORMALIZE-IMPL / STAGE2, CHEM-BOOK-NEW-71-FIX (7 suspect), DRAFT-тексты (A 235 черновиков, D text_key 63), гистология-фото (C), У-608, У-117, У-614, У-078, У-079, BL-3, BL-5, У-039, У-023, У-035, У-001b, У-031b, У-636 (PDF, P0).
+
+---
+
 # RUN_CHECKPOINT — 2026-12-25 15:25 (Full Development Mode, цикл 13:48 → 15:25, волны 48а+48б)
 
 ## Итог цикла (координатор, волны 48а+48б)
