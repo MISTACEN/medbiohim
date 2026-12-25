@@ -5,7 +5,7 @@ import { createServiceClient } from "../../lib/supabase";
 import { gradeMatchAnswer, isMatchQuestionType } from "../../lib/match-grading";
 import { UUID, invalid, rpcResult } from "./shared";
 import { assignmentGate } from "./assignment-gate";
-import { applyAnswerStatusPolicy, normalizeAttemptMode, isStrictMode, allQuestionsWithoutAnswer, loadPublishedQuestionStatuses, NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE } from "./answer-status";
+import { applyAnswerStatusPolicy, normalizeAttemptMode, isStrictMode, allQuestionsWithoutAnswer, loadPublishedQuestionStatuses, loadHiddenQuestionIds, questionIsHidden, NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE } from "./answer-status";
 
 import type { TestsRouter } from "./types";
 import { attachQuestionCases } from "../../lib/cases";
@@ -278,7 +278,16 @@ tests.post("/attempts/:id/cards", requireAuth, async (c) => {
     }
     const seen = new Set<string>();
     const items: Array<{ front: string; back: string }> = [];
-    for (const question of selected) {
+    // DRAFT-LEAK-SNAPSHOT: в снимке попытки нет признаков публикации вопроса,
+    // поэтому черновик (`is_published = false`) и архив (`archived_at != null`)
+    // в карточки не пускаем по текущей строке `questions`. Если таблица
+    // недоступна — решает сам снимок, как и раньше.
+    const hiddenIds = await loadHiddenQuestionIds(readDb, selected.map((question: any) => String(question?.id || "")));
+    const visible = selected.filter((question: any) => {
+      const id = String(question?.id || "");
+      return hiddenIds ? !hiddenIds.has(id) : !questionIsHidden(question);
+    });
+    for (const question of visible) {
       const front = String(question?.text || "").trim().slice(0, 1000);
       if (!front || seen.has(front)) continue;
       const options = Array.isArray(question?.options) ? question.options : [];

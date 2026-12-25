@@ -85,6 +85,48 @@ export async function loadAnswerStatuses(db: any, ids: string[]): Promise<Map<st
 }
 
 /**
+ * DRAFT-LEAK-SNAPSHOT: вопрос скрыт от студента — черновик
+ * (`is_published = false`) или архив (`archived_at` заполнен).
+ *
+ * Снимок попытки (`test_attempts.question_snapshot`) хранит текст, варианты и
+ * эталон вопроса, но не его признаки публикации, поэтому источник правды —
+ * текущая строка `questions`.
+ */
+export function questionIsHidden(row: any): boolean {
+  return row?.is_published === false || row?.archived_at != null;
+}
+
+/**
+ * Пачка id черновых/архивных вопросов из `questions`. `null` — прочитать не
+ * удалось (таблица/колонка недоступна): тогда решает признак самого снимка
+ * (`questionIsHidden`), как и у `loadAnswerStatuses` запасной путь — снимок.
+ * Отдельная функция, а не расширение `loadAnswerStatuses`: у той значение
+ * карты — строка статуса, её читают `07-review.ts` и `applyAnswerStatusPolicy`.
+ */
+export async function loadHiddenQuestionIds(db: any, ids: string[]): Promise<Set<string> | null> {
+  const unique = Array.from(new Set(ids.filter(Boolean)));
+  const hidden = new Set<string>();
+  if (!unique.length) return hidden;
+  try {
+    for (let index = 0; index < unique.length; index += STATUS_CHUNK) {
+      const chunk = unique.slice(index, index + STATUS_CHUNK);
+      const { data, error } = await db.from("questions").select("id,is_published,archived_at").in("id", chunk);
+      if (error) {
+        console.warn("[tests:question-visibility]", error?.message ?? error);
+        return null;
+      }
+      for (const row of Array.isArray(data) ? data : []) {
+        if (row?.id && questionIsHidden(row)) hidden.add(String(row.id));
+      }
+    }
+    return hidden;
+  } catch (error) {
+    console.warn("[tests:question-visibility]", error);
+    return null;
+  }
+}
+
+/**
  * Применяет политику к списку вопросов попытки. Возвращает новый массив:
  * вопросы без эталона (`NO_ANSWER_STATUSES`) отброшены в `control`/`exam`
  * и помечены своим статусом в `solution`.

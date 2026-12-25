@@ -3,7 +3,7 @@ import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 import { UUID, invalid } from "./shared";
-import { NO_ANSWER_STATUSES, loadAnswerStatuses } from "./answer-status";
+import { NO_ANSWER_STATUSES, loadAnswerStatuses, loadHiddenQuestionIds, questionIsHidden } from "./answer-status";
 
 import type { TestsRouter } from "./types";
 
@@ -175,12 +175,20 @@ export async function buildRetestPayload(db: any, userId: string, attemptId: str
   // оценки, поэтому он не может быть «слабым»: в `total`, `before.correct` и
   // `weak` он не входит. Статус — из `questions` (источник правды), при
   // недоступности таблицы — из поля `answer_status` самого снимка.
-  const statuses = await loadAnswerStatuses(db, snapshot.map((question) => String(question?.id ?? "")));
+  const snapshotIds = snapshot.map((question) => String(question?.id ?? ""));
+  const statuses = await loadAnswerStatuses(db, snapshotIds);
+  // DRAFT-LEAK-SNAPSHOT: черновой (`is_published = false`) и архивный
+  // (`archived_at != null`) вопрос в снимке студенту не показываем — ни в
+  // `questions`, ни в счётчиках `total`/`before.correct`/`after`. Признак —
+  // из текущей строки `questions`; при недоступности таблицы решает сам снимок.
+  const hiddenIds = await loadHiddenQuestionIds(db, snapshotIds);
+  const hidden = (question: AnyRow) =>
+    hiddenIds ? hiddenIds.has(String(question?.id ?? "")) : questionIsHidden(question);
   const statusOf = (question: AnyRow) =>
     String(statuses?.get(String(question?.id ?? "")) ?? question?.answer_status ?? "").trim().toLowerCase();
   const gradable = snapshot
     .map((question, index) => ({ question, number: index + 1 }))
-    .filter(({ question }) => !NO_ANSWER_STATUSES.has(statusOf(question)));
+    .filter(({ question }) => !hidden(question) && !NO_ANSWER_STATUSES.has(statusOf(question)));
 
   const total = gradable.length;
   const beforeCorrect = gradable.reduce(
