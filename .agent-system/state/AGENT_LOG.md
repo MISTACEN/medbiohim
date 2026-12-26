@@ -338,3 +338,5 @@
 + 27.12 ~03:05 RTZ: MEDOS-SEC-002 DONE. 79a8d288 (service-клиенты 5 маршрутов + planner legacy-ports, тест 6, 1788/1788) → Deploy API success → миграция 20261226draft_sec002_questions_grants.sql применена COMMIT (auth эталоны f, safe 7818/861, anon f, svc t); прод /auth/me, /tests/curriculum-map, /exam-questions, /tickets, /admin/questions — 200. Queue DONE 404/BLOCKED 13/IN_PROGRESS 1 (RLS-HELPER-GRANTS).
 
 + 27.12 ~03:30 RTZ: MEDOS-RLS-HELPER-GRANTS DONE (wave65-B). 20261227draft_rls_helper_grants.sql применён COMMIT (5 политик: 3 → private.is_member_of_group/is_starosta_of_group без новых грантов, 2 workshop → authenticated; altered=5, dry rollback ok). Verify: публичные helper гранты f, private t, authenticated SELECT gjr 0 без 42501. Queue DONE 405 / BLOCKED 13 / IN_PROGRESS 0 — выполнимых задач нет.
+
++ 27.12 ~04:10 RTZ: e8ab37b5 chat.ts 406→400 (бюджет architecture-fitness; SEC-002 логика не менялась; fitness 9/9, worker tsc 0, 1788/1788); CI на e8ab37b5: code checks success, Deploy API success, smoke success, Package success. Queue DONE 405 / BLOCKED 13 / IN_PROGRESS 0.

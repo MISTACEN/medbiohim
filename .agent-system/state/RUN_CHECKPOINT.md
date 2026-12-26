@@ -166,6 +166,11 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Живой call-site:** `workers/api/src/routes/community/01-posts.ts:107` POST `/community/posts` (user-client insert) — теперь проходит; `staff/01-groups.ts` dbFor fallback — тоже.
 - **Очередь: DONE 405 / BLOCKED 13 / IN_PROGRESS 0** — выполнимых READY/BACKLOG нет (только DONE и BLOCKED владельца).
 
+### Финальная зачистка CI (27.12 ~04:10 RTZ)
+- `e8ab37b5`: `workers/api/src/routes/ai/chat.ts` **406→400** (архитектурный бюджет `test/architecture-fitness.test.mjs` — падал root Unit tests code checks на `79a8d288`); сжаты комментарии/пустые строки, логика SEC-002 не менялась. fitness+controller **9/9**, worker tsc 0, `npm test` **1788/1788**.
+- **CI на `e8ab37b5` (main): code checks success, Deploy MEDBIOHIM API to Cloudflare success, MEDBIOHIM smoke success, Package MEDBIOHIM source success.**
+- **Очередь: DONE 405 / BLOCKED 13 / IN_PROGRESS 0** — выполнимых READY/BACKLOG нет; только DONE и 13 BLOCKED владельца.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
