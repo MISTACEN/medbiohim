@@ -217,6 +217,48 @@ test("F9: обычная Error('boom') → 502 AI_UPSTREAM", async () => {
   assert.equal(body.error.code, "AI_UPSTREAM");
 });
 
+// --- REVIEW53: наружу не утекают внутренние коды/имена провайдеров ----------
+
+test("REVIEW53: no_provider_configured → 503 AI_NOT_CONFIGURED и нейтральный текст", async () => {
+  setup({ error: new Error("no_provider_configured") });
+  const { status, body } = await post();
+
+  assert.equal(status, 503);
+  assert.equal(body.error.code, "AI_NOT_CONFIGURED");
+  assert.equal(body.error.message, "Не настроен доступный AI-провайдер");
+  assert.equal(body.error.message.includes("no_provider_configured"), false);
+});
+
+test("REVIEW53: WorkersAiError TIMEOUT → 502 AI_UPSTREAM, код и англ. текст не утекают", async () => {
+  setup({ error: Object.assign(new Error("Workers AI timed out"), { name: "WorkersAiError", code: "TIMEOUT" }) });
+  const { status, body } = await post();
+
+  assert.equal(status, 502);
+  assert.equal(body.error.code, "AI_UPSTREAM", "внутренний код TIMEOUT наружу не уходит");
+  assert.equal(body.error.message, "AI-провайдеры временно недоступны");
+  assert.equal(/Workers|timed out|TIMEOUT/.test(body.error.message), false);
+});
+
+test("REVIEW53: имя провайдера (GigaChat) не попадает в message", async () => {
+  setup({ error: Object.assign(new Error("GigaChat временно недоступен"), { status: 502, code: "AI_UPSTREAM_UNAVAILABLE" }) });
+  const { status, body } = await post();
+
+  assert.equal(status, 502);
+  assert.equal(body.error.code, "AI_UPSTREAM_UNAVAILABLE");
+  assert.equal(body.error.message, "AI-провайдеры временно недоступны");
+  assert.equal(body.error.message.includes("GigaChat"), false);
+});
+
+test("REVIEW53: 429 AI_RATE_LIMIT — нейтральный текст про частоту запросов", async () => {
+  setup({ error: Object.assign(new Error("GigaChat ограничил частоту запросов"), { status: 429, code: "AI_RATE_LIMIT" }) });
+  const { status, body } = await post();
+
+  assert.equal(status, 429);
+  assert.equal(body.error.code, "AI_RATE_LIMIT");
+  assert.equal(body.error.message, "Слишком много запросов к ИИ — попробуйте чуть позже");
+  assert.equal(body.error.message.includes("GigaChat"), false);
+});
+
 // --- F11: subject_name не попадает в system-часть ---------------------------
 
 test("F11: враждебный subject_name не попадает в system-сообщение", async () => {

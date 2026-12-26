@@ -47,6 +47,30 @@ import {
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
+/**
+ * Ревизия wave55 (REVIEW53): F9 после pack-370 отдавал студенту дословный e.message
+ * и любой e.code (no_provider_configured, TIMEOUT/EMPTY_RESPONSE, «GigaChat временно
+ * недоступен», «Workers AI timed out»). Наружу — только публичные AI_*-коды и
+ * нейтральный русский текст; внутренние подробности остаются в console.error.
+ */
+const PUBLIC_ERROR_CODES = new Set([
+  "AI_NOT_CONFIGURED",
+  "AI_BILLING",
+  "AI_PROVIDER_UNAVAILABLE",
+  "AI_DATA_UNAVAILABLE",
+  "AI_RATE_LIMIT",
+  "AI_UPSTREAM_UNAVAILABLE",
+  "AI_UPSTREAM",
+  "AI_EMPTY_RESPONSE",
+]);
+const STUDENT_ERROR_MESSAGES: Record<string, string> = {
+  AI_NOT_CONFIGURED: "Не настроен доступный AI-провайдер",
+  AI_BILLING: "ИИ-помощник временно недоступен — попробуйте позже",
+  AI_PROVIDER_UNAVAILABLE: "Выбранный ИИ-провайдер временно недоступен",
+  AI_DATA_UNAVAILABLE: "ИИ-сервис временно недоступен",
+  AI_RATE_LIMIT: "Слишком много запросов к ИИ — попробуйте чуть позже",
+};
+
 /** site_content закрыт для студенческой роли — читаем и пишем сервисным ключом. */
 function store(c: any) {
   return createServiceClient(c.env) || c.get("supabase");
@@ -203,8 +227,13 @@ ai.post("/explain", requireAuth, async (c) => {
     const reportedStatus = Number((e as any)?.status);
     const status = reportedStatus === 429 || reportedStatus === 503 ? reportedStatus
       : reason === "no_provider_configured" || reason === "requested_provider_not_configured" ? 503 : 502;
-    const code = String((e as any)?.code || (status === 503 ? "AI_NOT_CONFIGURED" : "AI_UPSTREAM"));
-    const message = e instanceof Error ? e.message : status === 503 ? "Не настроен доступный AI-провайдер" : "AI-провайдеры временно недоступны";
+    // Наружу — только публичный код и нейтральный текст (см. PUBLIC_ERROR_CODES).
+    const rawCode = String((e as any)?.code || "");
+    const code = PUBLIC_ERROR_CODES.has(rawCode) ? rawCode : status === 503 ? "AI_NOT_CONFIGURED" : "AI_UPSTREAM";
+    const message = STUDENT_ERROR_MESSAGES[code]
+      || (status === 429 ? STUDENT_ERROR_MESSAGES.AI_RATE_LIMIT
+        : status === 503 ? "AI-объяснения временно недоступны" : "AI-провайдеры временно недоступны");
+    console.error("[ai:explain:generate]", rid, status, code, reason);
     return error(c, rid, status, code, message);
   }
   if (!text) return error(c, rid, 502, "AI_UPSTREAM", "Модель вернула пустой ответ");
