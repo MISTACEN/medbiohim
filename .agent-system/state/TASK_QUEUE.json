@@ -5881,6 +5881,230 @@
       "source": "wave53 26.12 (docs)",
       "attempts": 0,
       "notes": "Ждёт ответа владельца (F16/F17/F18); код не менялся."
+    },
+    {
+      "id": "W54-QA-WATCH",
+      "title": "Прод-QA наблюдатель (волна 54): проверка обоих хостов — smoke, статусы/время страниц, публичные GET API, консоль/скелетоны, сравнение Vercel/Layero; отчёт cache/scratch/delegation/wave54/qa-findings.md",
+      "kind": "QA",
+      "priority": "P2",
+      "status": "DONE",
+      "owner": "субагент додекабрябезлимит2 (deepseek)",
+      "files": [],
+      "contract": "",
+      "checks": [
+        "qa-findings.md 63 строки, 13 находок P1-P3; smoke + страницы + API + браузер 390×844 оба хоста"
+      ],
+      "source": "wave54 26.12",
+      "attempts": 0,
+      "notes": "Отчёт cache/scratch/delegation/wave54/qa-findings.md (делегирование deleg_b56dda3b). Главное: POST /api/v1/auth/login через прокси 502 UPSTREAM ~45 с (4/4) — корень: Supabase Auth 522 ~20 с (REST жив); /auth/worker 401 за 20–27 с; прочие находки: h1=0 на /tools,/practice,/homework; /trainers?tab=trainers vs tab=trainer; /subjects/chemistry 404; API 1.6–2.8 с; content-changelog 19.8КБ до 4 с; x-medbiohim-build: local / noindex на Layero."
+    },
+    {
+      "id": "W54-DESIGN-REDESIGN",
+      "title": "Дизайн-переделка главной (волна 54, Clinical clarity): аудит /, /tests, /study, /tutor → инкремент главной (src/app/page.tsx, src/components/home/**, globals.css), тесты/tsc зелёные; отчёт cache/scratch/delegation/wave54/design-report.md",
+      "kind": "design",
+      "priority": "P2",
+      "status": "DONE",
+      "owner": "субагент додекабрябезлимит2 (deepseek; первый заход на alt/munito упал 429)",
+      "files": [
+        "src/app/globals.css",
+        "src/app/page.tsx",
+        "src/components/home/ (DailyChemistryTask, DailyQuestion, HomeDashboard, HomeHero, HomeLauncherWidgets, HomeSignedOut, HomeStateBanner, HomeWidgets, NextLessonPrep, NextStepCard, QuickActionsWidget, TodaySummary)",
+        "src/components/tests/hub/ContinueCard.tsx"
+      ],
+      "contract": "",
+      "checks": [
+        "vitest src/components/home/__tests__ + 2: 8 файлов / 30 тестов passed (перепроверено координатором)",
+        "npx tsc --noEmit: 0",
+        "eslint src/app/page.tsx src/components/home: 0 errors (1 прежний warning)"
+      ],
+      "source": "wave54 26.12",
+      "attempts": 0,
+      "notes": "6c164f84: «Clinical clarity» — производные токены 6 тем (color-mix) + @layer components .cl-card/.cl-panel/.cl-sunk/.cl-btn*/.cl-link/.cl-eyebrow; главная max-w-6xl, nav-строка; 12 компонентов home на токены, тапы 44px, h3, состояния; ContinueCard. Отчёт cache/scratch/delegation/wave54/design-report.md; браузером не смотрели (визуальная проверка — отдельно)."
+    },
+    {
+      "id": "QA54-AUTH-UPSTREAM-MAP",
+      "title": "fix DONE 6ff5fbc8: Supabase Auth 522/5xx/сеть → 503 AUTH_UPSTREAM в /auth/login,/register,/refresh (был 401 «Неверный пароль»/400/401)",
+      "kind": "bugfix",
+      "priority": "P1",
+      "status": "DONE",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "workers/api/src/routes/auth/shared.ts",
+        "workers/api/src/routes/auth/01-session.ts",
+        "workers/api/test/auth-upstream-map.test.js"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "isAuthUpstreamFailure(status 5xx / явный 0 / AuthRetryableFetchError); тест 2/2; npm run check 1672/1672"
+    },
+    {
+      "id": "QA54-AUTH-FAST-FAIL",
+      "title": "Логин «висит» ~20 с (прокси рвёт 502 через ~45 с), когда GoTrue Supabase недоступен (522) — supabase-js ждёт без таймаута; нужен fetch с таймаутом ~8–10 с → быстрый 503",
+      "kind": "bugfix",
+      "priority": "P1",
+      "status": "READY",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "workers/api/src/routes/auth/shared.ts",
+        "workers/api/src/lib/supabase.ts",
+        "workers/api/test/auth-upstream-map.test.js"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Можно через global.fetch с AbortSignal.timeout (или options.global.fetch) в клиентах auth; проверить, что 401 неверного пароля не ломается."
+    },
+    {
+      "id": "QA54-H1-MISSING",
+      "title": "h1count=0 на /tools?tab=tutor (гость), /practice, /homework — страницы без <h1>",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "src/app/tools/**",
+        "src/app/practice/**",
+        "src/app/homework/** (найти по коду)"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Добавить h1/sr-only h1 как на главной (QA-09)."
+    },
+    {
+      "id": "QA54-TRAINERS-REDIRECT",
+      "title": "/trainers редиректит на /subjects/histology?tab=trainers, канонический параметр — ?tab=trainer",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "src/app/trainers/page.tsx"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Поправить целевой параметр на tab=trainer; проверить тесты редиректов."
+    },
+    {
+      "id": "QA54-SUBJ-CHEMISTRY-404",
+      "title": "/subjects/chemistry → «Страница не найдена», API /api/v1/subjects/chemistry → 404",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "src/lib/subject-routes (найти)",
+        "workers/api/src/routes/subjects*"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Старый slug chemistry: проверить алиасы/редиректы (в subjects есть chemistry_organic_physical/inorganic_chemistry)."
+    },
+    {
+      "id": "QA54-PROGRESS-SHELL",
+      "title": "/progress через 3 с показывает «Считаю готовность к зачёту…» (381 симв.) — скелетон/долгий запрос",
+      "kind": "investigate",
+      "priority": "P3",
+      "status": "BACKLOG",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "src/app/progress/**"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Замерить и оптимизировать/кэш; проверить, не из-за холодного старта."
+    },
+    {
+      "id": "QA54-SLOW-API",
+      "title": "API после входа отвечают 1.6–2.8 с (auth/me 2.5 с, settings/account 2.5 с, subjects 2.2 с, ai/providers 2.8 с)",
+      "kind": "investigate",
+      "priority": "P2",
+      "status": "BACKLOG",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "workers/api/src/**"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Замерить изнутри (логи/трейсинг), проверить холодный Redis/лишние запросы Supabase."
+    },
+    {
+      "id": "QA54-CHANGELOG-HEAVY",
+      "title": "GET /api/v1/content-changelog — 19.8 КБ, публичный, 0.8–1.2 с, разово 2.3–4.0 с — самый тяжёлый публичный ответ",
+      "kind": "bugfix",
+      "priority": "P2",
+      "status": "READY",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "workers/api/src/routes/*changelog*",
+        "src/app/changelog/**"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Сжать/пагинация/кэш (Cache-Control); проверить, что его тянет клиент."
+    },
+    {
+      "id": "QA54-SESSION-EXPIRY",
+      "title": "Сессия на проде истекает за минуты (Vercel, browser_vault): через ~50–60 с переходов запросы требуют переавторизации",
+      "kind": "investigate",
+      "priority": "P2",
+      "status": "BACKLOG",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "src/lib/session? / workers/api/src/routes/auth/**"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Понять, это срок access-токена Supabase или наш refresh; проверить куки mb_at/mb_rt."
+    },
+    {
+      "id": "QA54-LAYERO-HEADERS",
+      "title": "Layero отдаёт x-robots-tag: noindex,nofollow на все ответы и x-medbiohim-build: local (Vercel — cca5c637 = HEAD); контент страниц совпадает",
+      "kind": "investigate",
+      "priority": "P3",
+      "status": "BACKLOG",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "layero config / next.config"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Уточнить у владельца: noindex на зеркале — намеренно? build local — известное."
+    },
+    {
+      "id": "QA54-HEALTH-TIMEOUT",
+      "title": "Layero smoke: первый прогон /api/v1/health — AbortError 5014 мс (таймаут smoke), повторы 0.8–1.4 с; Vercel 2.1 с",
+      "kind": "investigate",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "owner": "координатор (wave54 QA)",
+      "files": [
+        "tools/ops/smoke.mjs",
+        "workers/api/src/routes/health*"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch 26.12",
+      "attempts": 0,
+      "notes": "Холодный старт воркера на Layero? Поднять таймаут/прогрев; проверить, повторится ли."
     }
   ]
 }
