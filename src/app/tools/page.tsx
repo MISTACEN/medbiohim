@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Bot, Calculator, Languages, Layers } from "lucide-react";
+import { Bot, Calculator, Languages, Layers, Lightbulb } from "lucide-react";
 import clsx from "clsx";
 
 import { SiteFocusProvider } from "@/components/site-focus/SiteFocus";
@@ -27,8 +27,9 @@ const tabLoading = () => (
 const CalculatorsView = dynamic(() => import("@/components/tools/CalculatorsView").then((m) => m.CalculatorsView), { ssr: false, loading: tabLoading });
 const TutorWorkspace = dynamic(() => import("@/components/tutor/TutorWorkspace").then((m) => m.TutorWorkspace), { ssr: false, loading: tabLoading });
 const OcclusionStudio = dynamic(() => import("@/components/tools/OcclusionStudio").then((m) => m.OcclusionStudio), { ssr: false, loading: tabLoading });
+const PublishedMnemonics = dynamic(() => import("@/components/tools/PublishedMnemonics").then((m) => m.PublishedMnemonics), { ssr: false, loading: tabLoading });
 
-type Tab = "calculators" | "tutor" | "languages" | "occlusion";
+type Tab = "calculators" | "tutor" | "languages" | "occlusion" | "mnemonics";
 
 /**
  * Старые адреса инструментов больше не открываются здесь: атлас — часть
@@ -45,10 +46,11 @@ const TABS: Array<{ id: Tab; label: string; icon: typeof Bot; hint: string }> = 
   { id: "tutor", label: "ИИ-тьютор", icon: Bot, hint: "чат с контекстом предметов" },
   { id: "languages", label: "Языки", icon: Languages, hint: "латынь: рецепты и термины, английский: топики" },
   { id: "occlusion", label: "Схемы и маски", icon: Layers, hint: "закрой подписи на схеме и проверь себя" },
+  { id: "mnemonics", label: "Мнемоники", icon: Lightbulb, hint: "проверенные способы запомнить" },
 ];
 
 function isValidTab(value: string | null): value is Tab {
-  return value === "calculators" || value === "tutor" || value === "languages" || value === "occlusion";
+  return value === "calculators" || value === "tutor" || value === "languages" || value === "occlusion" || value === "mnemonics";
 }
 
 function ToolsPageInner() {
@@ -106,6 +108,7 @@ function ToolsPageInner() {
 
         {tab === "calculators" ? <CalculatorsView /> : null}
         {tab === "occlusion" ? <OcclusionStudio /> : null}
+        {tab === "mnemonics" ? <PublishedMnemonics /> : null}
         {tab === "languages" ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <Link

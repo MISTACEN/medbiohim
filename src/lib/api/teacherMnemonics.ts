@@ -23,6 +23,11 @@ export function listTeacherMnemonics(options: RequestInit = {}): Promise<ApiResu
   return api<{ items: MnemonicProposalItem[] }>(endpoints.teacher.mnemonics(), options);
 }
 
+/** Проверенные (published) мнемоники — студентам; очередь целиком только teacher/admin. */
+export function listPublishedMnemonics(options: RequestInit = {}): Promise<ApiResult<{ items: MnemonicProposalItem[] }>> {
+  return api<{ items: MnemonicProposalItem[] }>(endpoints.teacher.mnemonicsPublished(), options);
+}
+
 export function createTeacherMnemonic(input: {
   text: string;
   question?: string;
