@@ -6502,6 +6502,81 @@
         "cd workers/api && node --test test/knowledge-route.test.js → 11/11",
         "root tsc 0; worker tsc 0; eslint 0; architecture-fitness+controller-budget 9/9"
       ]
+    },
+    {
+      "id": "MEDOS-SEC-002",
+      "title": "MEDOS P0 SEC-002: сырые таблицы ответов questions/exam_questions у клиентских ролей (anon/authenticated ALL)",
+      "kind": "security",
+      "priority": "P0",
+      "status": "IN_PROGRESS",
+      "owner": "координатор",
+      "files": [],
+      "contract": "",
+      "checks": [],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
+      "attempts": 0,
+      "notes": "wave63-A: аудит экспозиции RLS+грантов, call-sites, план грантов/проекций; черновик 20261226draft_sec002_questions_grants.sql",
+      "contour": "medos"
+    },
+    {
+      "id": "MEDOS-SEC-005",
+      "title": "MEDOS P0 SEC-005: SECURITY DEFINER views test_curriculum_map, trainer_feed_cards_public — проверка и security_invoker/allowlist",
+      "kind": "security",
+      "priority": "P1",
+      "status": "IN_PROGRESS",
+      "owner": "координатор",
+      "files": [],
+      "contract": "",
+      "checks": [],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
+      "attempts": 0,
+      "notes": "wave63-B: аудит утечек, callers, черновик 20261226draft_sec005_views.sql",
+      "contour": "medos"
+    },
+    {
+      "id": "MEDOS-SEC-006",
+      "title": "MEDOS P0 SEC-006: mutable search_path у 5 функций (app.current_user_id, is_service_user, caption_points_touch, medbiohim_question_text_key, tests_fill_variant_number)",
+      "kind": "security",
+      "priority": "P1",
+      "status": "IN_PROGRESS",
+      "owner": "координатор",
+      "files": [],
+      "contract": "",
+      "checks": [],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
+      "attempts": 0,
+      "notes": "wave63-B: аудит callers/зависимостей, pin search_path + гранты trigger-only, черновик 20261226draft_sec006_search_path.sql",
+      "contour": "medos"
+    },
+    {
+      "id": "MEDOS-SEC-007",
+      "title": "MEDOS P0 SEC-007: лишние permissive RLS policies и InitPlan warnings (auth.uid())",
+      "kind": "security",
+      "priority": "P1",
+      "status": "IN_PROGRESS",
+      "owner": "координатор",
+      "files": [],
+      "contract": "",
+      "checks": [],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
+      "attempts": 0,
+      "notes": "wave63-C: дамп pg_policies → дубли/пересечения, матрица доступа, консервативный черновик 20261226draft_sec007_policies.sql",
+      "contour": "medos"
+    },
+    {
+      "id": "MEDOS-SEC-009",
+      "title": "MEDOS P0 SEC-009: fail-open в module access / готовность MODULE_GATE_STRICT=1",
+      "kind": "security",
+      "priority": "P1",
+      "status": "IN_PROGRESS",
+      "owner": "координатор",
+      "files": [],
+      "contract": "",
+      "checks": [],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
+      "attempts": 0,
+      "notes": "wave63-D: fail-open пути, registry app_modules в прод-БД, env/CI, strict-тесты; вердикт и шаги включения",
+      "contour": "medos"
     }
   ]
 }
