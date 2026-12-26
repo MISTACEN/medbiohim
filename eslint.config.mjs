@@ -139,6 +139,10 @@ const eslintConfig = [
       "next-env.d.ts",
       // Wrangler build output is generated, not source (workers/api/.wrangler).
       "**/.wrangler/**",
+      // Тот же генерат, что и .wrangler: `.wrangler-bundle/` (wrangler dry-run,
+      // в .gitignore:57) — иначе eslint падал «Maximum call stack size exceeded»
+      // на минифицированном бандле и `npm run lint` показывал 1 error.
+      "**/.wrangler-bundle/**",
       // Extension build config is CommonJS and has its own toolchain.
       "browser-extension/**",
       // Игра-лаборатория — отдельное приложение со своим рантаймом: main.js
