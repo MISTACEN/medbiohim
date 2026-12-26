@@ -6145,14 +6145,18 @@
       "title": "Ревизия диффа волны 54 (91d562dd..e82dd949) — read-only; отчёт wave55/review54-report.md",
       "kind": "audit",
       "priority": "P2",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "субагент додекабрябезлимит2",
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "wave55/review54-report.md (52 строки)",
+        "3edb5f52: transient 403/408/425/429 + changelog TTL 24ч/lock/generated_at + waitUntil-тест; auth-upstream-map + content-changelog-cache 9/9; npm run check 1690/1690",
+        "54280ca7: verifyBearerUser/requireAuth 503 AUTH_UPSTREAM (Freebuff, вне диапазона)"
+      ],
       "source": "wave55 26.12",
       "attempts": 0,
-      "notes": "deleg_0663c90d"
+      "notes": "deleg_0663c90d || DONE: medium verifyBearerUser→401 уже закрыт 54280ca7; medium transient GoTrue 403/408/425/429 → 3edb5f52 (обе копии isAuthUpstreamFailure + тест совпадения); medium/low changelog TTL/lock/generated_at → 3edb5f52; low/info остальные → W55-REVIEW54-LOW."
     },
     {
       "id": "W55-REVIEW53",
@@ -6206,6 +6210,28 @@
       "source": "wave55 REVIEW53 (wave55/review53-report.md)",
       "attempts": 0,
       "notes": "8 пунктов Low/Info из отчёта ревизии; src/routes/ai/providers.ts reason — нужно решение владельца (админ/маска)."
+    },
+    {
+      "id": "W55-REVIEW54-LOW",
+      "title": "Мини-пак Low/Info из REVIEW54: generated_at ✓/lock ✓ сделаны; остальное: admin/signOut без authFetch-таймаута (Telegram-вход/выход до 45 с при GoTrue 522); /recover не логирует ошибку; isPast потерял opacity-75 (TodaySummary); .cl-* не в стеклянных темах (HomeLauncherWidgets/globals.css); sr-only h1 в compact → 2 h1 на /tests?view=questions; authFetch-8с на anon-PostgREST (external-platforms/caption-points/trainers-image) — комментарий/отдельный клиент; тест waitUntil ✓ (executionCtx) + lock ✓; дубль isAuthUpstreamFailure (тест совпадения есть)",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "BACKLOG",
+      "owner": "—",
+      "files": [
+        "workers/api/src/routes/auth/shared.ts",
+        "workers/api/src/lib/supabase.ts",
+        "workers/api/src/routes/auth/01-session.ts",
+        "src/components/home/TodaySummary.tsx",
+        "src/components/home/HomeLauncherWidgets.tsx",
+        "src/app/globals.css",
+        "src/components/practice/PracticeView.tsx"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave55 REVIEW54 (wave55/review54-report.md)",
+      "attempts": 0,
+      "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах."
     }
   ]
 }
