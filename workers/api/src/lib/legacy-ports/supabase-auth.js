@@ -1801,14 +1801,14 @@ export async function listSupabasePublishedTests(request, env, filters = {}, fet
     }
     const enriched = items.map((item) => {
       const rel = (value) => Array.isArray(value) ? value[0] : value;
-      const subject = rel(item.subjects), module = rel(item.modules), topic = rel(item.topics);
+      const subject = rel(item.subjects), mod = rel(item.modules), topic = rel(item.topics);
       const source = sourceMap.get(String(item.source_key || "")) || {};
       const fileId = source.file_id ? String(source.file_id) : null;
       return {
         ...item,
         subject_name: subject?.name || "",
-        module_title: module?.title || "",
-        module_order: module?.order_index ?? null,
+        module_title: mod?.title || "",
+        module_order: mod?.order_index ?? null,
         topic_title: topic?.title || "",
         topic_order: topic?.order_index ?? null,
         source_title: source.title || null,
