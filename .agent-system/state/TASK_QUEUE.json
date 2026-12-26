@@ -5642,6 +5642,35 @@
       "source": "wave51 26.12",
       "attempts": 0,
       "notes": "pack-357 §3-§4: MEDOS §6:274 требует «assignment scope and audit»; в routes/teacher/** grep audit пуст. Нужно решение владельца: что писать (кто/что смотрел), в какую таблицу, срок хранения."
+    },
+    {
+      "id": "AI-PROVIDERS-CTX",
+      "title": "routes/ai/helpers/providers.ts: F14 — usage теряется в фолбэке Workers AI (три ветки workersAiComplete без metadata.usage); F6 — recordProviderProbe в trackedGeneration висит через void без ctx.waitUntil",
+      "kind": "bugfix",
+      "priority": "P2",
+      "status": "DONE",
+      "owner": "координатор (pack-366)",
+      "files": [
+        "workers/api/src/routes/ai/helpers/providers.ts",
+        "workers/api/src/lib/workers-ai.ts",
+        "workers/api/src/routes/ai/helpers/exec-context.ts",
+        "workers/api/src/routes/ai/chat.ts",
+        "workers/api/src/routes/ai/conversations.ts",
+        "workers/api/src/routes/ai/explain.ts",
+        "workers/api/src/routes/ai/breakdown.ts",
+        "workers/api/src/routes/ai/breakdown-ai.ts",
+        "workers/api/src/routes/ai/notes.ts",
+        "workers/api/test/ai-providers-ctx.test.js"
+      ],
+      "contract": "",
+      "checks": [
+        "npx tsc --noEmit: 0",
+        "node --test ai-providers-ctx.test.js: 5/5",
+        "npm run check: 1634/1634"
+      ],
+      "source": "wave52 26.12 pack-366",
+      "attempts": 0,
+      "notes": "F14: workersAiComplete кладёт response.usage (prompt/completion/total) в WorkersAiResult; generateWithFallback → workersAiProviderResult → metadata.usage (если usage нет — metadata undefined, нули не выдумываем). F6: trackedGeneration(..., ctx?: ExecutionContext) + scheduleProviderProbe: ctx.waitUntil(probe) в try/catch, без ctx — void; requestExecutionContext(c) в 6 вызовах (chat ×3, conversations, explain, notes, breakdown). Тест ai-providers-ctx.test.js (source + runtime с фейковым fetch и фейковым AI.run)."
     }
   ]
 }
