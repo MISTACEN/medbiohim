@@ -122,19 +122,24 @@ export function normalizeChemistryItem(raw: any, doc: any): Record<string, unkno
 export async function accessibleSubjectIds(db: any, userId: string, subjectIds: string[]): Promise<Set<string>> {
   const ids = Array.from(new Set(subjectIds.filter(Boolean)));
   if (!ids.length) return new Set();
-  const { data: subjects, error: subjectError } = await db
-    .from("subjects").select("id,specialty_slug").in("id", ids);
+  // subjects и memberships не зависят друг от друга (только ids/userId):
+  // запускаем одним раундом. Ошибка subjects по-прежнему важнее и уходит наверх
+  // первой; ошибка memberships влияет на результат только когда членство нужно.
+  const [subjectsResult, membershipsResult] = await Promise.all([
+    db.from("subjects").select("id,specialty_slug").in("id", ids),
+    db.from("group_memberships")
+      .select("group_id,groups(specialty_slug,is_active)")
+      .eq("user_id", userId)
+      .eq("is_active", true)
+      .limit(100),
+  ]);
+  const { data: subjects, error: subjectError } = subjectsResult as any;
   if (subjectError) throw subjectError;
   const subjectById = new Map((subjects || []).map((row: any) => [String(row.id), row]));
   const needsMembership = (subjects || []).some((row: any) => String(row.specialty_slug || "").trim() !== "");
   let specialties = new Set<string>();
   if (needsMembership) {
-    const { data: memberships, error: membershipError } = await db
-      .from("group_memberships")
-      .select("group_id,groups(specialty_slug,is_active)")
-      .eq("user_id", userId)
-      .eq("is_active", true)
-      .limit(100);
+    const { data: memberships, error: membershipError } = membershipsResult as any;
     if (membershipError) throw membershipError;
     specialties = new Set((memberships || []).flatMap((row: any) => {
       const group = Array.isArray(row.groups) ? row.groups[0] : row.groups;

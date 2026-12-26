@@ -123,11 +123,17 @@ export async function visibleTestIds(db: any, userId: string, testIds: string[])
   const ids = [...new Set(testIds.filter(Boolean))];
   const visible = new Set<string>(ids);
   if (!ids.length) return visible;
-  const { data: assignments, error } = await db
-    .from("test_assignments")
-    .select("id,test_id,group_id")
-    .in("test_id", ids)
-    .limit(2000);
+  // assignments, memberships и personal читаются по разным таблицам и не зависят
+  // друг от друга — один раунд вместо трёх. Ошибки memberships/personal, как и
+  // раньше, проверяются только когда назначения вообще есть (иначе они не нужны).
+  const [assignmentsResult, membershipsResult, personalResult] = await Promise.all([
+    db.from("test_assignments").select("id,test_id,group_id").in("test_id", ids).limit(2000),
+    db.from("group_memberships").select("group_id")
+      .eq("user_id", userId).eq("is_active", true).limit(200),
+    db.from("test_assignment_students").select("assignment_id")
+      .eq("student_id", userId).limit(500),
+  ]);
+  const { data: assignments, error } = assignmentsResult as any;
   if (error) throw error;
   const rows = (assignments || []) as Array<{ id: string; test_id: string; group_id: string | null }>;
   if (!rows.length) return visible;
@@ -137,14 +143,10 @@ export async function visibleTestIds(db: any, userId: string, testIds: string[])
   // молча исчезал из каталога (247/218 вместо 248/219, QA-WAVE48B-LIVE 25.12).
   // Теперь ошибка уходит наверх — маршрут отвечает 503 DB_UNAVAILABLE и
   // пишет `[tests:catalog]`, а не отдаёт неполный список без признаков сбоя.
-  const { data: memberships, error: membershipsError } = await db
-    .from("group_memberships").select("group_id")
-    .eq("user_id", userId).eq("is_active", true).limit(200);
+  const { data: memberships, error: membershipsError } = membershipsResult as any;
   if (membershipsError) throw membershipsError;
   const myGroups = new Set((memberships || []).map((row: any) => String(row.group_id)));
-  const { data: personal, error: personalError } = await db
-    .from("test_assignment_students").select("assignment_id")
-    .eq("student_id", userId).limit(500);
+  const { data: personal, error: personalError } = personalResult as any;
   if (personalError) throw personalError;
   const myPersonal = new Set((personal || []).map((row: any) => String(row.assignment_id)));
 

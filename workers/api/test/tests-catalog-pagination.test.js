@@ -474,3 +474,30 @@ test("B-203: повторный каталог в пределах TTL не пе
   assert.ok(afterFirst > 0, "первый запрос читает таблицу tests");
   assert.equal(reads(), afterFirst, "второй запрос той же страницы берёт каталог из кэша");
 });
+
+test("wave57-F: при готовом subject_id slug не резолвится запросом subjects", async () => {
+  const SUBJECT = "55555555-5555-4555-8555-555555555555";
+  const OTHER = "66666666-6666-4666-8666-666666666666";
+  const rows = [
+    testRow(1, { subject_id: SUBJECT }),
+    testRow(2, { subject_id: OTHER }),
+  ];
+  const state = makeDb({
+    subjects: {
+      rows: [{ id: SUBJECT, slug: "physiology", specialty_slug: "", is_active: true, course_number: 2, semester: 3 }],
+    },
+    tests: { rows },
+  });
+
+  const data = await get(state, `?subject_id=${SUBJECT}&subject_slug=physiology`);
+  assert.equal(data.items.length, 1, "каталог ограничен subject_id из query");
+  assert.equal(data.items[0].subject_id, SUBJECT);
+  assert.ok(
+    !state.calls.some((call) => call.table === "subjects" && call.equals.slug),
+    "slug-запрос subjects не выполняется, когда subject_id уже UUID",
+  );
+  assert.ok(
+    state.calls.some((call) => call.table === "subjects" && call.inFilter?.column === "id"),
+    "гейт специальности по-прежнему читает subjects по id",
+  );
+});
