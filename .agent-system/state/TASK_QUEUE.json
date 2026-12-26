@@ -5937,7 +5937,7 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "isAuthUpstreamFailure(status 5xx / явный 0 / AuthRetryableFetchError); тест 2/2; npm run check 1672/1672"
+      "notes": "isAuthUpstreamFailure(status 5xx / явный 0 / AuthRetryableFetchError); тест 2/2; npm run check 1672/1672 Причина 522 — Supabase GoTrue недоступен 05:00 UTC (REST жив); маршруты теперь 503 AUTH_UPSTREAM."
     },
     {
       "id": "QA54-AUTH-FAST-FAIL",
@@ -6045,17 +6045,21 @@
       "title": "GET /api/v1/content-changelog — 19.8 КБ, публичный, 0.8–1.2 с, разово 2.3–4.0 с — самый тяжёлый публичный ответ",
       "kind": "bugfix",
       "priority": "P2",
-      "status": "READY",
+      "status": "DONE",
       "owner": "координатор (wave54 QA)",
       "files": [
         "workers/api/src/routes/*changelog*",
         "src/app/changelog/**"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "content-changelog-cache.test.js 3/3",
+        "npm run check 1675/1675",
+        "node --test content-changelog + worker-scope-hardening зелёные"
+      ],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Сжать/пагинация/кэш (Cache-Control); проверить, что его тянет клиент."
+      "notes": "Сжать/пагинация/кэш (Cache-Control); проверить, что его тянет клиент. || 551687cb: Redis-кэш content-changelog:v1:<weeks> (ex 3600, свежий <5 мин сразу, старый сразу + пересчёт в waitUntil, без Redis — прежний расчёт). Причина CI-падения Deploy Frontend на 6c164f84 — route-smoke timeout 8002 мс на этом URL."
     },
     {
       "id": "QA54-SESSION-EXPIRY",
