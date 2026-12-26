@@ -5671,6 +5671,30 @@
       "source": "wave52 26.12 pack-366",
       "attempts": 0,
       "notes": "F14: workersAiComplete кладёт response.usage (prompt/completion/total) в WorkersAiResult; generateWithFallback → workersAiProviderResult → metadata.usage (если usage нет — metadata undefined, нули не выдумываем). F6: trackedGeneration(..., ctx?: ExecutionContext) + scheduleProviderProbe: ctx.waitUntil(probe) в try/catch, без ctx — void; requestExecutionContext(c) в 6 вызовах (chat ×3, conversations, explain, notes, breakdown). Тест ai-providers-ctx.test.js (source + runtime с фейковым fetch и фейковым AI.run)."
+    },
+    {
+      "id": "AI-DEADLINE-ORAL",
+      "title": "F7: AI-проверка устного ответа (aiGradeOpenAnswer → aiRunText → geminiGenerate) даёт 15 с на каждой из до 8 моделей ≈ 120 с против бюджета 45 с",
+      "kind": "bugfix",
+      "priority": "P2",
+      "status": "DONE",
+      "owner": "координатор (pack-367)",
+      "files": [
+        "workers/api/src/routes/tests/open-answer-ai.ts",
+        "workers/api/src/routes/diagnosticum/ai-grade.ts",
+        "workers/api/test/ai-deadline-oral.test.js"
+      ],
+      "contract": "",
+      "checks": [
+        "npx tsc --noEmit: 0",
+        "node --test ai-deadline-oral.test.js: 3/3",
+        "oral-check.test.js: 11/11",
+        "open-answer-ai.test.js: 9/9",
+        "npm run check: 1637/1637"
+      ],
+      "source": "wave52 26.12 pack-367",
+      "attempts": 0,
+      "notes": "aiGradeOpenAnswer: timeoutMs (по умолчанию 15000) → deadlineAt = Date.now() + timeoutMs → aiRunText({timeoutMs, deadlineAt}). aiRunText: left = deadlineAt - Date.now(); left <= 250 → break; perModelTimeout = min(timeoutMs, left) в setTimeout гонки; перед Gemini geminiLeft <= 250 → выход; geminiGenerate получает timeoutMs: min(timeoutMs, geminiLeft) и deadlineMs: deadlineAt (поддержка уже была). Максимум /ai/oral-check ≈ 15 с + накладные."
     }
   ]
 }
