@@ -5763,41 +5763,47 @@
       "title": "F10: parseAnswerCheck нормализует «user — ключ неверен» в both (подстрока «неверн» ловится раньше user)",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
+      "status": "DONE",
       "owner": "субагент (pack-371)",
       "files": [
         "workers/api/src/routes/ai/helpers/text.ts",
         "workers/api/test/ai-verdict-norm.test.js"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "npm run check: 1662/1662",
+        "tsc 0"
+      ],
       "source": "wave53 26.12 pack-371 (or2-flint11)",
       "attempts": 0,
-      "notes": "Бриф: cache/scratch/delegation/wave53/pack-371.md"
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-371.md || pack-371 bc8cc141: fixed: text.ts:102-105 user→key→both (student студент your / key ключ / both оба обе неверн); тест ai-verdict-norm.test.js 6/6 (вкл. «user — ключ неверен» и «user — оба»), ai-modes 12/12; tsc 0; npm run check 1662/1662"
     },
     {
       "id": "AI-CHAT-EMPTY-MSG",
       "title": "F12: пустое content сообщения доходит до провайдера → 422 VALIDATION_ERROR → маппер отдаёт 502 вместо 400 VALIDATION",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
+      "status": "DONE",
       "owner": "субагент (pack-372)",
       "files": [
         "workers/api/src/routes/ai/chat.ts",
         "workers/api/test/ai-chat-empty-messages.test.js"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "npm run check: 1662/1662",
+        "tsc 0"
+      ],
       "source": "wave53 26.12 pack-372 (додекабрябезлимит2)",
       "attempts": 0,
-      "notes": "Бриф: cache/scratch/delegation/wave53/pack-372.md"
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-372.md || pack-372 c06b1151: fixed: chat.ts:62-71 фильтр content.trim().length>0 + 400 VALIDATION «Нужны непустые сообщения» если нет ни одного user/assistant; тест ai-chat-empty-messages.test.js 6/6; ai-chat-quota-ref, leaks, ai-question-limit, ai-modes зелёные; tsc 0"
     },
     {
       "id": "AI-VISION-DROPPED",
       "title": "F13: в фолбэке Workers AI images теряются молча — metadata.images_dropped=true и флаг в ответе /conversations/:id/messages",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
+      "status": "DONE",
       "owner": "субагент (pack-373)",
       "files": [
         "workers/api/src/routes/ai/helpers/providers.ts",
@@ -5805,27 +5811,33 @@
         "workers/api/test/ai-vision-dropped.test.js"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "npm run check: 1662/1662",
+        "tsc 0"
+      ],
       "source": "wave53 26.12 pack-373 (standard)",
       "attempts": 0,
-      "notes": "Бриф: cache/scratch/delegation/wave53/pack-373.md"
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-373.md || pack-373 15576df6: fixed: providers.ts workersAiProviderResult(result, images) → metadata.images_dropped на 3 возвратах фолбэка; conversations.ts imagesDropped → metadata assistant + ok({...}); тест ai-vision-dropped.test.js 4/4; tsc 0"
     },
     {
       "id": "AI-OPENROUTER-402-TEXT",
       "title": "402 OpenRouter: студенту уходит админский текст OPENROUTER_BILLING_REASON («пополните баланс», HTTP 402); нейтральный текст студенту, reason диагностики оставить",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
+      "status": "DONE",
       "owner": "субагент (pack-374)",
       "files": [
         "integrations/cloudflare-api/src/ai-chat.js",
         "integrations/cloudflare-api/test/ai-chat.test.js"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "npm run check: 1662/1662",
+        "tsc 0"
+      ],
       "source": "wave53 26.12 pack-374 (bulk)",
       "attempts": 0,
-      "notes": "Бриф: cache/scratch/delegation/wave53/pack-374.md"
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-374.md || pack-374 4a684aee: fixed: ai-chat.js +OPENROUTER_BILLING_STUDENT_MESSAGE «ИИ-помощник временно недоступен — попробуйте позже» в throw 402 AI_BILLING; reason /ai/providers = OPENROUTER_BILLING_REASON; интеграционный ai-chat.test.js 21/21; ai-usage+ai-chat-quota-ref 18/18. Хвост: ai-chat.js:825/934 known.reason (503 AI_PROVIDER_UNAVAILABLE) → pack-375"
     }
   ]
 }
