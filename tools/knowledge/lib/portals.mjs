@@ -52,8 +52,18 @@ const FILE_SUBJECTS = {
   "lectures-hist.json": "histology",
   "lectures-history.json": "history",
   "lectures-latin.json": "latin",
-  "lectures-math.json": "math",
+  // SUBJ-NORMALIZE этап 2 (26.12): контейнер math погашен, его контент ушёл в
+  // математический_анализ. В индексе знаний ключ предмета — латиница (worker
+  // /knowledge/:subject и id чанков допускают только [a-z0-9_-]), поэтому
+  // транслитерируем slug предмета: математический_анализ → matematicheskiy_analiz.
+  "lectures-math.json": "matematicheskiy_analiz",
   "lectures-phys.json": "physics",
+  // SUBJ-NORMALIZE этап 2 (26.12): MC-банки физики/математики переехали в свои
+  // дисциплины (SQL: subjects), в JSON остался старый subjectId — ведём по файлу.
+  "mc-math-math-derivatives-basic.json": "matematicheskiy_analiz",
+  "mc-math-math-vectors-basic.json": "matematicheskiy_analiz",
+  "mc-physics-phys-mech.json": "mechanics_electricity",
+  "mc-physics-phys-optics.json": "optics",
 };
 
 /** Билетный банк: имя файла = канонический slug предмета. */
@@ -62,7 +72,7 @@ const TICKET_SUBJECTS = {
   histology: "histology",
   history: "history",
   inorganic_chemistry: "inorganic_chemistry",
-  math: "math",
+  math: "matematicheskiy_analiz",
   organic_chemistry: "chemistry",
   physics: "physics",
   physiology: "physiology",
@@ -155,12 +165,13 @@ function portalUrl(subject, { mc } = {}) {
 }
 
 /**
- * Предметы, у которых вкладка «Портал» действительно рисует LegacyMCTests:
- * `LEGACY_PORTALS[...].mcSubjectIds` в `src/lib/portalContent.ts`. У физиологии
- * банки `mc-physiology-*` есть в данных, но вкладка их не показывает — поэтому
- * `&mc=` там не выдумываем.
+ * Предметы, у которых ссылка `&mc=` рабочая: вкладка «Портал» рисует
+ * LegacyMCTests (`LEGACY_PORTALS[...].mcSubjectIds` + `LEGACY_TEST_FEEDS` в
+ * `src/lib/portalContent.ts`). После этапа 2 (26.12) это химия и история;
+ * у механики/оптики/математического анализа MC-банки ушли в сильный движок
+ * (там `&mc=` не нужен), физика-контейнер легаси-ленту не показывает.
  */
-const MC_PORTAL_SUBJECTS = new Set(["chemistry", "biology", "physics", "math", "history", "histology"]);
+const MC_PORTAL_SUBJECTS = new Set(["chemistry", "history"]);
 
 /** Легаси-конспекты живут не в «Портале», а в своей вкладке (LatinArea/EnglishArea). */
 const LECTURE_SET_TABS = {

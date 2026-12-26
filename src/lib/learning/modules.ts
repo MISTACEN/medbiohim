@@ -33,6 +33,7 @@ export type SubjectAreaKey =
   | "pathophysiology"
   | "pharmacology"
   | "physics"
+  | "mechanics_electricity"
   | "optics"
   | "biophysics"
   | "medical_technology"
@@ -77,11 +78,8 @@ export const SUBJECT_AREAS: SubjectArea[] = [
     prefixes: ["неорганическая химия"],
   },
   {
-    key: "analytical_toxicology",
-    name: "Аналитическая токсикология",
-    slugs: [],
-    names: ["аналитическая токсикология"],
-    prefixes: ["аналитическая токсикология"],
+    key: "analytical_toxicology", name: "Аналитическая токсикология", slugs: [],
+    names: ["аналитическая токсикология"], prefixes: ["аналитическая токсикология"],
   },
   {
     key: "biochemistry",
@@ -98,11 +96,8 @@ export const SUBJECT_AREAS: SubjectArea[] = [
     prefixes: ["биология"],
   },
   {
-    key: "cytology",
-    name: "Цитология",
-    slugs: [],
-    names: ["цитология"],
-    prefixes: ["цитология"],
+    key: "cytology", name: "Цитология", slugs: [],
+    names: ["цитология"], prefixes: ["цитология"],
   },
   {
     key: "histology",
@@ -112,11 +107,8 @@ export const SUBJECT_AREAS: SubjectArea[] = [
     prefixes: ["гистология"],
   },
   {
-    key: "embryology",
-    name: "Эмбриология",
-    slugs: [],
-    names: ["эмбриология"],
-    prefixes: ["эмбриология"],
+    key: "embryology", name: "Эмбриология", slugs: [],
+    names: ["эмбриология"], prefixes: ["эмбриология"],
   },
   {
     key: "genetics",
@@ -126,11 +118,8 @@ export const SUBJECT_AREAS: SubjectArea[] = [
     prefixes: ["генетика", "общая генетика", "медицинская генетика"],
   },
   {
-    key: "molecular_biology",
-    name: "Молекулярная биология",
-    slugs: [],
-    names: ["молекулярная биология"],
-    prefixes: ["молекулярная биология"],
+    key: "molecular_biology", name: "Молекулярная биология", slugs: [],
+    names: ["молекулярная биология"], prefixes: ["молекулярная биология"],
   },
   {
     key: "physiology",
@@ -157,8 +146,15 @@ export const SUBJECT_AREAS: SubjectArea[] = [
     key: "physics",
     name: "Физика",
     slugs: ["physics"],
-    names: ["физика", "механика, электричество", "механика электричество"],
-    prefixes: ["физика", "механика, электричество"],
+    names: ["физика"],
+    prefixes: ["физика"],
+  },
+  {
+    key: "mechanics_electricity",
+    name: "Механика, электричество",
+    slugs: ["mechanics_electricity"],
+    names: ["механика, электричество", "механика электричество"],
+    prefixes: ["механика, электричество", "механика электричество"],
   },
   {
     key: "optics",
@@ -613,6 +609,7 @@ const SHARED_MODULES: LearningModule[] = [
       chemistry_organic_physical: { level: 2, reason: "Химические опыты и расчёты.", topics: ["Лабораторный практикум"] },
       inorganic_chemistry: { level: 2, reason: "Опыты по равновесиям и электрохимии.", topics: ["Практикум"] },
       physics: { level: 1, reason: "Виртуальные опыты по физике.", topics: ["Измерения"] },
+      mechanics_electricity: { level: 1, reason: "Виртуальные опыты по механике и электричеству.", topics: ["Измерения"] },
       biophysics: { level: 2, reason: "Биофизические измерения.", topics: ["Биофизика"] },
       physiology: { level: 3, reason: "Функциональные пробы и измерения.", topics: ["Функциональная диагностика"] },
     },

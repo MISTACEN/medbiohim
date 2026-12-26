@@ -19,7 +19,10 @@ export const SUBJECT_SLUG_ALIASES: Record<string, string[]> = {
   inorganic_chemistry: ["inorganic_chemistry"],
   biology: ["biology"],
   physics: ["physics"],
+  // SUBJ-NORMALIZE этап 2 (26.12): math архивирован (is_active=false, slug=null),
+  // его контент переехал в математический_анализ; алиас держим для старых ссылок.
   math: ["math", "математический_анализ"],
+  mechanics_electricity: ["mechanics_electricity"],
   history: ["history", "history_russia"],
 };
 
@@ -30,11 +33,13 @@ export const SUBJECT_HAS_TICKET_BANK: Record<string, boolean> = {
   inorganic_chemistry: true,
   biology: true,
   physics: true,
-  math: true,
   history: true,
   математический_анализ: true,
   histology: true,
-  optics: false,
+  // Этап 2 (26.12): механика (93 вопроса) и оптика (4) получили свои банки в БД;
+  // ticket_banks для них пока не заведены, флаг — на будущие билетные банки.
+  mechanics_electricity: true,
+  optics: true,
   informatics: false,
   it_health: false,
   probability: false,
@@ -69,7 +74,9 @@ const SUBJECT_DISPLAY_NAMES: Record<string, string> = {
   physical_education: "Физическая культура",
   biology: "Биология",
   physics: "Физика",
+  mechanics_electricity: "Механика, электричество",
   math: "Математика",
+  математический_анализ: "Математический анализ",
   history: "История",
 };
 
@@ -116,9 +123,12 @@ export function resolveSubjectSlug(idOrSlug?: string | null, name?: string | nul
   if (n.includes("органическ") || (n.includes("физическ") && n.includes("хим"))) return "organic_chemistry";
   if (n.includes("физиолог")) return "physiology";
   if (n.includes("оптик") || n.includes("атомн")) return "optics";
+  if (n.includes("механик") || n.includes("электричеств")) return "mechanics_electricity";
   if (n.includes("информатик") && !n.includes("технолог")) return "informatics";
   if (n.includes("информационн") && n.includes("здрав")) return "it_health";
   if (n.includes("вероятн") || n.includes("статистик")) return "probability";
+  // «Математический анализ» и «Математика» (после этапа 2 контейнер math погашен).
+  if (n.includes("математ")) return "математический_анализ";
   if (n.includes("истори") && n.includes("медицин")) return "history_medicine";
   if (n.includes("философ")) return "philosophy";
   if (n.includes("перв") && n.includes("помощ")) return "first_aid";

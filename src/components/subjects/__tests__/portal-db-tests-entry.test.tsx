@@ -63,10 +63,10 @@ describe("карточка предмета: один вход в тесты", (
     );
     unmount();
 
-    // Физика — банков в БД нет: блока нет, лента остаётся единственным входом.
+    // История — посевной банк в БД (не тематический): блока нет, лента остаётся входом.
     render(
       <SubjectPortalPanels
-        page={pageFixture({ slug: "physics", subjectId: "sub-phys", portal: { tabLabel: "Портал", mcSubjectIds: ["physics"] } })}
+        page={pageFixture({ slug: "history", subjectId: "sub-hist", portal: { tabLabel: "Портал", lectures: "history", mcSubjectIds: ["history"] } })}
       />,
     );
     expect(screen.queryByRole("heading", { name: BLOCK_HEADING })).not.toBeInTheDocument();
@@ -106,15 +106,20 @@ describe("карточка предмета: один вход в тесты", (
   });
 
   it("чистые правила входа совпадают с рендером", () => {
-    // Предметы с банками в БД.
-    for (const slug of ["organic_chemistry", "chemistry_organic_physical", "physiology", "histology", "biology"]) {
+    // Предметы с банками в БД (этап 2 добавил математический_анализ, механику и оптику).
+    for (const slug of [
+      "organic_chemistry", "chemistry_organic_physical", "physiology", "histology", "biology",
+      "математический_анализ", "mechanics_electricity", "optics",
+    ]) {
       expect(publishedDbTestCount(slug)).not.toBeNull();
     }
-    // Физика, математика, история — только легаси-лента.
-    for (const slug of ["physics", "math", "history"]) {
-      expect(publishedDbTestCount(slug)).toBeNull();
-      expect(legacyTestFeedAvailable(slug)).toBe(true);
-    }
+    // История — только легаси-лента; контейнер math погашен этапом 2.
+    expect(publishedDbTestCount("history")).toBeNull();
+    expect(legacyTestFeedAvailable("history")).toBe(true);
+    expect(publishedDbTestCount("math")).toBeNull();
+    expect(legacyTestFeedAvailable("math")).toBe(false);
+    // У физики-контейнера portal_mc_test-банков больше нет (переехали в механику/оптику).
+    expect(legacyTestFeedAvailable("physics")).toBe(false);
     // Биология и гистология — лента не нужна, их контент в БД.
     expect(legacyTestFeedAvailable("biology")).toBe(false);
     expect(legacyTestFeedAvailable("histology")).toBe(false);

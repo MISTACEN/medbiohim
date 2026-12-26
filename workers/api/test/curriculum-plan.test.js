@@ -161,7 +161,7 @@ function baseTables() {
     subjects: [
       { id: SUBJ_EMPTY, name: "Неактивная строка без слага", slug: null, is_active: false, color_hex: null },
       { id: SUBJ_FULL, name: "Полная дисциплина", slug: "chemistry_organic_physical", is_active: true, color_hex: "#fff" },
-      { id: SUBJ_PARTIAL, name: "Частично наполненная дисциплина", slug: "math", is_active: true, color_hex: null },
+      { id: SUBJ_PARTIAL, name: "Частично наполненная дисциплина", slug: "математический_анализ", is_active: true, color_hex: null },
       { id: SUBJ_EXAMONLY, name: "Только вопросы к экзамену", slug: "history", is_active: true, color_hex: null },
     ],
     tests: [

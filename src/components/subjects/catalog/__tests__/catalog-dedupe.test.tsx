@@ -27,7 +27,7 @@ describe("B-015: дубли предметов в каталоге", () => {
   });
 
   it("разные предметы остаются раздельно", () => {
-    const items = dedupeSubjects([base, { id: "3", name: "Математика", slug: "math" }]);
-    expect(items.map((s) => s.name)).toEqual(["Физика", "Математика"]);
+    const items = dedupeSubjects([base, { id: "3", name: "Математический анализ", slug: "математический_анализ" }]);
+    expect(items.map((s) => s.name)).toEqual(["Физика", "Математический анализ"]);
   });
 });

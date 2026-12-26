@@ -162,7 +162,8 @@ const LECTURE_SETS: Array<{ setId: string; subject: string; href: string }> = [
   { setId: "chem", subject: "Химия", href: "/subjects/organic_chemistry?tab=portal" },
   { setId: "chem-organic", subject: "Органическая химия", href: "/subjects/organic_chemistry?tab=portal" },
   { setId: "bio", subject: "Биология", href: "/subjects/biology?tab=portal" },
-  { setId: "math", subject: "Математика", href: "/subjects/math?tab=portal" },
+  // SUBJ-NORMALIZE этап 2 (26.12): контейнер math архивирован — ведём на мат. анализ.
+  { setId: "math", subject: "Математический анализ", href: `/subjects/${encodeURIComponent("математический_анализ")}?tab=portal` },
   { setId: "phys", subject: "Физика", href: "/subjects/physics?tab=portal" },
   { setId: "hist", subject: "Гистология, цитология и эмбриология", href: "/subjects/histology?tab=portal" },
   { setId: "history", subject: "История", href: "/subjects/history?tab=portal" },

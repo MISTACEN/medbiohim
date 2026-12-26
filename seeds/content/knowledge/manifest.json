@@ -3,12 +3,12 @@
   "generator": "tools/knowledge/build_index.mjs",
   "sourcesCount": 170,
   "stats": {
-    "chunks": 10298,
-    "shards": 41,
-    "bytes": 14949378,
+    "chunks": 10307,
+    "shards": 43,
+    "bytes": 14955887,
     "lectures": 69,
     "colloquiumFiles": 7,
-    "duplicatesRemoved": 654,
+    "duplicatesRemoved": 645,
     "imagesReplacedByCaption": 285,
     "quizzesSkipped": 353,
     "longQuestionsSplit": 14,
@@ -909,7 +909,7 @@
     },
     "histology": {
       "chunks": 1265,
-      "bytes": 1994929,
+      "bytes": 1993560,
       "shards": [
         {
           "id": "lectures",
@@ -943,7 +943,7 @@
           "id": "portal",
           "title": "Портал",
           "file": "histology/portal.json",
-          "bytes": 258256,
+          "bytes": 256887,
           "chunks": 402
         }
       ]
@@ -1018,7 +1018,7 @@
     },
     "biology": {
       "chunks": 711,
-      "bytes": 1100170,
+      "bytes": 1097515,
       "shards": [
         {
           "id": "lectures",
@@ -1031,21 +1031,21 @@
           "id": "portal",
           "title": "Портал",
           "file": "biology/portal.json",
-          "bytes": 349381,
-          "chunks": 334
+          "bytes": 349213,
+          "chunks": 335
         },
         {
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "biology/portal-2.json",
-          "bytes": 351221,
-          "chunks": 193
+          "bytes": 348734,
+          "chunks": 192
         }
       ]
     },
     "physics": {
       "chunks": 225,
-      "bytes": 359614,
+      "bytes": 359392,
       "shards": [
         {
           "id": "lectures",
@@ -1058,27 +1058,53 @@
           "id": "portal",
           "title": "Портал",
           "file": "physics/portal.json",
-          "bytes": 140975,
+          "bytes": 140753,
           "chunks": 129
         }
       ]
     },
-    "math": {
+    "mechanics_electricity": {
+      "chunks": 5,
+      "bytes": 2331,
+      "shards": [
+        {
+          "id": "portal",
+          "title": "Портал",
+          "file": "mechanics_electricity/portal.json",
+          "bytes": 2331,
+          "chunks": 5
+        }
+      ]
+    },
+    "optics": {
+      "chunks": 4,
+      "bytes": 2095,
+      "shards": [
+        {
+          "id": "portal",
+          "title": "Портал",
+          "file": "optics/portal.json",
+          "bytes": 2095,
+          "chunks": 4
+        }
+      ]
+    },
+    "matematicheskiy_analiz": {
       "chunks": 122,
-      "bytes": 198300,
+      "bytes": 204629,
       "shards": [
         {
           "id": "lectures",
           "title": "Лекции",
-          "file": "math/lectures.json",
-          "bytes": 124004,
+          "file": "matematicheskiy_analiz/lectures.json",
+          "bytes": 127460,
           "chunks": 64
         },
         {
           "id": "portal",
           "title": "Портал",
-          "file": "math/portal.json",
-          "bytes": 74296,
+          "file": "matematicheskiy_analiz/portal.json",
+          "bytes": 77169,
           "chunks": 58
         }
       ]

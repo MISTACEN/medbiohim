@@ -128,8 +128,12 @@ export const LEGACY_PORTALS: Record<string, LegacyPortalConfig> = {
   },
   biology: { tabLabel: "Портал", parasitology: true, lectures: "bio", mcSubjectIds: ["biology"] },
   organic_chemistry: { tabLabel: "Портал", lectures: "chem", lecturesOrganic: true, mcSubjectIds: ["chemistry"] },
-  physics: { tabLabel: "Портал", lectures: "phys", mcSubjectIds: ["physics"] },
-  math: { tabLabel: "Портал", lectures: "math", mcSubjectIds: ["math"] },
+  physics: { tabLabel: "Портал", lectures: "phys" },
+  // SUBJ-NORMALIZE этап 2 (26.12): коллекции lecture-set:math / ticket-bank:math
+  // переехали в математический_анализ; контейнер math погашен — вкладку не отдаём.
+  математический_анализ: { tabLabel: "Портал", lectures: "math" },
+  mechanics_electricity: { tabLabel: "Портал" },
+  optics: { tabLabel: "Портал" },
   history: { tabLabel: "Портал", lectures: "history", mcSubjectIds: ["history"] },
   // У этих предметов вкладку создаёт только блок внешних платформ.
   physiology: { tabLabel: "Портал" },
@@ -155,13 +159,15 @@ export function legacyPortalConfig(slug?: string | null): LegacyPortalConfig | n
  *   physiology — 78,
  *   histology — 46,
  *   biology — 8.
- * У `math` и `математический_анализ` в БД ровно один опубликованный банк
- * `full:legacy_qbs:*` — тот же посевной плейсхолдер, что и у физики, истории
- * и неорганики (там он вообще не опубликован). Тематических тестов по ним
- * нет, поэтому в список они не входят и остаются на легаси-ленте: иначе у
- * математики было бы ровно два входа в разные ленты — то, что мы убираем.
- * Если по math/математический_анализ появится импорт контента — добавить их
- * сюда и убрать из LEGACY_TEST_FEEDS.
+ * SUBJ-NORMALIZE этап 2 (SQL применён 26.12): контейнер `math` погашен
+ * (`slug=null`), его 4 теста (full:legacy_qbs:математический_анализ 31,
+ * full:legacy_qbs:math 40, portal_mc_test:math-math-derivatives-basic 4,
+ * …-vectors-basic 5) живут на `математический_анализ`; у `mechanics_electricity`
+ * (93 вопроса) и `optics` (4) появились свои банки и по одному опубликованному
+ * тесту (portal_mc_test:physics-phys-mech / -optics). Это тематические банки в
+ * БД — они входят в список и получают сильный движок. У `physics`-контейнера
+ * остался только посевной `full:legacy_qbs:physics` (119) и 22 общих вопроса —
+ * как у истории и неорганики, в список не входит.
  */
 export const SUBJECTS_WITH_DB_TESTS: Record<string, number> = {
   // CURR-API-UI: числа синхронизированы с прод-БД (read-only SELECT 2026-12-21,
@@ -171,6 +177,11 @@ export const SUBJECTS_WITH_DB_TESTS: Record<string, number> = {
   physiology: 78,
   histology: 46,
   biology: 8,
+  // SUBJ-NORMALIZE этап 2 (26.12): счётчики — tests.is_published=true по новой
+  // раскладке (математический_анализ 4: 31+40+4+5; механика 1; оптика 1).
+  математический_анализ: 4,
+  mechanics_electricity: 1,
+  optics: 1,
 };
 
 /** Сколько банков лежит в сильном движке (`null` — у предмета их нет). */
@@ -182,17 +193,19 @@ export function publishedDbTestCount(slug?: string | null): number | null {
 
 /**
  * Предметы, где легаси-лента MC-тестов остаётся входом в тесты: банков в БД
- * нет (физика, математика, история) либо в JSON лежит контент, которого в БД
- * нет (самопроверки физхимии `physchem-selfcheck-1..5` у органической и
- * физической химии — 150 вопросов к занятиям). У биологии и гистологии
- * JSON-лента не нужна: их банки целиком живут в БД (проверено 2026-12-10,
- * ни одного id из `mc-index.json` в таблице `tests` нет).
+ * нет (история и неорганика) либо в JSON лежит контент, которого в БД нет
+ * (самопроверки физхимии `physchem-selfcheck-1..5` у органической и физической
+ * химии — 150 вопросов к занятиям). У биологии и гистологии JSON-лента не
+ * нужна: их банки целиком живут в БД (проверено 2026-12-10, ни одного id из
+ * `mc-index.json` в таблице `tests` нет).
+ * SUBJ-NORMALIZE этап 2 (26.12): portal_mc_test-банки физики переехали в
+ * mechanics_electricity/optics, банки математики — в математический_анализ;
+ * эти три дисциплины теперь идут через сильный движок (SUBJECTS_WITH_DB_TESTS).
+ * У контейнера physics легаси-ленты больше нет (и вкладка без mcSubjectIds).
  */
 export const LEGACY_TEST_FEEDS: Record<string, true> = {
   chemistry_organic_physical: true,
   organic_chemistry: true,
-  physics: true,
-  math: true,
   history: true,
 };
 

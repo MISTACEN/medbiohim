@@ -405,91 +405,91 @@
    "setId": "math",
    "subject": "Математика",
    "title": "Векторы: основные определения и операции",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-matrices",
    "setId": "math",
    "subject": "Математика",
    "title": "Матрицы: полная таблица формул",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-limits",
    "setId": "math",
    "subject": "Математика",
    "title": "Пределы и функции: основные определения",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-slau",
    "setId": "math",
    "subject": "Математика",
    "title": "Системы линейных уравнений (СЛАУ)",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic1",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 1. Матрицы и определители",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic2",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 2. Системы линейных алгебраических уравнений (СЛАУ)",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic3",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 3. Векторная алгебра",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic4",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 4. Функции одной переменной",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic5",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 5. Функции нескольких переменных",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic6",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 6. Производная функции одной переменной",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic7",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 7. Частные производные функции нескольких переменных",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic8",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 8. Интегральное исчисление",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "math:math-topic9",
    "setId": "math",
    "subject": "Математика",
    "title": "Тема 9. Дифференциальные уравнения",
-   "href": "/subjects/math?tab=portal"
+   "href": "/subjects/%D0%BC%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D0%B7?tab=portal"
   },
   {
    "id": "chem-organic:org-3-1-alkany-cikloalkany",

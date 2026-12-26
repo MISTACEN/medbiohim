@@ -13,7 +13,7 @@ const CATALOG = {
   data: {
     items: [
       { id: "api-history", title: "История", source_key: "portal_mc_test:history-hist-intro", subject_slug: "history", subject_name: "История", questions_count: 7, order_index: 2 },
-      { id: "api-phys", title: "Механика", source_key: "portal_mc_test:physics-phys-mech", subject_slug: "physics", subject_name: "Физика", questions_count: 10, order_index: 1 },
+      { id: "api-phys", title: "Механика", source_key: "portal_mc_test:physics-phys-mech", subject_slug: "mechanics_electricity", subject_name: "Механика, электричество", questions_count: 10, order_index: 1 },
       { id: "api-chem", title: "Химия", source_key: "portal_mc_test:chem-archive-l1", subject_slug: "chemistry_organic_physical", subject_name: "Химия", questions_count: 3, order_index: 3 },
       { id: "other", title: "Не портал", source_key: "phys_full:blood", subject_slug: "physiology", subject_name: "Физиология", questions_count: 5, order_index: 0 },
     ],
@@ -23,7 +23,7 @@ const CATALOG = {
 const DETAIL = {
   ok: true,
   data: {
-    test: { title: "Механика (из API)", subject_name: "Физика", course_number: 1, semester: 2 },
+    test: { title: "Механика (из API)", subject_name: "Механика, электричество", course_number: 1, semester: 2 },
     questions: [
       { id: "q1", text: "Первый вопрос", type: "mcq", options: [{ key: "a", label: "Альфа" }, { key: "b", label: "Бета" }], answer_indexes: [1], answer: "Бета", explanation: "Разбор" },
       { id: "q2", text: "Второй вопрос", type: "open", options: [], is_closed: false, answer: "42" },
@@ -100,6 +100,7 @@ describe("portalContent: legacy MC из API (MIGRATE-15, Wave 2)", () => {
     const bank = await loadMcTest("physics-phys-mech");
 
     expect(bank.title).toBe("Механика (из API)");
+    expect(bank.subject).toBe("Механика, электричество");
     expect(bank.questions).toEqual([
       { id: "q1", text: "Первый вопрос", options: ["Альфа", "Бета"], kind: "choice", correct: 1, answer: "Бета", note: "Разбор", image: undefined },
       { id: "q2", text: "Второй вопрос", options: [], kind: "text", answer: "42", acceptedAnswers: ["42"], note: undefined, image: undefined },

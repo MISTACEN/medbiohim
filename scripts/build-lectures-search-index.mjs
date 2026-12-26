@@ -13,7 +13,8 @@ const SETS = [
   { file: "lectures-chem.json", setId: "chem", href: "/subjects/organic_chemistry?tab=portal" },
   { file: "lectures-chem-organic.json", setId: "chem-organic", href: "/subjects/organic_chemistry?tab=portal" },
   { file: "lectures-bio.json", setId: "bio", href: "/subjects/biology?tab=portal" },
-  { file: "lectures-math.json", setId: "math", href: "/subjects/math?tab=portal" },
+  // math → математический_анализ: контейнер math архивирован этапом 2 (26.12).
+  { file: "lectures-math.json", setId: "math", href: `/subjects/${encodeURIComponent("математический_анализ")}?tab=portal` },
   { file: "lectures-phys.json", setId: "phys", href: "/subjects/physics?tab=portal" },
   { file: "lectures-hist.json", setId: "hist", href: "/subjects/histology?tab=portal" },
   { file: "lectures-history.json", setId: "history", href: "/subjects/history?tab=portal" },
