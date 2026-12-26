@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import type { Env } from "../env";
 import { verifyBearerUser, createUserClient } from "../lib/supabase";
 import { fail } from "../lib/response";
+import { normalizeRequestId } from "../lib/response";
 import { canAdminister, roleCodesFromRows } from "../lib/permissions";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -14,7 +15,7 @@ export type AuthVariables = {
 };
 
 export async function requireAuth(c: Context<{ Bindings: Env; Variables: AuthVariables }>, next: Next) {
-  const rid = c.req.header("x-request-id") || crypto.randomUUID().slice(0, 16);
+  const rid = normalizeRequestId(c.req.header("x-request-id"));
   try {
     // QA54-SLOW-API: gatedModule уже выполнил requireAuth, а внутренний
     // маршрут вызывает его повторно. Без этой проверки каждый запрос делал
@@ -42,7 +43,7 @@ export async function requireAuth(c: Context<{ Bindings: Env; Variables: AuthVar
 
 /** Проверка роли admin (user_roles → roles.code). */
 export async function requireAdmin(c: Context<{ Bindings: Env; Variables: AuthVariables }>, next: Next) {
-  const rid = c.req.header("x-request-id") || crypto.randomUUID().slice(0, 16);
+  const rid = normalizeRequestId(c.req.header("x-request-id"));
   try {
     const existing = c.get("user") as User | undefined;
     const existingToken = c.get("accessToken") as string | undefined;

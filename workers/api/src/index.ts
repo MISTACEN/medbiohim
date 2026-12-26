@@ -11,7 +11,8 @@ import type { Env } from "./env";
 import { corsMiddleware } from "./middleware/cors";
 import { securityHeaders } from "./middleware/security";
 import { originGuard } from "./middleware/origin";
-import { fail, requestId } from "./lib/response";
+import { fail } from "./lib/response";
+import { requestTracing } from "./lib/request-tracing";
 import { logApiError } from "./lib/api-error-log";
 import { createServiceClient } from "./lib/supabase";
 
@@ -180,9 +181,8 @@ const app = new Hono<{ Bindings: Env }>();
 
 app.use("*", corsMiddleware);
 app.use("*", securityHeaders);
+app.use("*", requestTracing());
 app.use("*", async (c, next) => {
-  const rid = requestId();
-  c.header("x-request-id", rid);
   c.header("x-mbh-api-source", "cloudflare");
   await next();
 });

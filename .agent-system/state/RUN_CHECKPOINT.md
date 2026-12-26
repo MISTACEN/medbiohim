@@ -190,6 +190,12 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - Тесты: `upload-limits.test.js` + `supabase-contract.test.js` обновлены (source-scan маршрутизации) → targeted **25/25**; worker tsc 0; `npm test` **1791/1791**; root fitness+controller **9/9**. Прод БД read-only: `files` — `unknown/deleted 1/1`, активных b2/spaceweb/external/upstash_blob = 0.
 - Осталось по DATA-002 (в доке): Idempotency-Key на upload (нужна схема), exists-проба legacy unknown (интерфейс бэкендов без head), storage_version не ведётся. Док: `docs/MEDOS-DATA-002-STORAGE-PROVIDER-2026-12-27.md`. Очередь: DONE **408** / BLOCKED 13 / IN_PROGRESS 0.
 
+### MEDOS-REL-001-REQUEST-TRACING закрыт (27.12) — сквозной request-id + JSON-лог запроса
+- `lib/response.ts`: `normalizeRequestId` (1..64 `[A-Za-z0-9._-]`, иначе 16-hex); `middleware/auth.ts`: requireAuth/requireAdmin используют его (тот же id в ответе/логе, без доверия сырому заголовку).
+- `lib/request-tracing.ts`: middleware `requestTracing()` — кладёт нормализованный `x-request-id` в ответ и после обработчика пишет одну JSON-строку `http_request` с `request_id`, `method`, `route` (routePath/pathname), `status`, `duration_ms`, `error_code` (из JSON ошибки; исключение → 500/INTERNAL). Query/body/заголовки/тексты ошибок не логируются. `index.ts`: top-middleware заменён на `requestTracing()`, лишний `requestId` импорт убран.
+- Тесты: новый `test/request-tracing.test.js` — **5/5** (normalize negative 65 симв./пробел/перевод строки/пусто/null; валидный id echo + поля лога + нет query/body; невалидный → 16-hex; 422 → `VALIDATION_ERROR`; throw → `500`/`INTERNAL` без текста). worker tsc **0**; `npm test` **1796/1796**; root fitness+controller **9/9**.
+- Док `docs/MEDOS-REL-001-REQUEST-TRACING-2026-12-27.md`. Прод-прокси уже пробрасывал id (route.ts:68-74,97,127,182). Осталось: дашборды/агрегации и retry/provider/cost_band — внешний мониторинг/следующий шаг. Очередь: DONE **409** / BLOCKED 13 / IN_PROGRESS 0.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

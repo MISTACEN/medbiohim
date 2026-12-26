@@ -6727,6 +6727,32 @@
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §3 DATA-002",
       "attempts": 1,
       "notes": "27.12: b2.ts getStorageBackendByName; files.ts getBucketForFile (b2→B2, upstash_blob→Upstash, unknown/external/spaceweb→null→FILE_UNAVAILABLE 503), upload пишет bucket.provider===\"b2\"?\"b2\":\"upstash_blob\". Осталось по DATA-002: Idempotency-Key на upload (нет схемы), exists-проба legacy unknown (бэкенд без head; текущая 1 удалённая unknown-строка), storage_version не ведётся — в доке."
+    },
+    {
+      "id": "MEDOS-REL-001-REQUEST-TRACING",
+      "title": "REL-001 (срез): сквозной x-request-id (proxy→Worker→auth) + структурный JSON-лог http_request (route/status/duration_ms/error_code/request_id)",
+      "kind": "reliability",
+      "priority": "P1",
+      "status": "DONE",
+      "owner": "координатор",
+      "files": [
+        "workers/api/src/lib/response.ts",
+        "workers/api/src/lib/request-tracing.ts",
+        "workers/api/src/index.ts",
+        "workers/api/src/middleware/auth.ts",
+        "workers/api/test/request-tracing.test.js",
+        "docs/MEDOS-REL-001-REQUEST-TRACING-2026-12-27.md"
+      ],
+      "contract": "REL-001 §4: requestId прокси→Worker, структурные логи route/status/duration/error_code без секретов/query/body",
+      "checks": [
+        "worker tsc 0",
+        "request-tracing.test.js 5/5 (normalize negative, middleware id echo/log fields, invalid id replaced, 422 error_code, throw 500 INTERNAL без текста)",
+        "workers/api npm test 1796/1796",
+        "root fitness+controller 9/9"
+      ],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §4 REL-001",
+      "attempts": 1,
+      "notes": "27.12: normalizeRequestId в response.ts (1..64 [A-Za-z0-9._-]); requestTracing middleware логирует JSON http_request {request_id,method,route(routePath/pathname),status,duration_ms,error_code}; index.ts top-middleware заменён; auth requireAuth/requireAdmin нормализуют id. Прокси уже пробрасывал x-request-id (route.ts:68-74,97,127,182). Осталось: дашборды/агрегации и retry/provider/cost_band в логе — внешний мониторинг/следующий шаг."
     }
   ]
 }
