@@ -6277,7 +6277,7 @@
       "kind": "investigate",
       "priority": "P2",
       "status": "IN_PROGRESS",
-      "owner": "ребёнок wave56-D (додекабрябезлимит2), deleg_a7d44105",
+      "owner": "субагент додекабрябезлимит, deleg_9b48aad0",
       "files": [
         "src/components/subjects/subject-loaders.ts",
         "src/app/tests/08-readiness.ts",
@@ -6287,7 +6287,7 @@
       "checks": [],
       "source": "wave55 QA-LIVE2 26.12",
       "attempts": 0,
-      "notes": "Замеры QA-live2 §4; warm-путь приемлем; искать cold-start (воркер/БД/SSR) и прогрев. || В работе (wave56-D, read-only разбор): водопады/раунды/кэш для /subjects/physiology (cold 12.4 с) и /progress (8.5 с); отчёт cold-pages-report.md → потом правки."
+      "notes": "Замеры QA-live2 §4; warm-путь приемлем; искать cold-start (воркер/БД/SSR) и прогрев. || В работе (wave56-D, read-only разбор): водопады/раунды/кэш для /subjects/physiology (cold 12.4 с) и /progress (8.5 с); отчёт cold-pages-report.md → потом правки. || D-ребёнок deleg_a7d44105-4 упал 429 (tokenrouter2) без отчёта — перезапуск deleg_9b48aad0 на додекабрябезлимит (акк.1), read-only."
     },
     {
       "id": "QA55-LAYERO-SYNC",
