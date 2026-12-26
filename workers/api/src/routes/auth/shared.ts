@@ -3,26 +3,10 @@ import type { Env } from "../../env";
 import { isHttpsUrl, requireEnv } from "../../env.ts";
 import { ok, requestId } from "../../lib/response.ts";
 import { authFetch, createAnonClient } from "../../lib/supabase.ts";
+import { withAuthDeadline } from "../../lib/auth-deadline.ts";
+export { withAuthDeadline };
 export const MAX_BODY = 16 * 1024;
 
-/**
- * REVIEW54 Low: service/user-клиенты не имеют authFetch (он бы накрыл и тяжёлые
- * PostgREST-запросы), поэтому зависший GoTrue-вызов (admin.getUserById,
- * generateLink, signOut) ограничиваем дедлайном через Promise.race.
- */
-// = AUTH_FETCH_TIMEOUT_MS из lib/supabase.ts; не импортируем константу, чтобы
-// тестовые заглушки lib/supabase не обязаны были её экспортировать.
-const AUTH_DEADLINE_MS = 8_000;
-
-export function withAuthDeadline<T>(promise: Promise<T>, timeoutMs: number = AUTH_DEADLINE_MS): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error("AUTH_UPSTREAM")), timeoutMs);
-  });
-  return Promise.race([promise, timeout]).finally(() => {
-    if (timer) clearTimeout(timer);
-  });
-}
 
 /**
  * Supabase Auth недоступен (5xx, сеть, таймаут) — это не «неверный пароль» и

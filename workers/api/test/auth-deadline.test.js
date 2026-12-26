@@ -31,6 +31,10 @@ test("REVIEW54: mint (service) и logout (user) оборачивают GoTrue-в
   assert.match(shared, /withAuthDeadline\(service\.auth\.admin\.generateLink\(/);
   const session = await source("../src/routes/auth/01-session.ts");
   assert.match(session, /withAuthDeadline\(client\.auth\.signOut\(\)\)/);
+  const deletion = await source("../src/jobs/account-deletion.ts");
+  assert.match(deletion, /withAuthDeadline\(supabase\.auth\.admin\.deleteUser\(userId\)\)/);
+  const helper = await source("../src/lib/auth-deadline.ts");
+  assert.match(helper, /export function withAuthDeadline/);
 });
 
 test("REVIEW53: пустое сообщение в conversations — 400 VALIDATION (единый контракт с /ai/chat)", async () => {

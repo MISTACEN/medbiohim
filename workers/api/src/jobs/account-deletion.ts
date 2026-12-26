@@ -15,6 +15,7 @@
  */
 import type { Env } from "../env";
 import { createServiceClient } from "../lib/supabase";
+import { withAuthDeadline } from "../lib/auth-deadline";
 
 /** Сколько запросов обрабатываем за один запуск: cron не должен работать минутами. */
 export const DELETION_SWEEP_LIMIT = 20;
@@ -101,7 +102,16 @@ export async function runAccountDeletionSweep(env: Env, deps: SweepDeps = {}): P
       continue;
     }
 
-    const { error: deleteError } = await supabase.auth.admin.deleteUser(userId);
+    let deleteResult: Awaited<ReturnType<typeof supabase.auth.admin.deleteUser>>;
+    try {
+      // REVIEW54: service-клиент без authFetch — зависший GoTrue не должен держать cron.
+      deleteResult = await withAuthDeadline(supabase.auth.admin.deleteUser(userId));
+    } catch {
+      failed += 1;
+      log("[account-deletion-sweep] Admin API не ответил вовремя (AUTH_UPSTREAM)", { userId });
+      continue;
+    }
+    const { error: deleteError } = deleteResult;
     if (deleteError && !isMissingUser(deleteError)) {
       failed += 1;
       log("[account-deletion-sweep] Admin API не удалил пользователя", { userId, deleteError });
