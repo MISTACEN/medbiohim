@@ -200,8 +200,9 @@ ai.post("/conversations/:id/messages", requireAuth, async (c) => {
   }
   const content = String(payload.content || "").trim();
   if (!content) {
-    const { body, status } = fail("VALIDATION", "Сообщение не может быть пустым", 422, rid);
-    return c.json(body, status as 422);
+    // REVIEW53 Info: как /ai/chat — пустой текст это 400 VALIDATION, а не 422.
+    const { body, status } = fail("VALIDATION", "Сообщение не может быть пустым", 400, rid);
+    return c.json(body, status as 400);
   }
   if (content.length > 12000) {
     const { body, status } = fail("VALIDATION", "Сообщение слишком длинное", 422, rid);

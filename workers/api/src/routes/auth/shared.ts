@@ -6,6 +6,25 @@ import { authFetch, createAnonClient } from "../../lib/supabase.ts";
 export const MAX_BODY = 16 * 1024;
 
 /**
+ * REVIEW54 Low: service/user-клиенты не имеют authFetch (он бы накрыл и тяжёлые
+ * PostgREST-запросы), поэтому зависший GoTrue-вызов (admin.getUserById,
+ * generateLink, signOut) ограничиваем дедлайном через Promise.race.
+ */
+// = AUTH_FETCH_TIMEOUT_MS из lib/supabase.ts; не импортируем константу, чтобы
+// тестовые заглушки lib/supabase не обязаны были её экспортировать.
+const AUTH_DEADLINE_MS = 8_000;
+
+export function withAuthDeadline<T>(promise: Promise<T>, timeoutMs: number = AUTH_DEADLINE_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("AUTH_UPSTREAM")), timeoutMs);
+  });
+  return Promise.race([promise, timeout]).finally(() => {
+    if (timer) clearTimeout(timer);
+  });
+}
+
+/**
  * Supabase Auth недоступен (5xx, сеть, таймаут) — это не «неверный пароль» и
  * не «истёк refresh». GoTrue при деградации отвечает 522/503/524, а supabase-js
  * отдаёт это как AuthRetryableFetchError (status 0 или 5xx). Такие ошибки
@@ -131,7 +150,14 @@ export async function mintTelegramSession(
     };
   }
 
-  const { data: adminUser, error: adminUserError } = await service.auth.admin.getUserById(linkedUserId);
+  let adminUserResult: Awaited<ReturnType<typeof service.auth.admin.getUserById>>;
+  try {
+    adminUserResult = await withAuthDeadline(service.auth.admin.getUserById(linkedUserId));
+  } catch {
+    console.error("[auth:telegram-mint]", { stage: "user_lookup_timeout", requestId: rid });
+    return { ok: false, code: "AUTH_UPSTREAM", message: "Сервис авторизации временно недоступен", status: 503 };
+  }
+  const { data: adminUser, error: adminUserError } = adminUserResult;
   if (adminUserError || !adminUser?.user) {
     console.error("[auth:telegram-mint]", { stage: "user_lookup", code: adminUserError?.code, requestId: rid });
     return { ok: false, code: "AUTH_UPSTREAM", message: "Сервис авторизации временно недоступен", status: 503 };
@@ -148,7 +174,14 @@ export async function mintTelegramSession(
     };
   }
 
-  const { data: link, error: linkError } = await service.auth.admin.generateLink({ type: "magiclink", email });
+  let linkResult: Awaited<ReturnType<typeof service.auth.admin.generateLink>>;
+  try {
+    linkResult = await withAuthDeadline(service.auth.admin.generateLink({ type: "magiclink", email }));
+  } catch {
+    console.error("[auth:telegram-mint]", { stage: "generate_link_timeout", requestId: rid });
+    return { ok: false, code: "AUTH_UPSTREAM", message: "Сервис авторизации временно недоступен", status: 503 };
+  }
+  const { data: link, error: linkError } = linkResult;
   const tokenHash = link?.properties?.hashed_token;
   if (linkError || !tokenHash) {
     console.error("[auth:telegram-mint]", { stage: "generate_link", code: linkError?.code, requestId: rid });

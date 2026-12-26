@@ -2,7 +2,7 @@ import { ok, fail, requestId } from "../../lib/response";
 import { createAnonClient, createUserClient, verifyBearerUser } from "../../lib/supabase";
 import { rateLimit } from "../../lib/redis";
 import { isPwnedPassword } from "../../lib/password-guard";
-import { readJson, clientWithRealIdentity, clientIp, normalizeSession, isAuthUpstreamFailure } from "./shared";
+import { readJson, clientWithRealIdentity, clientIp, normalizeSession, isAuthUpstreamFailure, withAuthDeadline } from "./shared";
 
 import type { AuthRouter } from "./types";
 
@@ -162,7 +162,8 @@ auth.post("/logout", async (c) => {
   }
   try {
     const client = createUserClient(c.env, verified.accessToken);
-    await client.auth.signOut();
+    // REVIEW54: user-клиент без authFetch — signOut не должен висеть до обрыва прокси.
+    await withAuthDeadline(client.auth.signOut());
   } catch {
     // best-effort
   }
