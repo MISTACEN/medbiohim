@@ -69,6 +69,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 **Layero (MCP):** whoami=mistacen, project medbiohim (repo MISTACEN/medbiohim, branch main); site_status serving=true 200, НО last_deploy_status=**failed**: «Сборки по тарифу закончились. Опубликованные сайты работают. Новый период начнётся 15 января» → **QA55-LAYERO-SYNC / QA54-LAYERO-HEADERS остаются BLOCKED до 15.01.2027**; env_vars: 8 (GEMINI_VERCEL_PROXY_SECRET len=0, MEDBIOHIM_BUILD отсутствует).
 **Очередь после решений:** DONE 391, BLOCKED 13, IN_PROGRESS 7. У-636 → DONE (печать браузера = PDF). В работе: SUBJ-NORMALIZE-STAGE2/O, TEACHER-DETAIL-LEVEL-DEFAULT/P, QA56-AI-PROVIDERS-REASON/Q, TEACHER-AUDIT-ACCESS/R, SEC-004-REVOKE-DRAFT (follow-up)/T — delegation `deleg_70fdb9df`; CHEM-BOOK-NEW-71-FIX (химия, отдельная волна); У-614 (PHP decommission).
 
+### Волна 61 закрыта (O — `0122a0ec`, 26.12 ~23:25 RTZ)
+- **O → SUBJ-NORMALIZE-STAGE2 DONE**: код §5B–D — `subjectSlug.ts` (алиас/имена/резолв `mechanics_electricity`, `математический_анализ`; ticket-bank флаги), `portalContent.ts` (LEGACY_PORTALS: math→математический_анализ, physics без mcSubjectIds, + механика/оптика; SUBJECTS_WITH_DB_TESTS + мат.анализ:4, механика:1, оптика:1; LEGACY_TEST_FEEDS без physics/math), `learning/modules.ts` (область `mechanics_electricity`, 776 ≤ 779), admin questions + search/model + build-lectures-search-index (индекс 103 записи), `tools/knowledge` + `seeds/content/knowledge/**` пересобраны (ключ мат.анализа — транслит `matematicheskiy_analiz`), тесты §5D (portal-tabs-labels, portal-mc-content, portal-db-tests-entry, catalog-dedupe 17/17; curriculum-plan 8/8).
+- **БД:** `import_knowledge_db.mjs --apply` → 44 строки `knowledge_shards`; удалены 2 старые строки `subject='math'` (итого 44, math=0, сверено с manifest subjects).
+- **Проверки:** tsc 0; eslint 0; build_index --check ок (44 файла, 14 998 581 байт); arch/controller/design 13/13; knowledge 34/34.
+- **Новое:** `W61-KNOWLEDGE-SLUG-ALIAS` (IN_PROGRESS) — кириллический slug `математический_анализ` не проходит regex worker `/knowledge/:subject` → tutor получит 422; нужен маппинг slug→`matematicheskiy_analiz` (клиент и/или worker).
+- **Очередь:** DONE **396**, BLOCKED **13**, IN_PROGRESS **3** (W61-KNOWLEDGE-SLUG-ALIAS, CHEM-BOOK-NEW-71-FIX, У-614).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

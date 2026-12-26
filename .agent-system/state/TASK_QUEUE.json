@@ -3767,16 +3767,18 @@
       "title": "SUBJ-NORMALIZE этап 2: правки кода/тестов §5 + применение SQL (после решения по physics 22 общих)",
       "kind": "refactor",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "coordinator(§5A)+pack-215(этап2)",
       "files": [],
       "contract": "",
       "checks": [
-        "dry-run ROLLBACK ok; apply COMMIT; verify subjects/questions/tests counts"
+        "SQL этап2 COMMIT (dry-run→apply); verify math is_active=f, мат.анализ/механика/оптика active, 168 вопросов/6 тестов",
+        "import_knowledge_db.mjs --apply → 44 строк; delete knowledge_shards where subject=math → 2; итого 44 (math 0)",
+        "vitest portal-tabs-labels/mc-content/db-tests-entry/catalog-dedupe 17/17; tsc 0; eslint 0; node --test arch/controller/design 13/13; knowledge 34/34; curriculum-plan 8/8; build_index --check ок"
       ],
       "source": "wave25 21.12",
       "attempts": 0,
-      "notes": "§5A сделана pack-283 f7977a51 (импортёр не возвращает дубли physics/math в контейнеры; banks.mjs комментарии; seed-plan 10/10, dry-run ok); §5B–D (subjectSlug/portalContent/learning/modules/admin questions/plans/search/knowledge + 8 тестов) ждут применения SQL этапа 2. Блокер: решение владельца по 22 общим вопросам физики (docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5E). SQL этапа 2 НЕ применён || 26.12 ~21:52 RTZ SQL этапа 2 применён (владелец: вариант «а» — 22 общих вопроса физики оставить как есть): BEGIN…COMMIT; verify: math d4094aa8 is_active=f (контейнер архивирован), математический_анализ 9ae0d620 s1 108/3 зачёт active, mechanics_electricity 2771c184 s2 144/4 экзамен active, optics 1d0ce209 s3 108/3 зачёт active, probability s3 180/5 экзамен active; вопросы по трём дисциплинам 168, тестов 6. Код §5B–D — wave61-O (delegation deleg_70fdb9df-1) в работе."
+      "notes": "§5A сделана pack-283 f7977a51 (импортёр не возвращает дубли physics/math в контейнеры; banks.mjs комментарии; seed-plan 10/10, dry-run ok); §5B–D (subjectSlug/portalContent/learning/modules/admin questions/plans/search/knowledge + 8 тестов) ждут применения SQL этапа 2. Блокер: решение владельца по 22 общим вопросам физики (docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5E). SQL этапа 2 НЕ применён || 26.12 ~21:52 RTZ SQL этапа 2 применён (владелец: вариант «а» — 22 общих вопроса физики оставить как есть): BEGIN…COMMIT; verify: math d4094aa8 is_active=f (контейнер архивирован), математический_анализ 9ae0d620 s1 108/3 зачёт active, mechanics_electricity 2771c184 s2 144/4 экзамен active, optics 1d0ce209 s3 108/3 зачёт active, probability s3 180/5 экзамен active; вопросы по трём дисциплинам 168, тестов 6. Код §5B–D — wave61-O (delegation deleg_70fdb9df-1) в работе. || 26.12 ~23:2x wave61-O 0122a0ec: код §5B–D (subjectSlug, portalContent, learning/modules, admin questions, search/model, build-lectures-search-index, tools/knowledge+seeds §5C пересобраны; ключ мат.анализа matematicheskiy_analiz); knowledge_shards импортированы 44 строки, math удалены 2 (итого 44, math=0). Тесты §5D 17/17 + curriculum 8/8, tsc 0, eslint 0, build_index --check ок. Остаток вынесен: W61-KNOWLEDGE-SLUG-ALIAS."
     },
     {
       "id": "OS-APP-CONSTRUCTOR-1",
@@ -6484,6 +6486,14 @@
       "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
       "attempts": 0,
       "notes": "6cb563da. Прокси Next всё ещё перезаписывает Cache-Control на private,no-store — см. W58-PROXY-STREAM."
+    },
+    {
+      "id": "W61-KNOWLEDGE-SLUG-ALIAS",
+      "status": "IN_PROGRESS",
+      "priority": "P2",
+      "title": "Tutor→/knowledge для кириллического slug: маппинг математический_анализ → matematicheskiy_analiz (worker + клиент)",
+      "notes": "26.12 wave61-O выявил: worker /knowledge/:subject regex ^[a-z0-9][a-z0-9_-]{0,63}$ и id-чанков только латиница; знание мат.анализа лежит под ключом matematicheskiy_analiz, а DB slug предмета — математический_анализ (кириллица) → tutor с subject=математический_анализ получает 422/пустые материалы. Нужен алиас slug→ключ в клиенте src/lib/knowledge/* (перед manifest/lookup) и/или worker routes/knowledge.ts (нормализация параметра). Тест: searchKnowledge subject=математический_анализ находит шарды matematicheskiy_analiz.",
+      "checks": []
     }
   ]
 }
