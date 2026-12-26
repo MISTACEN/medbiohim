@@ -6400,7 +6400,8 @@
       "contract": "",
       "checks": [
         "route.ts: обычные ответы стримятся upstream.body (без arrayBuffer; content-length/encoding не копируются), буфер только для trainings-JSON; Cache-Control upstream только для публичного GET content-changelog, остальные — private, no-store + vary: Authorization, Cookie",
-        "route.test.ts 5/5; api-failover + auth-cookies + architecture-fitness 21/21; tsc 0; eslint 0"
+        "route.test.ts 5/5; api-failover + auth-cookies + architecture-fitness 21/21; tsc 0; eslint 0",
+        "Прод Vercel (26.12 ~20:00 RTZ): GET /api/v1/content-changelog?weeks=4 → 200, cache-control: public, max-age=60 (было private, no-store); /api/v1/subjects-catalog без сессии → 401 private, no-store (защита сохранена)"
       ],
       "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
       "attempts": 0,

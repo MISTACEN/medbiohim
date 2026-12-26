@@ -294,3 +294,5 @@
 + 26.12 ~19:35 RTZ: W58-READINESS-AGG → DONE. K (волна 59, додекабрябезлимит) — dabc5ddd: политика tests:readiness-topics (600/3600), topics в 08-readiness.ts через cachedValue (SWR, ошибка не кэшируется), per-user progress/prep и расчёты не тронуты. Тесты 25/25, architecture-fitness 6/6, tsc 0. Ждём L (W58-PROXY-STREAM).
 
 + 26.12 ~19:45 RTZ: W58-PROXY-STREAM → DONE (61e34798, волна 59-L, додекабрябезлимит2): Next-прокси стримит upstream.body (без arrayBuffer; кроме перепаковки trainings-JSON; content-length/encoding не копируются); Cache-Control upstream пробрасывается только для публичного GET content-changelog, остальные ответы — private, no-store + vary. Тесты route.test.ts 5/5, api-failover + auth-cookies + architecture-fitness 21/21, tsc 0, eslint 0. Волна 59 закрыта (K dabc5ddd, L 61e34798).
+
++ 26.12 ~20:00 RTZ: W58-PROXY-STREAM подтверждён на проде: /api/v1/content-changelog?weeks=4 → 200 cache-control public, max-age=60 (448 мс); subjects-catalog без сессии → 401 private, no-store. CI 61e34798: code checks — флак bank-false-error.test.tsx (локально 5/5), перезапуск; Deploy Frontend ещё шёл, но прод-прокси уже новый.

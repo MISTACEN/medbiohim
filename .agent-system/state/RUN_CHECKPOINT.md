@@ -38,8 +38,8 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 ### Добор волны 59 (закрыта ~19:45 RTZ)
 - **K `dabc5ddd` — W58-READINESS-AGG → DONE**: политика `tests:readiness-topics` (600/3600); `08-readiness.ts` читает общий `topics` через `cachedValue` внутри `Promise.all` (ошибка БД не кэшируется); per-user чтения/расчёты не тронуты; `readiness-topics-cache.test.js`; readiness-тесты + cache + план 25/25, architecture-fitness 6/6, tsc 0.
 - **L `61e34798` — W58-PROXY-STREAM → DONE**: `src/app/api/v1/[...path]/route.ts` стримит `upstream.body` (без `arrayBuffer`; `content-length/encoding` не копируются; буфер только для перепаковки trainings-JSON); `Cache-Control` upstream пробрасывается только для публичного GET `content-changelog`, остальным — `private, no-store` + `vary: Authorization, Cookie`; `route.test.ts` 5/5, api-failover + auth-cookies + architecture-fitness 21/21, tsc 0, eslint 0.
-- Очередь после волны 59: DONE **381**, BLOCKED 26, IN_PROGRESS 1 (У-022b), BACKLOG **3** (У-636 — владелец; W58-AUTH-GATE-NOAUTHWAIT; W58-MODULEGATE-CACHE). CI: `dabc5ddd` Deploy API ✓ smoke ✓; `61e34798` — Package/code checks/Deploy Frontend в процессе.
-- Прод-проверка `Cache-Control` на `/api/v1/content-changelog` после деплоя Vercel — за координатором (до правки браузер видел `private, no-store`).
+- Очередь после волны 59: DONE **381**, BLOCKED 26, IN_PROGRESS 1 (У-022b), BACKLOG **3** (У-636 — владелец; W58-AUTH-GATE-NOAUTHWAIT; W58-MODULEGATE-CACHE). CI: `dabc5ddd` Deploy API ✓ smoke ✓; `61e34798` Package/smoke ✓, code checks — флак `bank-false-error.test.tsx` (локально 5/5, перезапуск), Deploy Frontend — шёл на момент записи.
+- Прод-проверка (Vercel, 20:00 RTZ): `GET /api/v1/content-changelog?weeks=4` → 200, **`cache-control: public, max-age=60`** (было `private, no-store`), 448 мс; `/api/v1/subjects-catalog` без сессии → 401 `private, no-store` (защита сохранена).
 
 ---
 
