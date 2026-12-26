@@ -9,7 +9,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { isAuthUpstreamFailure } from "../src/routes/auth/shared.ts";
-import { AUTH_FETCH_TIMEOUT_MS, authFetch } from "../src/lib/supabase.ts";
+import { AUTH_FETCH_TIMEOUT_MS, authFetch, isAuthUpstreamFailure as libIsAuthUpstreamFailure } from "../src/lib/supabase.ts";
 
 const source = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -19,6 +19,11 @@ test("isAuthUpstreamFailure: 5xx/сеть — апстрим, 4xx — нет", (
   assert.equal(isAuthUpstreamFailure({ name: "AuthApiError", status: 503 }), true);
   assert.equal(isAuthUpstreamFailure({ status: 0 }), true);
   assert.equal(isAuthUpstreamFailure({ name: "AuthRetryableFetchError" }), true);
+  // REVIEW54: transient-ответы GoTrue (rate limit / таймаут) — тоже апстрим.
+  assert.equal(isAuthUpstreamFailure({ name: "AuthApiError", status: 429, code: "over_request_rate_limit" }), true);
+  assert.equal(isAuthUpstreamFailure({ name: "AuthApiError", status: 408 }), true);
+  assert.equal(isAuthUpstreamFailure({ name: "AuthApiError", status: 425 }), true);
+  assert.equal(isAuthUpstreamFailure({ name: "AuthApiError", status: 403 }), true);
   // Обычные отказы учётных данных — не апстрим.
   assert.equal(isAuthUpstreamFailure({ name: "AuthApiError", status: 400, code: "invalid_credentials" }), false);
   assert.equal(isAuthUpstreamFailure({ name: "AuthApiError", status: 401 }), false);
@@ -73,4 +78,20 @@ test("01-session: во всех трёх ветках (login/register/refresh) �
     refreshBlock.indexOf("isAuthUpstreamFailure(error)") < refreshBlock.indexOf("INVALID_REFRESH"),
     "в /refresh проверка апстрима должна стоять до INVALID_REFRESH",
   );
+});
+
+test("REVIEW54: копии isAuthUpstreamFailure (lib/supabase и routes/auth/shared) совпадают", () => {
+  const samples = [
+    null, undefined, {}, { status: 0 }, { status: 400 }, { status: 401 }, { status: 403 },
+    { status: 408 }, { status: 425 }, { status: 429 }, { status: 500 }, { status: 522 }, { status: 503 },
+    { name: "AuthRetryableFetchError" }, { name: "AuthApiError", status: 400, code: "invalid_credentials" },
+    { code: "email_not_confirmed" },
+  ];
+  for (const sample of samples) {
+    assert.equal(
+      libIsAuthUpstreamFailure(sample),
+      isAuthUpstreamFailure(sample),
+      `копии разошлись на ${JSON.stringify(sample)}`,
+    );
+  }
 });

@@ -15,11 +15,16 @@ export const AUTH_FETCH_TIMEOUT_MS = 8_000;
  * не «неверный пароль». GoTrue при деградации отвечает 522/503/524, а
  * supabase-js отдаёт это как AuthRetryableFetchError (status 0 или 5xx).
  */
+// REVIEW54: transient-ответы GoTrue (rate limit 429, таймаут 408, 425, 403)
+// — не «неверный пароль»/«сессия истекла», а временный сбой апстрима.
+// Такой же список — src/app/api/auth/refresh/route.ts (TRANSIENT_UPSTREAM_STATUS).
+const TRANSIENT_AUTH_STATUSES = new Set([403, 408, 425, 429]);
+
 export function isAuthUpstreamFailure(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const e = error as { status?: unknown; name?: unknown };
   const status = Number(e.status);
-  if (Number.isFinite(status) && status >= 500) return true;
+  if (Number.isFinite(status) && (status >= 500 || TRANSIENT_AUTH_STATUSES.has(status))) return true;
   if (e.status === 0) return true;
   return String(e.name || "") === "AuthRetryableFetchError";
 }
@@ -31,7 +36,7 @@ export function authFetch(
   timeoutMs: number = AUTH_FETCH_TIMEOUT_MS,
 ): Promise<Response> {
   return fetchWithTimeout(input, { ...init, timeoutMs });
-};
+}
 
 export function createUserClient(env: Env, accessToken: string): SupabaseClient {
   const url = requireEnv(env, "SUPABASE_URL");

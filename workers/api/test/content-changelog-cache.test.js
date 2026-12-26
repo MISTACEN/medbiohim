@@ -83,9 +83,13 @@ function makeRedis() {
     async get(key) {
       return store.has(key) ? store.get(key) : null;
     },
-    async set(key, value) {
+    async set(key, value, options) {
+      if (options?.nx && store.has(key)) return null;
       store.set(key, value);
       return "OK";
+    },
+    async del(key) {
+      return store.delete(key) ? 1 : 0;
     },
   };
 }
@@ -107,7 +111,7 @@ function setup() {
   return state;
 }
 
-const get = (app, path = "/?weeks=1") => app.request(path, { method: "GET" }, {});
+const get = (app, path = "/?weeks=1", executionCtx) => app.request(path, { method: "GET" }, {}, executionCtx);
 
 test("content-changelog: первый запрос считает БД, второй — из кэша (0 запросов)", async () => {
   const state = setup();
@@ -144,16 +148,21 @@ test("content-changelog: устаревший кэш отдаётся сразу
   state.redis.store.set(key, JSON.stringify(cached));
   const before = { ...state.db.log };
 
-  const stale = await get(app);
+  // REVIEW54: передаём настоящий executionCtx — проверяем именно waitUntil,
+  // а не fallback «void refresh» (раньше тест этого не различал).
+  const waits = [];
+  const stale = await get(app, "/?weeks=1", { waitUntil(promise) { waits.push(promise); } });
   assert.equal(stale.status, 200);
   const body = await stale.json();
   assert.equal(body.data.weeks[0].counts.questions, 999, "сразу отдана старая версия, без ожидания БД");
+  assert.equal(body.data.generated_at, new Date(cached.at).toISOString(), "generated_at — время снимка кэша, а не now");
+  assert.equal(waits.length, 1, "пересчёт передан в executionCtx.waitUntil");
 
-  // Фоновое обновление (waitUntil) завершается вскоре после ответа.
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  await waits[0];
   assert.equal(state.db.log.count, before.count + 3, "фон пересчитал сводку");
   const refreshed = JSON.parse(state.redis.store.get(key));
   assert.equal(refreshed.weeks[0].counts.questions, 3, "кэш обновлён свежей версией");
+  assert.equal(state.redis.store.has(`${key}:lock`), false, "lock снят после пересчёта");
 });
 
 test("content-changelog: без Redis (getRedis → null) работает как раньше", async () => {
@@ -165,4 +174,22 @@ test("content-changelog: без Redis (getRedis → null) работает ка�
   const body = await response.json();
   assert.equal(body.data.weeks[0].counts.questions, 3);
   assert.ok(state.db.log.count >= 3);
+});
+
+test("REVIEW54: lock (SET NX) не даёт двум запросам запустить два пересчёта", async () => {
+  const state = setup();
+  const app = await compose();
+  await (await get(app)).json();
+  const [key, raw] = [...state.redis.store.entries()][0];
+  const cached = JSON.parse(raw);
+  cached.at = Date.now() - 10 * 60 * 1000;
+  state.redis.store.set(key, JSON.stringify(cached));
+  // Кто-то уже держит lock — фоновый пересчёт не запускается.
+  state.redis.store.set(`${key}:lock`, "1");
+  const before = { ...state.db.log };
+  const waits = [];
+  const response = await get(app, "/?weeks=1", { waitUntil(promise) { waits.push(promise); } });
+  assert.equal(response.status, 200);
+  assert.equal(waits.length, 0, "при занятом lock waitUntil не вызывается");
+  assert.deepEqual(state.db.log, before, "лишних запросов в БД нет");
 });

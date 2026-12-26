@@ -15,12 +15,16 @@ export const MAX_BODY = 16 * 1024;
  * в lib нельзя (цикл), а тестовые заглушки lib/supabase.ts не обязаны знать о
  * новом экспорте.
  */
+// REVIEW54: transient-ответы GoTrue (429/408/425/403) — тоже апстрим, а не
+// «неверный пароль»/«сессия истекла». Координация с копией в lib/supabase.ts —
+// тест auth-upstream-map («копии совпадают»).
+const TRANSIENT_AUTH_STATUSES = new Set([403, 408, 425, 429]);
+
 export function isAuthUpstreamFailure(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const e = error as { status?: unknown; name?: unknown };
-  // Точно 5xx (522/503/524) или явный 0 (сеть/таймаут) — но не «поля status нет».
   const status = Number(e.status);
-  if (Number.isFinite(status) && status >= 500) return true;
+  if (Number.isFinite(status) && (status >= 500 || TRANSIENT_AUTH_STATUSES.has(status))) return true;
   if (e.status === 0) return true;
   return String(e.name || "") === "AuthRetryableFetchError";
 }

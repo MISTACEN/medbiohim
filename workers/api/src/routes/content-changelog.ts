@@ -25,8 +25,14 @@ const changelog = new Hono<{ Bindings: Env }>();
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_WEEKS = 8;
 const TITLES_LIMIT = 12;
-const CACHE_TTL_SECONDS = 3600;
+// REVIEW54: TTL ≫ freshness. Ключ живёт сутки, поэтому даже после долгой
+// паузы в трафике отдаётся устаревшая сводка сразу (200 за миллисекунды) и
+// обновляется фоном — синхронный расчёт до 24 запросов остаётся только на
+// самый первый запрос (или если Redis всё же потерял ключ).
+const CACHE_TTL_SECONDS = 24 * 60 * 60;
 const CACHE_FRESH_MS = 5 * 60 * 1000;
+// Lock на фоновый пересчёт (SET NX EX): лавина запросов не плодит N×24 запросов.
+const REFRESH_LOCK_TTL_SECONDS = 60;
 
 function stripHtml(value: string): string {
   return String(value || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -109,8 +115,8 @@ changelog.get("/", async (c) => {
   const requested = Number(c.req.query("weeks") || 4);
   const weeks = Math.min(MAX_WEEKS, Math.max(1, Number.isFinite(requested) ? Math.floor(requested) : 4));
   const now = Date.now();
-  const reply = (list: Array<Record<string, unknown>>) =>
-    c.json(ok({ weeks: list, generated_at: new Date(now).toISOString() }, rid));
+  const reply = (list: Array<Record<string, unknown>>, generatedAtMs: number = now) =>
+    c.json(ok({ weeks: list, generated_at: new Date(generatedAtMs).toISOString() }, rid));
 
   const redis = getRedis(c.env);
   const cacheKey = `content-changelog:v1:${weeks}`;
@@ -121,18 +127,33 @@ changelog.get("/", async (c) => {
         ? (typeof raw === "string" ? JSON.parse(raw) : raw)
         : null) as { at?: number; weeks?: Array<Record<string, unknown>> } | null;
       if (cached && Array.isArray(cached.weeks) && cached.weeks.length === weeks) {
-        if (now - Number(cached.at || 0) < CACHE_FRESH_MS) return reply(cached.weeks);
-        // Не ждём пересчёт: отдаём прошлую сводку, обновляем фоном после ответа.
-        const refresh = (async () => {
-          try {
-            const fresh = await computeChangelog(db, weeks, Date.now());
-            await redis.set(cacheKey, JSON.stringify({ at: Date.now(), weeks: fresh }), { ex: CACHE_TTL_SECONDS });
-          } catch (error) {
-            console.error("[content-changelog:refresh]", error instanceof Error ? error.message : String(error));
-          }
-        })();
-        try { c.executionCtx.waitUntil(refresh); } catch { void refresh; }
-        return reply(cached.weeks);
+        const cachedAt = Number(cached.at) || now;
+        if (now - cachedAt < CACHE_FRESH_MS) return reply(cached.weeks, cachedAt);
+        // Не ждём пересчёт: отдаём прошлую сводку (generated_at — её время),
+        // а обновление уходит в waitUntil; lock не даёт лавине запросов
+        // запустить несколько пересчётов одновременно.
+        const lockKey = `${cacheKey}:lock`;
+        let locked = false;
+        try {
+          const lock = await redis.set(lockKey, "1", { nx: true, ex: REFRESH_LOCK_TTL_SECONDS });
+          locked = lock === "OK";
+        } catch (lockError) {
+          console.error("[content-changelog:lock]", lockError instanceof Error ? lockError.message : String(lockError));
+        }
+        if (locked) {
+          const refresh = (async () => {
+            try {
+              const fresh = await computeChangelog(db, weeks, Date.now());
+              await redis.set(cacheKey, JSON.stringify({ at: Date.now(), weeks: fresh }), { ex: CACHE_TTL_SECONDS });
+            } catch (error) {
+              console.error("[content-changelog:refresh]", error instanceof Error ? error.message : String(error));
+            } finally {
+              try { await redis.del(lockKey); } catch { /* лок истечёт сам через минуту */ }
+            }
+          })();
+          try { c.executionCtx.waitUntil(refresh); } catch { void refresh; }
+        }
+        return reply(cached.weeks, cachedAt);
       }
     } catch (error) {
       // Кэш — не критичный путь: битый ответ просто пересчитываем.
