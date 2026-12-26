@@ -76,6 +76,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Новое:** `W61-KNOWLEDGE-SLUG-ALIAS` (IN_PROGRESS) — кириллический slug `математический_анализ` не проходит regex worker `/knowledge/:subject` → tutor получит 422; нужен маппинг slug→`matematicheskiy_analiz` (клиент и/или worker).
 - **Очередь:** DONE **396**, BLOCKED **13**, IN_PROGRESS **3** (W61-KNOWLEDGE-SLUG-ALIAS, CHEM-BOOK-NEW-71-FIX, У-614).
 
+### CHEM-BOOK-NEW-71-FIX закрыт (9ad26313, 26.12 ~23:50 RTZ)
+- **Решение владельца:** «химию исправлять». По `docs/CHEM-BOOK-NEW-71-AUDIT-2026-12-24.md` §4 исправлены 7 ответов в seeds (`mc-chem-book-3-10/3-12/3-4.json`): 3.10:44 Гриньяр (вар.4, correct 3), 3.10:48 3-оксобутановая (вар.2, correct 1), 3.10:32 → «312», 3.12:25 → «2-гидроксипиридин» (+accepted 2-пиридон), B34-41 радикальное замещение (вар.2, correct 1), B34-42 3-метилбутанол-2 (вар.5, correct 4), B34-55 Зайцев (вар.4, correct 3); + 3.10:74 acceptedAnswers «этилгидрофумарат» (опечатка ключа). 3.13:50 был исправлен ранее (CHEM-BOOK-313-50-FIX).
+- **Прод-БД:** `node tools/content/import_mc_tests.mjs --apply --only=chem-book-3-10/3-12/3-4` → 3.10: +2 новых (44, 32) + 3 связи (48 переиспользовал канон `dvgmu-2016-p1-3.10:48`); 3.12: +1/+1; 3-4: +3/+3. Итого +6 вопросов, +7 связей; проверка: `answer` совпадает с `correct=true` у всех choice, `is_published=t`, `answer_status=known`; тест 3-10: 38 вопросов = 38 связей.
+- **Индекс знаний:** `build_index.mjs` пересобран (44 файла, 14 998 567 байт), `import_knowledge_db.mjs --apply` → 44 строки.
+- **Гейты:** knowledge 34/34; portal-content 11/11; chem-source-coverage + architecture-fitness 11/11; `build_index --check` ок.
+- ⚠️ `data/chemistry/methodichka-2026-12-14.json` (сырьё парсера) не менялся — при повторном парсинге seeds вернутся к печатному ключу.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
