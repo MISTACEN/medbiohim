@@ -6630,14 +6630,22 @@
       "kind": "security",
       "contour": "medos",
       "priority": "P2",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "координатор",
-      "files": [],
+      "files": [
+        "database/migrations/20261227draft_rls_helper_grants.sql"
+      ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "pglast 8.9 OK (3 statements); dry-run psql rollback exit 0: altered=5 skipped=0 mismatches=0; повторный прогон altered=0 skipped=5",
+        "apply COMMIT exit 0: altered=5 skipped=0 mismatches=0",
+        "verify: comments_insert_self → private.is_member_of_group, posts_insert_self → private.is_member_of_group, group_join_requests_read_own → private.is_starosta_of_group (QUAL), workshop_item_files_read/workshop_item_questions_read roles={authenticated}; public.is_group_member EXECUTE authenticated=f (гранты не менялись), private.*=t",
+        "rollback-проба с фикстурами (wave65-B): authenticated SELECT group_join_requests=1 своя, INSERT community_posts group/NULL=1, INSERT comments=1, gjr INSERT RETURNING=1, староста видит свою+чужую в G2, admin все 3, anon как до; 42501 исчез",
+        "прод-проба после apply: set role authenticated; select count(*) from group_join_requests → 0 (без 42501)"
+      ],
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §2 SEC-007 side findings",
       "attempts": 0,
-      "notes": "27.12 wave63-C: проверить реальные PostgREST-вызовы под authenticated (какие маршруты/клиентские запросы), решить: вернуть EXECUTE (security definer helper с auth.uid-проверкой) или переписать политики инлайн; тесты RLS до/после."
+      "notes": "27.12 wave63-C: проверить реальные PostgREST-вызовы под authenticated (какие маршруты/клиентские запросы), решить: вернуть EXECUTE (security definer helper с auth.uid-проверкой) или переписать политики инлайн; тесты RLS до/после. || 27.12 wave65-B (b-rls-helper-report.md): ровно 5 политик звали функции без EXECUTE у роли политики (comments_insert_self/posts_insert_self → public.is_group_member; group_join_requests_read_own → public.is_starosta_of_group; workshop_item_{files,questions}_read roles={public} → private.has_app_role без anon EXECUTE, латентно т.к. anon без табличного SELECT); workspaces_insert не затронут (зовёт medbiohim_workspace_is_staff/is_group_member с грантами). Фикс без новых грантов: 3 политики → private.is_member_of_group/private.is_starosta_of_group (SECURITY DEFINER, тела совпадают, EXECUTE authenticated есть); 2 PUBLIC → authenticated (guard: других SELECT-ролей без BYPASSRLS нет). Живой баг-сайт: workers/api/src/routes/community/01-posts.ts:107 POST /community/posts (user client insert) — после фикса работает; staff/01-groups.ts dbFor fallback — тоже. Применено COMMIT 27.12; public.* helper гранты остались отозванными."
     }
   ]
 }

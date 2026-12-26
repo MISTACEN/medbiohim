@@ -159,6 +159,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Прод (Admin, Vercel):** `/auth/me` 200; `/tests/curriculum-map` 200 (34 697 б); `/exam-questions?subject=chemistry&limit=2` → 200 (total 0); `/tickets` 200; `/admin/questions?limit=1` → 200 (1 item).
 - **Очередь:** DONE **404**, BLOCKED 13, IN_PROGRESS **1** (`MEDOS-RLS-HELPER-GRANTS`, wave65-B в работе).
 
+### MEDOS-RLS-HELPER-GRANTS закрыт (27.12 ~03:30 RTZ) — wave65-B, применён COMMIT
+- **Найдено (pg_depend, вся БД):** 5 политик звали функцию без EXECUTE у роли политики: `comments_insert_self`, `posts_insert_self` (authenticated) → `public.is_group_member(uuid)`; `group_join_requests_read_own` (authenticated) → `public.is_starosta_of_group(uuid)`; `workshop_item_{files,questions}_read` (`{public}`) → `private.has_app_role(uuid,text)` (у anon нет EXECUTE; латентно — anon и так без табличного SELECT). `workspaces_insert` не затронут.
+- **Фикс `20261227draft_rls_helper_grants.sql` (337 стр., pglast OK):** без новых грантов — 3 политики переписаны на `private.is_member_of_group` / `private.is_starosta_of_group` (SECURITY DEFINER, тела совпадают, EXECUTE у authenticated уже есть), 2 `workshop_*_read` сужены до `authenticated` (guard: других SELECT-ролей без BYPASSRLS нет). Dry-run rollback: `altered=5 skipped=0 mismatches=0`; повторный проход `altered=0 skipped=5` → **apply COMMIT exit 0**.
+- **Verify после apply:** `comments_insert_self`/`posts_insert_self` → `private.is_member_of_group`; `group_join_requests_read_own` → `private.is_starosta_of_group`; `workshop_*_read` roles=`{authenticated}`; `public.is_group_member` EXECUTE у authenticated по-прежнему **f** (гранты не менялись), `private.*` = t; прод-проба `set role authenticated; select count(*) from group_join_requests` → **0 без 42501**. Rollback-пробы с фикстурами (wave65-B): свои/чужие gjr, INSERT posts(NULL/группа), INSERT comments, RETURNING — 42501 исчез; admin/староста/anon как ожидается.
+- **Живой call-site:** `workers/api/src/routes/community/01-posts.ts:107` POST `/community/posts` (user-client insert) — теперь проходит; `staff/01-groups.ts` dbFor fallback — тоже.
+- **Очередь: DONE 405 / BLOCKED 13 / IN_PROGRESS 0** — выполнимых READY/BACKLOG нет (только DONE и BLOCKED владельца).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
