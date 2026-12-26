@@ -5591,16 +5591,21 @@
       "title": "Политика test_assignments_teacher_write (20261207140000:235-244) не привязана к области преподавателя; у authenticated сейчас 7 грантов на test_assignments/test_assignment_students (вкл. INSERT/UPDATE/DELETE)",
       "kind": "security",
       "priority": "P1",
-      "status": "READY",
-      "owner": null,
+      "status": "DONE",
+      "owner": "координатор (pack-365)",
       "files": [
-        "database/migrations/20261226060000_rls_cases_feedback_backup.sql"
+        "database/migrations/20261226070000draft_test_assignments_rls_scope.sql",
+        "docs/TESTASSIGN-RLS-SCOPE-2026-12-26.md"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "pglast.parse_sql: ok",
+        "prod-замер 26.12: authenticated 7 прав (подтверждено)",
+        "workers/api npm run check: 1629/1629"
+      ],
       "source": "wave51 26.12",
       "attempts": 0,
-      "notes": "pack-357 §4 + замер координатора 26.12: grantee authenticated — 7 прав на test_assignments и test_assignment_students (ср. документ 20261107090000:95 ожидал только SELECT). Правка: в with check политики test_assignments_teacher_write добавить exists(teacher_assignments … group_id), либо снять write-гранты у authenticated; проверить, что студентские/преподавательские маршруты пишут через service-клиент. Черновик SQL + pglast, не применять без проверки."
+      "notes": "pack-357 §4 + замер координатора 26.12: grantee authenticated — 7 прав на test_assignments и test_assignment_students (ср. документ 20261107090000:95 ожидал только SELECT). Правка: в with check политики test_assignments_teacher_write добавить exists(teacher_assignments … group_id), либо снять write-гранты у authenticated; проверить, что студентские/преподавательские маршруты пишут через service-клиент. Черновик SQL + pglast, не применять без проверки. | DONE 26.12 pack-365: выбран вариант A (REVOKE insert,update,delete у authenticated на обе таблицы; SELECT оставлен) — все записи идут service-клиентом (01-create.ts:45/:84-97/:104-115/:127-128; 03-delete.ts:15/:19-21), черновик SQL + guard-блоки + откат, pglast ok; прод-БД не трогали."
     },
     {
       "id": "AI-NOTES-LIMIT-CONST",
