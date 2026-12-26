@@ -6159,14 +6159,17 @@
       "title": "Ревизия диффа волны 53 (27b4ebfb..91d562dd) — read-only; отчёт wave55/review53-report.md",
       "kind": "audit",
       "priority": "P2",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "субагент додекабрябезлимит2 (перезапуск deleg_60019507)",
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "отчёт wave55/review53-report.md (35 строк)",
+        "blocking: explain.ts message/code leak → 4a28570e; ai-explain-err-map 12/12; npm run check 1688/1688"
+      ],
       "source": "wave55 26.12",
       "attempts": 1,
-      "notes": "deleg_0663c90d || попытка 1 (standard/munito inkling-2-mini) упала 429 дневной лимит на 46 api-calls/400 с без отчёта; перезапуск на додекабрябезлимит2."
+      "notes": "deleg_0663c90d || попытка 1 (standard/munito inkling-2-mini) упала 429 дневной лимит на 46 api-calls/400 с без отчёта; перезапуск на додекабрябезлимит2. || DONE: MEDIUM (регрессия F9): explain.ts:201-208 отдавал e.message/e.code дословно → 4a28570e (PUBLIC_ERROR_CODES + STUDENT_ERROR_MESSAGES, тест 12/12). Low/Info (не блокируют): text.ts эвристика отрицаний; chat.ts только-assistant; BYOM anthropic теряет фото (images_dropped); фронт не читает images_dropped; media.ts/notes.ts 402-текст; /ai/providers reason виден студенту; ai-chat.js:595 третье 503; 400 vs 422."
     },
     {
       "id": "W55-QA-LIVE2",
@@ -6181,6 +6184,28 @@
       "source": "wave55 26.12",
       "attempts": 0,
       "notes": "deleg_0663c90d"
+    },
+    {
+      "id": "W55-REVIEW53-LOW",
+      "title": "Мини-пак по Low/Info из REVIEW53: text.ts эвристика («both: user and key wrong», «ключ неверен»); chat.ts только-assistant → 400; BYOM anthropic images_dropped или передача фото; фронт images_dropped; media.ts/notes.ts 402-текст нейтральный; /ai/providers reason (решение: маска/админ); ai-chat.js:595 → STUDENT_PROVIDER_UNAVAILABLE_MESSAGE; 400 vs 422",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "BACKLOG",
+      "owner": "—",
+      "files": [
+        "workers/api/src/routes/ai/helpers/text.ts",
+        "workers/api/src/routes/ai/chat.ts",
+        "integrations/cloudflare-api/src/ai-chat.js",
+        "workers/api/src/helpers/media.ts",
+        "workers/api/src/routes/ai/notes.ts",
+        "workers/api/src/routes/ai/providers.ts",
+        "src/lib/features-api.ts"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave55 REVIEW53 (wave55/review53-report.md)",
+      "attempts": 0,
+      "notes": "8 пунктов Low/Info из отчёта ревизии; src/routes/ai/providers.ts reason — нужно решение владельца (админ/маска)."
     }
   ]
 }
