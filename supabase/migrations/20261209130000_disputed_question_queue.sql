@@ -38,12 +38,12 @@ alter table public.disputed_question_queue enable row level security;
 drop policy if exists disputed_queue_select_own on public.disputed_question_queue;
 create policy disputed_queue_select_own on public.disputed_question_queue
   for select to authenticated
-  using (user_id = auth.uid());
+  using (user_id = (select auth.uid()));
 
 drop policy if exists disputed_queue_insert_own on public.disputed_question_queue;
 create policy disputed_queue_insert_own on public.disputed_question_queue
   for insert to authenticated
-  with check (user_id = auth.uid() and status = 'pending');
+  with check (user_id = (select auth.uid()) and status = 'pending');
 
 -- разбор очереди — только кафедра/админ (роли из public.roles)
 drop policy if exists disputed_queue_select_staff on public.disputed_question_queue;
@@ -54,7 +54,7 @@ create policy disputed_queue_select_staff on public.disputed_question_queue
       select 1
       from public.user_roles ur
       join public.roles r on r.id = ur.role_id
-      where ur.user_id = auth.uid()
+      where ur.user_id = (select auth.uid())
         and r.code in ('admin', 'teacher')
     )
   );
@@ -67,7 +67,7 @@ create policy disputed_queue_update_staff on public.disputed_question_queue
       select 1
       from public.user_roles ur
       join public.roles r on r.id = ur.role_id
-      where ur.user_id = auth.uid()
+      where ur.user_id = (select auth.uid())
         and r.code in ('admin', 'teacher')
     )
   )
@@ -75,3 +75,7 @@ create policy disputed_queue_update_staff on public.disputed_question_queue
 
 grant select, insert on public.disputed_question_queue to authenticated;
 grant update on public.disputed_question_queue to authenticated;
+
+-- Defense-in-depth (ledger-reconcile 27.12.2026): Supabase default privileges
+-- выдают таблицы anon; RLS уже отсекает (0 anon-политик), но убираем и гранты.
+revoke all on table public.disputed_question_queue from public, anon;

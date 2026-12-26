@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "seed": "node tools/seed/run.mjs",
     "predeploy:audit": "node scripts/predeploy-audit.mjs",
+    "migrations:guard": "node scripts/migration-ledger-guard.mjs",
+    "migrations:guard:remote": "node scripts/migration-ledger-guard.mjs --remote",
     "gate:content-static": "node scripts/content-static-gate.mjs",
     "test": "node --test \"test/**/*.test.mjs\" \"tools/knowledge/__tests__/*.test.mjs\" \"tools/knowledge-src/__tests__/*.test.mjs\"",
     "test:knowledge": "node --test \"tools/knowledge/__tests__/*.test.mjs\"",

@@ -43,7 +43,7 @@ create or replace function public.api_error_log_prune()
 returns integer
 language sql
 security definer
-set search_path = public
+set search_path = ''
 as $$
   with deleted as (
     delete from public.api_error_log
@@ -52,3 +52,10 @@ as $$
   )
   select count(*)::int from deleted
 $$;
+
+-- Ужесточение (ledger-reconcile 27.12.2026): SECURITY DEFINER prune не должен быть
+-- доступен клиентам PostgREST; таблица — только service_role.
+revoke all on table public.api_error_log from public, anon, authenticated;
+revoke all on function public.api_error_log_prune() from public, anon, authenticated;
+grant execute on function public.api_error_log_prune() to service_role;
+grant select, insert on table public.api_error_log to service_role;

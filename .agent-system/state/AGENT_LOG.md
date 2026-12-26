@@ -340,3 +340,5 @@
 + 27.12 ~03:30 RTZ: MEDOS-RLS-HELPER-GRANTS DONE (wave65-B). 20261227draft_rls_helper_grants.sql применён COMMIT (5 политик: 3 → private.is_member_of_group/is_starosta_of_group без новых грантов, 2 workshop → authenticated; altered=5, dry rollback ok). Verify: публичные helper гранты f, private t, authenticated SELECT gjr 0 без 42501. Queue DONE 405 / BLOCKED 13 / IN_PROGRESS 0 — выполнимых задач нет.
 
 + 27.12 ~04:10 RTZ: e8ab37b5 chat.ts 406→400 (бюджет architecture-fitness; SEC-002 логика не менялась; fitness 9/9, worker tsc 0, 1788/1788); CI на e8ab37b5: code checks success, Deploy API success, smoke success, Package success. Queue DONE 405 / BLOCKED 13 / IN_PROGRESS 0.
+
++ 27.12 ~05:00 RTZ: MEDOS-DATA-001-LEDGER DONE. Применены 3 pending (api_error_log+prune harden, subjects_one_active_per_slug, disputed_question_queue с RLS/select auth.uid/revoke anon); ledger 288→301 (+13 строк); найдено 10 applied-но-не-в-ledger; 2 pending оставлены (labs views, old grants). Guard scripts/migration-ledger-guard.mjs + manifest + CI step + тест 2/2; offline/remote ok. Queue DONE 406 / BLOCKED 13 / IN_PROGRESS 0.

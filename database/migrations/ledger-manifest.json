@@ -1,0 +1,2254 @@
+{
+  "schema": 1,
+  "counts": {
+    "versions": 303,
+    "files_versioned": 327,
+    "drafts_ignored": 72,
+    "unversioned_legacy_ignored": 194,
+    "known_pending": 2,
+    "known_historical_duplicates": 3
+  },
+  "versions": {
+    "20260912025932": [
+      {
+        "path": "database/migrations/20260912025932_historical_marker.sql",
+        "sha256": "03e431b44858fd715b6389007d892139ad6424c850e48ad6cc339d4c5f6b5e79",
+        "bytes": 225
+      }
+    ],
+    "20260912113847": [
+      {
+        "path": "database/migrations/20260912113847_historical_marker.sql",
+        "sha256": "0c424b3d1b5a7a02f5c89bbee505b99fc36b3a766e412fcfcae9428adcc0eb75",
+        "bytes": 225
+      }
+    ],
+    "20260912122034": [
+      {
+        "path": "database/migrations/20260912122034_historical_marker.sql",
+        "sha256": "8880be31b8f9152524475916b2b4f73a6f2ab6100df0f4ad156981a2fa5e07be",
+        "bytes": 225
+      }
+    ],
+    "20260912122049": [
+      {
+        "path": "database/migrations/20260912122049_historical_marker.sql",
+        "sha256": "6869781826e4aa6b22af9238caf153983846f8d60bc1fd15a76657f725134b36",
+        "bytes": 225
+      }
+    ],
+    "20260912122105": [
+      {
+        "path": "database/migrations/20260912122105_historical_marker.sql",
+        "sha256": "e78e9fc394a69a0063092dd8eca7d313d92087aaba6ab980476d7fb60d4730ac",
+        "bytes": 225
+      }
+    ],
+    "20260912122217": [
+      {
+        "path": "database/migrations/20260912122217_historical_marker.sql",
+        "sha256": "687f86cb1c266fa3de063a08f4066a91888be417d920cc30dc7032dd8572b8d0",
+        "bytes": 225
+      }
+    ],
+    "20260912122305": [
+      {
+        "path": "database/migrations/20260912122305_historical_marker.sql",
+        "sha256": "ab115fe8cc86597756ed655011b0f2e447b8ce6ffeb5ec7e4bb29038f590275c",
+        "bytes": 225
+      }
+    ],
+    "20260912122319": [
+      {
+        "path": "database/migrations/20260912122319_historical_marker.sql",
+        "sha256": "c2f8ff2276b15f2f24c0e83132e5bd81e72802e1566f3c066bb2549a51246821",
+        "bytes": 225
+      }
+    ],
+    "20260912122332": [
+      {
+        "path": "database/migrations/20260912122332_historical_marker.sql",
+        "sha256": "41a121387cb7fbb0d9398861d77538e3877fcbb94f773706bb99ebf73fcb0a64",
+        "bytes": 225
+      }
+    ],
+    "20260912122351": [
+      {
+        "path": "database/migrations/20260912122351_historical_marker.sql",
+        "sha256": "fd1de78d90f94c575651baf8d55c53321f50c5260b1092e553f46fe63fd0677a",
+        "bytes": 225
+      }
+    ],
+    "20260912122407": [
+      {
+        "path": "database/migrations/20260912122407_historical_marker.sql",
+        "sha256": "4ca458c1a0cf3e0d31e67c2768dae0689170962db8f3c66307212c8c0a64df1d",
+        "bytes": 225
+      }
+    ],
+    "20260912135303": [
+      {
+        "path": "database/migrations/20260912135303_historical_marker.sql",
+        "sha256": "381497ead779acfe136f67b465f65ea160864df658dc00307c5d13d81518a46a",
+        "bytes": 225
+      }
+    ],
+    "20260912135321": [
+      {
+        "path": "database/migrations/20260912135321_historical_marker.sql",
+        "sha256": "04da6d55a2da0366dc4bd332e780ed5580291b6c9394262e5478563aab34f96c",
+        "bytes": 225
+      }
+    ],
+    "20260912135335": [
+      {
+        "path": "database/migrations/20260912135335_historical_marker.sql",
+        "sha256": "457e4307c0d3d7a5e3476ab24e51822647fc360b7a03a40e3a2be95a91fa3da5",
+        "bytes": 225
+      }
+    ],
+    "20260912135342": [
+      {
+        "path": "database/migrations/20260912135342_historical_marker.sql",
+        "sha256": "a30f31c8bb77ab45245185b7b31e07061e41f7886f0b5abd83e2c0d05fe268b8",
+        "bytes": 225
+      }
+    ],
+    "20260912135350": [
+      {
+        "path": "database/migrations/20260912135350_historical_marker.sql",
+        "sha256": "c555ebacf6a7c55909e03797954aa3de8594426cbcc734f8f7a06ac6c3bb63ed",
+        "bytes": 225
+      }
+    ],
+    "20260912135404": [
+      {
+        "path": "database/migrations/20260912135404_historical_marker.sql",
+        "sha256": "02013688e75b2cba4f33e8a59e20822ac2730e1dcb879957fd42bf586076440a",
+        "bytes": 225
+      }
+    ],
+    "20260912140406": [
+      {
+        "path": "database/migrations/20260912140406_historical_marker.sql",
+        "sha256": "a9288a54f191bb1f644f6dcaca3cfadb9fb76095baf5dd7df9b1e5c8e54688e4",
+        "bytes": 225
+      }
+    ],
+    "20260912141149": [
+      {
+        "path": "database/migrations/20260912141149_historical_marker.sql",
+        "sha256": "3e4cea6e4e36066aa1d574c55842a6c7847386cd59dc9070f051888c4db68c59",
+        "bytes": 225
+      }
+    ],
+    "20260912141245": [
+      {
+        "path": "database/migrations/20260912141245_historical_marker.sql",
+        "sha256": "61032c4f8c9b22a8a4757640da9b67bb495c04e6e4d6416e0aed772c5d3ecacb",
+        "bytes": 225
+      }
+    ],
+    "20260912141249": [
+      {
+        "path": "database/migrations/20260912141249_historical_marker.sql",
+        "sha256": "a4ba0dca75740d85503c8a2deeb7b296e7840f36404ba0c1ce70605336eb9cf4",
+        "bytes": 225
+      }
+    ],
+    "20260912141326": [
+      {
+        "path": "database/migrations/20260912141326_historical_marker.sql",
+        "sha256": "1a14ffafac52d7dfdc6a5c3bbbc8b50dc6dc50ed6b33e09bef1bcb6648175a30",
+        "bytes": 225
+      }
+    ],
+    "20260913071211": [
+      {
+        "path": "database/migrations/20260913071211_historical_marker.sql",
+        "sha256": "b86ab4d48a878fae70ab0032772608f2c37813cb0fa34b27e1298824e402f1f1",
+        "bytes": 225
+      }
+    ],
+    "20260913071226": [
+      {
+        "path": "database/migrations/20260913071226_historical_marker.sql",
+        "sha256": "686aaa422612ab264644752d86d7f713e4c6c5c2ef90d8a68ca7eea9ff1b8469",
+        "bytes": 225
+      }
+    ],
+    "20260913071236": [
+      {
+        "path": "database/migrations/20260913071236_historical_marker.sql",
+        "sha256": "76b8ab0da2864f0c56c8a09cdb0915a652782b49965a21ac5c71c9a721e852b8",
+        "bytes": 225
+      }
+    ],
+    "20260915072951": [
+      {
+        "path": "database/migrations/20260915072951_historical_marker.sql",
+        "sha256": "8f7780dd21e35d339583bae8f0d3c79b280972336f8e889f43a06bf72c155402",
+        "bytes": 225
+      }
+    ],
+    "20260915074926": [
+      {
+        "path": "database/migrations/20260915074926_historical_marker.sql",
+        "sha256": "22b317566b00169c3e070041b6e316dc8753f9ab3e4d0f91650d3b9a2b58ac80",
+        "bytes": 225
+      }
+    ],
+    "20260915110543": [
+      {
+        "path": "database/migrations/20260915110543_historical_marker.sql",
+        "sha256": "8214294da5a985bc2635758f5d308968cd1fb888c0d81d4f8a0718cc5fcceefc",
+        "bytes": 225
+      }
+    ],
+    "20260915110654": [
+      {
+        "path": "database/migrations/20260915110654_historical_marker.sql",
+        "sha256": "08b82d8fe8f3d42cff6a917fe100b78df173225ad50b9745825b77a73b569da5",
+        "bytes": 225
+      }
+    ],
+    "20260915110757": [
+      {
+        "path": "database/migrations/20260915110757_historical_marker.sql",
+        "sha256": "11185ed4f9aebfafd9bf212eecc3923e0e25da6f34d1ddb4a0a13071ba211c39",
+        "bytes": 225
+      }
+    ],
+    "20260915123510": [
+      {
+        "path": "database/migrations/20260915123510_historical_marker.sql",
+        "sha256": "c4635c1425a88863a6d1e397ab3dc5ce92661b7196d34b249218b4331805b50b",
+        "bytes": 225
+      }
+    ],
+    "20260915124505": [
+      {
+        "path": "database/migrations/20260915124505_historical_marker.sql",
+        "sha256": "5ba77a6a023a94ee88f91033d250c6856282b479fed45a6b693c725ed36c329b",
+        "bytes": 225
+      }
+    ],
+    "20260915131055": [
+      {
+        "path": "database/migrations/20260915131055_historical_marker.sql",
+        "sha256": "2dbf7e7a88291e67ff5eed5131988c1b8cee12a93775e8f05889fd61103f97c6",
+        "bytes": 225
+      }
+    ],
+    "20260916132248": [
+      {
+        "path": "database/migrations/20260916132248_historical_marker.sql",
+        "sha256": "1ae6077cc2b226657a3eef9f132b39d8fe029dccdda16d1f814863a5a9e928ff",
+        "bytes": 225
+      }
+    ],
+    "20260916143622": [
+      {
+        "path": "database/migrations/20260916143622_historical_marker.sql",
+        "sha256": "f4d5c67a1ed8100728fc1381325177158dd84e8e275daac24d5e4075a507208a",
+        "bytes": 225
+      }
+    ],
+    "20260916150829": [
+      {
+        "path": "database/migrations/20260916150829_historical_marker.sql",
+        "sha256": "528b6774c0dd419e9f9dc20b230bc10a64c1316ec06342502ac39ed6a536276b",
+        "bytes": 225
+      }
+    ],
+    "20260916151016": [
+      {
+        "path": "database/migrations/20260916151016_historical_marker.sql",
+        "sha256": "c65d6771f2229a22f355b814aeadc58625d592c91891bdb8bbc6ccd5f5612357",
+        "bytes": 225
+      }
+    ],
+    "20260917140428": [
+      {
+        "path": "database/migrations/20260917140428_historical_marker.sql",
+        "sha256": "fe35d1abef2b9530a76c042164d23ae25542a0d71b81fe773cdcad27424757ce",
+        "bytes": 225
+      }
+    ],
+    "20260917140807": [
+      {
+        "path": "database/migrations/20260917140807_historical_marker.sql",
+        "sha256": "bcc5ebc38afffbe5114654f3b176a47223324f346a1ffcf2411471fc83894897",
+        "bytes": 225
+      }
+    ],
+    "20260917140840": [
+      {
+        "path": "database/migrations/20260917140840_historical_marker.sql",
+        "sha256": "06f40eb960746cd58fb0008884cfac4ee5c412e43cec2ef59bb05b27a4166fb5",
+        "bytes": 225
+      }
+    ],
+    "20260917140948": [
+      {
+        "path": "database/migrations/20260917140948_historical_marker.sql",
+        "sha256": "3b0d47b0635e4d4c831a808a90f521c2ae460d366198b69961e2c4867745cc2c",
+        "bytes": 225
+      }
+    ],
+    "20260922000000": [
+      {
+        "path": "database/migrations/20260922000000_learning_sessions.sql",
+        "sha256": "9658fd9f0b62cbaf31cb1ff74d9430148fe2b9261b9945a00513cd94aca74bb1",
+        "bytes": 1652
+      }
+    ],
+    "20260922055535": [
+      {
+        "path": "database/migrations/20260922055535_admin_content_audit_and_topic_test_tools.sql",
+        "sha256": "cf57b39e664d4633cf4d7a7d0aaf8f69079dbefad6b1859fe994335aaf5f759e",
+        "bytes": 1392
+      }
+    ],
+    "20260922063000": [
+      {
+        "path": "database/migrations/20260922063000_content_archive_versions.sql",
+        "sha256": "452231d9af2dfa7d268d89c26ea5776eb1a8891a615230ed3ae5ca39b65fa56c",
+        "bytes": 1033
+      }
+    ],
+    "20260922070000": [
+      {
+        "path": "database/migrations/20260922070000_content_import_keys.sql",
+        "sha256": "aac7910b3da2c1cec615f4a1fd9983e407fc212732e5539fe3e690d19f02294b",
+        "bytes": 257
+      }
+    ],
+    "20260922070525": [
+      {
+        "path": "database/migrations/20260922070525_historical_marker.sql",
+        "sha256": "348edc7badad876abcb0059e08655a73b92f5b5414584bff196e6c738058fd41",
+        "bytes": 225
+      }
+    ],
+    "20260922070804": [
+      {
+        "path": "database/migrations/20260922070804_historical_marker.sql",
+        "sha256": "22037b7b379a22ac7efb4cc7529cc6878956c6a34b0f1ceee146af1e34b4d068",
+        "bytes": 225
+      }
+    ],
+    "20260922080313": [
+      {
+        "path": "database/migrations/20260922080313_historical_marker.sql",
+        "sha256": "358a492d178525a9b6cc0f385bbe88ae9d47db5a4b922c33292c5b178e287813",
+        "bytes": 225
+      }
+    ],
+    "20260922082136": [
+      {
+        "path": "database/migrations/20260922082136_historical_marker.sql",
+        "sha256": "bdf5c85b5c5c8d8b81bc7060de4f9613fa6f89e113156ac1d5c7adfa92c9b31b",
+        "bytes": 225
+      }
+    ],
+    "20260922083234": [
+      {
+        "path": "database/migrations/20260922083234_historical_marker.sql",
+        "sha256": "f4f27420f08735258a0f2f9cc2a8edca846b15748bc72cbe377b90be873918a2",
+        "bytes": 225
+      }
+    ],
+    "20260922093000": [
+      {
+        "path": "database/migrations/20260922093000_question_reports_and_work_items.sql",
+        "sha256": "dea2f48d61c053e765bbb1cb9ec81619d56f10eb7c720aa65d5127cecf6e0546",
+        "bytes": 3365
+      }
+    ],
+    "20260922095359": [
+      {
+        "path": "database/migrations/20260922095359_historical_marker.sql",
+        "sha256": "138198915a83fffdbc3e43a79f7fad8c572e1e994bc9be5c8592b01fdcbbf65f",
+        "bytes": 225
+      }
+    ],
+    "20260922100528": [
+      {
+        "path": "database/migrations/20260922100528_historical_marker.sql",
+        "sha256": "cee19354541e73c90c13b70fd626d19f6eeb830923886a30ff593c0e246109cc",
+        "bytes": 225
+      }
+    ],
+    "20260922120000": [
+      {
+        "path": "database/migrations/20260922120000_ai_chat_history.sql",
+        "sha256": "aef4238adbdfa0ced7a5d60f52e447998b4cbc782c8c11cca8044c22368d8ed0",
+        "bytes": 3519
+      }
+    ],
+    "20260922124707": [
+      {
+        "path": "database/migrations/20260922124707_historical_marker.sql",
+        "sha256": "74e427422de95e87bc1c6866ac12716f03e6f0500f95aa6583a6b4de7f88a738",
+        "bytes": 225
+      }
+    ],
+    "20260922150000": [
+      {
+        "path": "database/migrations/20260922150000_adaptive_academic_planning.sql",
+        "sha256": "d12735e83a143843f01bfb2675eeab80a429a0b550012297310ab320ae9a342d",
+        "bytes": 11404
+      }
+    ],
+    "20260922170000": [
+      {
+        "path": "database/migrations/20260922170000_auto_academic_state_sync.sql",
+        "sha256": "0b19242101d3e6c71553c018e2fc0d2d4aa2039a8eddc92b542e41838e66b313",
+        "bytes": 13449
+      }
+    ],
+    "20260922203000": [
+      {
+        "path": "database/migrations/20260922203000_structured_schedule_calendar.sql",
+        "sha256": "d546d749ace7713c3dcc77148936d70c87b4006db33ffc0098da1dba37957ad9",
+        "bytes": 5570
+      }
+    ],
+    "20260922230000": [
+      {
+        "path": "database/migrations/20260922230000_official_curriculum_gradebook.sql",
+        "sha256": "eb746c2bbddb633b3b3f9c81235ad11c86b93bcb85b7c668fb7f175ef1611295",
+        "bytes": 1491
+      }
+    ],
+    "20260922233057": [
+      {
+        "path": "database/migrations/20260922233057_historical_marker.sql",
+        "sha256": "c3286b90dd37e1daadfb92465fe68514b76df43a763ffa20da5a868de884f214",
+        "bytes": 225
+      }
+    ],
+    "20260923004614": [
+      {
+        "path": "database/migrations/20260923004614_historical_marker.sql",
+        "sha256": "ac6060553a1a22c1544ce4c2213a836575cd0abd1814ad5f72553fd8e5492d9e",
+        "bytes": 225
+      }
+    ],
+    "20260923004912": [
+      {
+        "path": "database/migrations/20260923004912_historical_marker.sql",
+        "sha256": "2393a4a322de2d02be70b964dc6657ba4d9778cb5cbac081ddcc33b73e4b29b3",
+        "bytes": 225
+      }
+    ],
+    "20260923011259": [
+      {
+        "path": "database/migrations/20260923011259_historical_marker.sql",
+        "sha256": "dd0d6b456be910a69433fdab4d8cfc25cc5ea8f304d663dfd69b2870a454c102",
+        "bytes": 225
+      }
+    ],
+    "20260923090000": [
+      {
+        "path": "database/migrations/20260923090000_telegram_homework_ingestion.sql",
+        "sha256": "f552a4cb1f84b3c1b4e6d08699e8a3f343b81a172198000960ec53123ef995ba",
+        "bytes": 5103
+      }
+    ],
+    "20260923110000": [
+      {
+        "path": "database/migrations/20260923110000_telegram_ai_and_inline_attachments.sql",
+        "sha256": "9a58adb9ae2641b210caad2e44fa3649d990365cb37534faa23d44af51cc7d24",
+        "bytes": 1233
+      }
+    ],
+    "20260923113000": [
+      {
+        "path": "database/migrations/20260923113000_telegram_media_groups.sql",
+        "sha256": "392869ed2dd931a97428edf89f9db195af171fe726d1b4d28c0548b6649b060e",
+        "bytes": 382
+      }
+    ],
+    "20260923120000": [
+      {
+        "path": "database/migrations/20260923120000_telegram_vision_metadata.sql",
+        "sha256": "d91a5cb71624e9a62b0ae7afc1332d7edb2d555fc225604a70e0776adc433cba",
+        "bytes": 657
+      }
+    ],
+    "20260923122826": [
+      {
+        "path": "database/migrations/20260923122826_historical_marker.sql",
+        "sha256": "43844f72d8ef95b12597f7ce128a0104f0a92589b8addf12b8e3e5c12a5a1c29",
+        "bytes": 225
+      }
+    ],
+    "20260923125058": [
+      {
+        "path": "database/migrations/20260923125058_historical_marker.sql",
+        "sha256": "ae896c89670e0e0294d61086fb6336ea7e4c9756c34a783b7d675fe397d114af",
+        "bytes": 225
+      }
+    ],
+    "20260923125707": [
+      {
+        "path": "database/migrations/20260923125707_historical_marker.sql",
+        "sha256": "34308140e6137820a83714c21a3eeb4f5ca80ab8ee71c937c388474f1f071015",
+        "bytes": 225
+      }
+    ],
+    "20260923233000": [
+      {
+        "path": "database/migrations/20260923233000_canonicalize_mbh_201.sql",
+        "sha256": "a0d0c69ac029125d5045bb4f0f6493840337373c512f844e0b6e9c2e469ecf00",
+        "bytes": 1044
+      }
+    ],
+    "20260924003228": [
+      {
+        "path": "database/migrations/20260924003228_historical_marker.sql",
+        "sha256": "4f07ea938de634b69c5a91f2be0a2df51acd19ac97ae3b740dc2be0da57ca704",
+        "bytes": 225
+      }
+    ],
+    "20260924133425": [
+      {
+        "path": "database/migrations/20260924133425_historical_marker.sql",
+        "sha256": "88e53bb89351e34b4b2f740898c47cdd29f62e68e94b4ef5b7bef9e602c12a30",
+        "bytes": 225
+      }
+    ],
+    "20260925043916": [
+      {
+        "path": "database/migrations/20260925043916_historical_marker.sql",
+        "sha256": "32e3049ef4f54277361e9f24907e77a0905ca7d3dd0b1cbe07a00d9c635e1009",
+        "bytes": 225
+      }
+    ],
+    "20260926210000": [
+      {
+        "path": "database/migrations/20260926210000_histology_trainings.sql",
+        "sha256": "72d6f528f28772c6750873cb8c50efa2d319a27d9bf964e686750a9697a20204",
+        "bytes": 3705
+      }
+    ],
+    "20260930002125": [
+      {
+        "path": "database/migrations/20260930002125_historical_marker.sql",
+        "sha256": "6cc03d1e30bbcc563fa8b8146b619c51d9ea153528465eeea5fb19cbaa191890",
+        "bytes": 225
+      }
+    ],
+    "20260930122750": [
+      {
+        "path": "database/migrations/20260930122750_historical_marker.sql",
+        "sha256": "b30c6372b7e3754471e19fd422d69da95b8bb20fbaec21c1871d399dd70f74db",
+        "bytes": 225
+      }
+    ],
+    "20260930124016": [
+      {
+        "path": "database/migrations/20260930124016_historical_marker.sql",
+        "sha256": "c21d1b01c6a3c365c24f18cd66f2dda518acda43c6c6701bd40bfc60ed0dce02",
+        "bytes": 225
+      }
+    ],
+    "20261002130320": [
+      {
+        "path": "database/migrations/20261002130320_historical_marker.sql",
+        "sha256": "e329a10d7586eabc328aa158b9586f290564831fe14ff83db1c78f50213a72cc",
+        "bytes": 225
+      }
+    ],
+    "20261002130339": [
+      {
+        "path": "database/migrations/20261002130339_historical_marker.sql",
+        "sha256": "980ccf5ccd804046a96c90408eab6b00fda3f24a8ec1d948a3909a7d20b420a2",
+        "bytes": 225
+      }
+    ],
+    "20261002141741": [
+      {
+        "path": "database/migrations/20261002141741_historical_marker.sql",
+        "sha256": "513c66502cf81a77f91a485955fad2054dd079bba58cc616ddad1d99c272fdcb",
+        "bytes": 225
+      }
+    ],
+    "20261002141811": [
+      {
+        "path": "database/migrations/20261002141811_historical_marker.sql",
+        "sha256": "b7800ebf643621b9a588a48a54145aa3c958551e027c84ddc10f2039aa2ad98e",
+        "bytes": 225
+      }
+    ],
+    "20261004051736": [
+      {
+        "path": "database/migrations/20261004051736_historical_marker.sql",
+        "sha256": "55a20bbfa6f2bc42c9d4c4353a48b16d62932f35ceb79b9ceb612a4ad4a004ec",
+        "bytes": 225
+      }
+    ],
+    "20261004052505": [
+      {
+        "path": "database/migrations/20261004052505_historical_marker.sql",
+        "sha256": "18218cf120cbd14341396a50e8b9d9e60c62a498deadebdc8029809cdde091ab",
+        "bytes": 225
+      }
+    ],
+    "20261004142322": [
+      {
+        "path": "database/migrations/20261004142322_historical_marker.sql",
+        "sha256": "5171440558f275a2275346eed109f63e2e7e4234554978e1244fb965544370bf",
+        "bytes": 225
+      }
+    ],
+    "20261005064209": [
+      {
+        "path": "database/migrations/20261005064209_historical_marker.sql",
+        "sha256": "4e4b5cceb3a324960700442a6f3930fc909aa0ef4db57312842c3af0b6d3425b",
+        "bytes": 225
+      }
+    ],
+    "20261005064733": [
+      {
+        "path": "database/migrations/20261005064733_historical_marker.sql",
+        "sha256": "a754fb0c2da889d9b57a81089cde48b26caf843290cf17bccdad59365acfad04",
+        "bytes": 225
+      }
+    ],
+    "20261005064750": [
+      {
+        "path": "database/migrations/20261005064750_historical_marker.sql",
+        "sha256": "e5c5a6eb624dcac63e813663bf5876f852add9fdbb07a7f3dd60ecd9763d5389",
+        "bytes": 225
+      }
+    ],
+    "20261005094058": [
+      {
+        "path": "database/migrations/20261005094058_historical_marker.sql",
+        "sha256": "62384a0d9e68a31400fe25ebbb6f9ff0159a681c1043ef1065d1650f1004d200",
+        "bytes": 225
+      }
+    ],
+    "20261005094742": [
+      {
+        "path": "database/migrations/20261005094742_historical_marker.sql",
+        "sha256": "e6fc94177f873a2f8237b504a84c18fe28b34fd96f58907a598a232e07b0fc1e",
+        "bytes": 225
+      }
+    ],
+    "20261005115746": [
+      {
+        "path": "database/migrations/20261005115746_historical_marker.sql",
+        "sha256": "a5bf57c74d4f18300e28c8e3108edf24d749f3581eb95c522e5ad05d5d3cebf4",
+        "bytes": 225
+      }
+    ],
+    "20261005115846": [
+      {
+        "path": "database/migrations/20261005115846_historical_marker.sql",
+        "sha256": "44b5d0f41ed672c1576316c29578f6737d937324c274e9fd1427314a7761415f",
+        "bytes": 225
+      }
+    ],
+    "20261005120001": [
+      {
+        "path": "database/migrations/20261005120001_historical_marker.sql",
+        "sha256": "32f7f96dba2110744648fcf59f45b45db5e24dfe5f11b719f76f6e4e8dd7462d",
+        "bytes": 225
+      }
+    ],
+    "20261006011052": [
+      {
+        "path": "database/migrations/20261006011052_historical_marker.sql",
+        "sha256": "77cb665d3f637ab88c42c2e2385ff9dc52d7f845ddca300959322a087db9d88a",
+        "bytes": 225
+      }
+    ],
+    "20261006012050": [
+      {
+        "path": "database/migrations/20261006012050_historical_marker.sql",
+        "sha256": "5c319a458348fe66f2af9cca60478360b4901c972959e90e75c82bce994362d4",
+        "bytes": 225
+      }
+    ],
+    "20261006012221": [
+      {
+        "path": "database/migrations/20261006012221_historical_marker.sql",
+        "sha256": "b3319330417c75b1e97f55f285353b9bcc9e60145112466f99521f9a59d2ca76",
+        "bytes": 225
+      }
+    ],
+    "20261006012349": [
+      {
+        "path": "database/migrations/20261006012349_historical_marker.sql",
+        "sha256": "e97987a1bea914d8394cbb34f4d61889cffcfeb340d978a3170f776b60206797",
+        "bytes": 225
+      }
+    ],
+    "20261006095442": [
+      {
+        "path": "database/migrations/20261006095442_historical_marker.sql",
+        "sha256": "bf17fef020d1ffc9b976a9202b2e94956dfa41ee9aa9f5892d29bcccbffc70c7",
+        "bytes": 225
+      }
+    ],
+    "20261006103437": [
+      {
+        "path": "database/migrations/20261006103437_historical_marker.sql",
+        "sha256": "90e0cfee96a4c87119b58882cec0b16f87140941ab443b9f04ee08733a0713a9",
+        "bytes": 225
+      }
+    ],
+    "20261006103531": [
+      {
+        "path": "database/migrations/20261006103531_historical_marker.sql",
+        "sha256": "efc325320346556d769710fda9bbc08049071a0864a7c6ef6374eb4ba5782db7",
+        "bytes": 225
+      }
+    ],
+    "20261006103615": [
+      {
+        "path": "database/migrations/20261006103615_historical_marker.sql",
+        "sha256": "762c827e3c072d0390914cc2dae678aacdcf3d23ac14b3a486718fb20ca3a879",
+        "bytes": 225
+      }
+    ],
+    "20261006143038": [
+      {
+        "path": "database/migrations/20261006143038_historical_marker.sql",
+        "sha256": "462dc08d908f1c7650826a80f416b1a7fa6a586a66566ee21e97dfba80d0603e",
+        "bytes": 225
+      }
+    ],
+    "20261006144644": [
+      {
+        "path": "database/migrations/20261006144644_historical_marker.sql",
+        "sha256": "c4e501b0a9e8b2bcdb577abbdf111bc395f2cd5c098af030f0a3306cc188de1d",
+        "bytes": 225
+      }
+    ],
+    "20261007035445": [
+      {
+        "path": "database/migrations/20261007035445_historical_marker.sql",
+        "sha256": "e122c7185d1a20e4ad7078a2dc023e778280ed3b4cc0b6e98f6dc67b9998acc3",
+        "bytes": 225
+      }
+    ],
+    "20261007124936": [
+      {
+        "path": "database/migrations/20261007124936_historical_marker.sql",
+        "sha256": "a37204f7b8c2a96ef1688dfcb3c64492f241fcefdac17c435314046ff4487557",
+        "bytes": 225
+      }
+    ],
+    "20261007131114": [
+      {
+        "path": "database/migrations/20261007131114_historical_marker.sql",
+        "sha256": "b9bd5eb9a377c0da3de6bb2956d167d0405e1a77e732c7b5279c6a12e4f3d09e",
+        "bytes": 225
+      }
+    ],
+    "20261007131326": [
+      {
+        "path": "database/migrations/20261007131326_historical_marker.sql",
+        "sha256": "534c2bc8a09cc19b559e69465c357fbf05e350bc2c826fadfe5b97ff84f0acd1",
+        "bytes": 225
+      }
+    ],
+    "20261007132125": [
+      {
+        "path": "database/migrations/20261007132125_historical_marker.sql",
+        "sha256": "4d590cbfb3b5073debcbbaaf38439a506b8f1adcc5da65863dde1ed400d2a0d2",
+        "bytes": 225
+      }
+    ],
+    "20261008022028": [
+      {
+        "path": "database/migrations/20261008022028_historical_marker.sql",
+        "sha256": "17c924173df962d8dd29f0ff42d2ec6630e0c7ea56396654da6873766cd1b24c",
+        "bytes": 225
+      }
+    ],
+    "20261008023429": [
+      {
+        "path": "database/migrations/20261008023429_historical_marker.sql",
+        "sha256": "32fd7d9c7b6bc087dd597c3259ee72d5318d44c4635bb0ac20ced707a25f7105",
+        "bytes": 225
+      }
+    ],
+    "20261008090652": [
+      {
+        "path": "database/migrations/20261008090652_historical_marker.sql",
+        "sha256": "aadcb9d5c6eb5c480a0af96a47a0cedfdfbbd44dc33cf05de538d28c952932f4",
+        "bytes": 225
+      }
+    ],
+    "20261008152510": [
+      {
+        "path": "database/migrations/20261008152510_historical_marker.sql",
+        "sha256": "ac66a11b18c5ad580503d93df7d7154f2647e03938edf346f556b95a065aec0a",
+        "bytes": 225
+      }
+    ],
+    "20261008152535": [
+      {
+        "path": "database/migrations/20261008152535_historical_marker.sql",
+        "sha256": "65a13d52e99bf2916341aa0ea745063043cccabb29f38fa317f6659b40d4916b",
+        "bytes": 225
+      }
+    ],
+    "20261008152853": [
+      {
+        "path": "database/migrations/20261008152853_historical_marker.sql",
+        "sha256": "5742854bfc059735b3a89e7f6532be80a42626b60f98d2bb8872d8866efabcc8",
+        "bytes": 225
+      }
+    ],
+    "20261008153906": [
+      {
+        "path": "database/migrations/20261008153906_historical_marker.sql",
+        "sha256": "87e5d2a31d433bbd39550d79fa9ad8417fc64d97d2d9d9ef4a39cc1b9cd0cb51",
+        "bytes": 225
+      }
+    ],
+    "20261009120000": [
+      {
+        "path": "database/migrations/20261009120000_secure_trainer_feed_answers.sql",
+        "sha256": "3d231a5f2297dd51699e4d42fe4f9d0faafb0658d0696ff8f64dec58a0d83670",
+        "bytes": 6600
+      }
+    ],
+    "20261011120000": [
+      {
+        "path": "database/migrations/20261011120000_telegram_account_linking.sql",
+        "sha256": "7ba47fe677f0e39c03486c47acc03d9ef2d4d9f2e850c6b80bdb2bce44fc2b2b",
+        "bytes": 1885
+      }
+    ],
+    "20261012062330": [
+      {
+        "path": "database/migrations/20261012062330_historical_marker.sql",
+        "sha256": "459a66b63dbaaa6a045c5b262787132c844f6f954344d64abb51a583664688df",
+        "bytes": 225
+      }
+    ],
+    "20261013002012": [
+      {
+        "path": "database/migrations/20261013002012_historical_marker.sql",
+        "sha256": "c4efc96a4da24930ac08375e22b6d497b5dff3b0d1539682af1dce9fa3772aba",
+        "bytes": 225
+      }
+    ],
+    "20261013141533": [
+      {
+        "path": "database/migrations/20261013141533_expand_ai_chat_provider_check.sql",
+        "sha256": "7b3791988d20ec59a19f4e1ef1753fff1165b803491fde37f020cfe275c7162f",
+        "bytes": 460
+      }
+    ],
+    "20261013171940": [
+      {
+        "path": "database/migrations/20261013171940_historical_marker.sql",
+        "sha256": "1c7f95f6e519ba0852c113f3d40644c92b9103de9b5dd792c505f6d907f9cf01",
+        "bytes": 225
+      },
+      {
+        "path": "supabase/migrations/20261013171940_create_user_preferences.sql",
+        "sha256": "bd8c1ba5f038bf06d79a149f967675840b01b79f1edcc21c966062038e8f0a60",
+        "bytes": 1616
+      }
+    ],
+    "20261014144405": [
+      {
+        "path": "database/migrations/20261014144405_historical_marker.sql",
+        "sha256": "f48ed9b38b53dde1a918730836ebcc957c75003519713106f2f22765073e04d2",
+        "bytes": 225
+      }
+    ],
+    "20261014145559": [
+      {
+        "path": "database/migrations/20261014145559_historical_marker.sql",
+        "sha256": "f6b6dd96db9e0e75eb03ca04366e67992346629e1b5e0bcf983f06fcc27726b0",
+        "bytes": 225
+      }
+    ],
+    "20261014150745": [
+      {
+        "path": "database/migrations/20261014150745_historical_marker.sql",
+        "sha256": "4749023791614b68e572cb581e66a8b7bafbee3e1e09bf5b3e86d24a6a02a4e4",
+        "bytes": 225
+      }
+    ],
+    "20261014210042": [
+      {
+        "path": "database/migrations/20261014210042_historical_marker.sql",
+        "sha256": "2ffd39586f7e7ef3d4f29450797feed6e1008adbe00818b4b03f12b43f1061b5",
+        "bytes": 225
+      }
+    ],
+    "20261014210629": [
+      {
+        "path": "database/migrations/20261014210629_historical_marker.sql",
+        "sha256": "27300d1e5d742ea206b9806aee459c09d9ef4fd3c1d7c0e9bb737af6600011de",
+        "bytes": 225
+      }
+    ],
+    "20261015113039": [
+      {
+        "path": "database/migrations/20261015113039_historical_marker.sql",
+        "sha256": "7ea84cfd148e82946d5ba8caf65784aac5ebc32238571e33e52c3b03a3b6f30f",
+        "bytes": 225
+      },
+      {
+        "path": "supabase/migrations/20261015113039_admin_site_content_access.sql",
+        "sha256": "2df290a95371250f46416a44057abcf40ea9c8a58cfaf8dde6c1ec18b25ce402",
+        "bytes": 1699
+      }
+    ],
+    "20261015113044": [
+      {
+        "path": "database/migrations/20261015113044_historical_marker.sql",
+        "sha256": "4f6f998860248e38c415a1354a3d147f433414294a02f5a1ffd0debc0f8ad1d7",
+        "bytes": 225
+      },
+      {
+        "path": "supabase/migrations/20261015113044_histology_training_active_unique.sql",
+        "sha256": "dc02b21c589d3d62b3f10c3f8bca9ae529823f0f045772509737bb3ce1245f63",
+        "bytes": 403
+      }
+    ],
+    "20261015120000": [
+      {
+        "path": "database/migrations/20261015120000_secure_histology_training_lifecycle.sql",
+        "sha256": "b3ad89cc082a981618d4f820ce4ce83a2b742f1ca10d9b8fd127687a7dc5d951",
+        "bytes": 36905
+      }
+    ],
+    "20261015133000": [
+      {
+        "path": "database/migrations/20261015133000_persist_histology_training_score.sql",
+        "sha256": "48a7769cee59c4ffd56bcd58d0a68d40e6354a288668dec16d2b8ded84941e0c",
+        "bytes": 4226
+      }
+    ],
+    "20261015150000": [
+      {
+        "path": "database/migrations/20261015150000_secure_histology_training_lifecycle.sql",
+        "sha256": "918692e168ca7f43d5125703a254d3095095b2c1bef188e5354977a11053092e",
+        "bytes": 23062
+      }
+    ],
+    "20261015160000": [
+      {
+        "path": "database/migrations/20261015160000_remove_duplicate_histology_training_rpc.sql",
+        "sha256": "a87c66ebd3fe7ae804190c365636efdc7fab285f67e4a89a749fa592587c5180",
+        "bytes": 754
+      }
+    ],
+    "20261015164454": [
+      {
+        "path": "database/migrations/20261015164454_homework_student_member_scope.sql",
+        "sha256": "5f8eb28d03d62500a761bad263b65d884c1282987f5fd718a9290ecaa4b74c98",
+        "bytes": 1889
+      }
+    ],
+    "20261015165138": [
+      {
+        "path": "database/migrations/20261015165138_homework_attachments_atomic_rpc.sql",
+        "sha256": "afe175822756fcb7e4da639df23118dd85b719ef0fefc716e85ffb89d58455f6",
+        "bytes": 7466
+      }
+    ],
+    "20261016075941": [
+      {
+        "path": "database/migrations/20261016075941_historical_marker.sql",
+        "sha256": "22098386e02ba48cf4ab2673086e1c8547dee9a4e3bf925ac002ac19984cff80",
+        "bytes": 225
+      }
+    ],
+    "20261016160523": [
+      {
+        "path": "database/migrations/20261016160523_historical_marker.sql",
+        "sha256": "92bb917cb649f587c142fb5fbab14e107f46632f26f936001ea0474659613bf0",
+        "bytes": 225
+      },
+      {
+        "path": "supabase/migrations/20261016160523_admin_user_directory_rls.sql",
+        "sha256": "5280da93a59a127bc22c9c7cd0e4756be5da7f1783f513d45b18e6fc9bb65c9b",
+        "bytes": 1926
+      }
+    ],
+    "20261016160602": [
+      {
+        "path": "database/migrations/20261016160602_historical_marker.sql",
+        "sha256": "9cefff75eab14b7e37dd71d9eb24e2ca2ebf92fd1dcb8a78dbf98d49a1d47012",
+        "bytes": 225
+      }
+    ],
+    "20261016163508": [
+      {
+        "path": "database/migrations/20261016163508_historical_marker.sql",
+        "sha256": "e04f398908e221096bf8b285368058ef5d9402b125dfcfcea42162d99b4082ea",
+        "bytes": 225
+      }
+    ],
+    "20261016163617": [
+      {
+        "path": "database/migrations/20261016163617_historical_marker.sql",
+        "sha256": "277d1d029c9628e023721a3be6edd409a7b53f0917b817767eb501a613df98b3",
+        "bytes": 225
+      }
+    ],
+    "20261016163849": [
+      {
+        "path": "database/migrations/20261016163849_historical_marker.sql",
+        "sha256": "fdc707d98faeb9c4e862bd95f483cfdd2edb42619b55df8ae79c2414fa10b9d0",
+        "bytes": 225
+      }
+    ],
+    "20261016205927": [
+      {
+        "path": "database/migrations/20261016205927_historical_marker.sql",
+        "sha256": "5c9685628d911955d85ba4776b3439fbac8d220c205100a9a95b65f7bba1d3b4",
+        "bytes": 225
+      }
+    ],
+    "20261016210300": [
+      {
+        "path": "database/migrations/20261016210300_historical_marker.sql",
+        "sha256": "9da4ff602e5afde345e2d79df4ed98f21a4b761c4f4b076dbaaca72f8ed732ab",
+        "bytes": 225
+      }
+    ],
+    "20261016211426": [
+      {
+        "path": "database/migrations/20261016211426_historical_marker.sql",
+        "sha256": "68d86f1b8ca89c31484897969cacde179dcdeebd4ccda74f30b4dd7550780b79",
+        "bytes": 225
+      }
+    ],
+    "20261016212314": [
+      {
+        "path": "database/migrations/20261016212314_historical_marker.sql",
+        "sha256": "be3deb884963764ba71c93f1911e65ea3f1faa707b24fc7ca5eb6e47eca183bb",
+        "bytes": 225
+      }
+    ],
+    "20261016212352": [
+      {
+        "path": "database/migrations/20261016212352_historical_marker.sql",
+        "sha256": "e88a8d201b47bd02a092f68c744b8f6215a16c36b6895a1a1b4cc84fb6af94d6",
+        "bytes": 225
+      }
+    ],
+    "20261016220441": [
+      {
+        "path": "database/migrations/20261016220441_historical_marker.sql",
+        "sha256": "0770e7525b82babfa72fc144064e3528301f8470f8d6a158490e6cdf823bda40",
+        "bytes": 225
+      }
+    ],
+    "20261017005831": [
+      {
+        "path": "database/migrations/20261017005831_historical_marker.sql",
+        "sha256": "357c81bd83c7a97ed3dabe90ea5fa36ee84848a17ecbdbbdc88d961147f2aeb1",
+        "bytes": 225
+      }
+    ],
+    "20261017120000": [
+      {
+        "path": "database/migrations/20261017120000_telegram_account_linking_rpc.sql",
+        "sha256": "2c67d1bb4a55888f43c5b1bbe9810ee0bd2d281252e310518b2dc4171cbb1152",
+        "bytes": 6404
+      }
+    ],
+    "20261017130000": [
+      {
+        "path": "database/migrations/20261017130000_files_upstash_blob_provider.sql",
+        "sha256": "911670ae18b6c7324cb24342e96569788e215e24f2c5b6ec926e0e06737564c3",
+        "bytes": 355
+      }
+    ],
+    "20261017132300": [
+      {
+        "path": "database/migrations/20261017132300_historical_marker.sql",
+        "sha256": "999889f6e9e49c976ca5e2ae96ddf96f772fd1d6c93a1dabcde69108b1f828cb",
+        "bytes": 225
+      }
+    ],
+    "20261017132530": [
+      {
+        "path": "database/migrations/20261017132530_historical_marker.sql",
+        "sha256": "e8998f393b4b2a4a3835be43f60006a952fb23b53825e2dba516528c45988f80",
+        "bytes": 225
+      }
+    ],
+    "20261017133542": [
+      {
+        "path": "database/migrations/20261017133542_historical_marker.sql",
+        "sha256": "0e169fe389ffbab32812287a8d90e6d0d607d982c6c3d253a81ea4576b426b54",
+        "bytes": 225
+      }
+    ],
+    "20261017133836": [
+      {
+        "path": "database/migrations/20261017133836_historical_marker.sql",
+        "sha256": "86578795eb2f62bbb902a3504a6178ec7a056dacc26df5946d87f437e73f9d92",
+        "bytes": 225
+      }
+    ],
+    "20261017134003": [
+      {
+        "path": "database/migrations/20261017134003_historical_marker.sql",
+        "sha256": "586b99cf26ad5d2cd20ea0a54b34c63ab6e5ed828c3d67bb9d6d55d3cac3caae",
+        "bytes": 225
+      }
+    ],
+    "20261017134108": [
+      {
+        "path": "database/migrations/20261017134108_historical_marker.sql",
+        "sha256": "e80c7de548a5f951f9c90950411f4aa9739a047a15636d446dfd66fb55967393",
+        "bytes": 225
+      }
+    ],
+    "20261017134125": [
+      {
+        "path": "database/migrations/20261017134125_historical_marker.sql",
+        "sha256": "bd771eff853bb5c025c98abc147ec36fca884c762e1c26bb3b53fd04f75d4605",
+        "bytes": 225
+      }
+    ],
+    "20261017134212": [
+      {
+        "path": "database/migrations/20261017134212_historical_marker.sql",
+        "sha256": "3526dddc6c01b941275b8d28db0875c533a160bfaab5c4d7bd59c0362090f7cc",
+        "bytes": 225
+      }
+    ],
+    "20261017134512": [
+      {
+        "path": "database/migrations/20261017134512_historical_marker.sql",
+        "sha256": "42b0731b5cddd143702010dac2f7fc3b247a28c652a1fe922983a746b20cd538",
+        "bytes": 225
+      }
+    ],
+    "20261017134813": [
+      {
+        "path": "database/migrations/20261017134813_historical_marker.sql",
+        "sha256": "7bd65ed2ddf9e01d781070e479dc90a5c085210e8071ec846f92b5a905f100bd",
+        "bytes": 225
+      }
+    ],
+    "20261017140000": [
+      {
+        "path": "database/migrations/20261017140000_restore_subject_content.sql",
+        "sha256": "078f4ac5e93d6e5155667cc79cf7ea83b263adcbad5631c1de0157dc82b57415",
+        "bytes": 16398
+      }
+    ],
+    "20261017143000": [
+      {
+        "path": "database/migrations/20261017143000_restore_physiology_ticket_questions.sql",
+        "sha256": "b24faf38460897f8c3e164be95ff43fd203767240b5bd2395ac091b54f89baa9",
+        "bytes": 2111
+      }
+    ],
+    "20261017144500": [
+      {
+        "path": "database/migrations/20261017144500_restore_physiology_question_bank.sql",
+        "sha256": "c9d363bf6abf0c51bd0e771e460596b578d3ca72bbb797e900bbe94972ad0c5b",
+        "bytes": 1945
+      }
+    ],
+    "20261017150000": [
+      {
+        "path": "database/migrations/20261017150000_restore_chemistry_kinetics_test.sql",
+        "sha256": "dd0a76d43c180d942c993bf064322850dc6cbb9cfd3c4b24acbb3841ee9da167",
+        "bytes": 2868
+      }
+    ],
+    "20261017153000": [
+      {
+        "path": "database/migrations/20261017153000_restore_full_histology_embryology_test.sql",
+        "sha256": "b90094e268f3a1d22ed0afc1ace7e6ad60fd8ada97ddf57a29ce234cbed92ec3",
+        "bytes": 1731
+      },
+      {
+        "path": "database/migrations/20261017153000_restore_physiology_subject_plan.sql",
+        "sha256": "eff3e028b94fdc56882d0821c782b7fe1ac989c38e3d3e42b1f66bf39457a232",
+        "bytes": 9281
+      }
+    ],
+    "20261017160000": [
+      {
+        "path": "database/migrations/20261017160000_canonicalize_organic_chemistry_ticket_bank.sql",
+        "sha256": "3f0891c38f82f27cb443d2d81ba0a33cfcd9c82f4e88cda9a3ce71aa46eeced8",
+        "bytes": 673
+      },
+      {
+        "path": "database/migrations/20261017160000_restore_histology_detailed_plan.sql",
+        "sha256": "41c189511ef94a5674162da2f263a53443d5a6a4457a2d80d1a502dc2e0ee5c4",
+        "bytes": 10673
+      }
+    ],
+    "20261017180000": [
+      {
+        "path": "database/migrations/20261017180000_student_subject_plan_rpc.sql",
+        "sha256": "26efcd909172d00fa579707e334ee776d15ab15748bb6651b64a309315db17fc",
+        "bytes": 4029
+      }
+    ],
+    "20261017220000": [
+      {
+        "path": "database/migrations/20261017220000_restore_histology_preparation_catalog.sql",
+        "sha256": "9dc8377151c7af1eda2b1647fc967944d3deb7c9988bcf63b1bf7eb9fef6a5a3",
+        "bytes": 10078
+      }
+    ],
+    "20261017223000": [
+      {
+        "path": "database/migrations/20261017223000_publish_valid_histology_cyto_embryo_questions.sql",
+        "sha256": "632fcba68207e11dafda17c1967236526fc1b86dc695a878efc6e2568839145c",
+        "bytes": 1252
+      }
+    ],
+    "20261017230000": [
+      {
+        "path": "database/migrations/20261017230000_restore_histology_cyto_embryo_answer_key.sql",
+        "sha256": "00ce7e0eb8b16ccf949e907da64003ac857ecd0e574841ac4864b0b2121eab59",
+        "bytes": 9260
+      }
+    ],
+    "20261017230500": [
+      {
+        "path": "database/migrations/20261017230500_normalize_histology_closed_test_options.sql",
+        "sha256": "77218aada6af1f42f3a457ec33832d675da87fad0665b1c1fc4ceb338063c1ab",
+        "bytes": 9521
+      }
+    ],
+    "20261017231000": [
+      {
+        "path": "database/migrations/20261017231000_publish_histology_embryology_test.sql",
+        "sha256": "db1530085c288cab093002a72c3c7112d5f9447b46933202a50f8a8b567ee5d1",
+        "bytes": 841
+      }
+    ],
+    "20261017232000": [
+      {
+        "path": "database/migrations/20261017232000_normalize_linked_histology_test_questions.sql",
+        "sha256": "a5860cf00506b371c5baf5158ae9c6e62b4c8d8377300ef816c18b62153c111a",
+        "bytes": 2210
+      }
+    ],
+    "20261017233000": [
+      {
+        "path": "database/migrations/20261017233000_link_histology_electronogram_source_docs.sql",
+        "sha256": "369b34a66a2c9ba9c21021d412511dbf4523f2feb3ff92759a0e031a6f2461e9",
+        "bytes": 653
+      }
+    ],
+    "20261018111312": [
+      {
+        "path": "database/migrations/20261018111312_historical_marker.sql",
+        "sha256": "b001ad5046b05b2470b2eba1d42eeffdf4d9ebaba9b37f4df816249340eea080",
+        "bytes": 225
+      }
+    ],
+    "20261018111804": [
+      {
+        "path": "database/migrations/20261018111804_historical_marker.sql",
+        "sha256": "2eb3da0e072dae0f06d6a7644137990844f6da6f1dc48bfc46a60c88163dcaa2",
+        "bytes": 225
+      }
+    ],
+    "20261018112012": [
+      {
+        "path": "database/migrations/20261018112012_historical_marker.sql",
+        "sha256": "da89af5ac1958f30361c5923ad4f2406e3a7dada9245d3db08588eeb5db7483a",
+        "bytes": 225
+      }
+    ],
+    "20261018112132": [
+      {
+        "path": "database/migrations/20261018112132_historical_marker.sql",
+        "sha256": "23169df8d2e50f4d679033caec62f4ad6fedcb57ee5188a45a1021747b167900",
+        "bytes": 225
+      }
+    ],
+    "20261018112254": [
+      {
+        "path": "database/migrations/20261018112254_historical_marker.sql",
+        "sha256": "7df6977f1032a749ef14f078af2772d3920156decf3acc334ad30b5e6176e453",
+        "bytes": 225
+      }
+    ],
+    "20261018112500": [
+      {
+        "path": "database/migrations/20261018112500_historical_marker.sql",
+        "sha256": "e84ce49242b41482c1b4c6ce38d0c933bf596f47da2530538595d229a604dd10",
+        "bytes": 225
+      }
+    ],
+    "20261018112708": [
+      {
+        "path": "database/migrations/20261018112708_historical_marker.sql",
+        "sha256": "cc0554884bfceaf75d0dfcdcbd883b82980b2ecc3ee711781ece4bcb27519194",
+        "bytes": 225
+      }
+    ],
+    "20261018112841": [
+      {
+        "path": "database/migrations/20261018112841_historical_marker.sql",
+        "sha256": "463f2ff10b85b361385adb83b6eecbdfb779aaa6d2a8f45155c998addcb6402d",
+        "bytes": 225
+      }
+    ],
+    "20261018113004": [
+      {
+        "path": "database/migrations/20261018113004_historical_marker.sql",
+        "sha256": "528a68904ad3bebbfcae70db6d628821bcc10e7d1a0c497f0e8f5ecb84916dbe",
+        "bytes": 225
+      }
+    ],
+    "20261018113128": [
+      {
+        "path": "database/migrations/20261018113128_historical_marker.sql",
+        "sha256": "bdcf3aa385c488e5a6767acab67a19d658e67ea17128b7f7ac2c3d845a75e867",
+        "bytes": 225
+      }
+    ],
+    "20261018114312": [
+      {
+        "path": "database/migrations/20261018114312_historical_marker.sql",
+        "sha256": "42bf5467e91f71afb58628abd9421683e4d68cabab40679594c5d907bb77549a",
+        "bytes": 225
+      }
+    ],
+    "20261018114450": [
+      {
+        "path": "database/migrations/20261018114450_historical_marker.sql",
+        "sha256": "2bdd2622a3c655ab43ec980724f087f0b331cd3c944d811fd8bc6a919bdbfb65",
+        "bytes": 225
+      }
+    ],
+    "20261018210000": [
+      {
+        "path": "database/migrations/20261018210000_complete_histology_lecture_notes.sql",
+        "sha256": "2265fefab1879ca9c25e3ed037b42d1553d0b474174a7b64cafaedb499d383f2",
+        "bytes": 12096
+      }
+    ],
+    "20261018213000": [
+      {
+        "path": "database/migrations/20261018213000_add_histology_exam_study_outlines_batch_01.sql",
+        "sha256": "29f950d38f47e1c172a9ee2712cae3af26158245a51ce69dc36088ebbccd708f",
+        "bytes": 23115
+      }
+    ],
+    "20261018214500": [
+      {
+        "path": "database/migrations/20261018214500_add_core_histology_study_notes.sql",
+        "sha256": "9bd9cae27c7c45abce92e64f8fe897980ee7857b6f6875e3d7252d8ad6a74bd9",
+        "bytes": 473
+      }
+    ],
+    "20261018220000": [
+      {
+        "path": "database/migrations/20261018220000_add_histology_exam_study_outlines_batch_02.sql",
+        "sha256": "fe4f0e14c9a5dba54994a8189ce3980e4968879abb476e7214d1907d7cbbf26b",
+        "bytes": 22228
+      }
+    ],
+    "20261018223000": [
+      {
+        "path": "database/migrations/20261018223000_add_histology_exam_study_outlines_batch_03.sql",
+        "sha256": "6f031aecbc92de1a24413fbbbb2eb66ea8e2c3588ea401e4a16875660e0efda7",
+        "bytes": 21523
+      }
+    ],
+    "20261018230000": [
+      {
+        "path": "database/migrations/20261018230000_add_histology_exam_study_outlines_batch_04.sql",
+        "sha256": "4f272adc46bc467bfc28f83b950fa13cc4f3398d278af5325d46e3c4c34b222b",
+        "bytes": 21546
+      }
+    ],
+    "20261018233000": [
+      {
+        "path": "database/migrations/20261018233000_add_histology_exam_study_outlines_batch_05.sql",
+        "sha256": "3fc1a1ef7dbd10b9f446d3572758401bc34d9203cfc8ab7121db05d0d7c99a6d",
+        "bytes": 20659
+      }
+    ],
+    "20261019000000": [
+      {
+        "path": "database/migrations/20261019000000_add_histology_exam_study_outlines_batch_06.sql",
+        "sha256": "6b939eaf785dd6e39b0bb4df171e45b0124fd16605cefa8b61c5d8b1b55426ef",
+        "bytes": 20500
+      }
+    ],
+    "20261019003000": [
+      {
+        "path": "database/migrations/20261019003000_add_histology_exam_study_outlines_batch_07.sql",
+        "sha256": "53784dc37a0f16f215c4d140c97ae4fbac7b4e38821a4b4d9ede608dee4d6638",
+        "bytes": 21366
+      }
+    ],
+    "20261019010000": [
+      {
+        "path": "database/migrations/20261019010000_add_histology_exam_study_outlines_batch_08.sql",
+        "sha256": "32ef45a6ced21bf6ff915bdfad896b47f9ff6c157802e44aac9255399258ccc4",
+        "bytes": 21074
+      }
+    ],
+    "20261019013000": [
+      {
+        "path": "database/migrations/20261019013000_add_histology_exam_study_outlines_batch_09.sql",
+        "sha256": "56b181f4f6d9cffdf4d8ace43c6a16595d433b485feab90ade16473298155dc0",
+        "bytes": 21076
+      }
+    ],
+    "20261024000000": [
+      {
+        "path": "database/migrations/20261024000000_add_external_platform_clicks.sql",
+        "sha256": "8b54245eca08978d049460bbff3e8861a85c10ee765efb7c953c6055df1c9de3",
+        "bytes": 1183
+      }
+    ],
+    "20261025000000": [
+      {
+        "path": "database/migrations/20261025000000_add_question_comments.sql",
+        "sha256": "2a8eef095d7d773f563f73cd52ceb309942bf75842082b8b7b41dc398473085d",
+        "bytes": 1708
+      }
+    ],
+    "20261026000000": [
+      {
+        "path": "database/migrations/20261026000000_add_test_curriculum_map_view.sql",
+        "sha256": "0289a1a3e032142bf28efcd5e82229acdda5eda4c94a7693214e09153b113af1",
+        "bytes": 3325
+      }
+    ],
+    "20261027090000": [
+      {
+        "path": "database/migrations/20261027090000_normalize_closed_question_options.sql",
+        "sha256": "a383b127f1bdb707c7a7cddf406fa63833b3d478b3b2187ddfd6f94b2c28ae8b",
+        "bytes": 10579
+      }
+    ],
+    "20261031000000": [
+      {
+        "path": "database/migrations/20261031000000_historical_marker.sql",
+        "sha256": "0c6ad859d31bd7533c2d08dd1dfc79fc7cf9deccd06f0b18423fa6011d3a2677",
+        "bytes": 225
+      }
+    ],
+    "20261103120000": [
+      {
+        "path": "database/migrations/20261103120000_telegram_trainer.sql",
+        "sha256": "f76c05e538e7c8d4f475c0d308033525383b8f40ae00c061ab6fb5394f726b53",
+        "bytes": 18816
+      }
+    ],
+    "20261104133836": [
+      {
+        "path": "database/migrations/20261104133836_historical_marker.sql",
+        "sha256": "195fa183c2834781c32d2505a78e634c21a2c87065430f785a28ad46f54ee120",
+        "bytes": 225
+      }
+    ],
+    "20261104140959": [
+      {
+        "path": "database/migrations/20261104140959_historical_marker.sql",
+        "sha256": "30afffd6300f93fc69ac15a65bbe720c086bbae3d06e6a19f4ac8eecdc6b63d4",
+        "bytes": 225
+      },
+      {
+        "path": "supabase/migrations/20261104140959_grant_trainer_feed_cards_safe_search_columns.sql",
+        "sha256": "5b86d8f546676add6c9b428df461ff226e46057c4b6260ab55e8ea61d0ae4b25",
+        "bytes": 334
+      }
+    ],
+    "20261105000000": [
+      {
+        "path": "database/migrations/20261105000000_trainer_feed_cards_rls.sql",
+        "sha256": "952fa375795aecbdb973364ee76a80a688ae4c2bb4632f5373e61a9268b53d3d",
+        "bytes": 2198
+      }
+    ],
+    "20261105030000": [
+      {
+        "path": "database/migrations/20261105030000_add_mbh_probability_elements_test.sql",
+        "sha256": "0bcdbf9b6681053294278ab79d5c01c3a41e2b00a3cce91c1ecf6280c55b39d0",
+        "bytes": 12588
+      }
+    ],
+    "20261105090000": [
+      {
+        "path": "database/migrations/20261105090000_teacher_assignments.sql",
+        "sha256": "b6e76ecff7c1eb268e04cc22e222cee9e7485d747d3dba8117aedcee806122ee",
+        "bytes": 7020
+      },
+      {
+        "path": "supabase/migrations/20261105090000_teacher_assignments.sql",
+        "sha256": "b6e76ecff7c1eb268e04cc22e222cee9e7485d747d3dba8117aedcee806122ee",
+        "bytes": 7020
+      }
+    ],
+    "20261106100000": [
+      {
+        "path": "database/migrations/20261106100000_module_access.sql",
+        "sha256": "6e6963330f879d48504b558d8b3a9df8d5ae104227bb606db3a0d89e16c5541b",
+        "bytes": 7543
+      },
+      {
+        "path": "supabase/migrations/20261106100000_module_access.sql",
+        "sha256": "6e6963330f879d48504b558d8b3a9df8d5ae104227bb606db3a0d89e16c5541b",
+        "bytes": 7543
+      }
+    ],
+    "20261106120000": [
+      {
+        "path": "database/migrations/20261106120000_teacher_catalog.sql",
+        "sha256": "56ba549a2d9726966813661dc8cf00289ab195961955b901e123e8e85328e69b",
+        "bytes": 5074
+      },
+      {
+        "path": "supabase/migrations/20261106120000_teacher_catalog.sql",
+        "sha256": "56ba549a2d9726966813661dc8cf00289ab195961955b901e123e8e85328e69b",
+        "bytes": 5074
+      }
+    ],
+    "20261107090000": [
+      {
+        "path": "database/migrations/20261107090000_test_assignments.sql",
+        "sha256": "9d23b7d40cdebab1aa752f805a8d41f7e9b687a5b11999329a17e0fb71fed004",
+        "bytes": 4767
+      },
+      {
+        "path": "supabase/migrations/20261107090000_test_assignments.sql",
+        "sha256": "9d23b7d40cdebab1aa752f805a8d41f7e9b687a5b11999329a17e0fb71fed004",
+        "bytes": 4767
+      }
+    ],
+    "20261107111910": [
+      {
+        "path": "database/migrations/20261107111910_historical_marker.sql",
+        "sha256": "1535be9b720f1fddac986433a294dbec5def0cc4b0f4f44217f437e99626a805",
+        "bytes": 225
+      }
+    ],
+    "20261107130000": [
+      {
+        "path": "database/migrations/20261107130000_result_detail_levels.sql",
+        "sha256": "96b1b747bb00c066210f0a1f93b3616434bad273ad8df96bdf34794a21c4a92d",
+        "bytes": 1521
+      },
+      {
+        "path": "supabase/migrations/20261107130000_result_detail_levels.sql",
+        "sha256": "96b1b747bb00c066210f0a1f93b3616434bad273ad8df96bdf34794a21c4a92d",
+        "bytes": 1521
+      }
+    ],
+    "20261107150000": [
+      {
+        "path": "supabase/migrations/20261107150000_labs_public_api_views.sql",
+        "sha256": "8127b912fa2b134c7b6fd7f44fabd2be44397690e5e9d68ff0ad2af035eed2d8",
+        "bytes": 2040
+      }
+    ],
+    "20261108100000": [
+      {
+        "path": "database/migrations/20261108100000_manual_grading_status.sql",
+        "sha256": "adfa0ac89ed044503afb68f6621ad4b6d56630d2da1690bae8a0973f9f38ed50",
+        "bytes": 929
+      },
+      {
+        "path": "supabase/migrations/20261108100000_manual_grading_status.sql",
+        "sha256": "adfa0ac89ed044503afb68f6621ad4b6d56630d2da1690bae8a0973f9f38ed50",
+        "bytes": 929
+      }
+    ],
+    "20261108120000": [
+      {
+        "path": "database/migrations/20261108120000_block8_invites_sos.sql",
+        "sha256": "d38f9f40aa5a8e56b9607397da75b0562a7283900fc717efb645da65dffd0009",
+        "bytes": 4469
+      },
+      {
+        "path": "supabase/migrations/20261108120000_block8_invites_sos.sql",
+        "sha256": "d38f9f40aa5a8e56b9607397da75b0562a7283900fc717efb645da65dffd0009",
+        "bytes": 4469
+      }
+    ],
+    "20261108140000": [
+      {
+        "path": "database/migrations/20261108140000_prep_experience.sql",
+        "sha256": "41934ec6174721c5f16db8a243ba72d07bf586ffe3ef5da94222eb81506c4251",
+        "bytes": 437
+      },
+      {
+        "path": "supabase/migrations/20261108140000_prep_experience.sql",
+        "sha256": "41934ec6174721c5f16db8a243ba72d07bf586ffe3ef5da94222eb81506c4251",
+        "bytes": 437
+      }
+    ],
+    "20261108160000": [
+      {
+        "path": "database/migrations/20261108160000_assignment_rls_recursion.sql",
+        "sha256": "bf40e79998b2499d924bf3ce5e6bb79618efa5cb61de4ac2777032f488fcb6b4",
+        "bytes": 1788
+      },
+      {
+        "path": "supabase/migrations/20261108160000_assignment_rls_recursion.sql",
+        "sha256": "bf40e79998b2499d924bf3ce5e6bb79618efa5cb61de4ac2777032f488fcb6b4",
+        "bytes": 1788
+      }
+    ],
+    "20261113161707": [
+      {
+        "path": "database/migrations/20261113161707_historical_marker.sql",
+        "sha256": "a3f0befec4c72f6257b79d83a762a8256b6440d2300220b966aa78476efb7a58",
+        "bytes": 225
+      }
+    ],
+    "20261113163838": [
+      {
+        "path": "database/migrations/20261113163838_historical_marker.sql",
+        "sha256": "040b19c12d39d61b19d9291dd2adb5209ce1095290ef269d5d0a311c43ea95ea",
+        "bytes": 225
+      }
+    ],
+    "20261115030456": [
+      {
+        "path": "database/migrations/20261115030456_historical_marker.sql",
+        "sha256": "52728ce6b5e4164700a8bade71fe7543a906eb842c8ed9cc14a6450854e59fc5",
+        "bytes": 225
+      }
+    ],
+    "20261115032408": [
+      {
+        "path": "database/migrations/20261115032408_historical_marker.sql",
+        "sha256": "6ef0683ee920c5f91ec2bc56e1128ea9e23f70c45388336d322ea7c081a3c922",
+        "bytes": 225
+      }
+    ],
+    "20261115034451": [
+      {
+        "path": "database/migrations/20261115034451_historical_marker.sql",
+        "sha256": "341731f08f67120169aa01c77fadcab8e080ee7d40e970ce5d17ab392de7e816",
+        "bytes": 225
+      }
+    ],
+    "20261115045603": [
+      {
+        "path": "database/migrations/20261115045603_historical_marker.sql",
+        "sha256": "cc21e389e1915b76bb04e4cf8f82a185f61a89c027eddcf888fde14ca8eec2f5",
+        "bytes": 225
+      }
+    ],
+    "20261115061028": [
+      {
+        "path": "database/migrations/20261115061028_historical_marker.sql",
+        "sha256": "8428af43a28964783bb4d01a0261dbf7628a5dd098220fb00054d2c8bf9e9d6c",
+        "bytes": 225
+      }
+    ],
+    "20261115061150": [
+      {
+        "path": "database/migrations/20261115061150_historical_marker.sql",
+        "sha256": "5ae7376e239992f48dfdd062e75ff440552e06095a37f13cbbbce675857c00e2",
+        "bytes": 225
+      }
+    ],
+    "20261115061252": [
+      {
+        "path": "database/migrations/20261115061252_historical_marker.sql",
+        "sha256": "27effc6e7a65c49f12ce33255a14b8d081e24e87eda0e5cc0a82bc984337b54d",
+        "bytes": 225
+      }
+    ],
+    "20261115082516": [
+      {
+        "path": "database/migrations/20261115082516_historical_marker.sql",
+        "sha256": "65dac0127f05dd5b7b46902d51835fda297f4bcddf25038050bfded7b4f67c46",
+        "bytes": 225
+      }
+    ],
+    "20261115082530": [
+      {
+        "path": "database/migrations/20261115082530_historical_marker.sql",
+        "sha256": "077d6b11c4a839bf64fcfb6417a4b3159a7cbbddbc43485c3b9c36dc860c8d87",
+        "bytes": 225
+      }
+    ],
+    "20261115125307": [
+      {
+        "path": "database/migrations/20261115125307_historical_marker.sql",
+        "sha256": "1d1e83ea82d5a7502b2d2e7db8db60046cc56214d38872c36e9192d9116e9967",
+        "bytes": 225
+      }
+    ],
+    "20261116210049": [
+      {
+        "path": "database/migrations/20261116210049_historical_marker.sql",
+        "sha256": "ba327b40f815116447070631166c7544f478c4a6d698257b8ecb5115891f50d2",
+        "bytes": 225
+      }
+    ],
+    "20261117135103": [
+      {
+        "path": "database/migrations/20261117135103_historical_marker.sql",
+        "sha256": "b8202929a10def13b22057f2240c47e6182bb141a1b69cee0ccd7ee1937eec1a",
+        "bytes": 225
+      }
+    ],
+    "20261117140000": [
+      {
+        "path": "database/migrations/20261117140000_add_chemistry_alcohols_phenols_ethers_test.sql",
+        "sha256": "418796f90c7bf4ba523716d4c17d468ce0c0da2a1778f441d01c2b9521a62520",
+        "bytes": 38699
+      }
+    ],
+    "20261121125131": [
+      {
+        "path": "database/migrations/20261121125131_historical_marker.sql",
+        "sha256": "c70791d379dfa898a0d7b167e11b1084e9fac93594ea34ed1a0c528230b97276",
+        "bytes": 225
+      }
+    ],
+    "20261121125334": [
+      {
+        "path": "database/migrations/20261121125334_historical_marker.sql",
+        "sha256": "2b8e1959625b6ca71e1c852bf268b01ed04334b20a919a170d6716d505a5e0b8",
+        "bytes": 225
+      }
+    ],
+    "20261121125355": [
+      {
+        "path": "database/migrations/20261121125355_historical_marker.sql",
+        "sha256": "65bc8e0e7e58a34356030feab165b49197b57d2439e35056f06724bc93c71b81",
+        "bytes": 225
+      }
+    ],
+    "20261121140528": [
+      {
+        "path": "database/migrations/20261121140528_historical_marker.sql",
+        "sha256": "a1d2cad48c64b05039b297a9ca301e85865a02f7463f6a71406f6620686a9b52",
+        "bytes": 225
+      }
+    ],
+    "20261124120000": [
+      {
+        "path": "database/migrations/20261124120000_questions_media.sql",
+        "sha256": "b4f3b572dc3a3b778c4096698718c9fb9e702a63a1c5ec61634339f1ec2e6682",
+        "bytes": 873
+      },
+      {
+        "path": "supabase/migrations/20261124120000_questions_media.sql",
+        "sha256": "b4f3b572dc3a3b778c4096698718c9fb9e702a63a1c5ec61634339f1ec2e6682",
+        "bytes": 873
+      }
+    ],
+    "20261125120000": [
+      {
+        "path": "database/migrations/20261125120000_user_preparations.sql",
+        "sha256": "8ef0b2bc35472b6a5e08c3418fb34aec817141ab7a0c7d1c13830b6c6169bf5c",
+        "bytes": 2515
+      }
+    ],
+    "20261127140000": [
+      {
+        "path": "database/migrations/20261127140000_user_preparation_submissions.sql",
+        "sha256": "b8e16707977dc533a172154d08a3dead3204a6422f3664780fad7715dde1b473",
+        "bytes": 3457
+      }
+    ],
+    "20261129000000": [
+      {
+        "path": "database/migrations/20261129000000_diagnosticum_sets.sql",
+        "sha256": "55fe5da7ac92ca0db598c448d701cd9c6e7579adc3a4027f6209f4eb48e9e2ed",
+        "bytes": 2939
+      }
+    ],
+    "20261130120000": [
+      {
+        "path": "database/migrations/20261130120000_answer_match_tolerance.sql",
+        "sha256": "04a6638f97206d3dbb748e9e1981789c11c5d9bf797b6c2758f36098d3f8489b",
+        "bytes": 11445
+      },
+      {
+        "path": "supabase/migrations/20261130120000_answer_match_tolerance.sql",
+        "sha256": "04a6638f97206d3dbb748e9e1981789c11c5d9bf797b6c2758f36098d3f8489b",
+        "bytes": 11445
+      }
+    ],
+    "20261202000000": [
+      {
+        "path": "database/migrations/20261202000000_question_type_matching.sql",
+        "sha256": "6f208738f285cd608c1887b811e5b7374ba54fcd9f536cbf659ec09e76d96b25",
+        "bytes": 919
+      },
+      {
+        "path": "supabase/migrations/20261202000000_question_type_matching.sql",
+        "sha256": "6f208738f285cd608c1887b811e5b7374ba54fcd9f536cbf659ec09e76d96b25",
+        "bytes": 919
+      }
+    ],
+    "20261203210000": [
+      {
+        "path": "database/migrations/20261203210000_diagnosticum_labels_mode.sql",
+        "sha256": "383d287c69474832a5635719382bb27cfdd6a192f241690c940be3b5029f9010",
+        "bytes": 1147
+      },
+      {
+        "path": "supabase/migrations/20261203210000_diagnosticum_labels_mode.sql",
+        "sha256": "383d287c69474832a5635719382bb27cfdd6a192f241690c940be3b5029f9010",
+        "bytes": 1147
+      }
+    ],
+    "20261204001000": [
+      {
+        "path": "database/migrations/20261204001000_training_labels_mode.sql",
+        "sha256": "897cf71a136fc0821d6e86fd59ece4b4ef7ab9a4725a087e35febe14a9faf616",
+        "bytes": 21876
+      },
+      {
+        "path": "supabase/migrations/20261204001000_training_labels_mode.sql",
+        "sha256": "897cf71a136fc0821d6e86fd59ece4b4ef7ab9a4725a087e35febe14a9faf616",
+        "bytes": 21876
+      }
+    ],
+    "20261205120000": [
+      {
+        "path": "database/migrations/20261205120000_test_retest.sql",
+        "sha256": "e2af7c591c8114392b7f3a81aad57f7e110c22a7dbfbe5256f169414531706ce",
+        "bytes": 8142
+      },
+      {
+        "path": "supabase/migrations/20261205120000_test_retest.sql",
+        "sha256": "e2af7c591c8114392b7f3a81aad57f7e110c22a7dbfbe5256f169414531706ce",
+        "bytes": 8142
+      }
+    ],
+    "20261206120000": [
+      {
+        "path": "database/migrations/20261206120000_srs_card_image.sql",
+        "sha256": "69d2ab61d5a67571acefcd96769426e0bc3dad2ba3bb8a825938bb5803c5bd80",
+        "bytes": 1151
+      }
+    ],
+    "20261206180000": [
+      {
+        "path": "database/migrations/20261206180000_colloquium_attempts.sql",
+        "sha256": "5300a793f2ccd7c9cc9812d9f7dab4a81661692721ca8fae9e5cf8ab000f3ca7",
+        "bytes": 2769
+      }
+    ],
+    "20261206200000": [
+      {
+        "path": "database/migrations/20261206200000_colloquium_drawings.sql",
+        "sha256": "6079d83ec5539a846803e0a6e7b159212b41a6116840179c0da99467a30260bd",
+        "bytes": 2345
+      },
+      {
+        "path": "database/migrations/20261206200000_krov_answer_flags.sql",
+        "sha256": "ddd4af7f49fd7dcf2f6b0b844a2e6e9415fb24699f491a738feab643c8e620a2",
+        "bytes": 7951
+      }
+    ],
+    "20261207120000": [
+      {
+        "path": "database/migrations/20261207120000_b109_answer_status.sql",
+        "sha256": "fcaf043eda221e3a8a5eab2e504f39a48897073fdd1be60649f4a9722d8f4411",
+        "bytes": 2767
+      }
+    ],
+    "20261207140000": [
+      {
+        "path": "database/migrations/20261207140000_rls_holder_tables.sql",
+        "sha256": "be8ca45c3a7b640a4c5622ffbdf8d9f18032cb6cb2b7c83517a6e5d97c8dfc03",
+        "bytes": 13488
+      }
+    ],
+    "20261207150000": [
+      {
+        "path": "database/migrations/20261207150000_b109_exclude_missing_from_score.sql",
+        "sha256": "79167539e4fe22ab025dc1193ddc769d78f22413c2654d23232c61cf7ceffd32",
+        "bytes": 7980
+      }
+    ],
+    "20261207160000": [
+      {
+        "path": "database/migrations/20261207160000_b264_workshop_child_policies.sql",
+        "sha256": "35133544183db11a322dcc4fa6d6f600450bdcb77e57e37ef97e8413e6e0d656",
+        "bytes": 1690
+      }
+    ],
+    "20261207170000": [
+      {
+        "path": "database/migrations/20261207170000_diagnosticum_caption_points.sql",
+        "sha256": "f7969e23c36ade0b90842dd63d2d4824eb29eaf9ca19d20e078f35cb73f31ea1",
+        "bytes": 4706
+      }
+    ],
+    "20261207180000": [
+      {
+        "path": "database/migrations/20261207180000_telegram_homework_drafts.sql",
+        "sha256": "a7a64609b4fb3e9a8874edb4a6d6a50b1f645ed421effc959f9e37936d5a3d2c",
+        "bytes": 4079
+      }
+    ],
+    "20261209120000": [
+      {
+        "path": "supabase/migrations/20261209120000_questions_rls_answer_grants.sql",
+        "sha256": "81e9652cc2663e8cad27969733f36e519473975b9a202f99d105c3c418899906",
+        "bytes": 2913
+      }
+    ],
+    "20261209130000": [
+      {
+        "path": "supabase/migrations/20261209130000_disputed_question_queue.sql",
+        "sha256": "dbc9a4a71f27dd7d89f888824fa6ca54c8e4e6ae237bbb82fbf21c6329c3cea6",
+        "bytes": 4026
+      }
+    ],
+    "20261212120000": [
+      {
+        "path": "database/migrations/20261212120000_test_answer_ordering.sql",
+        "sha256": "32e479409acb94c2fb3462620061c67f846090100fb880537b4cc859999a04ad",
+        "bytes": 14029
+      },
+      {
+        "path": "supabase/migrations/20261212120000_test_answer_ordering.sql",
+        "sha256": "32e479409acb94c2fb3462620061c67f846090100fb880537b4cc859999a04ad",
+        "bytes": 14029
+      }
+    ],
+    "20261213120000": [
+      {
+        "path": "database/migrations/20261213120000_labs_public_tables.sql",
+        "sha256": "36599500571057cc07ec3086ba234438c05f90076df06a6ba07424b17ef58d0d",
+        "bytes": 7423
+      }
+    ],
+    "20261213160000": [
+      {
+        "path": "database/migrations/20261213160000_topic_progress.sql",
+        "sha256": "018da1c121b320480b31399966ee05a7a04006fb5d222d64de436a802e9448f5",
+        "bytes": 1513
+      }
+    ],
+    "20261213180000": [
+      {
+        "path": "database/migrations/20261213180000_topic_closed_counts.sql",
+        "sha256": "5577a3386c6e133ae2e38a5126a22b1631e413ecb09bfe82212b8d0c04a32c65",
+        "bytes": 1283
+      }
+    ],
+    "20261213200000": [
+      {
+        "path": "database/migrations/20261213200000_daily_target_xp.sql",
+        "sha256": "c685e487ecd8bd5da74fbda610e6a488a76c0c4fdc9b8f3cb2a64b4116c5fe5d",
+        "bytes": 3435
+      }
+    ],
+    "20261213220000": [
+      {
+        "path": "database/migrations/20261213220000_streak.sql",
+        "sha256": "983ce8f928090bbee10ff5e5166472497d27fd822770e07cb5e1f4fd6c27071f",
+        "bytes": 1560
+      }
+    ],
+    "20261213230000": [
+      {
+        "path": "database/migrations/20261213230000_short_answer.sql",
+        "sha256": "9209fda9772de3c9487e53619a46000001ea5cf62c59b94032b12b53b3d18734",
+        "bytes": 919
+      }
+    ],
+    "20261213233000": [
+      {
+        "path": "database/migrations/20261213233000_tests_description.sql",
+        "sha256": "33ab2534bfcad81147eeffe7730f1f775d3a015a88ac92b318d4a36ad9ba87aa",
+        "bytes": 417
+      }
+    ],
+    "20261213235000": [
+      {
+        "path": "database/migrations/20261213235000_long_answer.sql",
+        "sha256": "3ed089bbe640ec0002b089cef8f8c09a533566b5ac18df25bb7aed1397cc98d8",
+        "bytes": 845
+      }
+    ],
+    "20261214010000": [
+      {
+        "path": "database/migrations/20261214010000_reference_entries.sql",
+        "sha256": "eab7ea562d82ed51885edac1b86a64955b4ad122deb6d010eddcb403ce4899ce",
+        "bytes": 2166
+      }
+    ],
+    "20261214020000": [
+      {
+        "path": "database/migrations/20261214020000_test_variant_numbers.sql",
+        "sha256": "87d392d12af97774b1c915e788d4370ca7d86219cefadab74503411573e186bd",
+        "bytes": 2270
+      }
+    ],
+    "20261214120000": [
+      {
+        "path": "database/migrations/20261214120000_own_quizzes.sql",
+        "sha256": "6fc396e9509c3d8f3f9bb7a4aa4f82d2eedd243d656053046a0d029f3bd363d4",
+        "bytes": 1161
+      }
+    ],
+    "20261214180000": [
+      {
+        "path": "database/migrations/20261214180000_subject_outline.sql",
+        "sha256": "d45148f1d298d1c52a2cfb5a6bcd26ae849eaede859564cf0a14324ca01914fb",
+        "bytes": 4370
+      }
+    ],
+    "20261214210000": [
+      {
+        "path": "database/migrations/20261214210000_cases.sql",
+        "sha256": "a5085e37d831cb8dec58b4e9b66967e79188776286fe959594f264b9286b42b4",
+        "bytes": 2702
+      }
+    ],
+    "20261214220000": [
+      {
+        "path": "database/migrations/20261214220000_question_hooks.sql",
+        "sha256": "4d5a29920b120cbf48bef3ebd2bddf1af5a8b038c29d7041a3f7b0884758fa90",
+        "bytes": 729
+      }
+    ],
+    "20261214230000": [
+      {
+        "path": "database/migrations/20261214230000_agent_passports.sql",
+        "sha256": "da969dc9bb515198df631fa7b04c2ad6dedcca8a2638d3e070754c5ab7aae095",
+        "bytes": 1586
+      }
+    ],
+    "20261214232000": [
+      {
+        "path": "database/migrations/20261214232000_confidence_levels.sql",
+        "sha256": "f433bd5fbddfce812c57727606d41a3bbb153341612b75d2e6c8475281cf43d6",
+        "bytes": 2190
+      }
+    ],
+    "20261214233000": [
+      {
+        "path": "database/migrations/20261214233000_content_links_backfill.sql",
+        "sha256": "f04634a37aca3e8e4d9f663531242652dd8db95820ecdb67a0d8ae9f8b2cf1b0",
+        "bytes": 1159
+      }
+    ],
+    "20261215000000": [
+      {
+        "path": "database/migrations/20261215000000_content_links.sql",
+        "sha256": "0013feb00f0b9108868123e20639a8de54f0eb4c141404d32e35c73a260984f5",
+        "bytes": 1167
+      }
+    ],
+    "20261215120000": [
+      {
+        "path": "database/migrations/20261215120000_question_state_confidence.sql",
+        "sha256": "1d6e683ddadf4ca819128bf651b860301fd4fa42067994c9656fba09a83f5af8",
+        "bytes": 1414
+      }
+    ],
+    "20261215130000": [
+      {
+        "path": "database/migrations/20261215130000_content_collections.sql",
+        "sha256": "53bc1b3da8d0db27bd8ed86659ff99b78440955bc512370139e66be135d430f8",
+        "bytes": 3110
+      }
+    ],
+    "20261215190000": [
+      {
+        "path": "database/migrations/20261215190000_ai_events.sql",
+        "sha256": "9683042d972ffbc71cefdebabef5c432974b8701085a2107b521088c258f3c63",
+        "bytes": 2550
+      }
+    ],
+    "20261215200000": [
+      {
+        "path": "database/migrations/20261215200000_agent_passport_role.sql",
+        "sha256": "6864aa9dccb698a171ec0a683c3253e83041ba54e4c9c02207d58d5930c62e01",
+        "bytes": 1740
+      }
+    ],
+    "20261215203000": [
+      {
+        "path": "database/migrations/20261215203000_agent_runs.sql",
+        "sha256": "118dc76ae0e4f4cc11ddddfd0e6697082fc402faa59f151c29262744a5ff6fda",
+        "bytes": 1365
+      }
+    ],
+    "20261215210000": [
+      {
+        "path": "database/migrations/20261215210000_agent_runs_plan_kind.sql",
+        "sha256": "b735433b2c52195ea913f1ca42d448896bef8881d32445466af75470c381cd42",
+        "bytes": 624
+      }
+    ],
+    "20261215213000": [
+      {
+        "path": "database/migrations/20261215213000_agent_runs_rls_policies.sql",
+        "sha256": "9dcca3fe9bbc35b518f43993bacd204563a9d8ae851656a0aad0fe3aa2de3a27",
+        "bytes": 1161
+      }
+    ],
+    "20261216010000": [
+      {
+        "path": "database/migrations/20261216010000_ordering_question_type.sql",
+        "sha256": "ea60c3a4bc5d8a1437051b77dce18815bd4efef2f0b9303f4f8ea11e64f85a04",
+        "bytes": 9132
+      }
+    ],
+    "20261216020000": [
+      {
+        "path": "database/migrations/20261216020000_content_versions_note.sql",
+        "sha256": "f5b694ab6c420f4cf74b1547b371625d55d3e4512949b01af5ffbe7338395224",
+        "bytes": 331
+      }
+    ],
+    "20261216030000": [
+      {
+        "path": "database/migrations/20261216030000_srs_source_href.sql",
+        "sha256": "6bb74d8d9d8f2634cae05466d6423f4c0bd37212e543d75bddf99a6f98ea1e03",
+        "bytes": 377
+      }
+    ],
+    "20261216070000": [
+      {
+        "path": "database/migrations/20261216070000_question_snapshot_criteria.sql",
+        "sha256": "29d6153291d663140eaa9490e540e82260719ab10d2d1aeedf61b4576659c844",
+        "bytes": 10570
+      }
+    ],
+    "20261216140000": [
+      {
+        "path": "database/migrations/20261216140000_diagnosticum_answer_leak_guard.sql",
+        "sha256": "d0f2c860321dc965b0a5e736aff5ff9f7f9666583e32080d8e1660c140124f70",
+        "bytes": 4170
+      }
+    ],
+    "20261216140200": [
+      {
+        "path": "database/migrations/20261216140200_questions_open_answer_grants.sql",
+        "sha256": "287db68c18552b3b54aa45fb3466cd1b23808ba650937763b64595315bdda0b9",
+        "bytes": 2739
+      }
+    ],
+    "20261217120000": [
+      {
+        "path": "database/migrations/20261217120000_group_library.sql",
+        "sha256": "c25ee20c4e0606708985d1b6f93a678cfe9ac04ff3a32f0a6ad5965fe5da974c",
+        "bytes": 18303
+      }
+    ],
+    "20261217130000": [
+      {
+        "path": "database/migrations/20261217130000_api_error_log.sql",
+        "sha256": "13b75b863f5686eed80312273eead629f0bd09f954a1e675ef3ef1aab8dcf68c",
+        "bytes": 3180
+      }
+    ],
+    "20261217140000": [
+      {
+        "path": "database/migrations/20261217140000_subject_active_slug_unique.sql",
+        "sha256": "09ea98fa0a54caf8e680bdfa43a7ac32d788eb041e67675baef498161d4a2f5b",
+        "bytes": 1860
+      }
+    ],
+    "20261219120000": [
+      {
+        "path": "database/migrations/20261219120000_knowledge_shards.sql",
+        "sha256": "b73e086912b01a443f370a9250418ace6178b4b5d438abb435eb284243fe3b7f",
+        "bytes": 1483
+      }
+    ],
+    "20261219190000": [
+      {
+        "path": "database/migrations/20261219190000_app_flags.sql",
+        "sha256": "b3296552e8294824888d6792413fadfc461727d81f49cf68cc13531de2345ce0",
+        "bytes": 1568
+      }
+    ],
+    "20261219230000": [
+      {
+        "path": "database/migrations/20261219230000_community_quarantine.sql",
+        "sha256": "9b6ccf62d6611d95f95dfd8ae8d79f4cf51b6e5253dcacda113519bdaaad1007",
+        "bytes": 4077
+      }
+    ],
+    "20261219230100": [
+      {
+        "path": "database/migrations/20261219230100_question_text_key.sql",
+        "sha256": "1c30bc0ba0c9f050cd579a9674a27cd8690f17f6adb84a09732f8f6402879f5e",
+        "bytes": 2656
+      }
+    ],
+    "20261220100000": [
+      {
+        "path": "database/migrations/20261220100000_quarantine_threshold_fix.sql",
+        "sha256": "96ff544776712269747a35851e7393aac921aca5fef8818c3814e9693b6a4d0a",
+        "bytes": 1992
+      }
+    ],
+    "20261225120000": [
+      {
+        "path": "database/migrations/20261225120000_secure_test_variant_builder_rpc.sql",
+        "sha256": "bfc276be883b043d77377f08a83998981c858a3b50beae0c9e286b7b185d089b",
+        "bytes": 1816
+      }
+    ],
+    "20261225160000": [
+      {
+        "path": "database/migrations/20261225160000_tests_catalog_snapshot_rpc.sql",
+        "sha256": "293b62dc6829734d3de8d95dfd3ded35461a4431238b2956ff5b76d48f63565c",
+        "bytes": 9900
+      }
+    ],
+    "20261225170000": [
+      {
+        "path": "database/migrations/20261225170000_tests_catalog_snapshot_authenticated.sql",
+        "sha256": "9f8413a14962264c61251ca9193dfaaccda7abcd1af77ec9e3a9517e02df7079",
+        "bytes": 1358
+      }
+    ],
+    "20261226060000": [
+      {
+        "path": "database/migrations/20261226060000_rls_cases_feedback_backup.sql",
+        "sha256": "9bee8bfa18afefb59b88f71c085b00f0d5b99911957ae474ec7890bbb42b8ecf",
+        "bytes": 4716
+      }
+    ],
+    "20261226120000": [
+      {
+        "path": "database/migrations/20261226120000_teacher_access_audit.sql",
+        "sha256": "596f52473d9a58a763f7735b89e648f15ae452eba78f80ee0bd7182c61ded87f",
+        "bytes": 5647
+      }
+    ],
+    "20261226130000": [
+      {
+        "path": "database/migrations/20261226130000_sec004_user_param_auth_uid.sql",
+        "sha256": "7308dfcb851a8539ebc067e554e64d0635f7d60eb19f0f63b4d825feb9171ae2",
+        "bytes": 10654
+      }
+    ],
+    "20261226130100": [
+      {
+        "path": "database/migrations/20261226130100_sec004_data_rpc_service_only.sql",
+        "sha256": "d1ce8af041b788f7f4a462ef4ecaa432a126ccfc167fa4df640b07361f502e45",
+        "bytes": 3484
+      }
+    ]
+  }
+}

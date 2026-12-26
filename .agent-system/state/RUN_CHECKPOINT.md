@@ -171,6 +171,12 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **CI на `e8ab37b5` (main): code checks success, Deploy MEDBIOHIM API to Cloudflare success, MEDBIOHIM smoke success, Package MEDBIOHIM source success.**
 - **Очередь: DONE 405 / BLOCKED 13 / IN_PROGRESS 0** — выполнимых READY/BACKLOG нет; только DONE и 13 BLOCKED владельца.
 
+### MEDOS-DATA-001-LEDGER закрыт (27.12 ~05:00 RTZ) — ledger сверен, 3 хвоста применены, CI-страж
+- **Расхождения (до):** remote ledger 288; локально 303 версии (без 72 черновиков): 10 применены, но не в ledger; 3 pending аддитивные (`api_error_log`, `subjects_one_active_per_slug`, `disputed_question_queue` нужен `routes/ai/disputed.ts`); 2 намеренно не применять (`20261107150000` labs views — definer отдаёт `user_id` всех; `20261209120000` старые гранты — заменено SEC-002).
+- **Применено (dry-run rollback exit 0 → `psql -1` exit 0):** `20261217130000_api_error_log.sql` (+ужесточено: `api_error_log_prune` `search_path=''`, EXECUTE только service_role, таблица только service_role, RLS); `20261217140000_subject_active_slug_unique.sql` (активных дублей slug 0); `supabase/migrations/20261209130000_disputed_question_queue.sql` (`auth.uid()`→`(select auth.uid())` ×4, RLS 4 политики, `revoke all ... from public, anon`). Verify: anon/auth SELECT api_error_log=f, service=t; disputed anon=f/auth=t, raw auth.uid=0; индекс есть.
+- **Ledger repair:** бэкап 288 строк → INSERT **13** строк (`created_by='ledger-reconcile-2026-12-27'`) → remote **301**; `node scripts/check-migration-ledger.mjs` показывает только 2 известных pending.
+- **CI-страж:** `scripts/migration-ledger-guard.mjs` (offline: дубли версий с allowlist 3 исторических, расхождение копий между каталогами, sha256 manifest `database/migrations/ledger-manifest.json`; `--remote`: сверка с ledger, `KNOWN_PENDING` 2), `test/migration-ledger-guard.test.mjs` **2/2**, шаг в `code-check.yml`, npm-скрипты. Проверки: offline `ok:true` errors 0; `--remote` `ok:true`, ledger 301; eslint 0; YAML parse ok. Док: `docs/MIGRATION-LEDGER-GUARD-2026-12-27.md`. Очередь: DONE **406** / BLOCKED 13 / IN_PROGRESS 0.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
