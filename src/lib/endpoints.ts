@@ -595,8 +595,6 @@ export const cacheableGetPrefixes: readonly string[] = [
   "/tickets?",
   "/subject-materials",
   "/subject-materials?",
-  "/trainers/feed",
-  "/trainers/feed?",
-  // Прогресс: /progress, /progress/summary, /progress/mastery (и query-варианты).
-  "/progress",
+  "/trainers/feed", "/trainers/feed?",
+  "/progress", // /progress, /progress/summary, /progress/mastery (+ query)
 ];

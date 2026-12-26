@@ -22,7 +22,8 @@ vi.mock("@/lib/auth/session", () => ({
   clearSessionTokens: session.clearTokens,
 }));
 
-import { getRetest, invalidateApiCache, startRetest } from "@/lib/api";
+import { apiCached, clearRequestCoalesceCache, finishAttempt, getRetest, invalidateApiCache, startRetest } from "@/lib/api";
+import { cacheableGetPrefixes } from "@/lib/endpoints";
 
 type FakeResponse = {
   ok: boolean;
@@ -188,5 +189,31 @@ describe("проверочный прогон: клиентские вызовы
       expect(result.error.code).toBe("NOT_FOUND");
       expect(result.error.message).toContain("не найдена");
     }
+  });
+});
+
+describe("apiCached(): /progress* и сброс после мутаций (wave57-H)", () => {
+  it("/progress в cacheableGetPrefixes: /progress/summary кэшируется в рамках user scope", async () => {
+    expect(cacheableGetPrefixes).toContain("/progress");
+    fetchMock.mockResolvedValue(success({ accuracy: 80 }, "req-progress"));
+
+    const first = await apiCached<{ accuracy: number }>("/progress/summary");
+    clearRequestCoalesceCache();
+    const second = await apiCached<{ accuracy: number }>("/progress/summary");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(second).toEqual(first);
+  });
+
+  it("успешное завершение попытки сбрасывает кэш прогресса", async () => {
+    fetchMock.mockResolvedValue(success({ accuracy: 80 }, "req-progress"));
+
+    await apiCached("/progress/summary");
+    fetchMock.mockResolvedValue(success({ finished: true }, "req-finish"));
+    await finishAttempt("attempt-1");
+    fetchMock.mockResolvedValue(success({ accuracy: 95 }, "req-progress-2"));
+    const after = await apiCached<{ accuracy: number }>("/progress/summary");
+
+    expect(after).toMatchObject({ ok: true, data: { accuracy: 95 } });
   });
 });
