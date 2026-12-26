@@ -27,7 +27,9 @@ test("У-503: очередь описана миграцией с RLS", async ()
   const sql = await read("supabase/migrations/20261209130000_disputed_question_queue.sql");
   assert.match(sql, /create table if not exists public\.disputed_question_queue/);
   assert.match(sql, /enable row level security/);
-  assert.match(sql, /user_id = auth\.uid\(\)/, "студент видит только свои записи");
+  // SEC-007: в политиках используется InitPlan-форма (select auth.uid());
+  // старый сырой вызов тоже допустим, но не предпочтителен.
+  assert.match(sql, /user_id = \(?select auth\.uid\(\)\)?\)/, "студент видит только свои записи");
 });
 
 

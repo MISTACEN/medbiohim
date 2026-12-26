@@ -52,6 +52,9 @@ const KNOWN_PENDING = {
 };
 
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+// Хэшируем канонический LF-контент: checkout на Linux и Windows (autocrlf) должен давать
+// одинаковый manifest, иначе CI ложно видит «подмену» миграции.
+const canonical = (buf) => Buffer.from(buf.toString("utf8").replace(/\r\n/g, "\n"), "utf8");
 const isSql = (f) => f.endsWith(".sql");
 const isDraft = (f) => /^\d{8,14}draft/i.test(f);
 const versionOf = (f) => (f.match(/^(\d{14})/) || [])[1] || "";
@@ -68,6 +71,7 @@ for (const dir of DIRS) {
       continue;
     }
     const buf = fs.readFileSync(path.join(ROOT, rel));
+    const canon = canonical(buf);
     entries.push({
       dir,
       file,
@@ -75,8 +79,8 @@ for (const dir of DIRS) {
       version,
       draft: isDraft(file),
       canonicalName: /^\d{14}_[A-Za-z0-9_]+\.sql$/.test(file),
-      sha256: sha256(buf),
-      bytes: buf.length,
+      sha256: sha256(canon),
+      bytes: canon.length,
     });
   }
 }

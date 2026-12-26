@@ -12,288 +12,288 @@
     "20260912025932": [
       {
         "path": "database/migrations/20260912025932_historical_marker.sql",
-        "sha256": "03e431b44858fd715b6389007d892139ad6424c850e48ad6cc339d4c5f6b5e79",
-        "bytes": 225
+        "sha256": "06fda27240a6f621154c77d6e281ce7ce02af464ef86cbb76420582282008380",
+        "bytes": 221
       }
     ],
     "20260912113847": [
       {
         "path": "database/migrations/20260912113847_historical_marker.sql",
-        "sha256": "0c424b3d1b5a7a02f5c89bbee505b99fc36b3a766e412fcfcae9428adcc0eb75",
-        "bytes": 225
+        "sha256": "d3287eb658611bc8c01f2c6ce0e4a214167e18a5b26169c2868ce28c2c05caa0",
+        "bytes": 221
       }
     ],
     "20260912122034": [
       {
         "path": "database/migrations/20260912122034_historical_marker.sql",
-        "sha256": "8880be31b8f9152524475916b2b4f73a6f2ab6100df0f4ad156981a2fa5e07be",
-        "bytes": 225
+        "sha256": "8c505207c1467fdebd94bf31caa8f456cd0aad32e70bd3e082774132f2db2cd7",
+        "bytes": 221
       }
     ],
     "20260912122049": [
       {
         "path": "database/migrations/20260912122049_historical_marker.sql",
-        "sha256": "6869781826e4aa6b22af9238caf153983846f8d60bc1fd15a76657f725134b36",
-        "bytes": 225
+        "sha256": "db6c05c52ee9109b670e06d20f1f39c173441957910f57dcbe39f0dcba987494",
+        "bytes": 221
       }
     ],
     "20260912122105": [
       {
         "path": "database/migrations/20260912122105_historical_marker.sql",
-        "sha256": "e78e9fc394a69a0063092dd8eca7d313d92087aaba6ab980476d7fb60d4730ac",
-        "bytes": 225
+        "sha256": "596901beeffbf426ac8d13e09c6abd4bf9dfb4ba4e93ac0bd9a3319484646496",
+        "bytes": 221
       }
     ],
     "20260912122217": [
       {
         "path": "database/migrations/20260912122217_historical_marker.sql",
-        "sha256": "687f86cb1c266fa3de063a08f4066a91888be417d920cc30dc7032dd8572b8d0",
-        "bytes": 225
+        "sha256": "d82822f03e2bc59f55ff14b7de05cbba5cf07dddfbc061eed57c1be919956480",
+        "bytes": 221
       }
     ],
     "20260912122305": [
       {
         "path": "database/migrations/20260912122305_historical_marker.sql",
-        "sha256": "ab115fe8cc86597756ed655011b0f2e447b8ce6ffeb5ec7e4bb29038f590275c",
-        "bytes": 225
+        "sha256": "48be015655aa9bfa3941d417faae9a4e7135ed885cbd70b1728c75cc77844c04",
+        "bytes": 221
       }
     ],
     "20260912122319": [
       {
         "path": "database/migrations/20260912122319_historical_marker.sql",
-        "sha256": "c2f8ff2276b15f2f24c0e83132e5bd81e72802e1566f3c066bb2549a51246821",
-        "bytes": 225
+        "sha256": "23b2914adb6e2e89cd24c6c02c7a965c25ef7cf61211daa8bdf11717b834d149",
+        "bytes": 221
       }
     ],
     "20260912122332": [
       {
         "path": "database/migrations/20260912122332_historical_marker.sql",
-        "sha256": "41a121387cb7fbb0d9398861d77538e3877fcbb94f773706bb99ebf73fcb0a64",
-        "bytes": 225
+        "sha256": "fea625fd079a351b685717989a7122650fa0f0c6a24c1954a6758e9222f38068",
+        "bytes": 221
       }
     ],
     "20260912122351": [
       {
         "path": "database/migrations/20260912122351_historical_marker.sql",
-        "sha256": "fd1de78d90f94c575651baf8d55c53321f50c5260b1092e553f46fe63fd0677a",
-        "bytes": 225
+        "sha256": "e1fa47397156054e59f06226570a626d802acd3b0cc6c46adddae60b594cdca0",
+        "bytes": 221
       }
     ],
     "20260912122407": [
       {
         "path": "database/migrations/20260912122407_historical_marker.sql",
-        "sha256": "4ca458c1a0cf3e0d31e67c2768dae0689170962db8f3c66307212c8c0a64df1d",
-        "bytes": 225
+        "sha256": "8b15d7f09846784ac305f85dd0c8ef21d8a006a6ecc01d6004687291136db22b",
+        "bytes": 221
       }
     ],
     "20260912135303": [
       {
         "path": "database/migrations/20260912135303_historical_marker.sql",
-        "sha256": "381497ead779acfe136f67b465f65ea160864df658dc00307c5d13d81518a46a",
-        "bytes": 225
+        "sha256": "a8f2177fb90c809a717d577377adcb8280f5beaecdbe3c0f1cfc45d0d5cb1efe",
+        "bytes": 221
       }
     ],
     "20260912135321": [
       {
         "path": "database/migrations/20260912135321_historical_marker.sql",
-        "sha256": "04da6d55a2da0366dc4bd332e780ed5580291b6c9394262e5478563aab34f96c",
-        "bytes": 225
+        "sha256": "cb049ea29f3546a8e6a676f88811a5ffc2464f76076de3128865c7a853857923",
+        "bytes": 221
       }
     ],
     "20260912135335": [
       {
         "path": "database/migrations/20260912135335_historical_marker.sql",
-        "sha256": "457e4307c0d3d7a5e3476ab24e51822647fc360b7a03a40e3a2be95a91fa3da5",
-        "bytes": 225
+        "sha256": "2ba10fdf17395d1d0653873aaff3243bf0a8778967d99ca8491c1f1dc69469b3",
+        "bytes": 221
       }
     ],
     "20260912135342": [
       {
         "path": "database/migrations/20260912135342_historical_marker.sql",
-        "sha256": "a30f31c8bb77ab45245185b7b31e07061e41f7886f0b5abd83e2c0d05fe268b8",
-        "bytes": 225
+        "sha256": "16486f531289763cdec16d9bdd6f80423f486f4520cb02fd9a4212af661fb36c",
+        "bytes": 221
       }
     ],
     "20260912135350": [
       {
         "path": "database/migrations/20260912135350_historical_marker.sql",
-        "sha256": "c555ebacf6a7c55909e03797954aa3de8594426cbcc734f8f7a06ac6c3bb63ed",
-        "bytes": 225
+        "sha256": "4090a6a4365d428320021351988a04f5f57741bede6defca4aeabaaf5250ad7b",
+        "bytes": 221
       }
     ],
     "20260912135404": [
       {
         "path": "database/migrations/20260912135404_historical_marker.sql",
-        "sha256": "02013688e75b2cba4f33e8a59e20822ac2730e1dcb879957fd42bf586076440a",
-        "bytes": 225
+        "sha256": "f0f3c4b81768a1862599c1a19c5a797f0f54b7bcb6948e3877627ac7e65efbc2",
+        "bytes": 221
       }
     ],
     "20260912140406": [
       {
         "path": "database/migrations/20260912140406_historical_marker.sql",
-        "sha256": "a9288a54f191bb1f644f6dcaca3cfadb9fb76095baf5dd7df9b1e5c8e54688e4",
-        "bytes": 225
+        "sha256": "42e3e232c53062d054c0383a85ab7c57bc4e98a04019627a44cc9153d3258185",
+        "bytes": 221
       }
     ],
     "20260912141149": [
       {
         "path": "database/migrations/20260912141149_historical_marker.sql",
-        "sha256": "3e4cea6e4e36066aa1d574c55842a6c7847386cd59dc9070f051888c4db68c59",
-        "bytes": 225
+        "sha256": "926e86bcee22a739c5bce6fbf4c80746d5ceb8d475c40255289b558a679726e3",
+        "bytes": 221
       }
     ],
     "20260912141245": [
       {
         "path": "database/migrations/20260912141245_historical_marker.sql",
-        "sha256": "61032c4f8c9b22a8a4757640da9b67bb495c04e6e4d6416e0aed772c5d3ecacb",
-        "bytes": 225
+        "sha256": "8c198a166a4594b353eaa01582764b8ab30c61e6d19df226531d572e6ca4501a",
+        "bytes": 221
       }
     ],
     "20260912141249": [
       {
         "path": "database/migrations/20260912141249_historical_marker.sql",
-        "sha256": "a4ba0dca75740d85503c8a2deeb7b296e7840f36404ba0c1ce70605336eb9cf4",
-        "bytes": 225
+        "sha256": "696b2860a7245ce11b3e6899c6cdcd4aaca4a388e930a5d87929e045bf17a04c",
+        "bytes": 221
       }
     ],
     "20260912141326": [
       {
         "path": "database/migrations/20260912141326_historical_marker.sql",
-        "sha256": "1a14ffafac52d7dfdc6a5c3bbbc8b50dc6dc50ed6b33e09bef1bcb6648175a30",
-        "bytes": 225
+        "sha256": "40ba24ff33f489cfd86d5a80da78f85ff861b08a7b0442f4bfe85f5d97cc5ab6",
+        "bytes": 221
       }
     ],
     "20260913071211": [
       {
         "path": "database/migrations/20260913071211_historical_marker.sql",
-        "sha256": "b86ab4d48a878fae70ab0032772608f2c37813cb0fa34b27e1298824e402f1f1",
-        "bytes": 225
+        "sha256": "0988cae9828ea0284dd7053f312cebaba43fa374293774449952b59aa43fd306",
+        "bytes": 221
       }
     ],
     "20260913071226": [
       {
         "path": "database/migrations/20260913071226_historical_marker.sql",
-        "sha256": "686aaa422612ab264644752d86d7f713e4c6c5c2ef90d8a68ca7eea9ff1b8469",
-        "bytes": 225
+        "sha256": "bd5225f6ba92505dc972536d2b01f225ff671c9241df3b89303bca977acd1ccf",
+        "bytes": 221
       }
     ],
     "20260913071236": [
       {
         "path": "database/migrations/20260913071236_historical_marker.sql",
-        "sha256": "76b8ab0da2864f0c56c8a09cdb0915a652782b49965a21ac5c71c9a721e852b8",
-        "bytes": 225
+        "sha256": "ac58229a3c85f6a629cd0418a5514fb7dff44ef711a3abf2374e7e477c42d545",
+        "bytes": 221
       }
     ],
     "20260915072951": [
       {
         "path": "database/migrations/20260915072951_historical_marker.sql",
-        "sha256": "8f7780dd21e35d339583bae8f0d3c79b280972336f8e889f43a06bf72c155402",
-        "bytes": 225
+        "sha256": "15594822bfb1b58a2495f1b554a5845c9326dc2f79c6910dfe2aeda1f0d5d211",
+        "bytes": 221
       }
     ],
     "20260915074926": [
       {
         "path": "database/migrations/20260915074926_historical_marker.sql",
-        "sha256": "22b317566b00169c3e070041b6e316dc8753f9ab3e4d0f91650d3b9a2b58ac80",
-        "bytes": 225
+        "sha256": "f011b75b65840a5af0094289ab8f6e5369561eeed5396cfac7889632f6ddf686",
+        "bytes": 221
       }
     ],
     "20260915110543": [
       {
         "path": "database/migrations/20260915110543_historical_marker.sql",
-        "sha256": "8214294da5a985bc2635758f5d308968cd1fb888c0d81d4f8a0718cc5fcceefc",
-        "bytes": 225
+        "sha256": "f14f4fabfb35bcc8a76e28d62cf66aa84878ee63d9d51a101a43cc6390ba78f3",
+        "bytes": 221
       }
     ],
     "20260915110654": [
       {
         "path": "database/migrations/20260915110654_historical_marker.sql",
-        "sha256": "08b82d8fe8f3d42cff6a917fe100b78df173225ad50b9745825b77a73b569da5",
-        "bytes": 225
+        "sha256": "df3bac5a0fb3cfc97dcfc0fd7903703ac87dd16ca2bbb16d0e3627cb6a9e4a82",
+        "bytes": 221
       }
     ],
     "20260915110757": [
       {
         "path": "database/migrations/20260915110757_historical_marker.sql",
-        "sha256": "11185ed4f9aebfafd9bf212eecc3923e0e25da6f34d1ddb4a0a13071ba211c39",
-        "bytes": 225
+        "sha256": "9df77022c4ef1349b24e18f715ed965b24074e95c9204501e6febf2344c002d3",
+        "bytes": 221
       }
     ],
     "20260915123510": [
       {
         "path": "database/migrations/20260915123510_historical_marker.sql",
-        "sha256": "c4635c1425a88863a6d1e397ab3dc5ce92661b7196d34b249218b4331805b50b",
-        "bytes": 225
+        "sha256": "1786e2d57b37f0edb0fe48a2aadf19e38266950d185b788441bed4a19c4b7f84",
+        "bytes": 221
       }
     ],
     "20260915124505": [
       {
         "path": "database/migrations/20260915124505_historical_marker.sql",
-        "sha256": "5ba77a6a023a94ee88f91033d250c6856282b479fed45a6b693c725ed36c329b",
-        "bytes": 225
+        "sha256": "e47abf45a2cfb30464cac818938068ab5b3b92da51e43b84c3a556bafbd9bf9e",
+        "bytes": 221
       }
     ],
     "20260915131055": [
       {
         "path": "database/migrations/20260915131055_historical_marker.sql",
-        "sha256": "2dbf7e7a88291e67ff5eed5131988c1b8cee12a93775e8f05889fd61103f97c6",
-        "bytes": 225
+        "sha256": "5ade364c6f34f9393617a6f9d22d9224d26518d1016dfc777d394958741e8430",
+        "bytes": 221
       }
     ],
     "20260916132248": [
       {
         "path": "database/migrations/20260916132248_historical_marker.sql",
-        "sha256": "1ae6077cc2b226657a3eef9f132b39d8fe029dccdda16d1f814863a5a9e928ff",
-        "bytes": 225
+        "sha256": "5481af4323da7f48e93b0d4418094572fedeaf95d0a2c36616198b717d421fb0",
+        "bytes": 221
       }
     ],
     "20260916143622": [
       {
         "path": "database/migrations/20260916143622_historical_marker.sql",
-        "sha256": "f4d5c67a1ed8100728fc1381325177158dd84e8e275daac24d5e4075a507208a",
-        "bytes": 225
+        "sha256": "8eb8202c54d6a710aa6d696870c4dffdc174b3bb362809a2aec1c207a63585e0",
+        "bytes": 221
       }
     ],
     "20260916150829": [
       {
         "path": "database/migrations/20260916150829_historical_marker.sql",
-        "sha256": "528b6774c0dd419e9f9dc20b230bc10a64c1316ec06342502ac39ed6a536276b",
-        "bytes": 225
+        "sha256": "fd294e948ee2ca47155e7946fd8240d64c62cdeaf59d3d193488a8a06d157ea2",
+        "bytes": 221
       }
     ],
     "20260916151016": [
       {
         "path": "database/migrations/20260916151016_historical_marker.sql",
-        "sha256": "c65d6771f2229a22f355b814aeadc58625d592c91891bdb8bbc6ccd5f5612357",
-        "bytes": 225
+        "sha256": "dc8c9877c6e033815455b11507b6ad13500ffd98f075a3983481e038dbbcb072",
+        "bytes": 221
       }
     ],
     "20260917140428": [
       {
         "path": "database/migrations/20260917140428_historical_marker.sql",
-        "sha256": "fe35d1abef2b9530a76c042164d23ae25542a0d71b81fe773cdcad27424757ce",
-        "bytes": 225
+        "sha256": "4a6101d9caef72a3087a49fd21d07458427c86e5f0cc6dedccffdbcfca93e2de",
+        "bytes": 221
       }
     ],
     "20260917140807": [
       {
         "path": "database/migrations/20260917140807_historical_marker.sql",
-        "sha256": "bcc5ebc38afffbe5114654f3b176a47223324f346a1ffcf2411471fc83894897",
-        "bytes": 225
+        "sha256": "596b88515707afc2789978237163875d53958c79a3d6026ed1824ee999adffef",
+        "bytes": 221
       }
     ],
     "20260917140840": [
       {
         "path": "database/migrations/20260917140840_historical_marker.sql",
-        "sha256": "06f40eb960746cd58fb0008884cfac4ee5c412e43cec2ef59bb05b27a4166fb5",
-        "bytes": 225
+        "sha256": "d65800424f920bcfbcd9c8a399a580b1eec1f2c658f0d6b0ce84df80ef369ae5",
+        "bytes": 221
       }
     ],
     "20260917140948": [
       {
         "path": "database/migrations/20260917140948_historical_marker.sql",
-        "sha256": "3b0d47b0635e4d4c831a808a90f521c2ae460d366198b69961e2c4867745cc2c",
-        "bytes": 225
+        "sha256": "4fa72175c01b0e6af6e74e7d863f408fa5e6fa46c3440da2ebb58f941eda2bac",
+        "bytes": 221
       }
     ],
     "20260922000000": [
@@ -327,36 +327,36 @@
     "20260922070525": [
       {
         "path": "database/migrations/20260922070525_historical_marker.sql",
-        "sha256": "348edc7badad876abcb0059e08655a73b92f5b5414584bff196e6c738058fd41",
-        "bytes": 225
+        "sha256": "83682be183a6d1a2e62a669f66556a2e30529b8132c0ed748eaaa58bae05cf91",
+        "bytes": 221
       }
     ],
     "20260922070804": [
       {
         "path": "database/migrations/20260922070804_historical_marker.sql",
-        "sha256": "22037b7b379a22ac7efb4cc7529cc6878956c6a34b0f1ceee146af1e34b4d068",
-        "bytes": 225
+        "sha256": "351b7ec13e3ce3dbf748be3d37751978c4678326123cd0098da3083d1f92c49b",
+        "bytes": 221
       }
     ],
     "20260922080313": [
       {
         "path": "database/migrations/20260922080313_historical_marker.sql",
-        "sha256": "358a492d178525a9b6cc0f385bbe88ae9d47db5a4b922c33292c5b178e287813",
-        "bytes": 225
+        "sha256": "33b03741d06f9fe572fdb2bed01125115bc197975ef3695e1f1a1ce3d1908562",
+        "bytes": 221
       }
     ],
     "20260922082136": [
       {
         "path": "database/migrations/20260922082136_historical_marker.sql",
-        "sha256": "bdf5c85b5c5c8d8b81bc7060de4f9613fa6f89e113156ac1d5c7adfa92c9b31b",
-        "bytes": 225
+        "sha256": "49cd3ff648a8b3b34f2522268213944c4ee2caf6badf6cdaec0dc5cdbde0b292",
+        "bytes": 221
       }
     ],
     "20260922083234": [
       {
         "path": "database/migrations/20260922083234_historical_marker.sql",
-        "sha256": "f4f27420f08735258a0f2f9cc2a8edca846b15748bc72cbe377b90be873918a2",
-        "bytes": 225
+        "sha256": "a41965e2026d9907c24bb778ec8ee95028e128d3e410077c195a1595170f2b10",
+        "bytes": 221
       }
     ],
     "20260922093000": [
@@ -369,15 +369,15 @@
     "20260922095359": [
       {
         "path": "database/migrations/20260922095359_historical_marker.sql",
-        "sha256": "138198915a83fffdbc3e43a79f7fad8c572e1e994bc9be5c8592b01fdcbbf65f",
-        "bytes": 225
+        "sha256": "13b9b5924640a46dadc4c12c24621b8586374e5f585f81c42329d5a5e85ea453",
+        "bytes": 221
       }
     ],
     "20260922100528": [
       {
         "path": "database/migrations/20260922100528_historical_marker.sql",
-        "sha256": "cee19354541e73c90c13b70fd626d19f6eeb830923886a30ff593c0e246109cc",
-        "bytes": 225
+        "sha256": "96d88b2d82ea14313d2d3d3e660403aa233bab2be9a89d3f9bcdff8bc7a84020",
+        "bytes": 221
       }
     ],
     "20260922120000": [
@@ -390,8 +390,8 @@
     "20260922124707": [
       {
         "path": "database/migrations/20260922124707_historical_marker.sql",
-        "sha256": "74e427422de95e87bc1c6866ac12716f03e6f0500f95aa6583a6b4de7f88a738",
-        "bytes": 225
+        "sha256": "66c7327e091aeafdfb929a36741ccd69c07124fb3f9998b20f60d80cc81cbdaf",
+        "bytes": 221
       }
     ],
     "20260922150000": [
@@ -425,29 +425,29 @@
     "20260922233057": [
       {
         "path": "database/migrations/20260922233057_historical_marker.sql",
-        "sha256": "c3286b90dd37e1daadfb92465fe68514b76df43a763ffa20da5a868de884f214",
-        "bytes": 225
+        "sha256": "392a350396f775839827e98ebffe1d0e34450b1ac05f95d32250bdc8e4ba768f",
+        "bytes": 221
       }
     ],
     "20260923004614": [
       {
         "path": "database/migrations/20260923004614_historical_marker.sql",
-        "sha256": "ac6060553a1a22c1544ce4c2213a836575cd0abd1814ad5f72553fd8e5492d9e",
-        "bytes": 225
+        "sha256": "9413dbe33ba0ec4aded85206c0093c0ee472fea85f15df36a955f1d8dd97485c",
+        "bytes": 221
       }
     ],
     "20260923004912": [
       {
         "path": "database/migrations/20260923004912_historical_marker.sql",
-        "sha256": "2393a4a322de2d02be70b964dc6657ba4d9778cb5cbac081ddcc33b73e4b29b3",
-        "bytes": 225
+        "sha256": "9032d4d7a5e5a7fff3f17f9e98c17e0258d748933359f4f9847a1ed6f60a338e",
+        "bytes": 221
       }
     ],
     "20260923011259": [
       {
         "path": "database/migrations/20260923011259_historical_marker.sql",
-        "sha256": "dd0d6b456be910a69433fdab4d8cfc25cc5ea8f304d663dfd69b2870a454c102",
-        "bytes": 225
+        "sha256": "2a326affb861e55650fdb722ef79097652ade7e691d1be3ac0c3056095cb2ed2",
+        "bytes": 221
       }
     ],
     "20260923090000": [
@@ -481,22 +481,22 @@
     "20260923122826": [
       {
         "path": "database/migrations/20260923122826_historical_marker.sql",
-        "sha256": "43844f72d8ef95b12597f7ce128a0104f0a92589b8addf12b8e3e5c12a5a1c29",
-        "bytes": 225
+        "sha256": "1447719de299d5c0ed9dca64faeb33839c0b55c7cf2bb6955ca5fb343ce52072",
+        "bytes": 221
       }
     ],
     "20260923125058": [
       {
         "path": "database/migrations/20260923125058_historical_marker.sql",
-        "sha256": "ae896c89670e0e0294d61086fb6336ea7e4c9756c34a783b7d675fe397d114af",
-        "bytes": 225
+        "sha256": "41394f1b181b9ea5e6e0a290e6f26eb74097d2498e68b5b61ecb697b13a726fa",
+        "bytes": 221
       }
     ],
     "20260923125707": [
       {
         "path": "database/migrations/20260923125707_historical_marker.sql",
-        "sha256": "34308140e6137820a83714c21a3eeb4f5ca80ab8ee71c937c388474f1f071015",
-        "bytes": 225
+        "sha256": "215add748073ce93d5f7919e7065684df2b6f237cc813ec1d6c543afcb6c30cf",
+        "bytes": 221
       }
     ],
     "20260923233000": [
@@ -509,22 +509,22 @@
     "20260924003228": [
       {
         "path": "database/migrations/20260924003228_historical_marker.sql",
-        "sha256": "4f07ea938de634b69c5a91f2be0a2df51acd19ac97ae3b740dc2be0da57ca704",
-        "bytes": 225
+        "sha256": "7f4f972e5f9d1faaadf1e5294a2a7357c26770c2d3a9ff6db8a145469f996a51",
+        "bytes": 221
       }
     ],
     "20260924133425": [
       {
         "path": "database/migrations/20260924133425_historical_marker.sql",
-        "sha256": "88e53bb89351e34b4b2f740898c47cdd29f62e68e94b4ef5b7bef9e602c12a30",
-        "bytes": 225
+        "sha256": "507414743d0e0222311afc922ad8fa0f3cfbb4421393530c3c7b9703577e73cd",
+        "bytes": 221
       }
     ],
     "20260925043916": [
       {
         "path": "database/migrations/20260925043916_historical_marker.sql",
-        "sha256": "32e3049ef4f54277361e9f24907e77a0905ca7d3dd0b1cbe07a00d9c635e1009",
-        "bytes": 225
+        "sha256": "cd01089d1b991806c363d5e0b8eed74d8f4747adc49842167ae4b2a46e7f12b4",
+        "bytes": 221
       }
     ],
     "20260926210000": [
@@ -537,281 +537,281 @@
     "20260930002125": [
       {
         "path": "database/migrations/20260930002125_historical_marker.sql",
-        "sha256": "6cc03d1e30bbcc563fa8b8146b619c51d9ea153528465eeea5fb19cbaa191890",
-        "bytes": 225
+        "sha256": "ef58b0dfc2a974af8b5516a284efe5c1b1d31711180f09b998a38816f2b566ff",
+        "bytes": 221
       }
     ],
     "20260930122750": [
       {
         "path": "database/migrations/20260930122750_historical_marker.sql",
-        "sha256": "b30c6372b7e3754471e19fd422d69da95b8bb20fbaec21c1871d399dd70f74db",
-        "bytes": 225
+        "sha256": "00ff94a1eb7cde10d48b0128be25d5894c560a5da4a79927d17e4bcc9205227c",
+        "bytes": 221
       }
     ],
     "20260930124016": [
       {
         "path": "database/migrations/20260930124016_historical_marker.sql",
-        "sha256": "c21d1b01c6a3c365c24f18cd66f2dda518acda43c6c6701bd40bfc60ed0dce02",
-        "bytes": 225
+        "sha256": "c8a53b935876edb7871201cf07b25d306a9121bc1d628614851e11fd8f0e435d",
+        "bytes": 221
       }
     ],
     "20261002130320": [
       {
         "path": "database/migrations/20261002130320_historical_marker.sql",
-        "sha256": "e329a10d7586eabc328aa158b9586f290564831fe14ff83db1c78f50213a72cc",
-        "bytes": 225
+        "sha256": "cef111e68504ce84db23f778add6275b2005dca4c3d92350f93dfacdb41a6d62",
+        "bytes": 221
       }
     ],
     "20261002130339": [
       {
         "path": "database/migrations/20261002130339_historical_marker.sql",
-        "sha256": "980ccf5ccd804046a96c90408eab6b00fda3f24a8ec1d948a3909a7d20b420a2",
-        "bytes": 225
+        "sha256": "c5ebd063b49c93febf69faca7828acdde174fe360375f08eb81fe3ccca89ea39",
+        "bytes": 221
       }
     ],
     "20261002141741": [
       {
         "path": "database/migrations/20261002141741_historical_marker.sql",
-        "sha256": "513c66502cf81a77f91a485955fad2054dd079bba58cc616ddad1d99c272fdcb",
-        "bytes": 225
+        "sha256": "1efa16323d5b05be16b02120758d03dc0cc30cf9d983c88f36624534aaadd65e",
+        "bytes": 221
       }
     ],
     "20261002141811": [
       {
         "path": "database/migrations/20261002141811_historical_marker.sql",
-        "sha256": "b7800ebf643621b9a588a48a54145aa3c958551e027c84ddc10f2039aa2ad98e",
-        "bytes": 225
+        "sha256": "fe154772319ee430be1e94dd9022bcaf07e510762a5efe2cbaf0f8047329010c",
+        "bytes": 221
       }
     ],
     "20261004051736": [
       {
         "path": "database/migrations/20261004051736_historical_marker.sql",
-        "sha256": "55a20bbfa6f2bc42c9d4c4353a48b16d62932f35ceb79b9ceb612a4ad4a004ec",
-        "bytes": 225
+        "sha256": "24689ac57c8d1f6879be30dbb387120bbe23196b242eb8f3958f1944dddd7dac",
+        "bytes": 221
       }
     ],
     "20261004052505": [
       {
         "path": "database/migrations/20261004052505_historical_marker.sql",
-        "sha256": "18218cf120cbd14341396a50e8b9d9e60c62a498deadebdc8029809cdde091ab",
-        "bytes": 225
+        "sha256": "e1760f28f10d72d2b1b6cc1bf400eb2fa227ef7306438577ebb78621c113dc15",
+        "bytes": 221
       }
     ],
     "20261004142322": [
       {
         "path": "database/migrations/20261004142322_historical_marker.sql",
-        "sha256": "5171440558f275a2275346eed109f63e2e7e4234554978e1244fb965544370bf",
-        "bytes": 225
+        "sha256": "e2b5c840b1cbf2c970cc6bfb69826a95f4f412ac73d940693473463aa005a52c",
+        "bytes": 221
       }
     ],
     "20261005064209": [
       {
         "path": "database/migrations/20261005064209_historical_marker.sql",
-        "sha256": "4e4b5cceb3a324960700442a6f3930fc909aa0ef4db57312842c3af0b6d3425b",
-        "bytes": 225
+        "sha256": "3d31748c420b4b61f77f7fb9b3507769eccdf12a9c24514db690a269886abe3a",
+        "bytes": 221
       }
     ],
     "20261005064733": [
       {
         "path": "database/migrations/20261005064733_historical_marker.sql",
-        "sha256": "a754fb0c2da889d9b57a81089cde48b26caf843290cf17bccdad59365acfad04",
-        "bytes": 225
+        "sha256": "b25435a5b218fe9d2853bf203839bb036f5d7384519b328a7772f0b988ecf22a",
+        "bytes": 221
       }
     ],
     "20261005064750": [
       {
         "path": "database/migrations/20261005064750_historical_marker.sql",
-        "sha256": "e5c5a6eb624dcac63e813663bf5876f852add9fdbb07a7f3dd60ecd9763d5389",
-        "bytes": 225
+        "sha256": "8742dc294fdc0e50716db4543f863799ff10fb2c3e7c47b2a7b2587df26be013",
+        "bytes": 221
       }
     ],
     "20261005094058": [
       {
         "path": "database/migrations/20261005094058_historical_marker.sql",
-        "sha256": "62384a0d9e68a31400fe25ebbb6f9ff0159a681c1043ef1065d1650f1004d200",
-        "bytes": 225
+        "sha256": "6d3547b668a603c410f9a03e44b519b53421b8916f0297c55d77f9f3ef483639",
+        "bytes": 221
       }
     ],
     "20261005094742": [
       {
         "path": "database/migrations/20261005094742_historical_marker.sql",
-        "sha256": "e6fc94177f873a2f8237b504a84c18fe28b34fd96f58907a598a232e07b0fc1e",
-        "bytes": 225
+        "sha256": "72df54e1dc64ba303bef6fe2ed219db99ed7241963c1a4b7e603cfbf1c383a34",
+        "bytes": 221
       }
     ],
     "20261005115746": [
       {
         "path": "database/migrations/20261005115746_historical_marker.sql",
-        "sha256": "a5bf57c74d4f18300e28c8e3108edf24d749f3581eb95c522e5ad05d5d3cebf4",
-        "bytes": 225
+        "sha256": "fae2f3caa93118e5a22061387d8479279e7e533ce6910de300baf4e1e454505e",
+        "bytes": 221
       }
     ],
     "20261005115846": [
       {
         "path": "database/migrations/20261005115846_historical_marker.sql",
-        "sha256": "44b5d0f41ed672c1576316c29578f6737d937324c274e9fd1427314a7761415f",
-        "bytes": 225
+        "sha256": "ef633e02cd13364beac89bdaa04b5fe06853207fc3cc50453a51b67f61631d04",
+        "bytes": 221
       }
     ],
     "20261005120001": [
       {
         "path": "database/migrations/20261005120001_historical_marker.sql",
-        "sha256": "32f7f96dba2110744648fcf59f45b45db5e24dfe5f11b719f76f6e4e8dd7462d",
-        "bytes": 225
+        "sha256": "4f4203e3a66fe9520c01469ef934457084c672c6a0b4ff2d4db1e6d2a9727f05",
+        "bytes": 221
       }
     ],
     "20261006011052": [
       {
         "path": "database/migrations/20261006011052_historical_marker.sql",
-        "sha256": "77cb665d3f637ab88c42c2e2385ff9dc52d7f845ddca300959322a087db9d88a",
-        "bytes": 225
+        "sha256": "e4ac8d712b9e77f24604e7b3d87bd0ecc501cb2ee0cfb0d6f15ba5c7b584cbbb",
+        "bytes": 221
       }
     ],
     "20261006012050": [
       {
         "path": "database/migrations/20261006012050_historical_marker.sql",
-        "sha256": "5c319a458348fe66f2af9cca60478360b4901c972959e90e75c82bce994362d4",
-        "bytes": 225
+        "sha256": "e4275d13a4839631594c12350b46adda0a851a48ef6106c07c8933d9df2928cd",
+        "bytes": 221
       }
     ],
     "20261006012221": [
       {
         "path": "database/migrations/20261006012221_historical_marker.sql",
-        "sha256": "b3319330417c75b1e97f55f285353b9bcc9e60145112466f99521f9a59d2ca76",
-        "bytes": 225
+        "sha256": "e2a47b2c97585315353122eaabab866c2817b1d66be2c2ec06ae8ee824bad155",
+        "bytes": 221
       }
     ],
     "20261006012349": [
       {
         "path": "database/migrations/20261006012349_historical_marker.sql",
-        "sha256": "e97987a1bea914d8394cbb34f4d61889cffcfeb340d978a3170f776b60206797",
-        "bytes": 225
+        "sha256": "ebc38a562c302a703b8455e632a88b3b5312e879d082afcd812e1577c216af71",
+        "bytes": 221
       }
     ],
     "20261006095442": [
       {
         "path": "database/migrations/20261006095442_historical_marker.sql",
-        "sha256": "bf17fef020d1ffc9b976a9202b2e94956dfa41ee9aa9f5892d29bcccbffc70c7",
-        "bytes": 225
+        "sha256": "1e52de5b0dac3f6588ef04bfca2ca24898db3b27c69d6c03ca529a86ff816e27",
+        "bytes": 221
       }
     ],
     "20261006103437": [
       {
         "path": "database/migrations/20261006103437_historical_marker.sql",
-        "sha256": "90e0cfee96a4c87119b58882cec0b16f87140941ab443b9f04ee08733a0713a9",
-        "bytes": 225
+        "sha256": "0713ec1230c7b27a2c15369f15e48b0ecaa4fcba3eb6d568a2bed27a04e344df",
+        "bytes": 221
       }
     ],
     "20261006103531": [
       {
         "path": "database/migrations/20261006103531_historical_marker.sql",
-        "sha256": "efc325320346556d769710fda9bbc08049071a0864a7c6ef6374eb4ba5782db7",
-        "bytes": 225
+        "sha256": "0b86c16d760d2d8d19ab61dc02ae44a12000141eabc96a8e43a4947aca90bc63",
+        "bytes": 221
       }
     ],
     "20261006103615": [
       {
         "path": "database/migrations/20261006103615_historical_marker.sql",
-        "sha256": "762c827e3c072d0390914cc2dae678aacdcf3d23ac14b3a486718fb20ca3a879",
-        "bytes": 225
+        "sha256": "af17c46efb525b02e7f17fc14ee76d5d253033ecbb06ecc57c84d6ab14e053e0",
+        "bytes": 221
       }
     ],
     "20261006143038": [
       {
         "path": "database/migrations/20261006143038_historical_marker.sql",
-        "sha256": "462dc08d908f1c7650826a80f416b1a7fa6a586a66566ee21e97dfba80d0603e",
-        "bytes": 225
+        "sha256": "d4bf74077c596cb98308961f6493dfca570c955f4793fb15f06bc09d351e1b3a",
+        "bytes": 221
       }
     ],
     "20261006144644": [
       {
         "path": "database/migrations/20261006144644_historical_marker.sql",
-        "sha256": "c4e501b0a9e8b2bcdb577abbdf111bc395f2cd5c098af030f0a3306cc188de1d",
-        "bytes": 225
+        "sha256": "2a8f5de7a301b24a34b77a75b756cbb362c38989a335313cbb81381d449207a7",
+        "bytes": 221
       }
     ],
     "20261007035445": [
       {
         "path": "database/migrations/20261007035445_historical_marker.sql",
-        "sha256": "e122c7185d1a20e4ad7078a2dc023e778280ed3b4cc0b6e98f6dc67b9998acc3",
-        "bytes": 225
+        "sha256": "27fbb3358d0887677e3ba37306eff45f6816e59bcceec1a52637e0cadb1b38af",
+        "bytes": 221
       }
     ],
     "20261007124936": [
       {
         "path": "database/migrations/20261007124936_historical_marker.sql",
-        "sha256": "a37204f7b8c2a96ef1688dfcb3c64492f241fcefdac17c435314046ff4487557",
-        "bytes": 225
+        "sha256": "6f4fc5cc962c336e3a5aa8827afc810675ff8fb7ca1cd940726a246adf7bf13b",
+        "bytes": 221
       }
     ],
     "20261007131114": [
       {
         "path": "database/migrations/20261007131114_historical_marker.sql",
-        "sha256": "b9bd5eb9a377c0da3de6bb2956d167d0405e1a77e732c7b5279c6a12e4f3d09e",
-        "bytes": 225
+        "sha256": "5a0e2554d9209400f63a122c6aac99d0efb4c4c345644bf54e415648d859b7a8",
+        "bytes": 221
       }
     ],
     "20261007131326": [
       {
         "path": "database/migrations/20261007131326_historical_marker.sql",
-        "sha256": "534c2bc8a09cc19b559e69465c357fbf05e350bc2c826fadfe5b97ff84f0acd1",
-        "bytes": 225
+        "sha256": "19e1ddc95428061e7a920d85177df37d96f3400910a064af25b6bbb8148dfced",
+        "bytes": 221
       }
     ],
     "20261007132125": [
       {
         "path": "database/migrations/20261007132125_historical_marker.sql",
-        "sha256": "4d590cbfb3b5073debcbbaaf38439a506b8f1adcc5da65863dde1ed400d2a0d2",
-        "bytes": 225
+        "sha256": "fb0221cb62ca4b033cc3c5b3e29547716540c46661cd68a28ec86d55f37f76a8",
+        "bytes": 221
       }
     ],
     "20261008022028": [
       {
         "path": "database/migrations/20261008022028_historical_marker.sql",
-        "sha256": "17c924173df962d8dd29f0ff42d2ec6630e0c7ea56396654da6873766cd1b24c",
-        "bytes": 225
+        "sha256": "e14015961de5606c6ca9df449a1ca48ff1ab6366ce5bf366fa505f97a023daf0",
+        "bytes": 221
       }
     ],
     "20261008023429": [
       {
         "path": "database/migrations/20261008023429_historical_marker.sql",
-        "sha256": "32fd7d9c7b6bc087dd597c3259ee72d5318d44c4635bb0ac20ced707a25f7105",
-        "bytes": 225
+        "sha256": "89e23e7f84575426ca86d35f1ca141afaf6d2b112bf71a46d24407acf77acd06",
+        "bytes": 221
       }
     ],
     "20261008090652": [
       {
         "path": "database/migrations/20261008090652_historical_marker.sql",
-        "sha256": "aadcb9d5c6eb5c480a0af96a47a0cedfdfbbd44dc33cf05de538d28c952932f4",
-        "bytes": 225
+        "sha256": "eb0808161ef09ad3a924210d54c5fdea30de3f9a1aa41bfbd9ec5c69ac86ff7f",
+        "bytes": 221
       }
     ],
     "20261008152510": [
       {
         "path": "database/migrations/20261008152510_historical_marker.sql",
-        "sha256": "ac66a11b18c5ad580503d93df7d7154f2647e03938edf346f556b95a065aec0a",
-        "bytes": 225
+        "sha256": "edfb58f3ce7ca1625bc33e87b11bc70e74e367965a9c68229984a6958c44926a",
+        "bytes": 221
       }
     ],
     "20261008152535": [
       {
         "path": "database/migrations/20261008152535_historical_marker.sql",
-        "sha256": "65a13d52e99bf2916341aa0ea745063043cccabb29f38fa317f6659b40d4916b",
-        "bytes": 225
+        "sha256": "33b4416f5506c1844f6ee777b935beb350fd4c01ffba1f29d10fedb548ac7441",
+        "bytes": 221
       }
     ],
     "20261008152853": [
       {
         "path": "database/migrations/20261008152853_historical_marker.sql",
-        "sha256": "5742854bfc059735b3a89e7f6532be80a42626b60f98d2bb8872d8866efabcc8",
-        "bytes": 225
+        "sha256": "1b7264596d74ff55fccf5dcb6d3f82cef3c6791b125b0a5344cab0b5bb371b84",
+        "bytes": 221
       }
     ],
     "20261008153906": [
       {
         "path": "database/migrations/20261008153906_historical_marker.sql",
-        "sha256": "87e5d2a31d433bbd39550d79fa9ad8417fc64d97d2d9d9ef4a39cc1b9cd0cb51",
-        "bytes": 225
+        "sha256": "54a50943024bf517f195c3c151edf1b26a801b5d1a65d1c9afec77b972607f77",
+        "bytes": 221
       }
     ],
     "20261009120000": [
@@ -831,15 +831,15 @@
     "20261012062330": [
       {
         "path": "database/migrations/20261012062330_historical_marker.sql",
-        "sha256": "459a66b63dbaaa6a045c5b262787132c844f6f954344d64abb51a583664688df",
-        "bytes": 225
+        "sha256": "ee6bfe7de50a84cb7c4d38d52935b1301b79431c77d2861ac793e3db9f981464",
+        "bytes": 221
       }
     ],
     "20261013002012": [
       {
         "path": "database/migrations/20261013002012_historical_marker.sql",
-        "sha256": "c4efc96a4da24930ac08375e22b6d497b5dff3b0d1539682af1dce9fa3772aba",
-        "bytes": 225
+        "sha256": "dbd82ade49ba66f3d0a70ab1a60c021fe601a539c70a56cbcddfdd1f39a748ca",
+        "bytes": 221
       }
     ],
     "20261013141533": [
@@ -852,8 +852,8 @@
     "20261013171940": [
       {
         "path": "database/migrations/20261013171940_historical_marker.sql",
-        "sha256": "1c7f95f6e519ba0852c113f3d40644c92b9103de9b5dd792c505f6d907f9cf01",
-        "bytes": 225
+        "sha256": "e5dab13c2341f0dfec2b998385471bf29cf94b5065516f15a81edc60ccc18f74",
+        "bytes": 221
       },
       {
         "path": "supabase/migrations/20261013171940_create_user_preferences.sql",
@@ -864,43 +864,43 @@
     "20261014144405": [
       {
         "path": "database/migrations/20261014144405_historical_marker.sql",
-        "sha256": "f48ed9b38b53dde1a918730836ebcc957c75003519713106f2f22765073e04d2",
-        "bytes": 225
+        "sha256": "472438ea3e6ac5eb7b82bde010332caa593aef239bd07423519371241fab1c29",
+        "bytes": 221
       }
     ],
     "20261014145559": [
       {
         "path": "database/migrations/20261014145559_historical_marker.sql",
-        "sha256": "f6b6dd96db9e0e75eb03ca04366e67992346629e1b5e0bcf983f06fcc27726b0",
-        "bytes": 225
+        "sha256": "cf7693651af33064e71ec91711f64bf699cf4c673768ae853e62d9818402351e",
+        "bytes": 221
       }
     ],
     "20261014150745": [
       {
         "path": "database/migrations/20261014150745_historical_marker.sql",
-        "sha256": "4749023791614b68e572cb581e66a8b7bafbee3e1e09bf5b3e86d24a6a02a4e4",
-        "bytes": 225
+        "sha256": "73677d9f331e3dfe65e9ef8ec5ab3587559d55a21b48fdd35d8846d0e64008f2",
+        "bytes": 221
       }
     ],
     "20261014210042": [
       {
         "path": "database/migrations/20261014210042_historical_marker.sql",
-        "sha256": "2ffd39586f7e7ef3d4f29450797feed6e1008adbe00818b4b03f12b43f1061b5",
-        "bytes": 225
+        "sha256": "8df6556089174350e938a846e48ccf77a0cdfb0a1718f64827e11718a13b0060",
+        "bytes": 221
       }
     ],
     "20261014210629": [
       {
         "path": "database/migrations/20261014210629_historical_marker.sql",
-        "sha256": "27300d1e5d742ea206b9806aee459c09d9ef4fd3c1d7c0e9bb737af6600011de",
-        "bytes": 225
+        "sha256": "483ccbce2d95303ec2e099802d93b4a662fe99238618312b939e9a1780a1b1fa",
+        "bytes": 221
       }
     ],
     "20261015113039": [
       {
         "path": "database/migrations/20261015113039_historical_marker.sql",
-        "sha256": "7ea84cfd148e82946d5ba8caf65784aac5ebc32238571e33e52c3b03a3b6f30f",
-        "bytes": 225
+        "sha256": "cdc4175b007b801c359b531a8645815a80a09418f3db244ade081f6bf10a57be",
+        "bytes": 221
       },
       {
         "path": "supabase/migrations/20261015113039_admin_site_content_access.sql",
@@ -911,8 +911,8 @@
     "20261015113044": [
       {
         "path": "database/migrations/20261015113044_historical_marker.sql",
-        "sha256": "4f6f998860248e38c415a1354a3d147f433414294a02f5a1ffd0debc0f8ad1d7",
-        "bytes": 225
+        "sha256": "585b3d1d978a347efa138e0e8e0323f47b2c585c17c681db6763287d478a1b01",
+        "bytes": 221
       },
       {
         "path": "supabase/migrations/20261015113044_histology_training_active_unique.sql",
@@ -965,15 +965,15 @@
     "20261016075941": [
       {
         "path": "database/migrations/20261016075941_historical_marker.sql",
-        "sha256": "22098386e02ba48cf4ab2673086e1c8547dee9a4e3bf925ac002ac19984cff80",
-        "bytes": 225
+        "sha256": "11dd54f80ce9ab414024bfe688bff2a31440c4aa46e48ca2f40eda62daa246d7",
+        "bytes": 221
       }
     ],
     "20261016160523": [
       {
         "path": "database/migrations/20261016160523_historical_marker.sql",
-        "sha256": "92bb917cb649f587c142fb5fbab14e107f46632f26f936001ea0474659613bf0",
-        "bytes": 225
+        "sha256": "d822c4d4321150c6cf174d502ac7631bd732af444aaff68f3dfd4ca11bf384db",
+        "bytes": 221
       },
       {
         "path": "supabase/migrations/20261016160523_admin_user_directory_rls.sql",
@@ -984,78 +984,78 @@
     "20261016160602": [
       {
         "path": "database/migrations/20261016160602_historical_marker.sql",
-        "sha256": "9cefff75eab14b7e37dd71d9eb24e2ca2ebf92fd1dcb8a78dbf98d49a1d47012",
-        "bytes": 225
+        "sha256": "9eb534755bdf7083996256be3383bc22bbae92e998b7264b17182913b15d93c3",
+        "bytes": 221
       }
     ],
     "20261016163508": [
       {
         "path": "database/migrations/20261016163508_historical_marker.sql",
-        "sha256": "e04f398908e221096bf8b285368058ef5d9402b125dfcfcea42162d99b4082ea",
-        "bytes": 225
+        "sha256": "435dabf7871edb49a0fcdfe7caa660f02eec6aca45c9f991cd148e35e8834794",
+        "bytes": 221
       }
     ],
     "20261016163617": [
       {
         "path": "database/migrations/20261016163617_historical_marker.sql",
-        "sha256": "277d1d029c9628e023721a3be6edd409a7b53f0917b817767eb501a613df98b3",
-        "bytes": 225
+        "sha256": "517e802a6752bb5664b9586db38304a49b72823f543df96a35e8bdff616daffa",
+        "bytes": 221
       }
     ],
     "20261016163849": [
       {
         "path": "database/migrations/20261016163849_historical_marker.sql",
-        "sha256": "fdc707d98faeb9c4e862bd95f483cfdd2edb42619b55df8ae79c2414fa10b9d0",
-        "bytes": 225
+        "sha256": "2c942135c2df4a0d43baa2677ee4d8de387034f6f78eb089b5ffa88977a08c34",
+        "bytes": 221
       }
     ],
     "20261016205927": [
       {
         "path": "database/migrations/20261016205927_historical_marker.sql",
-        "sha256": "5c9685628d911955d85ba4776b3439fbac8d220c205100a9a95b65f7bba1d3b4",
-        "bytes": 225
+        "sha256": "2d51ff21d56345c23932ce9b28bdcb5fa596c1547b4f304fb57482637516db0c",
+        "bytes": 221
       }
     ],
     "20261016210300": [
       {
         "path": "database/migrations/20261016210300_historical_marker.sql",
-        "sha256": "9da4ff602e5afde345e2d79df4ed98f21a4b761c4f4b076dbaaca72f8ed732ab",
-        "bytes": 225
+        "sha256": "67446820296ba6c77c32402c8d91e1b614f17289b63dbdbdb534e4161dd151ad",
+        "bytes": 221
       }
     ],
     "20261016211426": [
       {
         "path": "database/migrations/20261016211426_historical_marker.sql",
-        "sha256": "68d86f1b8ca89c31484897969cacde179dcdeebd4ccda74f30b4dd7550780b79",
-        "bytes": 225
+        "sha256": "581b37daaf759871bcc4abd84a0ad221a96b10b74a26439c03cc5348b98baafa",
+        "bytes": 221
       }
     ],
     "20261016212314": [
       {
         "path": "database/migrations/20261016212314_historical_marker.sql",
-        "sha256": "be3deb884963764ba71c93f1911e65ea3f1faa707b24fc7ca5eb6e47eca183bb",
-        "bytes": 225
+        "sha256": "8473e55085d94a4d77ccc64a64771b4e0deaf354d1dd1b2cac614ccb30735a93",
+        "bytes": 221
       }
     ],
     "20261016212352": [
       {
         "path": "database/migrations/20261016212352_historical_marker.sql",
-        "sha256": "e88a8d201b47bd02a092f68c744b8f6215a16c36b6895a1a1b4cc84fb6af94d6",
-        "bytes": 225
+        "sha256": "71538f07a5bb75ea680cabecc0353c31dd1e02ffa6253d7f5606dac1872d8786",
+        "bytes": 221
       }
     ],
     "20261016220441": [
       {
         "path": "database/migrations/20261016220441_historical_marker.sql",
-        "sha256": "0770e7525b82babfa72fc144064e3528301f8470f8d6a158490e6cdf823bda40",
-        "bytes": 225
+        "sha256": "6b178ec8a043125e3a57283084422e1f66078cdda5ec2306c030e2596d32733d",
+        "bytes": 221
       }
     ],
     "20261017005831": [
       {
         "path": "database/migrations/20261017005831_historical_marker.sql",
-        "sha256": "357c81bd83c7a97ed3dabe90ea5fa36ee84848a17ecbdbbdc88d961147f2aeb1",
-        "bytes": 225
+        "sha256": "98178d72336eaf3512bcd1f351f05c54d5947ca79c3104de187cf77fc11e692e",
+        "bytes": 221
       }
     ],
     "20261017120000": [
@@ -1075,71 +1075,71 @@
     "20261017132300": [
       {
         "path": "database/migrations/20261017132300_historical_marker.sql",
-        "sha256": "999889f6e9e49c976ca5e2ae96ddf96f772fd1d6c93a1dabcde69108b1f828cb",
-        "bytes": 225
+        "sha256": "35c8704fd7a4812a71199c4e18f8a0a83bd59d67bf049b8e0476a2382257fc73",
+        "bytes": 221
       }
     ],
     "20261017132530": [
       {
         "path": "database/migrations/20261017132530_historical_marker.sql",
-        "sha256": "e8998f393b4b2a4a3835be43f60006a952fb23b53825e2dba516528c45988f80",
-        "bytes": 225
+        "sha256": "8279439a29e2532d53d0bfaa6acc899449b2f77f05b90ab335a9198c4a5faee7",
+        "bytes": 221
       }
     ],
     "20261017133542": [
       {
         "path": "database/migrations/20261017133542_historical_marker.sql",
-        "sha256": "0e169fe389ffbab32812287a8d90e6d0d607d982c6c3d253a81ea4576b426b54",
-        "bytes": 225
+        "sha256": "17a2e66d04ebbb23fca5db1167abd65c530f04e7f2e5026f15b2ac155ae04c33",
+        "bytes": 221
       }
     ],
     "20261017133836": [
       {
         "path": "database/migrations/20261017133836_historical_marker.sql",
-        "sha256": "86578795eb2f62bbb902a3504a6178ec7a056dacc26df5946d87f437e73f9d92",
-        "bytes": 225
+        "sha256": "c86a9fe1b305a71f01a7e115eb0953b2e108727d0485fcfb4b8122dbf32361e1",
+        "bytes": 221
       }
     ],
     "20261017134003": [
       {
         "path": "database/migrations/20261017134003_historical_marker.sql",
-        "sha256": "586b99cf26ad5d2cd20ea0a54b34c63ab6e5ed828c3d67bb9d6d55d3cac3caae",
-        "bytes": 225
+        "sha256": "68a416e7499c72052cba85174fcd168c4a7945a28d95c1963d351b185f371db9",
+        "bytes": 221
       }
     ],
     "20261017134108": [
       {
         "path": "database/migrations/20261017134108_historical_marker.sql",
-        "sha256": "e80c7de548a5f951f9c90950411f4aa9739a047a15636d446dfd66fb55967393",
-        "bytes": 225
+        "sha256": "64d8bceeed3fb7d8980936c18f641a7d9631e05dc0f7a40977d3d004b0c837fd",
+        "bytes": 221
       }
     ],
     "20261017134125": [
       {
         "path": "database/migrations/20261017134125_historical_marker.sql",
-        "sha256": "bd771eff853bb5c025c98abc147ec36fca884c762e1c26bb3b53fd04f75d4605",
-        "bytes": 225
+        "sha256": "b6b889c3e3413d502f9e013f04b9033c8185932ebe3ffe7883b3abaf741db831",
+        "bytes": 221
       }
     ],
     "20261017134212": [
       {
         "path": "database/migrations/20261017134212_historical_marker.sql",
-        "sha256": "3526dddc6c01b941275b8d28db0875c533a160bfaab5c4d7bd59c0362090f7cc",
-        "bytes": 225
+        "sha256": "d7166e3ec24dc46688a98f8a0398455776e806b172db832190ee9181c231fb7b",
+        "bytes": 221
       }
     ],
     "20261017134512": [
       {
         "path": "database/migrations/20261017134512_historical_marker.sql",
-        "sha256": "42b0731b5cddd143702010dac2f7fc3b247a28c652a1fe922983a746b20cd538",
-        "bytes": 225
+        "sha256": "d211696169d77b1145a5105864b6ae8b4bb7441b1ab32b18a8ab4b2ac84cdd1d",
+        "bytes": 221
       }
     ],
     "20261017134813": [
       {
         "path": "database/migrations/20261017134813_historical_marker.sql",
-        "sha256": "7bd65ed2ddf9e01d781070e479dc90a5c085210e8071ec846f92b5a905f100bd",
-        "bytes": 225
+        "sha256": "da0d57892f38cfa9ea13ed012e1ea353c9aa037ee033ce56a90af195e4daa2dd",
+        "bytes": 221
       }
     ],
     "20261017140000": [
@@ -1253,85 +1253,85 @@
     "20261018111312": [
       {
         "path": "database/migrations/20261018111312_historical_marker.sql",
-        "sha256": "b001ad5046b05b2470b2eba1d42eeffdf4d9ebaba9b37f4df816249340eea080",
-        "bytes": 225
+        "sha256": "bf198e22536874c5e53c2ce706385965cbaf1ac0e371f3de056897591dd43d02",
+        "bytes": 221
       }
     ],
     "20261018111804": [
       {
         "path": "database/migrations/20261018111804_historical_marker.sql",
-        "sha256": "2eb3da0e072dae0f06d6a7644137990844f6da6f1dc48bfc46a60c88163dcaa2",
-        "bytes": 225
+        "sha256": "dcf5df667c9442856c6a779bb5b5903305d8cfae6c6a8c3347048c3d02e6afeb",
+        "bytes": 221
       }
     ],
     "20261018112012": [
       {
         "path": "database/migrations/20261018112012_historical_marker.sql",
-        "sha256": "da89af5ac1958f30361c5923ad4f2406e3a7dada9245d3db08588eeb5db7483a",
-        "bytes": 225
+        "sha256": "f757325974acb7cad7badaf9ee7735892239e06a2b6594f956ee2a94012fa12d",
+        "bytes": 221
       }
     ],
     "20261018112132": [
       {
         "path": "database/migrations/20261018112132_historical_marker.sql",
-        "sha256": "23169df8d2e50f4d679033caec62f4ad6fedcb57ee5188a45a1021747b167900",
-        "bytes": 225
+        "sha256": "65f5936fa4f45f599623146698e29e00662073c7665f39d01242eb0aa53ca3d1",
+        "bytes": 221
       }
     ],
     "20261018112254": [
       {
         "path": "database/migrations/20261018112254_historical_marker.sql",
-        "sha256": "7df6977f1032a749ef14f078af2772d3920156decf3acc334ad30b5e6176e453",
-        "bytes": 225
+        "sha256": "244a42992da31f5b77642551c94a3dea33223109f3c5d74432b86070643dbe7e",
+        "bytes": 221
       }
     ],
     "20261018112500": [
       {
         "path": "database/migrations/20261018112500_historical_marker.sql",
-        "sha256": "e84ce49242b41482c1b4c6ce38d0c933bf596f47da2530538595d229a604dd10",
-        "bytes": 225
+        "sha256": "8b25185cfb41284e157268874b31957b4f2a6e151f31bd54956f4e7c372ba19d",
+        "bytes": 221
       }
     ],
     "20261018112708": [
       {
         "path": "database/migrations/20261018112708_historical_marker.sql",
-        "sha256": "cc0554884bfceaf75d0dfcdcbd883b82980b2ecc3ee711781ece4bcb27519194",
-        "bytes": 225
+        "sha256": "7ae57286cb06917adf5c377e137749ca63cd162e6b14022d6346d7d455d35120",
+        "bytes": 221
       }
     ],
     "20261018112841": [
       {
         "path": "database/migrations/20261018112841_historical_marker.sql",
-        "sha256": "463f2ff10b85b361385adb83b6eecbdfb779aaa6d2a8f45155c998addcb6402d",
-        "bytes": 225
+        "sha256": "7058778ad85890203c0a8234fc32434a04cfe04c0c0c248802743cca59f5f4c9",
+        "bytes": 221
       }
     ],
     "20261018113004": [
       {
         "path": "database/migrations/20261018113004_historical_marker.sql",
-        "sha256": "528a68904ad3bebbfcae70db6d628821bcc10e7d1a0c497f0e8f5ecb84916dbe",
-        "bytes": 225
+        "sha256": "ac005294fd2a06b328a8ebe74c34ae6c1cf73c3bdca9264bba79ff8c16234615",
+        "bytes": 221
       }
     ],
     "20261018113128": [
       {
         "path": "database/migrations/20261018113128_historical_marker.sql",
-        "sha256": "bdcf3aa385c488e5a6767acab67a19d658e67ea17128b7f7ac2c3d845a75e867",
-        "bytes": 225
+        "sha256": "2985a80eda71779816e5f14873858ef4385dc144b8a8174549d75b99566e86b5",
+        "bytes": 221
       }
     ],
     "20261018114312": [
       {
         "path": "database/migrations/20261018114312_historical_marker.sql",
-        "sha256": "42bf5467e91f71afb58628abd9421683e4d68cabab40679594c5d907bb77549a",
-        "bytes": 225
+        "sha256": "02122ca590daa029a1fedfd38079d40719b4c41b63788a120d6b9435979aa45b",
+        "bytes": 221
       }
     ],
     "20261018114450": [
       {
         "path": "database/migrations/20261018114450_historical_marker.sql",
-        "sha256": "2bdd2622a3c655ab43ec980724f087f0b331cd3c944d811fd8bc6a919bdbfb65",
-        "bytes": 225
+        "sha256": "f1ef9cf3dfe7d3be11fcd0be1e248657654616cf26ff41aa50be0737cb28d923",
+        "bytes": 221
       }
     ],
     "20261018210000": [
@@ -1442,34 +1442,34 @@
     "20261031000000": [
       {
         "path": "database/migrations/20261031000000_historical_marker.sql",
-        "sha256": "0c6ad859d31bd7533c2d08dd1dfc79fc7cf9deccd06f0b18423fa6011d3a2677",
-        "bytes": 225
+        "sha256": "12191e6f747fbbb7737f700ed76b6ddf4e178880d2fe3fb12225ee25f05e3088",
+        "bytes": 221
       }
     ],
     "20261103120000": [
       {
         "path": "database/migrations/20261103120000_telegram_trainer.sql",
-        "sha256": "f76c05e538e7c8d4f475c0d308033525383b8f40ae00c061ab6fb5394f726b53",
-        "bytes": 18816
+        "sha256": "724341dd8d4c750470d7abff485f95082f69d601d31709619ba0924b8d92b6cc",
+        "bytes": 18642
       }
     ],
     "20261104133836": [
       {
         "path": "database/migrations/20261104133836_historical_marker.sql",
-        "sha256": "195fa183c2834781c32d2505a78e634c21a2c87065430f785a28ad46f54ee120",
-        "bytes": 225
+        "sha256": "e7026d515946a8ae18b3e8af970ee84eed66f803db5112dce9ad6e0cc92a4e7e",
+        "bytes": 221
       }
     ],
     "20261104140959": [
       {
         "path": "database/migrations/20261104140959_historical_marker.sql",
-        "sha256": "30afffd6300f93fc69ac15a65bbe720c086bbae3d06e6a19f4ac8eecdc6b63d4",
-        "bytes": 225
+        "sha256": "45ad2ceabe231af31c24ff7abf7a4b08c9c5c625fa44c3159b352706bcf812ec",
+        "bytes": 221
       },
       {
         "path": "supabase/migrations/20261104140959_grant_trainer_feed_cards_safe_search_columns.sql",
-        "sha256": "5b86d8f546676add6c9b428df461ff226e46057c4b6260ab55e8ea61d0ae4b25",
-        "bytes": 334
+        "sha256": "390f7a2232a1fe8c5897f8c009705cbf1952deb1e2ab07e969d0a0988b298aca",
+        "bytes": 329
       }
     ],
     "20261105000000": [
@@ -1482,8 +1482,8 @@
     "20261105030000": [
       {
         "path": "database/migrations/20261105030000_add_mbh_probability_elements_test.sql",
-        "sha256": "0bcdbf9b6681053294278ab79d5c01c3a41e2b00a3cce91c1ecf6280c55b39d0",
-        "bytes": 12588
+        "sha256": "afbd3ffabe02de0cc6e478d549962dfa5a0139f8ebe29c6b538a14468209a01e",
+        "bytes": 12426
       }
     ],
     "20261105090000": [
@@ -1537,8 +1537,8 @@
     "20261107111910": [
       {
         "path": "database/migrations/20261107111910_historical_marker.sql",
-        "sha256": "1535be9b720f1fddac986433a294dbec5def0cc4b0f4f44217f437e99626a805",
-        "bytes": 225
+        "sha256": "31220f7ac652e3daf16a4456d30fddc7e745a7717ae07aa5306032a0fbd19f31",
+        "bytes": 221
       }
     ],
     "20261107130000": [
@@ -1563,147 +1563,147 @@
     "20261108100000": [
       {
         "path": "database/migrations/20261108100000_manual_grading_status.sql",
-        "sha256": "adfa0ac89ed044503afb68f6621ad4b6d56630d2da1690bae8a0973f9f38ed50",
-        "bytes": 929
+        "sha256": "671017561c8734716ef497d403ab9c20b7d7a7ab92a198d70f182358bcca6e76",
+        "bytes": 914
       },
       {
         "path": "supabase/migrations/20261108100000_manual_grading_status.sql",
-        "sha256": "adfa0ac89ed044503afb68f6621ad4b6d56630d2da1690bae8a0973f9f38ed50",
-        "bytes": 929
+        "sha256": "671017561c8734716ef497d403ab9c20b7d7a7ab92a198d70f182358bcca6e76",
+        "bytes": 914
       }
     ],
     "20261108120000": [
       {
         "path": "database/migrations/20261108120000_block8_invites_sos.sql",
-        "sha256": "d38f9f40aa5a8e56b9607397da75b0562a7283900fc717efb645da65dffd0009",
-        "bytes": 4469
+        "sha256": "0d54fff4d530c9b58cde580bedcd9d0ec6234dbdf8695c4d9a282bef0906e477",
+        "bytes": 4375
       },
       {
         "path": "supabase/migrations/20261108120000_block8_invites_sos.sql",
-        "sha256": "d38f9f40aa5a8e56b9607397da75b0562a7283900fc717efb645da65dffd0009",
-        "bytes": 4469
+        "sha256": "0d54fff4d530c9b58cde580bedcd9d0ec6234dbdf8695c4d9a282bef0906e477",
+        "bytes": 4375
       }
     ],
     "20261108140000": [
       {
         "path": "database/migrations/20261108140000_prep_experience.sql",
-        "sha256": "41934ec6174721c5f16db8a243ba72d07bf586ffe3ef5da94222eb81506c4251",
-        "bytes": 437
+        "sha256": "c320133f213e9c0db25a4b0e2f8a3d4aacf1740d615d02d0614849ce8d6e42f3",
+        "bytes": 432
       },
       {
         "path": "supabase/migrations/20261108140000_prep_experience.sql",
-        "sha256": "41934ec6174721c5f16db8a243ba72d07bf586ffe3ef5da94222eb81506c4251",
-        "bytes": 437
+        "sha256": "c320133f213e9c0db25a4b0e2f8a3d4aacf1740d615d02d0614849ce8d6e42f3",
+        "bytes": 432
       }
     ],
     "20261108160000": [
       {
         "path": "database/migrations/20261108160000_assignment_rls_recursion.sql",
-        "sha256": "bf40e79998b2499d924bf3ce5e6bb79618efa5cb61de4ac2777032f488fcb6b4",
-        "bytes": 1788
+        "sha256": "e251dcd0dd109850346e710173d2f39d27d416500efcd5d7d291551e1847f673",
+        "bytes": 1745
       },
       {
         "path": "supabase/migrations/20261108160000_assignment_rls_recursion.sql",
-        "sha256": "bf40e79998b2499d924bf3ce5e6bb79618efa5cb61de4ac2777032f488fcb6b4",
-        "bytes": 1788
+        "sha256": "e251dcd0dd109850346e710173d2f39d27d416500efcd5d7d291551e1847f673",
+        "bytes": 1745
       }
     ],
     "20261113161707": [
       {
         "path": "database/migrations/20261113161707_historical_marker.sql",
-        "sha256": "a3f0befec4c72f6257b79d83a762a8256b6440d2300220b966aa78476efb7a58",
-        "bytes": 225
+        "sha256": "a2b08ec66995abbe61de8a09541aee261c87f7ef1f7e7494e6b3a8e2af3f6fbf",
+        "bytes": 221
       }
     ],
     "20261113163838": [
       {
         "path": "database/migrations/20261113163838_historical_marker.sql",
-        "sha256": "040b19c12d39d61b19d9291dd2adb5209ce1095290ef269d5d0a311c43ea95ea",
-        "bytes": 225
+        "sha256": "409fe21776d3c04d07ce9080400fd5ea956290577530d46ce935e1d264ed8cc7",
+        "bytes": 221
       }
     ],
     "20261115030456": [
       {
         "path": "database/migrations/20261115030456_historical_marker.sql",
-        "sha256": "52728ce6b5e4164700a8bade71fe7543a906eb842c8ed9cc14a6450854e59fc5",
-        "bytes": 225
+        "sha256": "64812d180fa7f38ff513ae5d71e55832c2cd58dbedf8894d52b459860949c9c6",
+        "bytes": 221
       }
     ],
     "20261115032408": [
       {
         "path": "database/migrations/20261115032408_historical_marker.sql",
-        "sha256": "6ef0683ee920c5f91ec2bc56e1128ea9e23f70c45388336d322ea7c081a3c922",
-        "bytes": 225
+        "sha256": "45c729924b37cdc0f40d30e83e8f040fb6a89e83cccc522a132921cff10e66b2",
+        "bytes": 221
       }
     ],
     "20261115034451": [
       {
         "path": "database/migrations/20261115034451_historical_marker.sql",
-        "sha256": "341731f08f67120169aa01c77fadcab8e080ee7d40e970ce5d17ab392de7e816",
-        "bytes": 225
+        "sha256": "867b23cbbb79207495af813c97477cfc7944e02b1658bb94c00b96aa2921fb1e",
+        "bytes": 221
       }
     ],
     "20261115045603": [
       {
         "path": "database/migrations/20261115045603_historical_marker.sql",
-        "sha256": "cc21e389e1915b76bb04e4cf8f82a185f61a89c027eddcf888fde14ca8eec2f5",
-        "bytes": 225
+        "sha256": "2093024fa9f357fc47b86798ba659a16adfa358cf81149b5cf97347953382480",
+        "bytes": 221
       }
     ],
     "20261115061028": [
       {
         "path": "database/migrations/20261115061028_historical_marker.sql",
-        "sha256": "8428af43a28964783bb4d01a0261dbf7628a5dd098220fb00054d2c8bf9e9d6c",
-        "bytes": 225
+        "sha256": "5b336f759ca5764d4518a8fd82ea84a2c465d705715a9093731d9d509e20bcf0",
+        "bytes": 221
       }
     ],
     "20261115061150": [
       {
         "path": "database/migrations/20261115061150_historical_marker.sql",
-        "sha256": "5ae7376e239992f48dfdd062e75ff440552e06095a37f13cbbbce675857c00e2",
-        "bytes": 225
+        "sha256": "7cc6d99af923c10828b3f759b3518ea30d2af5f5be5131271b068797698dffd5",
+        "bytes": 221
       }
     ],
     "20261115061252": [
       {
         "path": "database/migrations/20261115061252_historical_marker.sql",
-        "sha256": "27effc6e7a65c49f12ce33255a14b8d081e24e87eda0e5cc0a82bc984337b54d",
-        "bytes": 225
+        "sha256": "ee5e30e2fc97ddc749580efbdd9ffc26c62f765bc01cb6f92969fa0e28014a81",
+        "bytes": 221
       }
     ],
     "20261115082516": [
       {
         "path": "database/migrations/20261115082516_historical_marker.sql",
-        "sha256": "65dac0127f05dd5b7b46902d51835fda297f4bcddf25038050bfded7b4f67c46",
-        "bytes": 225
+        "sha256": "a349c138697c0a19720931de4e0fe2abed5f7e5507a5891dfb56d4921a0aecc0",
+        "bytes": 221
       }
     ],
     "20261115082530": [
       {
         "path": "database/migrations/20261115082530_historical_marker.sql",
-        "sha256": "077d6b11c4a839bf64fcfb6417a4b3159a7cbbddbc43485c3b9c36dc860c8d87",
-        "bytes": 225
+        "sha256": "db099fce425c412ec60b4e370b66d510419443816cd85be4b4de0c11d6130f09",
+        "bytes": 221
       }
     ],
     "20261115125307": [
       {
         "path": "database/migrations/20261115125307_historical_marker.sql",
-        "sha256": "1d1e83ea82d5a7502b2d2e7db8db60046cc56214d38872c36e9192d9116e9967",
-        "bytes": 225
+        "sha256": "d704666a0c660e9ea35fb9551b851b6e2d86e0d9450bc772d3f1361ba62bef7d",
+        "bytes": 221
       }
     ],
     "20261116210049": [
       {
         "path": "database/migrations/20261116210049_historical_marker.sql",
-        "sha256": "ba327b40f815116447070631166c7544f478c4a6d698257b8ecb5115891f50d2",
-        "bytes": 225
+        "sha256": "a9b955980e4df11fb9ccc60f8d13370179b55daaf796d52ec00570991a9613a6",
+        "bytes": 221
       }
     ],
     "20261117135103": [
       {
         "path": "database/migrations/20261117135103_historical_marker.sql",
-        "sha256": "b8202929a10def13b22057f2240c47e6182bb141a1b69cee0ccd7ee1937eec1a",
-        "bytes": 225
+        "sha256": "b52a6df8dd5a58089ad53748a1e50367b7f95c49204307229e3e503e2f39320a",
+        "bytes": 221
       }
     ],
     "20261117140000": [
@@ -1716,29 +1716,29 @@
     "20261121125131": [
       {
         "path": "database/migrations/20261121125131_historical_marker.sql",
-        "sha256": "c70791d379dfa898a0d7b167e11b1084e9fac93594ea34ed1a0c528230b97276",
-        "bytes": 225
+        "sha256": "dfbe4d194eb3dbd30b998dc344927e81cd1c5f8a94220c1dc64d2ae58738908c",
+        "bytes": 221
       }
     ],
     "20261121125334": [
       {
         "path": "database/migrations/20261121125334_historical_marker.sql",
-        "sha256": "2b8e1959625b6ca71e1c852bf268b01ed04334b20a919a170d6716d505a5e0b8",
-        "bytes": 225
+        "sha256": "a2d78a415b82ba1eb3052eaee18be7c2bbe4e5c9072aaa9f957a634b1de741df",
+        "bytes": 221
       }
     ],
     "20261121125355": [
       {
         "path": "database/migrations/20261121125355_historical_marker.sql",
-        "sha256": "65bc8e0e7e58a34356030feab165b49197b57d2439e35056f06724bc93c71b81",
-        "bytes": 225
+        "sha256": "04b3de4e7d0d357450b9057bcd6129a6a739efa55eb67b0b3fa1cc4ae3c8cc0f",
+        "bytes": 221
       }
     ],
     "20261121140528": [
       {
         "path": "database/migrations/20261121140528_historical_marker.sql",
-        "sha256": "a1d2cad48c64b05039b297a9ca301e85865a02f7463f6a71406f6620686a9b52",
-        "bytes": 225
+        "sha256": "3b22ed27216d302001a82f97e9bdcf179ed42dd304dfe2c4ffc7b6195695c2f2",
+        "bytes": 221
       }
     ],
     "20261124120000": [
@@ -1801,25 +1801,25 @@
     "20261203210000": [
       {
         "path": "database/migrations/20261203210000_diagnosticum_labels_mode.sql",
-        "sha256": "383d287c69474832a5635719382bb27cfdd6a192f241690c940be3b5029f9010",
-        "bytes": 1147
+        "sha256": "69011b648b19930ca911c0c61a2b71ea7cc420b6888ebcf8ee151ce5edc61e17",
+        "bytes": 1129
       },
       {
         "path": "supabase/migrations/20261203210000_diagnosticum_labels_mode.sql",
-        "sha256": "383d287c69474832a5635719382bb27cfdd6a192f241690c940be3b5029f9010",
-        "bytes": 1147
+        "sha256": "69011b648b19930ca911c0c61a2b71ea7cc420b6888ebcf8ee151ce5edc61e17",
+        "bytes": 1129
       }
     ],
     "20261204001000": [
       {
         "path": "database/migrations/20261204001000_training_labels_mode.sql",
-        "sha256": "897cf71a136fc0821d6e86fd59ece4b4ef7ab9a4725a087e35febe14a9faf616",
-        "bytes": 21876
+        "sha256": "60334f2fc02ab200e84587fae0fa6fc06264fa4c69dc42b6be2619a73bc43e20",
+        "bytes": 21438
       },
       {
         "path": "supabase/migrations/20261204001000_training_labels_mode.sql",
-        "sha256": "897cf71a136fc0821d6e86fd59ece4b4ef7ab9a4725a087e35febe14a9faf616",
-        "bytes": 21876
+        "sha256": "60334f2fc02ab200e84587fae0fa6fc06264fa4c69dc42b6be2619a73bc43e20",
+        "bytes": 21438
       }
     ],
     "20261205120000": [
@@ -1856,8 +1856,8 @@
       },
       {
         "path": "database/migrations/20261206200000_krov_answer_flags.sql",
-        "sha256": "ddd4af7f49fd7dcf2f6b0b844a2e6e9415fb24699f491a738feab643c8e620a2",
-        "bytes": 7951
+        "sha256": "47955112819be9d07ed9264e05f64a2f09f817ecba37bb65c7033d3790b1d05b",
+        "bytes": 7893
       }
     ],
     "20261207120000": [
@@ -1877,22 +1877,22 @@
     "20261207150000": [
       {
         "path": "database/migrations/20261207150000_b109_exclude_missing_from_score.sql",
-        "sha256": "79167539e4fe22ab025dc1193ddc769d78f22413c2654d23232c61cf7ceffd32",
-        "bytes": 7980
+        "sha256": "6589c9bb8f17f558add7b73434eb550fbc76eb8909a9a1816ede50e6c83f4231",
+        "bytes": 7791
       }
     ],
     "20261207160000": [
       {
         "path": "database/migrations/20261207160000_b264_workshop_child_policies.sql",
-        "sha256": "35133544183db11a322dcc4fa6d6f600450bdcb77e57e37ef97e8413e6e0d656",
-        "bytes": 1690
+        "sha256": "913db5fd12f2a1e4ce8b725b628e62be84297b669eeffae05299f82348024dce",
+        "bytes": 1657
       }
     ],
     "20261207170000": [
       {
         "path": "database/migrations/20261207170000_diagnosticum_caption_points.sql",
-        "sha256": "f7969e23c36ade0b90842dd63d2d4824eb29eaf9ca19d20e078f35cb73f31ea1",
-        "bytes": 4706
+        "sha256": "bbf76303c5312ca60c5f80886b1b3b67797c8f7e6a034f2f529b7dd93989dced",
+        "bytes": 4616
       }
     ],
     "20261207180000": [
@@ -1931,8 +1931,8 @@
     "20261213120000": [
       {
         "path": "database/migrations/20261213120000_labs_public_tables.sql",
-        "sha256": "36599500571057cc07ec3086ba234438c05f90076df06a6ba07424b17ef58d0d",
-        "bytes": 7423
+        "sha256": "b401712e72c461e402e0cef2d28acd887ccf87008b8986fc642bb418facd416a",
+        "bytes": 7298
       }
     ],
     "20261213160000": [
@@ -1987,8 +1987,8 @@
     "20261214010000": [
       {
         "path": "database/migrations/20261214010000_reference_entries.sql",
-        "sha256": "eab7ea562d82ed51885edac1b86a64955b4ad122deb6d010eddcb403ce4899ce",
-        "bytes": 2166
+        "sha256": "42b054667c152c6db4cf4efc69db8defef2601d7ec83e7b9ff36e20732df880e",
+        "bytes": 2128
       }
     ],
     "20261214020000": [
@@ -2008,8 +2008,8 @@
     "20261214180000": [
       {
         "path": "database/migrations/20261214180000_subject_outline.sql",
-        "sha256": "d45148f1d298d1c52a2cfb5a6bcd26ae849eaede859564cf0a14324ca01914fb",
-        "bytes": 4370
+        "sha256": "37ac738cab81d9490d8e00b05ffd256e5673e7a2656a91949300cb7c05486738",
+        "bytes": 4291
       }
     ],
     "20261214210000": [
@@ -2057,8 +2057,8 @@
     "20261215120000": [
       {
         "path": "database/migrations/20261215120000_question_state_confidence.sql",
-        "sha256": "1d6e683ddadf4ca819128bf651b860301fd4fa42067994c9656fba09a83f5af8",
-        "bytes": 1414
+        "sha256": "3e019a83bc2497e91e53b1a7ee43973bf94edb63a7a573f63b517bf591d69a75",
+        "bytes": 1392
       }
     ],
     "20261215130000": [
@@ -2204,8 +2204,8 @@
     "20261225120000": [
       {
         "path": "database/migrations/20261225120000_secure_test_variant_builder_rpc.sql",
-        "sha256": "bfc276be883b043d77377f08a83998981c858a3b50beae0c9e286b7b185d089b",
-        "bytes": 1816
+        "sha256": "4c18c75e00db7173f24777b04c870d54420c764b4ed74d2348cbe22da6abd806",
+        "bytes": 1779
       }
     ],
     "20261225160000": [
