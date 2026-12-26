@@ -1,7 +1,8 @@
 "use client";
 
 /** Индекс готовности к зачёту (У-782) — вынесен из features-api, там бюджет строк. */
-import { api } from "./api";
+import { apiCached } from "./api/cache";
+import type { ApiRequestInit } from "./api/client";
 
 export type ReadinessVerdict = "not_ready" | "close" | "ready";
 
@@ -21,5 +22,5 @@ export type Readiness = {
 };
 
 export async function getReadiness() {
-  return api<Readiness>("/tests/readiness", { timeoutMs: 20000 });
+  return apiCached<Readiness>("/tests/readiness", { timeoutMs: 20000 } as ApiRequestInit);
 }

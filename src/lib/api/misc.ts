@@ -4,6 +4,7 @@
  * (TECH-AUDIT-PLAN-2026-10-27 §6, D5).
  */
 import { api } from "./client";
+import { apiCached } from "./cache";
 import { filterSafe, isAnnouncement, type Announcement } from "@/lib/guards";
 import { endpoints } from "../endpoints";
 import type {
@@ -39,10 +40,10 @@ export async function getProgress(subjectId?: string, groupId?: string, options:
   const q = new URLSearchParams();
   if (subjectId) q.set("subject_id", subjectId);
   if (groupId) q.set("group_id", groupId);
-  return api<any>(endpoints.misc.progress(q.toString() || undefined), options);
+  return apiCached<any>(endpoints.misc.progress(q.toString() || undefined), options);
 }
 /** FA3: сводка прогресса v2 — точность по предметам, активность 30 дней, SRS, «что подтянуть». */
-export async function getProgressSummary(options: RequestInit = {}) { return api<any>(endpoints.misc.progressSummary(), options); }
+export async function getProgressSummary(options: RequestInit = {}) { return apiCached<any>(endpoints.misc.progressSummary(), options); }
 /**
  * Мастерство после последнего полного теста: незакрытые вопросы с числом
  * ошибок, темы с готовностью и готовые строки плана (`plan`) с причиной.
@@ -55,7 +56,7 @@ export async function getProgressMastery(
   const params = new URLSearchParams();
   if (query.subject) params.set("subject", query.subject);
   if (query.limit) params.set("limit", String(query.limit));
-  return api<any>(endpoints.misc.progressMastery(params.toString() || undefined), options);
+  return apiCached<any>(endpoints.misc.progressMastery(params.toString() || undefined), options);
 }
 /** Событие учебной ленты (Фаза 5). */
 export type ActivityEvent = {

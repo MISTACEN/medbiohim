@@ -4,7 +4,7 @@
  */
 import { api } from "./client";
 import type { ApiRequestInit } from "./client";
-import { apiCached } from "./cache";
+import { apiCached, invalidateApiCache } from "./cache";
 import { filterSafe, isTestItem } from "@/lib/guards";
 import { endpoints } from "../endpoints";
 import type { ApiResult, ApiSuccess, TestListData } from "./types";
@@ -164,12 +164,20 @@ export async function listMyAttemptsPage(query: MyAttemptsQuery = {}, options: R
   return api<any>(endpoints.tests.myAttempts(q.toString() || undefined), options);
 }
 export async function startTestAttempt(id: string, groupId?: string) {
-  return api<any>(endpoints.tests.attemptStart(id), { method: "POST", body: JSON.stringify(groupId ? { group_id: groupId } : {}) });
+  const result = await api<any>(endpoints.tests.attemptStart(id), { method: "POST", body: JSON.stringify(groupId ? { group_id: groupId } : {}) });
+  if (result?.ok) invalidateApiCache();
+  return result;
 }
 export async function saveTestAnswer(attemptId: string, questionId: string, answerText: string | null) {
-  return api<any>(endpoints.tests.attemptsAnswers(attemptId), { method: "POST", body: JSON.stringify({ question_id: questionId, answer_text: answerText }) });
+  const result = await api<any>(endpoints.tests.attemptsAnswers(attemptId), { method: "POST", body: JSON.stringify({ question_id: questionId, answer_text: answerText }) });
+  if (result?.ok) invalidateApiCache();
+  return result;
 }
-export async function finishAttempt(id: string) { return api<any>(endpoints.tests.attemptsFinish(id), { method: "POST", body: "{}" }); }
+export async function finishAttempt(id: string) {
+  const result = await api<any>(endpoints.tests.attemptsFinish(id), { method: "POST", body: "{}" });
+  if (result?.ok) invalidateApiCache();
+  return result;
+}
 /** Собрать пак карточек из вопросов завершённой попытки. */
 /** «Практика: для вас» — тесты по самым слабым темам. */
 export type RecommendedTest = {
@@ -213,7 +221,9 @@ export async function createCardsFromAttempt(attemptId: string, questionIds?: st
 }
 
 export async function retryTestAnswerGrading(attemptId: string, questionId: string) {
-  return api<any>(endpoints.tests.attemptsAnswerRegrade(attemptId, questionId), { method: "POST", body: "{}" });
+  const result = await api<any>(endpoints.tests.attemptsAnswerRegrade(attemptId, questionId), { method: "POST", body: "{}" });
+  if (result?.ok) invalidateApiCache();
+  return result;
 }
 /**
  * Запуск сессии подготовки.
@@ -243,7 +253,7 @@ export async function startPreparation(
   /** У-818: «только мои ошибки» — сервер сам оставит вопросы с неверным последним ответом. */
   only?: "wrong",
 ): Promise<any> {
-  return api(endpoints.tests.preparationStart(testId), {
+  const result = await api(endpoints.tests.preparationStart(testId), {
     method: "POST",
     body: JSON.stringify({
       mode,
@@ -263,6 +273,8 @@ export async function startPreparation(
       switch_experience: flags?.switchExperience || undefined,
     }),
   }) as any;
+  if (result?.ok) invalidateApiCache();
+  return result;
 }
 export async function getPreparation(sessionId: string, opts?: { oral?: boolean }): Promise<any> { return api(endpoints.tests.preparation(sessionId) + (opts?.oral ? "?oral=1" : "")) as any; }
 /**
@@ -335,6 +347,7 @@ export async function flushPendingAnswers(): Promise<number> {
       else if (Date.now() - item.at < 1000 * 60 * 60 * 6) failed.push(item);
     }
     writePendingAnswers(failed);
+    if (sent > 0) invalidateApiCache();
     if (failed.length) scheduleFlush();
   } finally {
     flushing = false;
@@ -355,16 +368,23 @@ export async function savePreparation(sessionId: string, payload: Record<string,
     retryTransient: true,
   });
   if (!result.ok && payload.question_id != null) rememberPending(sessionId, payload);
+  if (result.ok) invalidateApiCache();
   return result;
 }
-export async function finishPreparation(sessionId: string): Promise<any> { return api(endpoints.tests.preparationFinish(sessionId), { method: "POST", body: "{}" }) as any; }
+export async function finishPreparation(sessionId: string): Promise<any> {
+  const result = await api(endpoints.tests.preparationFinish(sessionId), { method: "POST", body: "{}" }) as any;
+  if (result?.ok) invalidateApiCache();
+  return result;
+}
 /**
  * «Отработка ошибок»: отметка прогресса после закрытия слабых вопросов полного
  * прохода. Пишется в существующий прогресс темы (user_topic_progress), новых
  * таблиц нет; ошибка сохранения не должна ломать экран отработки.
  */
 export async function recordDrillProgress(testId: string, progress: { closed: number; total: number }) {
-  return api<any>(endpoints.tests.drill(testId), { method: "POST", body: JSON.stringify(progress) });
+  const result = await api<any>(endpoints.tests.drill(testId), { method: "POST", body: JSON.stringify(progress) });
+  if (result?.ok) invalidateApiCache();
+  return result;
 }
 
 /**
@@ -415,13 +435,19 @@ export async function getRetest(attemptId: string, options: RequestInit = {}) {
 
 /** Создать повтор только по слабым вопросам попытки; дальше — обычный проход. */
 export async function startRetest(attemptId: string) {
-  return api<RetestStarted>(endpoints.tests.retest(), {
+  const result = await api<RetestStarted>(endpoints.tests.retest(), {
     method: "POST",
     body: JSON.stringify({ attempt_id: attemptId }),
   });
+  if (result?.ok) invalidateApiCache();
+  return result;
 }
 export async function preparationAiReview(sessionId: string): Promise<any> { return api(endpoints.tests.preparationAiReview(sessionId), { method: "POST", body: "{}" }) as any; }
-export async function retryPreparationGrading(sessionId: string, questionId?: string): Promise<any> { return api(endpoints.tests.preparationRetryGrading(sessionId), { method: "POST", body: JSON.stringify(questionId ? { question_id: questionId } : {}) }) as any; }
+export async function retryPreparationGrading(sessionId: string, questionId?: string): Promise<any> {
+  const result = await api(endpoints.tests.preparationRetryGrading(sessionId), { method: "POST", body: JSON.stringify(questionId ? { question_id: questionId } : {}) }) as any;
+  if (result?.ok) invalidateApiCache();
+  return result;
+}
 export async function getBankProgress(testId: string, groupId?: string): Promise<any> {
   const q = groupId ? `group_id=${encodeURIComponent(groupId)}` : "";
   return api(endpoints.tests.bankProgress(testId, q || undefined)) as any;
