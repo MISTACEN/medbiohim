@@ -117,11 +117,28 @@ subjects.get("/:id/gradebook", requireAuth, async (c) => {
 subjects.get("/:id", requireAuth, async (c) => {
   const rid = requestId(); const db = c.get("supabase"); const user = c.get("user");
   const id = String(c.req.param("id") ?? "");
-  const query = UUID.test(id)
-    ? db.from("subjects").select("*").eq("id", id).limit(2)
-    : db.from("subjects").select("*").in("slug", slugVariants(id)).eq("is_active", true).limit(10);
-  const { data: rows, error } = await query;
-  if (error) { const { body, status } = fail("DB_UNAVAILABLE", "Subject unavailable", 503, rid); return c.json(body, status as 503); }
+  // Таблица subjects — общий каталог: RLS-политика subjects_read_all одна для
+  // всех authenticated (is_active = true), пользовательских фильтров в запросе
+  // нет, поэтому первичное чтение строк кэшируем без userId. Ошибка БД не
+  // кэшируется (загрузчик бросает). Outline ниже — per-user, не кэшируется.
+  const waitUntil = (() => {
+    try { return (task: Promise<unknown>) => c.executionCtx.waitUntil(task); } catch { return undefined; }
+  })();
+  let rows: any[];
+  try {
+    const payload = await cached<{ rows: any[] }>("subjects:item", { q: id.toLowerCase() }, async () => {
+      const query = UUID.test(id)
+        ? db.from("subjects").select("*").eq("id", id).limit(2)
+        : db.from("subjects").select("*").in("slug", slugVariants(id)).eq("is_active", true).limit(10);
+      const { data, error } = await query;
+      if (error) throw new Error(error.message || "Subject unavailable");
+      return { rows: data || [] };
+    }, { store: getRedis(c.env), waitUntil });
+    rows = payload.rows;
+  } catch {
+    const { body, status } = fail("DB_UNAVAILABLE", "Subject unavailable", 503, rid);
+    return c.json(body, status as 503);
+  }
   // В БД один предмет может занимать несколько активных строк (по курсу и
   // семестру) под одним и тем же слагом-алиасом. Выбор детерминированный:
   // 1) единственная строка с точным слагом (если остальные — алиасы);

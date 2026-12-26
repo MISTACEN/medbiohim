@@ -53,6 +53,14 @@ export const CACHE_POLICIES = {
   "preparations:guides": { ttlSeconds: 120, staleSeconds: 600 },
   "preparations:guide": { ttlSeconds: 120, staleSeconds: 600 },
   "preparations:structures": { ttlSeconds: 120, staleSeconds: 600 },
+  // План предмета для студента: доступ и содержимое зависят от пользователя
+  // (RPC под RLS), поэтому ключ обязан включать userId. Свежесть 5 минут,
+  // устаревшее отдаём сразу и обновляем фоном час.
+  "subject-plans:detail": { ttlSeconds: 300, staleSeconds: 3600 },
+  // Строка предмета по id/слагу: таблица subjects — общий каталог, RLS-политика
+  // subjects_read_all одинакова для всех authenticated, пользовательских
+  // фильтров нет. Свежесть 5 минут, устаревшее — час с фоновым обновлением.
+  "subjects:item": { ttlSeconds: 300, staleSeconds: 3600 },
 } as const satisfies Record<string, CachePolicy>;
 
 export type CachePolicyName = keyof typeof CACHE_POLICIES;
