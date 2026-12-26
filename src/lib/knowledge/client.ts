@@ -24,6 +24,7 @@ import type {
 import { api } from "@/lib/api/client";
 import { endpoints } from "@/lib/endpoints";
 import { hasSessionMarker } from "@/lib/auth/session";
+import { canonicalKnowledgeSubject } from "./subjects";
 
 const DEFAULT_MANIFEST_TIMEOUT_MS = 5_000;
 const DEFAULT_SHARD_TIMEOUT_MS = 8_000;
@@ -182,7 +183,8 @@ export async function loadShard(
   sectionId: string,
   options: LoadOptions = {}
 ): Promise<KnowledgeShard | null> {
-  const key = `${subject}/${sectionId}`;
+  const canonical = canonicalKnowledgeSubject(subject);
+  const key = `${canonical}/${sectionId}`;
   const cached = shardEntries.get(key);
   if (cached && isFresh(cached)) return cached.value;
 
@@ -193,13 +195,13 @@ export async function loadShard(
   const task = (async (): Promise<KnowledgeShard | null> => {
     try {
       const manifest = await loadManifest(options);
-      const ref = manifest?.subjects?.[subject]?.shards?.find((item) => item.id === sectionId);
+      const ref = manifest?.subjects?.[canonical]?.shards?.find((item) => item.id === sectionId);
       if (!ref) {
         shardEntries.set(key, { value: null, at: Date.now() });
         return null;
       }
 
-      const path = endpoints.content.knowledgeShard(subject, sectionId);
+      const path = endpoints.content.knowledgeShard(canonical, sectionId);
       const result = await readApiJson(path, timeoutMs);
       let value: KnowledgeShard | null = null;
 
@@ -265,7 +267,8 @@ export async function loadSectionShards(
   const base = sectionBaseId(sectionId);
   if (!base) return [];
 
-  const key = `${subject}/${base}`;
+  const canonical = canonicalKnowledgeSubject(subject);
+  const key = `${canonical}/${base}`;
   const cached = sectionEntries.get(key);
   if (cached && isFresh(cached)) return cached.value ?? [];
 
@@ -276,7 +279,7 @@ export async function loadSectionShards(
     try {
       const manifest = await loadManifest(options);
       const seen = new Set<string>();
-      const refs = (manifest?.subjects?.[subject]?.shards ?? []).filter((ref) => {
+      const refs = (manifest?.subjects?.[canonical]?.shards ?? []).filter((ref) => {
         if (!belongsToSection(ref.id, sectionId) || seen.has(ref.id)) return false;
         seen.add(ref.id);
         return true;
@@ -289,7 +292,7 @@ export async function loadSectionShards(
       if (!refs.length) {
         const alias = SECTION_ALIASES[base];
         if (alias) {
-          for (const ref of manifest?.subjects?.[subject]?.shards ?? []) {
+          for (const ref of manifest?.subjects?.[canonical]?.shards ?? []) {
             if (sectionBaseId(ref.id) === alias && !seen.has(ref.id)) {
               seen.add(ref.id);
               refs.push(ref);
@@ -305,7 +308,7 @@ export async function loadSectionShards(
       }
 
       const loaded = await Promise.all(
-        refs.map((ref) => loadShard(subject, ref.id, options))
+        refs.map((ref) => loadShard(canonical, ref.id, options))
       );
       const shards = loaded.filter((shard): shard is KnowledgeShard => shard !== null);
 
@@ -327,11 +330,12 @@ export async function loadSubjectShards(
   subject: string,
   options: LoadOptions = {}
 ): Promise<KnowledgeShard[]> {
+  const canonical = canonicalKnowledgeSubject(subject);
   const manifest = await loadManifest(options);
-  const refs = manifest?.subjects?.[subject]?.shards ?? [];
+  const refs = manifest?.subjects?.[canonical]?.shards ?? [];
   if (!refs.length) return [];
 
-  const loaded = await Promise.all(refs.map((ref) => loadShard(subject, ref.id, options)));
+  const loaded = await Promise.all(refs.map((ref) => loadShard(canonical, ref.id, options)));
   return loaded.filter((shard): shard is KnowledgeShard => shard !== null);
 }
 

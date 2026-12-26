@@ -14,6 +14,20 @@ const router = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const SUBJECT = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
 const SECTION = /^[a-z0-9][a-z0-9_-]{0,120}$/i;
 
+/**
+ * Кириллический slug предмета → латинский ключ `knowledge_shards`.
+ * Копия `KNOWLEDGE_SUBJECT_ALIASES` из `src/lib/knowledge/subjects.ts`:
+ * worker собирается отдельно и не импортирует frontend.
+ */
+const SUBJECT_ALIASES: Record<string, string> = {
+  "математический_анализ": "matematicheskiy_analiz",
+};
+
+function canonicalSubject(raw: string): string {
+  const trimmed = raw.trim();
+  return SUBJECT_ALIASES[trimmed] ?? trimmed;
+}
+
 /** Маршрут за requireAuth, поэтому кэш только приватный и короткий. */
 const CACHE_CONTROL = "private, max-age=300";
 
@@ -65,7 +79,7 @@ router.get("/manifest", requireAuth, async (c) => {
 router.get("/:subject/:section", requireAuth, async (c) => {
   const rid = requestId();
   const db = c.get("supabase");
-  const subject = String(c.req.param("subject") || "");
+  const subject = canonicalSubject(String(c.req.param("subject") || ""));
   const section = String(c.req.param("section") || "");
   if (!SUBJECT.test(subject) || !SECTION.test(section)) {
     const { body, status } = fail("VALIDATION_ERROR", "Некорректный предмет или раздел", 422, rid);

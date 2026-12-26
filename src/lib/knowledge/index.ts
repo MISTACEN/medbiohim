@@ -17,6 +17,7 @@ export {
   loadAllShards,
   resetKnowledgeCache,
 } from "./client";
+export { canonicalKnowledgeSubject, KNOWLEDGE_SUBJECT_ALIASES } from "./subjects";
 export {
   searchKnowledge,
   DEFAULT_LIMIT,

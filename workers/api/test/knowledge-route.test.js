@@ -308,6 +308,42 @@ test("некорректный subject/section: 422 VALIDATION_ERROR без за
   assert.equal(state.queries.length, 0, "валидация происходит до обращения к БД");
 });
 
+test("кириллический slug предмета: алиас ведёт на matematicheskiy_analiz, не 422", async () => {
+  const state = setup({
+    shards: [
+      { subject: "matematicheskiy_analiz", section: "portal", shard: "000.json", payload: SHARD_PAYLOAD, sha256: SHARD_SHA },
+    ],
+  });
+
+  const cyrillic = await request(`/knowledge/${encodeURIComponent("математический_анализ")}/portal`, {
+    token: STUDENT_TOKEN,
+  });
+  assert.equal(cyrillic.status, 200);
+  assert.equal(cyrillic.body.ok, true);
+  assert.equal(cyrillic.headers.get("etag"), `"${SHARD_SHA}"`);
+  assert.deepEqual(state.queries[0].filters, ["subject=matematicheskiy_analiz", "section=portal"]);
+
+  const latin = await request("/knowledge/matematicheskiy_analiz/portal", { token: STUDENT_TOKEN });
+  assert.equal(latin.status, 200);
+  assert.deepEqual(state.queries[1].filters, ["subject=matematicheskiy_analiz", "section=portal"]);
+
+  // Алиас не найден в БД — 404, но не 422: валидация пройдена.
+  const missing = await request(`/knowledge/${encodeURIComponent("математический_анализ")}/absent`, {
+    token: STUDENT_TOKEN,
+  });
+  assert.equal(missing.status, 404);
+  assert.equal(missing.body.error.code, "NOT_FOUND");
+
+  // Неизвестный кириллический slug — по-прежнему 422 без запроса в БД.
+  const before = state.queries.length;
+  const unknown = await request(`/knowledge/${encodeURIComponent("неизвестный_предмет")}/portal`, {
+    token: STUDENT_TOKEN,
+  });
+  assert.equal(unknown.status, 422);
+  assert.equal(unknown.body.error.code, "VALIDATION_ERROR");
+  assert.equal(state.queries.length, before, "валидация происходит до обращения к БД");
+});
+
 test("маршрут знаний зарегистрирован в index.ts под /api/v1/knowledge", async () => {
   const index = await source("../src/index.ts");
   assert.match(index, /import knowledge from "\.\/routes\/knowledge"/);
