@@ -1,6 +1,23 @@
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
 import type { Env } from "../env";
 import { isHttpsUrl, requireEnv } from "../env.ts";
+import { fetchWithTimeout } from "./fetch-with-timeout.ts";
+
+/**
+ * QA54-AUTH-FAST-FAIL: GoTrue при деградации (522) отвечает ~20 с, а прокси
+ * рвёт запрос через ~45 с. Без таймаута supabase-js ждёт ответа всё это время.
+ * 8 с — меньше таймаутов smoke/прокси, но с запасом на нормальный вход.
+ */
+export const AUTH_FETCH_TIMEOUT_MS = 8_000;
+
+/** fetch для клиентов с Auth: обрывает зависший запрос к Supabase по таймауту. */
+export function authFetch(
+  input: Parameters<typeof fetch>[0],
+  init: RequestInit = {},
+  timeoutMs: number = AUTH_FETCH_TIMEOUT_MS,
+): Promise<Response> {
+  return fetchWithTimeout(input, { ...init, timeoutMs });
+};
 
 export function createUserClient(env: Env, accessToken: string): SupabaseClient {
   const url = requireEnv(env, "SUPABASE_URL");
@@ -29,6 +46,7 @@ export function createAnonClient(env: Env): SupabaseClient {
     throw new Error("SUPABASE_URL must be HTTPS");
   }
   return createClient(url, anon, {
+    global: { fetch: authFetch },
     auth: {
       persistSession: false,
       autoRefreshToken: false,

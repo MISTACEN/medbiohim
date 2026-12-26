@@ -9,6 +9,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { isAuthUpstreamFailure } from "../src/routes/auth/shared.ts";
+import { AUTH_FETCH_TIMEOUT_MS, authFetch } from "../src/lib/supabase.ts";
 
 const source = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
@@ -24,6 +25,29 @@ test("isAuthUpstreamFailure: 5xx/сеть — апстрим, 4xx — нет", (
   assert.equal(isAuthUpstreamFailure({ code: "email_not_confirmed" }), false);
   assert.equal(isAuthUpstreamFailure(null), false);
   assert.equal(isAuthUpstreamFailure(undefined), false);
+});
+
+test("authFetch обрывает зависший fetch по таймауту (быстрый 503 вместо 20 с ожидания)", async () => {
+  const timeout = AUTH_FETCH_TIMEOUT_MS;
+  assert.ok(timeout >= 5_000 && timeout <= 10_000, `таймаут 5–10 с, сейчас ${timeout}`);
+  const original = globalThis.fetch;
+  globalThis.fetch = (_url, init) => new Promise((_resolve, reject) => {
+    init?.signal?.addEventListener("abort", () => reject(init.signal.reason), { once: true });
+  });
+  const started = Date.now();
+  try {
+    await assert.rejects(() => authFetch("https://example.invalid/auth/v1/token", {}, 40));
+  } finally {
+    globalThis.fetch = original;
+  }
+  assert.ok(Date.now() - started < 1_000, "зависший запрос должен оборваться по таймауту, а не ждать 20 с");
+});
+
+test("клиенты Auth используют authFetch с таймаутом", async () => {
+  const supabase = await source("../src/lib/supabase.ts");
+  const shared = await source("../src/routes/auth/shared.ts");
+  assert.match(supabase, /global: \{ fetch: authFetch \}/, "createAnonClient (refresh/recover/verifyBearerUser) — с таймаутом");
+  assert.match(shared, /global: \{[\s\S]*?fetch: authFetch/, "clientWithRealIdentity (login/register) — с таймаутом");
 });
 
 test("01-session: во всех трёх ветках (login/register/refresh) апстрим отдаёт 503 AUTH_UPSTREAM", async () => {

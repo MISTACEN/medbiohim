@@ -6,7 +6,7 @@
  * иначе ставится таймаут (по умолчанию 10 с: внешние API, не внутренние).
  */
 export async function fetchWithTimeout(
-  url: string | URL,
+  url: Parameters<typeof fetch>[0],
   init: RequestInit & { timeoutMs?: number } = {},
 ): Promise<Response> {
   const { timeoutMs = 10_000, ...rest } = init;

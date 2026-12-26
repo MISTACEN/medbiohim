@@ -2,7 +2,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Env } from "../../env";
 import { isHttpsUrl, requireEnv } from "../../env.ts";
 import { ok, requestId } from "../../lib/response.ts";
-import { createAnonClient } from "../../lib/supabase.ts";
+import { authFetch, createAnonClient } from "../../lib/supabase.ts";
 export const MAX_BODY = 16 * 1024;
 
 /**
@@ -45,6 +45,7 @@ export function clientWithRealIdentity(c: { req: { header: (n: string) => string
   return createClient(url, anon, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: {
+      fetch: authFetch,
       headers: {
         "user-agent": userAgent,
         "x-forwarded-for": ip,
