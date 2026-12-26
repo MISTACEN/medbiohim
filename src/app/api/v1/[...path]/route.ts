@@ -63,6 +63,18 @@ async function isCanonicalAdminRequest(req: NextRequest): Promise<boolean> {
   }
 }
 
+/**
+ * REL-001: единый request id на весь путь браузер → Vercel-прокси → Worker.
+ * Входящий x-request-id принимаем только безопасного вида (1..64 символов
+ * [A-Za-z0-9._-]), иначе генерируем свой — иначе клиент мог бы прислать
+ * мусор/огромную строку, и он попал бы в логи воркера и заголовок ответа.
+ */
+function proxyRequestId(req: NextRequest): string {
+  const incoming = (req.headers.get("x-request-id") || "").trim();
+  if (/^[A-Za-z0-9._-]{1,64}$/.test(incoming)) return incoming;
+  return crypto.randomUUID().replace(/-/g, "").slice(0, 16);
+}
+
 async function withTransportDiagnostics(req: NextRequest, response: Response, source: string): Promise<Response> {
   const headers = new Headers(response.headers);
   headers.set("x-mbh-api-source", source);
@@ -110,6 +122,9 @@ async function proxy(req: NextRequest, pathParts: string[]) {
   let bodyBuffer: ArrayBuffer | null = null;
   if (!["GET", "HEAD"].includes(req.method.toUpperCase())) bodyBuffer = await req.arrayBuffer();
   const init = requestInit(req, bodyBuffer, 45000);
+  // REL-001: один id на запрос — уходит в Worker и возвращается в ошибке 502.
+  const rid = proxyRequestId(req);
+  (init.headers as Headers).set("x-request-id", rid);
 
   let upstream: Response | null = null;
   let source = "cloudflare";
@@ -127,8 +142,8 @@ async function proxy(req: NextRequest, pathParts: string[]) {
     const failed = NextResponse.json({
       ok: false,
       error: { code: "UPSTREAM", message: "Cloudflare API недоступен" },
-      requestId: "proxy",
-    }, { status: 502 });
+      requestId: rid,
+    }, { status: 502, headers: { "x-request-id": rid } });
     return withTransportDiagnostics(req, failed, source);
   }
 
@@ -154,6 +169,9 @@ async function proxy(req: NextRequest, pathParts: string[]) {
   // Ответы API персональные (сессия, ДЗ, тесты, админ-данные), поэтому общий
   // кеш запрещён: без явного заголовка Vercel отдавал public, max-age=0,
   // и 401/личные данные могли переиспользоваться промежуточными кешами.
+  // REL-001: если upstream не вернул x-request-id, клиент всё равно получает
+  // тот же id, что ушёл в Worker — по нему можно связать ответ и логи.
+  out.headers.set("x-request-id", out.headers.get("x-request-id") || rid);
   out.headers.set("cache-control", "private, no-store");
   out.headers.set("vary", "Authorization, Cookie");
   out.headers.set("x-medbiohim-proxy", "cloudflare-only");

@@ -18,6 +18,21 @@ test("Cloudflare API proxy returns a clear upstream failure without legacy fallb
   assert.match(route, /source = "cloudflare-unavailable"/);
 });
 
+test("REL-001: прокси передаёт единый x-request-id в Worker и в ошибку 502", () => {
+  // Входящий id принимается только безопасного вида, иначе генерируется свой.
+  assert.match(route, /function proxyRequestId\(req: NextRequest\): string/);
+  assert.match(route, /\[A-Za-z0-9\._-\]\{1,64\}/);
+  assert.match(route, /crypto\.randomUUID\(\)\.replace\(\/-\/g, ""\)\.slice\(0, 16\)/);
+  // Один id уходит в Worker (init.headers) и возвращается в 502 (тело + заголовок).
+  assert.match(route, /const rid = proxyRequestId\(req\);/);
+  assert.match(route, /\(init\.headers as Headers\)\.set\("x-request-id", rid\)/);
+  assert.doesNotMatch(route, /requestId: "proxy"/, "502 больше не отдаёт статичный requestId \"proxy\"");
+  assert.match(route, /requestId: rid,/);
+  assert.match(route, /headers: \{ "x-request-id": rid \}/);
+  // Успешный ответ тоже несёт x-request-id, даже если upstream его не прислал.
+  assert.match(route, /out\.headers\.set\("x-request-id", out\.headers\.get\("x-request-id"\) \|\| rid\)/);
+});
+
 test("Cloudflare proxy preserves caller request context and uses a bounded timeout", () => {
   // Худший случай воркера — 16 с на внешних провайдеров + 10 + 8 + 6 с на три
   // прохода Workers AI (этапы закреплены в workers/api/test/ai-provider-budget).
