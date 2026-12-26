@@ -6337,8 +6337,8 @@
       "title": "Не ждать /auth/me для данных страниц: при наличии cookie-маркера слать запросы сразу (401 → экран гостя); subject-loaders.ts:79 authLoading-гейт, useStudySession, AuthProvider",
       "kind": "perf",
       "priority": "P1",
-      "status": "BACKLOG",
-      "owner": "субагент (волна 59), додекабрь*",
+      "status": "IN_PROGRESS",
+      "owner": "ребёнок wave60-N (додекабрябезлимит2, deleg_ad09e6f3)",
       "files": [
         "src/components/subjects/subject-loaders.ts",
         "src/components/subjects/useSubjectPage.ts",
@@ -6355,8 +6355,8 @@
       "title": "module-access.ts EffectiveAccess кэш 60 с (Upstash, ключ userId) + сброс при выдаче грантов; локальная проверка JWT по JWKS вместо сетевого auth.getUser на каждый запрос — требует аккуратности с отзывом токена/грантов",
       "kind": "perf",
       "priority": "P1",
-      "status": "BACKLOG",
-      "owner": "владелец/координатор (security-sensitive)",
+      "status": "IN_PROGRESS",
+      "owner": "ребёнок wave60-M (додекабрябезлимит, deleg_ad09e6f3)",
       "files": [
         "workers/api/src/lib/module-access.ts",
         "workers/api/src/middleware/auth.ts",

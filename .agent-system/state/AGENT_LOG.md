@@ -296,3 +296,5 @@
 + 26.12 ~19:45 RTZ: W58-PROXY-STREAM → DONE (61e34798, волна 59-L, додекабрябезлимит2): Next-прокси стримит upstream.body (без arrayBuffer; кроме перепаковки trainings-JSON; content-length/encoding не копируются); Cache-Control upstream пробрасывается только для публичного GET content-changelog, остальные ответы — private, no-store + vary. Тесты route.test.ts 5/5, api-failover + auth-cookies + architecture-fitness 21/21, tsc 0, eslint 0. Волна 59 закрыта (K dabc5ddd, L 61e34798).
 
 + 26.12 ~20:00 RTZ: W58-PROXY-STREAM подтверждён на проде: /api/v1/content-changelog?weeks=4 → 200 cache-control public, max-age=60 (448 мс); subjects-catalog без сессии → 401 private, no-store. CI 61e34798: code checks — флак bank-false-error.test.tsx (локально 5/5), перезапуск; Deploy Frontend ещё шёл, но прод-прокси уже новый.
+
++ 26.12 ~20:10 RTZ: волна 60 запущена (deleg_ad09e6f3): M — W58-MODULEGATE-CACHE (Upstash-кэш EffectiveAccess 30 с с версией-инвалидатором, только resolved:true, bump в access.ts), N — W58-AUTH-GATE-NOAUTHWAIT (данные страниц не ждут /auth/me при cookie-маркере: loadSubjectCore, ProgressPage enabled).
