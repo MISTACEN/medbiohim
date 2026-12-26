@@ -176,6 +176,13 @@
       "status": "baseline",
       "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
     },
+    "/admin/mnemonics": {
+      "page": "src/app/admin/mnemonics/page.tsx",
+      "auth": "admin",
+      "maxRequests": 9,
+      "status": "contract",
+      "note": "У-788: очередь мнемоник от ИИ (teacher/mnemonics); группа endpoints.teacher + 7 api-функций панели"
+    },
     "/admin/moderation": {
       "page": "src/app/admin/moderation/page.tsx",
       "auth": "admin",
@@ -711,9 +718,9 @@
     "/schedule": {
       "page": "src/app/schedule/page.tsx",
       "auth": "user",
-      "maxRequests": 27,
+      "maxRequests": 29,
       "status": "baseline",
-      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658)"
+      "note": "baseline: зафиксировано при внедрении контрактов (У-655/У-658); 29 — У-783 PreClassPackSection в панели занятия (контент-модуль: темы + практика по теме, запросы только при due, панель открывается по клику)"
     },
     "/search": {
       "page": "src/app/search/page.tsx",

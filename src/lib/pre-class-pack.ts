@@ -131,3 +131,39 @@ export function buildPreClassPack({
   }
   return { due, picks, title };
 }
+
+/** Минимальная длина слова из темы занятия, по которому ищем совпадение. */
+function topicTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .split(/[^a-zа-я0-9]+/i)
+    .filter((word) => word.length >= 4);
+}
+
+/**
+ * Подбирает справочную тему предмета под неделю плана: в ответе lesson-plan
+ * нет topic_id, поэтому сверяем слова лекции/практики/названия с названиями тем.
+ * Возвращает id темы с наибольшим числом совпадающих значимых слов (≥1 слово).
+ */
+export function matchLessonTopic(
+  lesson: { lecture?: string | null; practice?: string | null; title?: string | null } | null | undefined,
+  topics: ReadonlyArray<{ id: string; title: string }>,
+): string | null {
+  if (!lesson) return null;
+  const source = topicTokens([lesson.lecture, lesson.practice, lesson.title].filter(Boolean).join(" "));
+  if (!source.length) return null;
+  let bestId: string | null = null;
+  let bestScore = 0;
+  for (const topic of topics ?? []) {
+    const id = String(topic?.id || "").trim();
+    if (!id) continue;
+    const titleTokens = topicTokens(String(topic.title || ""));
+    const score = titleTokens.filter((word) => source.includes(word)).length;
+    if (score > bestScore) {
+      bestScore = score;
+      bestId = id;
+    }
+  }
+  return bestScore >= 1 ? bestId : null;
+}

@@ -199,6 +199,7 @@ export function useTeacherWorkspace() {
     tests: String(assignments.length),
     create: "",
     publications: "",
+    mnemonics: "",
   };
 
   return {

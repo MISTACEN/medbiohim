@@ -70,6 +70,7 @@ export const ADMIN_SECTIONS: NavSection[] = [
       { href: "/tests", label: "Банк вопросов", icon: Library, short: "Банк", desc: "Публичный банк вопросов с ответами." },
       { href: "/admin/questions", label: "Экзаменационные билеты", icon: Ticket, short: "Билеты", desc: "Билеты и экзаменационные вопросы." },
       { href: "/admin/answers", label: "Типы ответа", icon: ListChecks, short: "Типы ответа", desc: "Короткий (строка цифр) и развёрнутый (эталон по шагам) ответы в банке вопросов." },
+      { href: "/admin/mnemonics", label: "Мнемоники ИИ", icon: ListChecks, short: "Мнемоники", desc: "Одобрение или отклонение мнемоник, предложенных ИИ, до публикации в контент." },
       { href: "/admin/lectures", label: "AI-лекции", icon: BookOpen, short: "Лекции", desc: "Редактор лекций, формулы, медиа и публикация." },
       { href: "/admin/attestations", label: "Аттестации", icon: ClipboardList, desc: "Аттестации и коллоквиумы." },
     ],
