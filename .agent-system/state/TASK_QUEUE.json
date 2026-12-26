@@ -5841,7 +5841,46 @@
       ],
       "source": "wave53 26.12 pack-374 (bulk)",
       "attempts": 0,
-      "notes": "Бриф: cache/scratch/delegation/wave53/pack-374.md || pack-374 4a684aee: fixed: ai-chat.js +OPENROUTER_BILLING_STUDENT_MESSAGE «ИИ-помощник временно недоступен — попробуйте позже» в throw 402 AI_BILLING; reason /ai/providers = OPENROUTER_BILLING_REASON; интеграционный ai-chat.test.js 21/21; ai-usage+ai-chat-quota-ref 18/18. Хвост: ai-chat.js:825/934 known.reason (503 AI_PROVIDER_UNAVAILABLE) → pack-375"
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-374.md || pack-374 4a684aee: fixed: ai-chat.js +OPENROUTER_BILLING_STUDENT_MESSAGE «ИИ-помощник временно недоступен — попробуйте позже» в throw 402 AI_BILLING; reason /ai/providers = OPENROUTER_BILLING_REASON; интеграционный ai-chat.test.js 21/21; ai-usage+ai-chat-quota-ref 18/18. Хвост: ai-chat.js:825/934 known.reason (503 AI_PROVIDER_UNAVAILABLE) → pack-375 || хвост 503 known.reason закрыт f5f170a5 (pack-375)"
+    },
+    {
+      "id": "AI-PROVIDER-UNAVAILABLE-TEXT",
+      "title": "503 AI_PROVIDER_UNAVAILABLE (ai-chat.js:825,934) отдавал студенту админский known.reason («пополните баланс… 402») — нейтральный текст, reason остаётся в /ai/providers",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "DONE",
+      "owner": "координатор (pack-375)",
+      "files": [
+        "integrations/cloudflare-api/src/ai-chat.js",
+        "integrations/cloudflare-api/test/ai-chat.test.js"
+      ],
+      "contract": "",
+      "checks": [
+        "integrations ai-chat.test.js: 22/22",
+        "workers ai-usage+ai-chat-quota-ref: 18/18",
+        "tsc 0"
+      ],
+      "source": "wave53 26.12 pack-375 (добор, сам)",
+      "attempts": 0,
+      "notes": "f5f170a5: +STUDENT_PROVIDER_UNAVAILABLE_MESSAGE «Выбранный ИИ-провайдер временно недоступен»; оба места 503; known.reason только в getAiProviderStatus.reason. Первый заход на or2-flint упал: openrouter2 free-models-per-day 429 — сделано координатором."
+    },
+    {
+      "id": "AI-NEEDS-CHECK-F16-F18",
+      "title": "Документ решений владельцу по NEEDS-CHECK F16/F17/F18 (study-срез в system, ключ из тела /check-answer, duration_ms от клиента)",
+      "kind": "docs",
+      "priority": "P3",
+      "status": "DONE",
+      "owner": "субагент (spare/zromoonmathai) + проверка координатора",
+      "files": [
+        "docs/AI-SCENARIOS-OWNER-NEEDS-CHECK-2026-12-26.md"
+      ],
+      "contract": "",
+      "checks": [
+        "99 строк; варианты A/B/C + рекомендация + вопрос владельцу по каждому; цитаты file:line"
+      ],
+      "source": "wave53 26.12 (docs)",
+      "attempts": 0,
+      "notes": "Ждёт ответа владельца (F16/F17/F18); код не менялся."
     }
   ]
 }
