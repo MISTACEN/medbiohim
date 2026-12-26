@@ -75,12 +75,18 @@ export async function generate(
  */
 
 /** F14: ответ фолбэка Workers AI — usage (если модель его прислала) кладём в metadata. */
-function workersAiProviderResult(result: WorkersAiResult): ProviderResult {
+/** F13: при непустых фото в фолбэке — `images_dropped: true`, фото теряются молча. */
+function workersAiProviderResult(result: WorkersAiResult, images?: string[]): ProviderResult {
+  const hasUsage = Boolean(result.usage && typeof result.usage === "object");
+  const dropped = Boolean(images?.length);
+  const metadata = hasUsage || dropped
+    ? { ...(hasUsage ? { usage: result.usage } : {}), ...(dropped ? { images_dropped: true } : {}) }
+    : undefined;
   return {
     text: result.content,
     provider: result.provider,
     model: result.model,
-    metadata: result.usage && typeof result.usage === "object" ? { usage: result.usage } : undefined,
+    metadata,
   };
 }
 
@@ -104,7 +110,7 @@ export async function generateWithFallback(
       workersAiComplete(env, input, { temperature, maxTokens, timeoutMs });
     try {
       const result = await attempt(messages, 900, 10000);
-      return workersAiProviderResult(result);
+      return workersAiProviderResult(result, images);
     } catch (retryError) {
       const code = retryError instanceof WorkersAiError ? retryError.code : "NOT_AVAILABLE";
       if (code !== "TIMEOUT" && code !== "NOT_AVAILABLE") throw retryError;
@@ -115,11 +121,11 @@ export async function generateWithFallback(
         const result = await workersAiComplete(env, compact, {
           temperature, maxTokens: 400, timeoutMs: 8000, model: FAST_WORKERS_AI_MODEL,
         });
-        return workersAiProviderResult(result);
+        return workersAiProviderResult(result, images);
       } catch (fastError) {
         console.error("[ai:workers-ai-retry2]", fastError instanceof Error ? fastError.message : String(fastError));
         const result = await attempt(compact, 300, 6000);
-        return workersAiProviderResult(result);
+        return workersAiProviderResult(result, images);
       }
     }
   }

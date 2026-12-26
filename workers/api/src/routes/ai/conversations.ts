@@ -247,6 +247,7 @@ ai.post("/conversations/:id/messages", requireAuth, async (c) => {
     { role: "user", content },
   ];
 
+  let imagesDropped = false;
   let generated: ProviderResult;
   try {
     // BYOM: конфиг пользователя подставляется, когда выбран «custom» или
@@ -295,6 +296,8 @@ ai.post("/conversations/:id/messages", requireAuth, async (c) => {
       validImages,
       requestExecutionContext(c),
     );
+    // F13: фолбэк Workers AI отвечал без фото — честно помечаем потерю.
+    imagesDropped = Boolean((generated.metadata as any)?.images_dropped);
     // Модель не поставила сносок — гарантируем их сами (см. lib/ai-citations.ts).
     generated = { ...generated, text: formatAnswer(generated.text, rag.citations) };
     // Успешный ответ подтверждает модель: добавляем её в живой список
@@ -350,6 +353,7 @@ ai.post("/conversations/:id/messages", requireAuth, async (c) => {
         mode: "api",
         answer_mode: mode,
         ...(rag.citations.length ? { sources: rag.citations } : {}),
+        ...(imagesDropped ? { images_dropped: true } : {}),
       },
     })
     .select("id,role,content,provider,model,metadata,created_at")
@@ -386,6 +390,7 @@ ai.post("/conversations/:id/messages", requireAuth, async (c) => {
     conversation: { ...conversation, title, model: generated.model },
     user_message: userMessage,
     assistant_message: assistantMessage,
+    ...(imagesDropped ? { images_dropped: true } : {}),
   }, rid));
 });
 
