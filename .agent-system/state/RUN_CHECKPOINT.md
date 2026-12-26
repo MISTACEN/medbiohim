@@ -126,6 +126,12 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - ⚠️ `routes/admin/overview.ts`, `ai/chat.ts`, `tickets.ts` сейчас правит wave64-F (перенос импортов) → SEC-002 код-фиксы отдельной волной после F.
 - **Очередь:** DONE 401, BLOCKED 13, IN_PROGRESS 3 (SEC-002 — ждёт код; SEC-007; У-614/wave64 F/G/H).
 
+### У-614 · wave64-G закрыт (`e785c915`, 27.12 ~01:40 RTZ) — backend/ и legacy CI удалены (тесты оставлены по политике Foreman)
+- Удалено: `backend/` 117 файлов (109 php; src, config/routes, scripts, database, public, доки) — **кроме `backend/tests/*.php` (6)**: Foreman блокирует `test-deleted`/`test-moved`, поэтому PHP-тесты оставлены на своих местах (CI job `backend` удалён); `backend/data` 16 json → `docs/archive/legacy-php-backend-data/` (R100); `backend.env.example`, неактивный FTP `deploy/deploy-backend.yml` удалены.
+- CI: `code-check.yml` — убраны job `backend`, PHP duplicate-route, шаг тестов `integrations/cloudflare-api`; `deploy-cloudflare-shadow.yml` удалён; `optional-integrations-check.yml` — без cloudflare-api; `package-archives.yml` — без backend. `scripts/predeploy-audit.mjs` — без требований backend/PHP; `test/settings-honesty.test.mjs` §SA5 → канонический `workers/api/src/routes/settings/shared.ts`.
+- Проверки G: `node scripts/predeploy-audit.mjs` → PASS (FAIL 0, WARN 0), YAML-парс ок, settings-honesty + architecture-fitness 9/9.
+- Осталось (F/H в работе): `tools/content/inventory_content.mjs:19,79` ещё упоминает `backend/data`; `predeploy-audit` проверяет существование `integrations/cloudflare-api`; `deploy/*.md`/доки — позже.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
