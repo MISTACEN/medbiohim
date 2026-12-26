@@ -1,14 +1,15 @@
 import type { Env } from "../../../env";
-import { ok } from "../../../lib/response";
-import { withAiCall } from "../../../lib/ai-usage";
-import type { AiUsageContext } from "../../../lib/ai-usage";
-import { WorkersAiError, workersAiComplete, workersAiConfigured } from "../../../lib/workers-ai";
+import { ok } from "../../../lib/response.ts";
+import { withAiCall } from "../../../lib/ai-usage.ts";
+import type { AiUsageContext } from "../../../lib/ai-usage.ts";
+import { WorkersAiError, workersAiComplete, workersAiConfigured } from "../../../lib/workers-ai.ts";
+import type { WorkersAiResult } from "../../../lib/workers-ai.ts";
 // Shared JavaScript AI provider implementation bundled by Wrangler.
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
 import { generateAiCompletion } from "../../../../../../integrations/cloudflare-api/src/ai-chat.js";
-import { getRedis } from "../../../lib/redis";
-import { compactForWorkersAi, FAST_WORKERS_AI_MODEL } from "./text";
-import type { ChatMessage, ProviderResult } from "./text";
+import { getRedis } from "../../../lib/redis.ts";
+import { compactForWorkersAi, FAST_WORKERS_AI_MODEL } from "./text.ts";
+import type { ChatMessage, ProviderResult } from "./text.ts";
 
 /**
  * Провайдеры, которые можно СОХРАНИТЬ в ai_conversations.provider: после
@@ -73,6 +74,16 @@ export async function generate(
  * меньшим лимитом токенов укладывается в бюджет прокси и обычно проходит.
  */
 
+/** F14: ответ фолбэка Workers AI — usage (если модель его прислала) кладём в metadata. */
+function workersAiProviderResult(result: WorkersAiResult): ProviderResult {
+  return {
+    text: result.content,
+    provider: result.provider,
+    model: result.model,
+    metadata: result.usage && typeof result.usage === "object" ? { usage: result.usage } : undefined,
+  };
+}
+
 export async function generateWithFallback(
   env: Env,
   messages: ChatMessage[],
@@ -93,7 +104,7 @@ export async function generateWithFallback(
       workersAiComplete(env, input, { temperature, maxTokens, timeoutMs });
     try {
       const result = await attempt(messages, 900, 10000);
-      return { text: result.content, provider: result.provider, model: result.model };
+      return workersAiProviderResult(result);
     } catch (retryError) {
       const code = retryError instanceof WorkersAiError ? retryError.code : "NOT_AVAILABLE";
       if (code !== "TIMEOUT" && code !== "NOT_AVAILABLE") throw retryError;
@@ -104,11 +115,11 @@ export async function generateWithFallback(
         const result = await workersAiComplete(env, compact, {
           temperature, maxTokens: 400, timeoutMs: 8000, model: FAST_WORKERS_AI_MODEL,
         });
-        return { text: result.content, provider: result.provider, model: result.model };
+        return workersAiProviderResult(result);
       } catch (fastError) {
         console.error("[ai:workers-ai-retry2]", fastError instanceof Error ? fastError.message : String(fastError));
         const result = await attempt(compact, 300, 6000);
-        return { text: result.content, provider: result.provider, model: result.model };
+        return workersAiProviderResult(result);
       }
     }
   }
@@ -123,6 +134,21 @@ export async function generateWithFallback(
  * Ответ тьютора с записью в журнал ИИ: одна строка на ответ, включая все
  * фолбэки между провайдерами (итоговый provider/model и суммарная задержка).
  */
+export { requestExecutionContext } from "./exec-context.ts";
+
+/**
+ * F6: проба провайдера для честного /providers — не должна терять промис и не
+ * должна ронять ответ: в Worker ждём через waitUntil (жизнь после ответа),
+ * без ctx — обычный fire-and-forget с подавлением ошибки.
+ */
+function scheduleProviderProbe(env: Env, ctx: ExecutionContext | undefined, provider: string, ok: boolean, detail: string): void {
+  const probe = recordProviderProbe(env, provider, ok, detail).catch(() => {});
+  if (ctx && typeof ctx.waitUntil === "function") {
+    try { ctx.waitUntil(probe); return; } catch { /* вне контекста запроса — падаем в void */ }
+  }
+  void probe;
+}
+
 export function trackedGeneration(
   env: Env,
   messages: ChatMessage[],
@@ -133,6 +159,7 @@ export function trackedGeneration(
   model?: string,
   unhealthy?: string[],
   images?: string[],
+  ctx?: ExecutionContext,
 ): Promise<ProviderResult> {
   return withAiCall(env, usage, () =>
     generateWithFallback(env, messages, requested, temperature, (attempt) => {
@@ -141,7 +168,7 @@ export function trackedGeneration(
       // отказ живёт в Redis 10 минут и убирает провайдера из выбора /tutor.
       const id = String(attempt?.id || "");
       if (id && id !== "custom") {
-        void recordProviderProbe(env, id, attempt?.outcome === "ok", `${attempt?.outcome || "error"} ${attempt?.status || ""}`.trim());
+        scheduleProviderProbe(env, ctx, id, attempt?.outcome === "ok", `${attempt?.outcome || "error"} ${attempt?.status || ""}`.trim());
       }
     }, userOverride, model, unhealthy, images));
 }

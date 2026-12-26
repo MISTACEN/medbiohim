@@ -19,6 +19,7 @@ import { generateAiCompletion } from "../../../../../integrations/cloudflare-api
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { MODE_TEMPERATURE, normalizeChatMode, parseOralVerdict, parseAnswerCheck, trackedGeneration, systemPrompt, buildLectureContext, selectAnswerImages } from "./helpers";
+import { requestExecutionContext } from "./helpers/exec-context.ts";
 import { attachCitation } from "../../lib/answer-citation";
 import { withSafetyNote } from "../../lib/medical-safety";
 import { loadCheckDecision } from "../../lib/agent-passport";
@@ -123,7 +124,7 @@ ai.post("/chat", requireAuth, async (c) => {
       subjectSlug,
       requestId: rid,
       metadata: { mode, context_scope: payload.context_scope ?? null },
-    }, userOverride ?? undefined);
+    }, userOverride ?? undefined, undefined, undefined, undefined, requestExecutionContext(c));
     // Явно запрошенный провайдер мог отказать: клиент должен видеть, что ответ
     // пришёл от другого, а не считать, что Mistral/GigaChat работает.
     const requested = String(payload.provider || "").trim().toLowerCase();
@@ -218,7 +219,7 @@ ai.post("/oral-evaluate", requireAuth, async (c) => {
       feature: "oral_exam",
       userId: user.id,
       requestId: rid,
-    });
+    }, undefined, undefined, undefined, undefined, requestExecutionContext(c));
     const parsed = parseOralVerdict(result.text);
     if (!parsed) {
       const { body, status } = fail("AI_MALFORMED", "Экзаменатор вернул ответ не в том формате — попробуйте ещё раз", 502, rid);
@@ -356,7 +357,7 @@ ai.post("/check-answer", requireAuth, async (c) => {
       feature: "tutor_chat",
       userId: user.id,
       requestId: rid,
-    });
+    }, undefined, undefined, undefined, undefined, requestExecutionContext(c));
     const parsed = parseAnswerCheck(result.text);
     if (!parsed) {
       const { body, status } = fail("AI_MALFORMED", "Арбитр вернул ответ не в том формате", 502, rid);

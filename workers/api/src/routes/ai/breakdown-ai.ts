@@ -23,7 +23,8 @@ export async function generateBreakdown(
   env: Env,
   messages: ChatMessage[],
   usage: AiUsageContext,
+  ctx?: ExecutionContext,
 ): Promise<GeneratedBreakdown> {
-  const result = await trackedGeneration(env, messages, "auto", BREAKDOWN_TEMPERATURE, usage);
+  const result = await trackedGeneration(env, messages, "auto", BREAKDOWN_TEMPERATURE, usage, undefined, undefined, undefined, undefined, ctx);
   return { text: String(result.text ?? ""), provider: String(result.provider ?? ""), model: String(result.model ?? "") };
 }

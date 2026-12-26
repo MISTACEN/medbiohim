@@ -16,6 +16,7 @@ import { generateAiCompletion } from "../../../../../integrations/cloudflare-api
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { decodeBase64Url, decodeBase64Text, transcribeAudio, extractImageText, trackedGeneration, MODEL_MESSAGE_MAX_CHARS } from "./helpers";
+import { requestExecutionContext } from "./helpers/exec-context.ts";
 import type { ChatMessage } from "./helpers";
 
 /**
@@ -186,7 +187,7 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
       userId: user.id,
       requestId: rid,
       metadata: { source_kind: sourceKind, source_chars: sourceChars, used_chars: usedChars, truncated },
-    });
+    }, undefined, undefined, undefined, undefined, requestExecutionContext(c));
     return c.json(ok({
       notes_markdown: result.text,
       source_chars: sourceChars,

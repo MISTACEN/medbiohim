@@ -9,10 +9,19 @@ import type { Env } from "../env";
 
 export type WorkersAiMessage = { role: "system" | "user" | "assistant"; content: string };
 
+/** usage Workers AI (приходит не для всех моделей — тогда поля нет). */
+export type WorkersAiUsage = {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+  [key: string]: unknown;
+};
+
 export type WorkersAiResult = {
   content: string;
   model: string;
   provider: "cloudflare";
+  usage?: WorkersAiUsage;
 };
 
 export const DEFAULT_WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8";
@@ -104,9 +113,17 @@ export async function workersAiComplete(
       ? response.response
       : "";
   if (!content.trim()) throw new WorkersAiError("EMPTY_RESPONSE", "Workers AI returned empty content");
+  // F14: часть моделей Workers AI возвращает usage (prompt/completion/total
+  // tokens) — раньше он терялся вместе с ответом фолбэка. Кладём, только если
+  // провайдер его реально прислал (иначе поля нет — не выдумываем нули).
+  const usage = response && typeof response === "object"
+    && response.usage && typeof response.usage === "object"
+    ? response.usage as WorkersAiUsage
+    : undefined;
   return {
     content: content.trim(),
     model: typeof response?.model === "string" ? response.model : model,
     provider: "cloudflare",
+    ...(usage ? { usage } : {}),
   };
 }

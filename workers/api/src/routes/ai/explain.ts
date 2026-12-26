@@ -27,6 +27,7 @@ import { withSafetyNote } from "../../lib/medical-safety";
 import { rateLimit } from "../../lib/redis";
 import { aiDailyQuota, aiQuotaMessage, logAiCall, logAiQuotaRejection } from "../../lib/ai-usage";
 import { trackedGeneration } from "./helpers";
+import { requestExecutionContext } from "./helpers/exec-context.ts";
 import { resolveActionDecision } from "../../lib/agent-passport";
 import {
   explainCacheKey,
@@ -187,6 +188,11 @@ ai.post("/explain", requireAuth, async (c) => {
       "auto",
       0.25,
       { route: "POST /ai/explain", feature: "explain", userId: user.id, subjectSlug: null, requestId: rid, metadata: { question_id: questionId } },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      requestExecutionContext(c),
     );
     text = String(result.text || "").trim();
   } catch (e) {

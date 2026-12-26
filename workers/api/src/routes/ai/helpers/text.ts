@@ -1,6 +1,6 @@
 
 
-import { SAFETY_PROMPT_RULE } from "../../../lib/medical-safety";
+import { SAFETY_PROMPT_RULE } from "../../../lib/medical-safety.ts";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 

@@ -20,6 +20,7 @@ import { resolveProviderModel } from "../../../../../integrations/cloudflare-api
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { MODE_TEMPERATURE, normalizeChatMode, trackedGeneration, normalizeConversationProvider, systemPrompt, buildLectureContext, readProviderProbes } from "./helpers";
+import { requestExecutionContext } from "./helpers/exec-context.ts";
 import type { ChatMessage, ProviderResult, LectureCitation } from "./helpers";
 
 /**
@@ -292,6 +293,7 @@ ai.post("/conversations/:id/messages", requireAuth, async (c) => {
       requestedModel ?? undefined,
       unhealthy,
       validImages,
+      requestExecutionContext(c),
     );
     // Модель не поставила сносок — гарантируем их сами (см. lib/ai-citations.ts).
     generated = { ...generated, text: formatAnswer(generated.text, rag.citations) };

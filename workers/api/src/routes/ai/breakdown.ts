@@ -42,6 +42,7 @@ import {
 } from "../../lib/question-breakdown";
 import { accessibleSubjectIds } from "../tests/shared";
 import { generateBreakdown } from "./breakdown-ai";
+import { requestExecutionContext } from "./helpers/exec-context.ts";
 // Shared JavaScript normalizer bundled by Wrangler (same one the tests routes use).
 import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
 
@@ -334,7 +335,7 @@ ai.post("/breakdown", requireAuth, async (c) => {
       subjectSlug: subject?.slug ?? null,
       requestId: rid,
       metadata: { question_id: questionId, cached: false, schema_version: BREAKDOWN_SCHEMA_VERSION },
-    });
+    }, requestExecutionContext(c));
     const record = breakdownPayload({
       questionId,
       subjectSlug: subject?.slug ?? null,
