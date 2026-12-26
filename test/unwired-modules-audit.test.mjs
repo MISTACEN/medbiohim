@@ -4,11 +4,15 @@
  * 1) Алгоритм достижимости проверяется на временном дереве: страница тянет
  *    компонент статически, тот — динамическим import(), а «сирота» остаётся
  *    в отчёте.
- * 2) Регрессия волны: модули, которые в кампании «99 задач» лежали в main без
- *    подключения, теперь достижимы со страниц — MnemonicQueue (У-788, через
- *    MnemonicReviewPanel на /teacher и /admin/mnemonics), OcclusionEditor
- *    (У-805, через OcclusionStudio на /tools) и PreClassPackCard (У-783, через
- *    PreClassPackSection в панели занятия на /schedule).
+ * 2) Регрессия волн: модули, которые лежали в main без подключения, теперь
+ *    достижимы со страниц — MnemonicQueue (У-788, через MnemonicReviewPanel на
+ *    /teacher и /admin/mnemonics), OcclusionEditor (У-805, через OcclusionStudio
+ *    на /tools) и PreClassPackCard (У-783, через PreClassPackSection в панели
+ *    занятия на /schedule); LibraryPreviewBadge (список «Мои файлы»),
+ *    CurriculumFilters/CurriculumItemCard (CurriculumPlanList в блоке
+ *    «Официальный учебный план» на /study#plan) и TrainerStatsCard (вкладка
+ *    «Тренажёр» на /subjects/[id]).
+ * 3) Мёртвый ProgressSection удалён, его виджет симуляций переехал в ProgressPage.
  */
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -62,18 +66,41 @@ test("аудит находит сироту и не считает подклю
   }
 });
 
-test("У-788/У-805/У-783: подключённые модули достижимы со страниц", async () => {
+test("У-788/У-805/У-783 и волна сирот: подключённые модули достижимы со страниц", async () => {
   const unwired = await auditUnwiredModules();
   const files = unwired.flatMap((item) => item.components.map((name) => ({ name, relative: item.relative })));
   const byName = new Map(files.map((item) => [item.name, item.relative]));
 
-  for (const name of ["MnemonicQueue", "OcclusionEditor", "PreClassPackCard"]) {
+  const wired = [
+    "MnemonicQueue",
+    "OcclusionEditor",
+    "PreClassPackCard",
+    "LibraryPreviewBadge",
+    "CurriculumFilters",
+    "CurriculumItemCard",
+    "TrainerStatsCard",
+  ];
+  for (const name of wired) {
     assert.equal(
       byName.get(name),
       undefined,
       `${name} снова не подключён (${byName.get(name)}) — верните его на страницу или обновите контракт`,
     );
   }
+});
+
+test("мёртвый ProgressSection удалён и не числится в сиротах", async () => {
+  const unwired = await auditUnwiredModules();
+  assert.ok(
+    !unwired.some((item) => item.relative.includes("ProgressSection")),
+    "ProgressSection не должен возвращаться: его виджет симуляций живёт в ProgressPage",
+  );
+  const { existsSync } = await import("node:fs");
+  assert.equal(
+    existsSync(new URL("../src/components/learning/ProgressSection.tsx", import.meta.url)),
+    false,
+    "src/components/learning/ProgressSection.tsx удалён — не восстанавливайте его без подключения к экрану",
+  );
 });
 
 test("отчёт не путает тестовые файлы с подключением", async () => {

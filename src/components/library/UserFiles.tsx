@@ -22,6 +22,7 @@ import {
   type FileBookmark, type UserFile,
 } from "@/lib/libraryFiles";
 import { FilePreview } from "@/shared/file-engine/viewers";
+import { LibraryPreviewBadge } from "./LibraryPreviewBadge";
 
 const SUBJECT_OPTIONS: Array<{ slug: string; label: string }> = [
   { slug: "", label: "Без предмета" },
@@ -482,6 +483,11 @@ export default function UserFiles() {
                         {file.progressPercent ? ` · прочитано ${file.progressPercent}%` : ""}
                         {file.bookmarks.length ? ` · закладок: ${file.bookmarks.length}` : ""}
                       </p>
+                      {/* У-…: до открытия файла видно, откроется ли он внутри сайта,
+                          после конвертации или только скачиванием. */}
+                      <div className="mt-1">
+                        <LibraryPreviewBadge name={file.name} mime={file.mime} size={file.size} />
+                      </div>
                       <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]">
                         <div className="h-full bg-[var(--primary)]" style={{ width: `${file.progressPercent}%` }} />
                       </div>

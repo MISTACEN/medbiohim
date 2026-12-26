@@ -34,6 +34,22 @@ vi.mock("@/lib/content-api", async (importOriginal) => {
   };
 });
 
+// FA6: статистика тренажёра (TrainerStatsCard) подключена во вкладке «Тренажёр».
+vi.mock("@/lib/api", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api")>();
+  return {
+    ...actual,
+    getTrainerStats: async () => ({
+      ok: true,
+      data: {
+        summary: { answered: 5, correct: 4, accuracy: 80, cards: 3 },
+        by_topic: [{ topic: "Эпителий", attempts: 5, correct: 4, accuracy: 80 }],
+        mistakes: [{ card_id: "c-1", topic: "Эпителий" }],
+      },
+    }),
+  };
+});
+
 import { SubjectTrainersHub } from "@/components/trainers/SubjectTrainersHub";
 import { HistologyTrainerFilters } from "@/components/trainers/HistologyTrainerFilters";
 
@@ -146,5 +162,17 @@ describe("«Своя серия»: переключатели количеств
   it("темы — кнопки-переключатели с aria-pressed", () => {
     render(<HistologyTrainerFilters {...filtersProps({ selectedTopics: ["Тема"] })} />);
     expect(screen.getByRole("button", { name: "Тема" })).toHaveAttribute("aria-pressed", "true");
+  });
+});
+
+describe("вкладка «Тренажёр»: личная статистика (FA6)", () => {
+  it("под тренажёром показывает «Моя статистика» и deep-link на повтор ошибок", async () => {
+    render(<SubjectTrainersHub />);
+
+    expect(await screen.findByRole("heading", { name: /Моя статистика/ })).toBeInTheDocument();
+    expect(screen.getByText("точность: 80%")).toBeInTheDocument();
+    expect(screen.getByText("ответов: 5")).toBeInTheDocument();
+    const retry = screen.getByRole("link", { name: /Повторить ошибки/ });
+    expect(retry).toHaveAttribute("href", "/trainers/feed/histology?cards=c-1");
   });
 });

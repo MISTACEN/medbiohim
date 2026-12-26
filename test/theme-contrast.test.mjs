@@ -470,7 +470,6 @@ test("вкладки, селекты и чипы берут цвет от тем
 
 test("подписи графиков красятся --muted, а не 10 px slate-400 (B-200)", async () => {
   const CHART_SURFACES = [
-    "src/components/learning/ProgressSection.tsx",
     "src/components/study/StreakHeatmap.tsx",
     "src/components/study/BadgeCollection.tsx",
   ];
