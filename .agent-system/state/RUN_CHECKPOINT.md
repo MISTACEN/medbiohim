@@ -146,6 +146,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - Косметика: `src/lib/api/client.ts:148` убран мёртвый `spaceweb-fallback`; `src/lib/api/cache.ts:61` комментарий; `src/app/admin/api-logs/page.tsx:4` подписи sourceName без SpaceWeb.
 - Осталось по У-614: **F** (перенос общих модулей + снятие 501-fallback в shadow); `tools/content/inventory_content.mjs:19,79` (ссылки на backend/data); `predeploy-audit` ещё проверяет существование `integrations/cloudflare-api`; ADR 0004/доки.
 
+### У-614 закрыт: wave64-F (`0a45c622`) + У-614 DONE (27.12 ~02:40 RTZ)
+- **F (0a45c622):** 10 модулей shadow перенесены в `workers/api/src/lib/legacy-ports/` (`ai-chat.js`, `question-format.js`+`.d.ts`, `calculators.js`, `planner.js`, `open-answer.js`, `supabase-auth.js`, `b2-download.js`, `knowledge/cns.js`, `knowledge/cns-knowledge.json`); ~69 файлов импортов/ссылок обновлено (workers/api src/routes/lib/types/tests/vitest, root `test/`, `tools/` ops/content/ai/physiology/subject-tests, `src/lib/question-types`, комментарии). Shadow 501-fallback снят: `workers/api/src/index.ts` (middleware `MEDBIOHIM_UPSTREAM.fetch` + catch-all → **501** `ROUTE_NOT_IMPLEMENTED`), `env.ts` (поле), `wrangler.toml` (оба service binding), `contracts.test.js`/`qa06-profile-route.test.js` переписаны, README/DEPLOYMENT/UNIFIED_API_MERGE обновлены.
+- **Проверки F на интегрированном дереве:** worker `tsc` 0; `npm test` **1782/1782**; `wrangler deploy --dry-run` exit 0; root `tsc` 0; fitness+controller **9/9**.
+- **Дозакрыто:** `tools/content/inventory_content.mjs` — `RAW_ROOTS` и классификация → `docs/archive/legacy-php-backend-data`; `scripts/predeploy-audit.mjs` — legacy shadow-check (падал на перенесённых импортах) заменён на «canonical Worker без `MEDBIOHIM_UPSTREAM`/`medbiohim-api-shadow` + `ROUTE_NOT_IMPLEMENTED`»; **`node scripts/predeploy-audit.mjs` → PASS (FAIL 0, WARN 0, DEPLOY STATUS: PASS)**; **ADR 0004** `docs/architecture/adr/0004-legacy-php-decommission.md` + строка в `README`.
+- **У-614 → DONE.** Остаток владельцу: отключить Workers Builds `medbiohim-api-shadow` в Cloudflare dashboard; отозвать SpaceWeb/FTP-доступы. `integrations/cloudflare-api/**` (shadow-код+тесты) — архив (Foreman не даёт удалять/переносить тесты).
+- **Очередь:** DONE **403**, BLOCKED 13, IN_PROGRESS **2** (`MEDOS-SEC-002` — ждёт код-фиксов; `MEDOS-RLS-HELPER-GRANTS`).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

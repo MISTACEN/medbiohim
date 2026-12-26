@@ -16,7 +16,7 @@ const OUT_JSON = path.resolve(REPO, outArg ? outArg.slice(6) : "docs/CONTENT-INV
 const OUT_MD = OUT_JSON.replace(/\.json$/i, ".md");
 
 const RUNTIME_ROOTS = ["seeds/content", "src/data"];
-const RAW_ROOTS = ["backend/data", "data"];
+const RAW_ROOTS = ["data", "docs/archive/legacy-php-backend-data"];
 
 function walk(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -76,8 +76,8 @@ function classify(rel) {
   if (rel.startsWith("seeds/content/")) {
     return { category: "runtime", target: "supabase-storage", note: "Медиа и вложения" };
   }
-  if (rel.startsWith("backend/data/")) {
-    return { category: "legacy-source", target: "archive-only", note: "Legacy JSON, не рабочий источник" };
+  if (rel.startsWith("docs/archive/legacy-php-backend-data/")) {
+    return { category: "legacy-source", target: "archive-only", note: "Legacy JSON (бывший backend/data), не рабочий источник" };
   }
   if (rel.startsWith("data/")) {
     return { category: "raw-source", target: "archive-only", note: "Сырой исходник/рабочие материалы" };

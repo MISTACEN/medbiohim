@@ -233,38 +233,22 @@ if (existsSync(proxyPathForHeaders)) {
   }
 }
 
-const cloudflareWorkerRoot = join(root, "integrations/cloudflare-api");
-const cloudflareWorkerEntry = join(cloudflareWorkerRoot, "src/index.js");
-if (existsSync(cloudflareWorkerEntry)) {
-  const workerSource = await readFile(cloudflareWorkerEntry, "utf8");
-  const importPattern = /^import\s+.+?\s+from\s+["'](\.[^"']+)["'];?\s*$/gm;
-  const missingWorkerImports = [];
-  for (const match of workerSource.matchAll(importPattern)) {
-    const specifier = match[1];
-    const candidates = [specifier, specifier + ".js", join(specifier, "index.js")];
-    if (!candidates.some((candidate) => existsSync(join(cloudflareWorkerRoot, "src", candidate)))) {
-      missingWorkerImports.push(specifier);
-    }
-  }
-  if (missingWorkerImports.length) {
-    fail("Cloudflare Worker imports missing from source bundle: " + missingWorkerImports.join(", "));
+// Legacy shadow Worker (integrations/cloudflare-api) выведен из эксплуатации по ADR 0004:
+// общие модули перенесены в workers/api/src/lib/legacy-ports, 501-fallback снят. Проверяем,
+// что канонический Worker не тянет shadow-биндинг и отдаёт 501 для нереализованных маршрутов;
+// каталог integrations/cloudflare-api остаётся архивом и в проверках деплоя не участвует.
+const canonicalWorkerEntry = join(root, "workers/api/src/index.ts");
+if (existsSync(canonicalWorkerEntry)) {
+  const canonicalSource = await readFile(canonicalWorkerEntry, "utf8");
+  if (canonicalSource.includes("MEDBIOHIM_UPSTREAM") || canonicalSource.includes("medbiohim-api-shadow")) {
+    fail("canonical Worker still references legacy shadow Worker (ADR 0004)");
+  } else if (!canonicalSource.includes("ROUTE_NOT_IMPLEMENTED")) {
+    fail("canonical Worker is missing the 501 ROUTE_NOT_IMPLEMENTED catch-all");
   } else {
-    pass("Cloudflare Worker entry imports resolve to checked-in source modules");
-  }
-  const workerPackage = join(cloudflareWorkerRoot, "package.json");
-  const workerTests = join(cloudflareWorkerRoot, "test/index.test.js");
-  if (existsSync(workerPackage) && existsSync(workerTests)) {
-    const packageText = await readFile(workerPackage, "utf8");
-    if (packageText.includes('"test"') && packageText.includes('node --test')) {
-      pass("Cloudflare Worker has a Node test command and router tests");
-    } else {
-      fail("Cloudflare Worker package is missing its node test command");
-    }
-  } else {
-    fail("Cloudflare Worker package or router test entry is missing");
+    pass("canonical Worker has no legacy shadow fallback and keeps 501 catch-all (ADR 0004)");
   }
 } else {
-  fail("Cloudflare Worker entry module is missing");
+  fail("canonical Worker entry module is missing");
 }
 
 const homeworkPage = join(root, "src/app/homework/page.tsx");
