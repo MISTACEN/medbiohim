@@ -142,7 +142,7 @@ export function GroupLibraryUploadForm({
 
   return (
     <form
-      className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+      className="space-y-3 cl-card p-4"
       onSubmit={(event) => void submit(event)}
       aria-labelledby="group-library-upload-title"
       data-testid="group-library-upload-form"

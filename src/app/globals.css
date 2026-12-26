@@ -689,7 +689,8 @@ html[data-theme="aero-glass"] {
   color-scheme: light;
 }
 html[data-theme="aero-glass"] .card,
-html[data-theme="aero-glass"] .hero-banner {
+html[data-theme="aero-glass"] .hero-banner,
+html[data-theme="aero-glass"] :is(.cl-card, .cl-panel, .cl-sunk) {
   backdrop-filter: blur(22px) saturate(145%);
   -webkit-backdrop-filter: blur(22px) saturate(145%);
 }
@@ -1582,8 +1583,8 @@ html.dark .hover\:text-slate-500:hover { color: var(--muted); }
 /* ── Clinical clarity (wave54): слой главной ───────────────────────────────
    Спокойные нейтральные поверхности, одна шкала радиусов (16 — карточка,
    12 — контроль), явные состояния. Производные токены считаются от переменных
-   темы, поэтому работают во всех шести темах; значения существующих токенов
-   не меняются. */
+   темы: перечисленные шесть тем задают их явно, aero-glass наследует через
+   :root; значения существующих токенов не меняются. */
 :root,
 html[data-theme="classic-light"],
 html[data-theme="classic-dark"],

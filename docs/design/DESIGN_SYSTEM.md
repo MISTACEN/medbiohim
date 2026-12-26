@@ -1,8 +1,11 @@
 # Дизайн-система MEDBIOHIM
 
 Сгенерировано 2026-12-18 из `src/app/globals.css` (разбор токенов, 7 тем, 139 страниц
-в `src/app`). Это источник для UI-агентов: токены и правила, а не вкусовые рекомендации.
-Если `globals.css` изменился — файл надо перегенерировать, а не править руками.
+в `src/app`). Актуализировано 2026-12-26: 143 страницы `src/app/**/page.tsx`, 63
+уникальных токена (57/55/55/55/55/55/36 по темам), добавлен §4 — слой `.cl-*` и
+производные токены волны 54. Это источник для UI-агентов: токены и правила, а не
+вкусовые рекомендации. Если `globals.css` изменился — файл надо перегенерировать,
+а не править руками (генератора пока нет — обновляет агент, подтверждая числа разбором).
 
 ## 1. Темы (7)
 
@@ -10,15 +13,16 @@
 
 | Тема | `--background` | `--card` | `--text` | `--muted` | Токенов |
 |---|---|---|---|---|---:|
-| `classic-light` | #f9fafb | #ffffff | #0f172a | #5f6e83 | 47 |
-| `classic-dark` | #0b1220 | #111827 | #e5e7eb | #9aa9bc | 45 |
-| `midnight` | #0f0a1a | #1a1430 | #ede9fe | #a5b4fc | 45 |
-| `aurora-glass` | #eafaff | rgba(255, 255, 255, 0.74) | #102b4a | #607286 | 45 |
-| `medical-glass` | #eff7ff | rgba(255, 255, 255, 0.83) | #10294a | #617285 | 45 |
-| `crystal-glass` | #f3fbff | rgba(255, 255, 255, 0.9) | #112b49 | #637488 | 45 |
-| `aero-glass` | #eaf7ff | rgba(255,255,255,.78) | #102b4a | #5f7284 | 26 |
+| `classic-light` | #f9fafb | #ffffff | #0f172a | #5f6e83 | 57 |
+| `classic-dark` | #0b1220 | #111827 | #e5e7eb | #9aa9bc | 55 |
+| `midnight` | #0f0a1a | #1a1430 | #ede9fe | #a5b4fc | 55 |
+| `aurora-glass` | #eafaff | rgba(255, 255, 255, 0.74) | #102b4a | #607286 | 55 |
+| `medical-glass` | #eff7ff | rgba(255, 255, 255, 0.83) | #10294a | #617285 | 55 |
+| `crystal-glass` | #f3fbff | rgba(255, 255, 255, 0.9) | #112b49 | #637488 | 55 |
+| `aero-glass` | #eaf7ff | rgba(255,255,255,.78) | #102b4a | #5f7284 | 36 |
 
-`aero-glass` — экспериментальная (26 токенов, часть берёт наследованием).
+`aero-glass` — экспериментальная (36 токенов, часть берёт наследованием из `:root`).
+Счётчики — 2026-12-26, разбор блоков `globals.css`; всего 63 уникальных токена.
 
 ## 2. Токены: classic-light / classic-dark
 
@@ -111,7 +115,36 @@
     `INLINE_COLOR_BASELINE` для hex/rgb в `style={{…}}`: новый файл в список не попадёт —
     сначала токены (`--status-*-bg/fg`, `--primary-soft`, `--surface*`).
 
-## 4. Где смотреть дальше
+## 4. Clinical clarity — слой `.cl-*` и производные токены (волна 54+)
+
+Определены в `src/app/globals.css` (`@layer components`, с ~1602). Начало переноса на
+разделы — волна 60: `/library` (`src/components/library/**`, `src/app/library/page.tsx`).
+Остальной сайт ещё на старых утилитах — переносить по разделам, не глобально.
+
+| Класс | Что это | Геометрия |
+|---|---|---|
+| `.cl-card` | поверхность-карточка: `--card`, граница `--hairline` | радиус 1rem (16) |
+| `.cl-panel` | акцентная панель: `--surface-raised`, граница `--primary-line` | 1rem |
+| `.cl-sunk` | утопленный блок: `--surface-sunk`, граница `--hairline` | 0.75rem (12) |
+| `.cl-btn` + `.cl-btn-primary`, `.cl-btn-secondary`, `.cl-btn-quiet` | действие | min-height 44px, 12px |
+| `.cl-link` | текстовая ссылка-действие (тап 44px, `--on-primary-soft`) | — |
+| `.cl-eyebrow` | метка-надзаголовок блока (строчная, `--muted`, 12px/600) | — |
+
+Производные токены (`:root` + 6 тем явно; `aero-glass` наследует через `:root`):
+
+| Токен | Значение |
+|---|---|
+| `--hairline` / `--hairline-strong` | `--text` 12% / 24% |
+| `--surface-sunk` / `--surface-raised` | `--background` 60% + `--card` / `--card` 88% + `--primary-soft` |
+| `--track` | `--text` 12% |
+| `--primary-line` | `--primary` 38% |
+
+Стеклянные темы: `aurora-glass`, `medical-glass`, `crystal-glass` и `aero-glass` дают
+`.cl-card/.cl-panel/.cl-sunk` `backdrop-filter` (у `aero-glass` — свой набор 691–695).
+Тест: `test/clinical-clarity.test.mjs` (классы определены, aero-blur, `/library` без
+сырой палитры и на `.cl-card`, документ знает `.cl-*` и `--hairline`).
+
+## 5. Где смотреть дальше
 
 - Общие компоненты: `docs/architecture/SHARED-COMPONENT-REGISTRY.md`, `docs/architecture/registry/components.json`.
 - Макеты: `docs/design/STITCH-SCREENS.md` + `stitch-*.png`.

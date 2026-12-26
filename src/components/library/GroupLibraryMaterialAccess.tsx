@@ -28,7 +28,7 @@ export function GroupLibraryMaterialAccess({
     <section
       data-testid="group-library-access"
       aria-label="Права на материал библиотеки группы"
-      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4"
+      className="cl-card p-4"
     >
       <h3 className="text-sm font-semibold text-[var(--text)]">Ваши права на материал</h3>
       <p className="mt-1 text-xs text-[var(--muted)]" data-testid="group-library-access-note">

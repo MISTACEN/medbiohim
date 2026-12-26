@@ -54,7 +54,7 @@ export function GroupLibraryMaterialCard({
 
   return (
     <article
-      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3"
+      className="cl-card p-3"
       data-testid={`group-library-material-${material.id}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">

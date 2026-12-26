@@ -104,7 +104,7 @@ function Reader({
   };
 
   return (
-    <section className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4">
+    <section className="cl-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="truncate text-sm font-semibold">{file.name}</h3>
@@ -134,7 +134,7 @@ function Reader({
         </div>
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-xl border border-[var(--border)] bg-slate-50">
+      <div className="mt-3 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-sunk)]">
         {loading ? (
           <div className="flex h-40 items-center justify-center gap-2 text-sm text-[var(--muted)]">
             <Loader2 className="h-4 w-4 animate-spin" /> Открываю файл
@@ -224,7 +224,7 @@ function Reader({
                     type="button"
                     onClick={() => onPatch({ bookmarks: file.bookmarks.filter((item) => item.id !== bookmark.id) })}
                     aria-label={`Удалить закладку ${bookmark.label}`}
-                    className="text-[var(--muted)] hover:text-red-500"
+                    className="text-[var(--muted)] hover:text-[var(--status-critical-fg)]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -350,7 +350,7 @@ export default function UserFiles() {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:grid-cols-2">
+      <div className="grid gap-3 cl-card p-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label htmlFor="library-file" className="block text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
             Загрузить файл
@@ -410,7 +410,7 @@ export default function UserFiles() {
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p role="alert" className="rounded-xl border border-[var(--status-critical-fg)] bg-[var(--status-critical-bg)] px-3 py-2 text-sm text-[var(--status-critical-fg)]">{error}</p>
       ) : null}
       {notice ? (
         <p className="rounded-xl border border-[var(--border)] bg-[var(--primary-soft)] px-3 py-2 text-sm">{notice}</p>
@@ -461,7 +461,7 @@ export default function UserFiles() {
           ) : (
             <ul className="space-y-2">
               {visible.map((file) => (
-                <li key={file.id} className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
+                <li key={file.id} className="cl-card p-3">
                   <div className="flex flex-wrap items-start gap-2">
                     {isImage(file.mime) ? (
                       <ImageIcon className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]" />
@@ -498,7 +498,7 @@ export default function UserFiles() {
                         type="button"
                         onClick={() => handleRemove(file)}
                         aria-label={`Убрать ${file.name} из библиотеки`}
-                        className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-red-300 hover:text-red-600"
+                        className="rounded-xl border border-[var(--border)] p-1.5 text-[var(--muted)] hover:border-[var(--status-critical-fg)] hover:text-[var(--status-critical-fg)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
