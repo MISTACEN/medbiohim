@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   AiChatApiError,
   GEMINI_DEFAULT_MODEL,
   PROVIDER_MODELS,
+  STUDENT_PROVIDER_UNAVAILABLE_MESSAGE,
   createAiConversation,
   deleteAiConversation,
   getAiConversation,
@@ -581,4 +583,50 @@ test("OpenRouter 402 помечает провайдера недоступны�
   // Провайдер не ставится в цепочку: следующая попытка уже не идёт в OpenRouter.
   assert.equal(getAiProviderStatus(env402).providers.openrouter.configured, true);
   resetOpenRouterBillingBlock();
+});
+
+/**
+ * pack-375: 503 AI_PROVIDER_UNAVAILABLE для выбранного недоступного провайдера
+ * не должен пересказывать студенту админский reason (напр. «пополните баланс»).
+ */
+test("503 AI_PROVIDER_UNAVAILABLE: студенту нейтральный текст, reason провайдера остаётся в диагностике", async () => {
+  resetOpenRouterBillingBlock();
+  const env402 = { OPENROUTER_API_KEY: "test-only-openrouter-key", OPENROUTER_MODEL: "openai/gpt-4o-mini" };
+  // 402 помечает OpenRouter недоступным на час — дальше запросы к нему режутся до сети.
+  await assert.rejects(
+    generateAiCompletion(
+      env402,
+      [{ role: "user", content: "вопрос" }],
+      "openrouter",
+      async () => response({ error: { message: "Insufficient credits" } }, 402),
+    ),
+    (error) => error instanceof AiChatApiError && error.code === "AI_BILLING",
+  );
+  let calls = 0;
+  await assert.rejects(
+    generateAiCompletion(
+      env402,
+      [{ role: "user", content: "вопрос" }],
+      "openrouter",
+      async () => { calls += 1; return response({ choices: [{ message: { content: "не должно вызываться" } }] }, 200); },
+    ),
+    (error) => error instanceof AiChatApiError
+      && error.status === 503
+      && error.code === "AI_PROVIDER_UNAVAILABLE"
+      && error.message === STUDENT_PROVIDER_UNAVAILABLE_MESSAGE
+      && !/пополните/i.test(error.message)
+      && !/баланс/i.test(error.message)
+      && !/402/.test(error.message)
+      && !/OpenRouter/i.test(error.message),
+  );
+  assert.equal(calls, 0, "заблокированный провайдер не должен вызываться");
+  const status = getAiProviderStatus(env402);
+  assert.match(status.providers.openrouter.reason, /402/);
+  assert.match(status.providers.openrouter.reason, /нет средств/);
+  resetOpenRouterBillingBlock();
+
+  // Оба места выдачи 503 (generateAiCompletion и sendAiMessage) больше не шлют known.reason студенту.
+  const source = await readFile(new URL("../src/ai-chat.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /AI_PROVIDER_UNAVAILABLE",\s*known\.reason/);
+  assert.match(source, /AI_PROVIDER_UNAVAILABLE",\s*STUDENT_PROVIDER_UNAVAILABLE_MESSAGE/);
 });

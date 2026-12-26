@@ -35,6 +35,8 @@ let openrouterBillingBlockedUntil = 0;
 export const OPENROUTER_BILLING_REASON = "OpenRouter: на аккаунте нет средств (HTTP 402) — пополните баланс или выберите другого провайдера";
 /** Нейтральный текст для студента: без имени провайдера, HTTP-кода и «пополните баланс». */
 export const OPENROUTER_BILLING_STUDENT_MESSAGE = "ИИ-помощник временно недоступен — попробуйте позже";
+/** 503 AI_PROVIDER_UNAVAILABLE: студенту — нейтрально; админская причина остаётся в /ai/providers (reason). */
+export const STUDENT_PROVIDER_UNAVAILABLE_MESSAGE = "Выбранный ИИ-провайдер временно недоступен";
 
 function markOpenRouterBillingFailure() {
   openrouterBillingBlockedUntil = Date.now() + OPENROUTER_BILLING_BLOCK_MS;
@@ -822,7 +824,7 @@ export async function generateAiCompletion(env = {}, messages = [], preferredPro
     const preferred = String(preferredProvider || "auto").trim().toLowerCase();
     const known = status.providers?.[preferred];
     if (preferred !== "auto" && known && !known.available) {
-      throw new AiChatApiError(503, "AI_PROVIDER_UNAVAILABLE", known.reason || "Выбранный ИИ-провайдер не настроен");
+      throw new AiChatApiError(503, "AI_PROVIDER_UNAVAILABLE", STUDENT_PROVIDER_UNAVAILABLE_MESSAGE);
     }
     throw new AiChatApiError(503, "AI_NOT_CONFIGURED", "Не настроен доступный ИИ-провайдер");
   }
@@ -931,7 +933,7 @@ export async function sendAiMessage(request, env, userId, conversationId, input 
     const chosen = String(requestedProvider).toLowerCase();
     const known = status.providers[chosen];
     if (known && !known.available) {
-      throw new AiChatApiError(503, "AI_PROVIDER_UNAVAILABLE", known.reason || "Выбранный ИИ-провайдер не настроен");
+      throw new AiChatApiError(503, "AI_PROVIDER_UNAVAILABLE", STUDENT_PROVIDER_UNAVAILABLE_MESSAGE);
     }
     throw new AiChatApiError(503, "AI_NOT_CONFIGURED", "Не настроен доступный ИИ-провайдер");
   }
