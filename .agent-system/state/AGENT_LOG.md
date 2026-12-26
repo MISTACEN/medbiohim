@@ -344,3 +344,5 @@
 + 27.12 ~05:00 RTZ: MEDOS-DATA-001-LEDGER DONE. Применены 3 pending (api_error_log+prune harden, subjects_one_active_per_slug, disputed_question_queue с RLS/select auth.uid/revoke anon); ledger 288→301 (+13 строк); найдено 10 applied-но-не-в-ledger; 2 pending оставлены (labs views, old grants). Guard scripts/migration-ledger-guard.mjs + manifest + CI step + тест 2/2; offline/remote ok. Queue DONE 406 / BLOCKED 13 / IN_PROGRESS 0.
 
 + 27.12: DATA-001 CI fix 25f01cad — guard хэширует канонический LF (+manifest пересобран), ai-disputed.test.js ждёт (select auth.uid()); CI на 25f01cad зелёный (code checks, Deploy API, smoke, Package).
+
++ 27.12: OMH round-end DATA-001: check-migration-ledger.mjs → обёртка над guard --remote, repair исключает черновики; npm run migrations:guard exit 0, wrapper ok:true ledger 301, syntax ok, eslint 0 errors, guard 2/2; CI на 31bd92eb code checks success + smoke success + Package success.
