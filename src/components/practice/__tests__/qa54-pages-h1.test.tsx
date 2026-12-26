@@ -27,6 +27,9 @@ describe("QA54: h1 на /tools, /practice, /homework", () => {
     // Два sr-only h1 в ветках ожидания/гостя + один видимый в шапке базы.
     expect(view.match(/<h1[\s>]/g)?.length).toBe(3);
     expect(view).toContain("База вопросов</h1>");
+    // wave56: в compact-режиме (/tests?view=questions) у страницы уже есть свой h1,
+    // поэтому оба sr-only h1 не выводятся — иначе в кадре загрузки два h1.
+    expect(view.match(/\{!compact && <h1 className="sr-only">/g)?.length).toBe(2);
   });
 
   it("/homework: ожидание сессии получает h1, у гостя и вошедшего по одному h1", () => {

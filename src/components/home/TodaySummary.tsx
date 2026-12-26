@@ -302,7 +302,7 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
               isNow
                 ? "border-[var(--primary-line)] bg-[var(--primary-soft)]"
                 : "border-[var(--hairline)] bg-[var(--surface-sunk)]"
-            }`;
+            }${isPast && !isNow ? " opacity-75" : ""}`;
 
             const head = (
               <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
