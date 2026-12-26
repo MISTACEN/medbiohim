@@ -71,11 +71,13 @@ TELEGRAM_BOT_VERIFY_INGEST_URL = "https://medbiohim-telegram.ryazansevegor.worke
 # Cloudflare Workers AI — основной сортировщик. GigaChat не обязателен.
 AI_SORT_PROVIDER = "cloudflare"
 CLOUDFLARE_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8"
-# MODULE_GATE_STRICT ("1") — fail-closed режим moduleGate/teacherBlock:
-# недоступность БД/сервис-клиента/неМигрировавший реестр → 503
-# MODULE_GATE_UNAVAILABLE вместо fail-open. По умолчанию не задан (fail-open);
-# при включении задавать секретом Cloudflare (или здесь, по решению владельца),
-# распознаётся только строка "1".
+# SEC-009 (27.12.2026): fail-closed режим moduleGate/teacherBlock ВКЛЮЧЁН в проде.
+# Без флага — fail-open (разрешал всё при ошибке БД/сервис-клиента/реестра).
+# Флаг распознаётся только строкой "1" (module-access.ts isModuleGateStrict).
+# Включено после проверки: app_modules 15/15 open, strict-тесты 33/33,
+# /access/my-modules на проде 200 (service-role клиент настроен),
+# MEDOS-REMEDIATION-PLAN §2 SEC-009; откат — убрать строку и задеплоить.
+MODULE_GATE_STRICT = "1"
 
 # Fallback only for routes still 501 on this Worker. Not a second production API.
 [[services]]
@@ -93,7 +95,7 @@ service = "medbiohim-telegram"
 name = "medbiohim-api"
 workers_dev = false
 minify = true
-vars = { APP_ENV = "production", APP_ORIGIN = "https://medbiohim.vercel.app", MEDIA_BASE_URL = "", CORS_ORIGINS = "https://medbiohim.vercel.app,http://localhost:3000", UPSTASH_BLOB_PUBLIC_BASE_URL = "https://b8a4f9f853fa.blob.upstash.io", TELEGRAM_BOT_VERIFY_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-initdata", TELEGRAM_BOT_VERIFY_WIDGET_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-widget", TELEGRAM_BOT_USERNAME = "MEDBIOCHIM_bot", TELEGRAM_BOT_VERIFY_INGEST_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-ingest", AI_SORT_PROVIDER = "cloudflare", CLOUDFLARE_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8" }
+vars = { APP_ENV = "production", APP_ORIGIN = "https://medbiohim.vercel.app", MEDIA_BASE_URL = "", CORS_ORIGINS = "https://medbiohim.vercel.app,http://localhost:3000", UPSTASH_BLOB_PUBLIC_BASE_URL = "https://b8a4f9f853fa.blob.upstash.io", TELEGRAM_BOT_VERIFY_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-initdata", TELEGRAM_BOT_VERIFY_WIDGET_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-widget", TELEGRAM_BOT_USERNAME = "MEDBIOCHIM_bot", TELEGRAM_BOT_VERIFY_INGEST_URL = "https://medbiohim-telegram.ryazansevegor.workers.dev/api/verify-ingest", AI_SORT_PROVIDER = "cloudflare", CLOUDFLARE_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8", MODULE_GATE_STRICT = "1" }
 
 [env.production.ai]
 binding = "AI"
