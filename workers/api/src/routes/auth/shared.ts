@@ -10,6 +10,10 @@ export const MAX_BODY = 16 * 1024;
  * не «истёк refresh». GoTrue при деградации отвечает 522/503/524, а supabase-js
  * отдаёт это как AuthRetryableFetchError (status 0 или 5xx). Такие ошибки
  * маршруты обязаны показывать как 503 AUTH_UPSTREAM, а не 401/400.
+ *
+ * Копия есть и в lib/supabase.ts (verifyBearerUser): импортировать её отсюда
+ * в lib нельзя (цикл), а тестовые заглушки lib/supabase.ts не обязаны знать о
+ * новом экспорте.
  */
 export function isAuthUpstreamFailure(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;

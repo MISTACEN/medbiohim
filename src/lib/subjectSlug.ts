@@ -48,6 +48,8 @@ export function canonicalSubjectSlug(raw?: string | null): string {
   const s = (raw || "").trim();
   if (!s) return "";
   if (s === "chemistry_organic_physical") return "organic_chemistry";
+  // QA54-SUBJ-CHEMISTRY-404: старый короткий slug «chemistry» — тот же предмет.
+  if (s === "chemistry") return "organic_chemistry";
   if (s === "histology_cytology") return "histology";
   return s;
 }

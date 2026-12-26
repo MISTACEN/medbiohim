@@ -10,6 +10,20 @@ import { fetchWithTimeout } from "./fetch-with-timeout.ts";
  */
 export const AUTH_FETCH_TIMEOUT_MS = 8_000;
 
+/**
+ * Supabase Auth недоступен (5xx, 522, сеть, таймаут) — это не «истёк токен» и
+ * не «неверный пароль». GoTrue при деградации отвечает 522/503/524, а
+ * supabase-js отдаёт это как AuthRetryableFetchError (status 0 или 5xx).
+ */
+export function isAuthUpstreamFailure(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const e = error as { status?: unknown; name?: unknown };
+  const status = Number(e.status);
+  if (Number.isFinite(status) && status >= 500) return true;
+  if (e.status === 0) return true;
+  return String(e.name || "") === "AuthRetryableFetchError";
+}
+
 /** fetch для клиентов с Auth: обрывает зависший запрос к Supabase по таймауту. */
 export function authFetch(
   input: Parameters<typeof fetch>[0],
@@ -80,6 +94,15 @@ export async function verifyBearerUser(
 
   const client = createAnonClient(env);
   const { data, error } = await client.auth.getUser(accessToken);
-  if (error || !data.user) return null;
+  if (error) {
+    // QA54-SESSION-EXPIRY: сбой/деградация GoTrue (522, сеть, таймаут) не
+    // должен превращаться в 401 и «сессия истекла» — иначе клиент уходит в
+    // refresh, который при лежащем Auth тоже не проходит, и пользователь
+    // выглядит разлогиненным. Пробрасываем вверх → middleware отдаёт 503
+    // AUTH_UPSTREAM (временный сбой), сессия на клиенте сохраняется.
+    if (isAuthUpstreamFailure(error)) throw new Error("AUTH_UPSTREAM");
+    return null;
+  }
+  if (!data.user) return null;
   return { user: data.user, accessToken };
 }

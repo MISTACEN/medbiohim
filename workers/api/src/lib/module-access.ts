@@ -140,7 +140,13 @@ export async function effectiveModuleAccess(
     const allowed = new Set<string>(["*"]);
     return { allowed, granted: new Set<string>(), denied: new Set<string>(), resolved: false, modules: [] };
   }
-  const registry = await loadModuleRegistry(service);
+  // QA54-SLOW-API: реестр, группы и личные гранты не зависят друг от друга —
+  // читаем их одним раундом; групповые гранты уже зависят от списка групп.
+  const [registry, ownGroupIds, userGrants] = await Promise.all([
+    loadModuleRegistry(service),
+    userGroupIds(service, userId),
+    userModuleGrants(service, userId),
+  ]);
   if (registry.missing) {
     return {
       allowed: new Set<string>(["*"]),
@@ -150,11 +156,8 @@ export async function effectiveModuleAccess(
       modules: [],
     };
   }
-  const groupIds = [...new Set([...(await userGroupIds(service, userId)), ...extraGroupIds])];
-  const [userGrants, groupGrants] = await Promise.all([
-    userModuleGrants(service, userId),
-    groupModuleGrants(service, groupIds),
-  ]);
+  const groupIds = [...new Set([...ownGroupIds, ...extraGroupIds])];
+  const groupGrants = await groupModuleGrants(service, groupIds);
   const access = resolveAccess(registry.modules, userGrants, groupGrants);
   return { ...access, modules: registry.modules };
 }

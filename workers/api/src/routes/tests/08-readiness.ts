@@ -33,35 +33,46 @@ export function registerReadinessRoutes(tests: TestsRouter): void {
   const user = c.get("user");
 
   try {
-    const { data: topics, error: topicsError } = await db
-      .from("topics")
-      .select("id,title")
-      .order("order_index", { ascending: true })
-      .limit(MAX_TOPICS);
+    // QA54-PROGRESS-SHELL: три чтения независимы (темы, прогресс пользователя,
+    // подготовка) — идём одним раундом. Раньше последовательные await давали
+    // тройную задержку холодного /progress («Считаю готовность…» на 3 с).
+    const [topicsRes, progressRes, prepRes] = await Promise.all([
+      db
+        .from("topics")
+        .select("id,title")
+        .order("order_index", { ascending: true })
+        .limit(MAX_TOPICS),
+      db
+        .from("user_topic_progress")
+        .select("topic_id,percent")
+        .eq("user_id", user.id),
+      db
+        .from("test_preparation_results")
+        .select("question_id,questions!inner(topic_id)")
+        .eq("user_id", user.id)
+        .not("answered_at", "is", null)
+        .limit(MAX_PREP_ROWS),
+    ]);
+    const { data: topics, error: topicsError } = topicsRes;
     if (topicsError) throw topicsError;
     const topicRows = (topics || []).map((row: any) => ({ id: String(row.id), title: String(row.title || "") }));
     if (!topicRows.length) {
       return c.json(ok({ ...computeReadiness([]), weakest: null, label: verdictLabel("not_ready") }, rid));
     }
 
-    const topicIds = topicRows.map((row) => row.id);
-    const { data: progressRows, error: progressError } = await db
-      .from("user_topic_progress")
-      .select("topic_id,percent")
-      .eq("user_id", user.id)
-      .in("topic_id", topicIds);
+    const topicIds = new Set(topicRows.map((row) => row.id));
+    const { data: progressRows, error: progressError } = progressRes;
     if (progressError) throw progressError;
     const percentByTopic = new Map<string, number>();
-    for (const row of progressRows || []) percentByTopic.set(String((row as any).topic_id), clampPercent((row as any).percent));
+    for (const row of progressRows || []) {
+      const topicId = String((row as any).topic_id);
+      if (!topicIds.has(topicId)) continue;
+      percentByTopic.set(topicId, clampPercent((row as any).percent));
+    }
 
     // Повторение: вопрос темы отвечен больше одного раза. Считаем по разбору
     // ошибок и подготовке — там студент возвращается к теме сам.
-    const { data: prepRows, error: prepError } = await db
-      .from("test_preparation_results")
-      .select("question_id,questions!inner(topic_id)")
-      .eq("user_id", user.id)
-      .not("answered_at", "is", null)
-      .limit(MAX_PREP_ROWS);
+    const { data: prepRows, error: prepError } = prepRes;
     if (prepError) {
       // Без повторений индекс считается по двум составляющим: ноль в третьей
       // честнее, чем 500.

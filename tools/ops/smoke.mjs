@@ -1,4 +1,8 @@
 // Smoke-тест после деплоя: пять запросов, которые должны отвечать ожидаемо.
+// QA54-HEALTH-TIMEOUT: холодный старт Layero/воркера может занять >5 с на
+// первом запросе (замер: health 5014 мс, повторы 0.8–1.4 с). Поэтому таймаут
+// одной попытки по умолчанию 12 с, а оборванный по таймауту запрос один раз
+// повторяется — smoke не должен падать из-за прогрева.
 //
 // Запуск: node tools/ops/smoke.mjs --base=https://medbiohim.vercel.app
 //         SMOKE_BASE=https://… node tools/ops/smoke.mjs
@@ -21,7 +25,8 @@ const arg = (name, fallback) => {
 };
 
 const base = arg("base", process.env.SMOKE_BASE || "http://localhost:3200").replace(/\/$/, "");
-const timeoutMs = Number(arg("timeout", "5000"));
+const timeoutMs = Number(arg("timeout", "12000"));
+const RETRY_DELAY_MS = 250;
 
 const checks = [
   { name: "health", path: "/api/v1/health", expect: [200], why: "воркер жив" },
@@ -31,7 +36,7 @@ const checks = [
   { name: "SRS-фото без входа", path: "/api/v1/srs/admin/images", expect: [401, 403], why: "админский маршрут закрыт" },
 ];
 
-async function check(item) {
+async function attempt(item) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const started = Date.now();
@@ -45,6 +50,16 @@ async function check(item) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function check(item) {
+  const first = await attempt(item);
+  // Повторяем только оборванный по таймауту запрос (холодный старт), не 4xx.
+  if (!first.ok && first.error && /abort/i.test(first.error)) {
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    return { ...(await attempt(item)), retried: true };
+  }
+  return first;
 }
 
 const results = [];

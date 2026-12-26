@@ -16,17 +16,26 @@ export type AuthVariables = {
 export async function requireAuth(c: Context<{ Bindings: Env; Variables: AuthVariables }>, next: Next) {
   const rid = c.req.header("x-request-id") || crypto.randomUUID().slice(0, 16);
   try {
-    const verified = await verifyBearerUser(c.env, c.req.header("Authorization"));
-    if (!verified) {
-      const { body, status } = fail("UNAUTHORIZED", "Требуется авторизация", 401, rid);
-      return c.json(body, status as 401);
+    // QA54-SLOW-API: gatedModule уже выполнил requireAuth, а внутренний
+    // маршрут вызывает его повторно. Без этой проверки каждый запрос делал
+    // два сетевых getUser в Supabase Auth (плюс лишний вызов в /me, /subjects).
+    const existing = c.get("user") as User | undefined;
+    const existingToken = c.get("accessToken") as string | undefined;
+    if (!existing || !existingToken) {
+      const verified = await verifyBearerUser(c.env, c.req.header("Authorization"));
+      if (!verified) {
+        const { body, status } = fail("UNAUTHORIZED", "Требуется авторизация", 401, rid);
+        return c.json(body, status as 401);
+      }
+      c.set("user", verified.user);
+      c.set("accessToken", verified.accessToken);
+      c.set("supabase", createUserClient(c.env, verified.accessToken));
     }
-    c.set("user", verified.user);
-    c.set("accessToken", verified.accessToken);
-    c.set("supabase", createUserClient(c.env, verified.accessToken));
     await next();
   } catch {
-    const { body, status } = fail("AUTH_ERROR", "Ошибка проверки сессии", 503, rid);
+    // Сюда попадает и сбой/таймаут Supabase Auth (QA54-SESSION-EXPIRY):
+    // это временный сбой апстрима, а не истёкшая сессия.
+    const { body, status } = fail("AUTH_UPSTREAM", "Сервис авторизации временно недоступен", 503, rid);
     return c.json(body, status as 503);
   }
 }
@@ -35,12 +44,16 @@ export async function requireAuth(c: Context<{ Bindings: Env; Variables: AuthVar
 export async function requireAdmin(c: Context<{ Bindings: Env; Variables: AuthVariables }>, next: Next) {
   const rid = c.req.header("x-request-id") || crypto.randomUUID().slice(0, 16);
   try {
-    const verified = await verifyBearerUser(c.env, c.req.header("Authorization"));
+    const existing = c.get("user") as User | undefined;
+    const existingToken = c.get("accessToken") as string | undefined;
+    const verified = existing && existingToken
+      ? { user: existing, accessToken: existingToken }
+      : await verifyBearerUser(c.env, c.req.header("Authorization"));
     if (!verified) {
       const { body, status } = fail("UNAUTHORIZED", "Требуется авторизация", 401, rid);
       return c.json(body, status as 401);
     }
-    const supabase = createUserClient(c.env, verified.accessToken);
+    const supabase = (c.get("supabase") as SupabaseClient | undefined) || createUserClient(c.env, verified.accessToken);
     const { data: roleRows, error } = await supabase
       .from("user_roles")
       .select("roles(code)")
@@ -56,7 +69,7 @@ export async function requireAdmin(c: Context<{ Bindings: Env; Variables: AuthVa
     c.set("supabase", supabase);
     await next();
   } catch {
-    const { body, status } = fail("AUTH_ERROR", "Ошибка проверки прав", 503, rid);
+    const { body, status } = fail("AUTH_UPSTREAM", "Сервис авторизации временно недоступен", 503, rid);
     return c.json(body, status as 503);
   }
 }

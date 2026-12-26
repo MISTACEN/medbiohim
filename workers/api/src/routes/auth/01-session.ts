@@ -150,7 +150,13 @@ auth.post("/refresh", async (c) => {
 
 auth.post("/logout", async (c) => {
   const rid = requestId();
-  const verified = await verifyBearerUser(c.env, c.req.header("Authorization"));
+  let verified: Awaited<ReturnType<typeof verifyBearerUser>> = null;
+  try {
+    verified = await verifyBearerUser(c.env, c.req.header("Authorization"));
+  } catch {
+    // Supabase Auth недоступен — куки всё равно очистит вызывающий клиент.
+    verified = null;
+  }
   if (!verified) {
     return c.json(ok({ logged_out: true }, rid));
   }

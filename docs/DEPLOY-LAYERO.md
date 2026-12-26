@@ -28,9 +28,14 @@ Layero ([layero.ru](https://layero.ru)) используется в MEDBIOHIM н
 - origin/proxy конфигурацию API, чтобы Layero не вызывал случайно несуществующий локальный маршрут или старый PHP API;
 - настройки auth redirect/callback, разрешённые для обоих доменов;
 - cookie domain, SameSite, Secure и callback return URL;
+- `MEDBIOHIM_BUILD` — на Layero нет `VERCEL_GIT_COMMIT_SHA`, поэтому без этой build-переменной заголовок `x-medbiohim-build` равен `local` (QA54-LAYERO-HEADERS); задать SHA деплоя, например `MEDBIOHIM_BUILD=<commit>`;
 - публичный fallback/mirror URL не должен принудительно отправлять пользователя с одного обязательного хоста на другой.
 
 Секреты backend задаются только в соответствующем Worker/серверном окружении. Не помещать секреты в `NEXT_PUBLIC_*`.
+
+## Заголовок X-Robots-Tag на Layero (QA54-LAYERO-HEADERS)
+
+Layero отдаёт `x-robots-tag: noindex,nofollow` на все ответы. В коде приложения этого заголовка нет: `next.config.ts` его не выставляет, `src/app/robots.ts` управляет только `/robots.txt` (allow `/`, кроме приватных путей). Значит, заголовок добавляет платформа/настройки Layero. Нужно решение владельца: если зеркало должно индексироваться, включить индексацию в панели Layero; если нет — оставить как есть.
 
 ## OAuth, cookies и сессии
 

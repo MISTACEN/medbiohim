@@ -15,6 +15,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 // отдавал 404, хотя предмет существовал под слагом chemistry_organic_physical.
 const SLUG_ALIASES: Record<string, string> = {
   organic_chemistry: "chemistry_organic_physical",
+  // QA54-SUBJ-CHEMISTRY-404: старый короткий адрес /subjects/chemistry и
+  // /api/v1/subjects/chemistry давали 404 — ведём его к актуальному предмету.
+  chemistry: "chemistry_organic_physical",
   histology: "histology_cytology",
 };
 // Кириллица раньше просто вырезалась, и все русские названия получали слаг
