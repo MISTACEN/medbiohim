@@ -257,8 +257,12 @@ async function loadQuestionExplanation(db: any, questionId: string): Promise<str
   try {
     const { data, error } = await db
       .from("questions")
+      // SEC-002: explanation — sensitive-колонка. Фильтр публикации/архива
+      // остаётся в самом запросе service-клиента, а не только в памяти.
       .select("explanation,is_published,archived_at")
       .eq("id", questionId)
+      .eq("is_published", true)
+      .is("archived_at", null)
       .maybeSingle();
     if (error) {
       console.error("[ai:check:explanation]", error.message || error);
@@ -327,7 +331,11 @@ ai.post("/check-answer", requireAuth, async (c) => {
   // базе по id, а не берём из тела запроса: иначе студент подставит «источник»
   // сам, и цитата будет подтверждать что угодно. Нет пояснения — нет цитаты.
   const questionId = String(payload.question_id || "").trim();
-  const reference = questionId ? await loadQuestionExplanation(c.get("supabase"), questionId) : "";
+  // SEC-002: explanation читается из questions только service-клиентом (с
+  // fallback на user-клиент, если key не настроен).
+  const reference = questionId
+    ? await loadQuestionExplanation(createServiceClient(c.env) ?? c.get("supabase"), questionId)
+    : "";
   const messages: ChatMessage[] = [
     {
       role: "system",

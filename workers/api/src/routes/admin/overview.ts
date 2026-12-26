@@ -87,8 +87,11 @@ async function readAll(
 }
 
   admin.get("/content/validate", requireAuth, async (c) => {
-    const rid = requestId(), db = c.get("supabase");
+    const rid = requestId();
     if (!await gate(c, STRICT_ADMINS)) return;
+    // SEC-002: проверка читает эталон answer из exam_questions; после снятия
+    // колоночных грантов у authenticated нужен service-клиент.
+    const db = createServiceClient(c.env) ?? c.get("supabase");
     try {
       const [tests, questions, links, exam] = await Promise.all([
         readAll(db, "tests", "id,title,is_published,archived_at", "id"),

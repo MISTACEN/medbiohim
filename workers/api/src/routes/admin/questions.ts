@@ -15,11 +15,14 @@ export function registerQuestions(admin: AdminApp) {
 
   // Questions: preserve the legacy exam_questions contract used by the admin editor.
   admin.get("/questions", requireAuth, async (c) => {
-    const rid = requestId(), db = c.get("supabase");
+    const rid = requestId();
     // Банк экзаменационных вопросов — платформенный контент: читают и правят
     // только admin и moderator. Преподаватель работает со СВОИМИ вопросами через
     // /my-questions, чужие через админку ему не открываются (план §10).
     if (!await gate(c, CONTENT_MODERATORS)) return;
+    // SEC-002: select * по exam_questions включает эталон answer; после снятия
+    // колоночных грантов у authenticated читаем служебным клиентом.
+    const db = createServiceClient(c.env) ?? c.get("supabase");
     const subjectSlug = (c.req.query("subject_slug") || "").trim();
     const subject = (c.req.query("subject") || "").trim();
     const kind = (c.req.query("kind") || "ticket").trim();
@@ -38,8 +41,10 @@ export function registerQuestions(admin: AdminApp) {
     } catch (dbError) { console.error("[admin]", dbError); return error(c, rid, 503, "DB_UNAVAILABLE", "Банк вопросов временно недоступен"); }
   });
   admin.post("/questions", requireAuth, async (c) => {
-    const rid = requestId(), db = c.get("supabase"), input = await bodyJson(c);
+    const rid = requestId(), input = await bodyJson(c);
     if (!await gate(c, CONTENT_MODERATORS)) return;
+    // SEC-002: insert + select * по exam_questions читают эталон answer.
+    const db = createServiceClient(c.env) ?? c.get("supabase");
     if (!input || !validText(input.text, 30000) || !validText(input.subject_slug || "general", 100)) return error(c, rid, 422, "VALIDATION_ERROR", "Текст вопроса и предмет обязательны");
     const row = pick({ subject: "Общий", subject_slug: "general", type: "open", kind: "ticket", is_published: true, ...input }, QUESTION_FIELDS);
     try {
@@ -49,8 +54,10 @@ export function registerQuestions(admin: AdminApp) {
     } catch (dbError) { console.error("[admin]", dbError); return error(c, rid, 503, "DB_ERROR", "Не удалось сохранить вопрос"); }
   });
   admin.put("/questions/:id", requireAuth, async (c) => {
-    const rid = requestId(), db = c.get("supabase"), id = (c.req.param("id") ?? ""), input = await bodyJson(c);
+    const rid = requestId(), id = (c.req.param("id") ?? ""), input = await bodyJson(c);
     if (!await gate(c, CONTENT_MODERATORS)) return;
+    // SEC-002: update + select * по exam_questions читают эталон answer.
+    const db = createServiceClient(c.env) ?? c.get("supabase");
     if (!UUID.test(id) && !/^[-a-zA-Z0-9_]{1,100}$/.test(id)) return error(c, rid, 422, "VALIDATION_ERROR", "Некорректный ID вопроса");
     const patch = pick(input, QUESTION_FIELDS);
     if (!Object.keys(patch).length) return error(c, rid, 422, "VALIDATION_ERROR", "Нет полей для обновления");

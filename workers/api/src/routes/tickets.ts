@@ -4,6 +4,7 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { normalizeQuestion, publicOptions } from "../lib/legacy-ports/question-format.js";
 import { publicTicketQuestions } from "./tickets-public";
+import { createServiceClient } from "../lib/supabase";
 
 const tickets = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -100,6 +101,10 @@ tickets.get("/banks", requireAuth, async (c) => {
 tickets.post("/generate", requireAuth, async (c) => {
   const rid = requestId();
   const db = c.get("supabase");
+  // SEC-002: generate читает answer из exam_questions — sensitive-колонка,
+  // после снятия грантов у authenticated нужен service-клиент (fallback на
+  // user-клиент сохраняет прежнее поведение, если ключ не настроен).
+  const questionsDb = createServiceClient(c.env) ?? db;
   let body: any;
   try { body = await c.req.json(); } catch { body = {}; }
   const bankId = String(body?.bank_id || "");
@@ -120,7 +125,7 @@ tickets.post("/generate", requireAuth, async (c) => {
     }
     if (!bank) return ticketError(c, rid, "NOT_FOUND", "Банк билетов не найден", 404);
 
-    const { data, error } = await db.from("exam_questions")
+    const { data, error } = await questionsDb.from("exam_questions")
       .select("id,subject_name,subject_slug,topic,text,answer,type,source,for_ticket,is_published")
       .eq("subject_slug", bank.subject_slug)
       .eq("is_published", true)

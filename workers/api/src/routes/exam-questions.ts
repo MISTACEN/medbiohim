@@ -9,6 +9,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
+import { createServiceClient } from "../lib/supabase";
 
 const examQuestions = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
@@ -38,7 +39,10 @@ function clampOffset(raw: string): number {
 
 examQuestions.get("/", requireAuth, async (c) => {
   const rid = requestId();
-  const db = c.get("supabase");
+  // SEC-002: answer входит в sensitive-колонки exam_questions; после снятия
+  // колоночных грантов у authenticated читаем служебным клиентом (с прежним
+  // fallback на user-клиент, если service-role key не настроен).
+  const db = createServiceClient(c.env) ?? c.get("supabase");
   const subject = String(c.req.query("subject") || "").trim();
   const search = String(c.req.query("q") || "").trim().slice(0, 120);
   const topic = String(c.req.query("topic") || "").trim().slice(0, 200);
@@ -131,7 +135,9 @@ const EXPORT_MAX = 600;
 
 examQuestions.get("/export", requireAuth, async (c) => {
   const rid = requestId();
-  const db = c.get("supabase");
+  // SEC-002: выгрузка читает эталоны answer — только service-клиент (fallback
+  // на user-клиент сохраняет прежнее поведение без ключа).
+  const db = createServiceClient(c.env) ?? c.get("supabase");
   const subject = String(c.req.query("subject") || "").trim();
   if (!subject) {
     const { body, status } = fail("VALIDATION_ERROR", "Укажите предмет", 422, rid);

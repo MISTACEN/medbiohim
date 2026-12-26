@@ -34,22 +34,27 @@ async function client(request, env, fetcher) {
   if (!auth.ok) return auth;
   const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get("authorization") || "")?.[1] || "";
   const key = String(env.SUPABASE_ANON_KEY || "").trim();
+  // SEC-002: sensitive-колонки questions (answer/options/explanation) читаем
+  // служебным ключом, если он настроен; без него — прежний user-клиент.
+  const serviceKey = String(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SERVICE_KEY || env.SUPABASE_SECRET_KEY || "").trim();
   let base;
   try { base = new URL(String(env.SUPABASE_URL || "").trim()); if (base.protocol !== "https:" || !key) throw new Error("config"); }
   catch { return fail(503, "AUTH_NOT_CONFIGURED", "Supabase REST must use HTTPS and an anon key"); }
   async function rows(table, params = {}, init = {}) {
+    const { service: readAsService = false, ...fetchInit } = init;
+    const asService = Boolean(readAsService && serviceKey);
     const u = new URL("/rest/v1/" + table, base);
     for (const [k, v] of Object.entries(params)) u.searchParams.set(k, String(v));
     const r = await fetcher(u.toString(), {
-      ...init, method: init.method || "GET",
-      headers: { apikey: key, authorization: "Bearer " + token, accept: "application/json",
-        ...(init.body ? { "content-type": "application/json", prefer: "return=representation" } : {}),
-        ...(init.headers || {}) },
+      ...fetchInit, method: fetchInit.method || "GET",
+      headers: { apikey: asService ? serviceKey : key, authorization: "Bearer " + (asService ? serviceKey : token), accept: "application/json",
+        ...(fetchInit.body ? { "content-type": "application/json", prefer: "return=representation" } : {}),
+        ...(fetchInit.headers || {}) },
       // Do not follow a REST redirect with the caller's bearer token.
       redirect: "manual", signal: AbortSignal.timeout(7000),
     });
     if (r.status >= 300 && r.status < 400) {
-      const method = init.method || "GET";
+      const method = fetchInit.method || "GET";
       logPresenceRestRedirect(r, u, table, method, base.hostname);
       const error = new Error("Supabase REST redirect blocked");
       error.status = r.status;
@@ -65,7 +70,7 @@ async function client(request, env, fetcher) {
       e.status = r.status;
       e.code = typeof payload?.code === "string" ? payload.code : "REST_ERROR";
       e.table = table;
-      e.method = init.method || "GET";
+      e.method = fetchInit.method || "GET";
       throw e;
     }
     // DELETE/PATCH без Prefer:return=representation приходят с 204 и пустым телом —
@@ -1075,7 +1080,7 @@ export async function fetchAllRowsPaged(fetchPage, pageSize = 1000, maxRows = 20
 
 async function rowsAll(c, table, params = {}, options = {}) {
   return fetchAllRowsPaged(
-    ({ limit, offset }) => c.rows(table, { ...params, limit: String(limit), offset: String(offset) }),
+    ({ limit, offset }) => c.rows(table, { ...params, limit: String(limit), offset: String(offset) }, options.service ? { service: true } : {}),
     options.pageSize,
     options.maxRows,
   );
@@ -1161,7 +1166,7 @@ export async function startSupabasePreparation(request, env, testId, input = {},
           is_published: "eq.true",
           archived_at: "is.null",
           order: "created_at.asc,id.asc",
-        });
+        }, { service: true });
         // Собирательный тест контрольной: body.topics = ["1.1","1.2", …] или id тем.
         // Ключ темы — начало названия ("1.1 · Классификация…"), поэтому ищем по
         // префиксу, а не по точному совпадению: названия тем в банке меняются.
@@ -1241,7 +1246,7 @@ export async function startSupabasePreparation(request, env, testId, input = {},
     }
     // Вопросы читаем чанками по id: у большого банка in.(...) не влезает в URL,
     // а одна страница PostgREST ограничена 1000 строками (db-max-rows).
-    const questions = await rowsByIds(c, "questions", ids, { select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation,created_at,answer_status", is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" });
+    const questions = await rowsByIds(c, "questions", ids, { select: "id,subject_id,module_id,topic_id,type,text,answer,options,explanation,created_at,answer_status", is_published: "eq.true", archived_at: "is.null", order: "created_at.asc,id.asc" }, { service: true });
     const questionById = new Map(questions.map((q) => [String(q.id), q]));
     if (!questionById.size) return fail(422, "NO_QUESTIONS", "В тесте нет доступных опубликованных вопросов");
     const moduleIds = [...new Set(questions.map((q) => String(q.module_id || "")).filter(uuid))];
