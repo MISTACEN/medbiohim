@@ -168,10 +168,13 @@ test("исходник: квота notes_file в не-аудио ветке, а�
   const route = await readFile(new URL("../src/routes/ai/notes.ts", import.meta.url), "utf8");
   assert.match(route, /aiDailyQuota\(c\.env, "notes_file", user\.id\)/);
   assert.match(route, /aiDailyQuota\(c\.env, "notes_audio", user\.id\)/);
-  assert.match(route, /const NOTES_MODEL_MESSAGE_MAX_CHARS = 12_000;/);
-  // Предел в notes.ts обязан совпадать с усечением в providers.ts.
+  // AI-NOTES-LIMIT-CONST: своего литерала 12000 в notes.ts больше нет — предел
+  // берётся из общей константы MODEL_MESSAGE_MAX_CHARS в helpers/providers.ts.
+  assert.match(route, /const NOTES_MODEL_MESSAGE_MAX_CHARS = MODEL_MESSAGE_MAX_CHARS;/);
+  assert.doesNotMatch(route, /const NOTES_MODEL_MESSAGE_MAX_CHARS\s*=\s*12_?000\b/);
   const providers = await readFile(new URL("../src/routes/ai/helpers/providers.ts", import.meta.url), "utf8");
-  assert.match(providers, /\.content\.slice\(0, 12000\)/);
+  assert.match(providers, /export const MODEL_MESSAGE_MAX_CHARS = 12_000;/);
+  assert.match(providers, /content: message\.content\.slice\(0, MODEL_MESSAGE_MAX_CHARS\)/);
 });
 
 test("исчерпанная квота notes_file — 429 AI_DAILY_LIMIT, модель не зовётся", async () => {

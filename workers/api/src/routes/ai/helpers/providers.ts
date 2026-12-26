@@ -25,6 +25,13 @@ export function normalizeConversationProvider(value: unknown): ConversationProvi
   return (CONVERSATION_PROVIDERS as readonly string[]).includes(key) ? key as ConversationProvider : "auto";
 }
 
+/**
+ * Предел текста одного сообщения модели: `generate()` режет `content` каждого
+ * сообщения до этого числа. Экспортируется, чтобы потребители (например,
+ * `routes/ai/notes.ts`) считали тот же предел и честно отдавали усечение.
+ */
+export const MODEL_MESSAGE_MAX_CHARS = 12_000;
+
 export async function generate(
   env: Env,
   messages: ChatMessage[],
@@ -40,7 +47,7 @@ export async function generate(
   const context = [...(system ? [system] : []), ...messages.filter((message) => message.role !== "system").slice(-23)];
   const result = await generateAiCompletion(env, context.map((message) => ({
     role: message.role,
-    content: message.content.slice(0, 12000),
+    content: message.content.slice(0, MODEL_MESSAGE_MAX_CHARS),
   })), requested || "auto", fetch, { temperature,
     ...(onAttempt ? { onAttempt } : {}),
     ...(userOverride ? { userOverride } : {}),

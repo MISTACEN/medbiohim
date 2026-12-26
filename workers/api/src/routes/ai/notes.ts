@@ -15,7 +15,7 @@ import { generateAiCompletion } from "../../../../../integrations/cloudflare-api
 // Корпус «Подготовка к ЦНС» для RAG тьютора (только physiology, вне лекций).
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
-import { decodeBase64Url, decodeBase64Text, transcribeAudio, extractImageText, trackedGeneration } from "./helpers";
+import { decodeBase64Url, decodeBase64Text, transcribeAudio, extractImageText, trackedGeneration, MODEL_MESSAGE_MAX_CHARS } from "./helpers";
 import type { ChatMessage } from "./helpers";
 
 /**
@@ -32,13 +32,12 @@ const NOTES_AUDIO_MAX_BASE64 = 5_600_000;
 /** Аудио-запись превращается в конспект (Groq Whisper) — квота в день. */
 const NOTES_AUDIO_DAILY_LIMIT = 5;
 /**
- * Предел текста одного сообщения модели: `generate()` в `helpers/providers.ts`
- * режет `content` каждого сообщения до 12 000 символов. Раньше файл молча
- * терял всё сверх этого — теперь notes.ts считает тот же предел сам и честно
- * отдаёт `source_chars` / `used_chars` / `truncated`.
- * Значение обязано совпадать с `helpers/providers.ts:43`.
+ * Предел текста одного сообщения модели — общая константа `MODEL_MESSAGE_MAX_CHARS`
+ * из `helpers/providers.ts` (там же, где `generate()` режет `content`). Раньше
+ * файл молча терял всё сверх этого — теперь notes.ts считает тот же предел и
+ * честно отдаёт `source_chars` / `used_chars` / `truncated`.
  */
-const NOTES_MODEL_MESSAGE_MAX_CHARS = 12_000;
+const NOTES_MODEL_MESSAGE_MAX_CHARS = MODEL_MESSAGE_MAX_CHARS;
 
 ai.post("/notes-from-file", requireAuth, async (c) => {
   const rid = requestId();
