@@ -37,7 +37,7 @@ export async function getSubject(id: string, options: RequestInit = {}) { return
 export async function getSubjectPlanProgress(id: string, options: RequestInit = {}) {
   const clean = String(id ?? "").trim();
   if (!clean) return { ok: false as const, error: { code: "VALIDATION_ERROR", message: "subject id required" }, requestId: "client" };
-  return api<any>(endpoints.subjects.planProgress(clean), options);
+  return apiCached<any>(endpoints.subjects.planProgress(clean), options);
 }
 /** Личная отметка по теме: status (pending/in_progress/passed/failed/retake_needed), grade, note, attempts. */
 export async function setTopicProgress(topicId: string, patch: { status?: string; grade?: string | null; note?: string | null; attempts?: number }, options: RequestInit = {}) {

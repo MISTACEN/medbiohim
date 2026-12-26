@@ -173,43 +173,20 @@ export function ProgressPage() {
   const builtAt = source.fetchedAt;
   const loading = source.loading || summaryRequest.loading || masteryRequest.loading;
 
-  if (session.status === "loading") {
-    return (
-      <p className="card flex items-center gap-2 p-6 text-sm text-[var(--muted)]" role="status">
-        <Loader2 className="h-4 w-4 animate-spin" /> Проверяем сессию…
-      </p>
-    );
-  }
-
-  if (!session.signedIn) {
-    return (
-      <div className="card flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-lg font-bold">Прогресс считается по вашей сессии</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">Войдите — и страница покажет точность по предметам и темам.</p>
-        </div>
-        <Link href="/login?next=%2Fprogress" className="btn btn-primary w-fit text-sm">
-          Войти
+  // Шапка статична: h1 «Прогресс» виден сразу, не дожидаясь /auth/me.
+  // Гейт сессии — только блок состояния под шапкой (загрузка / вход).
+  const header = (
+    <header className="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <Link href="/study" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">
+          <ArrowLeft className="h-3.5 w-3.5" /> Учёба
         </Link>
+        <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Прогресс</h1>
+        <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
+          Точность тестов и тренажёра, посещаемость и темы, которые проседают. План дня и отработки — на «Учёбе».
+        </p>
       </div>
-    );
-  }
-
-  return (
-    <div className="space-y-5">
-      {/* У-782: готовность к зачёту стоит первой — это ответ на главный вопрос
-          студента, а точность по темам ниже объясняет, из чего он сложился. */}
-      <ReadinessCard enabled={session.ready} />
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link href="/study" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--muted)] hover:text-[var(--primary)]">
-            <ArrowLeft className="h-3.5 w-3.5" /> Учёба
-          </Link>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight">Прогресс</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[var(--muted)]">
-            Точность тестов и тренажёра, посещаемость и темы, которые проседают. План дня и отработки — на «Учёбе».
-          </p>
-        </div>
+      {session.signedIn ? (
         <div className="flex flex-col items-end gap-1 text-[12px] text-[var(--muted)]">
           <span data-testid="progress-built">собрано в {fmtBuildTime(builtAt)}</span>
           <button
@@ -225,7 +202,32 @@ export function ProgressPage() {
             <RefreshCw className={"h-3 w-3" + (loading ? " animate-spin" : "")} aria-hidden="true" /> обновить
           </button>
         </div>
-      </header>
+      ) : null}
+    </header>
+  );
+
+  return (
+    <div className="space-y-5">
+      {header}
+      {session.status === "loading" ? (
+        <p className="card flex items-center gap-2 p-6 text-sm text-[var(--muted)]" role="status">
+          <Loader2 className="h-4 w-4 animate-spin" /> Проверяем сессию…
+        </p>
+      ) : !session.signedIn ? (
+        <div className="card flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-lg font-bold">Прогресс считается по вашей сессии</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">Войдите — и страница покажет точность по предметам и темам.</p>
+          </div>
+          <Link href="/login?next=%2Fprogress" className="btn btn-primary w-fit text-sm">
+            Войти
+          </Link>
+        </div>
+      ) : (
+        <>
+          {/* У-782: готовность к зачёту стоит первой — это ответ на главный вопрос
+              студента, а точность по темам ниже объясняет, из чего он сложился. */}
+          <ReadinessCard enabled={session.ready} />
 
       {source.error ? <p className="text-sm text-[var(--status-critical-fg)]">{source.error}</p> : null}
 
@@ -399,6 +401,8 @@ export function ProgressPage() {
           </ul>
         </section>
       ) : null}
+        </>
+      )}
     </div>
   );
 }

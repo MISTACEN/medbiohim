@@ -9,6 +9,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const api = vi.hoisted(() => ({ getProgressSummary: vi.fn(), getProgressMastery: vi.fn() }));
+const session = vi.hoisted(() => ({
+  current: {
+    status: "ready",
+    ready: true,
+    signedIn: true,
+    userId: "u1" as string | null,
+    groupId: "g1" as string | null,
+  },
+}));
 
 vi.mock("@/lib/api", () => ({
   getProgressSummary: (...args: unknown[]) => api.getProgressSummary(...args),
@@ -16,7 +25,7 @@ vi.mock("@/lib/api", () => ({
 }));
 
 vi.mock("@/components/study/useStudySession", () => ({
-  useStudySession: () => ({ status: "ready", ready: true, signedIn: true, userId: "u1", groupId: "g1" }),
+  useStudySession: () => session.current,
 }));
 
 vi.mock("@/lib/study/study-data", () => ({
@@ -35,6 +44,7 @@ const ok = (data: unknown) => ({ ok: true as const, data, requestId: "test" });
 
 beforeEach(() => {
   vi.clearAllMocks();
+  session.current = { status: "ready", ready: true, signedIn: true, userId: "u1", groupId: "g1" };
   api.getProgressSummary.mockResolvedValue(
     ok({
       subjects: [
@@ -78,6 +88,28 @@ beforeEach(() => {
 });
 
 describe("/progress: самостоятельная страница", () => {
+  it("пока сессия грузится, h1 «Прогресс» уже на странице и он один", () => {
+    session.current = { status: "loading", ready: false, signedIn: false, userId: null, groupId: null };
+    render(<ProgressRoute />);
+
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Прогресс" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Проверяем сессию");
+    expect(screen.getByRole("link", { name: /Учёба/ })).toHaveAttribute("href", "/study");
+  });
+
+  it("гостю шапка видна, но данные не запрашиваются", () => {
+    session.current = { status: "ready", ready: false, signedIn: false, userId: null, groupId: null };
+    render(<ProgressRoute />);
+
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "Прогресс" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Прогресс считается по вашей сессии" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Войти" })).toHaveAttribute("href", "/login?next=%2Fprogress");
+    expect(api.getProgressSummary).not.toHaveBeenCalled();
+    expect(api.getProgressMastery).not.toHaveBeenCalled();
+  });
+
   it("рендерится без редиректа и показывает предметы", async () => {
     render(<ProgressRoute />);
 

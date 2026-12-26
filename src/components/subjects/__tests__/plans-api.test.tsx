@@ -104,6 +104,29 @@ describe("ChemPlan: план из API /subject-plans/:slug", () => {
     expect(urls.filter((url) => url.includes(STATIC_CONTENT_PREFIX))).toEqual([]);
   });
 
+  it("передаёт курс и семестр в fallback-запрос плана", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).includes("/api/v1/subject-plans/histology")) {
+        return okResponse({
+          plan: {
+            subject: "Гистология",
+            subject_slug: "histology",
+            weeks: [{ week: 1, date: "2099-01-10", lecture: "Эпителий" }],
+          },
+          available: true,
+        });
+      }
+      return errorResponse(404, "NOT_FOUND", "Не найдено");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<ChemPlan subjectSlug="histology" courseNumber={4} semester={7} />);
+
+    expect(await screen.findByText(/Гистология · план кафедры/)).toBeInTheDocument();
+    const urls = urlsOf(fetchMock);
+    expect(urls.some((url) => url.includes("/api/v1/subject-plans/histology?course=4&semester=7"))).toBe(true);
+  });
+
   it("с переданным apiPlan не делает сетевых запросов", async () => {
     const fetchMock = vi.fn(() => Promise.reject(new Error("network down")));
     vi.stubGlobal("fetch", fetchMock);

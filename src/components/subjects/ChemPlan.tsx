@@ -28,10 +28,15 @@ import { getSubjectPlan } from "@/lib/api";
 export default function ChemPlan({
   subjectSlug,
   apiPlan,
+  courseNumber,
+  semester,
 }: {
   subjectSlug?: string;
   /** План из БД (payload site_content через API /subject-plans/:slug). */
   apiPlan?: unknown;
+  /** Курс и семестр — тот же ключ запроса, что у загрузчика страницы предмета. */
+  courseNumber?: number | null;
+  semester?: number | null;
 }) {
   const [plan, setPlan] = useState<NormalizedSubjectPlan | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +61,9 @@ export default function ChemPlan({
         alive = false;
       };
     }
-    getSubjectPlan(subjectSlug)
+    // Курс/семестр — как в subject-loaders: без них ключ apiCached расходится
+    // с ключом загрузчика ядра и план запрашивается дважды.
+    getSubjectPlan(subjectSlug, courseNumber ?? 2, semester ?? 3)
       .then((res: any) => {
         if (!alive) return;
         if (!res?.ok) {
@@ -81,7 +88,7 @@ export default function ChemPlan({
     return () => {
       alive = false;
     };
-  }, [subjectSlug, apiPlan]);
+  }, [subjectSlug, apiPlan, courseNumber, semester]);
 
   if (error) {
     return (
