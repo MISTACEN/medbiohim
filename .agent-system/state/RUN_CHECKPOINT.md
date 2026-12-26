@@ -83,6 +83,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Гейты:** knowledge 34/34; portal-content 11/11; chem-source-coverage + architecture-fitness 11/11; `build_index --check` ок.
 - ⚠️ `data/chemistry/methodichka-2026-12-14.json` (сырьё парсера) не менялся — при повторном парсинге seeds вернутся к печатному ключу.
 
+### W61-KNOWLEDGE-SLUG-ALIAS закрыт (`dd1a9e33`, wave62-W, 26.12 ~00:35 RTZ)
+- `src/lib/knowledge/subjects.ts`: `KNOWLEDGE_SUBJECT_ALIASES` (`математический_анализ` → `matematicheskiy_analiz`) + `canonicalKnowledgeSubject`; реэкспорт `index.ts`.
+- `client.ts`: canonical в `loadShard` / `loadSectionShards` / `loadSubjectShards` (ключ кэша, `manifest.subjects[...]`, `knowledgeShard(...)`); `loadAllShards` не менялся.
+- `workers/api/src/routes/knowledge.ts`: `SUBJECT_ALIASES` + `canonicalSubject` до regex → encoded «математический_анализ» работает (200/404), неизвестный кириллический slug → 422 без запроса.
+- Тесты: `src/lib/knowledge/__tests__/subject-alias.test.ts`; `workers/api/test/knowledge-route.test.js` (+кейсы). Проверки: vitest knowledge 44/44; worker 11/11; root+worker tsc 0; eslint 0; fitness+controller 9/9.
+- **Очередь:** DONE **398**, BLOCKED **13**, IN_PROGRESS **1** (У-614 — вывод legacy PHP/SpaceWeb).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

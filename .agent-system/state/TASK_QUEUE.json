@@ -6493,11 +6493,15 @@
     },
     {
       "id": "W61-KNOWLEDGE-SLUG-ALIAS",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "priority": "P2",
       "title": "Tutor→/knowledge для кириллического slug: маппинг математический_анализ → matematicheskiy_analiz (worker + клиент)",
-      "notes": "26.12 wave61-O выявил: worker /knowledge/:subject regex ^[a-z0-9][a-z0-9_-]{0,63}$ и id-чанков только латиница; знание мат.анализа лежит под ключом matematicheskiy_analiz, а DB slug предмета — математический_анализ (кириллица) → tutor с subject=математический_анализ получает 422/пустые материалы. Нужен алиас slug→ключ в клиенте src/lib/knowledge/* (перед manifest/lookup) и/или worker routes/knowledge.ts (нормализация параметра). Тест: searchKnowledge subject=математический_анализ находит шарды matematicheskiy_analiz.",
-      "checks": []
+      "notes": "26.12 wave61-O выявил: worker /knowledge/:subject regex ^[a-z0-9][a-z0-9_-]{0,63}$ и id-чанков только латиница; знание мат.анализа лежит под ключом matematicheskiy_analiz, а DB slug предмета — математический_анализ (кириллица) → tutor с subject=математический_анализ получает 422/пустые материалы. Нужен алиас slug→ключ в клиенте src/lib/knowledge/* (перед manifest/lookup) и/или worker routes/knowledge.ts (нормализация параметра). Тест: searchKnowledge subject=математический_анализ находит шарды matematicheskiy_analiz. || 26.12 wave62-W dd1a9e33: src/lib/knowledge/subjects.ts (KNOWLEDGE_SUBJECT_ALIASES + canonicalKnowledgeSubject), client.ts canonical в loadShard/loadSectionShards/loadSubjectShards (ключ кэша, manifest, URL), worker routes/knowledge.ts SUBJECT_ALIASES до regex (encoded математический_анализ → matematicheskiy_analiz 200/404; неизвестный кириллический → 422 без запроса). Тесты subject-alias.test.ts + knowledge-route.test.js; vitest knowledge 44/44, worker 11/11, root+worker tsc 0, eslint 0, fitness+controller 9/9.",
+      "checks": [
+        "vitest src/lib/knowledge/__tests__ (4 файла) 44/44",
+        "cd workers/api && node --test test/knowledge-route.test.js → 11/11",
+        "root tsc 0; worker tsc 0; eslint 0; architecture-fitness+controller-budget 9/9"
+      ]
     }
   ]
 }

@@ -314,3 +314,5 @@
 + 26.12 ~23:25 RTZ: wave61-O принят (0122a0ec) — SUBJ-NORMALIZE-STAGE2 DONE: §5B–D код + §5C seeds/knowledge пересобраны; knowledge_shards импортированы (44), math удалены (2); тесты 17/17+8/8, tsc 0, eslint 0, build_index --check. Новый W61-KNOWLEDGE-SLUG-ALIAS (маппинг математический_анализ→matematicheskiy_analiz для /knowledge). Queue DONE 396 / BLOCKED 13 / IN_PROGRESS 3.
 
 + 26.12 ~23:50 RTZ: CHEM-BOOK-NEW-71-FIX DONE (9ad26313) — 7 ответов по химии (Гриньяр, 3-оксобутановая, 312, 2-гидроксипиридин, радикальное замещение, 3-метилбутанол-2, Зайцев) + 3.10:74 этилгидрофумарат; прод: import_mc_tests --apply три банка (+6 вопросов, +7 связей; verify answer=correct, published, known; 3-10 38=38); knowledge index пересобран + 44 шарда; тесты 34/34+11/11+11/11. Queue: CHEM-BOOK DONE; IN_PROGRESS W61-KNOWLEDGE-SLUG-ALIAS (deleg_7568cb70, ребёнок правит src/lib/knowledge + worker), У-614.
+
++ 27.12 ~00:35 RTZ: W61-KNOWLEDGE-SLUG-ALIAS DONE (dd1a9e33, wave62-W): алиас математический_анализ→matematicheskiy_analiz в клиенте знаний и worker /knowledge/:subject; тесты 44/44 + 11/11, tsc 0, fitness 9/9. Queue: DONE 398 / BLOCKED 13 / IN_PROGRESS 1 (У-614).
