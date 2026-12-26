@@ -342,3 +342,5 @@
 + 27.12 ~04:10 RTZ: e8ab37b5 chat.ts 406→400 (бюджет architecture-fitness; SEC-002 логика не менялась; fitness 9/9, worker tsc 0, 1788/1788); CI на e8ab37b5: code checks success, Deploy API success, smoke success, Package success. Queue DONE 405 / BLOCKED 13 / IN_PROGRESS 0.
 
 + 27.12 ~05:00 RTZ: MEDOS-DATA-001-LEDGER DONE. Применены 3 pending (api_error_log+prune harden, subjects_one_active_per_slug, disputed_question_queue с RLS/select auth.uid/revoke anon); ledger 288→301 (+13 строк); найдено 10 applied-но-не-в-ledger; 2 pending оставлены (labs views, old grants). Guard scripts/migration-ledger-guard.mjs + manifest + CI step + тест 2/2; offline/remote ok. Queue DONE 406 / BLOCKED 13 / IN_PROGRESS 0.
+
++ 27.12: DATA-001 CI fix 25f01cad — guard хэширует канонический LF (+manifest пересобран), ai-disputed.test.js ждёт (select auth.uid()); CI на 25f01cad зелёный (code checks, Deploy API, smoke, Package).

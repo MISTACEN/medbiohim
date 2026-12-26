@@ -177,6 +177,8 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Ledger repair:** бэкап 288 строк → INSERT **13** строк (`created_by='ledger-reconcile-2026-12-27'`) → remote **301**; `node scripts/check-migration-ledger.mjs` показывает только 2 известных pending.
 - **CI-страж:** `scripts/migration-ledger-guard.mjs` (offline: дубли версий с allowlist 3 исторических, расхождение копий между каталогами, sha256 manifest `database/migrations/ledger-manifest.json`; `--remote`: сверка с ledger, `KNOWN_PENDING` 2), `test/migration-ledger-guard.test.mjs` **2/2**, шаг в `code-check.yml`, npm-скрипты. Проверки: offline `ok:true` errors 0; `--remote` `ok:true`, ledger 301; eslint 0; YAML parse ok. Док: `docs/MIGRATION-LEDGER-GUARD-2026-12-27.md`. Очередь: DONE **406** / BLOCKED 13 / IN_PROGRESS 0.
 
+- **CI-исправление `25f01cad`:** первый прогон `d7c08b22` был красным по двум причинам: (1) manifest хэшировал сырые байты, Windows CRLF ≠ Linux LF → guard падал в CI; теперь `canonical(buf)` нормализует CRLF→LF, manifest пересобран; (2) `workers/api/test/ai-disputed.test.js` ждал сырой `user_id = auth.uid()`, а после SEC-007-обёртки в миграции `(select auth.uid())` — тест обновлён. **Итог CI на `25f01cad`: MEDBIOHIM code checks success, Deploy MEDBIOHIM API to Cloudflare success, MEDBIOHIM smoke success, Package success.** Guard: offline/remote ok, ledger 301, тесты 2/2 + ai-disputed 4/4.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

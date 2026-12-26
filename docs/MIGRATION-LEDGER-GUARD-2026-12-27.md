@@ -45,6 +45,7 @@
 | `node --test test/migration-ledger-guard.test.mjs` | **2/2** |
 | `npx eslint scripts/migration-ledger-guard.mjs test/migration-ledger-guard.test.mjs` | 0 ошибок |
 | YAML `code-check.yml` | parse OK |
+| CI на `25f01cad` | code checks **success** (включая шаг Migration ledger guard), Deploy API **success**, smoke **success**, Package **success**; до этого `d7c08b22` был красным: manifest хэшировал CRLF-байты (исправлено канонизацией LF) и `ai-disputed.test.js` ждал сырой `auth.uid()` после обёртки `(select auth.uid())` |
 
 ## 4. Rollback
 
