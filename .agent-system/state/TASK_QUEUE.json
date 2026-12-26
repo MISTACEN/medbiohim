@@ -6244,11 +6244,12 @@
         "A: TodaySummary/globals/PracticeView — f17b0443 (vitest 52, tsc 0, design-contract 4/4)",
         "/recover log + anon-PostgREST comment — 750d2143 (auth 13/13)",
         "withAuthDeadline (mint/logout) — 521fbc9c (auth-deadline 4/4, npm run check 1700/1700)",
-        "generated_at/lock/waitUntil — 3edb5f52 (9/9)"
+        "generated_at/lock/waitUntil — 3edb5f52 (9/9)",
+        "OMH served-surface (прод Vercel, сессия Admin): главная desktop 1440×900 и mobile 390×844 — h1 «Привет, Admin», overflowX=false, карточки без наложений (скриншоты omh/wave56-*.png; 0 .opacity-75 — в расписании админа нет прошедших пар, логика закрыта тестом wave56-ui-low); стеклянная тема: в CSS прода есть :is(.cl-card,.cl-panel,.cl-sunk), computed backdropFilter .cl-card при data-theme=aurora-glass = blur(22px) saturate(1.3); /tests?view=questions — h1n=1 (srH1=0), без переполнения; /tools?tab=tutor — композер на месте, пометки нет (флаг false)"
       ],
       "source": "wave55 REVIEW54 (wave55/review54-report.md)",
       "attempts": 0,
-      "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах. || В работе (wave56-A): TodaySummary isPast→opacity-75; .cl-* в стеклянных темах globals.css; PracticeView compact без sr-only h1. Остальные пункты (admin/signOut таймаут, /recover log, anon-PostgREST, дубль isAuthUpstreamFailure/тест) — позже. || ЗАКРЫТО: isPast opacity-75, .cl-* в стеклянных темах, h1 compact (f17b0443); /recover логирует ошибку, комментарий про authFetch на anon-PostgREST (750d2143); admin/signOut через withAuthDeadline 8 с (521fbc9c); дубль isAuthUpstreamFailure остаётся, но охраняется тестом совпадения (auth-upstream-map)."
+      "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах. || В работе (wave56-A): TodaySummary isPast→opacity-75; .cl-* в стеклянных темах globals.css; PracticeView compact без sr-only h1. Остальные пункты (admin/signOut таймаут, /recover log, anon-PostgREST, дубль isAuthUpstreamFailure/тест) — позже. || ЗАКРЫТО: isPast opacity-75, .cl-* в стеклянных темах, h1 compact (f17b0443); /recover логирует ошибку, комментарий про authFetch на anon-PostgREST (750d2143); admin/signOut через withAuthDeadline 8 с (521fbc9c); дубль isAuthUpstreamFailure остаётся, но охраняется тестом совпадения (auth-upstream-map). || Доп. 26.12: withAuthDeadline вынесен в lib/auth-deadline.ts (PromiseLike, removeUser) и накрыл account-deletion sweep admin.deleteUser (f9198c67; 19/19, npm run check 1700/1700)."
     },
     {
       "id": "QA55-CHEMISTRY-RECHECK",
