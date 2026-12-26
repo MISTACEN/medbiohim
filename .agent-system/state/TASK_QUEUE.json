@@ -281,7 +281,7 @@
       "checks": [],
       "source": "design_batch wave1 19.12",
       "attempts": 1,
-      "notes": "pack-125: P-189 — workers/api/src/lib/gemini.ts:59 жёстко зашит https://generativelanguage.googleapis.com, GEMINI_VERCEL_PROXY_URL/SECRET проверяются только в media.ts; энвы (vercel env add GEMINI_VERCEL_PROXY_URL/SECRET, workers/api/.dev.vars) — владельцу; правка кода → У-608b"
+      "notes": "pack-125: P-189 — workers/api/src/lib/gemini.ts:59 жёстко зашит https://generativelanguage.googleapis.com, GEMINI_VERCEL_PROXY_URL/SECRET проверяются только в media.ts; энвы (vercel env add GEMINI_VERCEL_PROXY_URL/SECRET, workers/api/.dev.vars) — владельцу; правка кода → У-608b || 26.12 проверил Layero env: GEMINI_VERCEL_PROXY_SECRET есть, но пуст (length 0); GEMINI_API_KEY задан; GEMINI_VERCEL_PROXY_URL не задан. Нужны значения URL+секрета (сгенерировать секрет и задать на Vercel/Layero/worker) — без квоты Layero деплой всё равно не применится до 15.01."
     },
     {
       "id": "У-769",
@@ -610,14 +610,14 @@
       "title": "DoD беты: критерий 7 (PDF) частичен — принять печать как PDF или серверный PDF (решение владельца)",
       "kind": "docs",
       "priority": "P0",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": "владелец",
       "files": [],
       "contract": "",
       "checks": [],
       "source": "wave20 21.12",
       "attempts": 0,
-      "notes": " Ждёт решения владельца: принять печать как PDF или серверный PDF (критерий 7 DoD беты)."
+      "notes": " Ждёт решения владельца: принять печать как PDF или серверный PDF (критерий 7 DoD беты). || 26.12 ~22:00 RTZ решение владельца (вопрос 5А): принять печать браузера (Ctrl+P) как PDF — критерий 7 DoD беты закрыт, 0 кода."
     },
     {
       "id": "A11Y-MODALS",
@@ -806,14 +806,14 @@
       "title": "OpenRouter 402 — пополнить или убрать из фолбэков",
       "kind": "audit",
       "priority": "P2",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "owner": "pack-127",
       "files": [],
       "contract": "",
       "checks": [],
       "source": "wave2 c2 + api 19.12",
       "attempts": 1,
-      "notes": "pack-127: docs/LEGACY-PHP-OPENROUTER-2026-12-20.md — OpenRouter зашит в цепочках LlmGateway.php:139,162-197 и GeoRegion.php:87-89 (фолбэк auto), 402 не обрабатывается как «следующий провайдер» → RuntimeException; ADR 0004 выводит PHP из эксплуатации → рекомендация: закрыть как неактуально; нужно решение владельца"
+      "notes": "pack-127: docs/LEGACY-PHP-OPENROUTER-2026-12-20.md — OpenRouter зашит в цепочках LlmGateway.php:139,162-197 и GeoRegion.php:87-89 (фолбэк auto), 402 не обрабатывается как «следующий провайдер» → RuntimeException; ADR 0004 выводит PHP из эксплуатации → рекомендация: закрыть как неактуально; нужно решение владельца || 26.12 владелец: «от легаси PHP мы должны были давно отказаться» → не пополнять OpenRouter, а выводить PHP/SpaceWeb из эксплуатации (ADR 0004). Проверить блокер files.storage_provider=spaceweb и подготовить удаление backend/."
     },
     {
       "id": "У-509",
@@ -1086,14 +1086,16 @@
       "title": "Часы/з.е. строк физика/математика",
       "kind": "data",
       "priority": "P1",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": "pack-123",
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "DO-блок: select physics active → insert subject_gradebook_entries (108,3,Зачет) → NOTICE ok; select subjects/gradebook entries verify"
+      ],
       "source": "BLOCKERS",
       "attempts": 1,
-      "notes": "pack-123: проект готов — docs/BL-3-PHYSICS-MATH-HOURS-2026-12-20.md + database/migrations/20261220draft_curriculum_physics_math.sql (2 INSERT в subject_gradebook_entries, rollback); ждёт утверждения владельца (108 ч/3 з.е. зачёт, 180 ч/5 з.е. экзамен) | 21.12: draft-цифры перевёрнуты относительно subjects (physics 108ч/3 зачёт, math 180ч/5 экзамен); нормализация → SUBJ-NORMALIZE (pack-195)"
+      "notes": "pack-123: проект готов — docs/BL-3-PHYSICS-MATH-HOURS-2026-12-20.md + database/migrations/20261220draft_curriculum_physics_math.sql (2 INSERT в subject_gradebook_entries, rollback); ждёт утверждения владельца (108 ч/3 з.е. зачёт, 180 ч/5 з.е. экзамен) | 21.12: draft-цифры перевёрнуты относительно subjects (physics 108ч/3 зачёт, math 180ч/5 экзамен); нормализация → SUBJ-NORMALIZE (pack-195) || 26.12 ~21:55 RTZ решение владельца: физика — утверждено; математика — «матан или стат и вероятности, надо различать». Сделано: physics gradebook-запись 108 ч / 3 з.е. / Зачет (scope semester, source bl3_20261226) вставлена ч/з DO-блок (NOTICE ok); математика различается: контейнер math d4094aa8 архивирован этапом 2, отдельные дисциплины «Математический анализ» (9ae0d620, s1 108/3 зачёт; inactive s2 144/4) и «Теория вероятности и математическая статистика» (5511de1a, s3 180/5 экзамен) уже с своими gradebook-записями. Черновик 20261220draft_curriculum_physics_math.sql — только комментарии, не исполнялся."
     },
     {
       "id": "BL-5",
@@ -1107,7 +1109,7 @@
       "checks": [],
       "source": "BLOCKERS",
       "attempts": 1,
-      "notes": "pack-83: 403 Vercel на test:e2e:pages 20.12 не воспроизводится (17 STOPS + /login → 200); найдено Playwright 1.64.1 без chromium_headless_shell-1248 (headless:true падает, с channel chromium работает); варианты: E2E_BASE стенд без защиты / VERCEL_AUTOMATION_BYPASS_SECRET / отдельный домен; нужен выбор владельца; доки docs/QA-E2E-PAGES-2026-12-20.md"
+      "notes": "pack-83: 403 Vercel на test:e2e:pages 20.12 не воспроизводится (17 STOPS + /login → 200); найдено Playwright 1.64.1 без chromium_headless_shell-1248 (headless:true падает, с channel chromium работает); варианты: E2E_BASE стенд без защиты / VERCEL_AUTOMATION_BYPASS_SECRET / отдельный домен; нужен выбор владельца; доки docs/QA-E2E-PAGES-2026-12-20.md || 26.12 владелец: выбор за агентом; отложено (Vercel bot-protection/E2E_BASE не трогаем в этой волне)."
     },
     {
       "id": "BL-7",
@@ -3329,14 +3331,16 @@
       "title": "Вариант Б этап 1 (20261221draft_subject_normalization_physics_math.sql): активировать optics s3 и mechanics_electricity s2; затем контентный этап 2",
       "kind": "data",
       "priority": "P1",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": "coordinator(этап1)+pack-215(этап2)",
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "см. SUBJ-NORMALIZE-STAGE2"
+      ],
       "source": "wave20 21.12",
       "attempts": 0,
-      "notes": "этап1 применён: optics (s3 108/3 зачёт) и mechanics_electricity (s2 144/4 экзамен) активны, slug задан; этап2 — черновик SQL (pack-215) | этап2: черновик 452 строки + отчёт §5 (pack-215); НЕ применён — нужны правки кода (§5) = pack-251 и решение по 22 общим вопросам физики | 22.12: §5A закрыта (pack-283 f7977a51); этап2 SQL не применён — ждёт решения владельца по 22 общим вопросам физики"
+      "notes": "этап1 применён: optics (s3 108/3 зачёт) и mechanics_electricity (s2 144/4 экзамен) активны, slug задан; этап2 — черновик SQL (pack-215) | этап2: черновик 452 строки + отчёт §5 (pack-215); НЕ применён — нужны правки кода (§5) = pack-251 и решение по 22 общим вопросам физики | 22.12: §5A закрыта (pack-283 f7977a51); этап2 SQL не применён — ждёт решения владельца по 22 общим вопросам физики || 26.12 ~21:52 RTZ: этап 1 применён ранее; этап 2 SQL применён (см. SUBJ-NORMALIZE-STAGE2); решение владельца по 22 общим вопросам физики: оставить как есть. Задача закрыта."
     },
     {
       "id": "OS-COMMAND-CENTER",
@@ -3763,14 +3767,16 @@
       "title": "SUBJ-NORMALIZE этап 2: правки кода/тестов §5 + применение SQL (после решения по physics 22 общих)",
       "kind": "refactor",
       "priority": "P1",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "owner": "coordinator(§5A)+pack-215(этап2)",
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "dry-run ROLLBACK ok; apply COMMIT; verify subjects/questions/tests counts"
+      ],
       "source": "wave25 21.12",
       "attempts": 0,
-      "notes": "§5A сделана pack-283 f7977a51 (импортёр не возвращает дубли physics/math в контейнеры; banks.mjs комментарии; seed-plan 10/10, dry-run ok); §5B–D (subjectSlug/portalContent/learning/modules/admin questions/plans/search/knowledge + 8 тестов) ждут применения SQL этапа 2. Блокер: решение владельца по 22 общим вопросам физики (docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5E). SQL этапа 2 НЕ применён"
+      "notes": "§5A сделана pack-283 f7977a51 (импортёр не возвращает дубли physics/math в контейнеры; banks.mjs комментарии; seed-plan 10/10, dry-run ok); §5B–D (subjectSlug/portalContent/learning/modules/admin questions/plans/search/knowledge + 8 тестов) ждут применения SQL этапа 2. Блокер: решение владельца по 22 общим вопросам физики (docs/SUBJECT-NORMALIZATION-STAGE2-2026-12-21.md §5E). SQL этапа 2 НЕ применён || 26.12 ~21:52 RTZ SQL этапа 2 применён (владелец: вариант «а» — 22 общих вопроса физики оставить как есть): BEGIN…COMMIT; verify: math d4094aa8 is_active=f (контейнер архивирован), математический_анализ 9ae0d620 s1 108/3 зачёт active, mechanics_electricity 2771c184 s2 144/4 экзамен active, optics 1d0ce209 s3 108/3 зачёт active, probability s3 180/5 экзамен active; вопросы по трём дисциплинам 168, тестов 6. Код §5B–D — wave61-O (delegation deleg_70fdb9df-1) в работе."
     },
     {
       "id": "OS-APP-CONSTRUCTOR-1",
@@ -4319,7 +4325,7 @@
       "title": "7 ответов новых вопросов сборника противоречат химии (совпадают с печатным ключом кафедры): 3.10:44,48,32; 3.12:25; 3.4:B34-41,B34-42,B34-55 — нужно подтверждение кафедры",
       "kind": "content",
       "priority": "P2",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "owner": "",
       "files": [
         "seeds/content/portals/mc-chem-book-3-13.json",
@@ -4331,7 +4337,7 @@
       "checks": [],
       "source": "pack-306 (аудит 71) 24.12",
       "attempts": 0,
-      "notes": "24.12: pack-306 (3.13:50 исправлен и влит отдельно — CHEM-BOOK-313-50-FIX) сверил 71 новый вопрос с otvety.md/tema-3-*.md/part1-collection; 63 ok влиты (MC-SEEDS-SYNC-1), эти 8 отложены и в прод НЕ импортированы (skipped_flagged 8). wrong: chem-book-3-13:50 seeds «1,2,3,5» → должно «5» (вопрос = 3.12 №50, otvety.md:470; «1,2,3,5» — ключ 3.13 №50, уже у id 69). suspect (совпадают с печатным ключом, но противоречат химии; в part1-collection уже стоят «по химии»): 3.10:44 Вагнер→Гриньяр (вар.4), 3.10:48 оксобутандиовая→3-оксобутановая (вар.2), 3.10:32 213→312, 3.12:25 2-гидроксихинолин→2-гидроксипиридин, 3.4:B34-41 радикальное присоединение→замещение (вар.2), B34-42 3-метилбутен-1→3-метилбутанол-2 (вар.5), B34-55 Марковников→Зайцев (вар.4). Подробно — docs/CHEM-BOOK-NEW-71-AUDIT-2026-12-24.md §4. Нужно: правка seeds + (для suspect) подтверждение кафедры; после — доп. импорт этих 8 в прод-БД. | 24.12 02:40: осталось 7 suspect, все совпадают с печатным ключом otvety.md — это дефект ключа кафедры; без её подтверждения ответы не меняем. Отчёт §4: docs/CHEM-BOOK-NEW-71-AUDIT-2026-12-24.md."
+      "notes": "24.12: pack-306 (3.13:50 исправлен и влит отдельно — CHEM-BOOK-313-50-FIX) сверил 71 новый вопрос с otvety.md/tema-3-*.md/part1-collection; 63 ok влиты (MC-SEEDS-SYNC-1), эти 8 отложены и в прод НЕ импортированы (skipped_flagged 8). wrong: chem-book-3-13:50 seeds «1,2,3,5» → должно «5» (вопрос = 3.12 №50, otvety.md:470; «1,2,3,5» — ключ 3.13 №50, уже у id 69). suspect (совпадают с печатным ключом, но противоречат химии; в part1-collection уже стоят «по химии»): 3.10:44 Вагнер→Гриньяр (вар.4), 3.10:48 оксобутандиовая→3-оксобутановая (вар.2), 3.10:32 213→312, 3.12:25 2-гидроксихинолин→2-гидроксипиридин, 3.4:B34-41 радикальное присоединение→замещение (вар.2), B34-42 3-метилбутен-1→3-метилбутанол-2 (вар.5), B34-55 Марковников→Зайцев (вар.4). Подробно — docs/CHEM-BOOK-NEW-71-AUDIT-2026-12-24.md §4. Нужно: правка seeds + (для suspect) подтверждение кафедры; после — доп. импорт этих 8 в прод-БД. | 24.12 02:40: осталось 7 suspect, все совпадают с печатным ключом otvety.md — это дефект ключа кафедры; без её подтверждения ответы не меняем. Отчёт §4: docs/CHEM-BOOK-NEW-71-AUDIT-2026-12-24.md. || 26.12 решение владельца: «химию исправлять» — 7 suspect (3.10:44,48,32; 3.12:25; 3.4:B34-41,B34-42,B34-55) привести «по химии» и импортировать; 3.13:50 → «5» (уже исправлен CHEM-BOOK-313-50-FIX?). Будет выполнено отдельной волной с опорой на источники (part1-collection/otvety.md)."
     },
     {
       "id": "CHEM-BOOK-313-50-FIX",
@@ -4425,16 +4431,18 @@
       "title": "Применить 20261224draft_unlink_archived_test_questions.sql (DELETE 955 связей test_questions↔архив) — не additive, нужно решение владельца",
       "kind": "data",
       "priority": "P1",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": null,
       "files": [
         "database/migrations/20261224draft_unlink_archived_test_questions.sql"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "psql ON_ERROR_STOP=1 → DELETE 955, COMMIT"
+      ],
       "source": "wave41 24.12",
       "attempts": 0,
-      "notes": "миграция готова и проверена pglast (pack-309); в ней бэкап-таблица + guard 955|0 + rollback; автономно не применена, т.к. правило волны — только additive-миграции. Одно слово владельца — применяю"
+      "notes": "миграция готова и проверена pglast (pack-309); в ней бэкап-таблица + guard 955|0 + rollback; автономно не применена, т.к. правило волны — только additive-миграции. Одно слово владельца — применяю || 26.12 ~21:43 RTZ применено (rollback;→commit;): BEGIN DELETE 955 COMMIT. Бэкап-таблица создана миграцией."
     },
     {
       "id": "PLANNER-RANGE-FILTER",
@@ -4532,16 +4540,18 @@
       "title": "Применить 20261224draft_unlink_dup_live_links.sql (DELETE 3 дублирующих живых связей test_questions в portal_mc_test:chem-archive-l4/l6) — не additive, нужно решение владельца",
       "kind": "data",
       "priority": "P2",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": null,
       "files": [
         "database/migrations/20261224draft_unlink_dup_live_links.sql"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "psql ON_ERROR_STOP=1 → INSERT 0 3, DELETE 3, COMMIT"
+      ],
       "source": "wave42 24.12",
       "attempts": 0,
-      "notes": "pack-316: бэкап-таблица + guard (3|0) + DELETE 3 пар + POSTFLIGHT (40/46 живых; старые тесты не тронуты; 15986→15983) + rollback; pglast 15 операторов. Ждёт «да» владельца (можно одним решением с ARCH-LINKS-APPLY)."
+      "notes": "pack-316: бэкап-таблица + guard (3|0) + DELETE 3 пар + POSTFLIGHT (40/46 живых; старые тесты не тронуты; 15986→15983) + rollback; pglast 15 операторов. Ждёт «да» владельца (можно одним решением с ARCH-LINKS-APPLY). || 26.12 ~21:44 RTZ применено: INSERT 0 3 (бэкап) DELETE 3 COMMIT."
     },
     {
       "id": "CATALOG-DUP-CARDS",
@@ -4570,16 +4580,19 @@
       "title": "Архивация 23 legacy-тестов chem-archive:<X> (вариант B, черновик 20261224draft_archive_legacy_chem_tests.sql) — гигиена данных, нужно решение владельца",
       "kind": "data",
       "priority": "P3",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": null,
       "files": [
         "database/migrations/20261224draft_archive_legacy_chem_tests.sql"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "psql ON_ERROR_STOP=1 → UPDATE 23, COMMIT",
+        "20261224draft_archive_legacy_chem_tests.sql:162: %→*"
+      ],
       "source": "wave42 24.12",
       "attempts": 0,
-      "notes": "pack-317: бэкап 23 строк, guard 23|0, update is_published=false, archived_at=now(); 4 попытки и 27 строк подготовки остаются в истории; код-правило pack-317 уже скрывает legacy-карточки, поэтому B — только гигиена."
+      "notes": "pack-317: бэкап 23 строк, guard 23|0, update is_published=false, archived_at=now(); 4 попытки и 27 строк подготовки остаются в истории; код-правило pack-317 уже скрывает legacy-карточки, поэтому B — только гигиена. || 26.12 ~21:46 RTZ применено: UPDATE 23 COMMIT. Попутно исправлен баг черновика: `raise notice ... chem-archive:%` (одинокий % → psql «too few parameters specified for RAISE»); заменено на `*` (коммит с state)."
     },
     {
       "id": "ARCH-READS-NONTEST",
@@ -5513,7 +5526,7 @@
       "title": "students.ts: fail-open detail_level=4 в карточке студента: дефолт 4 при пустом наборе, персональные назначения не учитываются (GAP-1)",
       "kind": "bug",
       "priority": "P1",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "owner": null,
       "files": [
         "workers/api/src/routes/teacher/students.ts"
@@ -5522,53 +5535,62 @@
       "checks": [],
       "source": "wave50 26.12",
       "attempts": 0,
-      "notes": "pack-357 GAP-1: students.ts:146,165-166,241,260-261 (Number(row.detail_level)||4; group_id IN coveringGroupIds — student_id-назначения не попадают). Нужно решение владельца: дефолт 1 (fail-closed) или 4; тест draft-teacher-guards.test.js:220 ждёт 4. В прод-БД все 3 назначения detail_level=4, персональных 0."
+      "notes": "pack-357 GAP-1: students.ts:146,165-166,241,260-261 (Number(row.detail_level)||4; group_id IN coveringGroupIds — student_id-назначения не попадают). Нужно решение владельца: дефолт 1 (fail-closed) или 4; тест draft-teacher-guards.test.js:220 ждёт 4. В прод-БД все 3 назначения detail_level=4, персональных 0. || 26.12 решение владельца (3А): дефолт detail_level=1 fail-closed + учитывать персональные назначения student_id. wave61-P (deleg_70fdb9df-2)."
     },
     {
       "id": "SEC-001-RPC-REVOKE-APPLY",
       "title": "Применить 20261225120000_secure_test_variant_builder_rpc.sql: у authenticated EXECUTE на SECURITY DEFINER medbiohim_build_test_variants (обход staff-гейта через p_actor_id)",
       "kind": "security",
       "priority": "P0",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": null,
       "files": [
         "database/migrations/20261225120000_secure_test_variant_builder_rpc.sql"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "psql -v ON_ERROR_STOP=1 -f database/migrations/20261225120000_secure_test_variant_builder_rpc.sql → COMMIT",
+        "has_function_privilege: anon f / authenticated f / service_role t"
+      ],
       "source": "wave50 26.12",
       "attempts": 0,
-      "notes": "26.12 подтверждено дампом: anon=false, authenticated=true, service_role=true; внутренняя проверка роли опирается только на p_actor_id (20261029_atomic_test_variant_builder.sql:45-55); маршрут admin/tests.ts:92,118-121 уже на service-клиенте fail-closed. Ждёт слова владельца (revoke у authenticated — не additive)."
+      "notes": "26.12 подтверждено дампом: anon=false, authenticated=true, service_role=true; внутренняя проверка роли опирается только на p_actor_id (20261029_atomic_test_variant_builder.sql:45-55); маршрут admin/tests.ts:92,118-121 уже на service-клиенте fail-closed. Ждёт слова владельца (revoke у authenticated — не additive). || 26.12 ~21:40 RTZ применено владельцем-разрешено: psql -f 20261225120000_secure_test_variant_builder_rpc.sql (BEGIN REVOKE GRANT COMMIT); verify: anon EXECUTE=f, authenticated=f, service_role=t."
     },
     {
       "id": "SEC-004-REVOKE-DRAFT",
       "title": "Черновик миграции SEC-004: revoke execute from anon у 20 функций + authenticated у 4 лишних; решение по 5 user-param (auth.uid() или service-only + убрать fallback)",
       "kind": "security",
       "priority": "P1",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "owner": null,
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "psql -f 20261226070000draft_sec004_revoke_grants.sql → COMMIT",
+        "verify: anon_exec_20=0; auth_exec_4=0"
+      ],
       "source": "wave50 26.12",
       "attempts": 0,
-      "notes": "pack-356 §3.1/§5(б): 20 anon-исполняемых (11 RLS-хелперов — оставить authenticated; 2 trigger-only; 5 user-param; 2 data RPC). Нужно решение владельца по 5 user-param и по fallback createServiceClient(e) ?? supabase (me-next-step.ts:48, questions.ts:129, subjects.ts:115)."
+      "notes": "pack-356 §3.1/§5(б): 20 anon-исполняемых (11 RLS-хелперов — оставить authenticated; 2 trigger-only; 5 user-param; 2 data RPC). Нужно решение владельца по 5 user-param и по fallback createServiceClient(e) ?? supabase (me-next-step.ts:48, questions.ts:129, subjects.ts:115). || 26.12 ~21:48 RTZ применена часть A+B: 20261226070000draft_sec004_revoke_grants.sql (BEGIN/DO/DO/COMMIT). Verify: 20/20 anon EXECUTE=f; 4 лишних authenticated: auth=0; helperы authenticated сохранены. Решение владельца по §5(в): user-param → auth.uid(), data RPC (cases_for_questions, questions_topic_closed_counts) → service-only, fallback ?? supabase убрать — выполняется в wave61-T (делегация deleg_70fdb9df-5)."
     },
     {
       "id": "SEC-003-RLS-BACKUP-APPLY",
       "title": "Применить 20261216140000_diagnosticum_answer_leak_guard.sql (RLA backup-таблицы уже закрыта миграцией 20261226060000; остаток — сужение грантов diagnosticum_attempts/sessions)",
       "kind": "security",
       "priority": "P1",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": null,
       "files": [
         "database/migrations/20261216140000_diagnosticum_answer_leak_guard.sql"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "psql -f 20261216140000_diagnosticum_answer_leak_guard.sql → COMMIT",
+        "information_schema.column_privileges: cols только id/user_id/mode/section/hints/hints_used/correct/score/created_at/answered_at/session_id; anon 0; relrowsecurity=t ×3"
+      ],
       "source": "wave50 26.12",
       "attempts": 0,
-      "notes": "26.12: RLS+revoke на diagnosticum_feedback_backup_20261205 уже применены (20261226060000). Остаток файла сужает гранты diagnosticum_attempts (колонки) и diagnosticum_sessions — требует проверки, что /diagnosticum/mistakes и /diagnosticum/stats уже на service-клиенте (условие из шапки файла). Решение владельца."
+      "notes": "26.12: RLS+revoke на diagnosticum_feedback_backup_20261205 уже применены (20261226060000). Остаток файла сужает гранты diagnosticum_attempts (колонки) и diagnosticum_sessions — требует проверки, что /diagnosticum/mistakes и /diagnosticum/stats уже на service-клиенте (условие из шапки файла). Решение владельца. || 26.12 ~21:47 RTZ проверено: /diagnosticum mistakes|stats|sessions на service-клиенте (createServiceClient в diagnosticum/session-stats.ts, sessions.ts, mistakes.ts) → применено psql -f 20261216140000_diagnosticum_answer_leak_guard.sql (идемпотентно). Verify: authenticated SELECT на diagnosticum_attempts не включает guide_key/card_id/question/answers/feedback; anon=0; RLS on diagnosticum_feedback_backup_20261205/diagnosticum_attempts/diagnosticum_sessions."
     },
     {
       "id": "QA-WAVE50-51-LIVE",
@@ -5634,14 +5656,14 @@
       "title": "Аудит доступа преподавателя к именам/результатам студентов (§6 MEDOS плана) не реализован: ни одного audit-вызова в routes/teacher/**",
       "kind": "feature",
       "priority": "P2",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "owner": null,
       "files": [],
       "contract": "",
       "checks": [],
       "source": "wave51 26.12",
       "attempts": 0,
-      "notes": "pack-357 §3-§4: MEDOS §6:274 требует «assignment scope and audit»; в routes/teacher/** grep audit пуст. Нужно решение владельца: что писать (кто/что смотрел), в какую таблицу, срок хранения."
+      "notes": "pack-357 §3-§4: MEDOS §6:274 требует «assignment scope and audit»; в routes/teacher/** grep audit пуст. Нужно решение владельца: что писать (кто/что смотрел), в какую таблицу, срок хранения. || 26.12 решение владельца (13А): минимальный аудит (кто, маршрут, студент, время) — таблица teacher_access_audit + helper + вызовы. wave61-R (deleg_70fdb9df-4)."
     },
     {
       "id": "AI-PROVIDERS-CTX",
@@ -6102,7 +6124,7 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Вопрос владельцу/настройкам Layero: в коде x-robots-tag нет (next.config.ts не выставляет; src/app/robots.ts — только /robots.txt); noindex,nofollow добавляет платформа Layero → включить индексацию в панели Layero, если зеркало должно индексироваться. x-medbiohim-build: local — на Layero не задан MEDBIOHIM_BUILD (там нет VERCEL_GIT_COMMIT_SHA); инструкция добавлена в docs/DEPLOY-LAYERO.md. Код приложения не менялся. Ждёт решения владельца."
+      "notes": "Вопрос владельцу/настройкам Layero: в коде x-robots-tag нет (next.config.ts не выставляет; src/app/robots.ts — только /robots.txt); noindex,nofollow добавляет платформа Layero → включить индексацию в панели Layero, если зеркало должно индексироваться. x-medbiohim-build: local — на Layero не задан MEDBIOHIM_BUILD (там нет VERCEL_GIT_COMMIT_SHA); инструкция добавлена в docs/DEPLOY-LAYERO.md. Код приложения не менялся. Ждёт решения владельца. || 26.12: блокер тот же — квота сборок Layero до 15.01.2027 (новый деплой невозможен); GEMINI_VERCEL_PROXY_SECRET пуст. После деплоя проверить x-medbiohim-build=<sha> (MEDBIOHIM_BUILD) и x-robots-tag: noindex,nofollow (платформенный заголовок Layero, в коде приложения нет — см. www.layero.ru/rules)."
     },
     {
       "id": "QA54-HEALTH-TIMEOUT",
@@ -6313,14 +6335,14 @@
       "checks": [],
       "source": "wave55 QA-LIVE2 26.12",
       "attempts": 0,
-      "notes": "Владельцу: задать MEDBIOHIM_BUILD на Layero и передеплоить зеркало (docs/DEPLOY-LAYERO.md). После — повторить smoke+h1 на Layero."
+      "notes": "Владельцу: задать MEDBIOHIM_BUILD на Layero и передеплоить зеркало (docs/DEPLOY-LAYERO.md). После — повторить smoke+h1 на Layero. || 26.12 ~22:05 RTZ проверил Layero MCP: site_status serving=true 200, НО last_deploy_status=failed: «Сборки по тарифу закончились. Опубликованные сайты работают. Новый период начнётся 15 января» (квота сборок Layero исчерпана до 15.01.2027). env_vars medbiohim: 8 переменных (CLOUDFLARE_API_ORIGIN, GEMINI_API_KEY, GEMINI_VERCEL_PROXY_SECRET len=0, GIGACHAT_RELAY_SECRET, NEXT_PUBLIC_API_URL=7, NEXT_PUBLIC_APP_NAME=9, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_SUPABASE_URL); MEDBIOHIM_BUILD отсутствует. После 15.01 (или повышения тарифа): env_vars set MEDBIOHIM_BUILD=<sha> + retry_deploy redeploy=true → smoke+h1 /tools?tab=tutor на Layero."
     },
     {
       "id": "QA56-AI-PROVIDERS-REASON",
       "title": "/ai/providers отдаёт студенту providers.openrouter.reason («OpenRouter: на аккаунте нет средств… пополните баланс») и TutorModelPicker это показывает — решить: маскировать для не-админа / оставить как есть / отдавать reason только в /ai/diagnostics",
       "kind": "decision",
       "priority": "P3",
-      "status": "BLOCKED",
+      "status": "IN_PROGRESS",
       "owner": "владелец",
       "files": [
         "workers/api/src/routes/ai/providers.ts",
@@ -6330,7 +6352,7 @@
       "checks": [],
       "source": "wave55 REVIEW53 (оговорка к pack-375)",
       "attempts": 0,
-      "notes": "Админ-диагностика уже есть: GET /ai/diagnostics (requireAdmin). В сообщениях об ошибках чата текст нейтральный (pack-374/375). Нужно решение владельца: (A) маскировать reason для не-админа, (B) оставить нормой, (C) убрать reason из /ai/providers."
+      "notes": "Админ-диагностика уже есть: GET /ai/diagnostics (requireAdmin). В сообщениях об ошибках чата текст нейтральный (pack-374/375). Нужно решение владельца: (A) маскировать reason для не-админа, (B) оставить нормой, (C) убрать reason из /ai/providers. || 26.12 решение владельца (4А): маскировать reason для не-админа нейтральным текстом; админу — как есть. wave61-Q (deleg_70fdb9df-3)."
     },
     {
       "id": "W58-AUTH-GATE-NOAUTHWAIT",

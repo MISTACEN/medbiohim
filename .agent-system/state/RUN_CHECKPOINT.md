@@ -48,6 +48,20 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **CI:** `635d4d60` — Package ✓, Deploy API ✓, Deploy Frontend ✓, smoke ✓, code checks ✓; `e2183d98` — флейк-фикс `bank-false-error.test.tsx` (4 проверки `routeLogs()` через `await waitFor`: `console.error [route:tests/bank]` приходит из effect после заголовка; в CI падало «expected []»): Package ✓, code checks ✓, Deploy Frontend ✓, smoke ✓. Прод-проба API под сессией: `/progress/summary` 369/469 мс, `/tests/readiness` 469/450 мс, `/subjects/chemistry` 550/393 мс; гость `/progress/summary` → 401.
 - В дереве параллельно: MEDOS-сессия (Clinical clarity, коммит `76848c5d` + `docs/W58-MODULEGATE-CACHE-DESIGN-2026-12-26.md` untracked — чужой), Freebuff (`.github/workflows/smoke.yml`, `test/host-smoke-contract.test.mjs` untracked — не мои).
 
+### Волна 61 (старт ~21:40–22:05 RTZ) — решения владельца 26.12: применённые SQL + wave61 (5 детей)
+**Решение владельца (ответ на 15 вопросов):** порция 1 — все рекомендованные (1А,2А,3А,4А,5А); порция 2 — 6А (этап 2 применить, 22 общих физики оставить), 7 — физика утверждена, математику различать (матан vs стат/вероятности), «от легаси PHP давно пора отказаться», «химию исправлять», остальное — на выбор агента.
+**Применено в прод-БД (psql, ON_ERROR_STOP, все exit 0):**
+- `20261225120000_secure_test_variant_builder_rpc.sql` (SEC-001): COMMIT; verify anon/auth EXECUTE=f, service_role=t.
+- `20261224draft_unlink_archived_test_questions.sql` (ARCH-LINKS): DELETE **955**, COMMIT.
+- `20261224draft_unlink_dup_live_links.sql` (DUP-LINKS): INSERT 0 3 (бэкап), DELETE **3**, COMMIT.
+- `20261224draft_archive_legacy_chem_tests.sql` (CATALOG-LEGACY): UPDATE **23**, COMMIT. Бил баг черновика: `raise notice '...chem-archive:%...'` → psql «too few parameters specified for RAISE»; исправлено на `*`, коммит `b2943b96`.
+- `20261216140000_diagnosticum_answer_leak_guard.sql` (SEC-003): после проверки, что `/diagnosticum` mistakes/stats/sessions на service-клиенте; verify: authenticated SELECT колонок без guide_key/card_id/question/answers/feedback, anon=0, RLS on ×3.
+- `20261226070000draft_sec004_revoke_grants.sql` (SEC-004 A+B): COMMIT; verify anon 20/20=f, 4 лишних authenticated=0, хелперы остались authenticated.
+- `20261221draft_subject_normalization_stage2.sql` (SUBJ-NORMALIZE этап 2): dry-run→apply COMMIT; math d4094aa8 `is_active=f` (контейнер), `математический_анализ` 9ae0d620 s1 108/3 зачёт active, `mechanics_electricity` 2771c184 s2 144/4 экзамен active, `optics` 1d0ce209 s3 108/3 зачёт active, `probability` s3 180/5 экзамен active; вопросы по 3 дисциплинам 168, тестов 6.
+- BL-3: physics gradebook-запись (108 ч / 3 з.е. / Зачет, scope semester, source bl3_20261226) вставлена DO-блоком; математика различается: мат.анализ (108/3 зачёт) и теория вероятностей и мат.статистика (180/5 экзамен) — отдельные дисциплины с своими записями; общая «Математика» архивирована.
+**Layero (MCP):** whoami=mistacen, project medbiohim (repo MISTACEN/medbiohim, branch main); site_status serving=true 200, НО last_deploy_status=**failed**: «Сборки по тарифу закончились. Опубликованные сайты работают. Новый период начнётся 15 января» → **QA55-LAYERO-SYNC / QA54-LAYERO-HEADERS остаются BLOCKED до 15.01.2027**; env_vars: 8 (GEMINI_VERCEL_PROXY_SECRET len=0, MEDBIOHIM_BUILD отсутствует).
+**Очередь после решений:** DONE 391, BLOCKED 13, IN_PROGRESS 7. У-636 → DONE (печать браузера = PDF). В работе: SUBJ-NORMALIZE-STAGE2/O, TEACHER-DETAIL-LEVEL-DEFAULT/P, QA56-AI-PROVIDERS-REASON/Q, TEACHER-AUDIT-ACCESS/R, SEC-004-REVOKE-DRAFT (follow-up)/T — delegation `deleg_70fdb9df`; CHEM-BOOK-NEW-71-FIX (химия, отдельная волна); У-614 (PHP decommission).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
