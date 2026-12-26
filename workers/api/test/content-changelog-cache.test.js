@@ -23,7 +23,13 @@ export function isConfigured() { return true; }
 `;
 
 const REDIS_STUB = `
-export async function rateLimit() { return { allowed: true, remaining: 10 }; }
+export async function rateLimit(_env, key) {
+  const state = globalThis.__MBH_CHLOG__;
+  state.rateCalls.push(key);
+  return state.rateAllowed === false
+    ? { allowed: false, remaining: 0 }
+    : { allowed: true, remaining: 10 };
+}
 export function getRedis() { return globalThis.__MBH_CHLOG__.redis; }
 `;
 
@@ -106,7 +112,7 @@ async function compose() {
 }
 
 function setup() {
-  const state = { db: makeDb(), redis: makeRedis() };
+  const state = { db: makeDb(), redis: makeRedis(), rateCalls: [], rateAllowed: true };
   globalThis.__MBH_CHLOG__ = state;
   return state;
 }
@@ -119,6 +125,7 @@ test("content-changelog: первый запрос считает БД, втор
 
   const first = await get(app);
   assert.equal(first.status, 200);
+  assert.equal(first.headers.get("cache-control"), "public, max-age=60, s-maxage=300", "успешный ответ помечен Cache-Control");
   const firstBody = await first.json();
   assert.equal(firstBody.data.weeks.length, 1);
   assert.equal(firstBody.data.weeks[0].counts.questions, 3);
@@ -126,13 +133,38 @@ test("content-changelog: первый запрос считает БД, втор
   assert.equal(state.db.log.count, 3, "три count-запроса (questions/tests/materials)");
   assert.equal(state.db.log.list, 3, "три выборки заголовков");
   assert.equal(state.redis.store.size, 1, "сводка положена в кэш");
+  assert.equal(state.rateCalls.length, 1, "холодный запрос прошёл rateLimit один раз");
+  assert.match(state.rateCalls[0], /^changelog:/);
 
   const before = { ...state.db.log };
   const second = await get(app);
   assert.equal(second.status, 200);
+  assert.equal(second.headers.get("cache-control"), "public, max-age=60, s-maxage=300");
   const secondBody = await second.json();
   assert.deepEqual(secondBody.data.weeks, firstBody.data.weeks, "второй ответ отдаёт ту же сводку");
   assert.deepEqual(state.db.log, before, "повторный запрос не ходил в БД");
+  assert.equal(state.rateCalls.length, 1, "свежий кэш не звал rateLimit повторно");
+});
+
+test("content-changelog: свежий кэш НЕ вызывает rateLimit и не ходит в БД", async () => {
+  const state = setup();
+  const app = await compose();
+
+  const first = await get(app);
+  assert.equal(first.status, 200);
+  await first.json();
+  assert.equal(state.rateCalls.length, 1, "холодный запрос прошёл rateLimit");
+  const dbBefore = { ...state.db.log };
+
+  // Лимит «исчерпан»: свежий кэш всё равно отвечает 200 — rateLimit не зовётся.
+  state.rateAllowed = false;
+  const second = await get(app);
+  assert.equal(second.status, 200);
+  const body = await second.json();
+  assert.equal(body.data.weeks[0].counts.questions, 3);
+  assert.equal(second.headers.get("cache-control"), "public, max-age=60, s-maxage=300");
+  assert.equal(state.rateCalls.length, 1, "счётчик rateLimit не вырос на свежем кэше");
+  assert.deepEqual(state.db.log, dbBefore, "свежий кэш не ходил в БД");
 });
 
 test("content-changelog: устаревший кэш отдаётся сразу, обновление — фоном (waitUntil)", async () => {
@@ -153,6 +185,8 @@ test("content-changelog: устаревший кэш отдаётся сразу
   const waits = [];
   const stale = await get(app, "/?weeks=1", { waitUntil(promise) { waits.push(promise); } });
   assert.equal(stale.status, 200);
+  assert.equal(stale.headers.get("cache-control"), "public, max-age=60, s-maxage=300");
+  assert.equal(state.rateCalls.length, 2, "устаревший кэш проходит rateLimit как раньше");
   const body = await stale.json();
   assert.equal(body.data.weeks[0].counts.questions, 999, "сразу отдана старая версия, без ожидания БД");
   assert.equal(body.data.generated_at, new Date(cached.at).toISOString(), "generated_at — время снимка кэша, а не now");
@@ -174,6 +208,7 @@ test("content-changelog: без Redis (getRedis → null) работает ка�
   const body = await response.json();
   assert.equal(body.data.weeks[0].counts.questions, 3);
   assert.ok(state.db.log.count >= 3);
+  assert.equal(state.rateCalls.length, 1, "без Redis запрос по-прежнему проходит rateLimit");
 });
 
 test("REVIEW54: lock (SET NX) не даёт двум запросам запустить два пересчёта", async () => {
@@ -192,4 +227,24 @@ test("REVIEW54: lock (SET NX) не даёт двум запросам запус
   assert.equal(response.status, 200);
   assert.equal(waits.length, 0, "при занятом lock waitUntil не вызывается");
   assert.deepEqual(state.db.log, before, "лишних запросов в БД нет");
+});
+
+test("content-changelog: устаревший кэш без лимита — 429 без Cache-Control, БД не трогаем", async () => {
+  const state = setup();
+  const app = await compose();
+  await (await get(app)).json();
+  const [key, raw] = [...state.redis.store.entries()][0];
+  const cached = JSON.parse(raw);
+  cached.at = Date.now() - 10 * 60 * 1000;
+  state.redis.store.set(key, JSON.stringify(cached));
+  state.rateAllowed = false;
+  const before = { ...state.db.log };
+  const waits = [];
+  const response = await get(app, "/?weeks=1", { waitUntil(promise) { waits.push(promise); } });
+  assert.equal(response.status, 429);
+  const body = await response.json();
+  assert.equal(body.error.code, "RATE_LIMITED");
+  assert.equal(response.headers.get("cache-control"), null, "429 не кэшируется");
+  assert.equal(waits.length, 0, "фоновый пересчёт не запущен");
+  assert.deepEqual(state.db.log, before, "в БД не ходили");
 });
