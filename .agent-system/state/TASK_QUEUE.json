@@ -6523,14 +6523,21 @@
       "title": "MEDOS P0 SEC-005: SECURITY DEFINER views test_curriculum_map, trainer_feed_cards_public — проверка и security_invoker/allowlist",
       "kind": "security",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "координатор",
-      "files": [],
+      "files": [
+        "database/migrations/20261226draft_sec005_views.sql"
+      ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "dry-run rollback EXIT 0 (preflight/postflight) → apply COMMIT EXIT 0",
+        "verify: test_curriculum_map reloptions={security_invoker=true}, ACL postgres+authenticated=r+service_role=r (anon нет); trainer_feed_cards_public reloptions={security_barrier=true} без invoker, ACL select только anon/authenticated/service_role",
+        "probe: authenticated test_curriculum_map=18 строк; anon test_curriculum_map → insufficient_privilege; anon trainer_feed_cards_public=0 строк",
+        "прод API (Admin, Vercel): /api/v1/tests/curriculum-map 200, 18 предметов (34697 б)"
+      ],
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
       "attempts": 0,
-      "notes": "wave63-B: аудит утечек, callers, черновик 20261226draft_sec005_views.sql",
+      "notes": "wave63-B: аудит утечек, callers, черновик 20261226draft_sec005_views.sql || 27.12 wave63-B (аудит sec005-006-report.md) + применено 27.12 ~01:20: test_curriculum_map → security_invoker=true + revoke ALL у public/anon, grant SELECT authenticated/service_role (тело читает только published-каталог; authenticated RLS даёт те же 18 строк, EXCEPT 0/0; callers: workers/api/src/routes/tests/01-catalog.ts:137 user-клиент requireAuth); trainer_feed_cards_public → оставлен SECURITY DEFINER+security_barrier как задокументированное исключение allowlist (база закрыта, EXISTS group_memberships под invoker не проходит), revoke ALL → grant SELECT только anon/authenticated/service_role; ключей ответов в выводе 0. Promise: legacy callers trainer-feed.js/supabase-auth.js/trainer-file.js (integrations/cloudflare-api) — SELECT сохранён.",
       "contour": "medos"
     },
     {
@@ -6538,14 +6545,21 @@
       "title": "MEDOS P0 SEC-006: mutable search_path у 5 функций (app.current_user_id, is_service_user, caption_points_touch, medbiohim_question_text_key, tests_fill_variant_number)",
       "kind": "security",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "координатор",
-      "files": [],
+      "files": [
+        "database/migrations/20261226draft_sec006_search_path.sql"
+      ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "dry-run rollback EXIT 0 → apply COMMIT EXIT 0",
+        "verify proconfig {\"search_path=\\\"\\\"\"}: app.current_user_id, app.is_service_user, caption_points_touch, medbiohim_question_text_key(text), tests_fill_variant_number",
+        "ACL: caption_points_touch/tests_fill_variant_number/medbiohim_question_text_key → только postgres+service_role EXECUTE (public/anon/auth сняты); app.* без изменений",
+        "проба: public.medbiohim_question_text_key('  Тест ABC ') → тестabc; app.current_user_id() → null (без app.user_id)"
+      ],
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
       "attempts": 0,
-      "notes": "wave63-B: аудит callers/зависимостей, pin search_path + гранты trigger-only, черновик 20261226draft_sec006_search_path.sql",
+      "notes": "wave63-B: аудит callers/зависимостей, pin search_path + гранты trigger-only, черновик 20261226draft_sec006_search_path.sql || 27.12 wave63-B + применено ~01:20: 5 функций получили SET search_path = '' (все тела — только pg_catalog, результатов не меняет; проба identity). app.current_user_id()/app.is_service_user() — вызовы только RLS-политиками pdfmentor (68/34), гранты не меняли. Триггер-only public.caption_points_touch() (BEFORE UPDATE caption_points) и public.tests_fill_variant_number() (BEFORE INSERT/UPDATE tests) — EXECUTE снят у PUBLIC/anon/authenticated (триггеру EXECUTE не нужен); public.medbiohim_question_text_key(text) — вызовы только backfill tools/questions/backfill_text_key.mjs и миграции от postgres/service → EXECUTE снят у PUBLIC/anon/authenticated, service_role/postgres сохранены. Важно: docs/SEC-GRANTS-INVENTORY-2026-12-26.md:29 ошибочно считает SEC-006 закрытым (эти 5 не SECURITY DEFINER и в дамп 69 не входили).",
       "contour": "medos"
     },
     {

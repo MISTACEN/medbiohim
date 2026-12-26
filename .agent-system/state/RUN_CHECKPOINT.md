@@ -112,6 +112,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Блокеры/владельцу:** отключить Workers Builds shadow в CF; отозвать SpaceWeb FTP; подтвердить перенос `backend/data` в `docs/archive/legacy-php-backend-data/`; разрешить prod-DDL CHECK (убрав `spaceweb`).
 - **Wave64 (`deleg_cf04f8a2`, 3 ребёнка):** F — перенос общих модулей в `workers/api` + снятие 501-fallback/binding + удаление `wrangler.production.toml`/`production-gateway.js`; G — `backend/`+harness/CI/скрипты+архив `backend/data`; H — `files.ts` `upstash_blob` + admin-счётчики + черновик CHECK + мелкая косметика.
 
+### MEDOS SEC-005 + SEC-006 закрыты (27.12 ~01:20 RTZ) — wave63-B
+- **Аудит `sec005-006-report.md`**; черновики `database/migrations/20261226draft_sec005_views.sql` (192 стр.) и `...sec006_search_path.sql` (161 стр.) — dry-run rollback EXIT 0 → **применены COMMIT EXIT 0** (pglast 15/13 stmt, preflight/postflight).
+- **SEC-005:** `test_curriculum_map` → `security_invoker=true`, revoke ALL у public/anon/authenticated/service_role → SELECT только authenticated+service_role (anon теперь insufficient_privilege); тело отдаёт только published-каталог, authenticated RLS даёт те же 18 строк (EXCEPT 0/0), единственный caller `tests/01-catalog.ts:137` (requireAuth, user-клиент). `trainer_feed_cards_public` → оставлен SECURITY DEFINER + security_barrier как **задокументированное исключение** (база закрыта, EXISTS group_memberships под invoker не проходит), гранты сужены до SELECT anon/authenticated/service_role; ключей ответов в выводе 0 (241 карточка mbh-участнику; anon 0).
+- **SEC-006:** 5 функций получили `SET search_path = ''` (`app.current_user_id`, `app.is_service_user` — RLS pdfmentor 68/34 политик, гранты не меняли; `caption_points_touch`, `tests_fill_variant_number` — trigger-only, EXECUTE снят у PUBLIC/anon/authenticated; `medbiohim_question_text_key(text)` — только backfill/миграции от postgres/service, EXECUTE снят у клиентов, service_role/postgres оставлены). Verify: proconfig `{"search_path=\"\""}` у всех 5; ACL трёх = postgres+service_role; проба `text_key('  Тест ABC ')` → «тестabc». Пометка: `docs/SEC-GRANTS-INVENTORY-2026-12-26.md:29` ошибочно считал SEC-006 закрытым.
+- **Прод-проверка (Vercel, Admin):** `/api/v1/tests/curriculum-map` → 200, **18 предметов** (34 697 б); `/auth/me` 200.
+- **Очередь:** DONE 401, BLOCKED 13, IN_PROGRESS 3 (`MEDOS-SEC-002`, `MEDOS-SEC-007`, У-614 — wave64 F/G/H и wave63 A/C в работе).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
