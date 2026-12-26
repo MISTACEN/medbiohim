@@ -2,7 +2,7 @@ import { createServiceClient } from "../../lib/supabase";
 import { workersAiComplete, workersAiConfigured } from "../../lib/workers-ai";
 import { CLOZE_CACHE_PREFIX } from "../../lib/cloze-text";
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
-import { generateAiCompletion } from "../../../../../integrations/cloudflare-api/src/ai-chat.js";
+import { generateAiCompletion } from "../../lib/legacy-ports/ai-chat.js";
 
 export const LECTURE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/;
 

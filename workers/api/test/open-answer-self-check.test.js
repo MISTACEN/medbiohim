@@ -18,8 +18,8 @@ import {
   getSupabasePreparation,
   saveSupabasePreparation,
   finishSupabasePreparation,
-} from "../../../integrations/cloudflare-api/src/planner.js";
-import { classifyOpenAnswer, gradeShortOpenAnswer } from "../../../integrations/cloudflare-api/src/open-answer.js";
+} from "../src/lib/legacy-ports/planner.js";
+import { classifyOpenAnswer, gradeShortOpenAnswer } from "../src/lib/legacy-ports/open-answer.js";
 
 const TEST_ID = "11111111-1111-4111-8111-111111111111";
 const GROUP_ID = "22222222-2222-4222-8222-222222222222";

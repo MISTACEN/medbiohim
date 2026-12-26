@@ -1,7 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
-import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../../lib/legacy-ports/question-format.js";
 import { UUID, invalid } from "./shared";
 import { NO_ANSWER_STATUSES, loadAnswerStatuses, loadHiddenQuestionIds, questionIsHidden } from "./answer-status";
 

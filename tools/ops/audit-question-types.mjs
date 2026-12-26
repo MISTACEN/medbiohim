@@ -3,7 +3,7 @@
  *
  * Проверяет согласованность трёх мест, где объявлены типы вопросов:
  *   1) клиентский реестр `src/lib/question-types/registry.ts` (подписи, вид, политика проверки);
- *   2) серверный канон `integrations/cloudflare-api/src/question-format.js`
+ *   2) серверный канон `workers/api/src/lib/legacy-ports/question-format.js`
  *      (OPEN_TYPES / CLOSED_TYPES — от него зависит `is_closed` в ответе API);
  *   3) рантайм-диспетчер карточки `src/components/test-prep/QuestionCard.tsx` и
  *      `src/components/test-prep/view.ts` (какой ввод и какая проверка достаются типу).
@@ -20,7 +20,7 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
 
 const { QUESTION_TYPES } = await load("src/lib/question-types/registry.ts");
-const { normalizeQuestion } = await load("integrations/cloudflare-api/src/question-format.js");
+const { normalizeQuestion } = await load("workers/api/src/lib/legacy-ports/question-format.js");
 
 /** Сервер считает вопрос закрытым для этого type и набора вариантов? */
 function serverClosed(type, withOptions) {

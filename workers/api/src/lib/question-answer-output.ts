@@ -1,4 +1,4 @@
-import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "./legacy-ports/question-format.js";
 import { canAdminister, callerRoles, hasCapability } from "./permissions.ts";
 
 export async function mayIncludeQuestionAnswer(db: any, userId: string): Promise<boolean> {

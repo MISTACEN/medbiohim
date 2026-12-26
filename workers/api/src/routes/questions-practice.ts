@@ -6,7 +6,7 @@ import { emitAnswerEvent } from "../lib/ai-events";
 import { attachHints } from "../lib/question-hints";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
-import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../lib/legacy-ports/question-format.js";
 import { decideQuestionAnswerReveal, questionInOpenAttempt } from "./question-answer-gate";
 import { gradeShortAnswer } from "../lib/short-answer.ts";
 import { gradeLongAnswer } from "../lib/long-answer.ts";

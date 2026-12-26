@@ -44,7 +44,7 @@ import { accessibleSubjectIds } from "../tests/shared";
 import { generateBreakdown } from "./breakdown-ai";
 import { requestExecutionContext } from "./helpers/exec-context.ts";
 // Shared JavaScript normalizer bundled by Wrangler (same one the tests routes use).
-import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../../lib/legacy-ports/question-format.js";
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

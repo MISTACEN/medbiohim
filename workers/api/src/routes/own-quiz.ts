@@ -18,7 +18,7 @@ import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { aiDailyQuota, aiQuotaMessage, logAiQuotaRejection } from "../lib/ai-usage";
 import { createServiceClient } from "../lib/supabase";
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
-import { generateAiCompletion } from "../../../../integrations/cloudflare-api/src/ai-chat.js";
+import { generateAiCompletion } from "../lib/legacy-ports/ai-chat.js";
 
 const studyQuiz = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 studyQuiz.use("*", requireAuth);

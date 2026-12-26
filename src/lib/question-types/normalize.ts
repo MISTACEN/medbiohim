@@ -2,7 +2,7 @@
  * Приведение серверного payload вопроса к единой модели клиента.
  *
  * Границы ответственности: сервер уже разобрал исторические форматы `answer`
- * (см. `normalizeQuestion` в `integrations/cloudflare-api/src/question-format.js`)
+ * (см. `normalizeQuestion` в `workers/api/src/lib/legacy-ports/question-format.js`)
  * и прислал `is_closed`, `options[].correct`, `correct_keys`, `requires_order`.
  * Клиент не должен заново угадывать эталон по свободному тексту — только
  * переносить поля и безопасно скрывать эталон в экзаменационном режиме.

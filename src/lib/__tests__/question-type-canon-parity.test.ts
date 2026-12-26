@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { QUESTION_TYPES } from "@/lib/question-types";
-import { normalizeQuestion } from "../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion } from "../../../workers/api/src/lib/legacy-ports/question-format.js";
 
 /**
  * Паритет реестра типов и серверного канона (пак 5, стр. 52).

@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../lib/legacy-ports/question-format.js";
 import { publicTicketQuestions } from "./tickets-public";
 
 const tickets = new Hono<{ Bindings: Env; Variables: AuthVariables }>();

@@ -14,7 +14,7 @@
  * менять их нужно вместе.
  */
 
-import { MATCH_TYPES } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { MATCH_TYPES } from "./legacy-ports/question-format.js";
 
 export type MatchGrade = {
   /** Есть ли у вопроса эталон: без него проверять нечего. */

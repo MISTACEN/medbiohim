@@ -5,7 +5,7 @@
  *
  * Скрипт ничего не меняет и не печатает значений секретов: только имена
  * переменных, имена моделей и статусы. Матрица строится функцией
- * getAiProviderStatus из integrations/cloudflare-api/src/ai-chat.js — тем же
+ * getAiProviderStatus из workers/api/src/lib/legacy-ports/ai-chat.js — тем же
  * кодом, что отдаёт GET /api/v1/ai/providers, поэтому причины недоступности
  * совпадают с продакшеном дословно.
  *
@@ -41,7 +41,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..", "..");
-const AI_CHAT_PATH = path.join(REPO, "integrations", "cloudflare-api", "src", "ai-chat.js");
+const AI_CHAT_PATH = path.join(REPO, "workers", "api", "src", "lib", "legacy-ports", "ai-chat.js");
 
 const ARGV = process.argv.slice(2);
 const WANT_JSON = ARGV.includes("--json");

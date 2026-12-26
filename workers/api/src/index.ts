@@ -3,7 +3,7 @@
  * SINGLE canonical production Worker (medbiohim-api).
  *
  * Do not maintain a parallel student API in integrations/cloudflare-api or artifacts.
- * Shadow (medbiohim-api-shadow) remains only as MEDBIOHIM_UPSTREAM fallback for true 501s.
+ * Unmatched API routes answer 501 ROUTE_NOT_IMPLEMENTED; there is no shadow fallback.
  * Telegram account-link confirmation is secret-checked and delegates atomic writes to a service-only RPC.
  */
 import { Hono } from "hono";
@@ -194,27 +194,6 @@ const v1 = new Hono<{ Bindings: Env }>();
 // B-031: мутации /api/v1 с чужим Origin — 403 до маршрута.
 v1.use("*", originGuard);
 
-v1.use("*", async (c, next) => {
-  const legacyRequest = c.req.raw.clone();
-  await next();
-  if (c.res.status !== 501 || !c.env.MEDBIOHIM_UPSTREAM) return;
-  try {
-    // Hono has already finalized the downstream response after `next()`.
-    // Assign the fallback response to c.res so it actually replaces the 501.
-    c.res = await c.env.MEDBIOHIM_UPSTREAM.fetch(legacyRequest);
-    return c.res;
-  } catch (error) {
-    console.error("[medbiohim-api:legacy-fallback]", error);
-    const { body, status } = fail(
-      "LEGACY_UPSTREAM_UNAVAILABLE",
-      "Совместимый API временно недоступен",
-      502
-    );
-    c.res = c.json(body, status as 502);
-    return c.res;
-  }
-});
-
 function rewriteRequest(req: Request, pathname: string): Request {
   const url = new URL(req.url);
   url.pathname = pathname;
@@ -383,9 +362,8 @@ v1.get("/subjects-catalog", (c) =>
 v1.route("/", plans);
 
 // QA-06: /api/v1/profile — мёртвый путь: клиент его не зовёт (профиль —
-// PATCH /settings/profile), в legacy-shadow маршрута тоже нет. Отвечаем
-// честным 404, а не 501-заглушкой, которую shadow-fallback превращает в
-// «ROUTE_NOT_MIGRATED». Ловушка стоит до catch-all и его не меняет.
+// PATCH /settings/profile). Отвечаем честным 404, а не 501-заглушкой
+// catch-all. Ловушка стоит до catch-all и его не меняет.
 v1.all("/profile", (c) => {
   const { body, status } = fail("NOT_FOUND", "Not found", 404);
   return c.json(body, status as 404);

@@ -3,7 +3,6 @@
 # Topology (LOCKED): docs/WORKERS-TOPOLOGY.md
 #
 #   medbiohim-api          = единственный прод API  (этот файл)
-#   medbiohim-api-shadow   = fallback MEDBIOHIM_UPSTREAM only — не развивать как прод
 #   medbiohim-telegram     = бот, не HTTP API сайта
 #
 # Vercel / фронт → https://medbiohim-api.*.workers.dev/api/v1
@@ -79,11 +78,6 @@ CLOUDFLARE_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fp8"
 # MEDOS-REMEDIATION-PLAN §2 SEC-009; откат — убрать строку и задеплоить.
 MODULE_GATE_STRICT = "1"
 
-# Fallback only for routes still 501 on this Worker. Not a second production API.
-[[services]]
-binding = "MEDBIOHIM_UPSTREAM"
-service = "medbiohim-api-shadow"
-
 # Worker → bot Worker calls (initData/widget verify, /api/notify) go through the
 # service binding: public workers.dev fetches are cut at the edge by account bot
 # protection (non-browser agents), so they must never rely on the public URL.
@@ -99,10 +93,6 @@ vars = { APP_ENV = "production", APP_ORIGIN = "https://medbiohim.vercel.app", ME
 
 [env.production.ai]
 binding = "AI"
-
-[[env.production.services]]
-binding = "MEDBIOHIM_UPSTREAM"
-service = "medbiohim-api-shadow"
 
 [[env.production.services]]
 binding = "TELEGRAM_BOT"

@@ -4,7 +4,7 @@ import { rateLimit } from "../../lib/redis";
 import { aiDailyQuota, aiQuotaMessage, logAiQuotaRejection, withAiCall } from "../../lib/ai-usage";
 import { clozeBodyHash } from "../../lib/cloze-text";
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
-import { generateAiCompletion } from "../../../../../integrations/cloudflare-api/src/ai-chat.js";
+import { generateAiCompletion } from "../../lib/legacy-ports/ai-chat.js";
 import { loadLectureForCloze, clozeCache, normalizeSlides } from "./shared";
 
 import type { LecturesRouter } from "./types";

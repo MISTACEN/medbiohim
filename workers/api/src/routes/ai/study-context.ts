@@ -2,7 +2,7 @@
 
 // Shared JavaScript AI provider implementation bundled by Wrangler.
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
-import { generateAiCompletion } from "../../../../../integrations/cloudflare-api/src/ai-chat.js";
+import { generateAiCompletion } from "../../lib/legacy-ports/ai-chat.js";
 // Корпус «Подготовка к ЦНС» для RAG тьютора (только physiology, вне лекций).
 
 /**

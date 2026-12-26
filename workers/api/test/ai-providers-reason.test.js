@@ -3,7 +3,7 @@
  *
  * Поднимается настоящий роутер `src/routes/ai/providers.ts` с настоящими
  * `middleware/auth.ts` (requireAuth), `lib/permissions.ts` и
- * `integrations/cloudflare-api/src/ai-chat.js` (getAiProviderStatus).
+ * `workers/api/src/lib/legacy-ports/ai-chat.js` (getAiProviderStatus).
  * Подменены только край `lib/supabase.ts` (bearer/клиент) и `lib/redis.ts`
  * (пустой кэш проб/моделей), плюс global fetch офлайн.
  *

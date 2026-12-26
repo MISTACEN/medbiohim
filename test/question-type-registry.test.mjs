@@ -2,7 +2,7 @@
  * Контрактный тест реестра типов вопросов (этап B целевой архитектуры).
  *
  * Проверяет, что реестр типов не расходится с двумя источниками истины:
- *  - серверный канон `integrations/cloudflare-api/src/question-format.js`
+ *  - серверный канон `workers/api/src/lib/legacy-ports/question-format.js`
  *    (наборы OPEN_TYPES / CLOSED_TYPES и их легаси-написания);
  *  - единая образовательная модель `src/lib/learning/types.ts` (ActivityType).
  *
@@ -18,7 +18,7 @@ import path from "node:path";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const registryFile = path.join(root, "src", "lib", "question-types", "registry.ts");
 const learningTypesFile = path.join(root, "src", "lib", "learning", "types.ts");
-const serverCanonFile = path.join(root, "integrations", "cloudflare-api", "src", "question-format.js");
+const serverCanonFile = path.join(root, "workers", "api", "src", "lib", "legacy-ports", "question-format.js");
 const componentRegistryFile = path.join(root, "docs", "architecture", "registry", "components.json");
 
 const QUESTION_TYPE_IDS = new Set([

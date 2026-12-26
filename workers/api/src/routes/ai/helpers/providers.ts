@@ -6,7 +6,7 @@ import { WorkersAiError, workersAiComplete, workersAiConfigured } from "../../..
 import type { WorkersAiResult } from "../../../lib/workers-ai.ts";
 // Shared JavaScript AI provider implementation bundled by Wrangler.
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
-import { generateAiCompletion } from "../../../../../../integrations/cloudflare-api/src/ai-chat.js";
+import { generateAiCompletion } from "../../../lib/legacy-ports/ai-chat.js";
 import { getRedis } from "../../../lib/redis.ts";
 import { compactForWorkersAi, FAST_WORKERS_AI_MODEL } from "./text.ts";
 import type { ChatMessage, ProviderResult } from "./text.ts";

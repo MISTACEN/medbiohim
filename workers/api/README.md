@@ -5,11 +5,10 @@
 > | Worker | Роль |
 > |--------|------|
 > | **`medbiohim-api`** (этот каталог `workers/api/`) | **Единственный прод API** |
-> | `medbiohim-api-shadow` | Только fallback `MEDBIOHIM_UPSTREAM` — не развивать |
 > | `medbiohim-telegram` | Бот, не HTTP API сайта |
 >
 > Vercel → `https://medbiohim-api.<account>.workers.dev/api/v1`  
-> Успешный деплой **shadow ≠** прод. Смотреть workflow **Deploy MEDBIOHIM API to Cloudflare**.
+> Прод деплоится только workflow **Deploy MEDBIOHIM API to Cloudflare**.
 
 Чистый student-facing бэкенд для фронтенда. Контракт:
 
@@ -71,7 +70,6 @@ CLOUDFLARE_API_ORIGIN=https://medbiohim-api.<account>.workers.dev/api/v1
 MEDBIOHIM_API_MODE=cloudflare
 ```
 
-Никогда не ставить origin на `medbiohim-api-shadow`.
 
 ## Деплой
 
@@ -81,4 +79,4 @@ MEDBIOHIM_API_MODE=cloudflare
 2. `npm test`
 3. `wrangler deploy` → **medbiohim-api**
 
-Если тесты упали — **прод не обновится** (shadow мог обновиться отдельно — это не прод).
+Если тесты упали — **прод не обновится**.

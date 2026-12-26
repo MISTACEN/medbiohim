@@ -24,7 +24,7 @@ const [view, navLock, runner, card, picker, deepLink, planner, preparation] = aw
   read("src/components/test-prep/QuestionCard.tsx"),
   read("src/components/test-prep/PreparationModePicker.tsx"),
   read("src/lib/test-prep/deep-link.ts"),
-  read("integrations/cloudflare-api/src/planner.js"),
+  read("workers/api/src/lib/legacy-ports/planner.js"),
   read("workers/api/src/routes/preparation.ts"),
 ]);
 

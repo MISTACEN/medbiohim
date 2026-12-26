@@ -71,7 +71,7 @@ test("persistent chat stores the answer mode and sources", async () => {
 });
 
 test("provider caller accepts temperature but keeps 0.25 by default", async () => {
-  const provider = await source("../../../integrations/cloudflare-api/src/ai-chat.js");
+  const provider = await source("../src/lib/legacy-ports/ai-chat.js");
   assert.match(provider, /export async function generateAiCompletion\(env = \{\}, messages = \[\], preferredProvider = "auto", fetcher = fetch, options = \{\}\)/);
   assert.match(provider, /Number\.isFinite\(requestedTemperature\)/);
   assert.match(provider, /: 0\.25;/);

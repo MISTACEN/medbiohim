@@ -15,7 +15,7 @@ import { formatAnswer } from "../../lib/ai-citations";
 
 // Shared JavaScript AI provider implementation bundled by Wrangler.
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
-import { resolveProviderModel } from "../../../../../integrations/cloudflare-api/src/ai-chat.js";
+import { resolveProviderModel } from "../../lib/legacy-ports/ai-chat.js";
 // Корпус «Подготовка к ЦНС» для RAG тьютора (только physiology, вне лекций).
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();

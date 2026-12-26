@@ -224,7 +224,7 @@ describe("единая проверка ответа", () => {
 
 describe("паритет с серверным каноном", () => {
   it("совпадает с gradeClosedAnswer на наборе ответов", async () => {
-    const server = (await import("../../../integrations/cloudflare-api/src/question-format.js")) as {
+    const server = (await import("../../../workers/api/src/lib/legacy-ports/question-format.js")) as {
       normalizeQuestion: (input: Record<string, unknown>) => Record<string, unknown>;
       gradeClosedAnswer: (question: unknown, given: unknown) => { is_correct: boolean | null };
     };

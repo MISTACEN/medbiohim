@@ -14,10 +14,11 @@ import { readAiDomain } from "./ai-source.js";
 
 const source = async (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("501 fallback replaces Hono's finalized response with the shadow response", async () => {
+test("501 responses stay canonical: no shadow upstream fallback is wired", async () => {
   const index = await source("../src/index.ts");
-  assert.match(index, /c\.res\s*=\s*await c\.env\.MEDBIOHIM_UPSTREAM\.fetch\(legacyRequest\)/);
-  assert.match(index, /c\.res\s*=\s*c\.json\(body, status as 502\)/);
+  assert.doesNotMatch(index, new RegExp("MEDBIOHIM_" + "UPSTREAM|legacy-fallback|LEGACY_UPSTREAM_UNAVAILABLE"));
+  assert.match(index, /v1\.all\("\*", \(c\) =>/);
+  assert.match(index, /"ROUTE_NOT_IMPLEMENTED"/);
 });
 
 test("canonical API mounts test-preparation handlers before test routes", async () => {

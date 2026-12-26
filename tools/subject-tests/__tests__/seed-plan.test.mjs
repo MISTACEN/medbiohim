@@ -13,7 +13,7 @@ import {
   classifyQuestions, readiness, publishDecision,
 } from "../lib/banks.mjs";
 import { courseGate, audienceMatrix, audienceSummary } from "../lib/audience.mjs";
-import { parseOptions, resolveCorrectIndexes } from "../../../integrations/cloudflare-api/src/question-format.js";
+import { parseOptions, resolveCorrectIndexes } from "../../../workers/api/src/lib/legacy-ports/question-format.js";
 
 const classify = (rows, mode = "abort") =>
   classifyQuestions(rows, { mode, parseOptions, resolveCorrectIndexes });

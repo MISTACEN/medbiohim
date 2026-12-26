@@ -68,24 +68,13 @@ test("QA-06: прочие методы на /api/v1/profile получают т�
   }
 });
 
-test("QA-06: 404 не уходит в shadow-fallback, даже когда MEDBIOHIM_UPSTREAM привязан", async () => {
-  let upstreamCalls = 0;
-  const upstream = {
-    fetch: async () => {
-      upstreamCalls += 1;
-      return new Response(JSON.stringify({ ok: false, error: { code: "ROUTE_NOT_MIGRATED" } }), {
-        status: 501,
-        headers: { "content-type": "application/json" },
-      });
-    },
-  };
-  const res = await app.request(`${ORIGIN}/api/v1/profile`, { method: "GET" }, env({ MEDBIOHIM_UPSTREAM: upstream }));
+test("QA-06: 404 не уходит в legacy-upstream (shadow-фолбэка больше нет)", async () => {
+  const res = await app.request(`${ORIGIN}/api/v1/profile`, { method: "GET" }, env());
   assert.equal(res.status, 404);
   assert.equal((await res.json()).error.code, "NOT_FOUND");
-  assert.equal(upstreamCalls, 0, "мёртвый путь не должен тревожить legacy-upstream");
 });
 
-test("QA-06: catch-all 501 для незнакомых путей не тронут (на нём держится shadow-fallback)", async () => {
+test("QA-06: catch-all 501 для незнакомых путей остаётся каноническим", async () => {
   const res = await app.request(`${ORIGIN}/api/v1/qa06-no-such-route`, { method: "GET" }, env());
   assert.equal(res.status, 501);
   assert.equal((await res.json()).error.code, "ROUTE_NOT_IMPLEMENTED");

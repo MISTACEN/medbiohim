@@ -5,7 +5,7 @@
  * Поднимается настоящий Hono-роутер `src/routes/ai/chat.ts`. Подменены ровно
  * края: `requireAuth` (фиктивный пользователь), `lib/supabase` (журнал ИИ в
  * памяти), `lib/redis` (квота и всплеск без сети) и модуль провайдера
- * `integrations/cloudflare-api/src/ai-chat.js` (вместо модели — заданный
+ * `workers/api/src/lib/legacy-ports/ai-chat.js` (вместо модели — заданный
  * ответ и запись тела запроса). Проверяется поведение: 429 при исчерпанной
  * квоте без вызова модели и раскладка промпта oral-evaluate (эталона нет в
  * system-части, он в user-части).
@@ -91,7 +91,7 @@ const hooks = registerHooks({
     if (url.endsWith("/middleware/auth.ts")) return { format: "module", source: AUTH_STUB, shortCircuit: true };
     if (url.endsWith("/lib/supabase.ts")) return { format: "module", source: SUPABASE_STUB, shortCircuit: true };
     if (url.endsWith("/lib/redis.ts")) return { format: "module", source: REDIS_STUB, shortCircuit: true };
-    if (url.endsWith("/integrations/cloudflare-api/src/ai-chat.js")) {
+    if (url.endsWith("/workers/api/src/lib/legacy-ports/ai-chat.js")) {
       return { format: "module", source: PROVIDER_STUB, shortCircuit: true };
     }
     // chat.ts → ai/helpers → cns.js → cns-knowledge.json (в wrangler JSON-импорт

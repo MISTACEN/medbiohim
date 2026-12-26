@@ -3,7 +3,7 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
-import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../lib/legacy-ports/question-format.js";
 
 /**
  * «Вопрос дня» (У-793, Том VII): один вопрос банка на главной за 30 секунд.

@@ -131,7 +131,7 @@ async function readAll(
         if (draftLinks > 0) issues.push({ type: "draft_question_in_published_test", test_id: t.id, title: t.title || "", draft_links: draftLinks });
       }
       // У-519b: список ["mc","mcq","case"] — это НЕ таксономия типов вопросов из канона
-      // (integrations/cloudflare-api/src/question-format.js): там "case" — открытый тип,
+      // (workers/api/src/lib/legacy-ports/question-format.js): там "case" — открытый тип,
       // а "mc"/"mcq" — закрытые. Здесь проверяется только узкий исторический набор типов
       // exam_questions, у которых обязателен эталон; расширение до CLOSED_TYPES дало бы
       // ложные «без ответа» на чужих типах банка. Оставляем как есть.

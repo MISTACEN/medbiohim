@@ -17,9 +17,9 @@ The current Hono Worker mounts auth/profile, dashboard, subjects/groups, schedul
 
 - `GET /api/v1/auth/me` delegates to the canonical authenticated `/api/v1/me` handler.
 - `POST /api/v1/files/upload` delegates to the authenticated Upstash Blob upload handler at `/api/v1/storage/upload`.
-- The Hono Worker now has a typed `MEDBIOHIM_UPSTREAM` service binding to `medbiohim-api-shadow`. Unmatched methods/routes and explicit `501` responses are passed to that compatibility Worker through the same public API origin. A cloned request is used so a handler can inspect the body without consuming the fallback request.
+- Unmatched methods/routes and explicit `501` responses stay canonical (`ROUTE_NOT_IMPLEMENTED`); there is no shadow upstream fallback anymore.
 - Ordinary validation/auth/database errors (400/401/403/404/409/422/503 etc.) are not silently retried against the legacy Worker. This avoids masking real errors or duplicating writes.
-- Wrangler config declares the service binding for both default and production environments. The target Worker must exist and its binding must be present in the deployed environment.
+- Shared server modules formerly bundled from `integrations/cloudflare-api/src` now live in `workers/api/src/lib/legacy-ports/`.
 
 ## Still to port/verify before calling the merge complete
 
@@ -37,8 +37,7 @@ The current Hono Worker mounts auth/profile, dashboard, subjects/groups, schedul
 
 ## Live deployment blockers observed during merge
 
-- Cloudflare's current `medbiohim-api` live settings now list the service binding `MEDBIOHIM_UPSTREAM → medbiohim-api-shadow`.
-- The binding configuration is present, but this alone does not prove that the latest GitHub source is the active Worker bundle or that every legacy route works. Route-contract smoke tests through the public API are still required.
+- Do not assume that the latest GitHub source is the active Worker bundle or that every legacy route works. Route-contract smoke tests through the public API are still required.
 - Vercel reported a build-rate-limit failure while these commits were being made. Do not treat source commits as proof of a healthy production deployment.
 - No secrets were read or changed as part of this merge.
 
@@ -98,7 +97,7 @@ The canonical Worker routes now enforce these contracts:
 - `/api/v1/sessions`: restored legacy `learning_sessions` list/create/get/patch contract. Every read/write is filtered by authenticated `user_id`; client cannot set ownership.
 - `/api/v1/trainings`: validates status, UUID, answer index, skip flag, answer type and size before invoking the protected `histology_training_*` RPCs. No table fallback is used for mutation.
 
-Legacy preparation mode routes are now mounted by `workers/api/src/routes/preparation.ts`: start/resume, GET session, PATCH/save answer, finish, retry-grading and AI review. The handler bundles the existing server-side implementation from `integrations/cloudflare-api/src/planner.js`; it does not forward requests to PHP/SpaceWeb or the Shadow Worker. Full route parity is **source-wired but not yet runtime-accepted** until the Worker bundle/typecheck succeeds and authenticated start → answer → reload → finish → review tests pass against live Supabase/RLS.
+Legacy preparation mode routes are now mounted by `workers/api/src/routes/preparation.ts`: start/resume, GET session, PATCH/save answer, finish, retry-grading and AI review. The handler bundles the existing server-side implementation from `workers/api/src/lib/legacy-ports/planner.js`; it does not forward requests to PHP/SpaceWeb or any shadow Worker. Full route parity is **source-wired but not yet runtime-accepted** until the Worker bundle/typecheck succeeds and authenticated start → answer → reload → finish → review tests pass against live Supabase/RLS.
 
 
 ## Administration routes — 2026-10-16

@@ -6,7 +6,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shuffleQuestionOptions, normalizeQuestion } from "../../../integrations/cloudflare-api/src/question-format.js";
+import { shuffleQuestionOptions, normalizeQuestion } from "../src/lib/legacy-ports/question-format.js";
 
 const mcq = {
   type: "mcq",

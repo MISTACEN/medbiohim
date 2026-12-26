@@ -14,7 +14,7 @@ import {
   selectAttemptQuestions,
   groupAttemptQuestions,
   fetchAllRowsPaged,
-} from "../../../integrations/cloudflare-api/src/planner.js";
+} from "../src/lib/legacy-ports/planner.js";
 
 const q = (id, topicId, topicOrder, topicTitle, createdAt) => ({
   id,

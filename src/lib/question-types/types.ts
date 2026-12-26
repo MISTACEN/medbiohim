@@ -1,7 +1,7 @@
 /**
  * Общая модель вопроса для клиента (этап B целевой архитектуры).
  *
- * Контракт повторяет серверную нормализацию `integrations/cloudflare-api/src/question-format.js`
+ * Контракт повторяет серверную нормализацию `workers/api/src/lib/legacy-ports/question-format.js`
  * (is_closed / options[key, label, correct] / requires_order / allow_multiple),
  * но не переизобретает разбор шести исторических форматов `answer`: это делает сервер.
  * Клиент получает уже нормализованный payload и приводит его к одному виду.

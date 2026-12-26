@@ -8,10 +8,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { shuffleAttemptRows } from "../../../integrations/cloudflare-api/src/planner.js";
+import { shuffleAttemptRows } from "../src/lib/legacy-ports/planner.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const PLANNER = path.resolve(HERE, "../../../integrations/cloudflare-api/src/planner.js");
+const PLANNER = path.resolve(HERE, "../src/lib/legacy-ports/planner.js");
 
 test("shuffleAttemptRows — перестановка без потерь и без мутации исходника", () => {
   const rows = Array.from({ length: 20 }, (_, i) => ({ id: "q-" + i }));

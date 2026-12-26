@@ -6,7 +6,7 @@ import {
   getCalculator,
   listCalculators,
   CalculatorValidationError,
-} from "../../../integrations/cloudflare-api/src/calculators.js";
+} from "../src/lib/legacy-ports/calculators.js";
 
 const close = (actual, expected, tolerance = 0.05, label = "") => {
   assert.ok(

@@ -4,7 +4,7 @@ import { callerRoles, canAdminister, requireTeachingCapability } from "../../lib
 import { UUID, invalid, accessibleSubjectIds, recentAttemptTestIds, loadBankQuestionLinks } from "./shared";
 import { isMultiAnswerQuestion, mayRevealTestAnswers } from "./answer-reveal";
 import { applyAnswerStatusPolicy, normalizeAttemptMode, isStrictMode, NO_GRADABLE_QUESTIONS, SELF_CHECK_ONLY_MESSAGE } from "./answer-status";
-import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../../lib/legacy-ports/question-format.js";
 import { createServiceClient } from "../../lib/supabase";
 
 import type { TestsRouter } from "./types";

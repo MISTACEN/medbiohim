@@ -23,7 +23,7 @@ globalThis.__MBH_VISDROP__ = STATE;
 
 const hooks = registerHooks({
   load(url, context, nextLoad) {
-    if (url.endsWith("/integrations/cloudflare-api/src/ai-chat.js")) {
+    if (url.endsWith("/workers/api/src/lib/legacy-ports/ai-chat.js")) {
       return { format: "module", source: AI_CHAT_STUB, shortCircuit: true };
     }
     return nextLoad(url, context);

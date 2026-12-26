@@ -1,5 +1,5 @@
 // @ts-expect-error The knowledge module is plain JavaScript without type declarations.
-import { getCnsKnowledgeEntries } from "../../../../../../integrations/cloudflare-api/src/knowledge/cns.js";
+import { getCnsKnowledgeEntries } from "../../../lib/legacy-ports/knowledge/cns.js";
 import { selectLectureExcerpts } from "../../../lib/lecture-rag";
 import { trackedGeneration } from "./providers";
 

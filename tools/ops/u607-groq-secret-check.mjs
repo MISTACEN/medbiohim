@@ -5,7 +5,7 @@
  *
  * Что делает:
  *   1) статически проверяет, что воркер действительно читает GROQ_API_KEY:
- *      env.ts, integrations/cloudflare-api/src/ai-chat.js (провайдер groq),
+ *      env.ts, workers/api/src/lib/legacy-ports/ai-chat.js (провайдер groq),
  *      workers/api/src/routes/ai/helpers/media.ts (честный 503 без ключа);
  *      что ключ НЕ лежит в wrangler.toml [vars] и в репозитории;
  *   2) смотрит наличие имени GROQ_API_KEY в локальных .env.local / .dev.vars /
@@ -70,7 +70,7 @@ check(
   "workers/api/src/env.ts: GROQ_API_KEY?: string (необязателен — без него воркер стартует)",
 );
 
-const aiChat = read("integrations/cloudflare-api/src/ai-chat.js");
+const aiChat = read("workers/api/src/lib/legacy-ports/ai-chat.js");
 check(
   "ai-chat.js регистрирует провайдер groq и читает env.GROQ_API_KEY",
   /add\(\s*"groq",\s*env\.GROQ_API_KEY/.test(aiChat),

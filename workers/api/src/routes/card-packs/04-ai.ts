@@ -4,7 +4,7 @@ import { aiDailyQuota, aiQuotaMessage, logAiQuotaRejection, withAiCall } from ".
 import { MAX_CARD_TEXT, extractCardsJson, directLectureBlock, err } from "./shared";
 import { buildLectureContext } from "../ai";
 // @ts-expect-error The integration module is plain JavaScript without type declarations.
-import { generateAiCompletion } from "../../../../../integrations/cloudflare-api/src/ai-chat.js";
+import { generateAiCompletion } from "../../lib/legacy-ports/ai-chat.js";
 
 import type { CardPacksRouter } from "./types";
 

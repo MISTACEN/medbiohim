@@ -45,7 +45,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import pg from "pg";
-import { parseOptions, resolveCorrectIndexes } from "../../integrations/cloudflare-api/src/question-format.js";
+import { parseOptions, resolveCorrectIndexes } from "../../workers/api/src/lib/legacy-ports/question-format.js";
 import { BANKS, bankKey, testSourceKey, topicTitle, testTitle, classifyQuestions, readiness, publishDecision, canonicalOf } from "../subject-tests/lib/banks.mjs";
 import { audienceMatrix, audienceSummary } from "../subject-tests/lib/audience.mjs";
 

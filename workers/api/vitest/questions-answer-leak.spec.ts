@@ -8,7 +8,7 @@
  * Запуск: npx vitest run workers/api/test/questions-answer-leak.test.ts
  */
 import { describe, expect, test } from "vitest";
-import { normalizeQuestion } from "../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion } from "../src/lib/legacy-ports/question-format.js";
 import {
   mayIncludeQuestionAnswer,
   miniQuizCheckResult,

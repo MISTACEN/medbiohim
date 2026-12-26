@@ -2,7 +2,7 @@ import { requireAuth } from "../../middleware/auth";
 import { ok, requestId } from "../../lib/response";
 import { CONTENT_MODERATORS, UUID, bodyJson, error, gate, validText, type AdminApp } from "./shared";
 import { createServiceClient } from "../../lib/supabase";
-import { normalizeQuestion, publicOptions } from "../../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../../lib/legacy-ports/question-format.js";
 import { loadBankQuestionLinks } from "../tests/shared";
 
 /**

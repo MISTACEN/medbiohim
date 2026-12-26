@@ -38,7 +38,6 @@ Production traffic must not be switched to a new implementation until the Worker
 ## Deploy synchronization
 
 - `Deploy MEDBIOHIM API to Cloudflare` publishes `workers/api`.
-- `Deploy MEDBIOHIM Cloudflare migration Worker` publishes `integrations/cloudflare-api` as `medbiohim-api-shadow`.
 - `Deploy MEDBIOHIM Telegram Worker` publishes `integrations/telegram-bot-cloudflare`.
 - All three workflows require the GitHub Actions repository secret `CLOUDFLARE_API_TOKEN` and the Cloudflare account ID. The current account is `a7556b4deb0cc2bad2c6d6b1a7381601`. Use a least-privilege token that can edit Workers. Do not paste the token into chat, source files, or frontend environment variables.
 - Telegram account linking also requires `TELEGRAM_WEBHOOK_SECRET` on the canonical API Worker to match the existing Telegram Worker secret. Cloudflare does not reveal the current secret value; copy the same value in the Dashboard secret editor.

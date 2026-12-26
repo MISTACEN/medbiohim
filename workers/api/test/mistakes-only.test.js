@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
  * ответ студента неверен. Проверяем именно границы — старые ошибки не должны
  * воскресать после верного повтора, чужие id в набор не попадают.
  */
-import { wrongQuestionIds } from "../../../integrations/cloudflare-api/src/planner.js";
+import { wrongQuestionIds } from "../src/lib/legacy-ports/planner.js";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";

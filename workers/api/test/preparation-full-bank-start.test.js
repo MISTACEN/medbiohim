@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import {
   startSupabasePreparation,
   getSupabasePreparation,
-} from "../../../integrations/cloudflare-api/src/planner.js";
+} from "../src/lib/legacy-ports/planner.js";
 
 const TEST_ID = "11111111-1111-4111-8111-111111111111";
 const GROUP_ID = "22222222-2222-4222-8222-222222222222";

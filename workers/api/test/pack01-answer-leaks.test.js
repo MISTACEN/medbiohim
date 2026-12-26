@@ -33,7 +33,7 @@ import { buildModeQuestion } from "../src/routes/diagnosticum/model-questions.ts
 import { publicQuestion } from "../src/routes/diagnosticum/shared.ts";
 import { sealOptions } from "../src/routes/diagnosticum/model-base.ts";
 import { answerPayload } from "../src/routes/diagnosticum/answer-payload.ts";
-import { normalizeQuestion, publicOptions } from "../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../src/lib/legacy-ports/question-format.js";
 
 const source = (path) => readFile(new URL(path, import.meta.url), "utf8");
 

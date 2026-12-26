@@ -19,7 +19,7 @@
  *   ловушка остаётся текстом ответа.
  */
 
-import { normalizedAnswer } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizedAnswer } from "./legacy-ports/question-format.js";
 
 /** Порог, с которого статистика по вопросу считается достоверной. */
 export const TRAPS_MIN_ANSWERED = 5;

@@ -45,7 +45,7 @@ test("одинаковые фото-вопросы гистологии нера
 
 test("сборка прохождения не фильтрует вопросы по тексту", async () => {
   const source = await fs.readFile(
-    new URL("../integrations/cloudflare-api/src/planner.js", import.meta.url),
+    new URL("../workers/api/src/lib/legacy-ports/planner.js", import.meta.url),
     "utf8",
   );
   assert.ok(!source.includes("questionTextKey"), "планировщик не должен использовать ключ аудита");

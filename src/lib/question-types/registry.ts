@@ -2,7 +2,7 @@
  * Реестр типов вопросов MEDBIOHIM (единый источник подписей и правил проверки).
  *
  * Источники, которые реестр согласует:
- *  - серверный канон `integrations/cloudflare-api/src/question-format.js`
+ *  - серверный канон `workers/api/src/lib/legacy-ports/question-format.js`
  *    (наборы OPEN_TYPES / CLOSED_TYPES и их легаси-написания);
  *  - единая образовательная модель `src/lib/learning/types.ts` (ActivityType);
  *  - фактические подписи интерфейса (бейджи банка вопросов).

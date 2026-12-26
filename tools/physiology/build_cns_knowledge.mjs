@@ -2,7 +2,7 @@
 //
 // Читает md-файлы подготовки к коллоквиуму по физиологии ЦНС (шпаргалка,
 // конспекты занятий, ситуационные задачи, банк тестов), режет их по заголовкам
-// «## » на записи и складывает бандл integrations/cloudflare-api/src/knowledge/
+// «## » на записи и складывает бандл workers/api/src/lib/legacy-ports/knowledge/
 // cns-knowledge.json. Корпус подмешивается в RAG тьютора (buildLectureContext)
 // только для предмета physiology и НЕ попадает в таблицу лекций / на /lectures.
 //
@@ -15,7 +15,7 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const OUT = path.join(REPO, "integrations", "cloudflare-api", "src", "knowledge", "cns-knowledge.json");
+const OUT = path.join(REPO, "workers", "api", "src", "lib", "legacy-ports", "knowledge", "cns-knowledge.json");
 
 const DEFAULT_DIR = path.join(os.homedir(), "Desktop", "физиологии", "подготовка_ЦНС");
 const DIR = (process.argv.find((a) => a.startsWith("--dir=")) || "").slice("--dir=".length) || DEFAULT_DIR;

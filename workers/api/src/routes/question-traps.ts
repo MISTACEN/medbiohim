@@ -20,7 +20,7 @@ import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
-import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "../lib/legacy-ports/question-format.js";
 import { buildQuestionTraps, type TrapAnswerRow, type TrapsOption } from "../lib/question-traps";
 
 const questionTraps = new Hono<{ Bindings: Env; Variables: AuthVariables }>();

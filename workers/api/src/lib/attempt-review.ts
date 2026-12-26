@@ -14,7 +14,7 @@
  * - ответ и вердикт студента приходят только из `test_answers` этой попытки.
  */
 
-import { normalizeQuestion, publicOptions } from "../../../../integrations/cloudflare-api/src/question-format.js";
+import { normalizeQuestion, publicOptions } from "./legacy-ports/question-format.js";
 import { matchRightChoices } from "../routes/tests/matching-payload";
 import { uniqueMedia, type MediaLike } from "./media-dedup";
 
