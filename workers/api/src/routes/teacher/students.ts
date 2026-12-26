@@ -6,11 +6,67 @@ import { Hono } from "hono";
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { canAdminister, callerRoles, requireTeachingCapability } from "../../lib/permissions";
-import { loadTeacherScope } from "../../lib/teacher-scope";
+import { loadTeacherScope, type TeacherScope } from "../../lib/teacher-scope";
 import { createServiceClient } from "../../lib/supabase";
+import { auditTeacherAccess } from "../../lib/teacher-audit";
 import { UUID, error, type TeacherEnv } from "./_shared";
 
 const teacher = new Hono<TeacherEnv>();
+
+/** Уровень детализации по умолчанию — fail-closed: только статистика (1). */
+const DEFAULT_DETAIL_LEVEL = 1;
+/** Полный уровень: у администратора и при отсутствии ограничений по назначению. */
+const ADMIN_DETAIL_LEVEL = 4;
+
+/** Пустое/невалидное значение уровня трактуем как fail-closed 1. */
+function normalizeDetailLevel(value: unknown): number {
+  const level = Number(value);
+  return Number.isFinite(level) && level >= 1 ? level : DEFAULT_DETAIL_LEVEL;
+}
+
+/**
+ * Максимальный уровень детализации по назначениям преподавателя, накрывающим
+ * студента: назначения на группы студента (из области преподавателя) и
+ * персональные назначения `student_id` этому преподавателю. Нет назначений —
+ * fail-closed 1. Запросы всегда ограничены teacher_id преподавателя.
+ */
+async function resolveDetailLevel(
+  service: any,
+  teacherId: string,
+  studentId: string,
+  scope: TeacherScope,
+): Promise<number> {
+  const { data: studentGroups, error: studentGroupsError } = await service
+    .from("group_memberships")
+    .select("group_id")
+    .eq("user_id", studentId).eq("is_active", true).limit(50);
+  if (studentGroupsError) throw studentGroupsError;
+  const coveringGroupIds = (studentGroups || [])
+    .map((row: any) => String(row.group_id))
+    .filter((groupId: string) => scope.groups.includes(groupId));
+  const levels: number[] = [];
+  if (coveringGroupIds.length) {
+    const { data: groupAssignments, error: groupAssignmentsError } = await service
+      .from("teacher_assignments")
+      .select("detail_level")
+      .eq("teacher_id", teacherId)
+      .in("group_id", coveringGroupIds as string[])
+      .limit(100);
+    if (groupAssignmentsError) throw groupAssignmentsError;
+    for (const row of groupAssignments || []) levels.push(normalizeDetailLevel((row as any).detail_level));
+  }
+  // Персональное назначение student_id накрывает студента и тогда, когда его
+  // группа не входит в область преподавателя.
+  const { data: personalAssignments, error: personalAssignmentsError } = await service
+    .from("teacher_assignments")
+    .select("detail_level")
+    .eq("teacher_id", teacherId)
+    .eq("student_id", studentId)
+    .limit(100);
+  if (personalAssignmentsError) throw personalAssignmentsError;
+  for (const row of personalAssignments || []) levels.push(normalizeDetailLevel((row as any).detail_level));
+  return levels.length ? Math.max(...levels) : DEFAULT_DETAIL_LEVEL;
+}
 
 /** Ростер студентов области: ФИО, группа, попытки и средний процент по тестам автора. */
 teacher.get("/students", requireAuth, async (c) => {
@@ -19,6 +75,7 @@ teacher.get("/students", requireAuth, async (c) => {
   const userId = c.get("user").id;
   const service = createServiceClient(c.env);
   if (!service) return error(c, rid, 503, "SERVICE_UNAVAILABLE", "Сервис недоступен");
+  auditTeacherAccess(c, "teacher.students.list");
   try {
     const roles = await callerRoles(service, userId);
     const isAdmin = canAdminister(roles);
@@ -130,6 +187,7 @@ teacher.get("/students/:id/attempts", requireAuth, async (c) => {
         return error(c, rid, 403, "FORBIDDEN", "Студент вне вашей области");
       }
     }
+    auditTeacherAccess(c, "teacher.students.detail", studentId);
     let testsQuery = service.from("tests")
       .select("id,created_by")
       .is("archived_at", null).limit(2000);
@@ -140,31 +198,14 @@ teacher.get("/students/:id/attempts", requireAuth, async (c) => {
     const ownTestIds = (ownTests || [])
       .filter((row: any) => isAdmin || String(row.created_by || "") === userId)
       .map((row: any) => String(row.id));
-    if (!ownTestIds.length) return c.json(ok({ items: [], student_id: studentId, detail_level: 4 }, rid));
+    if (!ownTestIds.length) return c.json(ok({ items: [], student_id: studentId, detail_level: isAdmin ? ADMIN_DETAIL_LEVEL : DEFAULT_DETAIL_LEVEL }, rid));
     // Максимум из уровней детализации по назначениям преподавателя, накрывающим
-    // группы студента; у админа — полный уровень.
-    let detailLevel = 4;
+    // группы студента и персональные назначения student_id; у админа — полный
+    // уровень, у преподавателя без назначений — fail-closed 1.
+    let detailLevel = isAdmin ? ADMIN_DETAIL_LEVEL : DEFAULT_DETAIL_LEVEL;
     if (!isAdmin) {
       const scope = await loadTeacherScope(service, userId);
-      const { data: studentGroups, error: studentGroupsError } = await service
-        .from("group_memberships")
-        .select("group_id")
-        .eq("user_id", studentId).eq("is_active", true).limit(50);
-      if (studentGroupsError) throw studentGroupsError;
-      const coveringGroupIds = (studentGroups || [])
-        .map((row: any) => String(row.group_id))
-        .filter((groupId: string) => scope.groups.includes(groupId));
-      if (coveringGroupIds.length) {
-        const { data: assignments, error: assignmentsError } = await service
-          .from("teacher_assignments")
-          .select("detail_level")
-          .eq("teacher_id", userId)
-          .in("group_id", coveringGroupIds as string[])
-          .limit(100);
-        if (assignmentsError) throw assignmentsError;
-        const levels = (assignments || []).map((row: any) => Number(row.detail_level) || 4);
-        detailLevel = levels.length ? Math.max(...levels) : 4;
-      }
+      detailLevel = await resolveDetailLevel(service, userId, studentId, scope);
     }
     const { data: attempts, error: attemptsError } = await service
       .from("test_attempts")
@@ -236,30 +277,14 @@ teacher.get("/students/:id/test/:testId/answers", requireAuth, async (c) => {
       const inScope = Boolean(membership?.length) || scope.students.includes(studentId);
       if (!inScope) return error(c, rid, 403, "FORBIDDEN", "Студент вне вашей области");
     }
+    auditTeacherAccess(c, "teacher.students.breakdown", studentId);
 
-    // Уровень детализации: максимум по назначениям, накрывающим группы студента.
-    let detailLevel = 4;
+    // Уровень детализации: максимум по назначениям, накрывающим группы
+    // студента и персональные назначения student_id; без назначений — 1.
+    let detailLevel = isAdmin ? ADMIN_DETAIL_LEVEL : DEFAULT_DETAIL_LEVEL;
     if (!isAdmin) {
       const scope = await loadTeacherScope(service, userId);
-      const { data: studentGroups, error: studentGroupsError } = await service
-        .from("group_memberships")
-        .select("group_id")
-        .eq("user_id", studentId).eq("is_active", true).limit(50);
-      if (studentGroupsError) throw studentGroupsError;
-      const coveringGroupIds = (studentGroups || [])
-        .map((row: any) => String(row.group_id))
-        .filter((groupId: string) => scope.groups.includes(groupId));
-      if (coveringGroupIds.length) {
-        const { data: assignments, error: assignmentsError } = await service
-          .from("teacher_assignments")
-          .select("detail_level")
-          .eq("teacher_id", userId)
-          .in("group_id", coveringGroupIds as string[])
-          .limit(100);
-        if (assignmentsError) throw assignmentsError;
-        const levels = (assignments || []).map((row: any) => Number(row.detail_level) || 4);
-        detailLevel = levels.length ? Math.max(...levels) : 4;
-      }
+      detailLevel = await resolveDetailLevel(service, userId, studentId, scope);
     }
 
     const { data: answers, error: answersError } = await service

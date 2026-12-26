@@ -67,6 +67,8 @@ const TEST_ID = "33333333-3333-4333-8333-333333333333";
 const LIVE_ID = "44444444-4444-4444-8444-444444444444";
 const DRAFT_ID = "55555555-5555-4555-8555-555555555555";
 const ARCHIVED_ID = "66666666-6666-4666-8666-666666666666";
+const GROUP_ID = "88888888-8888-4888-8888-888888888888";
+const OTHER_TEACHER_ID = "99999999-9999-4999-8999-999999999999";
 
 const LIVE_TEXT = "Живой вопрос про почки";
 const LIVE_ANSWER = "Живой эталон: почка фильтрует плазму";
@@ -167,13 +169,14 @@ function baseTables() {
   };
 }
 
-function setup() {
+function setup(overrides = {}) {
   const tables = baseTables();
   tables.test_preparation_results = [
     answerRow(1, LIVE_ID, "мой ответ на живой вопрос", "2026-12-05T10:01:00.000Z"),
     answerRow(2, DRAFT_ID, "мой ответ на черновой вопрос", "2026-12-05T10:02:00.000Z"),
     answerRow(3, ARCHIVED_ID, "мой ответ на архивный вопрос", "2026-12-05T10:03:00.000Z"),
   ];
+  Object.assign(tables, overrides);
   const state = makeDb(tables);
   state.user = { id: TEACHER_ID, email: "teacher@example.test" };
   globalThis.__MBH_TEACHER_DRAFT__ = state;
@@ -217,7 +220,7 @@ test("GET /teacher/students/:id/test/:testId/answers: черновой вопр�
   const result = await request(`/api/v1/teacher/students/${STUDENT_ID}/test/${TEST_ID}/answers`);
   assert.equal(result.status, 200, JSON.stringify(result.body));
   assert.equal(result.body.ok, true);
-  assert.equal(result.body.data.detail_level, 4, "у преподавателя без ограничений полный уровень");
+  assert.equal(result.body.data.detail_level, 1, "пустой detail_level → fail-closed 1");
 
   const items = result.body.data.items;
   assert.equal(items.length, 3, "все три строки разбора на месте");
@@ -227,18 +230,19 @@ test("GET /teacher/students/:id/test/:testId/answers: черновой вопр�
   assert.ok(live && draft && archived, "живой, черновой и архивный вопросы в разборе");
 
   assert.equal(live.text, LIVE_TEXT, "у живого вопроса текст на месте");
-  assert.equal(live.etalon, LIVE_ANSWER, "у живого вопроса эталон на месте при detail_level >= 3");
+  assert.equal(live.etalon, undefined, "при detail_level 1 эталон не отдаётся");
+  assert.equal(live.student_answer, null, "при detail_level 1 ответ студента не отдаётся");
   assert.equal(live.archived, false);
   assert.equal(Boolean(live.draft), false);
 
   assert.equal(draft.text, "—", "текст чернового вопроса не отдаётся");
-  assert.equal(draft.etalon, null, "эталон чернового вопроса не отдаётся даже при detail_level >= 3");
+  assert.equal(draft.etalon, undefined, "эталон чернового вопроса не отдаётся");
   assert.equal(draft.archived, false, "черновик не помечается архивным");
   assert.equal(draft.draft, true, "строка помечена как черновая");
-  assert.equal(draft.student_answer, "мой ответ на черновой вопрос", "ответ студента остаётся в разборе");
+  assert.equal(draft.student_answer, null, "при detail_level 1 ответ студента не отдаётся");
 
   assert.equal(archived.text, "—", "текст архивного вопроса по-прежнему не отдаётся");
-  assert.equal(archived.etalon, null, "эталон архивного вопроса по-прежнему не отдаётся");
+  assert.equal(archived.etalon, undefined, "эталон архивного вопроса по-прежнему не отдаётся");
   assert.equal(archived.archived, true, "строка по-прежнему помечена как архивная");
 
   assert.equal(result.text.includes(DRAFT_TEXT), false, "текст чернового вопроса не ушёл в ответ");
@@ -287,4 +291,75 @@ test("GET /teacher/review/open-answers: черновой вопрос без т�
   const read = questionsSelect(state);
   assert.ok(read.columns.includes("is_published"), `is_published читается: ${read.columns}`);
   assert.ok(read.columns.includes("archived_at"), `archived_at читается: ${read.columns}`);
+});
+
+test("GET /teacher/students/:id/test/:testId/answers: пустой или невалидный detail_level → 1 (fail-closed)", async () => {
+  for (const detail_level of [null, "", "abc", 0]) {
+    const state = setup({
+      group_memberships: [{ group_id: GROUP_ID, user_id: STUDENT_ID, is_active: true }],
+      teacher_assignments: [{ teacher_id: TEACHER_ID, group_id: GROUP_ID, student_id: null, detail_level }],
+    });
+    const result = await request(`/api/v1/teacher/students/${STUDENT_ID}/test/${TEST_ID}/answers`);
+    assert.equal(result.status, 200, `${JSON.stringify(detail_level)}: ${JSON.stringify(result.body)}`);
+    assert.equal(result.body.data.detail_level, 1, `detail_level=${JSON.stringify(detail_level)} → 1`);
+    const live = result.body.data.items.find((item) => item.question_id === LIVE_ID);
+    assert.ok(live, "живой вопрос в разборе");
+    assert.equal(live.text, LIVE_TEXT);
+    assert.equal(live.etalon, undefined, "эталон не отдаётся при уровне 1");
+    assert.equal(live.student_answer, null, "ответ студента не отдаётся при уровне 1");
+    const read = state.queries.find((query) => query.table === "teacher_assignments" && String(query.columns).includes("detail_level"));
+    assert.ok(read, "teacher_assignments читается с detail_level");
+  }
+});
+
+test("GET /teacher/students/:id/test/:testId/answers: персональное назначение student_id учитывается (detail_level 4)", async () => {
+  const state = setup({
+    group_memberships: [],
+    teacher_assignments: [{ teacher_id: TEACHER_ID, group_id: null, student_id: STUDENT_ID, detail_level: 4 }],
+  });
+  const result = await request(`/api/v1/teacher/students/${STUDENT_ID}/test/${TEST_ID}/answers`);
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.data.detail_level, 4, "персональное назначение student_id даёт уровень 4");
+  const items = result.body.data.items;
+  const live = items.find((item) => item.question_id === LIVE_ID);
+  const draft = items.find((item) => item.question_id === DRAFT_ID);
+  const archived = items.find((item) => item.question_id === ARCHIVED_ID);
+  assert.ok(live && draft && archived);
+  assert.equal(live.etalon, LIVE_ANSWER, "при уровне 4 эталон живого вопроса отдаётся");
+  assert.equal(live.student_answer, "мой ответ на живой вопрос");
+  assert.equal(draft.text, "—", "текст чернового вопроса не отдаётся");
+  assert.equal(draft.etalon, null, "эталон чернового вопроса не отдаётся даже при detail_level >= 3");
+  assert.equal(draft.student_answer, "мой ответ на черновой вопрос", "ответ студента остаётся в разборе");
+  assert.equal(archived.text, "—");
+  assert.equal(archived.etalon, null);
+  assert.equal(result.text.includes(DRAFT_TEXT), false);
+  assert.equal(result.text.includes(DRAFT_ANSWER), false);
+  const reads = state.queries.filter((query) => query.table === "teacher_assignments");
+  assert.ok(
+    reads.some((query) => query.filters.some((filter) => filter.startsWith("student_id eq "))),
+    "персональное назначение читается по student_id",
+  );
+});
+
+test("GET /teacher/students/:id/test/:testId/answers: явный уровень группы 2 работает, чужое персональное назначение не учитывается", async () => {
+  setup({
+    group_memberships: [{ group_id: GROUP_ID, user_id: STUDENT_ID, is_active: true }],
+    teacher_assignments: [
+      { teacher_id: TEACHER_ID, group_id: GROUP_ID, student_id: null, detail_level: 2 },
+      { teacher_id: OTHER_TEACHER_ID, group_id: null, student_id: STUDENT_ID, detail_level: 4 },
+    ],
+  });
+  const result = await request(`/api/v1/teacher/students/${STUDENT_ID}/test/${TEST_ID}/answers`);
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.data.detail_level, 2, "чужое назначение не поднимает уровень, уровень группы 2 сохранён");
+  const live = result.body.data.items.find((item) => item.question_id === LIVE_ID);
+  assert.equal(live.student_answer, "мой ответ на живой вопрос", "уровень 2 отдаёт ответ студента");
+  assert.equal(live.etalon, undefined, "уровень 2 не отдаёт эталон");
+});
+
+test("GET /teacher/students/:id/attempts: пустой detail_level → 1 (fail-closed)", async () => {
+  setup();
+  const result = await request(`/api/v1/teacher/students/${STUDENT_ID}/attempts`);
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal(result.body.data.detail_level, 1, "карточка студента тоже fail-closed 1");
 });

@@ -13,6 +13,7 @@ import {
 } from "../../lib/permissions";
 
 import { createServiceClient } from "../../lib/supabase";
+import { auditTeacherAccess } from "../../lib/teacher-audit";
 import { ASSIGNMENT_ROLES, UUID, error, uniqueIds, type TeacherEnv } from "./_shared";
 
 const teacher = new Hono<TeacherEnv>();
@@ -20,6 +21,7 @@ const teacher = new Hono<TeacherEnv>();
 teacher.get("/assignments", requireAuth, async (c) => {
   const rid = requestId();
   if (!(await requireTeachingCapability(c, "teacher.content.manage"))) return c.res;
+  auditTeacherAccess(c, "teacher.assignments.list");
   const db = c.get("supabase") as any;
   const userId = c.get("user").id;
   try {

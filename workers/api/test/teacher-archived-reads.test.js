@@ -136,7 +136,7 @@ function baseTables() {
   return {
     user_roles: [{ user_id: TEACHER_ID, roles: { code: "teacher" } }],
     tests: [{ id: TEST_ID, created_by: TEACHER_ID, title: "Тест по физиологии", archived_at: null }],
-    teacher_assignments: [{ teacher_id: TEACHER_ID, group_id: null, student_id: STUDENT_ID }],
+    teacher_assignments: [{ teacher_id: TEACHER_ID, group_id: null, student_id: STUDENT_ID, detail_level: 4 }],
     group_memberships: [],
     test_answers: [],
     questions: [

@@ -17,6 +17,7 @@ import { requireAuth } from "../../middleware/auth";
 import { callerRoles, canAdminister, requireTeachingCapability } from "../../lib/permissions";
 import { createServiceClient } from "../../lib/supabase";
 import { loadTeacherScope } from "../../lib/teacher-scope";
+import { auditTeacherAccess } from "../../lib/teacher-audit";
 import { error, UUID, type TeacherEnv } from "./_shared";
 
 const review = new Hono<TeacherEnv>();
@@ -91,6 +92,7 @@ function shapeAnswer(
 review.get("/review/open-answers", requireAuth, async (c) => {
   const rid = requestId();
   if (!(await requireTeachingCapability(c, "teacher.results.view"))) return c.res;
+  auditTeacherAccess(c, "teacher.review.open_answers");
   const userId = c.get("user").id;
   const service = createServiceClient(c.env);
   if (!service) return error(c, rid, 503, "SERVICE_UNAVAILABLE", "Сервис недоступен");
