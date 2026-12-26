@@ -1,3 +1,37 @@
+# RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
+
+## Итог цикла (волна 53)
+
+Очередь на старте: DONE 350, READY 0 (после волны 52), BLOCKED 23, IN_PROGRESS 1 (У-022b), BACKLOG 1 (У-636). HEAD на старте `9a14688f`, после — `91d562dd`.
+
+### Влито
+
+| Коммит | Пак | Маршрут субагента | Суть |
+|---|---|---|---|
+| `bc8cc141` | pack-371 AI-VERDICT-NORM (F10) | or2-flint11 (openrouter2:free) | `helpers/text.ts` порядок нормализации вердикта user→key→both; «user — ключ неверен»/«user — оба» → user; тест 6/6 |
+| `c06b1151` | pack-372 AI-CHAT-EMPTY-MSG (F12) | додекабрябезлимит2 (tokenrouter2) | `chat.ts` пустые content отбрасываются до модели, 400 VALIDATION если нет user/assistant; тест 6/6 |
+| `15576df6` | pack-373 AI-VISION-DROPPED (F13) | standard (munito inkling) | `providers.ts` metadata.images_dropped на 3 возвратах фолбэка; `conversations.ts` флаг в metadata assistant + ответе; тест 4/4 |
+| `a7956458` | pack-370 AI-EXPLAIN-ERR-MAP (F9+F11) | alt (munito 1214) | `explain.ts` catch учитывает status/code (429/503 как есть, нет провайдеров → 503 AI_NOT_CONFIGURED); system = explainSystemPrompt(null), subject_name → user; тест 8/8 |
+| `4a684aee` | pack-374 AI-OPENROUTER-402-TEXT | bulk (cloudflare qwen3.8-27b) | `ai-chat.js` OPENROUTER_BILLING_STUDENT_MESSAGE в 402 AI_BILLING, reason диагностики оставлен; интеграционный 21/21 |
+| `f5f170a5` | pack-375 AI-PROVIDER-UNAVAILABLE-TEXT (добор) | координатор сам (or2-flint упал 429 free-models-per-day) | `ai-chat.js:825,934` 503 AI_PROVIDER_UNAVAILABLE → STUDENT_PROVIDER_UNAVAILABLE_MESSAGE; интеграционный 22/22 |
+| state/docs | 27b4ebfb, dfe22540, 8ad89240, 91d562dd | — | TASK_QUEUE (+7 DONE), AGENT_LOG, `docs/AI-SCENARIOS-OWNER-NEEDS-CHECK-2026-12-26.md` (spare/zromoonmathai — F16/F17/F18, варианты A/B/C + рекомендации + вопросы владельцу) |
+
+Попытки: free/orcarouter — HTTP 400 «prompt longer than free tier»; g2-lite — HTTP 400 reasoning_effort: max; or2-flint — 429 free-models-per-day. Прод-БД не трогалась.
+
+### Проверки
+- `cd workers/api && npm run check` → **1670/1670** (+24 новых теста), tsc 0.
+- `cd integrations/cloudflare-api && node --test test/ai-chat.test.js` → **22/22**.
+- CI на `91d562dd`: MEDBIOHIM code checks ✓, smoke ✓, Package ✓, optional integrations checks ✓, Deploy MEDBIOHIM API to Cloudflare ✓ (на `8ad89240` тоже ✓).
+
+### Очередь после волны 53
+DONE **357** (+7: 5 паков, pack-375, AI-NEEDS-CHECK-F16-F18), READY **0**, BLOCKED **23**, IN_PROGRESS 1 (У-022b), BACKLOG 1 (У-636).
+
+### Что осталось
+- Владельцу: ответить буквой A/B/C на F16/F17/F18 (`docs/AI-SCENARIOS-OWNER-NEEDS-CHECK-2026-12-26.md`); прежние BLOCKED (черновики pack-365, SEC-004A A/B, TEACHER-DETAIL-LEVEL-DEFAULT, SEC-001-RPC-REVOKE-APPLY и др.).
+- Ревизия `cf-coder` (cloudflare) в ожидании квоты (attempt 2/2); отчёт в `cache/scratch/delegation/wave53/review-report.md`; ревизия координатора по диффу сделана при влитии.
+
+---
+
 # RUN_CHECKPOINT — 2026-12-26 13:40 RTZ (волна 52, паки 365–369; координатор в интерактивной сессии, Persistent /goal)
 
 ## Итог цикла (волна 52)
