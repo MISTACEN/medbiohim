@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -170,7 +170,7 @@ describe("BANK-FALSE-ERROR: первая загрузка банка не счи
 
     expect(await screen.findByRole("heading", { name: "Материал не найден" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "К тестам" })).toHaveAttribute("href", "/tests");
-    expect(routeLogs()).toEqual([["[route:tests/bank]", "NOT_FOUND", "Материал не найден"]]);
+    await waitFor(() => expect(routeLogs()).toEqual([["[route:tests/bank]", "NOT_FOUND", "Материал не найден"]]));
   });
 
   it("настоящий 401 — «Нужно войти заново»", async () => {
@@ -182,7 +182,7 @@ describe("BANK-FALSE-ERROR: первая загрузка банка не счи
 
     expect(await screen.findByRole("heading", { name: "Нужно войти заново" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Войти" })).toHaveAttribute("href", "/login");
-    expect(routeLogs()).toEqual([["[route:tests/bank]", "UNAUTHORIZED", "Нужно войти заново"]]);
+    await waitFor(() => expect(routeLogs()).toEqual([["[route:tests/bank]", "UNAUTHORIZED", "Нужно войти заново"]]));
   });
 
   it("настоящий 403 — «Нет доступа к разделу»", async () => {
@@ -193,7 +193,7 @@ describe("BANK-FALSE-ERROR: первая загрузка банка не счи
     render(<TestBankPage params={Promise.resolve({ id: BANK_ID })} />);
 
     expect(await screen.findByRole("heading", { name: "Нет доступа к разделу" })).toBeInTheDocument();
-    expect(routeLogs()).toEqual([["[route:tests/bank]", "FORBIDDEN", "Нет доступа к разделу"]]);
+    await waitFor(() => expect(routeLogs()).toEqual([["[route:tests/bank]", "FORBIDDEN", "Нет доступа к разделу"]]));
   });
 
   it("загрузка завершилась, а теста нет (0 test) — это настоящий 404", async () => {
@@ -202,6 +202,6 @@ describe("BANK-FALSE-ERROR: первая загрузка банка не счи
     render(<TestBankPage params={Promise.resolve({ id: BANK_ID })} />);
 
     expect(await screen.findByRole("heading", { name: "Материал не найден" })).toBeInTheDocument();
-    expect(routeLogs()).toEqual([["[route:tests/bank]", "NOT_FOUND", "Материал не найден"]]);
+    await waitFor(() => expect(routeLogs()).toEqual([["[route:tests/bank]", "NOT_FOUND", "Материал не найден"]]));
   });
 });
