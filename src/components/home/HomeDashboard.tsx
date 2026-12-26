@@ -47,7 +47,7 @@ const SPAN_OPTIONS: HomeSpan[] = ["third", "half", "full"];
 
 /** Квадратная кнопка-иконка 44×44: палец и клавиатура попадают без прицела. */
 const ICON_BTN =
-  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--card)] hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--muted)] transition-colors hover:bg-[var(--card)] hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-40";
 
 function moveById(layout: HomeLayout, fromId: HomeWidgetId, toId: HomeWidgetId): HomeLayout {
   const from = layout.findIndex((widget) => widget.id === fromId);

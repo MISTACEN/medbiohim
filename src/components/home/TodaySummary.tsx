@@ -357,7 +357,7 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                   theme ? (
                     <Link
                       href={planHref}
-                      className="mt-2 flex min-h-[44px] items-center break-words rounded-lg px-1 text-xs leading-snug text-[var(--muted)] transition-colors hover:text-[var(--text)] motion-reduce:transition-none"
+                      className="mt-2 flex min-h-[44px] items-center break-words rounded-xl px-1 text-xs leading-snug text-[var(--muted)] transition-colors hover:text-[var(--text)] motion-reduce:transition-none"
                     >
                       Тема: {theme}
                     </Link>
@@ -381,7 +381,7 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                         <li key={str(hw, "id") || String(i)}>
                           <Link
                             href="/homework"
-                            className="flex min-h-[44px] items-start gap-1.5 rounded-lg px-1 py-1.5 text-xs leading-snug text-[var(--muted)] transition-colors hover:text-[var(--text)] motion-reduce:transition-none"
+                            className="flex min-h-[44px] items-start gap-1.5 rounded-xl px-1 py-1.5 text-xs leading-snug text-[var(--muted)] transition-colors hover:text-[var(--text)] motion-reduce:transition-none"
                           >
                             <ClipboardList className="mt-0.5 h-3 w-3 shrink-0 text-[var(--muted)]" aria-hidden="true" />
                             <span className="min-w-0 break-words">
@@ -427,7 +427,7 @@ export function TodaySummary({ date, isToday, isTomorrow, lessons, homeworks, ev
                 <li key={str(event as Record<string, unknown>, "id") || String(i)}>
                   <Link
                     href={`/subjects/${encodeURIComponent(subject.id)}?tab=plan`}
-                    className="flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg px-2 py-2.5 text-xs transition-colors hover:bg-[var(--surface-sunk)] motion-reduce:transition-none"
+                    className="flex min-h-[44px] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl px-2 py-2.5 text-xs transition-colors hover:bg-[var(--surface-sunk)] motion-reduce:transition-none"
                   >
                     <span className="rounded-full bg-[var(--status-warn-bg)] px-2 py-0.5 font-semibold text-[var(--status-warn-fg)]">
                       {kindLabel}

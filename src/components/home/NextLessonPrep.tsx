@@ -45,7 +45,7 @@ function str(row: unknown, ...keys: string[]): string {
 
 /** Строка «подготовки»: тап 44 px, вторичный текст, hover — основной. */
 const PREP_LINK =
-  "flex min-h-[44px] items-center gap-1.5 rounded-lg px-1 py-1.5 text-xs leading-snug text-[var(--muted)] transition-colors hover:text-[var(--text)] motion-reduce:transition-none";
+  "flex min-h-[44px] items-center gap-1.5 rounded-xl px-1 py-1.5 text-xs leading-snug text-[var(--muted)] transition-colors hover:text-[var(--text)] motion-reduce:transition-none";
 
 /** Заголовок совпадает с темой занятия (нечувствительно к регистру и подстроке). */
 function matchesTheme(title: string, theme: string): boolean {
