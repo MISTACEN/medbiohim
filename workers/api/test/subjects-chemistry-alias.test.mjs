@@ -14,9 +14,11 @@ import { canonicalSubjectSlug, resolveSubjectSlug } from "../../../src/lib/subje
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const subjectsSource = readFileSync(path.join(here, "..", "src", "routes", "subjects.ts"), "utf8");
+// Слаги и алиасы вынесены в subjects-slug.ts (архитектурный лимит 400 строк).
+const slugSource = readFileSync(path.join(here, "..", "src", "routes", "subjects-slug.ts"), "utf8");
 
 test("API: slug chemistry ведёт к chemistry_organic_physical", () => {
-  assert.match(subjectsSource, /SLUG_ALIASES[^}]*chemistry:\s*"chemistry_organic_physical"/);
+  assert.match(slugSource, /SLUG_ALIASES[^}]*chemistry:\s*"chemistry_organic_physical"/);
   // Резолв GET /subjects/:id использует slugVariants(id), а не голый slug.
   assert.match(subjectsSource, /\.in\("slug", slugVariants\(id\)\)/);
 });

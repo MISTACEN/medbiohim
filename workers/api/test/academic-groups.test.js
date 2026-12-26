@@ -42,7 +42,9 @@ test("subjects: архив доступен только по флагу, уда
 
 test("subjects: кириллические названия получают читаемый латинский слаг", async () => {
   const routes = await source("../src/routes/subjects.ts");
-  assert.match(routes, /const TRANSLIT: Record<string, string>/);
-  assert.match(routes, /export function slugify/);
+  // Транслитерация и slugify вынесены в subjects-slug.ts (архитектурный лимит 400 строк).
+  const slugs = await source("../src/routes/subjects-slug.ts");
+  assert.match(slugs, /const TRANSLIT: Record<string, string>/);
+  assert.match(slugs, /export function slugify/);
   assert.match(routes, /slugify\(String\(input\.slug \|\| name\)\)/);
 });

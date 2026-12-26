@@ -2,34 +2,15 @@ import { Hono } from "hono";
 import type { Env } from "../env";
 import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
-import { cached } from "../lib/cache";
-import { getRedis } from "../lib/redis";
+import { cachedJsonReply } from "../lib/cached-replies";
 
 const plans = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
-
-/** `waitUntil` есть только в реальном Worker; в тестах контекста нет. */
-function waitUntilOf(c: any) {
-  try {
-    return (task: Promise<unknown>) => c.executionCtx.waitUntil(task);
-  } catch {
-    return undefined;
-  }
-}
 
 /** Разбор необязательного числового фильтра: null — не задан, NaN — ошибка. */
 function parseOptionalNumber(value: string | undefined, max: number) {
   if (value == null || value.trim() === "") return null;
   const number = Number(value);
   return Number.isInteger(number) && number > 0 && number <= max ? number : Number.NaN;
-}
-
-/** Служебная ошибка: не-200 ответ плана нельзя класть в кэш. */
-class PlanNotCacheableError extends Error {
-  response: Response;
-  constructor(response: Response) {
-    super("subject plan response is not cacheable");
-    this.response = response;
-  }
 }
 
 // Compatibility alias used by older clients — same data as GET /curriculum
@@ -331,8 +312,7 @@ async function resolveSubjectPlan(c: any, slug: string, courseOverride?: number 
 plans.get("/subject-plans/:slug", requireAuth, async (c) => {
   const rid = requestId();
   const slug = String(c.req.param("slug") || "").trim().toLowerCase();
-  // Валидация та же, что в resolveSubjectPlan: некорректный course/semester
-  // получает 422 до кэша и не может туда попасть.
+  // Валидация та же, что в resolveSubjectPlan: некорректный course/semester — 422 до кэша.
   const course = parseOptionalNumber(c.req.query("course"), 8);
   const semester = parseOptionalNumber(c.req.query("semester"), 16);
   if (Number.isNaN(course) || Number.isNaN(semester)) {
@@ -341,26 +321,12 @@ plans.get("/subject-plans/:slug", requireAuth, async (c) => {
   }
   const user = c.get("user");
   try {
-    // Доступ и содержимое плана зависят от пользователя (RPC под RLS),
-    // поэтому userId всегда в ключе. Кэшируем только 200; 403/404/503
-    // бросают служебную ошибку до записи в Redis.
-    const payload = await cached<{ body: any }>(
-      "subject-plans:detail",
-      { userId: user.id, slug, course, semester },
-      async () => {
-        const response = await resolveSubjectPlan(c, slug);
-        if (response.status !== 200) throw new PlanNotCacheableError(response);
-        const body = await response.json();
-        return { body };
-      },
-      { store: getRedis(c.env), waitUntil: waitUntilOf(c) },
-    );
-    const body = payload && typeof payload.body === "object" && payload.body ? payload.body : {};
-    // Конверт ok(): { ok, data, requestId }; из кэша приходит старый rid —
-    // подставляем текущий, чтобы клиент видел id своего запроса.
-    return c.json({ ...body, requestId: rid }, 200);
+    // Доступ и содержимое плана — под RLS пользователя: userId в ключе; в кэш
+    // попадает только 200, из кэша ответ уходит со свежим requestId.
+    const reply = await cachedJsonReply(c, "subject-plans:detail",
+      { userId: user.id, slug, course, semester }, () => resolveSubjectPlan(c, slug), rid);
+    return c.json(reply.body, reply.status as any);
   } catch (error) {
-    if (error instanceof PlanNotCacheableError) return error.response;
     console.error("[plans:detail:cache]", error);
     const { body, status } = fail("DB_UNAVAILABLE", "Учебный план недоступен", 503, rid);
     return c.json(body, status as 503);

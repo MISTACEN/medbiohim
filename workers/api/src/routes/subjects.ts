@@ -4,41 +4,15 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { callerRoles } from "../lib/permissions";
 import { cached } from "../lib/cache";
+import { cachedValue } from "../lib/cached-replies";
 import { getRedis } from "../lib/redis";
 import { paginate, parsePage } from "../lib/pagination";
 import { pickBestSubjectRow } from "./subjects-pick";
+import { slugify, slugVariants } from "./subjects-slug";
 
 const subjects = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-// Клиент канонизирует слаги (src/lib/subjectSlug.ts), а в БД могут лежать
-// исходные слаги методички. Без алиасов на сервере GET /subjects/organic_chemistry
-// отдавал 404, хотя предмет существовал под слагом chemistry_organic_physical.
-const SLUG_ALIASES: Record<string, string> = {
-  organic_chemistry: "chemistry_organic_physical",
-  // QA54-SUBJ-CHEMISTRY-404: старый короткий адрес /subjects/chemistry и
-  // /api/v1/subjects/chemistry давали 404 — ведём его к актуальному предмету.
-  chemistry: "chemistry_organic_physical",
-  histology: "histology_cytology",
-};
-// Кириллица раньше просто вырезалась, и все русские названия получали слаг
-// "-" — дальше такие предметы не различить ни в адресе, ни при удалении.
-const TRANSLIT: Record<string, string> = {
-  а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ё: "e", ж: "zh", з: "z", и: "i", й: "y",
-  к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f",
-  х: "h", ц: "c", ч: "ch", ш: "sh", щ: "sch", ъ: "", ы: "y", ь: "", э: "e", ю: "yu", я: "ya",
-};
-export function slugify(raw: string): string {
-  const transliterated = raw.trim().toLowerCase().split("").map((ch) => TRANSLIT[ch] ?? ch).join("");
-  const slug = transliterated.replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 100);
-  return slug || `subject-${Date.now().toString(36)}`;
-}
-export function slugVariants(raw: string): string[] {
-  const variants = [raw];
-  const alias = SLUG_ALIASES[raw];
-  if (alias) variants.push(alias);
-  for (const [short, long] of Object.entries(SLUG_ALIASES)) if (long === raw) variants.push(short);
-  return variants;
-}
+export { slugify, slugVariants };
 
 /**
  * Глобальный каталог предметов (создание, переименование, архив) меняет
@@ -117,28 +91,25 @@ subjects.get("/:id/gradebook", requireAuth, async (c) => {
 subjects.get("/:id", requireAuth, async (c) => {
   const rid = requestId(); const db = c.get("supabase"); const user = c.get("user");
   const id = String(c.req.param("id") ?? "");
-  // Таблица subjects — общий каталог: RLS-политика subjects_read_all одна для
-  // всех authenticated (is_active = true), пользовательских фильтров в запросе
-  // нет, поэтому первичное чтение строк кэшируем без userId. Ошибка БД не
-  // кэшируется (загрузчик бросает). Outline ниже — per-user, не кэшируется.
-  const waitUntil = (() => {
-    try { return (task: Promise<unknown>) => c.executionCtx.waitUntil(task); } catch { return undefined; }
-  })();
+  // subjects — общий каталог: RLS subjects_read_all одна для всех authenticated,
+  // пользовательских фильтров нет → первичное чтение строк кэшируем без userId;
+  // ошибка БД не кэшируется. Outline ниже — per-user, не кэшируется.
   let rows: any[];
   try {
-    const payload = await cached<{ rows: any[] }>("subjects:item", { q: id.toLowerCase() }, async () => {
+    const payload = await cachedValue<{ rows: any[] }>(c, "subjects:item", { q: id.toLowerCase() }, async () => {
       const query = UUID.test(id)
         ? db.from("subjects").select("*").eq("id", id).limit(2)
         : db.from("subjects").select("*").in("slug", slugVariants(id)).eq("is_active", true).limit(10);
       const { data, error } = await query;
       if (error) throw new Error(error.message || "Subject unavailable");
       return { rows: data || [] };
-    }, { store: getRedis(c.env), waitUntil });
+    });
     rows = payload.rows;
   } catch {
     const { body, status } = fail("DB_UNAVAILABLE", "Subject unavailable", 503, rid);
     return c.json(body, status as 503);
   }
+
   // В БД один предмет может занимать несколько активных строк (по курсу и
   // семестру) под одним и тем же слагом-алиасом. Выбор детерминированный:
   // 1) единственная строка с точным слагом (если остальные — алиасы);
