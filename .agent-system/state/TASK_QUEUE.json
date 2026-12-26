@@ -5526,16 +5526,19 @@
       "title": "students.ts: fail-open detail_level=4 в карточке студента: дефолт 4 при пустом наборе, персональные назначения не учитываются (GAP-1)",
       "kind": "bug",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": null,
       "files": [
         "workers/api/src/routes/teacher/students.ts"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "node --test draft-teacher-guards + teacher-archived-reads + teacher-assignment-detail-level + teacher-access-audit → 27/27",
+        "tsc 0; students.ts 379 ≤ 400; fitness 6/6"
+      ],
       "source": "wave50 26.12",
       "attempts": 0,
-      "notes": "pack-357 GAP-1: students.ts:146,165-166,241,260-261 (Number(row.detail_level)||4; group_id IN coveringGroupIds — student_id-назначения не попадают). Нужно решение владельца: дефолт 1 (fail-closed) или 4; тест draft-teacher-guards.test.js:220 ждёт 4. В прод-БД все 3 назначения detail_level=4, персональных 0. || 26.12 решение владельца (3А): дефолт detail_level=1 fail-closed + учитывать персональные назначения student_id. wave61-P (deleg_70fdb9df-2)."
+      "notes": "pack-357 GAP-1: students.ts:146,165-166,241,260-261 (Number(row.detail_level)||4; group_id IN coveringGroupIds — student_id-назначения не попадают). Нужно решение владельца: дефолт 1 (fail-closed) или 4; тест draft-teacher-guards.test.js:220 ждёт 4. В прод-БД все 3 назначения detail_level=4, персональных 0. || 26.12 решение владельца (3А): дефолт detail_level=1 fail-closed + учитывать персональные назначения student_id. wave61-P (deleg_70fdb9df-2). || 26.12 wave61-P влито 6831b618: teacher/students.ts — DEFAULT_DETAIL_LEVEL=1 fail-closed (пустое/невалидное/0 → 1; админу 4) в /students/:id/attempts и /answers; resolveDetailLevel учитывает group-assignments в области И персональные teacher_assignments.student_id (оба запроса .eq(teacher_id)). Тесты draft-teacher-guards:220→1 + 4 новых кейса; teacher-archived-reads фикстура detail_level 4."
     },
     {
       "id": "SEC-001-RPC-REVOKE-APPLY",
@@ -5561,17 +5564,18 @@
       "title": "Черновик миграции SEC-004: revoke execute from anon у 20 функций + authenticated у 4 лишних; решение по 5 user-param (auth.uid() или service-only + убрать fallback)",
       "kind": "security",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": null,
       "files": [],
       "contract": "",
       "checks": [
-        "psql -f 20261226070000draft_sec004_revoke_grants.sql → COMMIT",
-        "verify: anon_exec_20=0; auth_exec_4=0"
+        "psql apply 130000/130100 → COMMIT guards ok",
+        "verify: 4 ф-ции plpgsql/definer/has_uid/t (anon f, auth t, svc t); 2 data RPC (anon f, auth f, svc t); проба request.jwt.claims чужой → 42501 (me_streak, questions_topic_progress); svc me_streak ok",
+        "тесты sec004-followup 6/6 + plan-subject-cache + 82/82; tsc 0; fitness 6/6"
       ],
       "source": "wave50 26.12",
       "attempts": 0,
-      "notes": "pack-356 §3.1/§5(б): 20 anon-исполняемых (11 RLS-хелперов — оставить authenticated; 2 trigger-only; 5 user-param; 2 data RPC). Нужно решение владельца по 5 user-param и по fallback createServiceClient(e) ?? supabase (me-next-step.ts:48, questions.ts:129, subjects.ts:115). || 26.12 ~21:48 RTZ применена часть A+B: 20261226070000draft_sec004_revoke_grants.sql (BEGIN/DO/DO/COMMIT). Verify: 20/20 anon EXECUTE=f; 4 лишних authenticated: auth=0; helperы authenticated сохранены. Решение владельца по §5(в): user-param → auth.uid(), data RPC (cases_for_questions, questions_topic_closed_counts) → service-only, fallback ?? supabase убрать — выполняется в wave61-T (делегация deleg_70fdb9df-5)."
+      "notes": "pack-356 §3.1/§5(б): 20 anon-исполняемых (11 RLS-хелперов — оставить authenticated; 2 trigger-only; 5 user-param; 2 data RPC). Нужно решение владельца по 5 user-param и по fallback createServiceClient(e) ?? supabase (me-next-step.ts:48, questions.ts:129, subjects.ts:115). || 26.12 ~21:48 RTZ применена часть A+B: 20261226070000draft_sec004_revoke_grants.sql (BEGIN/DO/DO/COMMIT). Verify: 20/20 anon EXECUTE=f; 4 лишних authenticated: auth=0; helperы authenticated сохранены. Решение владельца по §5(в): user-param → auth.uid(), data RPC (cases_for_questions, questions_topic_closed_counts) → service-only, fallback ?? supabase убрать — выполняется в wave61-T (делегация deleg_70fdb9df-5). || 26.12 wave61-T влито e49340cb + SQL применён после деплоя кода (Deploy API e49340cb success): 20261226130000_sec004_user_param_auth_uid.sql — 4 функции (me_streak, me_today, medbiohim_subject_outline, questions_topic_progress) language plpgsql, тела сверены с прод-определениями (идентичны), auth.uid() is not null and distinct from param → 42501; 20261226130100_sec004_data_rpc_service_only.sql — medbiohim_cases_for_questions, questions_topic_closed_counts: revoke authenticated, grant service_role. Код: createServiceClient без ?? supabase (me-next-step 503 DB_UNAVAILABLE, subjects outline null, cases пустая карта, question-progress env)."
     },
     {
       "id": "SEC-003-RLS-BACKUP-APPLY",
@@ -5656,14 +5660,17 @@
       "title": "Аудит доступа преподавателя к именам/результатам студентов (§6 MEDOS плана) не реализован: ни одного audit-вызова в routes/teacher/**",
       "kind": "feature",
       "priority": "P2",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": null,
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "psql -f 20261226120000_teacher_access_audit.sql → COMMIT; verify RLS t / grants 0 / 3 индекса",
+        "teacher-access-audit.test.js 14/14; teacher 27/27; tsc 0; fitness 6/6"
+      ],
       "source": "wave51 26.12",
       "attempts": 0,
-      "notes": "pack-357 §3-§4: MEDOS §6:274 требует «assignment scope and audit»; в routes/teacher/** grep audit пуст. Нужно решение владельца: что писать (кто/что смотрел), в какую таблицу, срок хранения. || 26.12 решение владельца (13А): минимальный аудит (кто, маршрут, студент, время) — таблица teacher_access_audit + helper + вызовы. wave61-R (deleg_70fdb9df-4)."
+      "notes": "pack-357 §3-§4: MEDOS §6:274 требует «assignment scope and audit»; в routes/teacher/** grep audit пуст. Нужно решение владельца: что писать (кто/что смотрел), в какую таблицу, срок хранения. || 26.12 решение владельца (13А): минимальный аудит (кто, маршрут, студент, время) — таблица teacher_access_audit + helper + вызовы. wave61-R (deleg_70fdb9df-4). || 26.12 wave61-R влито 6831b618: migration 20261226120000_teacher_access_audit.sql ПРИМЕНЕНА 26.12 22:2x (verify relrowsecurity=t, client_grants=0, 3 индекса + pkey); lib/teacher-audit.ts auditTeacherAccess (actor, waitUntil, ошибки только console.warn); вызовы teacher.students.list/detail/breakdown, teacher.assignments.list, teacher.review.open_answers."
     },
     {
       "id": "AI-PROVIDERS-CTX",
@@ -6342,17 +6349,20 @@
       "title": "/ai/providers отдаёт студенту providers.openrouter.reason («OpenRouter: на аккаунте нет средств… пополните баланс») и TutorModelPicker это показывает — решить: маскировать для не-админа / оставить как есть / отдавать reason только в /ai/diagnostics",
       "kind": "decision",
       "priority": "P3",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "владелец",
       "files": [
         "workers/api/src/routes/ai/providers.ts",
         "src/components/tutor/TutorModelPicker.tsx"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "node --test test/ai-providers-reason.test.js → 8/8",
+        "tsc 0; fitness 6/6"
+      ],
       "source": "wave55 REVIEW53 (оговорка к pack-375)",
       "attempts": 0,
-      "notes": "Админ-диагностика уже есть: GET /ai/diagnostics (requireAdmin). В сообщениях об ошибках чата текст нейтральный (pack-374/375). Нужно решение владельца: (A) маскировать reason для не-админа, (B) оставить нормой, (C) убрать reason из /ai/providers. || 26.12 решение владельца (4А): маскировать reason для не-админа нейтральным текстом; админу — как есть. wave61-Q (deleg_70fdb9df-3)."
+      "notes": "Админ-диагностика уже есть: GET /ai/diagnostics (requireAdmin). В сообщениях об ошибках чата текст нейтральный (pack-374/375). Нужно решение владельца: (A) маскировать reason для не-админа, (B) оставить нормой, (C) убрать reason из /ai/providers. || 26.12 решение владельца (4А): маскировать reason для не-админа нейтральным текстом; админу — как есть. wave61-Q (deleg_70fdb9df-3). || 26.12 wave61-Q влито 2b45bbbc: maskProviderReasons в /ai/providers — не-админу у недоступного провайдера «Провайдер временно недоступен», у доступного технический reason → null; админу полный текст; custom не маскируется; роль callerRoles+canAdminister (сбой → fail-closed как студент); форма ответа прежняя."
     },
     {
       "id": "W58-AUTH-GATE-NOAUTHWAIT",
