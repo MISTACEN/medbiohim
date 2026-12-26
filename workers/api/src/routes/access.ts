@@ -4,6 +4,7 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, requireAdmin, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { effectiveModuleAccess, loadModuleRegistry } from "../lib/module-access";
+import { bumpModuleAccessVersion } from "../lib/module-access-cache";
 
 /**
  * Управление доступом к разделам (концепция §5).
@@ -135,6 +136,8 @@ access.patch("/admin/modules/:key", requireAdmin, async (c) => {
     await audit(service, c.get("user").id,
       "default_mode" in patch ? "set_default" : "toggle_active",
       "module", key, key, patch);
+    // Кэш EffectiveAccess (moduleGate): режим раздела изменился — версия вверх.
+    await bumpModuleAccessVersion(c.env);
     return c.json(ok({ module: data }, rid));
   } catch (writeError) {
     console.error("[access:set-module]", writeError);
@@ -233,6 +236,7 @@ access.post("/admin/grants", requireAdmin, async (c) => {
       .maybeSingle();
     if (writeError) throw writeError;
     await audit(service, c.get("user").id, "grant", scope, targetId, moduleKey, { mode, expires_at: expiresAt });
+    await bumpModuleAccessVersion(c.env);
     return c.json(ok({ grant: data }, rid), 201);
   } catch (writeError) {
     console.error("[access:grant]", writeError);
@@ -258,6 +262,7 @@ access.delete("/admin/grants/:id", requireAdmin, async (c) => {
     if (deleteError) throw deleteError;
     if (!data) return error(c, rid, 404, "NOT_FOUND", "Разрешение не найдено");
     await audit(service, c.get("user").id, "revoke", scope, null, String((data as any).module_key), { grant_id: id });
+    await bumpModuleAccessVersion(c.env);
     return c.json(ok({ removed: true, id }, rid));
   } catch (writeError) {
     console.error("[access:revoke]", writeError);

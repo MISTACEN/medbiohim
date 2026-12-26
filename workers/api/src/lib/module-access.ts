@@ -25,6 +25,13 @@ import type { AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "./supabase";
 import { fail, requestId } from "./response";
 import {
+  accessCacheEnabled,
+  accessCacheKey,
+  moduleAccessVersion,
+  readAccessCache,
+  writeAccessCache,
+} from "./module-access-cache";
+import {
   MISSING_TABLE,
   isExpired,
   resolveAccess,
@@ -250,14 +257,19 @@ export function moduleGate(
   return async (c: GateContext, next: Next) => {
     const rid = requestId();
     const db = c.get("supabase");
+    const userId = c.get("user").id;
     try {
-      // Оптимизация: роли и независимые чтения доступа стартуют одним раундом
-      // (было 3 последовательных раунда БД: роли → реестр/группы/гранты → групповые гранты).
-      const sources = accessSourcesSafely(c.env, c.get("user").id);
+      // W58-MODULEGATE-CACHE: при настроенном Upstash решение о доступе живёт в
+      // кэше 30 с, и чтения доступа не стартуют, пока роли не прочитаны и кэш
+      // не дал промах: попадание не открывает ни одной таблицы доступа.
+      // Без Redis — прежний параллельный старт (роли и чтения одним раундом).
+      const cacheOn = accessCacheEnabled(c.env);
+      const sources = cacheOn ? null : accessSourcesSafely(c.env, userId);
+      const version = cacheOn ? moduleAccessVersion(c.env) : Promise.resolve(0);
       const { data, error } = await db
         .from("user_roles")
         .select("roles(code)")
-        .eq("user_id", c.get("user").id)
+        .eq("user_id", userId)
         .limit(25);
       if (error) throw error;
       const roles = (data || []).map((row: any) =>
@@ -294,7 +306,33 @@ export function moduleGate(
         );
         return c.json(body, status as 403);
       }
-      const access = await finishEffectiveModuleAccess(roles, [], sources);
+      // Ключ: версия инвалидатора (читается параллельно с ролями), userId и роли.
+      const cacheKey = cacheOn ? accessCacheKey(await version, userId, roles) : null;
+      const cached = cacheKey ? await readAccessCache(c.env, cacheKey) : null;
+      let access: EffectiveAccess;
+      if (cached) {
+        access = {
+          allowed: new Set(cached.allowed),
+          granted: new Set(cached.granted),
+          denied: new Set(cached.denied),
+          resolved: true,
+        };
+      } else {
+        access = await finishEffectiveModuleAccess(roles, [], sources ?? accessSourcesSafely(c.env, userId));
+        // fail-open (resolved:false) не кэшируем: сбой не должен закрепиться на TTL.
+        if (cacheKey && access.resolved) {
+          const write = writeAccessCache(c.env, cacheKey, {
+            allowed: [...access.allowed],
+            granted: [...access.granted],
+            denied: [...access.denied],
+          });
+          try {
+            c.executionCtx.waitUntil(write);
+          } catch {
+            await write; // вне Worker (тесты) ExecutionContext нет — ждём один SET
+          }
+        }
+      }
       // Strict-режим: если доступ вычислить не удалось (service-клиент не
       // сконфигурирован или реестр не мигрирован) — не открываем раздел всем
       // (allowed={"*"}), а отвечаем 503 MODULE_GATE_UNAVAILABLE.
