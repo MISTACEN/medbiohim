@@ -735,7 +735,12 @@ async function callAiCompletion(cfg, messages, fetcher, temperature = 0.25, repo
   const images = Array.isArray(options?.images) ? options.images.filter(Boolean) : [];
   if (cfg.id === "gemini") return callGeminiCompletion(cfg, messages, fetcher, temperature, report, images);
   if (cfg.id === "gigachat") return callGigaChatCompletion(cfg, messages, fetcher, temperature, report);
-  if (cfg.id === "custom" && cfg.provider === "anthropic") return callClaudeCompletion(cfg, messages, fetcher, temperature, report);
+  if (cfg.id === "custom" && cfg.provider === "anthropic") {
+    // Claude Messages API этой ветки картинок не получает (BYOM anthropic):
+    // если фото были — честно помечаем потерю, чтобы UI не думал, что модель их видела.
+    const result = await callClaudeCompletion(cfg, messages, fetcher, temperature, report);
+    return images.length ? { ...result, images_dropped: true } : result;
+  }
   const endpoint = cfg.base.replace(/\/$/, "") + "/chat/completions";
   const started = Date.now();
   // Vision: у openai/groq/openrouter/mistral и BYOM openai_compatible —

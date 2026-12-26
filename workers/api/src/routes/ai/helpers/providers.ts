@@ -59,7 +59,12 @@ export async function generate(
   // usage провайдера (токены) кладём в metadata — с 10.12.2026 по нему считается
   // расход ИИ; раньше он терялся, и стоимость нельзя было посчитать.
   const usageMeta = result.usage && typeof result.usage === "object" ? { usage: result.usage } : undefined;
-  return { text: result.content, provider: result.provider, model: result.model, metadata: usageMeta };
+  // F13/REVIEW53: провайдер может сам сообщить, что фото не учтены (BYOM anthropic).
+  const providerDropped = Boolean((result as any).images_dropped && images?.length);
+  const metadata = usageMeta || providerDropped
+    ? { ...(usageMeta || {}), ...(providerDropped ? { images_dropped: true } : {}) }
+    : undefined;
+  return { text: result.content, provider: result.provider, model: result.model, metadata };
 }
 
 /**

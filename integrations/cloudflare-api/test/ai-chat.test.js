@@ -644,3 +644,38 @@ test("503 AI_PROVIDER_UNAVAILABLE: студенту нейтральный те�
   }
   assert.match(source, /AI_PROVIDER_UNAVAILABLE",\s*STUDENT_PROVIDER_UNAVAILABLE_MESSAGE/);
 });
+
+test("BYOM anthropic: фото не уходят в Claude Messages API — images_dropped=true, payload без картинок", async () => {
+  const IMAGE = "data:image/png;base64,AAAA";
+  let seen = null;
+  const result = await generateAiCompletion(
+    {},
+    [{ role: "user", content: "Что на снимке?" }],
+    "custom",
+    async (url, init) => {
+      seen = { url: String(url), body: JSON.parse(init.body) };
+      return response({ content: [{ type: "text", text: "Ответ" }], model: "claude-test" });
+    },
+    {
+      userOverride: { key: "test-only-key", base: "https://anthropic.example.test", model: "claude-test", provider: "anthropic" },
+      images: [IMAGE],
+    },
+  );
+  assert.equal(result.provider, "custom");
+  assert.equal(result.content, "Ответ");
+  assert.equal(result.images_dropped, true, "фото потеряны — флаг наружу");
+  assert.match(seen.url, /\/v1\/messages$/);
+  assert.equal(typeof seen.body.messages[0].content, "string", "сообщение уходит без image-блоков");
+});
+
+test("BYOM anthropic без фото: images_dropped не выставляется", async () => {
+  const result = await generateAiCompletion(
+    {},
+    [{ role: "user", content: "Просто вопрос" }],
+    "custom",
+    async () => response({ content: [{ type: "text", text: "Ответ" }], model: "claude-test" }),
+    { userOverride: { key: "test-only-key", base: "https://anthropic.example.test", model: "claude-test", provider: "anthropic" } },
+  );
+  assert.equal(result.provider, "custom");
+  assert.equal(result.images_dropped, undefined);
+});
