@@ -29,11 +29,17 @@ type TopicRow = { id: string; title: string; subject_id: string | null };
 async function loadTopicTitles(db: any, ids: string[]): Promise<Map<string, TopicRow>> {
   const map = new Map<string, TopicRow>();
   const unique = [...new Set(ids.filter(Boolean))].slice(0, 500);
-  for (let i = 0; i < unique.length; i += 100) {
-    const chunk = unique.slice(i, i + 100);
-    // У topics нет subject_id: select с этой колонкой падал, и все темы в
-    // марафоне подписывались заглушкой «Тема».
-    const { data } = await db.from("topics").select("id,title").in("id", chunk);
+  const chunks: string[][] = [];
+  for (let i = 0; i < unique.length; i += 100) chunks.push(unique.slice(i, i + 100));
+  // Оптимизация: чанки не зависят друг от друга — читаем параллельно.
+  const results = await Promise.all(
+    chunks.map((chunk) =>
+      // У topics нет subject_id: select с этой колонкой падал, и все темы в
+      // марафоне подписывались заглушкой «Тема».
+      db.from("topics").select("id,title").in("id", chunk),
+    ),
+  );
+  for (const { data } of results) {
     for (const row of (data || []) as any[]) {
       map.set(String(row.id), { id: String(row.id), title: String(row.title || "Тема"), subject_id: row.subject_id ?? null });
     }
@@ -48,22 +54,25 @@ nextStep.get("/next-step", requireAuth, async (c) => {
   const db = createServiceClient(c.env) ?? supabase;
 
   try {
-    const { data: profile } = await supabase
-      .from("users")
-      .select("course_number,semester,daily_target")
-      .eq("id", user.id)
-      .maybeSingle();
+    // Оптимизация: профиль, дневная норма (me_today) и серия (me_streak) не
+    // зависят друг от друга — читаем одним раундом вместо трёх подряд.
+    const [{ data: profile }, { data: todayRows }, { data: streakRows }] = await Promise.all([
+      supabase
+        .from("users")
+        .select("course_number,semester,daily_target")
+        .eq("id", user.id)
+        .maybeSingle(),
+      // Дневная норма и XP: считает SQL-функция me_today (миграция
+      // 20261213200000). Норма не блокирует учёбу — это только счётчик.
+      db.rpc("me_today", { p_user: user.id }),
+      // Серия дней подряд: считается по дням с ответами, а не по XP — повторный
+      // ответ XP не платит, но день занятий всё равно настоящий.
+      db.rpc("me_streak", { p_user: user.id }),
+    ]);
     const course = Number(profile?.course_number) || null;
     const semester = Number(profile?.semester) || null;
-
-    // Дневная норма и XP: считает SQL-функция me_today (миграция
-    // 20261213200000). Норма не блокирует учёбу — это только счётчик.
     const target = Number(profile?.daily_target ?? 12);
-    const { data: todayRows } = await db.rpc("me_today", { p_user: user.id });
     const today = ((todayRows || []) as any[])[0] || {};
-    // Серия дней подряд: считается по дням с ответами, а не по XP — повторный
-    // ответ XP не платит, но день занятий всё равно настоящий.
-    const { data: streakRows } = await db.rpc("me_streak", { p_user: user.id });
     const streak = ((streakRows || []) as any[])[0] || {};
     const daily = {
       target: Number.isFinite(target) ? target : 12,
@@ -76,35 +85,40 @@ nextStep.get("/next-step", requireAuth, async (c) => {
       best_streak: Number(streak.best_streak) || 0,
     };
 
-    // Предмет своего курса и семестра; если профиль пуст — самый наполненный.
-    let subjectQuery = db
-      .from("subjects")
-      .select("id,slug,name,course_number,semester")
-      .eq("is_active", true)
-      .not("slug", "is", null);
-    if (course) subjectQuery = subjectQuery.eq("course_number", course);
-    if (semester) subjectQuery = subjectQuery.eq("semester", semester);
-    let { data: subjects } = await subjectQuery.limit(20);
-    if (!subjects?.length) {
-      ({ data: subjects } = await db
+    // Предмет своего курса и семестра (если профиль пуст — самый наполненный)
+    // и профиль ответов независимы — читаем одновременно.
+    const loadSubjects = async () => {
+      let subjectQuery = db
         .from("subjects")
         .select("id,slug,name,course_number,semester")
         .eq("is_active", true)
-        .not("slug", "is", null)
-        .limit(20));
-    }
-    const subjectRows = (subjects || []) as any[];
+        .not("slug", "is", null);
+      if (course) subjectQuery = subjectQuery.eq("course_number", course);
+      if (semester) subjectQuery = subjectQuery.eq("semester", semester);
+      let { data: subjects } = await subjectQuery.limit(20);
+      if (!subjects?.length) {
+        ({ data: subjects } = await db
+          .from("subjects")
+          .select("id,slug,name,course_number,semester")
+          .eq("is_active", true)
+          .not("slug", "is", null)
+          .limit(20));
+      }
+      return (subjects || []) as any[];
+    };
+    // Профиль ответов: 2000 последних — на практике это больше, чем студент
+    // успевает закрыть за семестр, и запрос остаётся одним.
+    const [{ data: states }, subjectRows] = await Promise.all([
+      db
+        .from("user_question_states")
+        .select("question_id,status")
+        .eq("user_id", user.id)
+        .limit(2000),
+      loadSubjects(),
+    ]);
     if (!subjectRows.length) {
       return c.json(ok({ kind: "done", subject: null, topic: null, topics: [], question_count: 0, action_url: null, daily }, rid));
     }
-
-    // Профиль ответов: 2000 последних — на практике это больше, чем студент
-    // успевает закрыть за семестр, и запрос остаётся одним.
-    const { data: states } = await db
-      .from("user_question_states")
-      .select("question_id,status")
-      .eq("user_id", user.id)
-      .limit(2000);
     const stateRows = (states || []) as Array<{ question_id: string; status: string }>;
     const wrongIds = stateRows.filter((row) => row.status !== "completed").map((row) => String(row.question_id));
     const solvedIds = stateRows.filter((row) => row.status === "completed").map((row) => String(row.question_id));
@@ -112,15 +126,21 @@ nextStep.get("/next-step", requireAuth, async (c) => {
 
     // Предмет выбираем по тому, где студент уже что-то делал; иначе — первый.
     const questionMeta = new Map<string, { topic_id: string | null; subject_id: string | null }>();
-    for (let i = 0; i < touchedIds.length; i += 200) {
-      const chunk = touchedIds.slice(i, i + 200);
-      // Только живой опубликованный вопрос: черновик не должен попадать в
-      // «провалы по темам» (pack-349).
-      const { data } = await db
-        .from("questions")
-        .select("id,topic_id,subject_id")
-        .in("id", chunk)
-        .eq("is_published", true);
+    const questionChunks: string[][] = [];
+    for (let i = 0; i < touchedIds.length; i += 200) questionChunks.push(touchedIds.slice(i, i + 200));
+    // Оптимизация: чанки вопросов независимы — читаем параллельно.
+    // Только живой опубликованный вопрос: черновик не должен попадать в
+    // «провалы по темам» (pack-349).
+    const questionChunksData = await Promise.all(
+      questionChunks.map((chunk) =>
+        db
+          .from("questions")
+          .select("id,topic_id,subject_id")
+          .in("id", chunk)
+          .eq("is_published", true),
+      ),
+    );
+    for (const { data } of questionChunksData) {
       for (const row of (data || []) as any[]) {
         questionMeta.set(String(row.id), { topic_id: row.topic_id ?? null, subject_id: row.subject_id ?? null });
       }
@@ -136,15 +156,20 @@ nextStep.get("/next-step", requireAuth, async (c) => {
     // опубликованных вопросов. Иначе «самая крупная тема» оказывалась в
     // случайном предмете (у профиля без курса фильтр не срабатывает).
     const volume = new Map<string, number>();
-    for (const row of subjectRows) {
-      const { count } = await db
-        .from("questions")
-        .select("id", { count: "exact", head: true })
-        .eq("subject_id", String(row.id))
-        .eq("is_published", true)
-        .is("archived_at", null);
-      volume.set(String(row.id), Number(count) || 0);
-    }
+    // Оптимизация: счётчики по предметам независимы — раньше был цикл из
+    // последовательных HEAD-запросов (до 20 round-trip), теперь один раунд.
+    const volumeRows = await Promise.all(
+      subjectRows.map(async (row) => {
+        const { count } = await db
+          .from("questions")
+          .select("id", { count: "exact", head: true })
+          .eq("subject_id", String(row.id))
+          .eq("is_published", true)
+          .is("archived_at", null);
+        return [String(row.id), Number(count) || 0] as const;
+      }),
+    );
+    for (const [id, count] of volumeRows) volume.set(id, count);
     const subject = [...subjectRows].sort(
       (a, b) => (subjectCounts.get(String(b.id)) || 0) - (subjectCounts.get(String(a.id)) || 0)
         || (volume.get(String(b.id)) || 0) - (volume.get(String(a.id)) || 0),
@@ -168,19 +193,21 @@ nextStep.get("/next-step", requireAuth, async (c) => {
     // Темы предмета с числом опубликованных вопросов.
     // У `topics` нет subject_id: связь идёт topic → module → subject. Прямой
     // фильтр по subject_id молча отдавал ошибку и «всё закрыто» на пустом месте.
-    const { data: moduleRows } = await db
-      .from("modules")
-      .select("id")
-      .eq("subject_id", subjectId)
-      .eq("is_published", true)
-      .limit(200);
+    // Модули предмета и счётчики закрытых (mcq) вопросов независимы — читаем
+    // параллельно; открытые тренировать нечем, поэтому нужны только закрытые.
+    const [{ data: moduleRows }, { data: closedRows }] = await Promise.all([
+      db
+        .from("modules")
+        .select("id")
+        .eq("subject_id", subjectId)
+        .eq("is_published", true)
+        .limit(200),
+      db.rpc("questions_topic_closed_counts", { p_subject: subjectId }),
+    ]);
     const moduleIds = ((moduleRows || []) as any[]).map((row) => String(row.id));
     const { data: topicRows } = moduleIds.length
       ? await db.from("topics").select("id,title").in("module_id", moduleIds).limit(1000)
       : { data: [] as any[] };
-    // Считаем только закрытые (mcq) вопросы: открытые тренировать нечем, и
-    // «самая крупная тема» по всем вопросам вела в пустую сессию.
-    const { data: closedRows } = await db.rpc("questions_topic_closed_counts", { p_subject: subjectId });
     const counts = new Map<string, number>(
       ((closedRows || []) as any[]).map((row) => [String(row.topic_id), Number(row.closed) || 0]),
     );
