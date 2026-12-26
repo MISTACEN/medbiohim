@@ -59,10 +59,16 @@ ai.post("/chat", requireAuth, async (c) => {
   const mode = normalizeChatMode(payload.mode);
   const temperature = MODE_TEMPERATURE[mode];
   const subjectSlug = payload.subject_slug ? String(payload.subject_slug).slice(0, 80) : null;
-  const chatMessages: ChatMessage[] = payload.messages.slice(-40).map((message) => ({
+  const chatMessages: ChatMessage[] = payload.messages.slice(-40).map((message): ChatMessage => ({
     role: message.role === "assistant" || message.role === "system" ? message.role : "user",
     content: String(message.content || "").slice(0, 12000),
-  }));
+  })).filter((message) => message.content.trim().length > 0);
+  // Пустые/пробельные сообщения клиента до модели не доходят: иначе провайдер
+  // отвечал 422 VALIDATION_ERROR, а клиент получал 502 вместо честного 400.
+  if (!chatMessages.some((message) => message.role === "user" || message.role === "assistant")) {
+    const { body, status } = fail("VALIDATION", "Нужны непустые сообщения", 400, rid);
+    return c.json(body, status as 400);
+  }
   // Ровно один system-блок: провайдер получает только первый system-message,
   // поэтому учебный срез и материалы курса склеиваются в один текст.
   const systemSections: string[] = [systemPrompt(subjectSlug)];
