@@ -55,6 +55,15 @@ describe("раскладка страницы предмета", () => {
   });
 });
 
+describe("тренажёры: канонический id и старый алиас", () => {
+  it("канонический id — trainers, ?tab=trainer ведёт туда же", () => {
+    expect(PRACTICE_SUBNAV.map((t) => t.id)).toContain("trainers");
+    expect(GROUP_DEFAULT.practice).toBe("trainers");
+    expect(normalizeTab("trainer")).toBe("trainers");
+    expect(normalizeTab("cards")).toBe("trainers");
+  });
+});
+
 describe("алиасы раздела «Аттестации»", () => {
   it("старые вкладки ведут в один раздел, тип работы — в ?kind=", async () => {
     for (const old of ["exam", "colloquium", "tickets"]) {

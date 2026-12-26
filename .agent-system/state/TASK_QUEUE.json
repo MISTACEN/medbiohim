@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26 волна 49: pack-350 CATALOG-ALL-SUBJECTS DONE (a0988088, 25.12 17:11: listTestsAll в subject-loaders.ts и useTopicPage.ts, тест subject-loaders-all-pages); pack-351 RETEST-RPC-DRAFTS DONE (dd2f97a5: миграция 20261225draft_retest_rpc_draft_guard.sql применена в прод-БД; проверка координатора 26.12: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER); pack-352 QA-WAVE48B-LIVE DONE (docs/QA-WAVE48B-LIVE-2026-12-25.md: прод 0f467092, каталог 248/29/219/0, экран «Все предметы · 219», замер 842–2431 мс, банки 42=42 и 73=73, /study и / 0 ошибок, следов нет); Freebuff-коммиты 25–26.12 (3d3c252f..0f467092): RPC-снапшот каталога, общий Upstash-кэш, окно тем зачёта; CATALOG-TESTS-RPC-1 DONE; + pack-353 ASSIGN-GATE-ERRORS DONE (координатор 26.12: assignment-gate.ts ошибки чтений не глотаются, 503 вместо молчаливой потери назначенного теста; тест 4 кейса, workers check 1602/1602); отчёты QA-WAVE48B-LIVE (0f467092) и -7df63abc разведены; + pack-354 CATALOG-COLD-TIMEOUT DONE (listTestsAll timeoutMs 30 с; холодный /tests после деплоя больше не должен падать на 12 с)",
+  "updated": "2026-12-26 волна 54 (параллельный поток): QA54-H1-MISSING DONE (h1 в загрузке/госте для /tools, /practice, /homework; тест qa54-pages-h1 3/3, vitest h1 9/9, tsc 0); QA54-AUTH-FAST-FAIL DONE (authFetch 8 с для createAnonClient и clientWithRealIdentity: GoTrue 522 → 503 AUTH_UPSTREAM за ~8 с вместо 502 через ~45 с; auth-upstream-map 4/4, tsc 0); QA54-TRAINERS-REDIRECT DONE как ложная находка (канонический id вкладки — trainers, ?tab=trainer — алиас normalizeTab; редирект /trainers→?tab=trainers верный, закреплён тестом). | 2026-12-26 волна 49: pack-350 CATALOG-ALL-SUBJECTS DONE (a0988088, 25.12 17:11: listTestsAll в subject-loaders.ts и useTopicPage.ts, тест subject-loaders-all-pages); pack-351 RETEST-RPC-DRAFTS DONE (dd2f97a5: миграция 20261225draft_retest_rpc_draft_guard.sql применена в прод-БД; проверка координатора 26.12: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER); pack-352 QA-WAVE48B-LIVE DONE (docs/QA-WAVE48B-LIVE-2026-12-25.md: прод 0f467092, каталог 248/29/219/0, экран «Все предметы · 219», замер 842–2431 мс, банки 42=42 и 73=73, /study и / 0 ошибок, следов нет); Freebuff-коммиты 25–26.12 (3d3c252f..0f467092): RPC-снапшот каталога, общий Upstash-кэш, окно тем зачёта; CATALOG-TESTS-RPC-1 DONE; + pack-353 ASSIGN-GATE-ERRORS DONE (координатор 26.12: assignment-gate.ts ошибки чтений не глотаются, 503 вместо молчаливой потери назначенного теста; тест 4 кейса, workers check 1602/1602); отчёты QA-WAVE48B-LIVE (0f467092) и -7df63abc разведены; + pack-354 CATALOG-COLD-TIMEOUT DONE (listTestsAll timeoutMs 30 с; холодный /tests после деплоя больше не должен падать на 12 с)",
   "campaign": "wave1-2",
   "statuses": [
     "BACKLOG",
@@ -5944,52 +5944,63 @@
       "title": "Логин «висит» ~20 с (прокси рвёт 502 через ~45 с), когда GoTrue Supabase недоступен (522) — supabase-js ждёт без таймаута; нужен fetch с таймаутом ~8–10 с → быстрый 503",
       "kind": "bugfix",
       "priority": "P1",
-      "status": "READY",
-      "owner": "координатор (wave54 QA)",
+      "status": "DONE",
+      "owner": "параллельный поток (wave54 QA)",
       "files": [
         "workers/api/src/routes/auth/shared.ts",
         "workers/api/src/lib/supabase.ts",
+        "workers/api/src/lib/fetch-with-timeout.ts",
         "workers/api/test/auth-upstream-map.test.js"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "node --test test/auth-upstream-map.test.js: 4/4",
+        "npx tsc --noEmit -p tsconfig.json: 0"
+      ],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Можно через global.fetch с AbortSignal.timeout (или options.global.fetch) в клиентах auth; проверить, что 401 неверного пароля не ломается."
+      "notes": "DONE 26.12 параллельный поток: AUTH_FETCH_TIMEOUT_MS=8000, authFetch (fetchWithTimeout) подключён в global.fetch у createAnonClient (refresh/recover/verifyBearerUser) и clientWithRealIdentity (login/register); обрыв по таймауту auth-js отдаёт AuthRetryableFetchError(status 0) → isAuthUpstreamFailure → 503 AUTH_UPSTREAM. 401 неверного пароля не затронут (4xx не таймаутим). Тест: runtime обрыв зависшего fetch за 40 мс + проверка проводки клиентов."
     },
     {
       "id": "QA54-H1-MISSING",
       "title": "h1count=0 на /tools?tab=tutor (гость), /practice, /homework — страницы без <h1>",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
-      "owner": "координатор (wave54 QA)",
+      "status": "DONE",
+      "owner": "параллельный поток (wave54 QA)",
       "files": [
-        "src/app/tools/**",
-        "src/app/practice/**",
-        "src/app/homework/** (найти по коду)"
+        "src/app/tools/page.tsx",
+        "src/components/practice/PracticeView.tsx",
+        "src/app/homework/page.tsx",
+        "src/components/practice/__tests__/qa54-pages-h1.test.tsx"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "npx vitest run qa54-pages-h1 + home-page-h1 + tests-page-h1: 9/9",
+        "npx tsc --noEmit -p tsconfig.json: 0"
+      ],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Добавить h1/sr-only h1 как на главной (QA-09)."
+      "notes": "DONE 26.12 параллельный поток: sr-only h1 в /tools («Инструменты — Медбиохим»), в ветках authLoading и !hasToken у PracticeView («База вопросов — Медбиохим»), в authLoading у HomeworkPage («Задания — Медбиохим»); у вошедшего по-прежнему один видимый h1. Тест-гейт по образцу QA-09."
     },
     {
       "id": "QA54-TRAINERS-REDIRECT",
       "title": "/trainers редиректит на /subjects/histology?tab=trainers, канонический параметр — ?tab=trainer",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
-      "owner": "координатор (wave54 QA)",
+      "status": "DONE",
+      "owner": "параллельный поток (wave54 QA)",
       "files": [
-        "src/app/trainers/page.tsx"
+        "src/app/trainers/page.tsx",
+        "src/components/subjects/__tests__/subject-layout.test.tsx"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "npx vitest run subject-layout.test.tsx"
+      ],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Поправить целевой параметр на tab=trainer; проверить тесты редиректов."
+      "notes": "DONE 26.12 (ложная находка): канонический id вкладки — trainers (PRACTICE_SUBNAV/PRACTICE: GROUP_DEFAULT.practice='trainers', ALIAS_REDIRECTS /trainers → /subjects/histology?tab=trainers); ?tab=trainer — старый алиас, normalizeTab('trainer') → 'trainers'. Код не менялся; закреплено тестом."
     },
     {
       "id": "QA54-SUBJ-CHEMISTRY-404",
