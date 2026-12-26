@@ -159,7 +159,7 @@ begin
      );
 
   if n_legacy = 0 then
-    raise notice 'pack-317: живых legacy chem-archive:% нет — миграция уже применена или legacy уже архивированы';
+    raise notice 'pack-317: живых legacy chem-archive:* нет — миграция уже применена или legacy уже архивированы';
   elsif n_legacy <> 23 or n_twins <> 23 or n_missing <> 0 then
     raise exception 'pack-317: ожидалось 23 живых legacy chem-archive:* и 23 близнеца portal_mc_test:chem-archive-* без пропусков; найдено legacy=%, twins=%, legacy без близнеца=% — остановка до UPDATE', n_legacy, n_twins, n_missing;
   end if;
