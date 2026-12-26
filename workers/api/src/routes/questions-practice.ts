@@ -107,7 +107,7 @@ practice.get("/practice", requireAuth, async (c) => {
         .filter((item) => item.answer_type === "short" || item.answer_type === "long" ? item.has_answer : item.is_closed && item.options.length > 0)
         .slice(0, limit);
       // Условие кейса подкладываем одним запросом на весь набор.
-      const weakCases = await loadCasesForQuestions(readDb, weakItems.map((item) => item.id));
+      const weakCases = await loadCasesForQuestions(createServiceClient(c.env), weakItems.map((item) => item.id));
       return c.json(ok({ items: await attachHints(readDb, userId, attachCases(weakItems, weakCases)), mode, limit }, rid));
     }
 
@@ -187,7 +187,7 @@ practice.get("/practice", requireAuth, async (c) => {
       // Короткий ответ идёт, если у него есть эталон.
       .filter((item) => item.answer_type === "short" || item.answer_type === "long" ? item.has_answer : item.is_closed && item.options.length > 0)
       .slice(0, limit);
-    const cases = await loadCasesForQuestions(readDb, items.map((item) => item.id));
+    const cases = await loadCasesForQuestions(createServiceClient(c.env), items.map((item) => item.id));
     return c.json(ok({ items: await attachHints(readDb, userId, attachCases(items, cases)), mode, limit }, rid));
   } catch (error) {
     console.error("[questions:practice]", error);

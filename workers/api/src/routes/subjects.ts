@@ -6,6 +6,7 @@ import { callerRoles } from "../lib/permissions";
 import { cached } from "../lib/cache";
 import { cachedValue } from "../lib/cached-replies";
 import { getRedis } from "../lib/redis";
+import { createServiceClient } from "../lib/supabase";
 import { paginate, parsePage } from "../lib/pagination";
 import { pickBestSubjectRow } from "./subjects-pick";
 import { slugify, slugVariants } from "./subjects-slug";
@@ -142,18 +143,23 @@ subjects.get("/:id", requireAuth, async (c) => {
   // Ф9-04: «N заданий · решено M» — в том же ответе. Отдельный запрос упирался
   // в бюджет страницы (/subjects/[id]: 36 > 35), а студенту нужны две цифры.
   // Считает SQL-функция: 6 000+ вопросов не тянутся в воркер.
+  // SEC-004 (26.12): outline-счётчики — только сервисным клиентом (сверка
+  // auth.uid() внутри SQL), без fallback на user-клиент; нет ключа — outline null.
   let outline: { total: number; solved: number } | null = null;
-  try {
-    const { data: counts, error: outlineError } = await db.rpc("medbiohim_subject_outline", {
-      p_subject_id: (data as any).id,
-      p_user_id: user.id,
-    });
-    if (!outlineError) {
-      const row = Array.isArray(counts) ? counts[0] : counts;
-      outline = { total: Number(row?.total ?? 0), solved: Number(row?.solved ?? 0) };
+  const outlineDb = createServiceClient(c.env);
+  if (outlineDb) {
+    try {
+      const { data: counts, error: outlineError } = await outlineDb.rpc("medbiohim_subject_outline", {
+        p_subject_id: (data as any).id,
+        p_user_id: user.id,
+      });
+      if (!outlineError) {
+        const row = Array.isArray(counts) ? counts[0] : counts;
+        outline = { total: Number(row?.total ?? 0), solved: Number(row?.solved ?? 0) };
+      }
+    } catch (outlineFailure) {
+      console.error("[subjects:outline]", outlineFailure instanceof Error ? outlineFailure.message : String(outlineFailure));
     }
-  } catch (outlineFailure) {
-    console.error("[subjects:outline]", outlineFailure instanceof Error ? outlineFailure.message : String(outlineFailure));
   }
   return c.json(ok({ ...data, outline }, rid));
 });

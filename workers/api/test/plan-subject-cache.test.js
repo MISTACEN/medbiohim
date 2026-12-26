@@ -34,6 +34,15 @@ export function getRedis() { return globalThis.__MBH_PLAN_CACHE__.redis; }
 export async function rateLimit() { return { allowed: true, remaining: 10 }; }
 `;
 
+// SEC-004: subjects.ts берёт outline только через createServiceClient.
+const SUPABASE_STUB = `
+export function createServiceClient() { return globalThis.__MBH_PLAN_CACHE__.serviceDb; }
+export function createUserClient() { return globalThis.__MBH_PLAN_CACHE__.userDb; }
+export async function verifyBearerUser() { return null; }
+export function isConfigured() { return true; }
+export const authFetch = (input, init) => fetch(input, init);
+`;
+
 const hooks = registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier.startsWith(".") && !/\.[cm]?[jt]s$/.test(specifier)) {
@@ -48,6 +57,7 @@ const hooks = registerHooks({
   load(url, context, nextLoad) {
     if (url.endsWith("/middleware/auth.ts")) return { format: "module", source: AUTH_STUB, shortCircuit: true };
     if (url.endsWith("/lib/redis.ts")) return { format: "module", source: REDIS_STUB, shortCircuit: true };
+    if (url.endsWith("/lib/supabase.ts")) return { format: "module", source: SUPABASE_STUB, shortCircuit: true };
     return nextLoad(url, context);
   },
 });
@@ -135,7 +145,7 @@ function makeDb(state) {
   };
 }
 
-function setup({ tables = {}, errors = null } = {}) {
+function setup({ tables = {}, errors = null, service = true } = {}) {
   const state = {
     user: USER_A,
     tables,
@@ -145,8 +155,12 @@ function setup({ tables = {}, errors = null } = {}) {
     outlineCalls: [],
     subjectQueries: 0,
     redis: makeRedis(),
+    serviceDb: null,
+    userDb: null,
   };
   state.db = makeDb(state);
+  state.serviceDb = service ? state.db : null;
+  state.userDb = state.db;
   globalThis.__MBH_PLAN_CACHE__ = state;
   return state;
 }
@@ -308,6 +322,26 @@ test("subjects/:id: строки subjects из кэша, outline-RPC (per-user) 
   assert.equal(other.status, 200);
   assert.equal(state.subjectQueries, 1, "строки subjects общие для всех авторизованных");
   assert.equal(state.outlineCalls.length, 3, "outline считается для каждого пользователя");
+});
+
+test("subjects/:id: без сервисного клиента outline = null (fail-closed, user-клиент не зовётся)", async () => {
+  const state = setup({
+    service: false,
+    tables: {
+      subjects: [{
+        id: SUBJECT_ID,
+        slug: "histology_cytology",
+        name: "Гистология",
+        course_number: 1,
+        semester: 2,
+        is_active: true,
+      }],
+    },
+  });
+  const res = await get("/api/v1/subjects/histology_cytology");
+  assert.equal(res.status, 200);
+  assert.equal(res.body.data.outline, null, "service null → outline не считается");
+  assert.equal(state.outlineCalls.length, 0, "user-клиент не подменяет service для outline");
 });
 
 test("subjects/:id: ошибка БД не кэшируется", async () => {

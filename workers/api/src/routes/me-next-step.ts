@@ -51,7 +51,13 @@ nextStep.get("/next-step", requireAuth, async (c) => {
   const rid = requestId();
   const user = c.get("user");
   const supabase = c.get("supabase");
-  const db = createServiceClient(c.env) ?? supabase;
+  // SEC-004 (26.12): me_today/me_streak/questions_topic_closed_counts — только
+  // сервисный клиент, без fallback на user-клиент; без него fail-closed 503.
+  const db = createServiceClient(c.env);
+  if (!db) {
+    const { body, status } = fail("DB_UNAVAILABLE", "Не удалось собрать следующий шаг", 503, rid);
+    return c.json(body, status as 503);
+  }
 
   try {
     // Оптимизация: профиль, дневная норма (me_today) и серия (me_streak) не

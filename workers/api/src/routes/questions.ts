@@ -161,7 +161,7 @@ questions.get("/topics", requireAuth, async (c) => {
       : new Map<string, number>();
     // «Данных нет» и «решено 0» — разные вещи: null означает «не смогли
     // посчитать», и подпись в интерфейсе тогда молчит, а не врёт нулём.
-    const solvedByTopic = await topicProgressBySubject(readDb, subjectId, c.get("user").id);
+    const solvedByTopic = await topicProgressBySubject(c.env, subjectId, c.get("user").id);
     const items = (modules || []).map((m: any) => ({
       id: String(m.id), title: String(m.title || ""), order_index: m.order_index ?? null,
       topics: (m.topics || []).map((t: any) => ({

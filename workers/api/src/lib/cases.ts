@@ -18,12 +18,14 @@ export type CaseInfo = {
 type Db = { rpc: (name: string, args: Record<string, unknown>) => { data?: unknown; error?: { message: string } | null } | PromiseLike<{ data?: unknown; error?: { message: string } | null }> };
 
 export async function loadCasesForQuestions(
-  db: Db,
+  db: Db | null,
   questionIds: string[],
 ): Promise<Map<string, CaseInfo>> {
   const map = new Map<string, CaseInfo>();
   const ids = Array.from(new Set(questionIds.filter((id) => typeof id === "string" && id)));
-  if (!ids.length) return map;
+  // SEC-004 (26.12): RPC service-only; нет сервисного клиента — fail-closed
+  // пустой картой (кейсы — дополнение к заданию, тренировку не ломаем).
+  if (!ids.length || !db) return map;
   try {
     const result = (await db.rpc("medbiohim_cases_for_questions", { p_question_ids: ids })) as { data?: unknown; error?: { message: string } | null };
     const { data, error } = result;
