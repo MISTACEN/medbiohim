@@ -6180,14 +6180,20 @@
       "title": "Повторный QA прода после восстановления Supabase (вход/сессия/тайминги/changelog/progress/h1/smoke) — отчёт wave55/qa-live2.md",
       "kind": "audit",
       "priority": "P2",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "субагент додекабрябезлимит2",
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "wave55/qa-live2.md (74 строки, read-only оба хоста, 06:05–06:45 UTC)",
+        "вход V: 0.5–1.2 с; сессия 10 переходов + ≥90 с опроса → 200 (не воспроизвелась)",
+        "API 0.27–1.05 с V / 0.38–1.69 с L (было 1.6–2.8)",
+        "content-changelog V 0.52–0.62 с / L 0.78–1.33 с",
+        "guest 390×844: overflow 0, ошибок 0"
+      ],
       "source": "wave55 26.12",
       "attempts": 0,
-      "notes": "deleg_0663c90d"
+      "notes": "deleg_0663c90d || DONE: 502/45с логин ✓ исправлен (V вход 0.5–1.2 с); сессия ~1 мин НЕ воспроизвелась (10 переходов + 90 с); API ускорены 0.27–1.69 с; /progress к 8 с (L)/8.5 с (V); /practice,/homework h1 ✓ (V и L), /tools h1 на V ✓ (L сборка local); /subjects/chemistry — 200 «не найдена» (замер до/около деплоя API 54280ca7 — перепроверить); smoke Layero 1-й прогон FAIL 5008 мс (старый 5 с таймаут до 54280ca7), повтор 5/5 OK — новый smoke 12 с + повтор. Остатки: QA55-CHEMISTRY-RECHECK, QA55-PAGES-COLD, QA55-LAYERO-SYNC."
     },
     {
       "id": "W55-REVIEW53-LOW",
@@ -6232,6 +6238,58 @@
       "source": "wave55 REVIEW54 (wave55/review54-report.md)",
       "attempts": 0,
       "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах."
+    },
+    {
+      "id": "QA55-CHEMISTRY-RECHECK",
+      "title": "Перепроверить /subjects/chemistry под сессией: QA-live2 (06:05–06:45 UTC) видел 200 «Страница не найдена», хотя 54280ca7 добавил алиас chemistry в API (slugVariants) и canonicalSubjectSlug. Если всё ещё not found — найти, почему getSubject(routeId) не использует алиас (subject-loaders.ts:85-98)",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "—",
+      "files": [
+        "src/components/subjects/subject-loaders.ts",
+        "workers/api/src/routes/subjects.ts",
+        "src/lib/subjectSlug.ts"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave55 QA-LIVE2 26.12",
+      "attempts": 0,
+      "notes": "Проверять после деплоя API deefc8cb/54280ca7 (06:31 UTC). API alias: chemistry→chemistry_organic_physical."
+    },
+    {
+      "id": "QA55-PAGES-COLD",
+      "title": "Холодный старт страниц: /subjects/physiology cold V 12.4 с (warm 3.8 с), L 8 с; /progress V 8.5 с / L 8 с; content-changelog L 0.8–1.3 с",
+      "kind": "investigate",
+      "priority": "P2",
+      "status": "BACKLOG",
+      "owner": "—",
+      "files": [
+        "src/components/subjects/subject-loaders.ts",
+        "src/app/tests/08-readiness.ts",
+        "workers/api/src/routes/tests/08-readiness.ts"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave55 QA-LIVE2 26.12",
+      "attempts": 0,
+      "notes": "Замеры QA-live2 §4; warm-путь приемлем; искать cold-start (воркер/БД/SSR) и прогрев."
+    },
+    {
+      "id": "QA55-LAYERO-SYNC",
+      "title": "Layero отстаёт: x-medbiohim-build: local (нужен MEDBIOHIM_BUILD env), h1 /tools?tab=tutor нет на Layero (старая сборка), noindex, content-changelog 0.8–1.3 с",
+      "kind": "ops",
+      "priority": "P2",
+      "status": "BLOCKED",
+      "owner": "владелец (Layero)",
+      "files": [
+        "docs/DEPLOY-LAYERO.md"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave55 QA-LIVE2 26.12",
+      "attempts": 0,
+      "notes": "Владельцу: задать MEDBIOHIM_BUILD на Layero и передеплоить зеркало (docs/DEPLOY-LAYERO.md). После — повторить smoke+h1 на Layero."
     }
   ]
 }
