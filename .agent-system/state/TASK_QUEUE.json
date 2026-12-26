@@ -5746,17 +5746,21 @@
       "title": "F9+F11: catch /ai/explain игнорирует error.status/code (нет провайдеров → 502 вместо 503, 429 → 502); subject_name из тела вклеивается в system-промпт",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
+      "status": "DONE",
       "owner": "субагент (pack-370)",
       "files": [
         "workers/api/src/routes/ai/explain.ts",
         "workers/api/test/ai-explain-err-map.test.js"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "npm run check: 1670/1670",
+        "tsc 0",
+        "ai-explain-err-map.test.js 8/8"
+      ],
       "source": "wave53 26.12 pack-370 (free)",
       "attempts": 0,
-      "notes": "Бриф: cache/scratch/delegation/wave53/pack-370.md"
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-370.md || pack-370 a7956458 (alt/munito): explain.ts:179-210 — F9 маппинг status/code (429/503 как есть; no_provider → 503 AI_NOT_CONFIGURED), F11 system=explainSystemPrompt(null), subject_name → user «Предмет: …» (trim ≤120); тест 8/8; 3-я попытка (free/orcarouter — HTTP 400 промпт > free tier; g2-lite — reasoning_effort: max 400)."
     },
     {
       "id": "AI-VERDICT-NORM",
