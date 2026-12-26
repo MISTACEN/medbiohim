@@ -132,6 +132,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - Проверки G: `node scripts/predeploy-audit.mjs` → PASS (FAIL 0, WARN 0), YAML-парс ок, settings-honesty + architecture-fitness 9/9.
 - Осталось (F/H в работе): `tools/content/inventory_content.mjs:19,79` ещё упоминает `backend/data`; `predeploy-audit` проверяет существование `integrations/cloudflare-api`; `deploy/*.md`/доки — позже.
 
+### MEDOS-SEC-007 закрыт (27.12 ~01:55 RTZ) — wave63-C
+- **Аудит `sec007-report.md`:** public — 346 PERMISSIVE политик (0 RESTRICTIVE), 159 таблиц; 0 текстовых дублей; 40 политик / 23 таблицы с сырым `auth.uid()` (33 qual, 22 with_check).
+- **Черновик `database/migrations/20261226draft_sec007_policies.sql` (261 стр.) — dry-run rollback EXIT 0 → применён COMMIT EXIT 0:** удалены **11 политик** «поглощённых» (study_plans ×4 ⊂ owner_all; test_attempts insert/update ⊂ attempts_owner; group_library_blocks select ⊂ write; group_join_requests own ⊂ read_own; test_answers owner_after_submit ⊂ select_own_or_teacher; tests_read ⊂ tests_select_catalog_or_author; test_questions_read ⊂ test_questions_select_published_or_author); **36 политик** получили `(select auth.uid())` (`ALTER POLICY` по тексту). Проба эквивалентности (rollback): 8 идентичностей × 7 таблиц — count(*) identical (0 diffs). Verify после apply: **335 политик**, raw `auth.uid()` в qual=**0**, with_check=**0**; study_plans=1, test_attempts=2, group_library_blocks=1, group_join_requests=3, test_answers=2, tests=4, test_questions=2.
+- **Оставлено предложениями:** 14 ALL+SELECT перекрытий (split-ALL), 4 `{public}`-роли, `USING(true)`-проекции, pdfmentor (68 политик, вне SEC-007).
+- **Побочные находки (не правил):** RLS-политики `group_join_requests_read_own`, `comments_insert_self`, `posts_insert_self`, `workspaces_insert` вызывают `public.is_starosta_of_group` / `public.is_group_member`, у которых EXECUTE у `authenticated` отозван (20260918) → SELECT/INSERT под authenticated = 42501; `workshop_*_read` (роль public) зовут `private.has_app_role` без anon EXECUTE. Добавлена задача **`MEDOS-RLS-HELPER-GRANTS`** (IN_PROGRESS, kind security/contour medos).
+- **Очередь:** DONE **402**, BLOCKED 13, IN_PROGRESS **3** (`MEDOS-SEC-002` — ждёт код-фиксов после F; `MEDOS-RLS-HELPER-GRANTS`; У-614 — F/H в работе).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

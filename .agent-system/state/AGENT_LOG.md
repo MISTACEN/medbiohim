@@ -328,3 +328,5 @@
 + 27.12 ~01:30 RTZ: wave63-A SEC-002 аудит готов (sec002-audit-report.md) + черновик 20261226draft_sec002_questions_grants.sql (231 стр., не применён): authenticated читает эталоны 7818 questions + 861 exam_questions; anon questions 0 строк (RLS нет); нужны код-фиксы 5 маршрутов (exam-questions, tickets, admin/questions, admin/overview, ai/chat) до apply.
 
 + 27.12 ~01:40 RTZ: У-614 wave64-G (e785c915): backend/ удалён (109 php; 6 php-тестов оставлены — Foreman test-deleted/test-moved), backend/data → docs/archive/legacy-php-backend-data, CI без job backend/PHP duplicate-route/integrations-cloudflare-api, shadow workflow удалён, predeploy-audit PASS, settings-honesty §SA5 → worker. F/H в работе.
+
++ 27.12 ~01:55 RTZ: MEDOS-SEC-007 DONE (wave63-C): применён 20261226draft_sec007_policies.sql (COMMIT): -11 поглощённых политик, 36 InitPlan обёрнуты (select auth.uid()); verify 335 политик, raw 0/0; эквивалентность 8×7 таблиц 0 diffs. Побочные находки → новая задача MEDOS-RLS-HELPER-GRANTS (RLS зовут is_starosta_of_group/is_group_member без EXECUTE authenticated → 42501). Queue DONE 402 / BLOCKED 13 / IN_PROGRESS 3.

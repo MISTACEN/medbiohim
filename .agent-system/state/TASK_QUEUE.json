@@ -6567,14 +6567,21 @@
       "title": "MEDOS P0 SEC-007: лишние permissive RLS policies и InitPlan warnings (auth.uid())",
       "kind": "security",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "координатор",
-      "files": [],
+      "files": [
+        "database/migrations/20261226draft_sec007_policies.sql"
+      ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "dry-run psql rollback EXIT 0: pre-guard 18 эталонных политик, initplan обёрнут 36, post-guard 0 сырых / 11 удалено; повторный проход no-op",
+        "apply COMMIT EXIT 0 через apply_migration",
+        "verify SQL: public policies 335 (было 346), raw auth.uid() в qual=0, with_check=0; study_plans=1, test_attempts=2, group_library_blocks=1, group_join_requests=3, test_answers=2, tests=4, test_questions=2",
+        "проба эквивалентности до/после (rollback): 8 идентичностей × 7 таблиц — count(*) identical (0 diffs)"
+      ],
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
       "attempts": 0,
-      "notes": "wave63-C: дамп pg_policies → дубли/пересечения, матрица доступа, консервативный черновик 20261226draft_sec007_policies.sql",
+      "notes": "wave63-C: дамп pg_policies → дубли/пересечения, матрица доступа, консервативный черновик 20261226draft_sec007_policies.sql || 27.12 wave63-C (sec007-report.md): public 346 PERMISSIVE политик/159 таблиц, текстовых дублей 0; 40 политик/23 таблицы с сырым auth.uid(); удалены 11 поглощённых политик на 7 таблицах (study_plans owner_select/insert/update/delete ⊂ owner_all; test_attempts insert/update ⊂ attempts_owner; group_library_blocks select ⊂ write; group_join_requests own ⊂ read_own; test_answers owner_after_submit ⊂ select_own_or_teacher; tests_read ⊂ tests_select_catalog_or_author; test_questions_read ⊂ test_questions_select_published_or_author); 36 оставшихся получили (select auth.uid()) динамическим ALTER POLICY (lookahead не трогает уже обёрнутые). Черновик 261 стр. применён COMMIT: 335 политик, raw 0/0. Оставлено предложениями: 14 ALL+SELECT перекрытий, 4 {public}-роли, USING(true)-проекции, pdfmentor (68 политик). Побочные находки (не правил): RLS-политики group_join_requests_read_own/comments_insert_self/posts_insert_self/workspaces_insert вызывают public.is_starosta_of_group / public.is_group_member, у которых EXECUTE у authenticated отозван (20260918) → SELECT/INSERT под authenticated = 42501; workshop_*_read (public) зовут private.has_app_role без anon EXECUTE. Вынесено в MEDOS-RLS-HELPER-GRANTS.",
       "contour": "medos"
     },
     {
@@ -6600,6 +6607,21 @@
       "attempts": 0,
       "notes": "wave63-D: fail-open пути, registry app_modules в прод-БД, env/CI, strict-тесты; вердикт и шаги включения || 27.12 00:1x RTZ wave63-D: отчёт sec009-report.md (fail-open пути в module-access.ts: MISSING_TABLE→allowed={\"*\"}, нет service-ключа, catch moduleGate/teacherBlock→next(), клиент useModuleAccess показывает всё). Registry 15 open, тесты 33/33. Исправлено: (1) «Тесты» (/tests) висели на moduleKey \"tests\" (нет в registry) → скрыты у студентов; f2c78812: moduleKey → \"subjects\" (как gatedModule на маршруте) + регресс-тест nav-integrity (moduleKey манифеста ⊆ seed app_modules); (2) ffff78d4: MODULE_GATE_STRICT=\"1\" в workers/api/wrangler.toml [vars] и [env.production].vars → fail-closed 503 MODULE_GATE_UNAVAILABLE вместо fail-open. Прод проверен под Admin и гостем; откат — убрать строку и задеплоить.",
       "contour": "medos"
+    },
+    {
+      "id": "MEDOS-RLS-HELPER-GRANTS",
+      "title": "MEDOS P1 (side SEC-007): RLS-политики вызывают public.is_starosta_of_group / public.is_group_member / private.has_app_role, у которых EXECUTE у authenticated (anon) отозван → SELECT group_join_requests и INSERT comments/posts/workspaces под authenticated падают 42501",
+      "kind": "security",
+      "contour": "medos",
+      "priority": "P2",
+      "status": "IN_PROGRESS",
+      "owner": "координатор",
+      "files": [],
+      "contract": "",
+      "checks": [],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §2 SEC-007 side findings",
+      "attempts": 0,
+      "notes": "27.12 wave63-C: проверить реальные PostgREST-вызовы под authenticated (какие маршруты/клиентские запросы), решить: вернуть EXECUTE (security definer helper с auth.uid-проверкой) или переписать политики инлайн; тесты RLS до/после."
     }
   ]
 }
