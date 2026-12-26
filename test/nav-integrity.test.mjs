@@ -56,6 +56,29 @@ test("каждый пункт навигации ведёт на существ�
   assert.equal(problems.length, 0, problems.join("\n"));
 });
 
+test("moduleKey навигации есть в реестре app_modules (ключ «tests» не висит в воздухе)", async () => {
+  const nav = await readFile(path.resolve(import.meta.dirname, "../src/lib/navigation-manifest.ts"), "utf8");
+  const migration = await readFile(
+    path.resolve(import.meta.dirname, "../database/migrations/20261106100000_module_access.sql"),
+    "utf8",
+  );
+  const start = migration.indexOf("insert into public.app_modules");
+  const end = migration.indexOf("on conflict (key) do nothing", start);
+  assert.ok(start >= 0 && end > start, "не найден seed app_modules в миграции");
+  const registry = new Set(
+    [...migration.slice(start, end).matchAll(/\('([a-z0-9_]+)'/g)].map((m) => m[1]),
+  );
+  assert.ok(registry.size >= 10, `ожидали >=10 модулей реестра, нашли ${registry.size}`);
+  const keys = [...nav.matchAll(/moduleKey:\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(keys.length >= 5, `ожидали >=5 moduleKey в манифесте, нашли ${keys.length}`);
+  const missing = keys.filter((key) => !registry.has(key));
+  assert.deepEqual(
+    missing,
+    [],
+    `moduleKey без записи в app_modules (пункт меню скрыт у студентов): ${missing.join(", ")}`,
+  );
+});
+
 test("ключевые страницы отдают осмысленный контент (фикстуры маршрутов)", async () => {
   // маршруты, от которых зависит навигация (C8-сайдбар)
   const routes = ["", "/schedule", "/subjects", "/progress", "/community", "/atlas", "/search", "/assignments", "/academic", "/calculators", "/attestations", "/tutor", "/changelog", "/bookmarks"];

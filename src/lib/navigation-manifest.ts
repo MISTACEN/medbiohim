@@ -55,7 +55,7 @@ export const NAV_MANIFEST: readonly NavManifestItem[] = [
 
   // Второстепенные разделы — раскрываются в «Ещё».
   // У-114: хаб тестов /tests обязан быть в меню и на телефоне.
-  { href: "/tests", label: "Тесты", mobile: true, group: "more", moduleKey: "tests" },
+  { href: "/tests", label: "Тесты", mobile: true, group: "more", moduleKey: "subjects" },
   { href: "/community", label: "Сообщество", mobile: true, group: "more", moduleKey: "community" },
   { href: "/homework", label: "Домашние задания", short: "ДЗ", mobile: true, group: "more" },
   { href: "/search", label: "Поиск", mobile: true, group: "more", moduleKey: "search" },
