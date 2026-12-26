@@ -139,6 +139,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Побочные находки (не правил):** RLS-политики `group_join_requests_read_own`, `comments_insert_self`, `posts_insert_self`, `workspaces_insert` вызывают `public.is_starosta_of_group` / `public.is_group_member`, у которых EXECUTE у `authenticated` отозван (20260918) → SELECT/INSERT под authenticated = 42501; `workshop_*_read` (роль public) зовут `private.has_app_role` без anon EXECUTE. Добавлена задача **`MEDOS-RLS-HELPER-GRANTS`** (IN_PROGRESS, kind security/contour medos).
 - **Очередь:** DONE **402**, BLOCKED 13, IN_PROGRESS **3** (`MEDOS-SEC-002` — ждёт код-фиксов после F; `MEDOS-RLS-HELPER-GRANTS`; У-614 — F/H в работе).
 
+### У-614 · wave64-H закрыт (`2fca31aa`, 27.12 ~02:15 RTZ)
+- `workers/api/src/routes/files.ts` — `storage_provider:"upstash_blob"` (было `b2`), комментарий; `admin/files.ts` — +`upstash_blob_files`, `external_files` (старые ключи b2/spaceweb/unknown сохранены для `ToolsStorageTab`).
+- `database/migrations/20261227draft_files_storage_provider_check.sql` — **применена** в прод-БД: CHECK `{b2, external, unknown, upstash_blob}` без `spaceweb` (verify `pg_get_constraintdef`, строк `spaceweb` 0); guards/идемпотентность/rollback в шапке; pglast ok.
+- Тесты: `upload-limits.test.js`, `supabase-contract.test.js` обновлены; legacy PHP-тест `SpaceWeb reads shared histology media` переписан на канонический `storage.ts` (`/object` под requireAuth, `canReadKey`, `bucket.get`, `private, no-store`) — иначе падал на удалённом `backend/UpstashBlobProxy.php`; профильные `file-access-personal` + `supabase-contract` + `upload-limits` **25/25**; worker+root tsc 0.
+- Косметика: `src/lib/api/client.ts:148` убран мёртвый `spaceweb-fallback`; `src/lib/api/cache.ts:61` комментарий; `src/app/admin/api-logs/page.tsx:4` подписи sourceName без SpaceWeb.
+- Осталось по У-614: **F** (перенос общих модулей + снятие 501-fallback в shadow); `tools/content/inventory_content.mjs:19,79` (ссылки на backend/data); `predeploy-audit` ещё проверяет существование `integrations/cloudflare-api`; ADR 0004/доки.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
