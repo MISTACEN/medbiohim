@@ -10,8 +10,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const cache = vi.hoisted(() => ({ apiCached: vi.fn() }));
-const api = vi.hoisted(() => ({ getSubject: vi.fn(), listSubjectsCatalog: vi.fn(), getSubjectPlan: vi.fn() }));
-const content = vi.hoisted(() => ({ listLectures: vi.fn(), getLecture: vi.fn() }));
+const api = vi.hoisted(() => ({
+  getSubject: vi.fn(),
+  listSubjectsCatalog: vi.fn(),
+  getSubjectPlan: vi.fn(),
+  getSubjectGradebook: vi.fn(),
+  getProgress: vi.fn(),
+  getSubjectPlanProgress: vi.fn(),
+  listLectures: vi.fn(),
+  listMaterials: vi.fn(),
+}));
+const content = vi.hoisted(() => ({ listLectures: vi.fn(), getLecture: vi.fn(), listSubjectMaterials: vi.fn() }));
 const subjects = vi.hoisted(() => ({ getSubjectPlan: vi.fn() }));
 
 vi.mock("@/lib/api/cache", () => ({ apiCached: cache.apiCached }));
@@ -23,14 +32,19 @@ vi.mock("@/lib/api", async (importOriginal) => ({
   getSubject: api.getSubject,
   listSubjectsCatalog: api.listSubjectsCatalog,
   getSubjectPlan: api.getSubjectPlan,
+  getSubjectGradebook: api.getSubjectGradebook,
+  getProgress: api.getProgress,
+  getSubjectPlanProgress: api.getSubjectPlanProgress,
+  listLectures: api.listLectures,
+  listMaterials: api.listMaterials,
 }));
 
 vi.mock("@/lib/api/content", () => content);
 vi.mock("@/lib/api/subjects", () => subjects);
-vi.mock("@/lib/content-api", () => ({ listSubjectMaterials: vi.fn() }));
+vi.mock("@/lib/content-api", () => ({ listSubjectMaterials: content.listSubjectMaterials }));
 vi.mock("next/navigation", () => ({ useParams: () => ({ id: "physiology", n: "2" }) }));
 
-import { loadSubjectCore } from "@/components/subjects/subject-loaders";
+import { loadSubjectAux, loadSubjectCore } from "@/components/subjects/subject-loaders";
 import { useTopicPage } from "@/components/subjects/lesson/useTopicPage";
 
 const row = (id: string, title: string) => ({ id, title, subject_id: "subj-1" });
@@ -57,7 +71,7 @@ beforeEach(() => {
 });
 
 describe("CATALOG-ALL-SUBJECTS: страница предмета видит все страницы тестов", () => {
-  it("loadSubjectCore собирает тесты с обеих страниц, а не только первую", async () => {
+  it("ядро не ждёт каталог тестов, а вспомогательная волна собирает обе страницы", async () => {
     api.listSubjectsCatalog.mockResolvedValue({
       ok: true,
       requestId: "r-1",
@@ -69,18 +83,38 @@ describe("CATALOG-ALL-SUBJECTS: страница предмета видит в�
       data: { id: "subj-1", name: "Физиология", slug: "physiology" },
     });
     api.getSubjectPlan.mockResolvedValue({ ok: true, requestId: "r-1", data: { weeks: [] } });
+    api.getSubjectGradebook.mockResolvedValue({ ok: true, requestId: "r-1", data: { items: [] } });
+    api.getProgress.mockResolvedValue({ ok: true, requestId: "r-1", data: {} });
+    api.getSubjectPlanProgress.mockResolvedValue({ ok: true, requestId: "r-1", data: { items: [] } });
+    api.listLectures.mockResolvedValue({ ok: true, requestId: "r-1", data: { items: [] } });
+    api.listMaterials.mockResolvedValue({ ok: true, requestId: "r-1", data: { items: [] } });
+    content.listSubjectMaterials.mockResolvedValue({ ok: true, requestId: "r-1", data: { items: [] } });
 
+    const signal = new AbortController().signal;
     const core = await loadSubjectCore({
       params: Promise.resolve({ id: "physiology" }),
       authLoading: false,
       groupId: undefined,
-      signal: new AbortController().signal,
+      signal,
     });
 
     expect(core.ready).toBe(true);
     if (!core.ready) return;
+    // Медленный каталог тестов не держит ядро страницы.
+    expect(core.testsLoading).toBe(true);
+    expect(core.tests).toEqual([]);
     expect(core.resourceErrors.tests).toBeUndefined();
-    expect(core.tests.map((t) => t.id)).toEqual(["t1", "t2", "t3"]);
+    expect(cache.apiCached).not.toHaveBeenCalled();
+
+    const aux: any = await loadSubjectAux({
+      subjectId: core.subjectId,
+      slug: core.slug,
+      subject: core.subject,
+      signal,
+    });
+    const testsResult = aux?.[6];
+    expect(testsResult?.ok).toBe(true);
+    expect(testsResult.data.items.map((t: any) => t.id)).toEqual(["t1", "t2", "t3"]);
     expect(cache.apiCached).toHaveBeenCalledTimes(2);
   });
 });

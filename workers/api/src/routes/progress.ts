@@ -120,7 +120,9 @@ progress.get("/summary", requireAuth, async (c) => {
   // читает серверный клиент, иначе вклад ответов в сводку молча терялся.
   const trainerDb = createServiceClient(c.env) ?? supabase;
   try {
-    const [attemptsRes, answersRes, attendanceRes, srsRes] = await Promise.all([
+    // Справочник предметов нужен для имён и резолва slug→id: читаем его в
+    // первом же раунде, чтобы не делать два последовательных запроса в конце.
+    const [attemptsRes, answersRes, attendanceRes, srsRes, subjectsRes] = await Promise.all([
       supabase.from("test_attempts")
         .select("test_id,percent,status,started_at,tests(subject_id)")
         .eq("user_id", user.id)
@@ -140,7 +142,19 @@ progress.get("/summary", requireAuth, async (c) => {
         .select("subject_id,subject_slug,due_at")
         .eq("user_id", user.id)
         .limit(2000),
+      supabase.from("subjects")
+        .select("id,name,slug")
+        .limit(1000),
     ]);
+    const nameById = new Map<string, { name: unknown; slug: unknown }>();
+    const idBySlug = new Map<string, string>();
+    for (const row of subjectsRes.data || []) {
+      const id = String((row as any).id || "");
+      if (!id) continue;
+      nameById.set(id, { name: (row as any).name ?? null, slug: (row as any).slug ?? null });
+      const slug = String((row as any).slug || "");
+      if (slug) idBySlug.set(slug, id);
+    }
     if (attemptsRes.error && answersRes.error) {
       console.error("[progress:summary]", { attempts: attemptsRes.error, answers: answersRes.error });
       const { body, status } = fail("DB_UNAVAILABLE", "Сводка прогресса недоступна", 503, rid);
@@ -163,22 +177,32 @@ progress.get("/summary", requireAuth, async (c) => {
     const trainerAgg = new Map<string, { answered: number; correct: number }>();
     const cardIds = Array.from(new Set((answersRes.data || []).map((row: any) => String(row.card_id))));
     if (cardIds.length) {
-      const { data: cards } = await supabase.from("trainer_feed_cards").select("id,subject_slug").in("id", cardIds).limit(500);
-      const slugByCard = new Map((cards || []).map((row: any) => [String(row.id), String(row.subject_slug || "")]));
-      const slugs = Array.from(new Set(Array.from(slugByCard.values()).filter(Boolean)));
-      if (slugs.length) {
-        const { data: slugSubjects } = await supabase.from("subjects").select("id,slug").in("slug", slugs).limit(500);
-        const idBySlug = new Map((slugSubjects || []).map((row: any) => [String(row.slug), String(row.id)]));
-        for (const row of answersRes.data || []) {
-          if (row.is_skipped === true) continue;
-          const subjectId = idBySlug.get(slugByCard.get(String(row.card_id)) || "");
-          if (!subjectId) continue;
-          subjectIds.add(subjectId);
-          const agg = trainerAgg.get(subjectId) || { answered: 0, correct: 0 };
-          agg.answered += 1;
-          if (row.is_correct === true) agg.correct += 1;
-          trainerAgg.set(subjectId, agg);
+      // Пачки по 120 id: `.in(...)` уходит в URL, и полный список карточек
+      // у активного студента переполнял строку запроса. Пачки идут параллельно.
+      const CARD_CHUNK = 120;
+      const chunks: string[][] = [];
+      for (let offset = 0; offset < cardIds.length; offset += CARD_CHUNK) {
+        chunks.push(cardIds.slice(offset, offset + CARD_CHUNK));
+      }
+      const cardPages = await Promise.all(chunks.map((chunk) =>
+        supabase.from("trainer_feed_cards").select("id,subject_slug").in("id", chunk).limit(CARD_CHUNK),
+      ));
+      const slugByCard = new Map<string, string>();
+      for (const page of cardPages) {
+        for (const row of page.data || []) {
+          slugByCard.set(String((row as any).id), String((row as any).subject_slug || ""));
         }
+      }
+      for (const row of answersRes.data || []) {
+        if (row.is_skipped === true) continue;
+        const slug = slugByCard.get(String(row.card_id)) || "";
+        const subjectId = slug ? idBySlug.get(slug) : undefined;
+        if (!subjectId) continue;
+        subjectIds.add(subjectId);
+        const agg = trainerAgg.get(subjectId) || { answered: 0, correct: 0 };
+        agg.answered += 1;
+        if (row.is_correct === true) agg.correct += 1;
+        trainerAgg.set(subjectId, agg);
       }
     }
 
@@ -211,10 +235,6 @@ progress.get("/summary", requireAuth, async (c) => {
     }
 
     const subjectIdList = Array.from(subjectIds);
-    const { data: subjectRows } = subjectIdList.length
-      ? await supabase.from("subjects").select("id,name,slug").in("id", subjectIdList).limit(500)
-      : { data: [] };
-    const nameById = new Map((subjectRows || []).map((row: any) => [String(row.id), { name: row.name, slug: row.slug }]));
 
     const subjectsOut = subjectIdList.map((subjectId) => {
       const t = testAgg.get(subjectId);
@@ -225,8 +245,8 @@ progress.get("/summary", requireAuth, async (c) => {
       const trainerAccuracy = tr && tr.answered > 0 ? Math.round((tr.correct / tr.answered) * 100) : null;
       return {
         subject_id: subjectId,
-        name: nameById.get(subjectId)?.name || null,
-        slug: nameById.get(subjectId)?.slug || null,
+        name: nameById.get(subjectId)?.name ?? null,
+        slug: nameById.get(subjectId)?.slug ?? null,
         test_attempts: t?.attempts || 0,
         test_accuracy: testAccuracy,
         trainer_answered: tr?.answered || 0,

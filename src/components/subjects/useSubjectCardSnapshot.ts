@@ -49,6 +49,8 @@ export function snapshotFromCore(core: {
   slug: string;
   plan: { weeks?: unknown[] } | null;
   tests: unknown[];
+  /** Каталог тестов ещё грузится во второй волне: секция «loading», не «empty». */
+  testsLoading?: boolean;
   resourceErrors: ResourceErrors;
 }): SubjectSnapshot {
   const weeks = core.plan?.weeks?.length ?? 0;
@@ -63,7 +65,7 @@ export function snapshotFromCore(core: {
   });
   snapshot = upsertSection(snapshot, "tests", {
     id: "tests",
-    status: testsError ? "error" : core.tests.length > 0 ? "ok" : "empty",
+    status: core.testsLoading ? "loading" : testsError ? "error" : core.tests.length > 0 ? "ok" : "empty",
     error: testsError,
     count: core.tests.length,
   });
@@ -72,7 +74,7 @@ export function snapshotFromCore(core: {
 
 /** Этап 2 (auxLoad) → тот же снапшот, секции дополняются (У-280). */
 export function snapshotWithAux(snapshot: SubjectSnapshot, auxLoad: any[]): SubjectSnapshot {
-  const [gb, mm, pg, mr, ll, pp] = auxLoad || [];
+  const [gb, mm, pg, mr, ll, pp, tt] = auxLoad || [];
   const count = (result: any, pick: (data: any) => number) =>
     result?.ok ? pick(result.data) : 0;
   let next = snapshot;
@@ -82,6 +84,14 @@ export function snapshotWithAux(snapshot: SubjectSnapshot, auxLoad: any[]): Subj
   next = upsertSection(next, "materialsRich", auxSection("materialsRich", mr, count(mr, (d) => d?.items?.length ?? 0)));
   next = upsertSection(next, "lectures", auxSection("lectures", ll, count(ll, (d) => d?.items?.length ?? 0)));
   next = upsertSection(next, "planProgress", auxSection("planProgress", pp, count(pp, (d) => d?.items?.length ?? 0)));
+  // Каталог тестов из второй волны: секция и ошибка ресурса обновляются вместе.
+  if (tt) {
+    next = upsertSection(next, "tests", auxSection("tests", tt, count(tt, (d) => d?.items?.length ?? 0)));
+    const resourceErrors = { ...next.resourceErrors };
+    if (tt.ok) delete resourceErrors.tests;
+    else resourceErrors.tests = tt.error?.message || "Не удалось загрузить тесты.";
+    next = { ...next, resourceErrors };
+  }
   return next;
 }
 

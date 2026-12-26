@@ -192,32 +192,25 @@ subjects.get("/:id/plan-progress", requireAuth, async (c) => {
   if (!subject) { const { body, status } = fail("NOT_FOUND", "Not found", 404, rid); return c.json(body, status as 404); }
   const subjectId = String(subject.id);
 
-  const { data: moduleRows, error: modulesError } = await db
-    .from("modules")
-    .select("id,title,order_index")
-    .eq("subject_id", subjectId)
-    .order("order_index", { ascending: true })
-    .limit(200);
-  if (modulesError) { const { body, status } = fail("DB_UNAVAILABLE", "Modules unavailable", 503, rid); return c.json(body, status as 503); }
-  const moduleIds = (moduleRows || []).map((m: any) => String(m.id));
-
-  let topicRows: any[] = [];
-  if (moduleIds.length) {
-    const { data, error: topicsError } = await db
-      .from("topics")
-      .select("id,module_id,title,order_index,is_published,knowledge_level")
-      .in("module_id", moduleIds)
+  // Все чтения предмета независимы друг от друга (модули, темы, прогресс,
+  // тесты, вопросы, расписание, материалы и просмотры) — идём одним раундом.
+  // Раньше было 4 последовательных раунда: modules → topics → пачка чтений →
+  // material_views. Прогресс по темам и просмотры фильтруются в памяти: строк
+  // у одного студента на порядки меньше лимита.
+  const [modulesRes, topicsRes, progressRes, testsRes, examRes, scheduleRes, materialsRes, viewsRes] = await Promise.all([
+    db
+      .from("modules")
+      .select("id,title,order_index")
+      .eq("subject_id", subjectId)
       .order("order_index", { ascending: true })
-      .limit(1000);
-    if (topicsError) { const { body, status } = fail("DB_UNAVAILABLE", "Topics unavailable", 503, rid); return c.json(body, status as 503); }
-    topicRows = data || [];
-  }
-  const topicIds = topicRows.map((t) => String(t.id));
-
-  const [progressRes, testsRes, examRes, scheduleRes, materialsRes] = await Promise.all([
-    topicIds.length
-      ? db.from("topic_progress").select("topic_id,status,grade,note,attempts").eq("user_id", user.id).in("topic_id", topicIds)
-      : Promise.resolve({ data: [] as any[], error: null as any }),
+      .limit(200),
+    db
+      .from("topics")
+      .select("id,module_id,title,order_index,is_published,knowledge_level,modules!inner(subject_id)")
+      .eq("modules.subject_id", subjectId)
+      .order("order_index", { ascending: true })
+      .limit(1000),
+    db.from("topic_progress").select("topic_id,status,grade,note,attempts").eq("user_id", user.id).limit(5000),
     db.from("tests").select("topic_id").eq("subject_id", subjectId).eq("is_published", true).is("archived_at", null).limit(2000),
     db.from("exam_questions").select("id,plan_topic_id").eq("subject_id", subjectId).eq("is_published", true).limit(3000),
     // Ближайшие занятия предмета: и привязанные к темам, и вообще (чтобы
@@ -236,7 +229,14 @@ subjects.get("/:id/plan-progress", requireAuth, async (c) => {
       .not("topic_id", "is", null)
       .order("order_index", { ascending: true })
       .limit(2000),
+    db.from("material_views").select("material_id").eq("user_id", user.id).limit(5000),
   ]);
+  if (modulesRes.error) { const { body, status } = fail("DB_UNAVAILABLE", "Modules unavailable", 503, rid); return c.json(body, status as 503); }
+  if (topicsRes.error) { const { body, status } = fail("DB_UNAVAILABLE", "Topics unavailable", 503, rid); return c.json(body, status as 503); }
+  const moduleRows = modulesRes.data || [];
+  const moduleIds = new Set(moduleRows.map((m: any) => String(m.id)));
+  const topicRows: any[] = (topicsRes.data || []).filter((t: any) => !moduleIds.size || moduleIds.has(String(t.module_id)));
+  const topicIds = new Set(topicRows.map((t) => String(t.id)));
   if (progressRes.error || testsRes.error || examRes.error || scheduleRes.error || materialsRes.error) {
     console.error("[plan-progress] reads failed", { progress: progressRes.error, tests: testsRes.error, exam: examRes.error, schedule: scheduleRes.error, materials: materialsRes.error });
     const { body, status } = fail("DB_UNAVAILABLE", "Прогресс плана недоступен", 503, rid);
@@ -245,17 +245,9 @@ subjects.get("/:id/plan-progress", requireAuth, async (c) => {
 
   const materialRows = materialsRes.data || [];
   let openedIds = new Set<string>();
-  if (materialRows.length) {
-    const { data: views, error: viewsError } = await db
-      .from("material_views")
-      .select("material_id")
-      .eq("user_id", user.id)
-      .in("material_id", materialRows.map((m: any) => String(m.id)))
-      .limit(5000);
-    // Старая база без material_views не должна ломать весь план: тогда
-    // считаем, что ничего не открыто, и честно показываем это.
-    if (!viewsError) openedIds = new Set((views || []).map((v: any) => String(v.material_id)));
-  }
+  // Старая база без material_views не должна ломать весь план: тогда
+  // считаем, что ничего не открыто, и честно показываем это.
+  if (!viewsRes.error) openedIds = new Set((viewsRes.data || []).map((v: any) => String(v.material_id)));
   const materialsByTopic = new Map<string, any[]>();
   for (const row of materialRows) {
     const key = String(row.topic_id || "");
@@ -271,7 +263,10 @@ subjects.get("/:id/plan-progress", requireAuth, async (c) => {
   }
 
   const progressByTopic = new Map<string, any>();
-  for (const row of progressRes.data || []) progressByTopic.set(String(row.topic_id), row);
+  for (const row of progressRes.data || []) {
+    const topicId = String((row as any).topic_id);
+    if (topicId && topicIds.has(topicId)) progressByTopic.set(topicId, row);
+  }
 
   const testsCount = new Map<string, number>();
   for (const row of testsRes.data || []) {

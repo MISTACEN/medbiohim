@@ -186,23 +186,28 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
 
   const auxSubjectId = coreLoad?.ready ? coreLoad.subjectId : "";
   const auxSlug = coreLoad?.ready ? coreLoad.slug : "";
+  const auxSubject = coreLoad?.ready ? coreLoad.subject : null;
   // Этап 2 — медленные вспомогательные панели (зачётка, материалы,
-  // прогресс): не блокируют ядро страницы, отменяются тем же хуком.
+  // прогресс) и каталог тестов: не блокируют ядро страницы, отменяются тем же
+  // хуком.
   const { data: auxLoad } = useApiRequest(
-    (signal) => loadSubjectAux({ subjectId: auxSubjectId, slug: auxSlug, groupId: user?.groupId ?? undefined, signal }),
-    [auxSubjectId, auxSlug, user?.groupId],
+    (signal) => loadSubjectAux({ subjectId: auxSubjectId, slug: auxSlug, groupId: user?.groupId ?? undefined, subject: auxSubject, signal }),
+    [auxSubjectId, auxSlug, user?.groupId, auxSubject],
   );
 
   // Этап 2: применяем вспомогательные данные к состояниям страницы.
   useEffect(() => {
     if (!auxLoad) return;
-    const [gb, mm, pg, mr, ll, pp] = auxLoad;
+    const [gb, mm, pg, mr, ll, pp, tt] = auxLoad;
     if (gb.ok) setGradebook(gb.data.items || []);
     if (mm.ok) setMaterials(mm.data.items || []);
     if (pg.ok) setProgress(pg.data);
     if (mr.ok) setMaterialsRich(mr.data.items || []);
     if (ll.ok) setLectures(ll.data.items || []);
     if (pp.ok) setPlanProgress(pp.data || null);
+    // Каталог тестов приходит в этой же волне (может отсутствовать в старых
+    // моках/снимках): пустой список не должен стирать уже показанные тесты.
+    if (tt) setTests(tt.ok ? tt.data.items || [] : []);
     applyAuxSnapshot(auxLoad);
   }, [auxLoad, applyAuxSnapshot]);
 

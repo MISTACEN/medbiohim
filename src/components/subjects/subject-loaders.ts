@@ -57,18 +57,23 @@ export type SubjectCoreLoad =
       topicItems: any[];
       plan: SubjectPlan | null;
       tests: ApiTest[];
+      /**
+       * Каталог тестов (медленный listTestsAll) вынесен во вторую волну —
+       * ядро страницы не ждёт его холодного снимка. Пока тесты не пришли,
+       * секция «tests» в снапшоте остаётся «loading», а не «empty».
+       */
+      testsLoading?: boolean;
       resourceErrors: Record<string, string>;
     };
 
 /**
- * Ядро страницы: каталог, предмет, план и тесты. Обе первые волны не зависят
- * друг от друга, поэтому запросы стартуют параллельно — Vercel → SpaceWeb
- * иначе превращается в водопад.
+ * Ядро страницы: каталог, предмет и план. Каталог и предмет стартуют
+ * параллельно — Vercel → SpaceWeb иначе превращается в водопад. Каталог тестов
+ * (listTestsAll) грузится второй волной, в `loadSubjectAux`.
  */
 export async function loadSubjectCore({
   params,
   authLoading,
-  groupId,
   signal,
 }: {
   params: Promise<{ id: string }>;
@@ -110,15 +115,14 @@ export async function loadSubjectCore({
     const slug = slugNames[(s?.name || "").toLowerCase()] || s?.slug || "";
     let subject: Subject = s;
     let plan: SubjectPlan | null = null;
-    let tests: ApiTest[] = [];
     const resourceErrors: Record<string, string> = {};
     if (s?.id) {
-      // Render the core subject view as soon as its plan and test catalog
-      // arrive. Slow auxiliary panels (progress, tickets, media and CMS)
-      // should not leave the whole subject page on a skeleton.
+      // Render the core subject view as soon as the subject row and its plan
+      // arrive. The test catalog (listTestsAll) can take seconds on a cold
+      // Worker snapshot, so it now loads in the auxiliary wave — the page does
+      // not stay on the skeleton because of it.
       const planRequest = slug ? getSubjectPlan(slug, s.course_number ?? 2, s.semester ?? 3, { signal }) : Promise.resolve({ ok: false } as any);
-      const testsRequest = listTestsAll(s.id, groupId, slug, s.course_number ?? 2, s.semester ?? 3, { signal });
-      const [pr, tt] = await Promise.all([planRequest, testsRequest]);
+      const pr = await planRequest;
       if (pr.ok) {
         const planData = pr.data.plan || pr.data;
         const planSubject = pr.data.subject && typeof pr.data.subject === "object" ? pr.data.subject : {};
@@ -160,14 +164,12 @@ export async function loadSubjectCore({
       } else {
         resourceErrors.plan = pr.error?.message || "Не удалось загрузить учебный план.";
       }
-      if (!tt.ok) resourceErrors.tests = tt.error?.message || "Не удалось загрузить тесты.";
-      else tests = tt.data.items || [];
     }
     // Вспомогательные панели (зачётка, прогресс, план) ждут id предмета, а не
     // slug/алиас маршрута: для /subjects/chemistry и /subjects/physiology
     // раньше уходило «chemistry»/«physiology» вместо UUID строки subjects.
     const subjectId = String(s?.id || routeId);
-    return { ready: true, subjectId, slug, subject, modules, topicItems: responseData?.items || [], plan, tests, resourceErrors };
+    return { ready: true, subjectId, slug, subject, modules, topicItems: responseData?.items || [], plan, tests: [] as ApiTest[], testsLoading: true, resourceErrors };
   } catch (cause) {
     // Ф1-17: тип 404 нельзя терять в общей обёртке — страница различает
     // «предмета нет» и «запрос не удался» именно по нему.
@@ -181,14 +183,18 @@ export async function loadSubjectAux({
   subjectId,
   slug,
   groupId,
+  subject,
   signal,
 }: {
   subjectId: string;
   slug: string;
   groupId?: string;
+  /** Строка предмета из ядра: курс/семестр для каталога тестов. */
+  subject?: Subject | null;
   signal: AbortSignal;
 }) {
   if (!subjectId) return null;
+  const s: any = subject || { id: subjectId, slug };
   return Promise.all([
     getSubjectGradebook(subjectId, { signal }),
     listSubjectMaterials({ subjectId }, { signal }),
@@ -196,5 +202,8 @@ export async function loadSubjectAux({
     listMaterials(slug ? { subjectSlug: slug } : {}, { signal }),
     listLectures(slug, { signal }),
     getSubjectPlanProgress(subjectId, { signal }),
+    // Каталог тестов — в этой же волне: странице он нужен для счётчиков и
+    // вкладки «Тесты», но не должен держать скелетон ядра.
+    listTestsAll(s.id, groupId, slug, s.course_number ?? 2, s.semester ?? 3, { signal }),
   ]);
 }
