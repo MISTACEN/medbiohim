@@ -1,3 +1,38 @@
+# RUN_CHECKPOINT — 2026-12-26 13:40 RTZ (волна 52, паки 365–369; координатор в интерактивной сессии, Persistent /goal)
+
+## Итог цикла (волна 52)
+
+Очередь на старте: 371 задача, DONE 346, READY 2 (`TESTASSIGN-RLS-SCOPE`, `AI-NOTES-LIMIT-CONST`), BLOCKED 23, IN_PROGRESS 1 (У-022b), BACKLOG 1 (У-636). HEAD на старте — `f513e9bd` (state после `56ea460f` AI-NOTES-LIMIT-CONST). После цикла HEAD `9f0bd03c`.
+
+### Влито (5 паков + state; сначала→последний)
+
+| Коммит | Пак | Суть | Проверки |
+|---|---|---|---|
+| `56ea460f` | AI-NOTES-LIMIT-CONST (366 ч.1) | `helpers/providers.ts` экспортирует `MODEL_MESSAGE_MAX_CHARS = 12_000`; `notes.ts` импортирует (дубль константы убран); тест `ai-notes-file-quota` обновлён (следит за константой, литерал 12000 запрещён) | tsc 0; ai-notes-file-quota 6/6, ai-usage-wiring 7/7, ai-usage 12/12 |
+| `de54e13e` | **pack-365 TESTASSIGN-RLS-SCOPE** (P1) | Вариант A: черновик `database/migrations/20261226070000draft_test_assignments_rls_scope.sql` — `revoke insert, update, delete` у `authenticated` на `test_assignments`/`test_assignment_students` (SELECT остаётся), guard-блоки + откат; `docs/TESTASSIGN-RLS-SCOPE-2026-12-26.md`. Факт прод-БД: у authenticated 7 грантов на обе таблицы; все записи идут service-клиентом (`01-create.ts` 4 места, `03-delete.ts` 2 места) | pglast ok; `npm run check` 1629/1629; прод-БД не трогалась |
+| `dc8296fc` | **pack-366 AI-PROVIDERS-CTX** (F14+F6) | F14: `lib/workers-ai.ts` возвращает `response.usage` (prompt/completion/total), `providers.ts` `workersAiProviderResult → metadata.usage` во всех 3 ветках `generateWithFallback`. F6: `trackedGeneration(..., ctx?: ExecutionContext)`, проба провайдера — `ctx.waitUntil(probe)` (без ctx — `void`); новый `helpers/exec-context.ts` (`requestExecutionContext`); 6 вызовов получают ctx: chat ×3, conversations, explain, notes, breakdown | tsc 0; `ai-providers-ctx.test.js` 5/5; ai-breakdown 15/15; ai-question-limit 8/8; leaks 4/4; `npm run check` **1634/1634** |
+| `16e44513` | **pack-367 AI-DEADLINE-ORAL** (F7) | `aiGradeOpenAnswer`: `timeoutMs` (15000 по умолчанию) → `deadlineAt = Date.now() + timeoutMs` → `aiRunText`; там `left = deadlineAt - Date.now()`, `≤250` → break, `perModelTimeout = min(timeoutMs, left)`; перед Gemini `geminiLeft ≤ 250` → выход; `geminiGenerate` получает `timeoutMs: min(...)` и `deadlineMs` | tsc 0; `ai-deadline-oral.test.js` 3/3 (висящий `AI.run` → 1 вызов, ~0,5 с при timeoutMs 500); oral-check 11/11; `npm run check` **1637/1637** |
+| `c5e90d69` | **pack-368 SEC-004A** | Черновик `database/migrations/20261226070000draft_sec004_revoke_grants.sql` (`begin…rollback`): A — `revoke execute … from public, anon` для 20 функций §3.1 (у 19 есть PUBLIC-грант `=X/postgres` — одного `from anon` мало); B — 4 лишних (`drop_blocked_manager`, `guard_owner`, `confidence_levels`, `question_provenance_counts`) `from public, authenticated` — только после «да» владельца; отложено 17 (11 RLS-хелперов + 4 user-param + 2 data-RPC). Отчёт `docs/SEC-004-REVOKE-DRAFT-2026-12-26.md`, храповик `sec004-grant-map.test.js` | pglast ok; 4/4; `npm run check` **1641/1641**; прод-БД не трогалась |
+| `6e7831b5` | **pack-369 AI-DISPUTED-DBERR** (F15) | `routes/ai/disputed.ts`: POST (проверка вопроса, insert) и GET в try/catch → `console.error [ai:disputed:question|insert|list]` + 503 `DB_ERROR` (был сырой 500); логика прежняя; файл 126 → 153 строки | tsc 0; `ai-disputed-db-error.test.js` 5/5; ai-disputed 4/4; `npm run check` **1646/1646** |
+| `362cd22e` `05d85bf7` `6ccff342` `9f0bd03c` | state | TASK_QUEUE + AGENT_LOG: добавлены/закрыты `AI-PROVIDERS-CTX`, `AI-DEADLINE-ORAL`, `SEC-004A-REVOKE-DRAFT`, `AI-DISPUTED-DBERR` (+ ранее TESTASSIGN-RLS-SCOPE, AI-NOTES-LIMIT-CONST) | — |
+
+Тестов +17 (1629 → 1646/1646). Новые файлы: `workers/api/test/ai-providers-ctx.test.js` (5), `ai-deadline-oral.test.js` (3), `sec004-grant-map.test.js` (4), `ai-disputed-db-error.test.js` (5).
+
+### CI (03:20–03:39 UTC 26.12)
+- `MEDBIOHIM code checks`: `c5e90d69` ✓, `6e7831b5` ✓, `9f0bd03c` ✓ (backend ✓ / workers-api ✓ / frontend ✓), `05d85bf7` ✓.
+- `MEDBIOHIM smoke`: `9f0bd03c` ✓, `6e7831b5` ✓, `6ccff342` ✓.
+- `Deploy MEDBIOHIM API to Cloudflare`: `6e7831b5` ✓ (последний коммит с `workers/api/**`).
+- `Package MEDBIOHIM source`: `9f0bd03c` ✓.
+
+### Очередь после волны 52
+DONE **350**, READY **0**, BLOCKED **23** (решения владельца), IN_PROGRESS 1 (У-022b), BACKLOG 1 (У-636).
+
+### Что осталось
+- Владельцу: применить черновик pack-365 (`20261226070000draft_test_assignments_rls_scope.sql`, `rollback`→`commit`; проверить `role_table_grants` — 0 строк INSERT/UPDATE/DELETE у authenticated); применить часть A `20261226070000draft_sec004_revoke_grants.sql`; часть B — отдельным «да»; 4 user-param (me_streak, me_today, subject_outline, questions_topic_progress) — отдельно (сверка auth.uid() или service-клиент).
+- Прод-БД в цикле не менялась (только read-only запросы грантов/политик). Наблюдение: у 19 из 20 anon-функций gрант PUBLIC `=X/postgres` в прод-БД вопреки части миграций.
+
+---
+
 # RUN_CHECKPOINT — 2026-12-26 02:50 (Full Development Mode, цикл 02:04 → 02:50, волна 49)
 
 ## Итог цикла (координатор)
