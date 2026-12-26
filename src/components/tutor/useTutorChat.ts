@@ -68,6 +68,8 @@ export function useTutorChat() {
   const [pickerOpen,setPickerOpen]=useState(false);
   // Фото (vision): data URL'ы — видят Gemini, OpenAI, Groq (vision-модели), BYOM.
   const [images,setImages]=useState<string[]>([]);
+  // F13/REVIEW53: сервер сообщил, что фото не учтены (фолбэк / BYOM anthropic) — показываем пометку.
+  const [imagesDropped,setImagesDropped]=useState(false);
   const fileRef=useRef<HTMLInputElement>(null);
   // Файл-вложение (pdf/фото/аудио/текст) → конспект прямо в чате (без перехода на /study/import).
   const [attachFile,setAttachFile]=useState<File|null>(null);
@@ -230,7 +232,7 @@ export function useTutorChat() {
     const q=input.trim();
     if(attachFile&&notesBusy===false){ const f=attachFile; setAttachFile(null); setInput(""); await sendNotes(f); return; }
     if(!q||loading||!conversation)return;
-    setInput("");setError(null);setLoading(true);
+    setInput("");setError(null);setImagesDropped(false);setLoading(true);
     setMessages(m=>[...m,{id:"local-"+Date.now(),role:"user",content:q,created_at:new Date().toISOString()}]);
     // Материалы сайта ищем до запроса: вопрос уходит в модель вместе с блоком
     // «Материалы сайта». Нет индекса/ошибка — уходит как раньше.
@@ -243,6 +245,7 @@ export function useTutorChat() {
     setImages([]);
     setLoading(false);
     if(!r.ok){setError(describeApiError(r.error));return;}
+    setImagesDropped(Boolean((r.data as {images_dropped?:boolean}).images_dropped));
     setConversation(r.data.conversation);
     // Фактический провайдер/модель ответа могут отличаться от выбранных
     // (фолбэк) — синхронизируем селектор с тем, что реально ответило.
@@ -410,7 +413,7 @@ export function useTutorChat() {
 
   return {
     items, conversation, messages, input, setInput,
-    loading, booting, error,
+    loading, booting, error, imagesDropped,
     provider, model, setModel, meta, subjects,
     pickerOpen, setPickerOpen, pickerRef,
     images, setImages, fileRef, attachFile, setAttachFile,

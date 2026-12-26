@@ -13,6 +13,7 @@ export function TutorComposer({ chat }: { chat: TutorChatView }) {
   return (
     <div className="border-t border-[var(--border)] p-3 sm:p-4">
       {chat.error&&<div className="mb-2 rounded-xl bg-[var(--status-critical-bg)] px-3 py-2 text-sm text-[var(--status-critical-fg)]">{chat.error}</div>}
+      {chat.imagesDropped&&!chat.error&&<div role="status" className="mb-2 rounded-xl bg-[var(--status-warn-bg)] px-3 py-2 text-xs text-[var(--status-warn-fg)]">Фото не учтено — ответ без снимка.</div>}
       {chat.attachFile&&(
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary-soft)] px-3 py-1 font-semibold text-[var(--primary)]">
