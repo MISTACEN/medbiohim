@@ -50,24 +50,24 @@ export function ContinueCard() {
   return (
     <section
       aria-label="Продолжить попытку"
-      className="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 px-4 py-3"
+      className="cl-card flex flex-wrap items-center gap-3 px-4 py-3"
     >
-      <Timer aria-hidden="true" className="h-5 w-5 shrink-0 text-indigo-700" />
+      <Timer aria-hidden="true" className="h-5 w-5 shrink-0 text-[var(--muted)]" />
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-indigo-700">
+        <p className="cl-eyebrow">
           Продолжить
         </p>
-        <p className="truncate text-sm font-bold text-slate-900">
+        <p className="truncate text-sm font-semibold text-[var(--text)]" title={attempt.test_title || "Незавершённый тест"}>
           {attempt.test_title || "Незавершённый тест"}
         </p>
-        <p className="text-xs text-slate-600">
+        <p className="text-xs tabular-nums text-[var(--muted)]">
           {attempt.started_at ? String(attempt.started_at).slice(0, 16).replace("T", " ") : "начат"}
           {attempt.percent != null ? ` · ${Math.round(Number(attempt.percent))}%` : ""}
         </p>
       </div>
       <Link
         href={`/tests/attempt/${encodeURIComponent(attempt.test_id)}`}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-700"
+        className="cl-btn cl-btn-primary shrink-0"
       >
         <Play aria-hidden="true" className="h-4 w-4" /> Продолжить
       </Link>

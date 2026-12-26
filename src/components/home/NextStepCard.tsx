@@ -54,8 +54,12 @@ export default function NextStepCard() {
   // Без данных карточка молчит: пустая плашка «что дальше» хуже, чем её отсутствие.
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-2xl border border-[var(--border)] bg-white px-4 py-3 text-sm text-[var(--muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Подбираю следующий шаг…
+      <div
+        className="cl-card flex items-center gap-2 px-4 py-3 text-sm text-[var(--muted)]"
+        role="status"
+        aria-live="polite"
+      >
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Подбираю следующий шаг…
       </div>
     );
   }
@@ -79,26 +83,33 @@ export default function NextStepCard() {
         : `Темы предмета «${step.subject?.name || ""}» закрыты — можно повторить любую из банка.`;
 
   return (
-    <section className="rounded-2xl border border-[var(--primary)] bg-[var(--primary-soft)]/60 p-4 dark:border-indigo-500/30 dark:bg-indigo-500/10">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <section className="cl-panel p-4 sm:p-5" aria-labelledby="next-step-title">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--primary)] dark:text-indigo-300">
-            <Icon className="h-3.5 w-3.5" /> {copy.title}
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--on-primary-soft)]">
+            <Icon className="h-4 w-4" aria-hidden="true" /> {copy.title}
           </p>
-          <h2 className="section-title mt-1">{topicTitle}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-[var(--muted)] dark:text-slate-300">{subtitle}</p>
+          <h2 id="next-step-title" className="section-title mt-1">
+            {topicTitle}
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">{subtitle}</p>
           {step.daily && step.daily.target > 0 && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted)] dark:text-slate-300" data-testid="next-step-daily">
-              <span className="font-bold text-[var(--text)] dark:text-slate-100">
+            <div
+              className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-[var(--muted)]"
+              data-testid="next-step-daily"
+            >
+              <span className="font-semibold text-[var(--text)]">
                 {step.daily.done ? "Норма на сегодня выполнена" : `Сегодня ${step.daily.answered} из ${step.daily.target}`}
               </span>
-              <span className="h-1.5 w-28 overflow-hidden rounded-full bg-white/70 dark:bg-slate-800">
+              <span className="h-1.5 w-28 overflow-hidden rounded-full bg-[var(--track)]" aria-hidden="true">
                 <span
                   className="block h-full rounded-full bg-[var(--primary-solid)]"
                   style={{ width: `${Math.min(100, Math.round((step.daily.answered / step.daily.target) * 100))}%` }}
                 />
               </span>
-              <span>+{step.daily.xp_today} XP за сегодня{step.daily.xp_total > step.daily.xp_today ? ` · всего ${step.daily.xp_total}` : ""}</span>
+              <span className="tabular-nums">
+                +{step.daily.xp_today} XP за сегодня{step.daily.xp_total > step.daily.xp_today ? ` · всего ${step.daily.xp_total}` : ""}
+              </span>
               {(step.daily.streak || 0) > 1 && <span data-testid="next-step-streak">серия {step.daily.streak} дн.</span>}
             </div>
           )}
@@ -106,10 +117,10 @@ export default function NextStepCard() {
         {step.action_url && (
           <Link
             href={step.action_url}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[var(--primary-solid)] px-5 text-sm font-bold text-white"
+            className="cl-btn cl-btn-primary w-full shrink-0 sm:w-auto"
             data-testid="next-step-action"
           >
-            {copy.label} <ArrowRight className="h-4 w-4" />
+            {copy.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
       </div>

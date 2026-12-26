@@ -45,6 +45,10 @@ const SYNC_TEXT: Record<HomeSyncState, string> = {
 
 const SPAN_OPTIONS: HomeSpan[] = ["third", "half", "full"];
 
+/** Квадратная кнопка-иконка 44×44: палец и клавиатура попадают без прицела. */
+const ICON_BTN =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] transition-colors hover:bg-[var(--card)] hover:text-[var(--text)] disabled:cursor-not-allowed disabled:opacity-40";
+
 function moveById(layout: HomeLayout, fromId: HomeWidgetId, toId: HomeWidgetId): HomeLayout {
   const from = layout.findIndex((widget) => widget.id === fromId);
   const to = layout.findIndex((widget) => widget.id === toId);
@@ -84,9 +88,9 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
   return (
     <section aria-label="Мои блоки главной" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 className="section-title">Моя главная</h2>
-          <p className="mt-1 text-sm text-[var(--muted)] dark:text-[var(--muted)]">
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
             {editing
               ? "Перетащите блок за ручку, выберите ширину или уберите лишнее. Изменения сохраняются автоматически."
               : "Блоки можно менять местами, скрывать и добавлять — или вернуть исходный вид."}
@@ -94,7 +98,7 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {SYNC_TEXT[sync] ? (
-            <span role="status" aria-live="polite" className="text-xs text-[var(--muted)] dark:text-[var(--muted)]">
+            <span role="status" aria-live="polite" className="text-xs text-[var(--muted)]">
               {SYNC_TEXT[sync]}
             </span>
           ) : null}
@@ -102,13 +106,9 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
             type="button"
             onClick={() => setEditing((value) => !value)}
             aria-pressed={editing}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold ${
-              editing
-                ? "bg-[var(--primary-solid)] text-white hover:bg-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400"
-                : "border border-[var(--border)] bg-white text-[var(--muted)] hover:bg-[var(--background)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            }`}
+            className={`cl-btn ${editing ? "cl-btn-primary" : "cl-btn-quiet"}`}
           >
-            {editing ? <Check className="h-4 w-4" /> : <Settings2 className="h-4 w-4" />}
+            {editing ? <Check className="h-4 w-4" aria-hidden="true" /> : <Settings2 className="h-4 w-4" aria-hidden="true" />}
             {editing ? "Готово" : "Настроить"}
           </button>
           <button
@@ -116,30 +116,30 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
             onClick={onReset}
             disabled={atDefault}
             title={atDefault ? "Это уже исходный вид" : "Вернуть стандартный набор и порядок блоков"}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--muted)] hover:bg-[var(--background)] disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="cl-btn cl-btn-quiet"
           >
-            <RotateCcw className="h-4 w-4" />
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Вернуть как было
           </button>
         </div>
       </div>
 
       {editing && missing.length ? (
-        <div className="rounded-2xl border border-dashed border-[var(--primary)] bg-[var(--primary-soft)]/40 p-4 dark:border-indigo-500/40 dark:bg-indigo-500/10">
-          <p className="flex items-center gap-2 text-sm font-semibold text-[var(--text)] dark:text-slate-200">
-            <Plus className="h-4 w-4 text-[var(--primary)] dark:text-indigo-400" /> Добавить блок
+        <div className="cl-card border-dashed p-4">
+          <p className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+            <Plus className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" /> Добавить блок
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-3 flex flex-wrap gap-2">
             {missing.map((id) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => add(id)}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[var(--primary)] bg-white px-3 py-2 text-sm font-medium text-[var(--primary)] hover:bg-[var(--primary-soft)] dark:border-indigo-500/40 dark:bg-slate-800 dark:text-indigo-400 dark:hover:bg-slate-700"
+                className="cl-btn cl-btn-quiet min-h-[44px]"
               >
-                <Plus className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5 text-[var(--muted)]" aria-hidden="true" />
                 {HOME_WIDGET_LABELS[id]}
-                <span className="hidden text-xs font-normal text-[var(--muted)] dark:text-[var(--muted)] sm:inline">
+                <span className="hidden text-xs font-normal text-[var(--muted)] sm:inline">
                   — {HOME_WIDGET_HINTS[id]}
                 </span>
               </button>
@@ -149,14 +149,10 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
       ) : null}
 
       {layout.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] bg-white p-8 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-sm text-[var(--muted)] dark:text-slate-300">Все блоки скрыты.</p>
-          <button
-            type="button"
-            onClick={onReset}
-            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[var(--primary-solid)] px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400"
-          >
-            <RotateCcw className="h-4 w-4" /> Вернуть исходный вид
+        <div className="cl-card border-dashed p-8 text-center">
+          <p className="text-sm text-[var(--muted)]">Все блоки скрыты.</p>
+          <button type="button" onClick={onReset} className="cl-btn cl-btn-primary mt-4">
+            <RotateCcw className="h-4 w-4" aria-hidden="true" /> Вернуть исходный вид
           </button>
         </div>
       ) : (
@@ -173,8 +169,8 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
                 // fallback спасает раскладки со старой/битой шириной: без класса
                 // блок занимал одну колонку из шести и выглядел обрезанным.
                 className={`min-w-0 ${HOME_SPAN_CLASS[widget.span] ?? HOME_SPAN_CLASS.half} ${
-                  overId === widget.id ? "ring-2 ring-indigo-300" : ""
-                } ${editing ? "rounded-2xl border border-dashed border-[var(--primary)] bg-white/60" : ""}`}
+                  overId === widget.id ? "rounded-2xl ring-2 ring-[var(--primary)]" : ""
+                } ${editing ? "rounded-2xl border border-dashed border-[var(--primary-line)] bg-[var(--surface-sunk)]" : ""}`}
                 onDragOver={(event) => {
                   if (!editing || !dragId) return;
                   event.preventDefault();
@@ -190,7 +186,7 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
                 }}
               >
                 {editing ? (
-                  <div className="flex flex-wrap items-center gap-2 rounded-t-2xl border-b border-indigo-100 bg-[var(--primary-soft)]/70 px-3 py-2 text-xs text-[var(--muted)] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  <div className="flex flex-wrap items-center gap-1 rounded-t-2xl border-b border-[var(--hairline)] px-2 py-1 text-xs text-[var(--muted)]">
                     <button
                       type="button"
                       draggable
@@ -203,37 +199,37 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
                         setDragId(null);
                         setOverId(null);
                       }}
-                      className="cursor-grab rounded p-2 text-[var(--muted)] hover:bg-white hover:text-[var(--muted)] active:cursor-grabbing dark:text-[var(--muted)] dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                      className={`${ICON_BTN} cursor-grab active:cursor-grabbing`}
                       aria-label={`Перетащить блок «${HOME_WIDGET_LABELS[widget.id]}»`}
                       title="Перетащить"
                     >
-                      <GripVertical className="h-4 w-4" />
+                      <GripVertical className="h-4 w-4" aria-hidden="true" />
                     </button>
-                    <span className="font-semibold text-[var(--muted)] dark:text-slate-200">{HOME_WIDGET_LABELS[widget.id]}</span>
-                    <span className="ml-auto flex items-center gap-1">
+                    <span className="font-semibold text-[var(--text)]">{HOME_WIDGET_LABELS[widget.id]}</span>
+                    <span className="ml-auto flex flex-wrap items-center gap-1">
                       <button
                         type="button"
                         onClick={() => move(widget.id, -1)}
-                        className="rounded p-2 hover:bg-white dark:hover:bg-slate-700"
+                        className={ICON_BTN}
                         aria-label="Выше"
                         title="Выше"
                       >
-                        <ArrowUp className="h-4 w-4" />
+                        <ArrowUp className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => move(widget.id, 1)}
-                        className="rounded p-2 hover:bg-white dark:hover:bg-slate-700"
+                        className={ICON_BTN}
                         aria-label="Ниже"
                         title="Ниже"
                       >
-                        <ArrowDown className="h-4 w-4" />
+                        <ArrowDown className="h-4 w-4" aria-hidden="true" />
                       </button>
                       <select
                         value={widget.span}
                         onChange={(event) => patch(widget.id, { span: event.target.value as HomeSpan })}
                         aria-label={`Ширина блока «${HOME_WIDGET_LABELS[widget.id]}»`}
-                        className="min-h-[32px] rounded-xl border border-[var(--border)] bg-white px-2 py-1 text-xs dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+                        className="min-h-[44px] rounded-xl border border-[var(--hairline-strong)] bg-[var(--card)] px-2 text-xs text-[var(--text)]"
                       >
                         {SPAN_OPTIONS.map((span) => (
                           <option key={span} value={span}>
@@ -244,11 +240,11 @@ export function HomeDashboard({ layout, note, sync, widgets, onChange, onReset }
                       <button
                         type="button"
                         onClick={() => remove(widget.id)}
-                        className="rounded p-2 text-[var(--muted)] hover:bg-white hover:text-[var(--status-critical-fg)] dark:text-[var(--muted)] dark:hover:bg-slate-700"
+                        className={`${ICON_BTN} hover:text-[var(--status-critical-fg)]`}
                         aria-label={`Убрать блок «${HOME_WIDGET_LABELS[widget.id]}»`}
                         title="Убрать"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </span>
                   </div>

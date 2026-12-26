@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
 /** Главная: состояние приходит из хука, разметка — из шапки и виджетов. */
 import { SkeletonCards } from "@/components/ui/Skeleton";
@@ -20,7 +21,7 @@ export default function DashboardPage() {
 
   if (page.authLoading || page.loading) {
     return (
-      <div className="space-y-6">
+      <div className="mx-auto w-full max-w-6xl space-y-6">
         {/* QA-09: у главной первый кадр (SSR/ожидание сессии) отдавал только
             скелетоны — ни одного h1 ни для скринридера, ни для краулера, который
             не дождётся гидрации. sr-only заголовок живёт только в этом
@@ -46,7 +47,7 @@ export default function DashboardPage() {
   const emptyWeek = !firstVisit && scheduleCount === 0;
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6">
       {error && (
         <ServiceNoticeBanner
           title={data ? "Часть данных главной временно недоступна" : "Главная временно без данных"}
@@ -69,20 +70,19 @@ export default function DashboardPage() {
 
       <NextStepCard />
 
-      {/* Пак 11 (стр. 73): главная и «Учёба» — один учебный контур, отсюда вход в хаб. */}
-      <p className="text-center text-xs">
-        <Link href="/study#today" className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--primary)]">
-          План на сегодня и отработки — в «Учёбе»
+      {/* Два перехода в соседние учебные экраны: тихая строка ссылок под
+          «следующим шагом», а не два центрированных абзаца на полстраницы. */}
+      <nav aria-label="Учебные экраны" className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        {/* Пак 11 (стр. 73): главная и «Учёба» — один учебный контур, отсюда вход в хаб. */}
+        <Link href="/study#today" className="cl-link">
+          План на сегодня и отработки — в «Учёбе» <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
-      </p>
-
-      {/* Режим «сегодня» (Том V, OS-01): главная показывает всё, этот экран — только
-          сегодняшние дела. Ссылка рядом со шагом, потому что ведёт туда же по смыслу. */}
-      <p className="text-center text-xs">
-        <Link href="/today" className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-[var(--primary)]">
-          Режим «сегодня» — только сегодняшние дела
+        {/* Режим «сегодня» (Том V, OS-01): главная показывает всё, этот экран — только
+            сегодняшние дела. Ссылка рядом со шагом, потому что ведёт туда же по смыслу. */}
+        <Link href="/today" className="cl-link">
+          Режим «сегодня» — только сегодняшние дела <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Link>
-      </p>
+      </nav>
 
       <HomeDashboard
         layout={page.homePrefs.layout}

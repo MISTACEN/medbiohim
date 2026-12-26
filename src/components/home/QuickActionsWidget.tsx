@@ -14,10 +14,10 @@ const QUICK_ACTIONS = [
 
 export function QuickActionsWidget() {
   return (
-    <section aria-labelledby="quick-actions-title" className="h-full rounded-2xl border border-[var(--border)]/80 bg-[var(--card)] p-5 shadow-sm">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <section aria-labelledby="quick-actions-title" className="cl-card flex h-full flex-col p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 id="quick-actions-title" className="section-title inline-flex items-center gap-2">
-          <Zap className="h-4 w-4 text-[var(--primary)]" aria-hidden="true" /> Быстрые действия
+          <Zap className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" /> Быстрые действия
         </h3>
         <span className="text-xs text-[var(--muted)]">Плитку можно скрыть в «Настроить»</span>
       </div>
@@ -26,12 +26,12 @@ export function QuickActionsWidget() {
           <li key={href} className="min-w-0">
             <Link
               href={href}
-              className="flex min-h-[44px] items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--background)]/80 p-3 transition-colors hover:border-[var(--primary)] hover:bg-[var(--primary-soft)]/40"
+              className="cl-sunk flex min-h-[44px] items-center gap-3 p-3 transition-colors hover:border-[var(--primary-line)] hover:bg-[var(--primary-soft)]"
             >
-              <Icon className="h-5 w-5 shrink-0 text-[var(--primary)]" aria-hidden="true" />
+              <Icon className="h-5 w-5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
               <span className="min-w-0 flex-1">
                 <span className="block break-words text-sm font-semibold text-[var(--text)]">{label}</span>
-                <span className="block break-words text-xs text-[var(--muted)]">{hint}</span>
+                <span className="block break-words text-xs leading-snug text-[var(--muted)]">{hint}</span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-[var(--muted)]" aria-hidden="true" />
             </Link>

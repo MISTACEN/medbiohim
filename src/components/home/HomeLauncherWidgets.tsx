@@ -61,9 +61,9 @@ export function PlatformStateWidget({ page }: { page: PlatformPage }) {
   const syncLabel = SYNC_STATE_LABELS[sync.state];
 
   return (
-    <section className="card h-full p-5" aria-label="Состояние платформы">
-      <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--primary)]">
-        <Activity className="h-4 w-4" aria-hidden /> Состояние платформы
+    <section className="cl-card flex h-full flex-col p-5" aria-label="Состояние платформы">
+      <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+        <Activity className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" /> Состояние платформы
       </div>
       <dl className="space-y-2 text-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -72,7 +72,7 @@ export function PlatformStateWidget({ page }: { page: PlatformPage }) {
             className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
               degraded
                 ? "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"
-                : "bg-[var(--primary-soft)] text-[var(--primary)]"
+                : "bg-[var(--primary-soft)] text-[var(--on-primary-soft)]"
             }`}
           >
             {degraded ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden /> : null}
@@ -103,15 +103,15 @@ export function PlatformStateWidget({ page }: { page: PlatformPage }) {
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href="/status"
-          className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-[var(--border)] px-3 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--background)]"
+          className="cl-btn cl-btn-quiet min-h-[44px] px-3 text-xs"
         >
-          Состояние сервисов <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+          Состояние сервисов <ChevronRight className="h-3.5 w-3.5 text-[var(--muted)]" aria-hidden="true" />
         </Link>
         <Link
           href="/automation"
-          className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-[var(--border)] px-3 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--background)]"
+          className="cl-btn cl-btn-quiet min-h-[44px] px-3 text-xs"
         >
-          Автоматизации <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+          Автоматизации <ChevronRight className="h-3.5 w-3.5 text-[var(--muted)]" aria-hidden="true" />
         </Link>
       </div>
     </section>

@@ -1571,3 +1571,63 @@ html.dark .hover\:text-slate-500:hover { color: var(--muted); }
 .checkpoint-result .feedback { font-size: .9rem; line-height: 1.5; }
 .checkpoint-result .score { font-size: .85rem; color: var(--muted); }
 .labs-footer { margin-top: 1rem; }
+
+/* ── Clinical clarity (wave54): слой главной ───────────────────────────────
+   Спокойные нейтральные поверхности, одна шкала радиусов (16 — карточка,
+   12 — контроль), явные состояния. Производные токены считаются от переменных
+   темы, поэтому работают во всех шести темах; значения существующих токенов
+   не меняются. */
+:root,
+html[data-theme="classic-light"],
+html[data-theme="classic-dark"],
+html[data-theme="midnight"],
+html[data-theme="aurora-glass"],
+html[data-theme="medical-glass"],
+html[data-theme="crystal-glass"] {
+  --hairline: color-mix(in srgb, var(--text) 12%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--text) 24%, transparent);
+  --surface-sunk: color-mix(in srgb, var(--background) 60%, var(--card));
+  --surface-raised: color-mix(in srgb, var(--card) 88%, var(--primary-soft));
+  --track: color-mix(in srgb, var(--text) 12%, transparent);
+  --primary-line: color-mix(in srgb, var(--primary) 38%, transparent);
+}
+
+@layer components {
+  /* Поверхности: карточка (16), панель-акцент (16), утопленный блок (12). */
+  .cl-card { border: 1px solid var(--hairline); border-radius: 1rem; background: var(--card); color: var(--text); }
+  .cl-panel { border: 1px solid var(--primary-line); border-radius: 1rem; background: var(--surface-raised); color: var(--text); }
+  .cl-sunk { border: 1px solid var(--hairline); border-radius: 0.75rem; background: var(--surface-sunk); color: var(--text); }
+
+  /* Действия: одна геометрия (44 px), один набор состояний
+     default / hover / pressed / focus-visible (общий :focus-visible) / disabled. */
+  .cl-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 44px; border-radius: 0.75rem; border: 1px solid transparent;
+    padding: 0.5rem 1rem; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600;
+    text-align: center; text-decoration: none;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .cl-btn-primary { background: var(--primary-solid); border-color: var(--primary-solid); color: var(--on-primary); }
+  .cl-btn-primary:hover { background: var(--primary-solid-hover); border-color: var(--primary-solid-hover); }
+  .cl-btn-primary:active { background: var(--accent-solid-hover); border-color: var(--accent-solid-hover); }
+  .cl-btn-secondary { background: var(--card); border-color: var(--primary-line); color: var(--on-primary-soft); }
+  .cl-btn-secondary:hover { background: var(--primary-soft); }
+  .cl-btn-quiet { background: var(--card); border-color: var(--hairline-strong); color: var(--text); }
+  .cl-btn-quiet:hover { background: var(--surface-sunk); }
+  .cl-btn[disabled], .cl-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+  .cl-btn[disabled]:hover { background: var(--card); }
+  .cl-btn-primary[disabled]:hover { background: var(--primary-solid); }
+  .cl-btn-secondary[disabled]:hover { background: var(--card); }
+
+  /* Текстовая ссылка-действие: тап 44 px, чернила акцента (AA во всех темах). */
+  .cl-link {
+    display: inline-flex; min-height: 44px; align-items: center; gap: 0.25rem;
+    font-size: 0.875rem; line-height: 1.25rem; font-weight: 600;
+    color: var(--on-primary-soft); transition: color .15s ease;
+  }
+  .cl-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .cl-link svg { flex: none; }
+
+  /* Метка-надзаголовок блока: строчная, без разрядки (unslop: не капсом). */
+  .cl-eyebrow { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--muted); }
+}

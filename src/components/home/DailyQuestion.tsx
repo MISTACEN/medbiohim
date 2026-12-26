@@ -62,13 +62,13 @@ export function DailyQuestion() {
       : [];
 
   return (
-    <section className="h-full rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="cl-card flex h-full flex-col p-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h2 className="section-title inline-flex items-center gap-1.5">
-          <HelpCircle className="h-4 w-4 text-[var(--primary)]" /> Вопрос дня
+          <HelpCircle className="h-4 w-4 text-[var(--muted)]" aria-hidden="true" /> Вопрос дня
         </h2>
         {item && (
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+          <span className="cl-eyebrow">
             {[item.subject, item.topic].filter(Boolean).join(" · ") || "банк вопросов"}
           </span>
         )}
@@ -76,12 +76,12 @@ export function DailyQuestion() {
 
       {loading ? (
         <p className="mt-3 flex items-center gap-2 text-sm text-[var(--muted)]">
-          <Loader2 className="h-4 w-4 animate-spin" /> Подбираем вопрос…
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Подбираем вопрос…
         </p>
       ) : !item ? (
-        <p className="mt-3 text-sm text-[var(--muted)]">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
           В банке пока нет вопросов с эталоном.{" "}
-          <Link href="/tests?view=questions" className="font-semibold text-[var(--primary)]">
+          <Link href="/tests?view=questions" className="font-semibold text-[var(--on-primary-soft)] underline-offset-2 hover:underline">
             Открыть банк
           </Link>
         </p>
@@ -90,7 +90,7 @@ export function DailyQuestion() {
           <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]">{item.text}</p>
 
           {hasOptions && (
-            <ul className="mt-3 space-y-1.5">
+            <ul className="mt-4 space-y-2">
               {item.options.map((option, index) => {
                 const isCorrect = revealed && option.correct;
                 const isWrongPick = revealed && picked === index && !option.correct;
@@ -101,17 +101,17 @@ export function DailyQuestion() {
                       disabled={revealed}
                       onClick={() => setPicked(index)}
                       className={
-                        "flex w-full items-start gap-2 rounded-xl border px-3 py-2 text-left text-sm transition " +
+                        "flex min-h-[44px] w-full items-start gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition-colors " +
                         (isCorrect
-                          ? "border-[var(--primary)] bg-[var(--primary-soft)] font-semibold text-[var(--primary)]"
+                          ? "border-[var(--primary-line)] bg-[var(--primary-soft)] font-semibold text-[var(--on-primary-soft)]"
                           : isWrongPick
                             ? "border-[var(--status-critical-fg)] text-[var(--status-critical-fg)] line-through"
                             : picked === index
-                              ? "border-[var(--primary)] text-[var(--primary)]"
-                              : "border-[var(--border)] text-[var(--text)] hover:border-[var(--primary)]")
+                              ? "border-[var(--primary-line)] bg-[var(--surface-sunk)] text-[var(--text)]"
+                              : "border-[var(--hairline-strong)] bg-[var(--card)] text-[var(--text)] hover:border-[var(--primary-line)] hover:bg-[var(--surface-sunk)] disabled:cursor-default")
                       }
                     >
-                      <span className="shrink-0 font-semibold">{option.key || index + 1}.</span>
+                      <span className="shrink-0 font-semibold tabular-nums">{option.key || index + 1}.</span>
                       <span className="min-w-0">{option.label}</span>
                     </button>
                   </li>
@@ -121,14 +121,14 @@ export function DailyQuestion() {
           )}
 
           {revealed ? (
-            <div className="mt-3 rounded-xl bg-[var(--background)] p-3 text-sm text-[var(--muted)]">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">Ответ</p>
+            <div className="cl-sunk mt-4 p-3 text-sm text-[var(--muted)]">
+              <p className="cl-eyebrow">Ответ</p>
               {hasOptions && correctIndexes.length > 0 ? (
                 <p className="mt-1 font-semibold text-[var(--text)]">
                   {correctIndexes.map((index) => item.options[index]?.label).join("; ")}
                 </p>
               ) : (
-                <p className="mt-1 whitespace-pre-wrap">{item.answer}</p>
+                <p className="mt-1 whitespace-pre-wrap leading-relaxed text-[var(--text)]">{item.answer}</p>
               )}
               {picked !== null && (
                 <p className="mt-1.5 text-xs">
@@ -137,20 +137,13 @@ export function DailyQuestion() {
               )}
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => setRevealed(true)}
-              className="mt-3 rounded-xl border border-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary)] transition hover:bg-[var(--primary-soft)]"
-            >
+            <button type="button" onClick={() => setRevealed(true)} className="cl-btn cl-btn-secondary mt-4 self-start">
               Показать ответ
             </button>
           )}
 
-          <Link
-            href={item.href}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)]"
-          >
-            Открыть в банке вопросов <ArrowRight className="h-3 w-3" />
+          <Link href={item.href} className="cl-link mt-2 self-start text-xs">
+            Открыть в банке вопросов <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
         </>
       )}

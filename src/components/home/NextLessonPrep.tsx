@@ -43,6 +43,10 @@ function str(row: unknown, ...keys: string[]): string {
   return "";
 }
 
+/** Строка «подготовки»: тап 44 px, вторичный текст, hover — основной. */
+const PREP_LINK =
+  "flex min-h-[44px] items-center gap-1.5 rounded-lg px-1 py-1.5 text-xs leading-snug text-[var(--muted)] transition-colors hover:text-[var(--text)] motion-reduce:transition-none";
+
 /** Заголовок совпадает с темой занятия (нечувствительно к регистру и подстроке). */
 function matchesTheme(title: string, theme: string): boolean {
   const t = theme.trim().toLowerCase();
@@ -118,19 +122,19 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
   const subjectHref = `/subjects/${encodeURIComponent(subject.id)}`;
 
   return (
-    <div className="mt-2 rounded-xl border border-slate-100 bg-white/70 p-2 dark:border-slate-800 dark:bg-slate-900/60">
-      <p className="px-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)] dark:text-[var(--muted)]">
+    <div className="mt-2 rounded-xl border border-[var(--hairline)] bg-[var(--card)] p-2">
+      <p className="cl-eyebrow px-1">
         Подготовка к занятию
-        {state === "loading" ? <span className="ml-2 font-normal normal-case opacity-60">загрузка…</span> : null}
+        {state === "loading" ? <span className="ml-2 font-normal opacity-70">загрузка…</span> : null}
       </p>
-      <ul className="mt-1 space-y-0.5">
+      <ul className="mt-1">
         {prep?.lecture ? (
           <li>
             <Link
               href={`/lectures/${encodeURIComponent(prep.lecture.id)}`}
-              className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+              className={PREP_LINK}
             >
-              <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
+              <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
               <span className="min-w-0 break-words">
                 {prep.lectureMatched ? "Лекция по теме: " : "Лекция предмета: "}
                 {prep.lecture.title}
@@ -142,9 +146,9 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
           <li>
             <Link
               href={`${subjectHref}?tab=materials`}
-              className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+              className={PREP_LINK}
             >
-              <Boxes className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
+              <Boxes className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
               <span className="min-w-0 break-words">
                 Материалы: {prep.materials.map((m) => m.title).join(", ")}
               </span>
@@ -155,9 +159,9 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
           <li>
             <Link
               href={subject.slug ? `/trainers/feed/${encodeURIComponent(subject.slug)}` : `${subjectHref}?tab=trainers`}
-              className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+              className={PREP_LINK}
             >
-              <FlaskConical className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
+              <FlaskConical className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
               <span className="min-w-0 break-words">
                 Препараты и отработка · {prep.trainer.total} карточек
               </span>
@@ -167,11 +171,11 @@ export function NextLessonPrep({ subject, theme }: { subject: SubjectRef; theme:
         <li>
           <Link
             href={`${subjectHref}?tab=exam`}
-            className="flex items-start gap-1.5 rounded-xl px-1 py-1 text-xs text-[var(--muted)] hover:text-[var(--primary)] dark:text-slate-300 dark:hover:text-indigo-400 motion-reduce:transition-none"
+            className={PREP_LINK}
           >
-            <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--muted)] dark:text-[var(--muted)]" />
+            <HelpCircle className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" aria-hidden="true" />
             <span className="min-w-0 break-words">Тесты и экзаменационные вопросы предмета</span>
-            <ChevronRight className="mt-0.5 h-3 w-3 shrink-0 text-slate-300 dark:text-[var(--muted)]" />
+            <ChevronRight className="h-3 w-3 shrink-0 text-[var(--muted)]" aria-hidden="true" />
           </Link>
         </li>
       </ul>
