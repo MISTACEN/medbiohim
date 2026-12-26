@@ -15,6 +15,7 @@ import { Hono } from "hono";
 
 const SUPABASE_STUB = `
 export function createServiceClient() { return globalThis.__MBH_CHLOG__.db; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return globalThis.__MBH_CHLOG__.db; }
 export function createUserClient() { return globalThis.__MBH_CHLOG__.db; }
 export async function verifyBearerUser() { return null; }

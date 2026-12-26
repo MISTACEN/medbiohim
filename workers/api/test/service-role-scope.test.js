@@ -73,6 +73,7 @@ export async function verifyBearerUser(_env, authorization) {
 export function createUserClient(_env, accessToken) {
   return globalThis.__MBH_SCOPE__.userDb(accessToken);
 }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return globalThis.__MBH_SCOPE__.anonDb(); }
 export function createServiceClient() { return globalThis.__MBH_SCOPE__.serviceDb(); }
 export function isConfigured() { return true; }

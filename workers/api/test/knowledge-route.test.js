@@ -52,6 +52,7 @@ export function createUserClient(_env, accessToken) {
   return globalThis.__MBH_KNOWLEDGE__.dbFor(accessToken);
 }
 export function createServiceClient() { return null; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return null; }
 export function isConfigured() { return true; }
 `;

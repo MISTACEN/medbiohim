@@ -46,6 +46,7 @@ export function createUserClient() {
 export function createServiceClient() {
   return null;
 }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() {
   return null;
 }

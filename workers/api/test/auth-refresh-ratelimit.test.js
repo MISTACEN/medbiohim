@@ -20,6 +20,7 @@ const SUPABASE_STUB = `
 export async function verifyBearerUser() { return null; }
 export function createUserClient() { return null; }
 export function createServiceClient() { return null; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() {
   return globalThis.__MBH_REFRESH__.anon;
 }

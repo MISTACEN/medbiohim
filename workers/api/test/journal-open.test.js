@@ -19,6 +19,7 @@ const SUPABASE_STUB = `
 const state = () => globalThis.__MBH_ACTIVITY_TEST__;
 export function createServiceClient() { return state().service; }
 export function createUserClient() { return state().service; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return null; }
 export async function verifyBearerUser() { return null; }
 `;

@@ -45,6 +45,7 @@ export function createUserClient(_env, accessToken) {
 export function createServiceClient() {
   return globalThis.__MBH_ASSIGN_QCOUNT__.serviceDb;
 }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return null; }
 export function isConfigured() { return true; }
 `;

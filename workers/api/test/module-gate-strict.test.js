@@ -33,6 +33,7 @@ const hooks = registerHooks({
         source:
           "export function createServiceClient() { return globalThis.__MBH_GATE_STRICT__.db; }\n" +
           "export function createUserClient() { return globalThis.__MBH_GATE_STRICT__.db; }\n" +
+          "export const authFetch = (input, init) => fetch(input, init);\n" +
           "export function createAnonClient() { return globalThis.__MBH_GATE_STRICT__.db; }\n" +
           "export function isConfigured() { return true; }\n",
         shortCircuit: true,

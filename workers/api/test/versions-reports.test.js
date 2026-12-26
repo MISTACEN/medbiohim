@@ -57,6 +57,7 @@ export async function verifyBearerUser(_env, authorization) {
 }
 export function createUserClient() { return globalThis.__MBH_AUDIT__.db; }
 export function createServiceClient() { return globalThis.__MBH_AUDIT__.service ? globalThis.__MBH_AUDIT__.db : null; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return null; }
 export function isConfigured() { return true; }
 `;

@@ -55,6 +55,7 @@ export function createUserClient(_env, accessToken) {
 export function createServiceClient() {
   return null;
 }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return null; }
 export function isConfigured() { return true; }
 `;

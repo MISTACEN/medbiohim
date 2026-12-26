@@ -31,6 +31,7 @@ const TOKEN = "student-token";
 const SUPABASE_STUB = `
 const state = () => globalThis.__MBH_JOURNAL_TEST__;
 export function createUserClient() { return state().db; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return null; }
 export function createServiceClient() { return null; }
 export async function verifyBearerUser(env, authorization) {

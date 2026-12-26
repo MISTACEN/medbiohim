@@ -39,6 +39,7 @@ export async function verifyBearerUser(_env, authorization) {
   return { user, accessToken: token };
 }
 export function createUserClient() { return globalThis.__MBH_HOMEWORK_ALIAS__.db; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return globalThis.__MBH_HOMEWORK_ALIAS__.db; }
 export function createServiceClient() { return globalThis.__MBH_HOMEWORK_ALIAS__.db; }
 export function isConfigured() { return true; }

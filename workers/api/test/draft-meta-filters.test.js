@@ -33,6 +33,7 @@ export async function optionalAuth(c, next) { await requireAuth(c, next); }
 const SUPABASE_STUB = `
 export function createServiceClient() { return globalThis.__MBH_DRAFT_META__.serviceDb; }
 export function createUserClient() { return globalThis.__MBH_DRAFT_META__.userDb; }
+export const authFetch = (input, init) => fetch(input, init);
 export function createAnonClient() { return null; }
 export async function verifyBearerUser() { return null; }
 export function isConfigured() { return true; }
