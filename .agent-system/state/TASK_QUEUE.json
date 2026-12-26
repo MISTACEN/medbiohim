@@ -5695,6 +5695,29 @@
       "source": "wave52 26.12 pack-367",
       "attempts": 0,
       "notes": "aiGradeOpenAnswer: timeoutMs (по умолчанию 15000) → deadlineAt = Date.now() + timeoutMs → aiRunText({timeoutMs, deadlineAt}). aiRunText: left = deadlineAt - Date.now(); left <= 250 → break; perModelTimeout = min(timeoutMs, left) в setTimeout гонки; перед Gemini geminiLeft <= 250 → выход; geminiGenerate получает timeoutMs: min(timeoutMs, geminiLeft) и deadlineMs: deadlineAt (поддержка уже была). Максимум /ai/oral-check ≈ 15 с + накладные."
+    },
+    {
+      "id": "SEC-004A-REVOKE-DRAFT",
+      "title": "SEC-004A: черновик миграции revoke execute у anon (20 функций §3.1 инвентаря) + authenticated у 4 лишних (trigger-only ×2, confidence_levels, question_provenance_counts) + тест-храповик",
+      "kind": "security",
+      "priority": "P1",
+      "status": "DONE",
+      "owner": "координатор (pack-368)",
+      "files": [
+        "database/migrations/20261226070000draft_sec004_revoke_grants.sql",
+        "docs/SEC-004-REVOKE-DRAFT-2026-12-26.md",
+        "workers/api/test/sec004-grant-map.test.js"
+      ],
+      "contract": "",
+      "checks": [
+        "pglast.parse_sql: ok",
+        "node --test sec004-grant-map.test.js: 4/4",
+        "npx tsc --noEmit: 0",
+        "npm run check: 1641/1641"
+      ],
+      "source": "wave52 26.12 pack-368",
+      "attempts": 0,
+      "notes": "ЧЕРНОВИК (begin…rollback), прод-БД не трогалась. Часть A: revoke execute on function public.<sig> from public, anon для всех 20 функций §3.1 (у 19 есть PUBLIC-грант =X/postgres — одного from anon недостаточно). Часть B (решение владельца): 4 функции from public, authenticated (drop_blocked_manager, guard_owner, confidence_levels, question_provenance_counts; rg: вызовов нет). Отложено: 11 RLS-хелперов (нужны authenticated политикам), 4 user-param (me_streak, me_today, subject_outline, questions_topic_progress — fallback на user-клиент), 2 data-RPC. Guard-блоки: 24 сигнатуры, anon=0, authenticated 17 на месте."
     }
   ]
 }
