@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26 волна 54 (параллельный поток): QA54-H1-MISSING DONE (h1 в загрузке/госте для /tools, /practice, /homework; тест qa54-pages-h1 3/3, vitest h1 9/9, tsc 0); QA54-AUTH-FAST-FAIL DONE (authFetch 8 с для createAnonClient и clientWithRealIdentity: GoTrue 522 → 503 AUTH_UPSTREAM за ~8 с вместо 502 через ~45 с; auth-upstream-map 4/4, tsc 0); QA54-TRAINERS-REDIRECT DONE как ложная находка (канонический id вкладки — trainers, ?tab=trainer — алиас normalizeTab; редирект /trainers→?tab=trainers верный, закреплён тестом). | 2026-12-26 волна 49: pack-350 CATALOG-ALL-SUBJECTS DONE (a0988088, 25.12 17:11: listTestsAll в subject-loaders.ts и useTopicPage.ts, тест subject-loaders-all-pages); pack-351 RETEST-RPC-DRAFTS DONE (dd2f97a5: миграция 20261225draft_retest_rpc_draft_guard.sql применена в прод-БД; проверка координатора 26.12: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER); pack-352 QA-WAVE48B-LIVE DONE (docs/QA-WAVE48B-LIVE-2026-12-25.md: прод 0f467092, каталог 248/29/219/0, экран «Все предметы · 219», замер 842–2431 мс, банки 42=42 и 73=73, /study и / 0 ошибок, следов нет); Freebuff-коммиты 25–26.12 (3d3c252f..0f467092): RPC-снапшот каталога, общий Upstash-кэш, окно тем зачёта; CATALOG-TESTS-RPC-1 DONE; + pack-353 ASSIGN-GATE-ERRORS DONE (координатор 26.12: assignment-gate.ts ошибки чтений не глотаются, 503 вместо молчаливой потери назначенного теста; тест 4 кейса, workers check 1602/1602); отчёты QA-WAVE48B-LIVE (0f467092) и -7df63abc разведены; + pack-354 CATALOG-COLD-TIMEOUT DONE (listTestsAll timeoutMs 30 с; холодный /tests после деплоя больше не должен падать на 12 с)",
+  "updated": "2026-12-26 волна 54 (интегрировано 54280ca7): QA54-SUBJ-CHEMISTRY-404 DONE (алиас chemistry, тест 2/2), QA54-PROGRESS-SHELL DONE (readiness Promise.all, тест 1/1), QA54-SLOW-API DONE (идемпотентный requireAuth + параллельные чтения module-access, тест 4/4), QA54-SESSION-EXPIRY DONE (сбой GoTrue → 503 AUTH_UPSTREAM вместо 401, тест 4/4), QA54-HEALTH-TIMEOUT DONE (smoke timeout 12 с + один повтор, ops-smoke 3/3); QA54-LAYERO-HEADERS BLOCKED (решение владельца по noindex Layero, MEDBIOHIM_BUILD в docs/DEPLOY-LAYERO.md). Проверки: workers/api check 1684/1684, root typecheck 0, vitest 3957/3957, npm test 702 pass, npm run build 0. 2026-12-26 волна 54 (параллельный поток): QA54-H1-MISSING DONE (h1 в загрузке/госте для /tools, /practice, /homework; тест qa54-pages-h1 3/3, vitest h1 9/9, tsc 0); QA54-AUTH-FAST-FAIL DONE (authFetch 8 с для createAnonClient и clientWithRealIdentity: GoTrue 522 → 503 AUTH_UPSTREAM за ~8 с вместо 502 через ~45 с; auth-upstream-map 4/4, tsc 0); QA54-TRAINERS-REDIRECT DONE как ложная находка (канонический id вкладки — trainers, ?tab=trainer — алиас normalizeTab; редирект /trainers→?tab=trainers верный, закреплён тестом). | 2026-12-26 волна 49: pack-350 CATALOG-ALL-SUBJECTS DONE (a0988088, 25.12 17:11: listTestsAll в subject-loaders.ts и useTopicPage.ts, тест subject-loaders-all-pages); pack-351 RETEST-RPC-DRAFTS DONE (dd2f97a5: миграция 20261225draft_retest_rpc_draft_guard.sql применена в прод-БД; проверка координатора 26.12: pg_get_functiondef содержит qx.is_published = true, archived_at IS NULL, 'missing','self_check', SECURITY DEFINER); pack-352 QA-WAVE48B-LIVE DONE (docs/QA-WAVE48B-LIVE-2026-12-25.md: прод 0f467092, каталог 248/29/219/0, экран «Все предметы · 219», замер 842–2431 мс, банки 42=42 и 73=73, /study и / 0 ошибок, следов нет); Freebuff-коммиты 25–26.12 (3d3c252f..0f467092): RPC-снапшот каталога, общий Upstash-кэш, окно тем зачёта; CATALOG-TESTS-RPC-1 DONE; + pack-353 ASSIGN-GATE-ERRORS DONE (координатор 26.12: assignment-gate.ts ошибки чтений не глотаются, 503 вместо молчаливой потери назначенного теста; тест 4 кейса, workers check 1602/1602); отчёты QA-WAVE48B-LIVE (0f467092) и -7df63abc разведены; + pack-354 CATALOG-COLD-TIMEOUT DONE (listTestsAll timeoutMs 30 с; холодный /tests после деплоя больше не должен падать на 12 с)",
   "campaign": "wave1-2",
   "statuses": [
     "BACKLOG",
@@ -6007,7 +6007,7 @@
       "title": "/subjects/chemistry → «Страница не найдена», API /api/v1/subjects/chemistry → 404",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
+      "status": "DONE",
       "owner": "координатор (wave54 QA)",
       "files": [
         "src/lib/subject-routes (найти)",
@@ -6017,14 +6017,14 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Старый slug chemistry: проверить алиасы/редиректы (в subjects есть chemistry_organic_physical/inorganic_chemistry)."
+      "notes": "DONE 54280ca7: SLUG_ALIASES chemistry→chemistry_organic_physical в workers/api/src/routes/subjects.ts; canonicalSubjectSlug('chemistry')→organic_chemistry в src/lib/subjectSlug.ts; тест subjects-chemistry-alias 2/2; workers/api check 1684/1684, root tsc 0."
     },
     {
       "id": "QA54-PROGRESS-SHELL",
       "title": "/progress через 3 с показывает «Считаю готовность к зачёту…» (381 симв.) — скелетон/долгий запрос",
       "kind": "investigate",
       "priority": "P3",
-      "status": "BACKLOG",
+      "status": "DONE",
       "owner": "координатор (wave54 QA)",
       "files": [
         "src/app/progress/**"
@@ -6033,14 +6033,14 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Замерить и оптимизировать/кэш; проверить, не из-за холодного старта."
+      "notes": "DONE 54280ca7: GET /tests/readiness (workers/api/src/routes/tests/08-readiness.ts) читает topics + user_topic_progress + test_preparation_results одним Promise.all (было 3 последовательных запроса), прогресс фильтруется по актуальным темам; тест readiness-parallel 1/1 (три чтения стартуют одновременно); workers/api check 1684/1684. Прод-замер после деплоя не делался."
     },
     {
       "id": "QA54-SLOW-API",
       "title": "API после входа отвечают 1.6–2.8 с (auth/me 2.5 с, settings/account 2.5 с, subjects 2.2 с, ai/providers 2.8 с)",
       "kind": "investigate",
       "priority": "P2",
-      "status": "BACKLOG",
+      "status": "DONE",
       "owner": "координатор (wave54 QA)",
       "files": [
         "workers/api/src/**"
@@ -6049,7 +6049,7 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Замерить изнутри (логи/трейсинг), проверить холодный Redis/лишние запросы Supabase."
+      "notes": "DONE 54280ca7: requireAuth/requireAdmin идемпотентны (повторный вызов видит c.get('user'/'accessToken') и не делает второй сетевой getUser; gatedModule+внутренний requireAuth теперь один раз); effectiveModuleAccess параллелит реестр модулей, группы и личные гранты; тест auth-upstream-verify 4/4. Прод-замер после деплоя не делался."
     },
     {
       "id": "QA54-CHANGELOG-HEAVY",
@@ -6077,7 +6077,7 @@
       "title": "Сессия на проде истекает за минуты (Vercel, browser_vault): через ~50–60 с переходов запросы требуют переавторизации",
       "kind": "investigate",
       "priority": "P2",
-      "status": "BACKLOG",
+      "status": "DONE",
       "owner": "координатор (wave54 QA)",
       "files": [
         "src/lib/session? / workers/api/src/routes/auth/**"
@@ -6086,14 +6086,14 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Понять, это срок access-токена Supabase или наш refresh; проверить куки mb_at/mb_rt."
+      "notes": "DONE 54280ca7: verifyBearerUser различает сбой GoTrue (5xx/522/status 0/AuthRetryableFetchError) и невалидный токен — при сбое бросает AUTH_UPSTREAM, requireAuth/requireAdmin отдают 503 AUTH_UPSTREAM (было 401 UNAUTHORIZED → клиент уходил в refresh и выглядел разлогиненным); logout при лежащем Auth возвращает logged_out; тест auth-upstream-verify 4/4. Наблюдение QA совпало с внешней аварией GoTrue 522 (QA54-SUPABASE-522); живой прод не проверялся."
     },
     {
       "id": "QA54-LAYERO-HEADERS",
       "title": "Layero отдаёт x-robots-tag: noindex,nofollow на все ответы и x-medbiohim-build: local (Vercel — cca5c637 = HEAD); контент страниц совпадает",
       "kind": "investigate",
       "priority": "P3",
-      "status": "BACKLOG",
+      "status": "BLOCKED",
       "owner": "координатор (wave54 QA)",
       "files": [
         "layero config / next.config"
@@ -6102,14 +6102,14 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Уточнить у владельца: noindex на зеркале — намеренно? build local — известное."
+      "notes": "Вопрос владельцу/настройкам Layero: в коде x-robots-tag нет (next.config.ts не выставляет; src/app/robots.ts — только /robots.txt); noindex,nofollow добавляет платформа Layero → включить индексацию в панели Layero, если зеркало должно индексироваться. x-medbiohim-build: local — на Layero не задан MEDBIOHIM_BUILD (там нет VERCEL_GIT_COMMIT_SHA); инструкция добавлена в docs/DEPLOY-LAYERO.md. Код приложения не менялся. Ждёт решения владельца."
     },
     {
       "id": "QA54-HEALTH-TIMEOUT",
       "title": "Layero smoke: первый прогон /api/v1/health — AbortError 5014 мс (таймаут smoke), повторы 0.8–1.4 с; Vercel 2.1 с",
       "kind": "investigate",
       "priority": "P1",
-      "status": "BACKLOG",
+      "status": "DONE",
       "owner": "координатор (wave54 QA)",
       "files": [
         "tools/ops/smoke.mjs",
@@ -6119,7 +6119,7 @@
       "checks": [],
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
-      "notes": "Холодный старт воркера на Layero? Поднять таймаут/прогрев; проверить, повторится ли."
+      "notes": "DONE 54280ca7: tools/ops/smoke.mjs — таймаут попытки 5000→12000 мс и один повтор (через 250 мс) только для запроса, оборванного таймаутом (холодный старт Layero); мёртвый адрес по-прежнему exit 1; test/ops-smoke 3/3 (локальный сервер: первый /health 450 мс при --timeout=250 → повтор → OK). Живой Layero smoke не запускался."
     },
     {
       "id": "QA54-SUPABASE-522",
