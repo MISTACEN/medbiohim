@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -9,6 +9,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const api = vi.hoisted(() => ({ getProgressSummary: vi.fn(), getProgressMastery: vi.fn() }));
+const studyProgress = vi.hoisted(() => ({ options: null as { enabled?: boolean } | null }));
 const session = vi.hoisted(() => ({
   current: {
     status: "ready",
@@ -29,13 +30,16 @@ vi.mock("@/components/study/useStudySession", () => ({
 }));
 
 vi.mock("@/lib/study/study-data", () => ({
-  useStudyProgress: () => ({
-    data: { overall_pct: 55, homework: { total: 4, done: 2 }, tests: { attempts: 3, finished: 1, avg_score: 4 } },
-    loading: false,
-    error: null,
-    fetchedAt: new Date(2026, 11, 7, 10, 30).getTime(),
-    refresh: () => {},
-  }),
+  useStudyProgress: (options: { enabled?: boolean } = {}) => {
+    studyProgress.options = options;
+    return {
+      data: { overall_pct: 55, homework: { total: 4, done: 2 }, tests: { attempts: 3, finished: 1, avg_score: 4 } },
+      loading: false,
+      error: null,
+      fetchedAt: new Date(2026, 11, 7, 10, 30).getTime(),
+      refresh: () => {},
+    };
+  },
 }));
 
 import ProgressRoute, { metadata } from "@/app/progress/page";
@@ -44,6 +48,8 @@ const ok = (data: unknown) => ({ ok: true as const, data, requestId: "test" });
 
 beforeEach(() => {
   vi.clearAllMocks();
+  window.localStorage.removeItem("mb_session_seen");
+  studyProgress.options = null;
   session.current = { status: "ready", ready: true, signedIn: true, userId: "u1", groupId: "g1" };
   api.getProgressSummary.mockResolvedValue(
     ok({
@@ -96,6 +102,18 @@ describe("/progress: самостоятельная страница", () => {
     expect(screen.getByRole("heading", { name: "Прогресс" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Проверяем сессию");
     expect(screen.getByRole("link", { name: /Учёба/ })).toHaveAttribute("href", "/study");
+  });
+
+  it("при маркере cookie-сессии запросы стартуют до /auth/me, экран ждёт сессию", async () => {
+    window.localStorage.setItem("mb_session_seen", "1");
+    session.current = { status: "loading", ready: false, signedIn: false, userId: null, groupId: null };
+    render(<ProgressRoute />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Проверяем сессию");
+    await waitFor(() => expect(api.getProgressSummary).toHaveBeenCalled());
+    expect(api.getProgressMastery).toHaveBeenCalled();
+    expect(studyProgress.options?.enabled).toBe(true);
+    window.localStorage.removeItem("mb_session_seen");
   });
 
   it("гостю шапка видна, но данные не запрашиваются", () => {

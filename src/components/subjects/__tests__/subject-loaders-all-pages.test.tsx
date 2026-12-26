@@ -119,6 +119,52 @@ describe("CATALOG-ALL-SUBJECTS: страница предмета видит в�
   });
 });
 
+describe("W58-AUTH-GATE-NOAUTHWAIT: маркер cookie-сессии снимает ожидание /auth/me", () => {
+  const mockCoreApi = () => {
+    api.listSubjectsCatalog.mockResolvedValue({
+      ok: true,
+      requestId: "r-1",
+      data: { items: [{ id: "subj-1", slug: "physiology", name: "Физиология" }] },
+    });
+    api.getSubject.mockResolvedValue({
+      ok: true,
+      requestId: "r-1",
+      data: { id: "subj-1", name: "Физиология", slug: "physiology" },
+    });
+    api.getSubjectPlan.mockResolvedValue({ ok: true, requestId: "r-1", data: { weeks: [] } });
+  };
+
+  it("при маркере сессии ядро стартует даже во время authLoading", async () => {
+    window.localStorage.setItem("mb_session_seen", "1");
+    mockCoreApi();
+
+    const core = await loadSubjectCore({
+      params: Promise.resolve({ id: "physiology" }),
+      authLoading: true,
+      signal: new AbortController().signal,
+    });
+
+    expect(core.ready).toBe(true);
+    expect(api.listSubjectsCatalog).toHaveBeenCalledTimes(1);
+    expect(api.getSubject).toHaveBeenCalledTimes(1);
+    window.localStorage.removeItem("mb_session_seen");
+  });
+
+  it("без маркера сессии ядро ждёт bootstrap, как раньше", async () => {
+    mockCoreApi();
+
+    const core = await loadSubjectCore({
+      params: Promise.resolve({ id: "physiology" }),
+      authLoading: true,
+      signal: new AbortController().signal,
+    });
+
+    expect(core).toEqual({ ready: false });
+    expect(api.listSubjectsCatalog).not.toHaveBeenCalled();
+    expect(api.getSubject).not.toHaveBeenCalled();
+  });
+});
+
 describe("CATALOG-ALL-SUBJECTS: страница темы видит все страницы тестов", () => {
   it("useTopicPage собирает тесты с обеих страниц, а не только первую", async () => {
     api.listSubjectsCatalog.mockResolvedValue({

@@ -36,7 +36,6 @@ import { sessionsFromApiPlanWeeks } from "@/lib/subject-plan-next";
 import { kindForTab, parseKind } from "@/components/subjects/attestations-hub/config";
 
 export type { Module, Subject } from "@/components/subjects/subject-loaders";
-
 /** Личный статус темы: клик по чипу переводит его по циклу. */
 const TOPIC_STATUS_CYCLE: Record<string, string> = {
   pending: "in_progress", in_progress: "passed", passed: "failed", failed: "retake_needed", retake_needed: "pending",
@@ -45,7 +44,7 @@ const TOPIC_STATUS_CYCLE: Record<string, string> = {
 export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) {
   const searchParams = useSearchParams();
   const tabFromQuery = searchParams.get("tab") || "";
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, sessionMarker = false } = useAuth();
   const [subject, setSubject] = useState<Subject | null>(null);
   // Ф1-17: предмета нет в каталоге (404) — страница показывает not-found.
   const [subjectMissing, setSubjectMissing] = useState(false);
@@ -133,12 +132,12 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   // отменяет запросы при unmount и смене предмета/группы).
   const { data: coreLoad, loading: coreLoading, error: coreError } = useApiRequest<SubjectCoreLoad>(
     (signal) =>
-      loadSubjectCore({ params, authLoading, groupId: user?.groupId ?? undefined, signal }).catch((e) => {
+      loadSubjectCore({ params, authLoading, sessionMarker, groupId: user?.groupId ?? undefined, signal }).catch((e) => {
         // Ф1-17: 404 предмета запоминаем отдельно от общей ошибки загрузки.
         if (e instanceof SubjectNotFoundError) setSubjectMissing(true);
         throw e;
       }),
-    [params, authLoading, user?.groupId],
+    [params, authLoading, sessionMarker],
   );
 
   // У-281: смена предмета в маршруте — данные, ошибки и читалки прошлого не остаются.

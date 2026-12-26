@@ -19,6 +19,7 @@ import { ArrowLeft, Loader2, RefreshCw, Target, TrendingUp } from "lucide-react"
 import { getProgressMastery, getProgressSummary } from "@/lib/api";
 import { ReadinessCard } from "@/components/study/ReadinessCard";
 import { describeApiError } from "@/lib/errors";
+import { hasSessionMarker } from "@/lib/auth/session";
 import { useApiRequest } from "@/hooks/useApiRequest";
 import { pluralRu } from "@/lib/plural";
 import { fmtBuildTime } from "@/lib/study/plan-cache";
@@ -100,7 +101,10 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
 
 export function ProgressPage() {
   const session = useStudySession();
-  const source = useStudyProgress({ enabled: session.ready, scope: session.userId, groupId: session.groupId });
+  // W58-AUTH-GATE-NOAUTHWAIT: при маркере cookie-сессии запросы стартуют сразу,
+  // не дожидаясь /auth/me; экран входа/загрузки по-прежнему решает session.
+  const eager = session.ready || hasSessionMarker();
+  const source = useStudyProgress({ enabled: eager, scope: session.userId, groupId: session.groupId });
 
   const summaryRequest = useApiRequest<{ payload: SummaryPayload | null; error: string | null }>(
     async (signal) => {
@@ -109,8 +113,8 @@ export function ProgressPage() {
         ? { payload: result.data as SummaryPayload, error: null }
         : { payload: null, error: describeApiError(result.error) };
     },
-    [session.ready],
-    { enabled: session.ready },
+    [eager],
+    { enabled: eager },
   );
 
   const masteryRequest = useApiRequest<{ payload: MasteryPayload | null; error: string | null }>(
@@ -120,8 +124,8 @@ export function ProgressPage() {
         ? { payload: result.data as MasteryPayload, error: null }
         : { payload: null, error: describeApiError(result.error) };
     },
-    [session.ready],
-    { enabled: session.ready },
+    [eager],
+    { enabled: eager },
   );
 
   const overall = source.data?.overall_pct ?? null;

@@ -48,6 +48,8 @@ export type AppUser = {
 type AuthCtx = {
   user: AppUser | null;
   loading: boolean;
+  /** Локальный маркер cookie-сессии: профиль ещё проверяется, но данные уже можно грузить. */
+  sessionMarker: boolean;
   refresh: () => Promise<void>;
   logout: () => void;
 };
@@ -55,13 +57,18 @@ type AuthCtx = {
 const Ctx = createContext<AuthCtx>({
   user: null,
   loading: true,
+  sessionMarker: false,
   refresh: async () => {},
   logout: () => {},
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
-  const [loading, setLoading] = useState(true);
+  // После перезагрузки HttpOnly-cookie недоступна JS, но маркер говорит, что
+  // /auth/me не должен блокировать первичную загрузку данных. API остаётся
+  // источником истины: 401 завершит сессию штатным путём.
+  const [sessionMarker, setSessionMarker] = useState(() => hasSessionMarker());
+  const [loading, setLoading] = useState(() => !hasSessionMarker());
   const [telegramNotice, setTelegramNotice] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
@@ -83,6 +90,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onExpired = () => {
       setUser(null);
+      setSessionMarker(false);
+      setLoading(false);
       if (typeof window === "undefined") return;
       if (window.location.pathname.startsWith("/login")) return;
       // Imperative read in an event handler (not render): parse the live URL
@@ -130,6 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       markSessionAlive();
+      setSessionMarker(true);
       const data = res.data as {
         user?: { id?: string; full_name?: string; email?: string; name?: string; has_uploaded_avatar?: boolean; avatar_key?: string | null; avatar_url?: string | null };
         roles?: string[];
@@ -238,11 +248,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     logoutSession();
     clearTokens();
     setUser(null);
+    setSessionMarker(false);
+    setLoading(false);
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, refresh, logout }),
-    [user, loading, refresh, logout]
+    () => ({ user, loading, sessionMarker, refresh, logout }),
+    [user, loading, sessionMarker, refresh, logout]
   );
 
   return (

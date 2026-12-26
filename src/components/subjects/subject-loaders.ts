@@ -15,6 +15,7 @@ import {
 import { listSubjectMaterials } from "@/lib/content-api";
 import { slugNames } from "@/components/subjects/tabs-config";
 import { describeApiError } from "@/lib/errors";
+import { hasSessionMarker } from "@/lib/auth/session";
 
 export type Subject = {
   id: string;
@@ -38,6 +39,15 @@ export class SubjectNotFoundError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "SubjectNotFoundError";
+  }
+}
+
+/** Данные предмета закрыты для гостя; 401 не должен выглядеть как 404/сбой сети. */
+export class SubjectAuthRequiredError extends Error {
+  readonly code = "UNAUTHORIZED" as const;
+  constructor(message = "Нужно войти, чтобы открыть предмет.") {
+    super(message);
+    this.name = "SubjectAuthRequiredError";
   }
 }
 
@@ -74,20 +84,32 @@ export type SubjectCoreLoad =
 export async function loadSubjectCore({
   params,
   authLoading,
+  sessionMarker = false,
   signal,
 }: {
   params: Promise<{ id: string }>;
   authLoading: boolean;
+  /** Маркер прошлой cookie-сессии позволяет начать запрос до /auth/me. */
+  sessionMarker?: boolean;
   groupId?: string;
   signal: AbortSignal;
 }): Promise<SubjectCoreLoad> {
-  if (authLoading) return { ready: false };
+  // Гостя без маркера не будим пачкой защищённых запросов. У вернувшегося
+  // пользователя куки уже могут быть валидны, поэтому /auth/me не превращает
+  // загрузку страницы в водопад: API сам подтвердит сессию либо вернёт 401.
+  // W58-AUTH-GATE-NOAUTHWAIT: ядро стартует сразу, если в браузере есть
+  // маркер сессии — запросы с cookie авторизуются на сервере без /auth/me.
+  // Гость без маркера ждёт bootstrap, как раньше.
+  if (authLoading && !(sessionMarker || hasSessionMarker())) return { ready: false };
   try {
     const p = await params;
     const routeId = p.id;
     // Catalog and subject are independent: start both requests immediately
     // so Vercel -> SpaceWeb latency does not create a waterfall.
     const [cat, r] = await Promise.all([listSubjectsCatalog({ signal }), getSubject(routeId, { signal })]);
+    const isUnauthorized = (result: any) =>
+      !result?.ok && String(result.error?.code || "").toUpperCase() === "UNAUTHORIZED";
+    if (isUnauthorized(cat) || isUnauthorized(r)) throw new SubjectAuthRequiredError();
     const hit = cat.ok
       ? cat.data.items.find((x: any) => x.id === routeId || x.slug === routeId) ||
         cat.data.items.find((x: any) => x.name.toLowerCase() === decodeURIComponent(routeId).toLowerCase())
@@ -162,6 +184,7 @@ export async function loadSubjectCore({
         subject = merged;
         plan = { ...planData, weeks: planWeeks, control: planData.control || pr.data.plan_meta?.control };
       } else {
+        if (isUnauthorized(pr)) throw new SubjectAuthRequiredError();
         resourceErrors.plan = pr.error?.message || "Не удалось загрузить учебный план.";
       }
     }
@@ -173,7 +196,7 @@ export async function loadSubjectCore({
   } catch (cause) {
     // Ф1-17: тип 404 нельзя терять в общей обёртке — страница различает
     // «предмета нет» и «запрос не удался» именно по нему.
-    if (cause instanceof SubjectNotFoundError) throw cause;
+    if (cause instanceof SubjectNotFoundError || cause instanceof SubjectAuthRequiredError) throw cause;
     throw new Error(cause instanceof Error && cause.message ? cause.message : "Не удалось загрузить предмет");
   }
 }
