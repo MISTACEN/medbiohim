@@ -6200,8 +6200,8 @@
       "title": "Мини-пак по Low/Info из REVIEW53: text.ts эвристика («both: user and key wrong», «ключ неверен»); chat.ts только-assistant → 400; BYOM anthropic images_dropped или передача фото; фронт images_dropped; media.ts/notes.ts 402-текст нейтральный; /ai/providers reason (решение: маска/админ); ai-chat.js:595 → STUDENT_PROVIDER_UNAVAILABLE_MESSAGE; 400 vs 422",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "IN_PROGRESS",
-      "owner": "дети wave56-B (додекабрябезлимит2) и wave56-C (додекабрябезлимит), deleg_a7d44105",
+      "status": "DONE",
+      "owner": "координатор (F2/F3 приняты после перепроверки)",
       "files": [
         "workers/api/src/routes/ai/helpers/text.ts",
         "workers/api/src/routes/ai/chat.ts",
@@ -6212,18 +6212,24 @@
         "src/lib/features-api.ts"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "f17b0443? нет: text.ts/chat.ts — 1f9323e7 (14/14)",
+        "media.ts/notes.ts + ai-chat.js:595 — 75f64a74 (11/11, 22/22)",
+        "BYOM anthropic images_dropped — c0db77fb (7/7, 24/24)",
+        "фронт images_dropped — be42b56c (2/2, tutor 39/39)",
+        "conversations 422→400 — 521fbc9c (auth-deadline 4/4, npm run check 1700/1700)"
+      ],
       "source": "wave55 REVIEW53 (wave55/review53-report.md)",
       "attempts": 0,
-      "notes": "8 пунктов Low/Info из отчёта ревизии; src/routes/ai/providers.ts reason — нужно решение владельца (админ/маска). || В работе (wave56): B — text.ts parseAnswerCheck + chat.ts только-assistant→400; C — media.ts/notes.ts нейтральный 402-текст + ai-chat.js:595 STUDENT_… + тесты."
+      "notes": "8 пунктов Low/Info из отчёта ревизии; src/routes/ai/providers.ts reason — нужно решение владельца (админ/маска). || В работе (wave56): B — text.ts parseAnswerCheck + chat.ts только-assistant→400; C — media.ts/notes.ts нейтральный 402-текст + ai-chat.js:595 STUDENT_… + тесты. || ЗАКРЫТО: все 8 пунктов — text.ts (1f9323e7), chat.ts (1f9323e7), BYOM anthropic images_dropped (c0db77fb: ai-chat.js Claude-ветка + providers.ts metadata + тест), фронт images_dropped (be42b56c: тип aiSendMessage, флаг в useTutorChat, пометка «Фото не учтено — ответ без снимка» в TutorComposer + тест), media.ts/notes.ts 402-текст + третье 503 (75f64a74), 400 vs 422 (521fbc9c). Пункт «/ai/providers reason (billing-текст студенту)» требует решения владельца → QA56-AI-PROVIDERS-REASON (BLOCKED)."
     },
     {
       "id": "W55-REVIEW54-LOW",
       "title": "Мини-пак Low/Info из REVIEW54: generated_at ✓/lock ✓ сделаны; остальное: admin/signOut без authFetch-таймаута (Telegram-вход/выход до 45 с при GoTrue 522); /recover не логирует ошибку; isPast потерял opacity-75 (TodaySummary); .cl-* не в стеклянных темах (HomeLauncherWidgets/globals.css); sr-only h1 в compact → 2 h1 на /tests?view=questions; authFetch-8с на anon-PostgREST (external-platforms/caption-points/trainers-image) — комментарий/отдельный клиент; тест waitUntil ✓ (executionCtx) + lock ✓; дубль isAuthUpstreamFailure (тест совпадения есть)",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "IN_PROGRESS",
-      "owner": "ребёнок wave56-A (додекабрябезлимит), deleg_a7d44105",
+      "status": "DONE",
+      "owner": "координатор",
       "files": [
         "workers/api/src/routes/auth/shared.ts",
         "workers/api/src/lib/supabase.ts",
@@ -6234,10 +6240,15 @@
         "src/components/practice/PracticeView.tsx"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "A: TodaySummary/globals/PracticeView — f17b0443 (vitest 52, tsc 0, design-contract 4/4)",
+        "/recover log + anon-PostgREST comment — 750d2143 (auth 13/13)",
+        "withAuthDeadline (mint/logout) — 521fbc9c (auth-deadline 4/4, npm run check 1700/1700)",
+        "generated_at/lock/waitUntil — 3edb5f52 (9/9)"
+      ],
       "source": "wave55 REVIEW54 (wave55/review54-report.md)",
       "attempts": 0,
-      "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах. || В работе (wave56-A): TodaySummary isPast→opacity-75; .cl-* в стеклянных темах globals.css; PracticeView compact без sr-only h1. Остальные пункты (admin/signOut таймаут, /recover log, anon-PostgREST, дубль isAuthUpstreamFailure/тест) — позже."
+      "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах. || В работе (wave56-A): TodaySummary isPast→opacity-75; .cl-* в стеклянных темах globals.css; PracticeView compact без sr-only h1. Остальные пункты (admin/signOut таймаут, /recover log, anon-PostgREST, дубль isAuthUpstreamFailure/тест) — позже. || ЗАКРЫТО: isPast opacity-75, .cl-* в стеклянных темах, h1 compact (f17b0443); /recover логирует ошибку, комментарий про authFetch на anon-PostgREST (750d2143); admin/signOut через withAuthDeadline 8 с (521fbc9c); дубль isAuthUpstreamFailure остаётся, но охраняется тестом совпадения (auth-upstream-map)."
     },
     {
       "id": "QA55-CHEMISTRY-RECHECK",
@@ -6293,6 +6304,23 @@
       "source": "wave55 QA-LIVE2 26.12",
       "attempts": 0,
       "notes": "Владельцу: задать MEDBIOHIM_BUILD на Layero и передеплоить зеркало (docs/DEPLOY-LAYERO.md). После — повторить smoke+h1 на Layero."
+    },
+    {
+      "id": "QA56-AI-PROVIDERS-REASON",
+      "title": "/ai/providers отдаёт студенту providers.openrouter.reason («OpenRouter: на аккаунте нет средств… пополните баланс») и TutorModelPicker это показывает — решить: маскировать для не-админа / оставить как есть / отдавать reason только в /ai/diagnostics",
+      "kind": "decision",
+      "priority": "P3",
+      "status": "BLOCKED",
+      "owner": "владелец",
+      "files": [
+        "workers/api/src/routes/ai/providers.ts",
+        "src/components/tutor/TutorModelPicker.tsx"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave55 REVIEW53 (оговорка к pack-375)",
+      "attempts": 0,
+      "notes": "Админ-диагностика уже есть: GET /ai/diagnostics (requireAdmin). В сообщениях об ошибках чата текст нейтральный (pack-374/375). Нужно решение владельца: (A) маскировать reason для не-админа, (B) оставить нормой, (C) убрать reason из /ai/providers."
     }
   ]
 }
