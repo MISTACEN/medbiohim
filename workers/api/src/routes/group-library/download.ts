@@ -6,7 +6,7 @@ import { BlobError } from "@upstash/blob";
 import { requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
-import { getStorageBackend } from "../../lib/b2";
+import { getStorageBackendForProvider } from "../../lib/b2";
 import { fetchWithTimeout } from "../../lib/fetch-with-timeout";
 import { canDownloadMaterial, canViewMaterial } from "../../lib/group-library-rules";
 import { UUID, fetchBlobObject, getBlobBucket, safeObjectKey } from "../materials/shared";
@@ -38,7 +38,7 @@ export function registerDownloadRoutes(groupLibrary: GroupLibraryRouter) {
       const fileReader = createServiceClient(c.env) || db;
       const { data: file, error: fileError } = await fileReader
         .from("files")
-        .select("id,original_name,mime_type,size_bytes,object_key,status")
+        .select("id,original_name,mime_type,size_bytes,object_key,status,storage_provider")
         .eq("id", material.fileId)
         .maybeSingle();
       if (fileError) throw fileError;
@@ -102,7 +102,7 @@ export function registerDownloadRoutes(groupLibrary: GroupLibraryRouter) {
 
       // Бэкенд загрузок /files/upload (B2/Upstash) — подписанная ссылка на чтение.
       try {
-        const backend = getStorageBackend(c.env);
+        const backend = getStorageBackendForProvider(c.env, file.storage_provider);
         if (backend) {
           const signed = await backend.signedReadUrl(objectKey);
           const signedResponse = await fetchWithTimeout(signed.url, {

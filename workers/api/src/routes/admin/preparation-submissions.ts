@@ -14,7 +14,7 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
-import { getStorageBackend } from "../../lib/b2";
+import { getStorageBackendForProvider } from "../../lib/b2";
 import { safeObjectKey } from "../trainers/shared";
 import { buildIdentifyQuestion } from "./preparation-options";
 import { MANAGERS, STRICT_ADMINS, UUID, bodyJson, error, gate, type AdminApp } from "./shared";
@@ -116,27 +116,27 @@ export function registerPreparationSubmissions(admin: AdminApp) {
 
     // Подписанные ссылки на фото: ключи в files, срок жизни — час.
     const fileIds = rows.map((row) => row.file_id).filter((id): id is string => Boolean(id));
-    const keys = new Map<string, string>();
+    const keys = new Map<string, { key: string; provider: unknown }>();
     if (fileIds.length) {
       const { data: files, error: filesError } = await service
         .from("files")
-        .select("id,object_key,status")
+        .select("id,object_key,status,storage_provider")
         .in("id", fileIds);
       if (filesError) console.warn("[admin:submissions:files]", filesError.message);
       for (const file of files || []) {
         const key = safeObjectKey(String(file.object_key || ""));
-        if (key && file.status === "active") keys.set(String(file.id), key);
+        if (key && file.status === "active") keys.set(String(file.id), { key, provider: file.storage_provider });
       }
     }
-    const backend = keys.size ? getStorageBackend(c.env) : null;
 
     const items = await Promise.all(rows.map(async (row) => {
       const author = authors.get(row.user_id) || { name: null, email: null };
       let image = /^https:\/\//i.test(String(row.image_url || "")) ? String(row.image_url) : null;
-      const key = row.file_id ? keys.get(row.file_id) : "";
-      if (!image && key && backend) {
+      const entry = row.file_id ? keys.get(row.file_id) : undefined;
+      if (!image && entry) {
         try {
-          image = (await backend.signedReadUrl(key)).url;
+          const backend = getStorageBackendForProvider(c.env, entry.provider);
+          if (backend) image = (await backend.signedReadUrl(entry.key)).url;
         } catch (signError) {
           console.warn("[admin:submissions:sign]", String(signError));
         }

@@ -18,6 +18,17 @@
   - загрузка пишет фактический провайдер выбранного бэкенда: `storage_provider: bucket.provider === "b2" ? "b2" : "upstash_blob"` (оба значения разрешены `files_storage_provider_check`; `b2` оставлен в CHECK как исторический).
 - Тесты: `upload-limits.test.js` (ждёт условную запись провайдера), `supabase-contract.test.js` (source-scan: `getBucketForFile`, `getStorageBackendByName(env,"b2"/"upstash")`, вызов в обоих маршрутах).
 
+## OMH-догон: остальные читатели `files` (27.12)
+
+Тот же класс ошибки найден в других маршрутах, читающих `files` и подписывающих/отдающих объект через `getStorageBackend(c.env)`: добавлен `getStorageBackendForProvider(env, providerRaw)` в `workers/api/src/lib/b2.ts`, `files.ts` делегирует в него; по metadata `storage_provider` теперь маршрутизируются:
+- `group-library/download.ts` (select + signedReadUrl по `file.storage_provider`);
+- `mentor/documents.ts` (`BridgeFile.storage_provider`, select + `bucket` по `access.file.storage_provider`);
+- `admin/preparation-submissions.ts` (список очереди: select `storage_provider`, `keys` хранит `{key,provider}`, подпись на строку);
+- `trainers/04-mine.ts` (список «Своих препаратов»: select `storage_provider`, `keys` `{key,provider}`, подпись на строку);
+- `trainers/user-image.ts` (select + backend после чтения metadata; нет provider → null/404);
+- `workshop/catalog.ts` (select + чтение PDF бэкендом `pdf.storage_provider`).
+Остаток: `workshop/items.ts` читает `workshop_item_files` (в таблице нет `storage_provider`; `file_id` — nullable FK на `files`) — нужна отдельная миграция/метаданные. `storage.ts` пишет/читает свои ключи без `files` (текущий backend) — не затронуто. Тесты-сканы обновлены (supabase-contract: `getStorageBackendForProvider` в files.ts / `getStorageBackendByName` в b2.ts; mentor-documents: select с `storage_provider`); tsc workers/api = 0.
+
 ## Проверки (27.12)
 
 | Проверка | Результат |

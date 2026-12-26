@@ -27,7 +27,7 @@ test("метаданные файла читаются из реальных к�
   const source = await read(DOCUMENTS);
   // В `files` нет колонок `name`, `version`, `checksum`: имя — `original_name`,
   // хеш — `sha256`. Ошибка в списке колонок даёт 503 только в проде.
-  assert.ok(source.includes('"id,original_name,mime_type,size_bytes,object_key,specialty_slug,sha256,status"'));
+  assert.ok(source.includes('"id,original_name,mime_type,size_bytes,object_key,specialty_slug,sha256,status,storage_provider"'));
   assert.ok(!source.includes('select("id,name,'), "колонки name в files нет");
   assert.ok(!source.includes(",version,checksum"), "версия/checksum живут не в files");
   assert.ok(source.includes("name: file.original_name ?? null"));

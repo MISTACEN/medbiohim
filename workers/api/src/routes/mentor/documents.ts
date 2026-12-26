@@ -16,7 +16,7 @@ import { Hono } from "hono";
 import { fail, ok, requestId } from "../../lib/response";
 import { rateLimit } from "../../lib/redis";
 import { createServiceClient } from "../../lib/supabase";
-import { getStorageBackend } from "../../lib/b2";
+import { getStorageBackendForProvider } from "../../lib/b2";
 import type { Env } from "../../env";
 import {
   BRIDGE_SIGNATURE_HEADER,
@@ -40,6 +40,7 @@ type BridgeFile = {
   mime_type?: string | null;
   size_bytes?: number | null;
   object_key?: string | null;
+  storage_provider?: string | null;
   specialty_slug?: string | null;
   sha256?: string | null;
 };
@@ -73,7 +74,7 @@ async function loadAccessibleFile(
 
   const { data: file, error } = await service
     .from("files")
-    .select("id,original_name,mime_type,size_bytes,object_key,specialty_slug,sha256,status")
+    .select("id,original_name,mime_type,size_bytes,object_key,specialty_slug,sha256,status,storage_provider")
     .eq("id", fileId)
     .eq("status", "active")
     .maybeSingle();
@@ -284,7 +285,7 @@ documents.get("/documents/:id/content", async (c) => {
     return c.json(body, status as 403 | 404 | 503);
   }
 
-  const bucket = getStorageBackend(c.env);
+  const bucket = getStorageBackendForProvider(c.env, access.file.storage_provider);
   if (!bucket) {
     await auditRead(c.env, { fileId, userId, outcome: "error" });
     const { body, status } = fail("STORAGE_NOT_CONFIGURED", "Файловое хранилище не настроено", 503, rid);

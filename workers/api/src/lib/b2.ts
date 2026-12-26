@@ -174,6 +174,17 @@ export function getStorageBackendByName(env: Env, provider: "b2" | "upstash"): S
   return provider === "b2" ? b2Backend(env) : upstashBackend(env);
 }
 
+/**
+ * Бэкенд по `files.storage_provider` записи: b2 → B2, upstash_blob → Upstash.
+ * unknown/external/spaceweb/пусто — не угадываем по env-приоритету, возвращаем null.
+ */
+export function getStorageBackendForProvider(env: Env, providerRaw: unknown): StorageBackend | null {
+  const provider = String(providerRaw || "").trim();
+  if (provider === "b2") return getStorageBackendByName(env, "b2");
+  if (provider === "upstash_blob") return getStorageBackendByName(env, "upstash");
+  return null;
+}
+
 /** B2 если настроен, иначе Upstash, иначе null. */
 export function getStorageBackend(env: Env): StorageBackend | null {
   return b2Backend(env) ?? upstashBackend(env);

@@ -1,5 +1,5 @@
 import { BlobError } from "@upstash/blob";
-import { getStorageBackend, getStorageBackendByName } from "../lib/b2";
+import { getStorageBackend, getStorageBackendForProvider } from "../lib/b2";
 import { Hono } from "hono";
 import type { Env } from "../env";
 import { fail, ok, requestId } from "../lib/response";
@@ -25,10 +25,7 @@ function getBucket(env: Env) {
 // а не по текущему приоритету env (B2 не должен перехватывать upstash_blob-файлы
 // и наоборот). unknown/external/spaceweb — не угадываем, файл недоступен.
 function getBucketForFile(env: Env, file: any) {
-  const provider = String(file?.storage_provider || "").trim();
-  if (provider === "b2") return getStorageBackendByName(env, "b2");
-  if (provider === "upstash_blob") return getStorageBackendByName(env, "upstash");
-  return null;
+  return getStorageBackendForProvider(env, file?.storage_provider);
 }
 
 function cleanName(name: string): string {

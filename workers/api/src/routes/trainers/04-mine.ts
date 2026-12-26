@@ -1,7 +1,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { createServiceClient } from "../../lib/supabase";
-import { getStorageBackend } from "../../lib/b2";
+import { getStorageBackendForProvider } from "../../lib/b2";
 import { resetPublicationAfterImageChange, syncPublishedCard, withdrawPublishedCard } from "./mine-publication";
 
 import type { TrainersRouter } from "./types";
@@ -94,32 +94,34 @@ export function registerMineRoutes(trainers: TrainersRouter) {
 
       // Подписанные ссылки на загруженные фото: ключ object_key живёт в files,
       // а карточка хранит только file_id, чтобы ссылка не протухала в БД.
-      const keys = new Map<string, string>();
+      const keys = new Map<string, { key: string; provider: unknown }>();
       const fileIds = rows.map((row) => row.file_id).filter((id): id is string => Boolean(id)).slice(0, MAX_SIGNED);
       const service = fileIds.length ? createServiceClient(c.env) : null;
       if (service) {
         const { data: files, error: filesError } = await service
           .from("files")
-          .select("id,object_key,uploaded_by,status")
+          .select("id,object_key,uploaded_by,status,storage_provider")
           .in("id", fileIds)
           .eq("uploaded_by", user.id);
         if (filesError) console.error("[trainers:mine:files]", filesError.message);
         for (const file of files || []) {
           const key = typeof file.object_key === "string" ? file.object_key.trim() : "";
-          if (key && file.status === "active") keys.set(String(file.id), key);
+          if (key && file.status === "active") keys.set(String(file.id), { key, provider: file.storage_provider });
         }
       }
-      const backend = keys.size ? getStorageBackend(c.env) : null;
 
       const items = await Promise.all(rows.map(async (row) => {
         let image = imageUrl(row.image_url);
         let expiresAt: string | null = null;
-        const key = row.file_id ? keys.get(row.file_id) : "";
-        if (!image && key && backend) {
+        const entry = row.file_id ? keys.get(row.file_id) : undefined;
+        if (!image && entry) {
           try {
-            const signed = await backend.signedReadUrl(key);
-            image = signed.url;
-            expiresAt = signed.expiresAt;
+            const backend = getStorageBackendForProvider(c.env, entry.provider);
+            if (backend) {
+              const signed = await backend.signedReadUrl(entry.key);
+              image = signed.url;
+              expiresAt = signed.expiresAt;
+            }
           } catch (signError) {
             console.warn("[trainers:mine:sign]", String(signError));
           }

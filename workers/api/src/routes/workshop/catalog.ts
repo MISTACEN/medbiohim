@@ -1,4 +1,4 @@
-import { getStorageBackend } from "../../lib/b2";
+import { getStorageBackendForProvider } from "../../lib/b2";
 import { extractText, getDocumentProxy } from "unpdf";
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
@@ -181,7 +181,7 @@ workshop.post("/items", requireAuth, async (c) => {
   let fileRows: any[] = [];
   if (fileIds.length) {
     const { data, error: fileError } = await db.from("files")
-      .select("id,object_key,original_name,mime_type,size_bytes,uploaded_by,status")
+      .select("id,object_key,original_name,mime_type,size_bytes,uploaded_by,status,storage_provider")
       .in("id", fileIds).eq("status", "active").limit(MAX_FILES);
     if (fileError) return error(c, rid, 503, "DB_UNAVAILABLE", "Не удалось проверить файлы");
     fileRows = sortFilesForBatch((data || []) as any[]);
@@ -219,9 +219,8 @@ workshop.post("/items", requireAuth, async (c) => {
     const pdf = fileRows.find((file) => String(file.mime_type || "").includes("pdf") && Number(file.size_bytes || 0) <= 8 * 1024 * 1024);
     if (pdf) {
       try {
-        // B2 (прод) → Upstash (fallback). Чтение напрямую через Upstash ломалось,
-        // когда платформа переехала на B2.
-        const backend = getStorageBackend(c.env);
+        // DATA-002: читаем PDF бэкендом из files.storage_provider (B2/Upstash).
+        const backend = getStorageBackendForProvider(c.env, pdf.storage_provider);
         if (!backend) throw new Error("storage_not_configured");
         const object = await backend.get(String(pdf.object_key));
         const bytes = new Uint8Array(object.body);

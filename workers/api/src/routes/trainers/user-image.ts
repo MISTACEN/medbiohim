@@ -7,7 +7,7 @@
  */
 import type { Context } from "hono";
 import { createServiceClient } from "../../lib/supabase";
-import { getStorageBackend } from "../../lib/b2";
+import { getStorageBackendForProvider } from "../../lib/b2";
 import { imageContentType } from "./shared";
 
 const FILE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -20,12 +20,11 @@ export async function userPreparationImageResponse(
 ): Promise<Response | null> {
   if (!FILE_ID.test(fileId)) return null;
   const service = createServiceClient(c.env);
-  const backend = getStorageBackend(c.env);
-  if (!service || !backend) return null;
+  if (!service) return null;
 
   const { data: file, error } = await service
     .from("files")
-    .select("object_key,status")
+    .select("object_key,status,storage_provider")
     .eq("id", fileId)
     .maybeSingle();
   if (error) {
@@ -35,6 +34,8 @@ export async function userPreparationImageResponse(
   const objectKey = typeof file?.object_key === "string" ? file.object_key.trim() : "";
   // Удалённый или деактивированный файл не отдаём: снимок мог быть отозван.
   if (!objectKey || file?.status !== "active") return null;
+  const backend = getStorageBackendForProvider(c.env, file?.storage_provider);
+  if (!backend) return null;
 
   try {
     const object = await backend.get(objectKey);
