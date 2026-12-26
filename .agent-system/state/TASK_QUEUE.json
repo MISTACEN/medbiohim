@@ -6392,16 +6392,19 @@
       "title": "Прокси route.ts:175 private,no-store на все ответы + буферизация arrayBuffer(): адресный Cache-Control для публичных GET (/subjects-catalog, /subject-plans/*, /tests) и стриминг upstream.body",
       "kind": "perf",
       "priority": "P2",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "ребёнок wave59-L (додекабрябезлимит2, deleg_13a07c38)",
       "files": [
         "src/app/api/v1/[...path]/route.ts"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "route.ts: обычные ответы стримятся upstream.body (без arrayBuffer; content-length/encoding не копируются), буфер только для trainings-JSON; Cache-Control upstream только для публичного GET content-changelog, остальные — private, no-store + vary: Authorization, Cookie",
+        "route.test.ts 5/5; api-failover + auth-cookies + architecture-fitness 21/21; tsc 0; eslint 0"
+      ],
       "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
       "attempts": 0,
-      "notes": ""
+      "notes": "61e34798 (волна 59-L, додекабрябезлимит2). Прод-проверка Cache-Control на /api/v1/content-changelog — после деплоя Vercel."
     },
     {
       "id": "W58-STUDYPANELS-COURSE",
