@@ -225,10 +225,14 @@ test("files API persists metadata under the caller and enforces existing RLS acc
   assert.ok(filesSource.includes('files.get("/:id", requireAuth'));
   assert.ok(filesSource.includes('files.get("/:id/download", requireAuth'));
   assert.ok(filesSource.includes('uploaded_by: user.id'));
-  // Новые загрузки идут в приватный Upstash Blob и помечаются провайдером upstash_blob
-  // (значение уже разрешено CHECK files_storage_provider_check).
-  assert.ok(filesSource.includes('storage_provider: "upstash_blob"'));
+  // DATA-002: загрузка пишет фактический провайдер backend (B2/upstash_blob),
+  // а скачивание и метаданные маршрутизируются по storage_provider из metadata.
+  assert.ok(filesSource.includes('storage_provider: bucket.provider === "b2" ? "b2" : "upstash_blob"'));
   assert.ok(!filesSource.includes('storage_provider: "b2"'));
+  assert.ok(filesSource.includes("function getBucketForFile"));
+  assert.ok(filesSource.includes('getStorageBackendByName(env, "b2")'));
+  assert.ok(filesSource.includes('getStorageBackendByName(env, "upstash")'));
+  assert.ok(filesSource.includes("getBucketForFile(c.env, file)"));
   assert.ok(filesSource.includes("files_storage_provider_check"));
   assert.ok(filesSource.includes('await bucket.del(key)'));
   assert.ok(filesSource.includes('hasSpecialtyAccess'));

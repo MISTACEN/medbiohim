@@ -1,5 +1,5 @@
 import { BlobError } from "@upstash/blob";
-import { getStorageBackend } from "../lib/b2";
+import { getStorageBackend, getStorageBackendByName } from "../lib/b2";
 import { Hono } from "hono";
 import type { Env } from "../env";
 import { fail, ok, requestId } from "../lib/response";
@@ -19,6 +19,16 @@ const ALLOWED_TYPES = new Set([
 // B2 (если настроен) → Upstash → null.
 function getBucket(env: Env) {
   return getStorageBackend(env);
+}
+
+// DATA-002: скачивание/метаданные идут по storage_provider из записи files,
+// а не по текущему приоритету env (B2 не должен перехватывать upstash_blob-файлы
+// и наоборот). unknown/external/spaceweb — не угадываем, файл недоступен.
+function getBucketForFile(env: Env, file: any) {
+  const provider = String(file?.storage_provider || "").trim();
+  if (provider === "b2") return getStorageBackendByName(env, "b2");
+  if (provider === "upstash_blob") return getStorageBackendByName(env, "upstash");
+  return null;
 }
 
 function cleanName(name: string): string {
@@ -235,10 +245,10 @@ files.post("/upload", requireAuth, async (c) => {
       visibility,
       specialty_slug: specialtySlug || null,
       sha256: digest,
-      // Фактическое хранилище бинарника — приватный Upstash Blob. Значение
-      // 'upstash_blob' разрешено CHECK files_storage_provider_check
-      // (миграция 20261017130000_files_upstash_blob_provider.sql).
-      storage_provider: "upstash_blob",
+      // Фактическое хранилище бинарника — выбранный backend (B2 если настроен,
+      // иначе приватный Upstash Blob). Оба значения разрешены CHECK
+      // files_storage_provider_check (миграции 20261017130000 и 20261227).
+      storage_provider: bucket.provider === "b2" ? "b2" : "upstash_blob",
       processing_status: "ready",
       status: "active",
     }).select("*").single();
@@ -278,9 +288,9 @@ files.get("/:id/download", requireAuth, async (c) => {
     const { body, status } = fail("FILE_UNAVAILABLE", "Этот файл хранится в неподключённом архивном хранилище", 503, rid);
     return c.json(body, status as 503);
   }
-  const bucket = getBucket(c.env);
+  const bucket = getBucketForFile(c.env, file);
   if (!bucket) {
-    const { body, status } = fail("STORAGE_NOT_CONFIGURED", "Файловое хранилище не настроено", 503, rid);
+    const { body, status } = fail("FILE_UNAVAILABLE", "Файл хранится в неподключённом архивном хранилище", 503, rid);
     return c.json(body, status as 503);
   }
   try {
@@ -306,7 +316,7 @@ files.get("/:id", requireAuth, async (c) => {
   const key = typeof file.object_key === "string" ? file.object_key : "";
   let download: Record<string, unknown> = { status: "unavailable", url: null, expires_in: null };
   if (key.startsWith(`users/${c.get("user").id}/`) || key.startsWith("histology/")) {
-    const bucket = getBucket(c.env);
+    const bucket = getBucketForFile(c.env, file);
     if (bucket) {
       try {
         const signed = await bucket.signedReadUrl(key);

@@ -184,6 +184,12 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Worker:** `card-packs/shared.ts` — `packIdempotencyKey` (заголовок `Idempotency-Key`/тело) и `savePackAtomic` (service RPC); `02-crud.ts` create и `03-import.ts` идут через RPC, при отсутствии сервисного ключа/`rpc` — прежний fallback (insertItems/version best-effort). Ответ `{pack, card_count}`, статус 201.
 - **Проверки:** worker tsc 0; `npm test` **1791/1791** (user-content-subject 10/10 + новый идемпотентный тест; card-pack-atomic 2/2; versions-reports/card-packs 18/18); проба применённой функции в rollback → `DRY_OK`; root guard+fitness **8/8**. Док: `docs/MEDOS-DATA-003-CARD-PACK-ATOMIC-2026-12-27.md`. Очередь: DONE **407** / BLOCKED 13 / IN_PROGRESS 0.
 
+### MEDOS-DATA-002-STORAGE-PROVIDER закрыт (27.12) — срез DATA-002: провайдер из metadata
+- `workers/api/src/lib/b2.ts`: `getStorageBackendByName(env, "b2"|"upstash")` (конкретный бэкенд без env-приоритета).
+- `workers/api/src/routes/files.ts`: `getBucketForFile(env, file)` по `file.storage_provider` (`b2`→B2, `upstash_blob`→Upstash; `unknown`/`external`/`spaceweb`/пусто → null → `503 FILE_UNAVAILABLE` / `download.status=unavailable`); `GET /:id/download` и `GET /:id` используют его; загрузка пишет фактический `storage_provider: bucket.provider === "b2" ? "b2" : "upstash_blob"` (значения в CHECK).
+- Тесты: `upload-limits.test.js` + `supabase-contract.test.js` обновлены (source-scan маршрутизации) → targeted **25/25**; worker tsc 0; `npm test` **1791/1791**; root fitness+controller **9/9**. Прод БД read-only: `files` — `unknown/deleted 1/1`, активных b2/spaceweb/external/upstash_blob = 0.
+- Осталось по DATA-002 (в доке): Idempotency-Key на upload (нужна схема), exists-проба legacy unknown (интерфейс бэкендов без head), storage_version не ведётся. Док: `docs/MEDOS-DATA-002-STORAGE-PROVIDER-2026-12-27.md`. Очередь: DONE **408** / BLOCKED 13 / IN_PROGRESS 0.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

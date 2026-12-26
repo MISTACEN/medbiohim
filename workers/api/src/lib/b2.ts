@@ -169,6 +169,11 @@ function upstashBackend(env: Env): StorageBackend | null {
   };
 }
 
+/** Конкретный бэкенд по имени провайдера из metadata файла (DATA-002). */
+export function getStorageBackendByName(env: Env, provider: "b2" | "upstash"): StorageBackend | null {
+  return provider === "b2" ? b2Backend(env) : upstashBackend(env);
+}
+
 /** B2 если настроен, иначе Upstash, иначе null. */
 export function getStorageBackend(env: Env): StorageBackend | null {
   return b2Backend(env) ?? upstashBackend(env);

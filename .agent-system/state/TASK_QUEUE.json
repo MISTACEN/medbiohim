@@ -6702,6 +6702,31 @@
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §3 DATA-003",
       "attempts": 1,
       "notes": "27.12: миграция 20261227130000_card_pack_atomic_save.sql (idempotency_key+partial unique index+RPC medbiohim_save_card_pack security definer search_path='' EXECUTE только service_role; pack+items(1..100)+content_versions v1 в одной транзакции; валидация как normalizeItems; race через on conflict). Worker: shared.ts packIdempotencyKey/savePackAtomic; create/import идут через RPC при сервисном ключе, иначе прежний fallback. Остаток: IP rate limit генерации (есть суточная квота), DATA-002/REL — отдельно."
+    },
+    {
+      "id": "MEDOS-DATA-002-STORAGE-PROVIDER",
+      "title": "DATA-002 (срез): провайдер из metadata files — загрузка пишет фактический backend, download/GET маршрутизируют по storage_provider (getStorageBackendByName)",
+      "kind": "data",
+      "priority": "P1",
+      "status": "DONE",
+      "owner": "координатор",
+      "files": [
+        "workers/api/src/lib/b2.ts",
+        "workers/api/src/routes/files.ts",
+        "workers/api/test/upload-limits.test.js",
+        "workers/api/test/supabase-contract.test.js",
+        "docs/MEDOS-DATA-002-STORAGE-PROVIDER-2026-12-27.md"
+      ],
+      "contract": "DATA-002 §3: adapter возвращает фактический provider; download/delete идут по provider из metadata, не по env-приоритету",
+      "checks": [
+        "worker tsc 0; npm test 1791/1791",
+        "targeted upload-limits/supabase-contract/file-access-personal 25/25",
+        "root fitness+controller 9/9 (files.ts 332, b2.ts 189 в бюджете)",
+        "прод SELECT files: unknown/deleted 1/1; b2/spaceweb/external/upstash_blob active 0"
+      ],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §3 DATA-002",
+      "attempts": 1,
+      "notes": "27.12: b2.ts getStorageBackendByName; files.ts getBucketForFile (b2→B2, upstash_blob→Upstash, unknown/external/spaceweb→null→FILE_UNAVAILABLE 503), upload пишет bucket.provider===\"b2\"?\"b2\":\"upstash_blob\". Осталось по DATA-002: Idempotency-Key на upload (нет схемы), exists-проба legacy unknown (бэкенд без head; текущая 1 удалённая unknown-строка), storage_version не ведётся — в доке."
     }
   ]
 }
