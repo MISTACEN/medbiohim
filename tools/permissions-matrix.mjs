@@ -204,7 +204,6 @@ function migrationFiles() {
   const all = [
     ...walk("database/migrations", (f) => f.endsWith(".sql")),
     ...walk("supabase/migrations", (f) => f.endsWith(".sql")),
-    ...walk("backend/database/migrations", (f) => f.endsWith(".sql")),
   ];
   const dateOf = (f) => {
     const base = path.posix.basename(f);
@@ -322,7 +321,7 @@ const blocks = {};
     `- Capability в серверной модели: **${model.capabilities.length}** (\`workers/api/src/lib/permissions.ts:22-36\`).`,
     `- Проверок прав в маршрутах Worker: **${checks.length}** в ${uniq(checks.map((r) => r.file)).length} файлах, покрывают **${checkedRoutes.length}** маршрутов.`,
     `- RLS-политик (итоговое состояние после drop/create): **${policies.length}** на ${policiesByTable.size} таблицах; из них с явной ролью или групповой функцией: **${rolePolicies.length}**.`,
-    `- Миграций просмотрено: **${migrationFiles().length}** (database/migrations, supabase/migrations, backend/database/migrations).`,
+    `- Миграций просмотрено: **${migrationFiles().length}** (database/migrations, supabase/migrations).`,
     `- Capability, которые где-либо передаются в проверку по имени: **${exactChecked.length}** из ${model.capabilities.length}.`,
   ].join("\n");
 }

@@ -19,10 +19,10 @@ Browser / PWA
 
 Дополнительно:
 - `medbiohim-telegram` — отдельный Cloudflare Worker бота.
-- `medbiohim-api-shadow` — compatibility fallback только для HTTP 501, не primary API.
+- `medbiohim-api-shadow` — выведен из эксплуатации (ADR 0004): 501-fallback снят, не primary API.
 - Общие файлы используют B2 → Upstash fallback через `workers/api/src/lib/b2.ts`.
 - Изображения тренажёра/гистологии имеют отдельный Drive index → public Upstash resolver в `workers/api/src/routes/trainers.ts`.
-- PHP/SpaceWeb и `integrations/cloudflare-api/` — legacy/reference, не canonical API.
+- PHP/SpaceWeb удалены (ADR 0004); `integrations/cloudflare-api/` — архив, не canonical API.
 
 ## 3. Уровни ответственности
 

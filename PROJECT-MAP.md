@@ -36,7 +36,7 @@ Browser / PWA
 ```
 
 Дополнительные контуры:
-- `medbiohim-api-shadow` — compatibility fallback в предусмотренных случаях 501, не основной API.
+- `medbiohim-api-shadow` — выведен из эксплуатации (ADR 0004), 501-fallback снят, не основной API.
 - `medbiohim-telegram` — отдельный Worker Telegram-бота.
 - Layero — второй полноценный Next.js-хост.
 - PHP/SpaceWeb и `integrations/cloudflare-api/` — legacy, не production API.

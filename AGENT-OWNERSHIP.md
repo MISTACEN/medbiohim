@@ -34,7 +34,7 @@
 
 ## Legacy и замороженные зоны
 
-- `backend/**` (PHP/SpaceWeb), `integrations/cloudflare-api/**`, `integrations/telegram-bot/**`, `deploy/**` — legacy/reference. По умолчанию read-only; изменение только по отдельной задаче после проверки необходимости.
+- `integrations/cloudflare-api/**` (архив shadow), `integrations/telegram-bot/**`, `deploy/**` — legacy/reference. `backend/` удалён по ADR 0004 (остались только `backend/tests/*.php`). По умолчанию read-only; изменение только по отдельной задаче после проверки необходимости.
 - `integrations/telegram-bot-cloudflare/**` — отдельный bot Worker: Backend владеет `src/**` и tests, DevOps — `wrangler.toml` и deploy workflow.
 - Не переносить старый код в `workers/api` без сравнения актуального canonical implementation.
 

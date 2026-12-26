@@ -17,7 +17,7 @@
 | OpenRouter | `OPENROUTER_API_KEY` + `OPENROUTER_MODEL` | тьютор через шлюз к сотням моделей | `openrouter/auto` |
 
 Каталог моделей для выбора в тьюторе — `PROVIDER_MODELS` в
-`integrations/cloudflare-api/src/ai-chat.js`. Он **статический** и быстро
+`workers/api/src/lib/legacy-ports/ai-chat.js`. Он **статический** и быстро
 протухает, поэтому:
 
 - живой список (`GET /models` провайдера, кэш Redis 6 часов) **подменяет**

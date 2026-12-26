@@ -19,7 +19,7 @@ Working copy: **чисто** (`git status --short` пусто).
    - Есть вспомогательные серверные роуты вне `/api/v1`: `src/app/api/auth/*`, `src/app/api/chemistry/*`, `src/app/api/media/*`, `src/app/api/university/*`.
 
 2. **Бэкенд — Cloudflare Worker `medbiohim-api` (Hono)**
-   - `workers/api/src/index.ts` — монтирует `/api/v1`, shadow fallback только для HTTP 501.
+   - `workers/api/src/index.ts` — монтирует `/api/v1`; неизвестные маршруты → 501 `ROUTE_NOT_IMPLEMENTED` (shadow fallback снят, ADR 0004).
    - `workers/api/src/routes/*.ts` — 82 барреля, многие разбиты на подкаталоги (`admin/`, `ai/`, `teacher/`, `tests/`, `lectures/`, `search/` и т.д.).
    - `workers/api/src/lib/` — кэш (Upstash Redis), ответы, Supabase-клиенты, caller-roles, request-body, timing, permissions, cloze/слайды и др.
    - `workers/api/src/middleware/` — auth, CORS, security headers.

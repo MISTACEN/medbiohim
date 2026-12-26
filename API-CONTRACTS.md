@@ -21,7 +21,7 @@ Browser / PWA
 - Для JSON ответов `trainings` применяется `protectTrainingPayload`; не обходи sanitizer ради удобства клиента.
 - Если основной Worker недоступен, proxy возвращает 502 envelope `UPSTREAM`; он не переключается на PHP/SpaceWeb.
 
-Канонический Worker задан в `workers/api/wrangler.toml` как `medbiohim-api`. `workers/api/src/index.ts` монтирует Hono routes под `/api/v1`. Shadow service binding `MEDBIOHIM_UPSTREAM` используется только для ответа 501 от canonical Worker. `medbiohim-api-shadow` не является обычным upstream. `medbiohim-telegram` — отдельный bot Worker/service binding.
+Канонический Worker задан в `workers/api/wrangler.toml` как `medbiohim-api`. `workers/api/src/index.ts` монтирует Hono routes под `/api/v1`. Shadow service binding `MEDBIOHIM_UPSTREAM` и 501-fallback сняты (ADR 0004): неизвестные маршруты canonical Worker отвечают 501 `ROUTE_NOT_IMPLEMENTED`; `medbiohim-api-shadow` выведен. `medbiohim-telegram` — отдельный bot Worker/service binding.
 
 Отдельные Next.js API handlers вне `/api/v1` могут существовать (например, chemistry); проверяй их код отдельно, не считай их автоматически частью Hono.
 

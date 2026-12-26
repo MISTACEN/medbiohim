@@ -16,7 +16,7 @@ MEDBIOHIM — личный некоммерческий студенческий
 
 **Обязательные полноценные хосты:** https://medbiohim.vercel.app и https://medbiohim.layero.app. Layero не является необязательным зеркалом. Оба адреса должны получать актуальную версию и независимо проходить smoke/E2E; проверка только одного хоста не закрывает релиз. Cookies и сессии разных доменов проверяются независимо.
 
-Каноническая цепочка: Browser/PWA → Next.js (Vercel или Layero) → same-origin `/api/v1/*` → Next.js proxy `src/app/api/v1/[...path]/route.ts` → Cloudflare Worker `medbiohim-api` (Hono) → Supabase / Upstash / файловый storage. `medbiohim-api-shadow` — compatibility fallback только для HTTP 501; `medbiohim-telegram` — отдельный Worker бота. PHP/SpaceWeb и `integrations/cloudflare-api/` — legacy, не считать production API.
+Каноническая цепочка: Browser/PWA → Next.js (Vercel или Layero) → same-origin `/api/v1/*` → Next.js proxy `src/app/api/v1/[...path]/route.ts` → Cloudflare Worker `medbiohim-api` (Hono) → Supabase / Upstash / файловый storage. `medbiohim-api-shadow` и 501-fallback выведены из эксплуатации (ADR 0004); `medbiohim-telegram` — отдельный Worker бота. PHP/SpaceWeb удалены; `integrations/cloudflare-api/` — архив, не считать production API.
 
 ## Роли и обязательные документы
 

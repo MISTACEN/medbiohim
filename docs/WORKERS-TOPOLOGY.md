@@ -5,7 +5,7 @@
 | Worker | Назначение | Статус |
 |---|---|---|
 | `medbiohim-api` | Основной Hono API из `workers/api/` | Canonical production target в коде |
-| `medbiohim-api-shadow` | Совместимость / migration fallback | Не primary |
+| `medbiohim-api-shadow` | Выведен (ADR 0004), fallback снят | Не primary |
 | `medbiohim-telegram` | Telegram bot, Mini App, интеграционные вызовы | Отдельный Worker |
 
 ## Поток API
@@ -19,7 +19,7 @@ Next.js -> /api/v1/* -> src/app/api/v1/[...path]/route.ts
 
 Telegram Worker использует service binding `MEDBIOHIM_API`, когда binding доступен; публичный fetch fallback нужен для local/dev. Проверять binding и webhook отдельно.
 
-Legacy: `integrations/cloudflare-api/` и PHP/SpaceWeb не являются каноническим backend.
+Legacy-архив: `integrations/cloudflare-api/` (shadow-код и тесты, не деплоится); PHP/SpaceWeb удалены по ADR 0004 — не являются каноническим backend.
 
 ## Перед изменением топологии
 

@@ -21,10 +21,10 @@ Browser / PWA -> Vercel Next.js -> same-origin /api/v1/*
 | Backblaze B2 | Общее файловое хранилище, если настроены secrets |
 | Upstash Blob | Fallback общего файлового хранилища |
 | `medbiohim-telegram` | Отдельный Telegram Worker |
-| `medbiohim-api-shadow` | Legacy/migration fallback, не primary |
-| PHP/SpaceWeb, `integrations/cloudflare-api` | Legacy |
+| `medbiohim-api-shadow` | Выведен из эксплуатации (ADR 0004), fallback снят |
+| PHP/SpaceWeb, `integrations/cloudflare-api` | Удалены/архив (ADR 0004) |
 
-API contract: success `{ok:true,data,requestId}`; error `{ok:false,error:{code,message},requestId}`. Shadow fallback вызывается для 501 и не меняет primary backend.
+API contract: success `{ok:true,data,requestId}`; error `{ok:false,error:{code,message},requestId}`. Shadow fallback снят (ADR 0004): неизвестные маршруты Worker отвечают 501 `ROUTE_NOT_IMPLEMENTED`.
 
 ## Важное исключение: trainer media
 
