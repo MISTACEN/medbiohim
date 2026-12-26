@@ -6126,14 +6126,19 @@
       "title": "Внешняя авария Supabase 26.12 ~04:50–05:45 UTC: GoTrue 522 (логин/refresh), затем REST 522 (~20 с на запрос) — /auth/login отдаёт 503 AUTH_UPSTREAM, api-smoke падает на «вход — код 503»",
       "kind": "ops",
       "priority": "P0",
-      "status": "BLOCKED",
+      "status": "DONE",
       "owner": "внешний (Supabase) / владелец",
       "files": [],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "smoke 4d317065/b30e2914 ✓",
+        "Deploy Frontend 4d317065 ✓",
+        "Deploy API b30e2914 ✓",
+        "code checks b30e2914 ✓"
+      ],
       "source": "wave54 QA-watch + мониторинг координатора",
       "attempts": 0,
-      "notes": "Замер: GET {SUPABASE_URL}/rest/v1/questions 522 ~20 с; /auth/v1/health 522 ~20 с; /rest/v1/ без ключа 401 0.4 с. Статус-страница Supabase молчит. С 05:4x REST вернулся (401 0.4 с), таблицы и GoTrue ещё 522. Cron-вотчер 01488d8ff26a (monitor supabase_probe.py, каждые 10 мин, 30 раз) сообщит в inbox при восстановлении. После восстановления: перепроверить /api/v1/content-changelog (кэш 551687cb) и повторить Deploy MEDBIOHIM Frontend (d3d8e2d6 упал на route-smoke timeout 8002 мс)."
+      "notes": "Замер: GET {SUPABASE_URL}/rest/v1/questions 522 ~20 с; /auth/v1/health 522 ~20 с; /rest/v1/ без ключа 401 0.4 с. Статус-страница Supabase молчит. С 05:4x REST вернулся (401 0.4 с), таблицы и GoTrue ещё 522. Cron-вотчер 01488d8ff26a (monitor supabase_probe.py, каждые 10 мин, 30 раз) сообщит в inbox при восстановлении. После восстановления: перепроверить /api/v1/content-changelog (кэш 551687cb) и повторить Deploy MEDBIOHIM Frontend (d3d8e2d6 упал на route-smoke timeout 8002 мс). || ВОССТАНОВЛЕНО ~05:44 UTC: REST 401 0.4 с; worker login wrong → 401 (Vercel 1.1 с, Layero 8.7 с); content-changelog 200 19 827 B: Vercel 414/252 мс, Layero 436/372 мс; smoke+deploy на 4d317065/b30e2914 зелёные. Cron-вотчер 01488d8ff26a остаётся (сработает при смене вывода)."
     }
   ]
 }
