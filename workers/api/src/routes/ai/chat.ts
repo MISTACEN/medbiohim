@@ -4,10 +4,8 @@ import { Hono } from "hono";
 import type { Env } from "../../env";
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth, type AuthVariables } from "../../middleware/auth";
-
 import { rateLimit } from "../../lib/redis";
 import { shouldUseLectureRag } from "../../lib/ai-scope";
-
 import { loadUserAiOverride } from "../../lib/user-ai-config";
 import { aiDailyQuota, aiQuotaMessage, logAiQuotaRejection } from "../../lib/ai-usage";
 import { formatAnswer } from "../../lib/ai-citations";
@@ -257,8 +255,7 @@ async function loadQuestionExplanation(db: any, questionId: string): Promise<str
   try {
     const { data, error } = await db
       .from("questions")
-      // SEC-002: explanation — sensitive-колонка. Фильтр публикации/архива
-      // остаётся в самом запросе service-клиента, а не только в памяти.
+      // SEC-002: explanation sensitive; фильтр публикации/архива — в самом запросе.
       .select("explanation,is_published,archived_at")
       .eq("id", questionId)
       .eq("is_published", true)
@@ -331,11 +328,8 @@ ai.post("/check-answer", requireAuth, async (c) => {
   // базе по id, а не берём из тела запроса: иначе студент подставит «источник»
   // сам, и цитата будет подтверждать что угодно. Нет пояснения — нет цитаты.
   const questionId = String(payload.question_id || "").trim();
-  // SEC-002: explanation читается из questions только service-клиентом (с
-  // fallback на user-клиент, если key не настроен).
-  const reference = questionId
-    ? await loadQuestionExplanation(createServiceClient(c.env) ?? c.get("supabase"), questionId)
-    : "";
+  // SEC-002: explanation читается service-клиентом (fallback — user-клиент).
+  const reference = questionId ? await loadQuestionExplanation(createServiceClient(c.env) ?? c.get("supabase"), questionId) : "";
   const messages: ChatMessage[] = [
     {
       role: "system",
