@@ -5740,6 +5740,92 @@
       "source": "wave52 26.12 pack-369",
       "attempts": 0,
       "notes": "Три try/catch: [ai:disputed:question] (проверка вопроса → 503 DB_ERROR «Не удалось проверить вопрос»), [ai:disputed:insert] (insert → 503 DB_ERROR «Не удалось сохранить спорный вопрос в очередь»), [ai:disputed:list] (GET → 503 DB_ERROR «Не удалось загрузить очередь спорных вопросов»). Логика выборок и ответы не менялись. disputed.ts 126 → 153 строки. Тест: бросающий from/maybeSingle + здоровый путь 201/200."
+    },
+    {
+      "id": "AI-EXPLAIN-ERR-MAP",
+      "title": "F9+F11: catch /ai/explain игнорирует error.status/code (нет провайдеров → 502 вместо 503, 429 → 502); subject_name из тела вклеивается в system-промпт",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "субагент (pack-370)",
+      "files": [
+        "workers/api/src/routes/ai/explain.ts",
+        "workers/api/test/ai-explain-err-map.test.js"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave53 26.12 pack-370 (free)",
+      "attempts": 0,
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-370.md"
+    },
+    {
+      "id": "AI-VERDICT-NORM",
+      "title": "F10: parseAnswerCheck нормализует «user — ключ неверен» в both (подстрока «неверн» ловится раньше user)",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "субагент (pack-371)",
+      "files": [
+        "workers/api/src/routes/ai/helpers/text.ts",
+        "workers/api/test/ai-verdict-norm.test.js"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave53 26.12 pack-371 (or2-flint11)",
+      "attempts": 0,
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-371.md"
+    },
+    {
+      "id": "AI-CHAT-EMPTY-MSG",
+      "title": "F12: пустое content сообщения доходит до провайдера → 422 VALIDATION_ERROR → маппер отдаёт 502 вместо 400 VALIDATION",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "субагент (pack-372)",
+      "files": [
+        "workers/api/src/routes/ai/chat.ts",
+        "workers/api/test/ai-chat-empty-messages.test.js"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave53 26.12 pack-372 (додекабрябезлимит2)",
+      "attempts": 0,
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-372.md"
+    },
+    {
+      "id": "AI-VISION-DROPPED",
+      "title": "F13: в фолбэке Workers AI images теряются молча — metadata.images_dropped=true и флаг в ответе /conversations/:id/messages",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "субагент (pack-373)",
+      "files": [
+        "workers/api/src/routes/ai/helpers/providers.ts",
+        "workers/api/src/routes/ai/conversations.ts",
+        "workers/api/test/ai-vision-dropped.test.js"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave53 26.12 pack-373 (standard)",
+      "attempts": 0,
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-373.md"
+    },
+    {
+      "id": "AI-OPENROUTER-402-TEXT",
+      "title": "402 OpenRouter: студенту уходит админский текст OPENROUTER_BILLING_REASON («пополните баланс», HTTP 402); нейтральный текст студенту, reason диагностики оставить",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "READY",
+      "owner": "субагент (pack-374)",
+      "files": [
+        "integrations/cloudflare-api/src/ai-chat.js",
+        "integrations/cloudflare-api/test/ai-chat.test.js"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave53 26.12 pack-374 (bulk)",
+      "attempts": 0,
+      "notes": "Бриф: cache/scratch/delegation/wave53/pack-374.md"
     }
   ]
 }
