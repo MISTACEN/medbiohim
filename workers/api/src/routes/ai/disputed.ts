@@ -58,13 +58,24 @@ disputed.post("/disputed", requireAuth, async (c) => {
     const { body, status } = fail("VALIDATION", "question_id должен быть UUID", 400, rid);
     return c.json(body, status as 400);
   }
-  const { data: question, error: questionError } = await supabase
-    .from("questions")
-    .select("id")
-    .eq("id", questionId)
-    .eq("is_published", true)
-    .is("archived_at", null)
-    .maybeSingle();
+  // Сетевой сбой/исключение клиента — честный 503 DB_ERROR, а не сырой 500 (F15).
+  let question: { id?: string } | null = null;
+  let questionError: { message?: string } | null = null;
+  try {
+    const checked = await supabase
+      .from("questions")
+      .select("id")
+      .eq("id", questionId)
+      .eq("is_published", true)
+      .is("archived_at", null)
+      .maybeSingle();
+    question = checked.data;
+    questionError = checked.error;
+  } catch (dbError) {
+    console.error("[ai:disputed:question]", dbError instanceof Error ? dbError.message : String(dbError));
+    const { body, status } = fail("DB_ERROR", "Не удалось проверить вопрос", 503, rid);
+    return c.json(body, status as 503);
+  }
   if (questionError) {
     const { body, status } = fail("DB_ERROR", "Не удалось проверить вопрос", 503, rid);
     return c.json(body, status as 503);
@@ -75,19 +86,27 @@ disputed.post("/disputed", requireAuth, async (c) => {
   }
 
   // Запись в таблицу disputed_question_queue (структура данных У-503)
-  const { data, error } = await supabase
-    .from("disputed_question_queue")
-    .insert({
-      question_id: questionId,
-      user_id: user.id,
-      dispute_reason: disputeReason,
-      ai_verdict: boundedVerdict(payload.ai_verdict),
-      breakdown_verdict: boundedVerdict(payload.breakdown_verdict),
-      status: "pending",
-      created_at: new Date().toISOString(),
-    })
-    .select("id,question_id,status,created_at")
-    .maybeSingle();
+  let inserted: { data: any; error: { message?: string } | null };
+  try {
+    inserted = await supabase
+      .from("disputed_question_queue")
+      .insert({
+        question_id: questionId,
+        user_id: user.id,
+        dispute_reason: disputeReason,
+        ai_verdict: boundedVerdict(payload.ai_verdict),
+        breakdown_verdict: boundedVerdict(payload.breakdown_verdict),
+        status: "pending",
+        created_at: new Date().toISOString(),
+      })
+      .select("id,question_id,status,created_at")
+      .maybeSingle();
+  } catch (dbError) {
+    console.error("[ai:disputed:insert]", dbError instanceof Error ? dbError.message : String(dbError));
+    const { body, status } = fail("DB_ERROR", "Не удалось сохранить спорный вопрос в очередь", 503, rid);
+    return c.json(body, status as 503);
+  }
+  const { data, error } = inserted;
 
   if (error) {
     console.error("[ai:disputed:insert]", error.message);
@@ -107,12 +126,20 @@ disputed.get("/disputed", requireAuth, async (c) => {
   const user = c.get("user");
   const supabase = c.get("supabase");
 
-  const { data, error } = await supabase
-    .from("disputed_question_queue")
-    .select("id,question_id,dispute_reason,ai_verdict,breakdown_verdict,status,created_at")
-    .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(50);
+  let listed: { data: any; error: { message?: string } | null };
+  try {
+    listed = await supabase
+      .from("disputed_question_queue")
+      .select("id,question_id,dispute_reason,ai_verdict,breakdown_verdict,status,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(50);
+  } catch (dbError) {
+    console.error("[ai:disputed:list]", dbError instanceof Error ? dbError.message : String(dbError));
+    const { body, status } = fail("DB_ERROR", "Не удалось загрузить очередь спорных вопросов", 503, rid);
+    return c.json(body, status as 503);
+  }
+  const { data, error } = listed;
 
   if (error) {
     console.error("[ai:disputed:list]", error.message);
