@@ -90,7 +90,7 @@ export function SubjectPortalPanels({ page }: { page: SubjectController }) {
               aria-label="Тесты по предмету"
               className="card space-y-3 border-[var(--primary)] bg-[var(--primary-soft)]/70 p-4 sm:p-5"
             >
-              <h2 className="text-base font-bold text-indigo-900">Тесты по предмету — на отдельной вкладке</h2>
+              <h2 className="text-base font-bold text-[var(--text)]">Тесты по предмету — на отдельной вкладке</h2>
               <p className="text-sm text-[var(--muted)]">
                 {dbTestsWord(dbTestsCount)} по этому предмету живут в движке тестов: один вопрос на
                 экране, мгновенная проверка после ответа и разбор ошибок. Это сильнее легаси-ленты

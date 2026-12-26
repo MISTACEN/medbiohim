@@ -47,7 +47,7 @@ export function SubjectAssignments({ subjectId }: { subjectId: string }) {
           return (
             <div
               key={item.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--status-warn-border)] bg-white p-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--status-warn-border)] bg-[var(--card)] p-3 text-sm"
             >
               <div className="min-w-0">
                 <div className="font-semibold text-[var(--text)]">{item.title || "Тест"}</div>

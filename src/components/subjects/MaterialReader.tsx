@@ -84,11 +84,11 @@ export function MaterialReader({ page }: { page: SubjectController }) {
       size="5xl"
       card={false}
       labelledBy={TITLE_ID}
-      className="flex h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+      className="flex h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-2xl bg-[var(--card)] shadow-2xl"
     >
       <header className="flex items-start justify-between gap-4 border-b px-5 py-4">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-indigo-500">{subject?.name} · {materialTypeLabel(activeMaterial.type)}</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-[var(--on-primary-soft)]">{subject?.name} · {materialTypeLabel(activeMaterial.type)}</div>
           <h2 id={TITLE_ID} className="mt-1 text-xl font-extrabold text-[var(--text)]">{activeMaterial.title}</h2>
           {activeMaterial.source?.name && <div className="mt-1 text-xs text-[var(--muted)]">Исходный файл: {activeMaterial.source.name}</div>}
           {topicId ? (

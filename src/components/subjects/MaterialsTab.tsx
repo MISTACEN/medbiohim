@@ -193,7 +193,7 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
                       rel="noreferrer"
                       title={fileName || undefined}
                       aria-label={`${originalLinkLabel(m.source)}${fileName ? ` «${fileName}»` : ` — ${m.title}`}`}
-                      className="inline-flex items-center gap-1 rounded-xl border bg-white px-3 py-2 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--background)]"
+                      className="inline-flex items-center gap-1 rounded-xl border bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--background)]"
                     >
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden /> {originalLinkLabel(m.source)}
                     </a>
@@ -210,7 +210,7 @@ export function MaterialsTab({ histology, materialsRich, subjectLibrary, onRead,
           <button
             type="button"
             onClick={() => onSelectTab("tests")}
-            className="rounded-xl border bg-white px-4 py-2 text-sm font-semibold text-[var(--primary)] hover:border-[var(--primary)]"
+            className="rounded-xl border bg-[var(--card)] px-4 py-2 text-sm font-semibold text-[var(--primary)] hover:border-[var(--primary)]"
             style={{ background: "var(--card)", borderColor: "var(--border)" }}
           >
             Перейти к тестам

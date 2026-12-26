@@ -46,7 +46,7 @@ export default function SubjectTestsPage({ params }: { params: Promise<{ id: str
     <div className="mx-auto max-w-5xl space-y-5">
       <Link
         href={"/subjects/" + encodeURIComponent(info?.id || "")}
-        className="inline-flex items-center gap-1 text-sm font-semibold text-indigo-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--on-primary-soft)] hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> К предмету
       </Link>

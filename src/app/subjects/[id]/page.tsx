@@ -25,14 +25,14 @@ function SubjectPageInner({ params }: { params: Promise<{ id: string }> }) {
 
   if (page.loading) return (
     <div className="mx-auto max-w-6xl space-y-4" aria-label="Загрузка">
-      <div className="h-4 w-28 animate-pulse rounded-full bg-slate-200" />
+      <div className="h-4 w-28 animate-pulse rounded-full bg-[var(--border)]" />
       <div className="card space-y-3 p-5">
-        <div className="h-3 w-32 animate-pulse rounded bg-slate-200" />
-        <div className="h-8 w-2/3 animate-pulse rounded bg-slate-200" />
-        <div className="h-4 w-40 animate-pulse rounded bg-slate-200" />
+        <div className="h-3 w-32 animate-pulse rounded bg-[var(--border)]" />
+        <div className="h-8 w-2/3 animate-pulse rounded bg-[var(--border)]" />
+        <div className="h-4 w-40 animate-pulse rounded bg-[var(--border)]" />
       </div>
       <div className="flex gap-2 overflow-hidden">
-        {[1, 2, 3, 4].map((n) => <div key={n} className="h-11 w-28 shrink-0 animate-pulse rounded-xl bg-slate-200" />)}
+        {[1, 2, 3, 4].map((n) => <div key={n} className="h-11 w-28 shrink-0 animate-pulse rounded-xl bg-[var(--border)]" />)}
       </div>
       <div className="card min-h-48 animate-pulse p-5" />
     </div>
@@ -82,7 +82,7 @@ function SubjectPageInner({ params }: { params: Promise<{ id: string }> }) {
 
 export default function SubjectPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl space-y-4 p-8 text-sm text-slate-500">Загрузка…</div>}>
+    <Suspense fallback={<div className="mx-auto max-w-6xl space-y-4 p-8 text-sm text-[var(--muted)]">Загрузка…</div>}>
       <SubjectPageInner params={params} />
     </Suspense>
   );

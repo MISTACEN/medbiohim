@@ -26,9 +26,9 @@ export default function SubjectsPage() {
       {tools.length > 0 && <CatalogToolGrid tools={tools} />}
 
       {loading ? (
-        <div className="card p-6 text-sm text-[var(--muted)]">Загрузка предметов…</div>
+        <div className="cl-card p-6 text-sm text-[var(--muted)]">Загрузка предметов…</div>
       ) : needsAuth ? (
-        <div className="card space-y-3 p-6">
+        <div className="cl-card space-y-3 p-6">
           <p className="text-base font-semibold text-[var(--foreground)]">Каталог виден после входа</p>
           <p className="text-sm text-[var(--muted)]">
             Предметы, планы и тесты привязаны к вашей группе и курсу — поэтому список
@@ -40,7 +40,7 @@ export default function SubjectsPage() {
         </div>
       ) : filtered.length === 0 ? (
         note ? null : (
-          <div className="card p-6 text-sm text-[var(--muted)]">
+          <div className="cl-card p-6 text-sm text-[var(--muted)]">
             {q
               ? `Ничего не найдено по запросу «${q}».`
               : "Ничего не найдено: на этом курсе и семестре в учебном плане пока нет дисциплин."}

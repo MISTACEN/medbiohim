@@ -50,7 +50,7 @@ export default function TopicPage() {
       />
 
       {loading && (
-        <div className="card flex items-center gap-2 p-4 text-sm text-slate-500">
+        <div className="card flex items-center gap-2 p-4 text-sm text-[var(--muted)]">
           <Loader2 className="h-4 w-4 animate-spin" /> Загружаю лекцию и тесты…
         </div>
       )}
@@ -58,7 +58,7 @@ export default function TopicPage() {
       {error && <div className="card p-4 text-sm text-[var(--status-critical-fg)]">{error}</div>}
 
       {!loading && !lecture && !isControlWeek && (
-        <div className="card p-5 text-sm text-slate-500">
+        <div className="card p-5 text-sm text-[var(--muted)]">
           Лекции по этой теме пока нет.{" "}
           {/* Вкладка lessons есть только у физиологии; остальным — общий каталог лекций. */}
           <Link
@@ -74,7 +74,7 @@ export default function TopicPage() {
         <section className="card p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-lg font-bold">
-              <BookOpen className="h-5 w-5 text-indigo-600" /> Лекция
+              <BookOpen className="h-5 w-5 text-[var(--on-primary-soft)]" /> Лекция
             </h2>
             <Link href={`/lectures/${encodeURIComponent(lecture.id)}`} className="text-sm font-semibold text-[var(--primary)]">
               Отдельная страница →

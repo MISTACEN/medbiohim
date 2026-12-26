@@ -100,6 +100,32 @@ test("/library переведён на слой: .cl-card есть, сырой �
   );
 });
 
+test("/subjects переведён на слой: .cl-card есть, сырой палитры нет", () => {
+  const rawPalette = /(?:text|bg|border|from|to|via|ring)-(?:slate|indigo|red|emerald|rose|amber|gray)-\d/;
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== "__tests__" && entry.name !== "node_modules") walk(path);
+      } else if (/\.tsx$/.test(entry.name) && !entry.name.includes(".test.")) {
+        files.push(path);
+      }
+    }
+  };
+  walk(join(ROOT, "src/components/subjects"));
+  walk(join(ROOT, "src/app/subjects"));
+  assert.ok(files.length >= 40, `ожидалось ≥ 40 файлов /subjects, найдено ${files.length}`);
+  let withLayer = 0;
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    const hit = text.match(rawPalette);
+    assert.equal(hit, null, `сырая палитра в ${file}: ${hit?.[0]}`);
+    if (/(?:^|[\s"])cl-card(?:[\s"])/.test(text)) withLayer += 1;
+  }
+  assert.ok(withLayer >= 3, `на .cl-card переведено ${withLayer} файлов /subjects, ожидалось ≥ 3`);
+});
+
 test("DESIGN_SYSTEM.md знает слой .cl-* и производные токены", () => {
   for (const cls of CL_CLASSES) {
     assert.ok(doc.includes(`.${cls}`), `DESIGN_SYSTEM.md не описывает .${cls}`);

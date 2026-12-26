@@ -38,13 +38,13 @@ export default function AttestationPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl animate-pulse space-y-4">
-        <div className="h-4 w-32 rounded bg-slate-100" />
+        <div className="h-4 w-32 rounded bg-[var(--border)]/40" />
         <div className="h-52 rounded-[26px] border border-[var(--border)] bg-[var(--card)]" />
         <div className="grid gap-4 lg:grid-cols-[248px_minmax(0,1fr)]">
-          <div className="h-64 rounded-2xl bg-slate-100/70" />
+          <div className="h-64 rounded-2xl bg-[var(--border)]/30" />
           <div className="space-y-3">
-            <div className="h-28 rounded-2xl bg-slate-100/70" />
-            <div className="h-28 rounded-2xl bg-slate-100/70" />
+            <div className="h-28 rounded-2xl bg-[var(--border)]/30" />
+            <div className="h-28 rounded-2xl bg-[var(--border)]/30" />
           </div>
         </div>
       </div>
@@ -58,12 +58,12 @@ export default function AttestationPage() {
           <AlertCircle className="h-6 w-6" />
         </div>
         <h1 className="mt-4 font-serif text-2xl font-semibold">{error || "Аттестация недоступна"}</h1>
-        <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-slate-500">
+        <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-[var(--muted)]">
           <CalendarClock className="h-4 w-4" /> Материалы появятся, когда преподаватель опубликует их.
         </p>
         <Link
           href={`/subjects/${subject}`}
-          className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
+          className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--primary-solid-hover)]"
         >
           <ArrowLeft className="h-4 w-4" /> Вернуться к предмету
         </Link>

@@ -28,7 +28,7 @@ export function SubjectCard({ item, examWindows, openTutor }: {
         : "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]"
     : "";
   return (
-    <div className={`group flex flex-col rounded-2xl border p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${exRing || "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]/35"}`}>
+    <div className={`cl-card group flex flex-col p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${exRing || "hover:border-[var(--primary)]/35"}`}>
       <Link href={href} className="flex flex-1 gap-3">
         <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--on-primary-soft)]"><Icon className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
@@ -67,7 +67,7 @@ export function CatalogToolGrid({ tools }: { tools: Array<{ id: string; name: st
         {tools.map((t) => {
           const Icon = subjectIcon(t.icon);
           return (
-            <Link key={t.id} href={t.href} className="group rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-md">
+            <Link key={t.id} href={t.href} className="cl-card group p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[var(--primary)]/40 hover:shadow-md">
               <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-[var(--primary)]"><Icon className="h-5 w-5" /></div>
               <div className="font-semibold">{t.name}</div>
               <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">{t.blurb}</p>

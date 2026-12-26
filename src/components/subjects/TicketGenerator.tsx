@@ -194,7 +194,7 @@ export default function TicketGenerator({ slug, subjectName }: { slug: string; s
                           {reveal[qq.id] ? "Скрыть эталон" : "Показать эталон"}
                         </button>
                         {reveal[qq.id] && (
-                          <div className="mt-2 rounded-xl bg-white p-3 text-sm text-[var(--muted)]" style={{ background: "var(--card)", color: "var(--text)" }}>
+                          <div className="mt-2 rounded-xl bg-[var(--card)] p-3 text-sm text-[var(--muted)]" style={{ background: "var(--card)", color: "var(--text)" }}>
                             <ChemRichText text={String(qq.answer || "")} asHtml />
                           </div>
                         )}
