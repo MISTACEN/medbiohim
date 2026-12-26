@@ -6200,8 +6200,8 @@
       "title": "Мини-пак по Low/Info из REVIEW53: text.ts эвристика («both: user and key wrong», «ключ неверен»); chat.ts только-assistant → 400; BYOM anthropic images_dropped или передача фото; фронт images_dropped; media.ts/notes.ts 402-текст нейтральный; /ai/providers reason (решение: маска/админ); ai-chat.js:595 → STUDENT_PROVIDER_UNAVAILABLE_MESSAGE; 400 vs 422",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "BACKLOG",
-      "owner": "—",
+      "status": "IN_PROGRESS",
+      "owner": "дети wave56-B (додекабрябезлимит2) и wave56-C (додекабрябезлимит), deleg_a7d44105",
       "files": [
         "workers/api/src/routes/ai/helpers/text.ts",
         "workers/api/src/routes/ai/chat.ts",
@@ -6215,15 +6215,15 @@
       "checks": [],
       "source": "wave55 REVIEW53 (wave55/review53-report.md)",
       "attempts": 0,
-      "notes": "8 пунктов Low/Info из отчёта ревизии; src/routes/ai/providers.ts reason — нужно решение владельца (админ/маска)."
+      "notes": "8 пунктов Low/Info из отчёта ревизии; src/routes/ai/providers.ts reason — нужно решение владельца (админ/маска). || В работе (wave56): B — text.ts parseAnswerCheck + chat.ts только-assistant→400; C — media.ts/notes.ts нейтральный 402-текст + ai-chat.js:595 STUDENT_… + тесты."
     },
     {
       "id": "W55-REVIEW54-LOW",
       "title": "Мини-пак Low/Info из REVIEW54: generated_at ✓/lock ✓ сделаны; остальное: admin/signOut без authFetch-таймаута (Telegram-вход/выход до 45 с при GoTrue 522); /recover не логирует ошибку; isPast потерял opacity-75 (TodaySummary); .cl-* не в стеклянных темах (HomeLauncherWidgets/globals.css); sr-only h1 в compact → 2 h1 на /tests?view=questions; authFetch-8с на anon-PostgREST (external-platforms/caption-points/trainers-image) — комментарий/отдельный клиент; тест waitUntil ✓ (executionCtx) + lock ✓; дубль isAuthUpstreamFailure (тест совпадения есть)",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "BACKLOG",
-      "owner": "—",
+      "status": "IN_PROGRESS",
+      "owner": "ребёнок wave56-A (додекабрябезлимит), deleg_a7d44105",
       "files": [
         "workers/api/src/routes/auth/shared.ts",
         "workers/api/src/lib/supabase.ts",
@@ -6237,33 +6237,36 @@
       "checks": [],
       "source": "wave55 REVIEW54 (wave55/review54-report.md)",
       "attempts": 0,
-      "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах."
+      "notes": "8 low/info пунктов; приоритет: admin/signOut таймаут и .cl-* в стеклянных темах. || В работе (wave56-A): TodaySummary isPast→opacity-75; .cl-* в стеклянных темах globals.css; PracticeView compact без sr-only h1. Остальные пункты (admin/signOut таймаут, /recover log, anon-PostgREST, дубль isAuthUpstreamFailure/тест) — позже."
     },
     {
       "id": "QA55-CHEMISTRY-RECHECK",
       "title": "Перепроверить /subjects/chemistry под сессией: QA-live2 (06:05–06:45 UTC) видел 200 «Страница не найдена», хотя 54280ca7 добавил алиас chemistry в API (slugVariants) и canonicalSubjectSlug. Если всё ещё not found — найти, почему getSubject(routeId) не использует алиас (subject-loaders.ts:85-98)",
       "kind": "bugfix",
       "priority": "P3",
-      "status": "READY",
-      "owner": "—",
+      "status": "DONE",
+      "owner": "координатор (browser + vault)",
       "files": [
         "src/components/subjects/subject-loaders.ts",
         "workers/api/src/routes/subjects.ts",
         "src/lib/subjectSlug.ts"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "браузер (managed) + сессия на Vercel: GET /api/v1/subjects/chemistry → 200, id 67f64120…, name «Органическая и физическая химия»",
+        "/subjects/chemistry → h1 «Органическая и физическая химия», notFound=false, 2478 симв. — алиас работает"
+      ],
       "source": "wave55 QA-LIVE2 26.12",
       "attempts": 0,
-      "notes": "Проверять после деплоя API deefc8cb/54280ca7 (06:31 UTC). API alias: chemistry→chemistry_organic_physical."
+      "notes": "Проверять после деплоя API deefc8cb/54280ca7 (06:31 UTC). API alias: chemistry→chemistry_organic_physical. || ПЕРЕПРОВЕРЕНО 26.12 ~17:05 RTZ: QA-live2 видел not found до деплоя API 54280ca7 — сейчас всё работает, задача закрыта."
     },
     {
       "id": "QA55-PAGES-COLD",
       "title": "Холодный старт страниц: /subjects/physiology cold V 12.4 с (warm 3.8 с), L 8 с; /progress V 8.5 с / L 8 с; content-changelog L 0.8–1.3 с",
       "kind": "investigate",
       "priority": "P2",
-      "status": "BACKLOG",
-      "owner": "—",
+      "status": "IN_PROGRESS",
+      "owner": "ребёнок wave56-D (додекабрябезлимит2), deleg_a7d44105",
       "files": [
         "src/components/subjects/subject-loaders.ts",
         "src/app/tests/08-readiness.ts",
@@ -6273,7 +6276,7 @@
       "checks": [],
       "source": "wave55 QA-LIVE2 26.12",
       "attempts": 0,
-      "notes": "Замеры QA-live2 §4; warm-путь приемлем; искать cold-start (воркер/БД/SSR) и прогрев."
+      "notes": "Замеры QA-live2 §4; warm-путь приемлем; искать cold-start (воркер/БД/SSR) и прогрев. || В работе (wave56-D, read-only разбор): водопады/раунды/кэш для /subjects/physiology (cold 12.4 с) и /progress (8.5 с); отчёт cold-pages-report.md → потом правки."
     },
     {
       "id": "QA55-LAYERO-SYNC",
