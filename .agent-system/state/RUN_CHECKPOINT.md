@@ -98,6 +98,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 **Первичный зондаж прод-БД (26.12, read-only):** SEC-002 — `questions` anon+authenticated ALL (26 колонок SELECT), `exam_questions` authenticated ALL (20); SEC-005 — у views reloptions пусто/security_barrier, security_invoker нет; SEC-006 — у 5 функций proconfig NULL; SEC-007 — у 12+ таблиц по 4–5 PERMISSIVE политик.
 **Очередь:** DONE 398, BLOCKED 13, IN_PROGRESS 6 (+5 MEDOS-SEC-002/005/006/007/009 — kind security, contour medos; У-614).
 
+### MEDOS-SEC-009 закрыт (27.12 ~00:15 RTZ) — strict=1 в проде + фикс «Тестов» в меню
+- **Аудит D (`sec009-report.md`)**: fail-open в `module-access.ts` — `MISSING_TABLE`→`allowed={"*"}` (:70-73,:178-186), нет service-ключа (:165-170), `moduleGate` catch→`next()` (:348-354), `teacherBlock` catch→`next()` (:388-393); клиент `useModuleAccess.ts:26-33,51` при ошибке показывает всё. strict=1 (`isModuleGateStrict`, только "1") → `!access.resolved`/catch → 503 `MODULE_GATE_UNAVAILABLE`. Registry `app_modules`: **15/15 active+open**, overrides 0, битых 0; 33/33 strict/access/parallel/cache/route-guards. Прод `/access/my-modules` при auth = 200 → service-role настроен.
+- **Баг меню**: пункт «Тесты» `/tests` имел `moduleKey:"tests"` (нет в app_modules) → скрыт у студентов, хотя маршрут `gatedModule("subjects")`. `f2c78812`: `navigation-manifest.ts:58` → `moduleKey:"subjects"`; в `test/nav-integrity.test.mjs` регресс-тест «каждый moduleKey ⊆ seed app_modules (`20261106100000_module_access.sql`)». nav-integrity 3/3; tsc 0; fitness 6/6.
+- **`ffff78d4`**: `MODULE_GATE_STRICT = "1"` в `workers/api/wrangler.toml` `[vars]` и `[env.production].vars` (CI деплоит без `--env`, поэтому top-level обязателен) + комментарий-обоснование и откат. Push `84ecd853..ffff78d4` → **Deploy API success**, smoke success.
+- **Прод-проверка при strict=1 (Vercel, Admin):** `/auth/me` 200, `/access/my-modules` 200, `/subjects/chemistry` 200, `/tests?view=questions&subject=chemistry` 200 (113 832 б), `/progress/summary` 200, `/ai/providers` 200; гость `/subjects/chemistry` и `/tests` → 401 (не 503); страница `/tests` → 200. CI `ffff78d4`: Package ✓, Deploy API ✓, smoke ✓, code checks/Deploy Frontend in_progress.
+- **Очередь:** DONE 399, BLOCKED 13, IN_PROGRESS 5 (MEDOS-SEC-002/005/006/007 + У-614 — отчёты A/B/C/E ещё в работе).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

@@ -6568,14 +6568,23 @@
       "title": "MEDOS P0 SEC-009: fail-open в module access / готовность MODULE_GATE_STRICT=1",
       "kind": "security",
       "priority": "P1",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "координатор",
-      "files": [],
+      "files": [
+        "workers/api/wrangler.toml",
+        "src/lib/navigation-manifest.ts",
+        "test/nav-integrity.test.mjs"
+      ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "прогон strict/access/parallel/cache/route-guards: 33/33 (workers/api)",
+        "root tsc 0; worker tsc 0; nav-integrity 3/3; architecture-fitness 6/6",
+        "прод до включения: /access/my-modules 200 при auth (service-role клиент настроен); registry app_modules 15/15 active+open, overrides 0, битых 0",
+        "после Deploy API ffff78d4 (success): Admin — /auth/me 200, /access/my-modules 200, /subjects/chemistry 200, /tests?view=questions&subject=chemistry 200 (113832 б), /progress/summary 200, /ai/providers 200; гость — 401 (не 503); страница /tests 200; CI smoke success"
+      ],
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
       "attempts": 0,
-      "notes": "wave63-D: fail-open пути, registry app_modules в прод-БД, env/CI, strict-тесты; вердикт и шаги включения",
+      "notes": "wave63-D: fail-open пути, registry app_modules в прод-БД, env/CI, strict-тесты; вердикт и шаги включения || 27.12 00:1x RTZ wave63-D: отчёт sec009-report.md (fail-open пути в module-access.ts: MISSING_TABLE→allowed={\"*\"}, нет service-ключа, catch moduleGate/teacherBlock→next(), клиент useModuleAccess показывает всё). Registry 15 open, тесты 33/33. Исправлено: (1) «Тесты» (/tests) висели на moduleKey \"tests\" (нет в registry) → скрыты у студентов; f2c78812: moduleKey → \"subjects\" (как gatedModule на маршруте) + регресс-тест nav-integrity (moduleKey манифеста ⊆ seed app_modules); (2) ffff78d4: MODULE_GATE_STRICT=\"1\" в workers/api/wrangler.toml [vars] и [env.production].vars → fail-closed 503 MODULE_GATE_UNAVAILABLE вместо fail-open. Прод проверен под Admin и гостем; откат — убрать строку и задеплоить.",
       "contour": "medos"
     }
   ]
