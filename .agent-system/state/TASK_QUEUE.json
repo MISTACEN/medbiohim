@@ -6373,16 +6373,19 @@
       "title": "/tests/readiness: кэш topics (общий) + агрегат test_preparation_results/questions!inner limit(20000) в SQL-функцию или ограничение периода",
       "kind": "perf",
       "priority": "P2",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "ребёнок wave59-K (додекабрябезлимит, deleg_13a07c38)",
       "files": [
         "workers/api/src/routes/tests/08-readiness.ts"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "cache.ts: tests:readiness-topics {600/3600}; 08-readiness.ts: topics через cachedValue в Promise.all, ошибка DB не кэшируется; тест readiness-topics-cache (повторный GET не читает topics, другой user — общий кэш, ошибка не кэшируется)",
+        "readiness-topics-cache + readiness-parallel + cache + plan-subject-cache 25/25; architecture-fitness 6/6; tsc 0"
+      ],
       "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
       "attempts": 0,
-      "notes": ""
+      "notes": "dabc5ddd (волна 59-K, додекабрябезлимит)"
     },
     {
       "id": "W58-PROXY-STREAM",
