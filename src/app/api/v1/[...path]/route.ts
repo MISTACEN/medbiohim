@@ -147,33 +147,54 @@ async function proxy(req: NextRequest, pathParts: string[]) {
     return withTransportDiagnostics(req, failed, source);
   }
 
-  let buf = await upstream.arrayBuffer();
   const contentType = upstream.headers.get("content-type") || "";
-  if (sub.startsWith("trainings") && contentType.includes("json")) {
-    try {
-      const payload = JSON.parse(new TextDecoder().decode(buf));
-      const safePayload = protectTrainingPayload(payload, req.method.toUpperCase(), sub);
-      buf = new TextEncoder().encode(JSON.stringify(safePayload)).buffer as ArrayBuffer;
-    } catch {
-      // Preserve non-JSON responses unchanged.
+  const repackTrainings = sub.startsWith("trainings") && contentType.includes("json");
+  // W58-PROXY-STREAM: обычные ответы отдаём потоком upstream.body — тело не
+  // копируется целиком в память. Буферизация (arrayBuffer) остаётся только для
+  // перепаковки trainings-JSON, где нужно вырезать ответы из снимка.
+  let out: NextResponse;
+  const upstreamBody = upstream.body;
+  if (repackTrainings || !upstreamBody) {
+    let buf = await upstream.arrayBuffer();
+    if (repackTrainings) {
+      try {
+        const payload = JSON.parse(new TextDecoder().decode(buf));
+        const safePayload = protectTrainingPayload(payload, req.method.toUpperCase(), sub);
+        buf = new TextEncoder().encode(JSON.stringify(safePayload)).buffer as ArrayBuffer;
+      } catch {
+        // Preserve non-JSON responses unchanged.
+      }
     }
+    out = new NextResponse(buf, { status: upstream.status, statusText: upstream.statusText });
+  } else {
+    // Поток: content-length/content-encoding/transfer-encoding не копируются —
+    // fetch уже декомпрессировал тело, а Next сам выставит нужные заголовки.
+    out = new NextResponse(upstreamBody, { status: upstream.status, statusText: upstream.statusText });
   }
-
-  const out = new NextResponse(buf, { status: upstream.status, statusText: upstream.statusText });
   // Диагностика каталога воркера: время сборки снимка и его источник видны
   // снаружи через прокси (QA 25.12 фиксировала их отсутствие на публичных хостах).
   for (const h of ["content-type", "location", "content-disposition", "etag", "last-modified", "x-request-id", "x-mbh-catalog-ms", "x-mbh-catalog-source"]) {
     const value = upstream.headers.get(h);
     if (value) out.headers.set(h, value);
   }
-  // Ответы API персональные (сессия, ДЗ, тесты, админ-данные), поэтому общий
-  // кеш запрещён: без явного заголовка Vercel отдавал public, max-age=0,
-  // и 401/личные данные могли переиспользоваться промежуточными кешами.
   // REL-001: если upstream не вернул x-request-id, клиент всё равно получает
   // тот же id, что ушёл в Worker — по нему можно связать ответ и логи.
   out.headers.set("x-request-id", out.headers.get("x-request-id") || rid);
-  out.headers.set("cache-control", "private, no-store");
-  out.headers.set("vary", "Authorization, Cookie");
+  // W58: публичный content-changelog (только GET) отдаёт в воркере собственную
+  // политику кэша (public, max-age=60, s-maxage=300) — пробрасываем её как есть.
+  // Все остальные ответы персональные (сессия, ДЗ, тесты, админ-данные), поэтому
+  // общий кеш запрещён: без явного заголовка Vercel отдавал public, max-age=0,
+  // и 401/личные данные могли переиспользоваться промежуточными кешами.
+  const pathname = sub.split("?")[0];
+  const isPublicChangelog = req.method.toUpperCase() === "GET"
+    && (pathname === "content-changelog" || pathname.startsWith("content-changelog/"));
+  const upstreamCacheControl = isPublicChangelog ? upstream.headers.get("cache-control") : null;
+  if (upstreamCacheControl) {
+    out.headers.set("cache-control", upstreamCacheControl);
+  } else {
+    out.headers.set("cache-control", "private, no-store");
+    out.headers.set("vary", "Authorization, Cookie");
+  }
   out.headers.set("x-medbiohim-proxy", "cloudflare-only");
   return withTransportDiagnostics(req, out, source);
 }
