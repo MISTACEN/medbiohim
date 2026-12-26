@@ -161,8 +161,10 @@ auth.post("/logout", async (c) => {
     return c.json(ok({ logged_out: true }, rid));
   }
   try {
-    const client = createUserClient(c.env, verified.accessToken);
-    // REVIEW54: user-клиент без authFetch — signOut не должен висеть до обрыва прокси.
+    // REVIEW54 Low: signOut идёт через клиент с authFetch (8 с), чтобы запрос к
+    // GoTrue реально обрывался, а не висел до ~45 с при сбое апстрима.
+    // withAuthDeadline оставлен как страховка для не-сетевых зависаний.
+    const client = createUserClient(c.env, verified.accessToken, { authFetch: true });
     await withAuthDeadline(client.auth.signOut());
   } catch {
     // best-effort

@@ -2,6 +2,7 @@ import { ok, fail, requestId } from "../../lib/response";
 import { isPwnedPassword } from "../../lib/password-guard";
 import { readAccount } from "./shared";
 import { fetchWithTimeout } from "../../lib/fetch-with-timeout";
+import { authFetch } from "../../lib/supabase";
 
 export async function updateProfile(c: any) {
   const rid = requestId();
@@ -165,14 +166,15 @@ export async function changePassword(c: any) {
     let sessionsRevoked = false;
     if (c.env.SUPABASE_SERVICE_ROLE_KEY && user?.id) {
       try {
-        const revoke = await fetchWithTimeout(new URL(`/auth/v1/admin/users/${encodeURIComponent(String(user.id))}/logout`, c.env.SUPABASE_URL), {
+        // REVIEW54 Low: admin signOut через authFetch — жёсткий таймаут 8 с,
+        // а не ожидание обрыва прокси при сбое GoTrue.
+        const revoke = await authFetch(new URL(`/auth/v1/admin/users/${encodeURIComponent(String(user.id))}/logout`, c.env.SUPABASE_URL), {
           method: "POST",
           headers: {
             apikey: c.env.SUPABASE_SERVICE_ROLE_KEY,
             Authorization: `Bearer ${c.env.SUPABASE_SERVICE_ROLE_KEY}`,
             "Content-Type": "application/json",
           },
-          signal: AbortSignal.timeout(10000),
         });
         sessionsRevoked = revoke.ok;
         if (!revoke.ok) console.warn("[settings:password] сессии не отозваны", { status: revoke.status, requestId: rid });

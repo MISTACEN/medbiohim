@@ -38,7 +38,14 @@ export function authFetch(
   return fetchWithTimeout(input, { ...init, timeoutMs });
 }
 
-export function createUserClient(env: Env, accessToken: string): SupabaseClient {
+export function createUserClient(
+  env: Env,
+  accessToken: string,
+  // Обычные data-запросы этим клиентом не должны получать 8-с authFetch
+  // (тяжёлые чтения дольше). Опция — только для одиночных GoTrue-вызовов
+  // вроде signOut, где нужен реальный обрыв запроса, а не только гонка.
+  options: { authFetch?: boolean } = {},
+): SupabaseClient {
   const url = requireEnv(env, "SUPABASE_URL");
   const anon = requireEnv(env, "SUPABASE_ANON_KEY");
   if (!isHttpsUrl(url)) {
@@ -49,6 +56,7 @@ export function createUserClient(env: Env, accessToken: string): SupabaseClient 
       headers: {
         Authorization: `Bearer ${accessToken}`,
       },
+      ...(options.authFetch ? { fetch: authFetch } : {}),
     },
     auth: {
       persistSession: false,

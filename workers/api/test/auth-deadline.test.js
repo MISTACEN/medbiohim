@@ -31,6 +31,14 @@ test("REVIEW54: mint (service) и logout (user) оборачивают GoTrue-в
   assert.match(shared, /withAuthDeadline\(service\.auth\.admin\.generateLink\(/);
   const session = await source("../src/routes/auth/01-session.ts");
   assert.match(session, /withAuthDeadline\(client\.auth\.signOut\(\)\)/);
+  // Таймаут именно в fetch (authFetch), а не только гонка промиса: запрос к
+  // GoTrue обрывается за 8 с, а не висит до обрыва прокси (~45 с).
+  assert.match(session, /createUserClient\(c\.env, verified\.accessToken, \{ authFetch: true \}\)/);
+  const supabaseLib = await source("../src/lib/supabase.ts");
+  assert.match(supabaseLib, /options: \{ authFetch\?: boolean \} = \{\}/);
+  assert.match(supabaseLib, /\.\.\.\(options\.authFetch \? \{ fetch: authFetch \} : \{\}\)/);
+  const profile = await source("../src/routes/settings/profile.ts");
+  assert.match(profile, /authFetch\(new URL\(`\/auth\/v1\/admin\/users\/\$\{encodeURIComponent\(String\(user\.id\)\)\}\/logout`/, "admin signOut тоже с authFetch-таймаутом");
   const deletion = await source("../src/jobs/account-deletion.ts");
   assert.match(deletion, /withAuthDeadline\(supabase\.auth\.admin\.deleteUser\(userId\)\)/);
   const helper = await source("../src/lib/auth-deadline.ts");
