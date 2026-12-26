@@ -42,9 +42,6 @@ for (const required of [
   "tsconfig.json",
   "next.config.ts",
   "src/app/api/v1/[...path]/route.ts",
-  "backend",
-  "backend/tests/TrainingPayloadSanitizerTest.php",
-  "backend/tests/SupabaseAuthRoleTest.php",
   ".env.example"
 ]) {
   if (existsSync(join(root, required))) pass("required: " + required);
@@ -76,9 +73,8 @@ if (!eslintConfigPath) {
 }
 
 const sourceFiles = await walk(join(root, "src"));
-const backendFiles = await walk(join(root, "backend"));
-const codeFiles = [...sourceFiles, ...backendFiles].filter((x) =>
-  [".ts", ".tsx", ".js", ".jsx", ".php"].includes(extname(x))
+const codeFiles = sourceFiles.filter((x) =>
+  [".ts", ".tsx", ".js", ".jsx"].includes(extname(x))
 );
 
 const escaped = [];
@@ -163,55 +159,6 @@ for (const source of apiModuleSources) apiClient += "\n" + source;
   }
 }
 
-const contentIntegrationPath = join(root, "backend/config/routes/content_integration.php");
-if (existsSync(contentIntegrationPath)) {
-  const contentRoutes = await readFile(contentIntegrationPath, "utf8");
-  if (contentRoutes.includes("subjectSlug === 'histology'") &&
-      contentRoutes.includes("is_histology_source") &&
-      contentRoutes.includes("$filterMaterialsForUser") &&
-      contentRoutes.split("use ($filterMaterialsForUser)").length - 1 === 2) {
-    pass("materials lists/details and content source downloads enforce MBH scope");
-  } else {
-    fail("materials/content-source MBH access checks are incomplete");
-  }
-}
-
-const fileRoutesPath = join(root, "backend/config/routes/files.php");
-const fileRepositoryPath = join(root, "backend/src/Repositories/FileRepository.php");
-if (existsSync(fileRoutesPath) && existsSync(fileRepositoryPath)) {
-  const fileRoutes = await readFile(fileRoutesPath, "utf8");
-  const fileRepository = await readFile(fileRepositoryPath, "utf8");
-  if (fileRoutes.includes("$requiredSpecialtyForFile") && fileRepository.includes("is_histology_material")) {
-    pass("file download metadata carries histology access scope");
-  } else {
-    fail("file downloads may miss histology access scope when specialty_slug is empty");
-  }
-}
-
-const subjectAccessPath = join(root, "backend/src/Services/SpecialtyAccess.php");
-const academicContextPath = join(root, "backend/src/Services/AcademicContextResolver.php");
-const domainRoutesPath = join(root, "backend/config/routes/domain.php");
-const subjectRepositoryPath = join(root, "backend/src/Repositories/SubjectRepository.php");
-const supabaseRestPath = join(root, "backend/src/Services/SupabaseRest.php");
-if ([subjectAccessPath, academicContextPath, domainRoutesPath, subjectRepositoryPath, supabaseRestPath].every(existsSync)) {
-  const subjectAccess = await readFile(subjectAccessPath, "utf8");
-  const academicContext = await readFile(academicContextPath, "utf8");
-  const domainRoutes = await readFile(domainRoutesPath, "utf8");
-  const subjectRepository = await readFile(subjectRepositoryPath, "utf8");
-  const supabaseRest = await readFile(supabaseRestPath, "utf8");
-  if (subjectAccess.includes("subjectSlug === 'histology'") &&
-      subjectAccess.includes("is_active = true") &&
-      (academicContext.match(/COALESCE\(subjects\.slug, ''\) <> 'histology'/g) || []).length >= 2 &&
-      domainRoutes.includes("$filterSubjects") &&
-      domainRoutes.includes("canAccessSubject($req->user->id, $subjectId)") &&
-      subjectRepository.includes("WHERE is_active = true") &&
-      supabaseRest.includes("select=id,slug,name,specialty_slug,course_number")) {
-    pass("histology subject, gradebook and academic-context access is MBH-scoped");
-  } else {
-    fail("subject list/fallback, gradebook or academic-context MBH guard is incomplete");
-  }
-}
-
 const appFiles = await walk(join(root, "src/app"));
 const compatHits = [];
 for (const file of appFiles.filter((x) => [".ts", ".tsx", ".js", ".jsx"].includes(extname(x)))) {
@@ -228,21 +175,6 @@ if (existsSync(viewerPath)) {
     pass("media viewer is portaled to document.body");
   } else {
     fail("media viewer is not using a body portal; mobile/embedded stacking contexts may constrain the viewport");
-  }
-}
-
-const materialViewerPath = join(root, "backend/config/routes/material_viewer.php");
-if (existsSync(materialViewerPath)) {
-  const text = await readFile(materialViewerPath, "utf8");
-  if (text.includes("public.files") && text.includes("presignedDownloadUrl")) {
-    pass("materials viewer supports canonical uploaded files/B2");
-  } else {
-    fail("materials viewer does not support canonical uploaded files/B2");
-  }
-  if (text.includes("subjectSlug === 'histology'") && text.includes("$requiredSpecialty")) {
-    pass("histology materials are gated by MBH membership even if specialty_slug is empty");
-  } else {
-    fail("histology material routes may not enforce MBH membership consistently");
   }
 }
 
@@ -301,28 +233,6 @@ if (existsSync(proxyPathForHeaders)) {
   }
 }
 
-const malformedImports = [];
-for (const file of backendFiles.filter((x) => extname(x) === ".php")) {
-  const text = await readFile(file, "utf8");
-  if (/use Medbiohim(?:Http|Database|Services|Middleware|Repositories|Support|Auth)(?!\\)/.test(text)) malformedImports.push(relative(root, file));
-}
-if (malformedImports.length) fail("malformed Medbiohim namespace imports: " + malformedImports.join(", "));
-else pass("backend namespace imports look valid");
-
-// PHP resolves unqualified class names from a namespace and then falls back to
-// the global namespace. Treating built-in exception names as unresolved here
-// produced false positives for valid PHP code.
-pass("PHP built-in exception classes may use namespace fallback");
-
-const exposedDebugRoutes = [];
-const platformPath = join(root, "backend/config/routes/platform.php");
-if (existsSync(platformPath)) {
-  const text = await readFile(platformPath, "utf8");
-  if (text.includes("/api/v1/debug/ping") || text.includes("/api/v1/debug/dashboard-probe")) exposedDebugRoutes.push("backend/config/routes/platform.php");
-}
-if (exposedDebugRoutes.length) fail("production debug endpoints remain: " + exposedDebugRoutes.join(", "));
-else pass("no unauthenticated production debug routes");
-
 const cloudflareWorkerRoot = join(root, "integrations/cloudflare-api");
 const cloudflareWorkerEntry = join(cloudflareWorkerRoot, "src/index.js");
 if (existsSync(cloudflareWorkerEntry)) {
@@ -357,26 +267,6 @@ if (existsSync(cloudflareWorkerEntry)) {
   fail("Cloudflare Worker entry module is missing");
 }
 
-const routeFiles = (await walk(join(root, "backend/config/routes"))).filter((p) => extname(p) === ".php");
-const routeRegistry = new Map();
-let duplicateRouteFound = false;
-const routePattern = /\$[A-Za-z_]\w*->(get|post|put|patch|delete)\(\s*(['"])([^'"]+)\2/g;
-for (const file of routeFiles) {
-  const source = await readFile(file, "utf8");
-  for (const match of source.matchAll(routePattern)) {
-    const key = match[1].toUpperCase() + " " + match[3];
-    const previous = routeRegistry.get(key);
-    if (previous) {
-      fail("duplicate route " + key + " in " + relative(root, previous) + " and " + relative(root, file));
-      duplicateRouteFound = true;
-    } else {
-      routeRegistry.set(key, file);
-    }
-  }
-}
-if (!duplicateRouteFound) pass("no duplicate PHP HTTP route registrations (" + routeRegistry.size + " routes)");
-
-
 const homeworkPage = join(root, "src/app/homework/page.tsx");
 if (existsSync(homeworkPage)) {
   const text = await readFile(homeworkPage, "utf8");
@@ -390,7 +280,6 @@ const retiredPaths = [
   "src/lib/mock-data.ts",
   "src/components/ui/Sparkline.tsx",
   "src/lib/chemistry/fixtures.ts",
-  "backend/src/Services/QuestionBank.php",
 ];
 for (const retired of retiredPaths) {
   if (existsSync(join(root, retired))) fail("retired artifact remains: " + retired);
@@ -403,92 +292,9 @@ if (existsSync(join(root, "api/index.php"))) {
   pass("no legacy root api/index.php");
 }
 
-const authPath = join(root, "backend/src/Services/SupabaseAuth.php");
-const requireRolePath = join(root, "backend/src/Middleware/RequireRole.php");
-const requestPath = join(root, "backend/src/Http/Request.php");
-const bootstrapPath = join(root, "backend/src/Bootstrap.php");
-if ([authPath, requireRolePath, requestPath, bootstrapPath].every(existsSync)) {
-  const auth = await readFile(authPath, "utf8");
-  const requireRole = await readFile(requireRolePath, "utf8");
-  const request = await readFile(requestPath, "utf8");
-  const bootstrap = await readFile(bootstrapPath, "utf8");
-  if (auth.includes("trustedRoleFromUserPayload") &&
-      !auth.includes("$j['user_metadata']['role']") &&
-      !auth.includes("$meta['role'] ?? null")) {
-    pass("Supabase user-editable metadata cannot grant backend roles");
-  } else {
-    fail("auth role extraction trusts user-editable metadata");
-  }
-  if (requireRole.includes("roleCodesForUser") &&
-      !requireRole.includes("$jwtRole !== null && in_array")) {
-    pass("privileged role checks use canonical database roles");
-  } else {
-    fail("privileged role checks may trust stale token claims");
-  }
-  if (!request.includes("$this->query['access_token']")) {
-    pass("bearer access tokens are not accepted from query strings");
-  } else {
-    fail("bearer access tokens are accepted from query strings");
-  }
-  if (bootstrap.includes("$msg = 'Внутренняя ошибка сервера'") &&
-      !bootstrap.includes("$e::class . ': ' . $e->getMessage()")) {
-    pass("uncaught exceptions are logged server-side and hidden from clients");
-  } else {
-    fail("uncaught exceptions may expose internal details to clients");
-  }
-}
-
-const contentRoutesPath = join(root, "backend/config/routes/content_integration.php");
-if ([contentRoutesPath, materialViewerPath].every(existsSync)) {
-  const contentRoutes = await readFile(contentRoutesPath, "utf8");
-  const materialViewer = await readFile(materialViewerPath, "utf8");
-  if (!contentRoutes.includes("Response::error('CONTENT_ERROR', $e->getMessage()") &&
-      !materialViewer.includes("Response::error('CONTENT_ERROR', $e->getMessage()")) {
-    pass("content/material failures do not leak raw database errors");
-  } else {
-    fail("content/material failures expose raw exception messages");
-  }
-}
-
 console.log("\nProduction compilation:");
 run(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "typecheck"], "TypeScript");
 run(process.platform === "win32" ? "npm.cmd" : "npm", ["run", "build"], "Next.js production build", { CIRCLE_NODE_TOTAL: process.env.CIRCLE_NODE_TOTAL || "2" });
-
-const php = spawnSync("php", ["-v"], {
-  cwd: root,
-  stdio: "ignore",
-  shell: process.platform === "win32"
-});
-
-if (php.status === 0) {
-  let phpOk = true;
-  const phpFiles = backendFiles.filter((x) => extname(x) === ".php");
-  for (const file of phpFiles) {
-    const r = spawnSync("php", ["-l", file], {
-      cwd: root,
-      stdio: "pipe",
-      shell: process.platform === "win32",
-      encoding: "utf8"
-    });
-    if (r.status !== 0) {
-      phpOk = false;
-      fail("PHP syntax: " + relative(root, file) + "\n" + (r.stdout || "") + (r.stderr || ""));
-    }
-  }
-  if (phpOk) pass("PHP syntax (" + phpFiles.length + " files)");
-  if (existsSync(join(root, "backend/tests/TrainingPayloadSanitizerTest.php"))) {
-    run("php", ["backend/tests/TrainingPayloadSanitizerTest.php"], "TrainingPayloadSanitizer regression tests");
-  } else {
-    fail("missing TrainingPayloadSanitizer regression test");
-  }
-  if (existsSync(join(root, "backend/tests/SupabaseAuthRoleTest.php"))) {
-    run("php", ["backend/tests/SupabaseAuthRoleTest.php"], "Supabase trusted-role regression tests");
-  } else {
-    fail("missing Supabase trusted-role regression test");
-  }
-} else {
-  warn("PHP CLI is not installed locally; backend syntax check must run in CI/SpaceWeb");
-}
 
 console.log("\n==========================");
 console.log("FAIL: " + failures + "  WARN: " + warnings);

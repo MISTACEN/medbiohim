@@ -7,7 +7,6 @@ on:
       - "integrations/browser-extension/**"
       - "integrations/telegram-bot/**"
       - "integrations/telegram-bot-cloudflare/**"
-      - "integrations/cloudflare-api/**"
       - "tools/import_histology_media.py"
       - "tools/test_import_histology_media.py"
       - "docs/histology-mbh-import-plan.md"
@@ -18,7 +17,6 @@ on:
       - "integrations/browser-extension/**"
       - "integrations/telegram-bot/**"
       - "integrations/telegram-bot-cloudflare/**"
-      - "integrations/cloudflare-api/**"
       - "tools/import_histology_media.py"
       - "tools/test_import_histology_media.py"
       - "docs/histology-mbh-import-plan.md"
@@ -42,9 +40,6 @@ jobs:
         run: npm test
       - name: Test Cloudflare Workers Telegram webhook
         working-directory: integrations/telegram-bot-cloudflare
-        run: npm test
-      - name: Test Cloudflare API migration scaffold
-        working-directory: integrations/cloudflare-api
         run: npm test
       - name: Test histology media archive importer
         run: python -m unittest tools/test_import_histology_media.py

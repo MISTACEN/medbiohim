@@ -37,14 +37,11 @@ test("§SA5 реальные настройки не пострадали", () =
 
 test("§SA5 сервер по-прежнему принимает старые ключи ради совместимости", () => {
   // Worker хранит preferences как JSONB-блоб и ничего не отбрасывает, поэтому
-  // старые ключи не ломают сохранение. PHP-слой (легаси) держит их в allowlist —
-  // фиксируем, чтобы их не «почистили» и не сломали совместимость.
-  const legacy = read("../backend/src/Services/AccountSettingsService.php");
-  for (const key of ["notify_homework", "notify_lectures", "notify_email", "media_prefer_ru"]) {
-    assert.match(legacy, new RegExp(key), `легаси-allowlist сохраняет ${key}`);
-  }
-  const cloudflare = read("../integrations/cloudflare-api/src/settings.js");
-  assert.match(cloudflare, /notify_homework: true/);
+  // старые ключи не ломают сохранение. Фиксируем, что канонический API
+  // сохраняет объект preferences целиком, без allowlist-фильтра.
+  const worker = read("../workers/api/src/routes/settings/shared.ts");
+  assert.match(worker, /\.upsert\(\{ user_id: user\.id, preferences, updated_at:/, "воркер сохраняет preferences целиком");
+  assert.doesNotMatch(worker, /notify_homework|notify_lectures|notify_email|media_prefer_ru/, "ключи не режутся allowlist-ом");
 });
 
 // Страница настроек разнесена по карточкам, вынесенным из неё же: проверяем
