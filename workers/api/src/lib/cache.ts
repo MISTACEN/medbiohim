@@ -61,6 +61,10 @@ export const CACHE_POLICIES = {
   // subjects_read_all одинакова для всех authenticated, пользовательских
   // фильтров нет. Свежесть 5 минут, устаревшее — час с фоновым обновлением.
   "subjects:item": { ttlSeconds: 300, staleSeconds: 3600 },
+  // Общий список тем для /tests/readiness: не зависит от пользователя и
+  // меняется редко, а каждый запрос без кэша читал до 2000 строк topics.
+  // Свежесть 10 минут, устаревшее отдаём сразу и обновляем фоном час.
+  "tests:readiness-topics": { ttlSeconds: 600, staleSeconds: 3600 },
 } as const satisfies Record<string, CachePolicy>;
 
 export type CachePolicyName = keyof typeof CACHE_POLICIES;

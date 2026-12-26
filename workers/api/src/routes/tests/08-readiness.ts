@@ -14,6 +14,7 @@
 import { ok, fail, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import type { TestsRouter } from "./types";
+import { cachedValue } from "../../lib/cached-replies";
 import {
   clampPercent,
   computeReadiness,
@@ -36,12 +37,25 @@ export function registerReadinessRoutes(tests: TestsRouter): void {
     // QA54-PROGRESS-SHELL: три чтения независимы (темы, прогресс пользователя,
     // подготовка) — идём одним раундом. Раньше последовательные await давали
     // тройную задержку холодного /progress («Считаю готовность…» на 3 с).
-    const [topicsRes, progressRes, prepRes] = await Promise.all([
-      db
-        .from("topics")
-        .select("id,title")
-        .order("order_index", { ascending: true })
-        .limit(MAX_TOPICS),
+    const [topics, progressRes, prepRes] = await Promise.all([
+      // Список тем общий для всех пользователей: кэшируем целиком (SWR),
+      // ошибка БД пробрасывается и в кэш не попадает.
+      cachedValue<{ rows: Array<{ id: string; title: string }> }>(
+        c,
+        "tests:readiness-topics",
+        {},
+        async () => {
+          const { data, error } = await db
+            .from("topics")
+            .select("id,title")
+            .order("order_index", { ascending: true })
+            .limit(MAX_TOPICS);
+          if (error) throw error;
+          return {
+            rows: (data || []).map((row: any) => ({ id: String(row.id), title: String(row.title || "") })),
+          };
+        },
+      ),
       db
         .from("user_topic_progress")
         .select("topic_id,percent")
@@ -53,9 +67,7 @@ export function registerReadinessRoutes(tests: TestsRouter): void {
         .not("answered_at", "is", null)
         .limit(MAX_PREP_ROWS),
     ]);
-    const { data: topics, error: topicsError } = topicsRes;
-    if (topicsError) throw topicsError;
-    const topicRows = (topics || []).map((row: any) => ({ id: String(row.id), title: String(row.title || "") }));
+    const topicRows = topics.rows;
     if (!topicRows.length) {
       return c.json(ok({ ...computeReadiness([]), weakest: null, label: verdictLabel("not_ready") }, rid));
     }
