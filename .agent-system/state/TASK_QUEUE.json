@@ -6160,13 +6160,13 @@
       "kind": "audit",
       "priority": "P2",
       "status": "IN_PROGRESS",
-      "owner": "субагент standard",
+      "owner": "субагент додекабрябезлимит2 (перезапуск deleg_60019507)",
       "files": [],
       "contract": "",
       "checks": [],
       "source": "wave55 26.12",
-      "attempts": 0,
-      "notes": "deleg_0663c90d"
+      "attempts": 1,
+      "notes": "deleg_0663c90d || попытка 1 (standard/munito inkling-2-mini) упала 429 дневной лимит на 46 api-calls/400 с без отчёта; перезапуск на додекабрябезлимит2."
     },
     {
       "id": "W55-QA-LIVE2",
