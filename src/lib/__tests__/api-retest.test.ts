@@ -195,6 +195,7 @@ describe("проверочный прогон: клиентские вызовы
 describe("apiCached(): /progress* и сброс после мутаций (wave57-H)", () => {
   it("/progress в cacheableGetPrefixes: /progress/summary кэшируется в рамках user scope", async () => {
     expect(cacheableGetPrefixes).toContain("/progress");
+    expect(cacheableGetPrefixes).toContain("/content-changelog");
     fetchMock.mockResolvedValue(success({ accuracy: 80 }, "req-progress"));
 
     const first = await apiCached<{ accuracy: number }>("/progress/summary");

@@ -155,4 +155,11 @@ describe("ChemPlan: план из API /subject-plans/:slug", () => {
     expect(await screen.findByText(/Не удалось загрузить план кафедры/)).toBeInTheDocument();
     expect(urlsOf(fetchMock).filter((url) => url.includes(STATIC_CONTENT_PREFIX))).toEqual([]);
   });
+
+  it("SubjectStudyPanels передаёт courseNumber/semester в ChemPlan (ключ запроса как у загрузчика)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const src = readFileSync(join(process.cwd(), "src/components/subjects/SubjectStudyPanels.tsx"), "utf8");
+    expect(src).toMatch(/<ChemPlan[\s\S]*?courseNumber=\{subject\?\.course_number \?\? 2\}[\s\S]*?semester=\{subject\?\.semester \?\? 3\}/);
+  });
 });

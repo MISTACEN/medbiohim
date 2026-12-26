@@ -69,6 +69,8 @@ export function SubjectStudyPanels({ page }: { page: SubjectController }) {
         <ChemPlan
           subjectSlug={slug}
           apiPlan={plan}
+          courseNumber={subject?.course_number ?? 2}
+          semester={subject?.semester ?? 3}
         />
       )}
       {tab === "plan" && !DB_FIRST_PLAN_SLUGS.has(slug) && (

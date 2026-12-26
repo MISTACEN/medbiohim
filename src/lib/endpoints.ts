@@ -577,8 +577,7 @@ export const endpoints = {
  * Живут в реестре, чтобы транспорт кэша не знал путей напрямую.
  */
 export const cacheableGetPrefixes: readonly string[] = [
-  "/subjects",
-  "/subjects?",
+  "/subjects", "/subjects?",
   "/subjects/",
   "/subjects-catalog",
   "/curriculum-plan",
@@ -597,4 +596,5 @@ export const cacheableGetPrefixes: readonly string[] = [
   "/subject-materials?",
   "/trainers/feed", "/trainers/feed?",
   "/progress", // /progress, /progress/summary, /progress/mastery (+ query)
+  "/content-changelog", // публичный changelog (getContentChangelog → apiCached)
 ];

@@ -93,7 +93,8 @@ export async function addQuestionComment(questionId: string, body: string) { ret
 export async function deleteQuestionComment(commentId: string) { return api<any>(endpoints.content.questionComment(commentId), { method: "DELETE" }); }
 /** Публичный changelog контента (У-792): что добавили в банк за последние недели. */
 export async function getContentChangelog(weeks = 4) {
-  return api<any>(endpoints.content.contentChangelog(`weeks=${weeks}`));
+  // Публичная сводка меняется редко: кэш 60 с (как /subjects, /tests).
+  return apiCached<any>(endpoints.content.contentChangelog(`weeks=${weeks}`));
 }
 
 /** «Вопрос дня» (У-793): один вопрос банка на главной; без кэша — меняется в полночь. */
