@@ -5718,6 +5718,28 @@
       "source": "wave52 26.12 pack-368",
       "attempts": 0,
       "notes": "ЧЕРНОВИК (begin…rollback), прод-БД не трогалась. Часть A: revoke execute on function public.<sig> from public, anon для всех 20 функций §3.1 (у 19 есть PUBLIC-грант =X/postgres — одного from anon недостаточно). Часть B (решение владельца): 4 функции from public, authenticated (drop_blocked_manager, guard_owner, confidence_levels, question_provenance_counts; rg: вызовов нет). Отложено: 11 RLS-хелперов (нужны authenticated политикам), 4 user-param (me_streak, me_today, subject_outline, questions_topic_progress — fallback на user-клиент), 2 data-RPC. Guard-блоки: 24 сигнатуры, anon=0, authenticated 17 на месте."
+    },
+    {
+      "id": "AI-DISPUTED-DBERR",
+      "title": "F15: routes/ai/disputed.ts — await supabase в POST (проверка вопроса, insert) и GET вне try/catch → сетевой сбой даёт сырой 500 вместо 503 DB_ERROR",
+      "kind": "bugfix",
+      "priority": "P3",
+      "status": "DONE",
+      "owner": "координатор (pack-369)",
+      "files": [
+        "workers/api/src/routes/ai/disputed.ts",
+        "workers/api/test/ai-disputed-db-error.test.js"
+      ],
+      "contract": "",
+      "checks": [
+        "npx tsc --noEmit: 0",
+        "node --test ai-disputed-db-error.test.js: 5/5",
+        "ai-disputed.test.js: 4/4",
+        "npm run check: 1646/1646"
+      ],
+      "source": "wave52 26.12 pack-369",
+      "attempts": 0,
+      "notes": "Три try/catch: [ai:disputed:question] (проверка вопроса → 503 DB_ERROR «Не удалось проверить вопрос»), [ai:disputed:insert] (insert → 503 DB_ERROR «Не удалось сохранить спорный вопрос в очередь»), [ai:disputed:list] (GET → 503 DB_ERROR «Не удалось загрузить очередь спорных вопросов»). Логика выборок и ответы не менялись. disputed.ts 126 → 153 строки. Тест: бросающий from/maybeSingle + здоровый путь 201/200."
     }
   ]
 }
