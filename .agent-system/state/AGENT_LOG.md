@@ -334,3 +334,5 @@
 + 27.12 ~02:15 RTZ: У-614 wave64-H (2fca31aa): files storage_provider→upstash_blob, admin counters +upstash_blob_files/external_files, CHECK без spaceweb ПРИМЕНЁН (verify), тесты 25/25 (legacy PHP-тест → storage.ts), косметика client/cache/api-logs. Ждём F.
 
 + 27.12 ~02:40 RTZ: У-614 DONE. wave64-F 0a45c622 (legacy-ports 10 модулей, ~69 файлов импортов, shadow 501-fallback снят из index.ts/env.ts/wrangler.toml, артефакты удалены) — worker tsc 0, npm test 1782/1782, dry-run 0, root tsc 0, fitness 9/9. Дозакрыто: inventory_content → archive data; predeploy-audit shadow-check → canonical check, PASS FAIL 0/WARN 0; ADR 0004. Queue DONE 403 / BLOCKED 13 / IN_PROGRESS 2 (SEC-002, RLS-HELPER-GRANTS).
+
++ 27.12 ~03:05 RTZ: MEDOS-SEC-002 DONE. 79a8d288 (service-клиенты 5 маршрутов + planner legacy-ports, тест 6, 1788/1788) → Deploy API success → миграция 20261226draft_sec002_questions_grants.sql применена COMMIT (auth эталоны f, safe 7818/861, anon f, svc t); прод /auth/me, /tests/curriculum-map, /exam-questions, /tickets, /admin/questions — 200. Queue DONE 404/BLOCKED 13/IN_PROGRESS 1 (RLS-HELPER-GRANTS).

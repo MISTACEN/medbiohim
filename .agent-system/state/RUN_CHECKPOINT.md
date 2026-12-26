@@ -153,6 +153,12 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **У-614 → DONE.** Остаток владельцу: отключить Workers Builds `medbiohim-api-shadow` в Cloudflare dashboard; отозвать SpaceWeb/FTP-доступы. `integrations/cloudflare-api/**` (shadow-код+тесты) — архив (Foreman не даёт удалять/переносить тесты).
 - **Очередь:** DONE **403**, BLOCKED 13, IN_PROGRESS **2** (`MEDOS-SEC-002` — ждёт код-фиксов; `MEDOS-RLS-HELPER-GRANTS`).
 
+### MEDOS-SEC-002 закрыт (27.12 ~03:05 RTZ) — wave65-A + миграция применена
+- **Код `79a8d288` (wave65-A):** sensitive-чтения `questions`/`exam_questions` переведены на `createServiceClient(c.env) ?? прежний user-client`: `routes/exam-questions.ts`, `routes/tickets.ts` (POST /generate), `routes/admin/questions.ts` (GET/POST/PUT после `gate(CONTENT_MODERATORS)`), `routes/admin/overview.ts` (`/content/validate` после `gate(STRICT_ADMINS)`), `routes/ai/chat.ts` (`loadQuestionExplanation` + фильтр `is_published=true`/`archived_at is null` в запросе); **найден пробел аудита:** `legacy-ports/planner.js` — `rows()/rowsAll()/rowsByIds()` получили опцию `service`, чувствительные чтения в `startSupabasePreparation` идут сервисным ключом с сохранёнными фильтрами (published/not archived). Новый `test/sec002-sensitive-reads.test.js` (6 кейсов). Проверки: worker tsc 0; `npm test` **1788/1788**. CI: **Deploy MEDBIOHIM API success** на `79a8d288` (порядок соблюдён: код задеплоен до SQL).
+- **Миграция `20261226draft_sec002_questions_grants.sql`:** dry-run (rollback) psql exit 0 → **apply COMMIT exit 0**. Verify: authenticated `answer/options/explanation` questions = **f**, `text`=t, TRUNCATE=f; exam_questions `answer`=f, `text`=t; anon SELECT обеих = f; service_role `answer`=t. Пробы (rollback): authenticated safe count **7818** questions / **861** exam; `answer`, `select *`, exam `answer` → `insufficient_privilege`; anon → `insufficient_privilege`.
+- **Прод (Admin, Vercel):** `/auth/me` 200; `/tests/curriculum-map` 200 (34 697 б); `/exam-questions?subject=chemistry&limit=2` → 200 (total 0); `/tickets` 200; `/admin/questions?limit=1` → 200 (1 item).
+- **Очередь:** DONE **404**, BLOCKED 13, IN_PROGRESS **1** (`MEDOS-RLS-HELPER-GRANTS`, wave65-B в работе).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

@@ -6508,14 +6508,30 @@
       "title": "MEDOS P0 SEC-002: сырые таблицы ответов questions/exam_questions у клиентских ролей (anon/authenticated ALL)",
       "kind": "security",
       "priority": "P0",
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "owner": "координатор",
-      "files": [],
+      "files": [
+        "workers/api/src/routes/exam-questions.ts",
+        "workers/api/src/routes/tickets.ts",
+        "workers/api/src/routes/admin/questions.ts",
+        "workers/api/src/routes/admin/overview.ts",
+        "workers/api/src/routes/ai/chat.ts",
+        "workers/api/src/lib/legacy-ports/planner.js",
+        "workers/api/test/sec002-sensitive-reads.test.js",
+        "database/migrations/20261226draft_sec002_questions_grants.sql"
+      ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "wave65-A 79a8d288: worker tsc 0, npm test 1788/1788 (+6 sec002-sensitive-reads)",
+        "CI: Deploy MEDBIOHIM API to Cloudflare на 79a8d288 success (код с service-клиентами задеплоен ДО SQL)",
+        "миграция dry-run (rollback) psql exit 0 → apply COMMIT exit 0 (27.12)",
+        "verify: authenticated answer/options/explanation questions=f, text=t, TRUNCATE=f; exam_questions answer=f, text=t; anon SELECT questions/exam_questions=f; service_role answer=t",
+        "verify пробы (rollback): auth safe count 7818 questions (все published-safe), 861 exam; answer/select*/exam answer → insufficient_privilege; anon → insufficient_privilege",
+        "прод API (Admin, Vercel): /auth/me 200; /tests/curriculum-map 200 (34697 б); /exam-questions?subject=chemistry&limit=2 → 200 total 0; /tickets 200; /admin/questions?limit=1 → 200, 1 item"
+      ],
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md",
       "attempts": 0,
-      "notes": "wave63-A: аудит экспозиции RLS+грантов, call-sites, план грантов/проекций; черновик 20261226draft_sec002_questions_grants.sql || 27.12 wave63-A отчёт sec002-audit-report.md + черновик database/migrations/20261226draft_sec002_questions_grants.sql (231 стр., НЕ применён): anon questions — гранты ALL но RLS-политик нет → 0 строк; authenticated читает 7818 pub questions с эталонами (answer 7667, options 7818, explanation 4102, answer_pattern 2, solution_steps 1) и 861 exam_questions (answer 820); anon exam_questions — грантов нет. RLS: questions_read/author_teacher/write_admin; exam student_read_v2/manager_*. Браузерного supabase в src нет (фронт через /api/v1). После миграции ломаются user-client sensitive чтения (кодовые правки ДО apply): routes/exam-questions.ts:41,55,134,142; routes/tickets.ts:102,123; routes/admin/questions.ts:18,30,46,59; routes/admin/overview.ts:90,97; routes/ai/chat.ts:330 → перевести на service client (createServiceClient) или безопасные колонки. Safe user-чтения остаются (subjects:209, curriculum-plan:137, srs/shared:184, favorites/notes, tests/answer-status, catalog-snapshot:198 и др.). Черновик: revoke all public/anon; authenticated SELECT только 20 safe колонок questions и 19 exam_questions без answer/options/explanation/answer_pattern/solution_steps, truncate/references/trigger сняты; DML оставлены под RLS; service_role подтверждён; guards/pglast 14 stmt OK; симуляция в rollback: safe SELECT 7818/861, unpub 0, sensitive/select * → permission denied. Проверить ключ tools/physiology/import_cns_bank_v2.mjs:105,124 (не выводить). Следующий шаг: кодовые фиксы (wave65) → применить миграцию → прод-проверка.",
+      "notes": "wave63-A: аудит экспозиции RLS+грантов, call-sites, план грантов/проекций; черновик 20261226draft_sec002_questions_grants.sql || 27.12 wave63-A отчёт sec002-audit-report.md + черновик database/migrations/20261226draft_sec002_questions_grants.sql (231 стр., НЕ применён): anon questions — гранты ALL но RLS-политик нет → 0 строк; authenticated читает 7818 pub questions с эталонами (answer 7667, options 7818, explanation 4102, answer_pattern 2, solution_steps 1) и 861 exam_questions (answer 820); anon exam_questions — грантов нет. RLS: questions_read/author_teacher/write_admin; exam student_read_v2/manager_*. Браузерного supabase в src нет (фронт через /api/v1). После миграции ломаются user-client sensitive чтения (кодовые правки ДО apply): routes/exam-questions.ts:41,55,134,142; routes/tickets.ts:102,123; routes/admin/questions.ts:18,30,46,59; routes/admin/overview.ts:90,97; routes/ai/chat.ts:330 → перевести на service client (createServiceClient) или безопасные колонки. Safe user-чтения остаются (subjects:209, curriculum-plan:137, srs/shared:184, favorites/notes, tests/answer-status, catalog-snapshot:198 и др.). Черновик: revoke all public/anon; authenticated SELECT только 20 safe колонок questions и 19 exam_questions без answer/options/explanation/answer_pattern/solution_steps, truncate/references/trigger сняты; DML оставлены под RLS; service_role подтверждён; guards/pglast 14 stmt OK; симуляция в rollback: safe SELECT 7818/861, unpub 0, sensitive/select * → permission denied. Проверить ключ tools/physiology/import_cns_bank_v2.mjs:105,124 (не выводить). Следующий шаг: кодовые фиксы (wave65) → применить миграцию → прод-проверка. || 27.12 wave65-A применён: код 79a8d288 (exam-questions/tickets/admin questions/admin overview/ai chat → service-клиент; legacy-ports/planner.js rows(service) для questions эталонов с сохранёнными фильтрами is_published/archived; новый тест 6 кейсов; 1788/1788) задеплоен (Deploy API success) → затем миграция 20261226draft_sec002_questions_grants.sql применена COMMIT: 20 safe колонок questions + 19 exam_questions, truncate/references/trigger сняты, anon без SELECT, service_role полностью; verify authenticated 7818/861 safe, эталоны/select* 42501, anon 42501; прод-пробы 200.",
       "contour": "medos"
     },
     {
