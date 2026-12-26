@@ -49,5 +49,5 @@ delete from supabase_migrations.schema_migrations where version = '2026122713000
 ## Остаётся (следующие шаги DATA-003/REL-002)
 
 - Отдельный rate limit по IP в дополнение к суточной квоте `aiDailyQuota` (генерация уже под user-квотой и `withAiCall`).
-- Атомарность правки состава пака (`PATCH` сейчас меняет только метаданные; item-ы не редактируются в этом роуте).
+- Атомарность правки состава пака (`PATCH` меняет только метаданные) и restore-пути `05-audit.ts:97-100` (сейчас delete items + insertItems — отдельный RPC на будущее).
 - DATA-002 (storage provider routing по metadata для legacy B2) и REL-001/002 — отдельные задачи.
