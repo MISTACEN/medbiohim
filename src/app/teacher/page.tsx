@@ -37,6 +37,7 @@ const MyTests = dynamic(() => import("@/components/teacher/MyTests").then((m) =>
 const MyStudents = dynamic(() => import("@/components/teacher/MyStudents").then((m) => m.MyStudents), { ssr: false, loading: tabLoading });
 const TestAssignments = dynamic(() => import("@/components/teacher/TestAssignments").then((m) => m.TestAssignments), { ssr: false, loading: tabLoading });
 const TeacherQueue = dynamic(() => import("@/components/teacher/TeacherQueue").then((m) => m.TeacherQueue), { ssr: false, loading: tabLoading });
+const MnemonicReviewPanel = dynamic(() => import("@/components/teacher/MnemonicReviewPanel").then((m) => m.MnemonicReviewPanel), { ssr: false, loading: tabLoading });
 
 export default function TeacherPage() {
   const tw = useTeacherWorkspace();
@@ -112,6 +113,7 @@ export default function TeacherPage() {
       {tw.tab === "roster" ? <MyStudents /> : null}
 
       {tw.tab === "queue" ? <TeacherQueue tw={tw} /> : null}
+      {tw.tab === "mnemonics" ? <MnemonicReviewPanel /> : null}
 
       {tw.tab === "create" ? (
         <div className="space-y-6" role="tabpanel">

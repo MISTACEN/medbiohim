@@ -8,6 +8,7 @@ import { describeApiError } from "@/lib/errors";
 import { useStudyData } from "@/components/study/study-data-context";
 import { useStudySession } from "@/components/study/useStudySession";
 import GlobalNextSession from "@/components/subjects/GlobalNextSession";
+import { CurriculumPlanList } from "@/components/curriculum/CurriculumPlanList";
 
 const label: Record<string,string> = {
   class:"занятие", lesson:"занятие", retake:"пересдача", makeup:"досдача", exam:"экзамен", credit:"зачёт",
@@ -145,6 +146,7 @@ export function AcademicSection() {
               План текущего курса/семестра ещё не загружен. Система продолжает использовать доступные прогресс и расписание и не создаёт вымышленные даты.
             </div>
           )}
+          <CurriculumPlanList />
           <Link href="/subjects" className="mt-4 inline-block text-sm font-semibold text-indigo-600">Открыть предметы →</Link>
         </div>
 

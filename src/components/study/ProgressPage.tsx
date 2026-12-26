@@ -18,6 +18,7 @@ import { useMemo } from "react";
 import { ArrowLeft, Loader2, RefreshCw, Target, TrendingUp } from "lucide-react";
 import { getProgressMastery, getProgressSummary } from "@/lib/api";
 import { ReadinessCard } from "@/components/study/ReadinessCard";
+import SimulationProgressCard from "@/components/labs/SimulationProgressCard";
 import { describeApiError } from "@/lib/errors";
 import { hasSessionMarker } from "@/lib/auth/session";
 import { useApiRequest } from "@/hooks/useApiRequest";
@@ -257,6 +258,10 @@ export function ProgressPage() {
           hint={subjects.length ? pluralRu(subjects.length, ["предмет", "предмета", "предметов"]) : "нет данных"}
         />
       </div>
+
+      {/* Прогресс симуляций хранится локально (lib/learning/progress) и
+          запросов не делает; раньше виджет жил в удалённом ProgressSection. */}
+      <SimulationProgressCard />
 
       {summaryRequest.error ? (
         <p className="text-sm text-[var(--muted)]">Сводка по предметам недоступна: {summaryRequest.error}</p>

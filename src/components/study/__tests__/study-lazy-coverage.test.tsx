@@ -56,9 +56,10 @@ describe("У-222: lazy ниже сгиба на /study", () => {
     }
   });
 
-  it("ProgressSection остался на /progress: страница учёбы не тянет его в первом чанке", () => {
+  it("подробный прогресс живёт на /progress (ProgressPage), а не на /study", () => {
     // Ф6-03: подробный прогресс переехал на /progress (ProgressPage), поэтому в
-    // списке T-06 он закрыт переездом, а не ещё одним dynamic().
+    // списке T-06 он закрыт переездом, а не ещё одним dynamic(). Старый
+    // ProgressSection удалён — его виджет симуляций переехал в ProgressPage.
     const page = read("src", "app", "study", "page.tsx");
     expect(page).not.toContain("ProgressSection");
     const progressPage = read("src", "app", "progress", "page.tsx");

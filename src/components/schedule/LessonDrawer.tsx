@@ -10,6 +10,7 @@ import { BookOpen, CheckCircle2, ClipboardList, Loader2, Plus, Sparkles, Upload,
 import { SkeletonText } from "@/components/ui/Skeleton";
 import { useDialogA11y } from "@/components/ui/dialogA11y";
 import { HomeworkGrade, HomeworkText } from "@/components/schedule/HomeworkBits";
+import { PreClassPackSection } from "@/components/schedule/PreClassPackSection";
 import { TYPE_LABELS } from "@/components/schedule/utils";
 import type { ScheduleController } from "@/components/schedule/useSchedulePage";
 
@@ -174,6 +175,8 @@ export function LessonDrawer({ schedule }: { schedule: ScheduleController }) {
             Добавьте/исправьте план в CMS → Учебный план / subject plans.
           </div>
         )}
+
+        <PreClassPackSection selected={selected} lesson={lesson} />
 
         {lessonWeeks.length > 1 && (
           <div className="mt-4">

@@ -3,11 +3,12 @@ import {
   ClipboardList,
   FileUp,
   FlaskConical,
+  Lightbulb,
   UsersRound,
 } from "lucide-react";
 
 export type Draft = { grade: string; comment: string };
-export type Tab = "roster" | "queue" | "tests" | "create" | "publications";
+export type Tab = "roster" | "queue" | "tests" | "create" | "publications" | "mnemonics";
 
 export const TABS: Array<{ id: Tab; label: string; icon: typeof UsersRound }> = [
   { id: "roster", label: "Группы и студенты", icon: UsersRound },
@@ -15,6 +16,7 @@ export const TABS: Array<{ id: Tab; label: string; icon: typeof UsersRound }> = 
   { id: "tests", label: "Тесты и назначения", icon: FlaskConical },
   { id: "create", label: "Создать тест", icon: FileUp },
   { id: "publications", label: "Публикации и редактор", icon: BookOpen },
+  { id: "mnemonics", label: "Мнемоники", icon: Lightbulb },
 ];
 
 export type TestCoverage = {

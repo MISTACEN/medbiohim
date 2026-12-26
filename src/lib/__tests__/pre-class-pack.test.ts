@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPreClassPack, type PreClassQuestion } from "@/lib/pre-class-pack";
+import { buildPreClassPack, matchLessonTopic, type PreClassQuestion } from "@/lib/pre-class-pack";
 
 /** У-783: подборка перед занятием — окно 1–2 дня, до 20 вопросов по теме. */
 
@@ -92,5 +92,51 @@ describe("buildPreClassPack", () => {
       now: "2026-12-16",
     });
     expect(broken.due).toBe(false);
+  });
+});
+
+/**
+ * У-783 (подключение): в ответе lesson-plan нет topic_id, поэтому тему для
+ * подборки ищем по значимым словам лекции/практики среди тем предмета.
+ */
+describe("matchLessonTopic", () => {
+  const topics = [
+    { id: "t-1", title: "Физиология возбудимых тканей" },
+    { id: "t-2", title: "Рефлекторная дуга и торможение в ЦНС" },
+    { id: "t-3", title: "Синаптическая передача" },
+  ];
+
+  it("находит тему по совпадению слов лекции", () => {
+    expect(matchLessonTopic({ lecture: "Рефлекторная дуга. Торможение в ЦНС" }, topics)).toBe("t-2");
+    expect(matchLessonTopic({ practice: "Синаптическая передача медиаторов" }, topics)).toBe("t-3");
+  });
+
+  it("выбирает тему с наибольшим числом совпадений", () => {
+    expect(
+      matchLessonTopic({ lecture: "Возбудимые ткани: физиология возбудимых тканей" }, topics),
+    ).toBe("t-1");
+  });
+
+  it("учитывает название занятия и игнорирует регистр и ё", () => {
+    expect(matchLessonTopic({ title: "РЕФЛЕКТОРНАЯ ДУГА" }, topics)).toBe("t-2");
+    expect(
+      matchLessonTopic(
+        { lecture: "Твёрдые ткани зуба" },
+        [{ id: "t-x", title: "Твердые ткани" }],
+      ),
+    ).toBe("t-x");
+  });
+
+  it("нет совпадений, пустая тема или пустой список — null", () => {
+    expect(matchLessonTopic({ lecture: "Высшая нервная деятельность" }, topics)).toBeNull();
+    expect(matchLessonTopic({}, topics)).toBeNull();
+    expect(matchLessonTopic(null, topics)).toBeNull();
+    expect(matchLessonTopic({ lecture: "Рефлекторная дуга" }, [])).toBeNull();
+  });
+
+  it("короткие слова (до 4 букв) не считаются совпадением", () => {
+    // «дуга» — 4 буквы, уже значимое; «в» и «и» — нет.
+    expect(matchLessonTopic({ lecture: "и в дуга" }, [{ id: "t-2", title: "Дуга" }])).toBe("t-2");
+    expect(matchLessonTopic({ lecture: "и в" }, topics)).toBeNull();
   });
 });

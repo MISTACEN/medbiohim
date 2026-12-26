@@ -331,8 +331,7 @@ export const endpoints = {
     test: (id: string): string => `/teacher/tests/${enc(id)}`,
     students: (query?: string): string => withQuery("/teacher/students", query),
     studentAttempts: (id: string): string => `/teacher/students/${enc(id)}/attempts`,
-    studentTestAnswers: (id: string, testId: string): string =>
-      `/teacher/students/${enc(id)}/test/${enc(testId)}/answers`,
+    studentTestAnswers: (id: string, testId: string): string => `/teacher/students/${enc(id)}/test/${enc(testId)}/answers`,
     testAssignments: (query?: string): string => withQuery("/teacher/test-assignments", query),
     testAssignment: (id: string): string => `/teacher/test-assignments/${enc(id)}`,
     reviewOpenAnswers: (): string => "/teacher/review/open-answers",
@@ -345,6 +344,7 @@ export const endpoints = {
     subjects: (query?: string): string => withQuery("/teacher/subjects", query),
     testVisibility: (id: string): string => `/teacher/tests/${enc(id)}/visibility`,
     testOwner: (id: string): string => `/teacher/tests/${enc(id)}/owner`,
+    mnemonics: (): string => "/teacher/mnemonics", mnemonicItem: (id: string): string => `/teacher/mnemonics/${enc(id)}`, mnemonicsPublished: (): string => "/teacher/mnemonics/published",
   },
 
   /** Админ-панель. */

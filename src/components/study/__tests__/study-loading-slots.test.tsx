@@ -74,7 +74,6 @@ vi.mock("@/components/study/PrepPlan", () => ({ PrepPlan: nullComponent }));
 vi.mock("@/components/study/ExamAgent", () => ({ default: nullComponent }));
 vi.mock("@/components/learning/AcademicSection", () => ({ AcademicSection: nullComponent }));
 vi.mock("@/components/learning/AssignmentsSection", () => ({ AssignmentsSection: nullComponent }));
-vi.mock("@/components/learning/ProgressSection", () => ({ ProgressSection: nullComponent }));
 vi.mock("@/components/learning/StudySection", () => ({ StudySection: nullComponent }));
 
 import StudyPage from "@/app/study/page";

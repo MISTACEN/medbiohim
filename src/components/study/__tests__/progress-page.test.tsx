@@ -139,6 +139,14 @@ describe("/progress: самостоятельная страница", () => {
     expect(screen.getByRole("link", { name: /Учёба/ })).toHaveAttribute("href", "/study");
   });
 
+  it("показывает прогресс симуляций (виджет переехал из удалённого ProgressSection)", async () => {
+    render(<ProgressRoute />);
+    await screen.findAllByText("Физиология");
+
+    expect(screen.getByText("Симуляции")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Открыть симуляции" })).toHaveAttribute("href", "/labs/simulations");
+  });
+
   it("не печатает «null%»: неизвестное значение — прочерк", async () => {
     render(<ProgressRoute />);
     await screen.findAllByText("Физиология");

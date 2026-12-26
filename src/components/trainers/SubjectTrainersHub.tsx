@@ -16,6 +16,7 @@ import BloodNormTableTrainer from "@/components/trainers/BloodNormTableTrainer";
 import BloodMeaningTrainer from "@/components/trainers/BloodMeaningTrainer";
 import BloodPreparationTrainer from "@/components/trainers/BloodPreparationTrainer";
 import HistologyTrainer from "@/components/trainers/HistologyTrainer";
+import { TrainerStatsCard } from "@/components/trainers/TrainerStatsCard";
 import { describeApiError } from "@/lib/errors";
 import { SkeletonCard } from "@/components/ui/Skeleton";
 import {
@@ -307,7 +308,13 @@ export function SubjectTrainersHub({ lectureHref = "?tab=lectures" }: { lectureH
         tabIndex={0}
         className="focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300"
       >
-      {tab === "trainer" && <HistologyTrainer embedded />}
+      {tab === "trainer" && (
+        <div className="space-y-4">
+          <HistologyTrainer embedded />
+          {/* FA6: личная статистика тренажёра — точность по темам и очередь «повторить ошибки». */}
+          <TrainerStatsCard />
+        </div>
+      )}
 
       {tab === "mine" && (
         <section className="space-y-4">

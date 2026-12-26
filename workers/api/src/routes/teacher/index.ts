@@ -11,6 +11,7 @@ import assignments from "./assignments";
 import testAssignments from "./assigned-tests";
 import students from "./students";
 import review from "./review";
+import mnemonics from "./mnemonics";
 
 const teacher = new Hono<TeacherEnv>();
 
@@ -20,5 +21,6 @@ teacher.route("/", assignments);
 teacher.route("/", testAssignments);
 teacher.route("/", students);
 teacher.route("/", review);
+teacher.route("/", mnemonics);
 
 export default teacher;

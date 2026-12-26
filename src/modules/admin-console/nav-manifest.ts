@@ -48,6 +48,7 @@ export const ADMIN_NAV_MANIFEST: readonly AdminNavManifestSection[] = [
       { href: "/tests", label: "Банк вопросов", short: "Банк", strictAdmin: false, desc: "Публичный банк вопросов с ответами." },
       { href: "/admin/questions", label: "Экзаменационные билеты", short: "Билеты", strictAdmin: false, desc: "Билеты и экзаменационные вопросы." },
       { href: "/admin/answers", label: "Типы ответа", short: "Типы ответа", strictAdmin: false, desc: "Короткий (строка цифр) и развёрнутый (эталон по шагам) ответы в банке вопросов." },
+      { href: "/admin/mnemonics", label: "Мнемоники ИИ", short: "Мнемоники", strictAdmin: false, desc: "Одобрение или отклонение мнемоник, предложенных ИИ, до публикации в контент." },
       { href: "/admin/lectures", label: "AI-лекции", short: "Лекции", strictAdmin: false, desc: "Редактор лекций, формулы, медиа и публикация." },
       { href: "/admin/attestations", label: "Аттестации", strictAdmin: false, desc: "Аттестации и коллоквиумы." },
     ],
