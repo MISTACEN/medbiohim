@@ -11,11 +11,13 @@ import { ok, fail, requestId } from "../lib/response";
 import { requireAuth, type AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "../lib/supabase";
 import { loadMastery, loadAttempts } from "../lib/mastery-source";
-import { pickSourceAttempt } from "../lib/mastery";
+import { pickSourceAttempt, type AttemptInput } from "../lib/mastery";
 
 const progressMastery = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** Сколько последних попыток читать только для выбора предмета (без фильтра). */
+const SUBJECT_DISCOVERY_ATTEMPTS = 30;
 
 progressMastery.get("/mastery", requireAuth, async (c) => {
   const rid = requestId();
@@ -44,19 +46,29 @@ progressMastery.get("/mastery", requireAuth, async (c) => {
 
     // Без явного предмета берём предмет последнего полного теста: смешивать
     // мастерство разных дисциплин в одном ответе было бы враньём.
+    let recentAttempts: AttemptInput[] | null = null;
     if (!subject) {
-      const attempts = await loadAttempts(readDb, user.id, { attemptsLimit: 30 });
-      const picked = pickSourceAttempt(attempts);
+      recentAttempts = await loadAttempts(readDb, user.id, { attemptsLimit: SUBJECT_DISCOVERY_ATTEMPTS });
+      const picked = pickSourceAttempt(recentAttempts);
       // Предмет берём у выбранной попытки: и полный тест, и запасная последняя
       // попытка привязаны к предмету через tests.subject_id.
-      const subjectId = picked?.attempt.subject_id ?? null;
-      if (subjectId) {
-        const { data } = await supabase.from("subjects").select("id,slug,name").eq("id", subjectId).maybeSingle();
+      const pickedSubjectId = picked?.attempt.subject_id ?? null;
+      if (pickedSubjectId) {
+        const { data } = await supabase.from("subjects").select("id,slug,name").eq("id", pickedSubjectId).maybeSingle();
         subject = data ? { id: String(data.id), slug: data.slug ?? null, name: data.name ?? null } : null;
       }
     }
 
-    const mastery = await loadMastery(readDb, user.id, { subjectId: subject?.id ?? null, limit, now });
+    // loadMastery исторически читает попытки с фильтром по предмету и лимитом
+    // по умолчанию (60), а не 30 последних без фильтра, нужных лишь для выбора
+    // предмета выше. Если первое чтение вернуло меньше лимита, в нём лежит вся
+    // история пользователя — фильтруем её в памяти и второй раз test_attempts
+    // не читаем; иначе добираем ровно тот набор, что loadMastery читал сам.
+    const subjectId = subject?.id ?? null;
+    const attempts = recentAttempts && recentAttempts.length < SUBJECT_DISCOVERY_ATTEMPTS
+      ? (subjectId ? recentAttempts.filter((attempt) => attempt.subject_id === subjectId) : recentAttempts)
+      : await loadAttempts(readDb, user.id, { subjectId });
+    const mastery = await loadMastery(readDb, user.id, { subjectId, limit, now, attempts });
     return c.json(ok({
       generated_at: now,
       subject,

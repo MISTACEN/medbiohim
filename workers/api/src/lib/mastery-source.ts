@@ -43,6 +43,11 @@ export type MasteryLoadOptions = {
   now?: string;
   /** Сколько попыток истории читать: старые полные прогоны для источника не нужны. */
   attemptsLimit?: number;
+  /**
+   * Уже загруженные попытки (например, маршрутом /progress/mastery): если заданы,
+   * loadMastery не делает повторный запрос к `test_attempts`.
+   */
+  attempts?: AttemptInput[];
 };
 
 export type MasterySnapshot = {
@@ -118,7 +123,7 @@ export async function loadMastery(
   options: MasteryLoadOptions = {},
 ): Promise<MasterySnapshot> {
   const now = options.now || new Date().toISOString();
-  const attempts = await loadAttempts(db, userId, options);
+  const attempts = options.attempts ?? await loadAttempts(db, userId, options);
   const picked = pickSourceAttempt(attempts);
   const sourceAttempt = picked?.attempt ?? null;
   const since = attemptSince(sourceAttempt);
