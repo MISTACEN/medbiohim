@@ -65,7 +65,9 @@ ai.post("/chat", requireAuth, async (c) => {
   })).filter((message) => message.content.trim().length > 0);
   // Пустые/пробельные сообщения клиента до модели не доходят: иначе провайдер
   // отвечал 422 VALIDATION_ERROR, а клиент получал 502 вместо честного 400.
-  if (!chatMessages.some((message) => message.role === "user" || message.role === "assistant")) {
+  // Требуем хотя бы одно сообщение пользователя: system+assistant без user
+  // не образует вопрос, а RAG остался бы с пустым lastQuestion.
+  if (!chatMessages.some((message) => message.role === "user")) {
     const { body, status } = fail("VALIDATION", "Нужны непустые сообщения", 400, rid);
     return c.json(body, status as 400);
   }

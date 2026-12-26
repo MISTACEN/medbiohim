@@ -5,7 +5,7 @@
  * До правки `String(message.content || "").slice(0, 12000)` пропускало `""`, и
  * провайдер отвечал 422 VALIDATION_ERROR, а маппер отдавал клиенту 502. Теперь
  * пустые/пробельные сообщения выбрасываются при сборке chatMessages, а если
- * диалога (user/assistant) не осталось — честный 400 VALIDATION до вызова модели.
+ * не осталось ни одного user-сообщения — честный 400 VALIDATION до вызова модели.
  *
  * Поднимается настоящий Hono-роутер `src/routes/ai/chat.ts`. Подменены ровно
  * края: `requireAuth` (фиктивный пользователь), `lib/supabase` (журнал ИИ в
@@ -256,6 +256,22 @@ test("(г) только system-сообщение — диалога нет: 400
   const body = await response.json();
   assert.equal(body.error.code, "VALIDATION");
   assert.equal(state.aiCalls.length, 0, "без user/assistant модель не вызывается");
+});
+
+test("(е) только assistant-сообщение (без user) — 400 VALIDATION до модели", async () => {
+  const state = setup();
+  const app = await compose();
+
+  const response = await post(app, "chat", {
+    messages: [{ role: "assistant", content: "Реверберация — циркуляция возбуждения." }],
+  }, state.env);
+  assert.equal(response.status, 400, "без user-сообщения вопрос не собирается");
+  const body = await response.json();
+  assert.equal(body.ok, false);
+  assert.equal(body.error.code, "VALIDATION");
+  assert.equal(state.aiCalls.length, 0, "без user-сообщения модель не вызывается");
+  const log = state.logs.find((entry) => entry.table === "ai_call_log");
+  assert.equal(log, undefined, "до провайдера дело не дошло — журнала ИИ нет");
 });
 
 test("(д) пустой массив messages:[] — по-прежнему 400 «Нужен messages[]» без вызова модели", async () => {

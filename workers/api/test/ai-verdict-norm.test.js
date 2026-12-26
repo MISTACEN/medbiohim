@@ -26,6 +26,19 @@ test("комбинированные фразы: приоритет user, зат
   assert.equal(verdictOf('{"verdict":"оба неверны"}'), "both");
 });
 
+test("F53: точный ведущий токен и проза с both/«неверен» нормализуются по смыслу", () => {
+  // Раньше «both: user and key wrong» уходило в user, потому что user проверялся первым.
+  assert.equal(verdictOf('{"verdict":"both: user and key wrong"}'), "both");
+  assert.equal(verdictOf('{"verdict":"both: user and key are wrong"}'), "both");
+  // Явный токен «ключ» важнее слова «неверен»: вердикт про ключ.
+  assert.equal(verdictOf('{"verdict":"ключ неверен"}'), "key");
+  // Ведущий «студент» важнее упоминания ключа в прозе.
+  assert.equal(verdictOf('{"verdict":"студент не прав, верен ключ"}'), "user");
+  // Пунктуация/кавычки вокруг точного токена не мешают; «неверн» без токенов — both.
+  assert.equal(verdictOf('{"verdict":" «KEY». "}'), "key");
+  assert.equal(verdictOf('{"verdict":"неверен"}'), "both");
+});
+
 test("неизвестный вердикт и мусор дают null", () => {
   assert.equal(verdictOf('{"verdict":"непонятно"}'), null);
   assert.equal(verdictOf("not json"), null);

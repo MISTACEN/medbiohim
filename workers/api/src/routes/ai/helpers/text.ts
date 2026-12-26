@@ -86,6 +86,36 @@ export type AnswerCheck = {
   quote: string;
 };
 
+/** Синонимы трёх вердиктов; сверяются как целые слова, а не подстроки. */
+const ANSWER_CHECK_USER_TOKENS = new Set(["user", "student", "студент", "your"]);
+const ANSWER_CHECK_KEY_TOKENS = new Set(["key", "ключ"]);
+const ANSWER_CHECK_BOTH_TOKENS = new Set(["both", "оба", "обе"]);
+const ANSWER_CHECK_USER_RE = /(?<![\p{L}])(?:user|student|студент|your)(?![\p{L}])/u;
+const ANSWER_CHECK_KEY_RE = /(?<![\p{L}])(?:key|ключ)(?![\p{L}])/u;
+const ANSWER_CHECK_BOTH_RE = /(?<![\p{L}])(?:both|оба|обе)(?![\p{L}])/u;
+const ANSWER_CHECK_WRONG_RE = /невер(?:ен|н)|неправильн|ошибочн/u;
+
+/**
+ * Нормализация вердикта арбитра. Порядок:
+ * 1. Точный ведущий токен (после снятия пробелов/пунктуации): «both: user and
+ *    key wrong» → both, «user — оба» → user, «ключ неверен» → key.
+ * 2. Проза без точного токена: «both|оба|обе» важнее user/key.
+ * 3. «неверн|неправильн|ошибочн» — только если явных токенов нет вообще.
+ */
+function normalizeAnswerCheckVerdict(rawVerdict: unknown): AnswerCheck["verdict"] | null {
+  const verdict = String(rawVerdict || "").trim().toLowerCase();
+  if (!verdict) return null;
+  const leading = verdict.replace(/^[\s\p{P}]+/u, "").match(/^[\p{L}]+/u)?.[0] || "";
+  if (ANSWER_CHECK_BOTH_TOKENS.has(leading)) return "both";
+  if (ANSWER_CHECK_USER_TOKENS.has(leading)) return "user";
+  if (ANSWER_CHECK_KEY_TOKENS.has(leading)) return "key";
+  if (ANSWER_CHECK_BOTH_RE.test(verdict)) return "both";
+  if (ANSWER_CHECK_USER_RE.test(verdict)) return "user";
+  if (ANSWER_CHECK_KEY_RE.test(verdict)) return "key";
+  if (ANSWER_CHECK_WRONG_RE.test(verdict)) return "both";
+  return null;
+}
+
 /**
  * Разбор ответа арбитра. Модель просят отдать строгий JSON, но маленькие
  * модели добавляют прозу и обёртку — берём первое валидное вхождение и
@@ -98,14 +128,10 @@ export function parseAnswerCheck(raw: string): AnswerCheck | null {
   if (start < 0 || end <= start) return null;
   try {
     const parsed = JSON.parse(text.slice(start, end + 1)) as { correct?: unknown; verdict?: unknown; why?: unknown; quote?: unknown };
-    const verdict = String(parsed.verdict || "").trim().toLowerCase();
-    const normalized = /user|student|студент|your/.test(verdict) ? "user"
-      : /key|ключ/.test(verdict) ? "key"
-        : /both|оба|обе|неверн/.test(verdict) ? "both"
-          : null;
-    if (!normalized) return null;
+    const verdict = normalizeAnswerCheckVerdict(parsed.verdict);
+    if (!verdict) return null;
     return {
-      verdict: normalized,
+      verdict,
       correct: String(parsed.correct || "").slice(0, 200).trim(),
       why: String(parsed.why || "").slice(0, 600).trim(),
       // Цитату не обрезаем по смыслу, но и не тащим целиком: 600 знаков хватает
