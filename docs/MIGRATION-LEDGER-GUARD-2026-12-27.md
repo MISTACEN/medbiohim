@@ -47,6 +47,7 @@
 | YAML `code-check.yml` | parse OK |
 | CI на `25f01cad` | code checks **success** (включая шаг Migration ledger guard), Deploy API **success**, smoke **success**, Package **success**; до этого `d7c08b22` был красным: manifest хэшировал CRLF-байты (исправлено канонизацией LF) и `ai-disputed.test.js` ждал сырой `auth.uid()` после обёртки `(select auth.uid())` |
 
+- **OMH round-end:** `scripts/check-migration-ledger.mjs` превращён в обёртку над `migration-ledger-guard.mjs --remote` (больше не даёт расходящийся отчёт «только database/migrations»); `scripts/repair-migration-ledger.mjs` исключает черновики (`/^\d{8,14}draft/i`). Проверено: `npm run migrations:guard` exit 0, `node scripts/check-migration-ledger.mjs` → `ok:true`, ledger 301; `node --check repair`; `eslint` 0 errors (2 warnings); тесты guard 2/2.
 ## 4. Rollback
 
 - Данные не удалялись/не переписывались. Откат новых объектов: `drop table public.api_error_log; drop function public.api_error_log_prune(); drop index public.subjects_one_active_per_slug; drop table public.disputed_question_queue;` (после подтверждения, что функции не используются).

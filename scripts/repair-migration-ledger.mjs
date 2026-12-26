@@ -36,7 +36,10 @@ try {
 
 const apply = process.argv.includes("--apply");
 const dir = "database/migrations";
+// Черновики (YYYYMMDDdraft… / YYYYMMDDHHMMSSdraft…) не являются применёнными версиями.
+// Каноническая сверка и CI-страж — scripts/migration-ledger-guard.mjs.
 const local = [...fs.readdirSync(dir)]
+  .filter((file) => !/^\d{8,14}draft/i.test(file))
   .map((file) => (file.match(/^(\d{14})/) || [])[1])
   .filter(Boolean)
   .sort();
