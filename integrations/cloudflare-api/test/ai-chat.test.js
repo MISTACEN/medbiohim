@@ -9,6 +9,8 @@ import {
   getAiConversation,
   getAiProviderStatus,
   generateAiCompletion,
+  OPENROUTER_BILLING_REASON,
+  OPENROUTER_BILLING_STUDENT_MESSAGE,
   listAiConversations,
   resetOpenRouterBillingBlock,
   resolveProviderModel,
@@ -565,8 +567,12 @@ test("OpenRouter 402 помечает провайдера недоступны�
     ),
     (error) => error instanceof AiChatApiError
       && error.code === "AI_BILLING"
-      && /402/.test(error.message)
-      && /нет средств/.test(error.message),
+      && error.status === 402
+      && error.message === OPENROUTER_BILLING_STUDENT_MESSAGE
+      && error.message !== OPENROUTER_BILLING_REASON
+      && !/пополните/i.test(error.message)
+      && !/баланс/i.test(error.message)
+      && !/402/.test(error.message),
   );
   assert.equal(calls, 1, "402 не должен повторяться другими моделями");
   const status = getAiProviderStatus(env402);

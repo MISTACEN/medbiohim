@@ -33,6 +33,8 @@ export const GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const OPENROUTER_BILLING_BLOCK_MS = 60 * 60_000;
 let openrouterBillingBlockedUntil = 0;
 export const OPENROUTER_BILLING_REASON = "OpenRouter: на аккаунте нет средств (HTTP 402) — пополните баланс или выберите другого провайдера";
+/** Нейтральный текст для студента: без имени провайдера, HTTP-кода и «пополните баланс». */
+export const OPENROUTER_BILLING_STUDENT_MESSAGE = "ИИ-помощник временно недоступен — попробуйте позже";
 
 function markOpenRouterBillingFailure() {
   openrouterBillingBlockedUntil = Date.now() + OPENROUTER_BILLING_BLOCK_MS;
@@ -765,7 +767,8 @@ async function callAiCompletion(cfg, messages, fetcher, temperature = 0.25, repo
     // недоступным и называем причину по-русски вместо общего «недоступен».
     if (response.status === 402 && cfg.id === "openrouter") {
       markOpenRouterBillingFailure();
-      throw new AiChatApiError(402, "AI_BILLING", OPENROUTER_BILLING_REASON);
+      // Студенту — нейтральный текст; админскую причину несёт reason в /ai/providers.
+      throw new AiChatApiError(402, "AI_BILLING", OPENROUTER_BILLING_STUDENT_MESSAGE);
     }
     // Do not expose provider response bodies, keys, or upstream diagnostics.
     throw new AiChatApiError(502, "AI_UPSTREAM_UNAVAILABLE", "ИИ-провайдер временно недоступен");
