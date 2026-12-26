@@ -179,6 +179,11 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 
 - **CI-исправление `25f01cad`:** первый прогон `d7c08b22` был красным по двум причинам: (1) manifest хэшировал сырые байты, Windows CRLF ≠ Linux LF → guard падал в CI; теперь `canonical(buf)` нормализует CRLF→LF, manifest пересобран; (2) `workers/api/test/ai-disputed.test.js` ждал сырой `user_id = auth.uid()`, а после SEC-007-обёртки в миграции `(select auth.uid())` — тест обновлён. **Итог CI на `25f01cad`: MEDBIOHIM code checks success, Deploy MEDBIOHIM API to Cloudflare success, MEDBIOHIM smoke success, Package success.** Guard: offline/remote ok, ledger 301, тесты 2/2 + ai-disputed 4/4.
 
+### MEDOS-DATA-003-CARD-PACK-ATOMIC закрыт (27.12) — атомарный RPC + Idempotency-Key
+- **Прод-БД:** применена `database/migrations/20261227130000_card_pack_atomic_save.sql` (`psql -1` exit 0; dry-run BEGIN/ROLLBACK → `DRY_OK pack items=1 versions=1`): `card_packs.idempotency_key` + частичный уникальный индекс `card_packs_owner_idempotency_uniq`; RPC `public.medbiohim_save_card_pack(...)` — `security definer`, `search_path=''`, **EXECUTE только `service_role`** (authenticated=false); одной транзакцией pack → items (1..100, валидация как normalizeItems, UUID картинки) → `content_versions` v1; идемпотентность по `(owner_id, idempotency_key)` с `on conflict ... do nothing` и возвратом существующего пака; ошибки валидации `22023`. Ledger-строка `20261227130000` добавлена (remote **302**); guard offline/remote ok (versions 304 / ledger 302 + 2 known pending).
+- **Worker:** `card-packs/shared.ts` — `packIdempotencyKey` (заголовок `Idempotency-Key`/тело) и `savePackAtomic` (service RPC); `02-crud.ts` create и `03-import.ts` идут через RPC, при отсутствии сервисного ключа/`rpc` — прежний fallback (insertItems/version best-effort). Ответ `{pack, card_count}`, статус 201.
+- **Проверки:** worker tsc 0; `npm test` **1791/1791** (user-content-subject 10/10 + новый идемпотентный тест; card-pack-atomic 2/2; versions-reports/card-packs 18/18); проба применённой функции в rollback → `DRY_OK`; root guard+fitness **8/8**. Док: `docs/MEDOS-DATA-003-CARD-PACK-ATOMIC-2026-12-27.md`. Очередь: DONE **407** / BLOCKED 13 / IN_PROGRESS 0.
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)

@@ -346,3 +346,5 @@
 + 27.12: DATA-001 CI fix 25f01cad — guard хэширует канонический LF (+manifest пересобран), ai-disputed.test.js ждёт (select auth.uid()); CI на 25f01cad зелёный (code checks, Deploy API, smoke, Package).
 
 + 27.12: OMH round-end DATA-001: check-migration-ledger.mjs → обёртка над guard --remote, repair исключает черновики; npm run migrations:guard exit 0, wrapper ok:true ledger 301, syntax ok, eslint 0 errors, guard 2/2; CI на 31bd92eb code checks success + smoke success + Package success.
+
++ 27.12: MEDOS-DATA-003-CARD-PACK-ATOMIC DONE. Миграция 20261227130000 применена (idempotency_key+unique index+RPC medbiohim_save_card_pack definer/search_path=''/service-only, pack+items+content_versions v1, on conflict idempotent); create/import → savePackAtomic, fallback без ключа. Worker tsc 0, npm test 1791/1791, dry/DRY_OK rollback, ledger remote 302, guard ok. Queue DONE 407 / BLOCKED 13 / IN_PROGRESS 0.

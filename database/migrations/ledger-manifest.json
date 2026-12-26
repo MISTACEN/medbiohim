@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "counts": {
-    "versions": 303,
-    "files_versioned": 327,
+    "versions": 304,
+    "files_versioned": 328,
     "drafts_ignored": 72,
     "unversioned_legacy_ignored": 194,
     "known_pending": 2,
@@ -2248,6 +2248,13 @@
         "path": "database/migrations/20261226130100_sec004_data_rpc_service_only.sql",
         "sha256": "d1ce8af041b788f7f4a462ef4ecaa432a126ccfc167fa4df640b07361f502e45",
         "bytes": 3484
+      }
+    ],
+    "20261227130000": [
+      {
+        "path": "database/migrations/20261227130000_card_pack_atomic_save.sql",
+        "sha256": "55ccf1cd510ea1c78b73c1d8358bcb54b3d616bf5b4ae95fd6d02230a8f33fe5",
+        "bytes": 8564
       }
     ]
   }

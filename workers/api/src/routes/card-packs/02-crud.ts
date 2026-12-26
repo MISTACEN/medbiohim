@@ -1,7 +1,7 @@
 import { ok, requestId } from "../../lib/response";
 import { requireAuth } from "../../middleware/auth";
 import { auditReadDb, auditService, recordVersionBestEffort } from "../../lib/content-audit";
-import { UUID, MAX_TITLE, normalizeItems, filterAllowedImageFiles, insertItems, err } from "./shared";
+import { UUID, MAX_TITLE, normalizeItems, filterAllowedImageFiles, insertItems, err, packIdempotencyKey, savePackAtomic } from "./shared";
 import { packSnapshot, readPackItems } from "./05-audit";
 import { guardVersion } from "../../lib/version-conflict";
 
@@ -28,6 +28,25 @@ cardPacks.post("/", requireAuth, async (c) => {
     const db = c.get("supabase");
     try {
       const allowedItems = await filterAllowedImageFiles(db, c.get("user").id, items);
+      // DATA-003: атомарно (pack + items + версия 1) через service-role RPC, если
+      // сервисный ключ настроен; без ключа — прежний неатомарный путь ниже.
+      const atomic = await savePackAtomic(
+        c,
+        {
+          title,
+          description,
+          subject_slug: subjectSlug,
+          subject_id: subjectId,
+          source,
+          is_published: isPublished,
+          idempotency_key: packIdempotencyKey(c, input),
+        },
+        allowedItems,
+        "create",
+      );
+      if (atomic) {
+        return c.json(ok({ pack: atomic.pack, card_count: atomic.card_count }, rid), 201);
+      }
       const { data: pack, error: packError } = await db
       .from("card_packs")
       .insert({

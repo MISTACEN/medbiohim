@@ -6675,6 +6675,33 @@
       "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §2 P0-6/§3 DATA-001",
       "attempts": 1,
       "notes": "27.12: найдено 15 расхождений: 10 применены но не в ledger, 2 pending additive (api_error_log, unique index), 1 disputed_question_queue нужен routes/ai/disputed.ts, 2 намеренно не применять (labs views — user_id всех через definer; old questions grants — заменено SEC-002). Применены 3; ledger+13; CI-страж offline+manifest+remote. Подробно docs/MIGRATION-LEDGER-GUARD-2026-12-27.md."
+    },
+    {
+      "id": "MEDOS-DATA-003-CARD-PACK-ATOMIC",
+      "title": "DATA-003: атомарное сохранение card packs (RPC pack+items+version 1, idempotency-key) в create/import",
+      "kind": "data",
+      "priority": "P1",
+      "status": "DONE",
+      "owner": "координатор",
+      "files": [
+        "database/migrations/20261227130000_card_pack_atomic_save.sql",
+        "workers/api/src/routes/card-packs/shared.ts",
+        "workers/api/src/routes/card-packs/02-crud.ts",
+        "workers/api/src/routes/card-packs/03-import.ts",
+        "workers/api/test/card-pack-atomic.test.js",
+        "workers/api/test/user-content-subject.test.js",
+        "docs/MEDOS-DATA-003-CARD-PACK-ATOMIC-2026-12-27.md"
+      ],
+      "contract": "DATA-003 §3 плана MEDOS remediation: атомарная транзакция validate→pack→items→version 1 + идемпотентность по request_id",
+      "checks": [
+        "dry-run BEGIN/ROLLBACK psql: DRY_OK pack items=1 versions=1; идемпотентный повтор тот же pack/idempotent=true; пустые title/items 22023; rollback без следов",
+        "apply psql -1 exit 0; authenticated EXECUTE=false, service_role=true; idempotency_key column=1, index=1; ledger 20261227130000 (remote 302); проба применённой функции в rollback DRY_OK",
+        "worker tsc 0; npm test 1791/1791 (user-content-subject 10/10 включая новый RPC/idempotency тест; card-pack-atomic 2/2; versions-reports/card-packs 18/18)",
+        "migration-ledger-guard offline ok versions 304; --remote ok ledger 302; guard+fitness tests 8/8"
+      ],
+      "source": "docs/MEDOS-REMEDIATION-PLAN-2026-12-25.md §3 DATA-003",
+      "attempts": 1,
+      "notes": "27.12: миграция 20261227130000_card_pack_atomic_save.sql (idempotency_key+partial unique index+RPC medbiohim_save_card_pack security definer search_path='' EXECUTE только service_role; pack+items(1..100)+content_versions v1 в одной транзакции; валидация как normalizeItems; race через on conflict). Worker: shared.ts packIdempotencyKey/savePackAtomic; create/import идут через RPC при сервисном ключе, иначе прежний fallback. Остаток: IP rate limit генерации (есть суточная квота), DATA-002/REL — отдельно."
     }
   ]
 }

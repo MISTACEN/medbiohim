@@ -160,7 +160,60 @@ function makeDb(tables) {
     };
     return api;
   }
-  return { from };
+  function rpc(name, params) {
+    if (name !== "medbiohim_save_card_pack") {
+      return Promise.resolve({ data: null, error: { message: "unknown rpc" } });
+    }
+    const packs = (tables.card_packs ||= []);
+    const items = (tables.card_pack_items ||= []);
+    const versions = (tables.content_versions ||= []);
+    const key = params.p_idempotency_key || null;
+    if (key) {
+      const existing = packs.find((row) => row.owner_id === params.p_owner_id && row.idempotency_key === key);
+      if (existing) {
+        return Promise.resolve({
+          data: { pack: existing, card_count: items.filter((it) => it.pack_id === existing.id).length, idempotent: true },
+          error: null,
+        });
+      }
+    }
+    const pack = {
+      id: newId(),
+      owner_id: params.p_owner_id,
+      title: params.p_title,
+      description: params.p_description || "",
+      subject_slug: params.p_subject_slug ?? null,
+      subject_id: params.p_subject_id ?? null,
+      source: params.p_source || "user",
+      is_published: Boolean(params.p_is_published),
+      published_at: params.p_is_published ? new Date().toISOString() : null,
+      idempotency_key: key,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+    packs.push(pack);
+    (params.p_items || []).forEach((it, index) => items.push({
+      id: newId(),
+      pack_id: pack.id,
+      front: String(it.front || ""),
+      back: String(it.back || ""),
+      image_file_id: it.image_file_id || null,
+      order_index: index,
+      created_at: new Date().toISOString(),
+    }));
+    versions.push({
+      id: newId(),
+      table_name: "card_packs",
+      row_key: { id: pack.id },
+      version_no: 1,
+      data: { title: pack.title, items: params.p_items || [] },
+      source: params.p_version_source || "create",
+      actor_user_id: params.p_owner_id,
+      created_at: new Date().toISOString(),
+    });
+    return Promise.resolve({ data: { pack, card_count: (params.p_items || []).length, idempotent: false }, error: null });
+  }
+  return { from, rpc };
 }
 
 function setup(tables = {}) {
@@ -200,11 +253,13 @@ async function compose() {
   return appPromise;
 }
 
-async function request(method, url, body) {
+async function request(method, url, body, extraHeaders) {
   const app = await compose();
+  const headers = { ...(extraHeaders || {}) };
+  if (body !== undefined) headers["content-type"] = "application/json";
   const response = await app.request(url, {
     method,
-    headers: body === undefined ? undefined : { "content-type": "application/json" },
+    headers: Object.keys(headers).length ? headers : undefined,
     body: body === undefined ? undefined : JSON.stringify(body),
   }, {});
   return { status: response.status, body: await response.json() };
@@ -404,6 +459,22 @@ test("card-packs: subject_id сохраняется при создании и �
 
   const invalidPatch = await request("PATCH", `/api/v1/card-packs/${packId}`, { subject_id: "bad" });
   assert.equal(invalidPatch.status, 422);
+});
+
+test("DATA-003: card-packs создание атомарное (RPC) и идемпотентное по Idempotency-Key", async () => {
+  const state = setup({ card_packs: [], card_pack_items: [], content_versions: [] });
+  const body = { title: "Пак идемпотентный", items: [{ front: "Фронт", back: "Бэк" }] };
+  const first = await request("POST", "/api/v1/card-packs", body, { "idempotency-key": "idem-card-1" });
+  assert.equal(first.status, 201);
+  assert.equal(state.tables.card_packs.length, 1);
+  assert.equal(state.tables.card_pack_items.length, 1);
+  assert.equal(state.tables.card_packs[0].idempotency_key, "idem-card-1");
+  assert.equal(state.tables.content_versions.length, 1, "версия 1 создана в том же RPC");
+  const second = await request("POST", "/api/v1/card-packs", body, { "idempotency-key": "idem-card-1" });
+  assert.equal(second.status, 201);
+  assert.equal(second.body.data.pack.id, first.body.data.pack.id, "повтор вернул тот же пак");
+  assert.equal(state.tables.card_packs.length, 1, "дубль пака не создан");
+  assert.equal(state.tables.card_pack_items.length, 1, "дубль карточек не создан");
 });
 
 // ── own-quiz ───────────────────────────────────────────────────────────────
