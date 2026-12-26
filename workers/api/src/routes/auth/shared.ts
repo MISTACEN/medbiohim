@@ -1,9 +1,25 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Env } from "../../env";
-import { isHttpsUrl, requireEnv } from "../../env";
-import { ok, requestId } from "../../lib/response";
-import { createAnonClient } from "../../lib/supabase";
+import { isHttpsUrl, requireEnv } from "../../env.ts";
+import { ok, requestId } from "../../lib/response.ts";
+import { createAnonClient } from "../../lib/supabase.ts";
 export const MAX_BODY = 16 * 1024;
+
+/**
+ * Supabase Auth недоступен (5xx, сеть, таймаут) — это не «неверный пароль» и
+ * не «истёк refresh». GoTrue при деградации отвечает 522/503/524, а supabase-js
+ * отдаёт это как AuthRetryableFetchError (status 0 или 5xx). Такие ошибки
+ * маршруты обязаны показывать как 503 AUTH_UPSTREAM, а не 401/400.
+ */
+export function isAuthUpstreamFailure(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const e = error as { status?: unknown; name?: unknown };
+  // Точно 5xx (522/503/524) или явный 0 (сеть/таймаут) — но не «поля status нет».
+  const status = Number(e.status);
+  if (Number.isFinite(status) && status >= 500) return true;
+  if (e.status === 0) return true;
+  return String(e.name || "") === "AuthRetryableFetchError";
+}
 
 export async function readJson<T>(c: { req: { raw: Request } }): Promise<T | null> {
   const raw = await c.req.raw.clone().arrayBuffer();

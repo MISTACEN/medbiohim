@@ -2,7 +2,7 @@ import { ok, fail, requestId } from "../../lib/response";
 import { createAnonClient, createUserClient, verifyBearerUser } from "../../lib/supabase";
 import { rateLimit } from "../../lib/redis";
 import { isPwnedPassword } from "../../lib/password-guard";
-import { readJson, clientWithRealIdentity, clientIp, normalizeSession } from "./shared";
+import { readJson, clientWithRealIdentity, clientIp, normalizeSession, isAuthUpstreamFailure } from "./shared";
 
 import type { AuthRouter } from "./types";
 
@@ -29,6 +29,11 @@ auth.post("/login", async (c) => {
       password: String(body.password),
     });
     if (error || !data.session) {
+      // Auth-апстрим (522/503/сеть) — это не «неверный пароль».
+      if (isAuthUpstreamFailure(error)) {
+        const { body: b, status } = fail("AUTH_UPSTREAM", "Сервис авторизации временно недоступен", 503, rid);
+        return c.json(b, status as 503);
+      }
       const authMessage = String(error?.message || "").toLowerCase();
       if (error?.code === "email_not_confirmed" || authMessage.includes("email not confirmed")) {
         const { body: b, status } = fail("EMAIL_NOT_CONFIRMED", "Подтвердите email по ссылке из письма Supabase", 401, rid);
@@ -83,6 +88,10 @@ auth.post("/register", async (c) => {
       },
     });
     if (error) {
+      if (isAuthUpstreamFailure(error)) {
+        const { body: b, status } = fail("AUTH_UPSTREAM", "Сервис авторизации временно недоступен", 503, rid);
+        return c.json(b, status as 503);
+      }
       const { body: b, status } = fail("REGISTER_FAILED", "Не удалось зарегистрироваться", 400, rid);
       return c.json(b, status as 400);
     }
@@ -125,6 +134,10 @@ auth.post("/refresh", async (c) => {
       refresh_token: String(body.refresh_token),
     });
     if (error || !data.session) {
+      if (isAuthUpstreamFailure(error)) {
+        const { body: b, status } = fail("AUTH_UPSTREAM", "Сервис авторизации временно недоступен", 503, rid);
+        return c.json(b, status as 503);
+      }
       const { body: b, status } = fail("INVALID_REFRESH", "Сессия истекла", 401, rid);
       return c.json(b, status as 401);
     }
