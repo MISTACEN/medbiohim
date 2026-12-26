@@ -119,6 +119,13 @@ DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED
 - **Прод-проверка (Vercel, Admin):** `/api/v1/tests/curriculum-map` → 200, **18 предметов** (34 697 б); `/auth/me` 200.
 - **Очередь:** DONE 401, BLOCKED 13, IN_PROGRESS 3 (`MEDOS-SEC-002`, `MEDOS-SEC-007`, У-614 — wave64 F/G/H и wave63 A/C в работе).
 
+### MEDOS-SEC-002 — аудит A готов (27.12 ~01:30 RTZ), черновик готов, ждёт кодовых фиксов
+- **Экспозиция:** `questions` — у anon гранты ALL (26 колонок), но RLS-политик для anon нет → **0 строк**; `authenticated` видит **7818** pub и читает эталоны (`answer` 7667, `options` 7818, `explanation` 4102, `answer_pattern` 2, `solution_steps` 1), unpub 0. `exam_questions` — anon без грантов; `authenticated` видит **861** pub и `answer` (820). service_role — всё. Браузерного supabase в `src/**` нет (фронт через `/api/v1`).
+- **Кодовые правки ДО применения миграции** (user-client sensitive чтения): `routes/exam-questions.ts:41,55,134,142`; `routes/tickets.ts:102,123`; `routes/admin/questions.ts:18,30,46,59`; `routes/admin/overview.ts:90,97`; `routes/ai/chat.ts:330` → service client или безопасные проекции. Safe-чтения (subjects, curriculum-plan, srs/shared, favorites/notes, tests/answer-status, catalog-snapshot и др.) остаются.
+- **Черновик `database/migrations/20261226draft_sec002_questions_grants.sql`** (231 стр., не применён): revoke all public/anon; authenticated — колоночный SELECT (20 safe `questions`, 19 `exam_questions` без `answer/options/explanation/answer_pattern/solution_steps`), truncate/references/trigger сняты; DML сохранён под RLS; service_role подтверждён; guards + pglast 14 stmt OK; симуляция rollback дважды: safe SELECT 7818/861, unpub 0, sensitive и `select *` → permission denied.
+- ⚠️ `routes/admin/overview.ts`, `ai/chat.ts`, `tickets.ts` сейчас правит wave64-F (перенос импортов) → SEC-002 код-фиксы отдельной волной после F.
+- **Очередь:** DONE 401, BLOCKED 13, IN_PROGRESS 3 (SEC-002 — ждёт код; SEC-007; У-614/wave64 F/G/H).
+
 ---
 
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
