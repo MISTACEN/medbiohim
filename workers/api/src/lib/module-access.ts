@@ -19,6 +19,7 @@
  * в MODULAR_MIGRATION_HANDOFF.md.
  */
 import type { Context, Next } from "hono";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Env } from "../env";
 import type { AuthVariables } from "../middleware/auth";
 import { createServiceClient } from "./supabase";
@@ -119,22 +120,42 @@ export async function groupModuleGrants(
   return groupByModule(rows.filter((row) => !isExpired(row)));
 }
 
+type AccessSources = {
+  service: SupabaseClient;
+  registry: Promise<{ modules: ModuleRow[]; missing: boolean }>;
+  ownGroupIds: Promise<string[]>;
+  userGrants: Promise<Record<string, GrantRow[]>>;
+};
+
 /**
- * Эффективный доступ пользователя. `extraGroupIds` — группы, найденные вне
- * активного членства (например, прямые назначения преподавателю).
+ * Оптимизация moduleGate: независимые чтения доступа (реестр, группы, личные
+ * гранты) стартуют сразу, не дожидаясь ответа о ролях. Для admin/teacher их
+ * результат не нужен — вызывающий код гасит возможную ошибку этих промисов,
+ * чтобы не было unhandled rejection (а сами чтения не блокируют ответ).
  */
-export async function effectiveModuleAccess(
-  env: Env,
-  userId: string,
-  roles: readonly string[],
-  extraGroupIds: readonly string[] = [],
-): Promise<EffectiveAccess & { modules: ModuleRow[] }> {
-  if (roles.includes("admin")) {
-    const allowed = new Set<string>(["*"]);
-    return { allowed, granted: allowed, denied: new Set(), resolved: true, modules: [] };
-  }
+function startAccessSources(env: Env, userId: string): AccessSources | null {
   const service = createServiceClient(env);
-  if (!service) {
+  if (!service) return null;
+  return {
+    service,
+    registry: loadModuleRegistry(service),
+    ownGroupIds: userGroupIds(service, userId),
+    userGrants: userModuleGrants(service, userId),
+  };
+}
+
+function adminAccess(): EffectiveAccess & { modules: ModuleRow[] } {
+  const allowed = new Set<string>(["*"]);
+  return { allowed, granted: allowed, denied: new Set(), resolved: true, modules: [] };
+}
+
+async function finishEffectiveModuleAccess(
+  roles: readonly string[],
+  extraGroupIds: readonly string[],
+  sources: AccessSources | null,
+): Promise<EffectiveAccess & { modules: ModuleRow[] }> {
+  if (roles.includes("admin")) return adminAccess();
+  if (!sources) {
     // Service-ключ не сконфигурирован: разделы не вычислить — открываем (fail-open).
     console.warn("[module-access] service client unavailable; fail-open");
     const allowed = new Set<string>(["*"]);
@@ -143,9 +164,9 @@ export async function effectiveModuleAccess(
   // QA54-SLOW-API: реестр, группы и личные гранты не зависят друг от друга —
   // читаем их одним раундом; групповые гранты уже зависят от списка групп.
   const [registry, ownGroupIds, userGrants] = await Promise.all([
-    loadModuleRegistry(service),
-    userGroupIds(service, userId),
-    userModuleGrants(service, userId),
+    sources.registry,
+    sources.ownGroupIds,
+    sources.userGrants,
   ]);
   if (registry.missing) {
     return {
@@ -157,9 +178,39 @@ export async function effectiveModuleAccess(
     };
   }
   const groupIds = [...new Set([...ownGroupIds, ...extraGroupIds])];
-  const groupGrants = await groupModuleGrants(service, groupIds);
+  const groupGrants = await groupModuleGrants(sources.service, groupIds);
   const access = resolveAccess(registry.modules, userGrants, groupGrants);
   return { ...access, modules: registry.modules };
+}
+
+function accessSourcesSafely(env: Env, userId: string): AccessSources | null {
+  try {
+    const sources = startAccessSources(env, userId);
+    if (sources) {
+      // Ошибка чтений обработается в finishEffectiveModuleAccess; для
+      // admin/teacher промисы не ожидаются — гасим возможный unhandled rejection.
+      for (const promise of [sources.registry, sources.ownGroupIds, sources.userGrants]) {
+        void promise.catch(() => undefined);
+      }
+    }
+    return sources;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Эффективный доступ пользователя. `extraGroupIds` — группы, найденные вне
+ * активного членства (например, прямые назначения преподавателю).
+ */
+export async function effectiveModuleAccess(
+  env: Env,
+  userId: string,
+  roles: readonly string[],
+  extraGroupIds: readonly string[] = [],
+): Promise<EffectiveAccess & { modules: ModuleRow[] }> {
+  if (roles.includes("admin")) return adminAccess();
+  return finishEffectiveModuleAccess(roles, extraGroupIds, startAccessSources(env, userId));
 }
 
 type GateContext = Context<{ Bindings: Env; Variables: AuthVariables }>;
@@ -200,6 +251,9 @@ export function moduleGate(
     const rid = requestId();
     const db = c.get("supabase");
     try {
+      // Оптимизация: роли и независимые чтения доступа стартуют одним раундом
+      // (было 3 последовательных раунда БД: роли → реестр/группы/гранты → групповые гранты).
+      const sources = accessSourcesSafely(c.env, c.get("user").id);
       const { data, error } = await db
         .from("user_roles")
         .select("roles(code)")
@@ -240,7 +294,7 @@ export function moduleGate(
         );
         return c.json(body, status as 403);
       }
-      const access = await effectiveModuleAccess(c.env, c.get("user").id, roles);
+      const access = await finishEffectiveModuleAccess(roles, [], sources);
       // Strict-режим: если доступ вычислить не удалось (service-клиент не
       // сконфигурирован или реестр не мигрирован) — не открываем раздел всем
       // (allowed={"*"}), а отвечаем 503 MODULE_GATE_UNAVAILABLE.

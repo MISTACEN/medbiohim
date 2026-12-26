@@ -180,6 +180,53 @@ test("teacherBlock: strict=1 + ошибка БД → 503; strict выкл → п
   assert.equal(off.status, 200);
 });
 
+test("moduleGate: чтения доступа стартуют параллельно с запросом ролей", async () => {
+  const started = [];
+  let releaseRoles = () => {};
+  const db = {
+    from(table) {
+      started.push(table);
+      if (table === "user_roles") {
+        const rolePromise = new Promise((resolve) => {
+          releaseRoles = () => resolve({ data: [{ roles: [{ code: "student" }] }], error: null });
+        });
+        const rolesApi = {
+          select() { return rolesApi; },
+          eq() { return rolesApi; },
+          limit() { return rolePromise; },
+        };
+        return rolesApi;
+      }
+      const data = table === "app_modules"
+        ? [{ key: "schedule", title: "Расписание", sort_order: 10, default_mode: "open", is_active: true }]
+        : [];
+      const api = {
+        select() { return api; },
+        eq() { return api; },
+        in() { return api; },
+        order() { return api; },
+        range() { return api; },
+        limit() { return api; },
+        then(onFulfilled, onRejected) {
+          return Promise.resolve({ data, error: null }).then(onFulfilled, onRejected);
+        },
+      };
+      return api;
+    },
+  };
+  globalThis.__MBH_GATE_STRICT__ = { db };
+  const pending = runApp({ db });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  // Запрос ролей ещё не завершён, но независимые чтения доступа уже начались.
+  assert.ok(started.includes("user_roles"));
+  assert.ok(started.includes("app_modules"), "реестр стартует в одном раунде с ролями");
+  assert.ok(started.includes("group_memberships"), "группы стартуют в одном раунде с ролями");
+  assert.ok(started.includes("user_module_access"), "личные гранты стартуют в одном раунде с ролями");
+  releaseRoles();
+  const res = await pending;
+  assert.equal(res.status, 200);
+});
+
 test("teacherBlock/moduleGate: штатные ответы не меняются (student проходит, teacher блокируется)", async () => {
   // Сервис-клиент доступен и отдаёт пустой реестр → resolveAccess, schedule open.
   globalThis.__MBH_GATE_STRICT__ = { db: stubDb() };
