@@ -176,14 +176,17 @@ ai.post("/explain", requireAuth, async (c) => {
     return error(c, rid, 429, "AI_DAILY_LIMIT", aiQuotaMessage(quota, "explain"));
   }
 
-  const subjectName = payload.subject_name ? String(payload.subject_name).slice(0, 120) : null;
+  // F11: предмет из тела запроса — текст клиента, поэтому он идёт только в
+  // user-часть, а system-часть строится без него (explainSystemPrompt(null)).
+  const subjectName = payload.subject_name ? String(payload.subject_name).trim().slice(0, 120) : null;
+  const userContent = subjectName ? `Предмет: ${subjectName}\n${prompt}` : prompt;
   let text = "";
   try {
     const result = await trackedGeneration(
       c.env,
       [
-        { role: "system", content: explainSystemPrompt(subjectName) },
-        { role: "user", content: prompt },
+        { role: "system", content: explainSystemPrompt(null) },
+        { role: "user", content: userContent },
       ],
       "auto",
       0.25,
@@ -197,8 +200,12 @@ ai.post("/explain", requireAuth, async (c) => {
     text = String(result.text || "").trim();
   } catch (e) {
     const reason = e instanceof Error ? e.message : "unknown";
-    const status = reason === "no_provider_configured" || reason === "requested_provider_not_configured" ? 503 : 502;
-    return error(c, rid, status, status === 503 ? "AI_NOT_CONFIGURED" : "AI_UPSTREAM", status === 503 ? "Не настроен доступный AI-провайдер" : "AI-провайдеры временно недоступны");
+    const reportedStatus = Number((e as any)?.status);
+    const status = reportedStatus === 429 || reportedStatus === 503 ? reportedStatus
+      : reason === "no_provider_configured" || reason === "requested_provider_not_configured" ? 503 : 502;
+    const code = String((e as any)?.code || (status === 503 ? "AI_NOT_CONFIGURED" : "AI_UPSTREAM"));
+    const message = e instanceof Error ? e.message : status === 503 ? "Не настроен доступный AI-провайдер" : "AI-провайдеры временно недоступны";
+    return error(c, rid, status, code, message);
   }
   if (!text) return error(c, rid, 502, "AI_UPSTREAM", "Модель вернула пустой ответ");
 
