@@ -5,7 +5,7 @@
   "stats": {
     "chunks": 10307,
     "shards": 43,
-    "bytes": 14955887,
+    "bytes": 14955873,
     "lectures": 69,
     "colloquiumFiles": 7,
     "duplicatesRemoved": 645,
@@ -53,7 +53,7 @@
       "corpus": "portal",
       "files": 92,
       "chunks": 4837,
-      "chars": 3175239
+      "chars": 3175233
     },
     {
       "corpus": "material",
@@ -588,24 +588,24 @@
       "bytes": 28524
     },
     "seeds/content/portals/mc-chem-book-3-10.json": {
-      "sha256": "759979cac395a5a6e65c897de907c7d98b4d26f982cf95f694465d731281ac4f",
-      "bytes": 19789
+      "sha256": "1c6af0c2f9a22d2b04d32f9536a3dbcd20a24d0bd04e68b787868619329a0f49",
+      "bytes": 19833
     },
     "seeds/content/portals/mc-chem-book-3-11.json": {
       "sha256": "e849eb830042a19ac9796aa303348032220ba18d58458a53efb74dfb06ecdcf6",
       "bytes": 14766
     },
     "seeds/content/portals/mc-chem-book-3-12.json": {
-      "sha256": "d984306ba4470267d99b0fd62c219f3f935a790f3ce38f81bddf72b364851b8d",
-      "bytes": 17424
+      "sha256": "9209930915a4596f31ebdf4932fd57b5de7fc3c79980a4d9a8ffcf54662be13f",
+      "bytes": 17452
     },
     "seeds/content/portals/mc-chem-book-3-13.json": {
       "sha256": "547c6721541a464e02a1a331d0046ba784b60a8b5808947ed2476451600b87b7",
       "bytes": 27254
     },
     "seeds/content/portals/mc-chem-book-3-4.json": {
-      "sha256": "aad1779a35ae12c93f2d7a5d00f6e8417dfc9803d9bef4dd3c8625fa3b21ad6d",
-      "bytes": 31974
+      "sha256": "3399385b9bcd5162b4cf3ae83838391a8a2642c48b7a8877b12d3dc52c00ae42",
+      "bytes": 31960
     },
     "seeds/content/portals/mc-chem-book-3-7.json": {
       "sha256": "70932d418c1c66612be4c877a1767af135374d2e2e3dd692bc65df3620c2d9ff",
@@ -950,7 +950,7 @@
     },
     "chemistry": {
       "chunks": 2442,
-      "bytes": 3238191,
+      "bytes": 3238177,
       "shards": [
         {
           "id": "lectures",
@@ -984,7 +984,7 @@
           "id": "portal-2",
           "title": "Портал (часть 2)",
           "file": "chemistry/portal-2.json",
-          "bytes": 498797,
+          "bytes": 498783,
           "chunks": 530
         },
         {

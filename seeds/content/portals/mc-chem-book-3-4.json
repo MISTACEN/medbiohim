@@ -359,11 +359,11 @@
         "электрофильное присоединение",
         "нуклеофильное замещение"
       ],
-      "answer": "радикальное присоединение",
+      "answer": "радикальное замещение",
       "selfCheck": false,
       "page": null,
       "answer_source": "methodichka-2026-12-14",
-      "correct": 2
+      "correct": 1
     },
     {
       "id": "B34-42",
@@ -376,11 +376,11 @@
         "2-метилбутен-1",
         "3-метилбутанол-2"
       ],
-      "answer": "3-метилбутен-1",
+      "answer": "3-метилбутанол-2",
       "selfCheck": false,
       "page": null,
       "answer_source": "methodichka-2026-12-14",
-      "correct": 2
+      "correct": 4
     },
     {
       "id": "B34-43",
@@ -495,11 +495,11 @@
         "Зайцев",
         "Зинин"
       ],
-      "answer": "Марковников",
+      "answer": "Зайцев",
       "selfCheck": false,
       "page": null,
       "answer_source": "methodichka-2026-12-14",
-      "correct": 0
+      "correct": 3
     },
     {
       "id": "B34-56",
