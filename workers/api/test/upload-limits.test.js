@@ -26,5 +26,7 @@ test("загрузка: storage_provider остаётся вставленным
   // Однажды две строки комментария склеились литеральными \n, и поле ушло
   // в комментарий: insert падал на CHECK files_storage_provider_check.
   assert.doesNotMatch(route, /\\n {6}storage_provider:/);
-  assert.match(route, /\n {6}storage_provider: "b2",/);
+  // Бинарник заливается в приватный Upstash Blob — это фактический провайдер.
+  assert.match(route, /\n {6}storage_provider: "upstash_blob",/);
+  assert.doesNotMatch(route, /storage_provider: "b2"/);
 });

@@ -47,7 +47,7 @@ export function registerFiles(admin: AdminApp) {
         return value || 0;
       };
       const [activeFiles, deletedFiles, missingObjectNull, missingObjectEmpty, missingHashNull, missingHashEmpty,
-        b2Files, spacewebFiles, unknownFiles, processingFiles, failedProcessing] = await Promise.all([
+        b2Files, upstashBlobFiles, spacewebFiles, externalFiles, unknownFiles, processingFiles, failedProcessing] = await Promise.all([
         count(db.from("files").select("id", { count: "exact", head: true }).eq("status", "active")),
         count(db.from("files").select("id", { count: "exact", head: true }).eq("status", "deleted")),
         count(db.from("files").select("id", { count: "exact", head: true }).is("object_key", null)),
@@ -55,7 +55,9 @@ export function registerFiles(admin: AdminApp) {
         count(db.from("files").select("id", { count: "exact", head: true }).is("sha256", null)),
         count(db.from("files").select("id", { count: "exact", head: true }).eq("sha256", "")),
         count(db.from("files").select("id", { count: "exact", head: true }).eq("storage_provider", "b2")),
+        count(db.from("files").select("id", { count: "exact", head: true }).eq("storage_provider", "upstash_blob")),
         count(db.from("files").select("id", { count: "exact", head: true }).eq("storage_provider", "spaceweb")),
+        count(db.from("files").select("id", { count: "exact", head: true }).eq("storage_provider", "external")),
         count(db.from("files").select("id", { count: "exact", head: true }).eq("storage_provider", "unknown")),
         count(db.from("files").select("id", { count: "exact", head: true }).in("processing_status", ["queued", "processing"])),
         count(db.from("files").select("id", { count: "exact", head: true }).eq("processing_status", "failed")),
@@ -100,7 +102,8 @@ export function registerFiles(admin: AdminApp) {
           active_files: activeFiles, deleted_files: deletedFiles,
           missing_object_key: missingObjectNull + missingObjectEmpty,
           missing_sha256: missingHashNull + missingHashEmpty,
-          b2_files: b2Files, spaceweb_files: spacewebFiles, unknown_files: unknownFiles,
+          b2_files: b2Files, upstash_blob_files: upstashBlobFiles, spaceweb_files: spacewebFiles,
+          external_files: externalFiles, unknown_files: unknownFiles,
           processing_files: processingFiles, failed_processing: failedProcessing,
         },
         items,

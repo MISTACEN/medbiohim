@@ -225,8 +225,10 @@ test("files API persists metadata under the caller and enforces existing RLS acc
   assert.ok(filesSource.includes('files.get("/:id", requireAuth'));
   assert.ok(filesSource.includes('files.get("/:id/download", requireAuth'));
   assert.ok(filesSource.includes('uploaded_by: user.id'));
-  // B2-переход: новые загрузки помечаются провайдером b2 (миграция провайдера аддитивна).
-  assert.ok(filesSource.includes('storage_provider: "b2"'));
+  // Новые загрузки идут в приватный Upstash Blob и помечаются провайдером upstash_blob
+  // (значение уже разрешено CHECK files_storage_provider_check).
+  assert.ok(filesSource.includes('storage_provider: "upstash_blob"'));
+  assert.ok(!filesSource.includes('storage_provider: "b2"'));
   assert.ok(filesSource.includes("files_storage_provider_check"));
   assert.ok(filesSource.includes('await bucket.del(key)'));
   assert.ok(filesSource.includes('hasSpecialtyAccess'));
@@ -348,18 +350,14 @@ test("SpaceWeb histology media migration uses the shared private Upstash Blob bu
   assert.ok(storageSource.includes('storage.get("/object", requireAuth'));
 });
 
-test("SpaceWeb reads shared histology media through the authenticated Cloudflare proxy", async () => {
-  const proxy = await readFile(new URL("../../../backend/src/Services/UpstashBlobProxy.php", import.meta.url), "utf8");
-  const sourceRoute = await readFile(new URL("../../../backend/config/routes/histology_sources.php", import.meta.url), "utf8");
-  const materialRoute = await readFile(new URL("../../../backend/config/routes/material_viewer.php", import.meta.url), "utf8");
-  const migration = await readFile(new URL("../../../backend/scripts/migrate-histology-to-upstash.php", import.meta.url), "utf8");
-  assert.ok(proxy.includes("MEDBIOHIM_CLOUDFLARE_API_URL"));
-  assert.ok(proxy.includes("/storage/object?key="));
-  assert.ok(sourceRoute.includes("UpstashBlobProxy::emit"));
-  assert.ok(materialRoute.includes("UpstashBlobProxy::emit"));
-  assert.ok(migration.includes("/storage/histology-import"));
-  assert.ok(migration.includes("--dry-run"));
-  assert.ok(migration.includes("--overwrite"));
+test("Histology media reads through the authenticated storage proxy (канонический worker; legacy PHP удалён по ADR 0004)", () => {
+  // Раньше тест читал backend/.../UpstashBlobProxy.php и PHP-маршруты; backend удалён
+  // волной 64. Канонический путь — workers/api/src/routes/storage.ts под requireAuth.
+  assert.ok(storageSource.includes('storage.get("/object", requireAuth'));
+  assert.ok(storageSource.includes("const bucket = getBucket(c.env);"));
+  assert.ok(storageSource.includes('canReadKey(key, c.get("user").id)'));
+  assert.ok(storageSource.includes("await bucket.get(key)"));
+  assert.ok(storageSource.includes('"cache-control": "private, no-store"'));
 });
 
 test("admin file audit endpoints are strict-admin-only and non-destructive", () => {
@@ -369,4 +367,13 @@ test("admin file audit endpoints are strict-admin-only and non-destructive", () 
   assert.ok(adminSource.includes('createServiceDb(c.env)'));
   assert.ok(adminSource.includes('destructive_actions: false'));
   assert.ok(adminSource.includes('physical_check: "not_run"'));
+  // Счётчики провайдеров: b2/spaceweb/unknown сохранены для контракта фронта,
+  // добавлены фактические upstash_blob и external.
+  assert.ok(adminSource.includes('.eq("storage_provider", "upstash_blob")'));
+  assert.ok(adminSource.includes('.eq("storage_provider", "external")'));
+  assert.ok(adminSource.includes("upstash_blob_files: upstashBlobFiles"));
+  assert.ok(adminSource.includes("external_files: externalFiles"));
+  assert.ok(adminSource.includes("b2_files: b2Files"));
+  assert.ok(adminSource.includes("spaceweb_files: spacewebFiles"));
+  assert.ok(adminSource.includes("unknown_files: unknownFiles"));
 });

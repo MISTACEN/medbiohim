@@ -235,9 +235,10 @@ files.post("/upload", requireAuth, async (c) => {
       visibility,
       specialty_slug: specialtySlug || null,
       sha256: digest,
-      // The live files_storage_provider_check still allows only b2/spaceweb/external/unknown.
-      // Keep the accepted value until the additive provider migration is applied.
-      storage_provider: "b2",
+      // Фактическое хранилище бинарника — приватный Upstash Blob. Значение
+      // 'upstash_blob' разрешено CHECK files_storage_provider_check
+      // (миграция 20261017130000_files_upstash_blob_provider.sql).
+      storage_provider: "upstash_blob",
       processing_status: "ready",
       status: "active",
     }).select("*").single();

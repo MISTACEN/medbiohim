@@ -145,7 +145,7 @@ async function request(path: string, options: ApiRequestInit = {}, tokenOverride
     if (typeof window !== "undefined") {
       const source = res.headers.get("x-mbh-api-source");
       if (source) {
-        const fallback = source === "spaceweb-fallback" || source === "compatibility-fallback" || res.headers.get("x-mbh-transport-fallback") === "true";
+        const fallback = source === "compatibility-fallback" || res.headers.get("x-mbh-transport-fallback") === "true";
         window.dispatchEvent(new CustomEvent("mbh:api-transport", { detail: {
           source,
           fallback,

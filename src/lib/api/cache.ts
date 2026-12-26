@@ -58,7 +58,7 @@ export async function apiCached<T>(path: string, options: RequestInit = {}): Pro
     return result;
   }
 
-  // If SpaceWeb/Supabase is temporarily slow or unavailable, keep the last
+  // If Supabase is temporarily slow or unavailable, keep the last
   // successful shared content visible instead of replacing the whole page
   // with "Database is not available".
   if (stale && ["NETWORK", "UPSTREAM", "DB_UNAVAILABLE", "BAD_RESPONSE"].includes(result.error.code)) {
