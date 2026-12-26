@@ -99,9 +99,9 @@ export function parseAnswerCheck(raw: string): AnswerCheck | null {
   try {
     const parsed = JSON.parse(text.slice(start, end + 1)) as { correct?: unknown; verdict?: unknown; why?: unknown; quote?: unknown };
     const verdict = String(parsed.verdict || "").trim().toLowerCase();
-    const normalized = /both|оба|неверн/.test(verdict) ? "both"
-      : /user|студент|your/.test(verdict) ? "user"
-        : /key|ключ/.test(verdict) ? "key"
+    const normalized = /user|student|студент|your/.test(verdict) ? "user"
+      : /key|ключ/.test(verdict) ? "key"
+        : /both|оба|обе|неверн/.test(verdict) ? "both"
           : null;
     if (!normalized) return null;
     return {
