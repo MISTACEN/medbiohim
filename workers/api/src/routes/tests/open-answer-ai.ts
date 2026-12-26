@@ -174,6 +174,8 @@ export async function aiGradeOpenAnswer(input: {
   mode?: "oral" | "written";
   /** Название предмета для роли экзаменатора. */
   subjectName?: string;
+  /** Общий бюджет проверки (мс); по умолчанию 15 000 — как раньше. */
+  timeoutMs?: number;
 }): Promise<{ grade: OpenGrade | null; debug: AiDebug }> {
   const answer = String(input.answer || "").trim();
   if (!answer) {
@@ -193,12 +195,19 @@ export async function aiGradeOpenAnswer(input: {
       debug: { provider: "rules", ok: true, raw: "" },
     };
   }
+  // F7: один абсолютный дедлайн на весь вызов — все модели Workers AI и Gemini
+  // делят 15 с (раньше 15 с давались каждой из до 8 моделей → ~120 с).
+  const timeoutMs = Number.isFinite(input.timeoutMs) && Number(input.timeoutMs) > 0
+    ? Number(input.timeoutMs)
+    : 15000;
+  const deadlineAt = Date.now() + timeoutMs;
   const result = await aiRunText({
     system: systemPrompt(input.subjectName, input.mode),
     user: buildPrompt(input),
     env: input.env,
     maxTokens: 600,
-    timeoutMs: 15000,
+    timeoutMs,
+    deadlineAt,
   });
   if (!result.text) return { grade: null, debug: result.debug };
   const grade = parseGrade(result.text);

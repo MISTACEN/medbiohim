@@ -285,12 +285,15 @@ export async function aiRunText(input: {
   env: AiEnv;
   maxTokens?: number;
   timeoutMs?: number;
+  /** Абсолютный дедлайн (epoch ms): общий бюджет на все модели Workers AI + Gemini (F7). */
+  deadlineAt?: number;
 }): Promise<{ text: string | null; debug: AiDebug }> {
   if (!aiGradingEnabled(input.env)) {
     return { text: null, debug: { provider: "none", ok: false, error: "disabled" } };
   }
   const maxTokens = input.maxTokens ?? 260;
   const timeoutMs = input.timeoutMs ?? 12000;
+  const deadlineAt = Number.isFinite(input.deadlineAt) ? Number(input.deadlineAt) : Date.now() + timeoutMs;
 
   const ai = input.env.AI as
     | { run?: (model: string, payload: unknown) => Promise<unknown> }
@@ -302,6 +305,13 @@ export async function aiRunText(input: {
       (model, index, all) => Boolean(model) && all.indexOf(model) === index,
     );
     for (const model of models) {
+      // F7: единый бюджет на все модели — не 15 с на каждую.
+      const left = deadlineAt - Date.now();
+      if (left <= 250) {
+        workersError = `deadline: не осталось времени на ${model}`;
+        break;
+      }
+      const perModelTimeout = Math.max(1, Math.min(timeoutMs, left));
       try {
         const request = ai.run(model, {
           messages: [
@@ -313,7 +323,7 @@ export async function aiRunText(input: {
           stream: false,
         });
         const timeout = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error("timeout")), timeoutMs),
+          setTimeout(() => reject(new Error("timeout")), perModelTimeout),
         );
         const response = await Promise.race([request, timeout]);
         const content = textOfAiResponse(response);
@@ -339,6 +349,11 @@ export async function aiRunText(input: {
     return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
   }
 
+  // F7: Gemini тоже в общем бюджете — если время вышло, не начинаем перебор.
+  const geminiLeft = deadlineAt - Date.now();
+  if (geminiLeft <= 250) {
+    return { text: null, debug: { provider: "workers-ai", ok: false, error: workersError.slice(0, 180) } };
+  }
   const call = await geminiGenerate({
     key,
     env: input.env,
@@ -346,7 +361,8 @@ export async function aiRunText(input: {
     system: input.system,
     parts: [{ text: input.user }],
     maxTokens,
-    timeoutMs,
+    timeoutMs: Math.min(timeoutMs, geminiLeft),
+    deadlineMs: deadlineAt,
   });
   if (!call.text) {
     return { text: null, debug: { provider: "gemini", ok: false, error: call.error.slice(0, 200) } };
