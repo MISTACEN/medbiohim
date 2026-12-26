@@ -43,6 +43,9 @@ export function requestTracing(): MiddlewareHandler {
       thrown = err;
       throw err;
     } finally {
+      // Единый id на всём пути: даже raw-Response маршруты, выставившие свой
+      // x-request-id, получают нормализованный trace id, совпадающий с логом.
+      if (c.res) c.res.headers.set("x-request-id", rid);
       const status = c.res?.status ?? (thrown ? 500 : 0);
       const errorCode = thrown ? "INTERNAL" : await errorCodeFromResponse(c.res);
       const route = (c.req as any).routePath || new URL(c.req.url).pathname;

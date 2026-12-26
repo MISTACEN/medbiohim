@@ -12,7 +12,7 @@
  */
 import { Hono } from "hono";
 import type { Env } from "../../env.ts";
-import { ok, fail, requestId } from "../../lib/response.ts";
+import { ok, fail, normalizeRequestId } from "../../lib/response.ts";
 import { createServiceClient } from "../../lib/supabase.ts";
 import type { AuthVariables } from "../../middleware/auth.ts";
 import { imagePayloadError } from "./draw.ts";
@@ -138,7 +138,7 @@ export function createDrawingsRouter(deps: DrawingsDeps = {}): Hono<{
 
   /** PUT /colloquium/drawings — сохранить черновик схемы (upsert). */
   router.put("/drawings", async (c) => {
-    const rid = c.req.header("x-request-id") || requestId();
+    const rid = normalizeRequestId(c.req.header("x-request-id"));
     const user = c.get("user");
     if (!user?.id) {
       const { body, status } = fail("UNAUTHORIZED", "Требуется авторизация", 401, rid);
@@ -199,7 +199,7 @@ export function createDrawingsRouter(deps: DrawingsDeps = {}): Hono<{
 
   /** GET /colloquium/drawings/:questionId — своя схема или null. */
   router.get("/drawings/:questionId", async (c) => {
-    const rid = c.req.header("x-request-id") || requestId();
+    const rid = normalizeRequestId(c.req.header("x-request-id"));
     const user = c.get("user");
     if (!user?.id) {
       const { body, status } = fail("UNAUTHORIZED", "Требуется авторизация", 401, rid);
@@ -241,7 +241,7 @@ export function createDrawingsRouter(deps: DrawingsDeps = {}): Hono<{
 
   /** DELETE /colloquium/drawings/:questionId — очистка холста. */
   router.delete("/drawings/:questionId", async (c) => {
-    const rid = c.req.header("x-request-id") || requestId();
+    const rid = normalizeRequestId(c.req.header("x-request-id"));
     const user = c.get("user");
     if (!user?.id) {
       const { body, status } = fail("UNAUTHORIZED", "Требуется авторизация", 401, rid);

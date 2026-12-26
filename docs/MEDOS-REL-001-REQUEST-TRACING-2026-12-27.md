@@ -36,3 +36,7 @@ Next-прокси не менялся: валидация/проброс `x-requ
 - Дашборды/агрегации по JSON-логам (error rate, p95/p99, storage/AI/catalog health) — платформенная часть Cloudflare/внешнего мониторинга; лог уже отдаёт нужные поля (`route`, `status`, `duration_ms`, `error_code`, `request_id`).
 - `retry`/`provider`/`cost_band` в строке лога: у AI-вызовов своя телеметрия (`ai_events`, `admin-ai-usage`); связывание по `request_id` — следующий шаг.
 - `api_error_log` уже пишет `requestId` из `x-request-id` ответа (`index.ts` onError).
+
+## OMH-догон (27.12)
+
+Найдены ещё 9 копий старого паттерна `c.req.header("x-request-id") || requestId()` в `workers/api/src/routes/colloquium/attempts.ts`, `colloquium/drawings.ts`, `colloquium.ts` — заменены на `normalizeRequestId(c.req.header("x-request-id"))` (импорт `requestId` убран). В `requestTracing()` после обработчика `c.res.headers.set("x-request-id", rid)` — даже raw-Response маршруты, выставившие свой id (materials/chemistry/trainers/teacher-export), отдают в заголовке единый trace id, совпадающий с JSON-логом. `workers/api` tsc = 0.

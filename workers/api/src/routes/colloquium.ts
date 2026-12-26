@@ -8,7 +8,7 @@
 import { Hono } from "hono";
 import type { MiddlewareHandler } from "hono";
 import type { Env } from "../env";
-import { ok, fail, requestId } from "../lib/response.ts";
+import { ok, fail, normalizeRequestId } from "../lib/response.ts";
 import type { AuthVariables } from "../middleware/auth.ts";
 import { rateLimit } from "../lib/redis.ts";
 import type { ChatMessage } from "./ai/helpers/text.ts";
@@ -97,7 +97,7 @@ export function createColloquiumRouter(deps: ColloquiumDeps = {}): ColloquiumHon
 
   /** 30 запросов / 10 минут на пользователя — общий бюджет коллоквиума. */
   const throttled = async (c: any): Promise<Response | null> => {
-    const rid = c.req.header("x-request-id") || requestId();
+    const rid = normalizeRequestId(c.req.header("x-request-id"));
     const user = c.get("user");
     if (!user?.id) return null;
     let allowed = true;
@@ -127,7 +127,7 @@ export function createColloquiumRouter(deps: ColloquiumDeps = {}): ColloquiumHon
   };
 
   router.post("/grade", async (c) => {
-    const rid = c.req.header("x-request-id") || requestId();
+    const rid = normalizeRequestId(c.req.header("x-request-id"));
     const blocked = await throttled(c);
     if (blocked) return blocked;
 
@@ -199,7 +199,7 @@ export function createColloquiumRouter(deps: ColloquiumDeps = {}): ColloquiumHon
   });
 
   router.post("/explain", async (c) => {
-    const rid = c.req.header("x-request-id") || requestId();
+    const rid = normalizeRequestId(c.req.header("x-request-id"));
     const blocked = await throttled(c);
     if (blocked) return blocked;
 
@@ -237,7 +237,7 @@ export function createColloquiumRouter(deps: ColloquiumDeps = {}): ColloquiumHon
   });
 
   router.post("/draw-check", async (c) => {
-    const rid = c.req.header("x-request-id") || requestId();
+    const rid = normalizeRequestId(c.req.header("x-request-id"));
     const blocked = await throttled(c);
     if (blocked) return blocked;
 
