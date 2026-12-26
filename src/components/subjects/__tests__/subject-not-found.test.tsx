@@ -64,6 +64,33 @@ describe("loadSubjectCore: 404 предмета", () => {
     expect(error).not.toBeInstanceOf(SubjectNotFoundError);
   });
 
+  it("для slug-алиаса в subjectId возвращается реальный id предмета, а не алиас маршрута", async () => {
+    api.getSubject.mockResolvedValue({
+      ok: true,
+      data: { id: "11111111-2222-4333-8444-555555555555", name: "Органическая и физическая химия", slug: "chemistry_organic_physical" },
+      requestId: "test",
+    });
+    api.listSubjectsCatalog.mockResolvedValue({
+      ok: true,
+      data: { items: [{ id: "11111111-2222-4333-8444-555555555555", slug: "chemistry_organic_physical", name: "Органическая и физическая химия" }] },
+      requestId: "test",
+    });
+    api.getSubjectPlan.mockResolvedValue({ ok: true, data: { weeks: [] }, requestId: "test" });
+    api.listTests.mockResolvedValue({ ok: true, data: { items: [] }, requestId: "test" });
+
+    const core: any = await loadSubjectCore({
+      params: Promise.resolve({ id: "chemistry" }),
+      authLoading: false,
+      groupId: undefined,
+      signal: new AbortController().signal,
+    }).catch((e) => e);
+
+    expect(core).not.toBeInstanceOf(SubjectNotFoundError);
+    expect(core.ready).toBe(true);
+    expect(core.subjectId).toBe("11111111-2222-4333-8444-555555555555");
+    expect(core.slug).toBe("chemistry_organic_physical");
+  });
+
   it("предмет из каталога не считается 404, даже если деталь не пришла", async () => {
     api.getSubject.mockResolvedValue(fail("NOT_FOUND"));
     api.listSubjectsCatalog.mockResolvedValue({

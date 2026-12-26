@@ -145,7 +145,11 @@ export function useSubjectPage({ params }: { params: Promise<{ id: string }> }) 
   useEffect(() => {
     if (!routeId) return;
     // Маршрут может быть id или slug предмета — оба признака значат «уже загружен».
-    if (coreLoad?.ready && (coreLoad.subjectId === routeId || coreLoad.slug === routeId)) return;
+    // coreLoad.subjectId — реальный id предмета, поэтому slug-маршрут
+    // (в т.ч. алиас /subjects/chemistry) сверяем канонически, иначе эффект
+    // сброса принял бы уже загруженный предмет за «другой» и очистил его.
+    const slugMatches = coreLoad?.ready === true && !!coreLoad.slug && resolveSubjectSlug(coreLoad.slug) === resolveSubjectSlug(routeId);
+    if (coreLoad?.ready && (coreLoad.subjectId === routeId || coreLoad.slug === routeId || slugMatches)) return;
     setSubjectId(routeId);
     setSubjectMissing(false);
     setSubject(null);

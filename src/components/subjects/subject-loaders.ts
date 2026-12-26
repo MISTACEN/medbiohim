@@ -163,7 +163,11 @@ export async function loadSubjectCore({
       if (!tt.ok) resourceErrors.tests = tt.error?.message || "Не удалось загрузить тесты.";
       else tests = tt.data.items || [];
     }
-    return { ready: true, subjectId: routeId, slug, subject, modules, topicItems: responseData?.items || [], plan, tests, resourceErrors };
+    // Вспомогательные панели (зачётка, прогресс, план) ждут id предмета, а не
+    // slug/алиас маршрута: для /subjects/chemistry и /subjects/physiology
+    // раньше уходило «chemistry»/«physiology» вместо UUID строки subjects.
+    const subjectId = String(s?.id || routeId);
+    return { ready: true, subjectId, slug, subject, modules, topicItems: responseData?.items || [], plan, tests, resourceErrors };
   } catch (cause) {
     // Ф1-17: тип 404 нельзя терять в общей обёртке — страница различает
     // «предмета нет» и «запрос не удался» именно по нему.
