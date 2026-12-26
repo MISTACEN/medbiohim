@@ -6278,17 +6278,25 @@
       "kind": "investigate",
       "priority": "P2",
       "status": "IN_PROGRESS",
-      "owner": "координатор + wave57 E/F/G/H + wave58 I/J (deleg_f4e4bca4, deleg_570f7c94)",
+      "owner": "координатор (после волн 57–58)",
       "files": [
         "src/components/subjects/subject-loaders.ts",
         "src/app/tests/08-readiness.ts",
         "workers/api/src/routes/tests/08-readiness.ts"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "E 61890260: cache.ts snapshot stale 86400; content-changelog rateLimit после кэша + Cache-Control (21/21)",
+        "F 43909037: subject_id>slug; accessible 2→1, visible 3→1 раунд (43/43 + 24/24)",
+        "G c4d46e36: mastery без дубля loadAttempts (19/19)",
+        "H 28f167b7: apiCached /progress* + /tests/readiness, invalidate после 11 мутаций (38/38)",
+        "I dbd1e547: ProgressPage h1 всегда; getSubjectPlanProgress apiCached; ChemPlan fallback course/semester (19/19)",
+        "J 10e6db58: cached() subject-plans:detail per-user + subjects:item (21/21, смежные 48/48)",
+        "npm run check workers 1722/1722; tsc 0 (front и workers)"
+      ],
       "source": "wave55 QA-LIVE2 26.12",
       "attempts": 0,
-      "notes": "Замеры QA-live2 §4; warm-путь приемлем; искать cold-start (воркер/БД/SSR) и прогрев. || В работе (wave56-D, read-only разбор): водопады/раунды/кэш для /subjects/physiology (cold 12.4 с) и /progress (8.5 с); отчёт cold-pages-report.md → потом правки. || D-ребёнок deleg_a7d44105-4 упал 429 (tokenrouter2) без отчёта — перезапуск deleg_9b48aad0 на додекабрябезлимит (акк.1), read-only. || D-отчёт cold-pages-report.md (44 строки): цепочка /auth/me → [refresh] → me; снапшот tests:catalog-snapshot TTL 60/+600 с (RPC 3–5 с) — физиология холодная; /tests 4–6 раундов; /progress 6–7 раундов (дубль loadAttempts в mastery); /api-кэша нет на /progress* и /tests/readiness. План P1–P3. Запущена волна 57 (deleg_570f7c94): E — cache stale+changelog rateLimit/Cache-Control; F — /tests slug-skip+параллель; G — mastery дубль loadAttempts; H — фронт apiCached /progress*+readiness+invalidate. || Обновлённый D-отчёт (59 строк, авто-резюм): P0 — h1 /progress вне session-гейта; /subject-plans/:slug и /subjects/:id без кэша; EffectiveAccess/moduleGate 2–3 раунда на каждый запрос; verifyBearerUser сетевой getUser; прокси private,no-store; 08-readiness limit 20000. Учтено: 3ba14b36 уже вынес listTestsAll в aux (страница предмета не ждёт каталог). Волна 57: E 61890260, G c4d46e36 влиты; F/H — авто-резюм после rate_limit (deleg_ee8418fc, deleg_b44f777a). Волна 58 (deleg_f4e4bca4): I — ProgressPage h1 всегда + apiCached плана + ChemPlan fallback; J — кэши subject-plans:detail (per-user) и subjects:item."
+      "notes": "Замеры QA-live2 §4; warm-путь приемлем; искать cold-start (воркер/БД/SSR) и прогрев. || В работе (wave56-D, read-only разбор): водопады/раунды/кэш для /subjects/physiology (cold 12.4 с) и /progress (8.5 с); отчёт cold-pages-report.md → потом правки. || D-ребёнок deleg_a7d44105-4 упал 429 (tokenrouter2) без отчёта — перезапуск deleg_9b48aad0 на додекабрябезлимит (акк.1), read-only. || D-отчёт cold-pages-report.md (44 строки): цепочка /auth/me → [refresh] → me; снапшот tests:catalog-snapshot TTL 60/+600 с (RPC 3–5 с) — физиология холодная; /tests 4–6 раундов; /progress 6–7 раундов (дубль loadAttempts в mastery); /api-кэша нет на /progress* и /tests/readiness. План P1–P3. Запущена волна 57 (deleg_570f7c94): E — cache stale+changelog rateLimit/Cache-Control; F — /tests slug-skip+параллель; G — mastery дубль loadAttempts; H — фронт apiCached /progress*+readiness+invalidate. || Обновлённый D-отчёт (59 строк, авто-резюм): P0 — h1 /progress вне session-гейта; /subject-plans/:slug и /subjects/:id без кэша; EffectiveAccess/moduleGate 2–3 раунда на каждый запрос; verifyBearerUser сетевой getUser; прокси private,no-store; 08-readiness limit 20000. Учтено: 3ba14b36 уже вынес listTestsAll в aux (страница предмета не ждёт каталог). Волна 57: E 61890260, G c4d46e36 влиты; F/H — авто-резюм после rate_limit (deleg_ee8418fc, deleg_b44f777a). Волна 58 (deleg_f4e4bca4): I — ProgressPage h1 всегда + apiCached плана + ChemPlan fallback; J — кэши subject-plans:detail (per-user) и subjects:item. || 26.12 ~18:45 RTZ: основное сделано (E/F/G/H/I/J). Осталось из D-отчёта: не ждать /auth/me для данных (W58-AUTH-GATE-NOAUTHWAIT), кэш EffectiveAccess/локальный JWT (W58-MODULEGATE-CACHE), readiness агрегат (W58-READINESS-AGG), прокси стрим/Cache-Control (W58-PROXY-STREAM), проводка courseNumber/semester в SubjectStudyPanels (W58-STUDYPANELS-COURSE), content-changelog клиентский кэш (W58-CHANGELOG-CLIENT-CACHE). Проверка прод-таймингов после деплоя — за координатором."
     },
     {
       "id": "QA55-LAYERO-SYNC",
@@ -6322,6 +6330,107 @@
       "source": "wave55 REVIEW53 (оговорка к pack-375)",
       "attempts": 0,
       "notes": "Админ-диагностика уже есть: GET /ai/diagnostics (requireAdmin). В сообщениях об ошибках чата текст нейтральный (pack-374/375). Нужно решение владельца: (A) маскировать reason для не-админа, (B) оставить нормой, (C) убрать reason из /ai/providers."
+    },
+    {
+      "id": "W58-AUTH-GATE-NOAUTHWAIT",
+      "title": "Не ждать /auth/me для данных страниц: при наличии cookie-маркера слать запросы сразу (401 → экран гостя); subject-loaders.ts:79 authLoading-гейт, useStudySession, AuthProvider",
+      "kind": "perf",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "owner": "субагент (волна 59), додекабрь*",
+      "files": [
+        "src/components/subjects/subject-loaders.ts",
+        "src/components/subjects/useSubjectPage.ts",
+        "src/components/auth/AuthProvider.tsx"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "W58-MODULEGATE-CACHE",
+      "title": "module-access.ts EffectiveAccess кэш 60 с (Upstash, ключ userId) + сброс при выдаче грантов; локальная проверка JWT по JWKS вместо сетевого auth.getUser на каждый запрос — требует аккуратности с отзывом токена/грантов",
+      "kind": "perf",
+      "priority": "P1",
+      "status": "BACKLOG",
+      "owner": "владелец/координатор (security-sensitive)",
+      "files": [
+        "workers/api/src/lib/module-access.ts",
+        "workers/api/src/middleware/auth.ts",
+        "workers/api/src/lib/supabase.ts"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "W58-READINESS-AGG",
+      "title": "/tests/readiness: кэш topics (общий) + агрегат test_preparation_results/questions!inner limit(20000) в SQL-функцию или ограничение периода",
+      "kind": "perf",
+      "priority": "P2",
+      "status": "BACKLOG",
+      "owner": "субагент (волна 59)",
+      "files": [
+        "workers/api/src/routes/tests/08-readiness.ts"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "W58-PROXY-STREAM",
+      "title": "Прокси route.ts:175 private,no-store на все ответы + буферизация arrayBuffer(): адресный Cache-Control для публичных GET (/subjects-catalog, /subject-plans/*, /tests) и стриминг upstream.body",
+      "kind": "perf",
+      "priority": "P2",
+      "status": "BACKLOG",
+      "owner": "субагент (волна 59)",
+      "files": [
+        "src/app/api/v1/[...path]/route.ts"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "W58-STUDYPANELS-COURSE",
+      "title": "SubjectStudyPanels.tsx:69 не передаёт courseNumber/semester в ChemPlan (пропсы готовы, работает дефолт 2/3)",
+      "kind": "perf",
+      "priority": "P3",
+      "status": "BACKLOG",
+      "owner": "мелочь, координатор/субагент",
+      "files": [
+        "src/components/subjects/SubjectStudyPanels.tsx"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
+      "attempts": 0,
+      "notes": ""
+    },
+    {
+      "id": "W58-CHANGELOG-CLIENT-CACHE",
+      "title": "content-changelog клиент: api() без кэша (src/lib/api/content.ts:95-97), добавить /content-changelog в cacheableGetPrefixes и apiCached",
+      "kind": "perf",
+      "priority": "P3",
+      "status": "BACKLOG",
+      "owner": "мелочь, координатор/субагент",
+      "files": [
+        "src/lib/api/content.ts",
+        "src/lib/endpoints.ts"
+      ],
+      "contract": "",
+      "checks": [],
+      "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
+      "attempts": 0,
+      "notes": ""
     }
   ]
 }
