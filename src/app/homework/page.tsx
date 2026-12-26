@@ -21,7 +21,14 @@ import { FILTERS } from "@/components/homework/model";
 export default function HomeworkPage() {
   const hw = useHomeworkData();
 
-  if (hw.authLoading) return <SkeletonCards count={3} />;
+  if (hw.authLoading) {
+    return (
+      <div className="space-y-4">
+        <h1 className="sr-only">Задания — Медбиохим</h1>
+        <SkeletonCards count={3} />
+      </div>
+    );
+  }
 
   if (!hasToken()) {
     return (

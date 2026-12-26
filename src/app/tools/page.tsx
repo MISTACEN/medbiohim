@@ -85,6 +85,7 @@ function ToolsPageInner() {
   return (
     <SiteFocusProvider>
       <div className="space-y-5">
+        <h1 className="sr-only">Инструменты — Медбиохим</h1>
         <div className="flex flex-wrap gap-2" role="group" aria-label="Инструменты">
           {TABS.map((item) => (
             <button

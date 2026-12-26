@@ -57,6 +57,7 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
   if (authLoading) {
     return (
       <div className="card flex items-center gap-3 p-8 text-sm text-[var(--muted)]">
+        <h1 className="sr-only">База вопросов — Медбиохим</h1>
         <Loader2 className="h-5 w-5 animate-spin" /> Загружаю базу вопросов…
       </div>
     );
@@ -65,6 +66,7 @@ export function PracticeView({ compact = false }: { compact?: boolean }) {
   if (!hasToken()) {
     return (
       <div className="card mx-auto max-w-md p-8 text-center">
+        <h1 className="sr-only">База вопросов — Медбиохим</h1>
         <BookOpenCheck className="mx-auto h-9 w-9 text-indigo-300" />
         <p className="mt-3 font-semibold text-slate-800">Войдите, чтобы открыть базу вопросов.</p>
         <p className="mt-1 text-sm text-slate-500">Вопросы и эталоны доступны без запуска теста.</p>
