@@ -33,8 +33,10 @@ export function ToolsStorageTab({
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Активных файлов", fileAudit.summary.active_files],
+            ["Upstash Blob", fileAudit.summary.upstash_blob_files],
             ["B2", fileAudit.summary.b2_files],
-            ["SpaceWeb", fileAudit.summary.spaceweb_files],
+            ["SpaceWeb (legacy)", fileAudit.summary.spaceweb_files],
+            ["External", fileAudit.summary.external_files],
             ["Без checksum", fileAudit.summary.missing_sha256],
             ["Без object_key", fileAudit.summary.missing_object_key],
             ["Неопределённое хранилище", fileAudit.summary.unknown_files],
