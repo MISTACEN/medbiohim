@@ -6373,8 +6373,8 @@
       "title": "/tests/readiness: кэш topics (общий) + агрегат test_preparation_results/questions!inner limit(20000) в SQL-функцию или ограничение периода",
       "kind": "perf",
       "priority": "P2",
-      "status": "BACKLOG",
-      "owner": "субагент (волна 59)",
+      "status": "IN_PROGRESS",
+      "owner": "ребёнок wave59-K (додекабрябезлимит, deleg_13a07c38)",
       "files": [
         "workers/api/src/routes/tests/08-readiness.ts"
       ],
@@ -6389,8 +6389,8 @@
       "title": "Прокси route.ts:175 private,no-store на все ответы + буферизация arrayBuffer(): адресный Cache-Control для публичных GET (/subjects-catalog, /subject-plans/*, /tests) и стриминг upstream.body",
       "kind": "perf",
       "priority": "P2",
-      "status": "BACKLOG",
-      "owner": "субагент (волна 59)",
+      "status": "IN_PROGRESS",
+      "owner": "ребёнок wave59-L (додекабрябезлимит2, deleg_13a07c38)",
       "files": [
         "src/app/api/v1/[...path]/route.ts"
       ],
@@ -6405,33 +6405,37 @@
       "title": "SubjectStudyPanels.tsx:69 не передаёт courseNumber/semester в ChemPlan (пропсы готовы, работает дефолт 2/3)",
       "kind": "perf",
       "priority": "P3",
-      "status": "BACKLOG",
+      "status": "DONE",
       "owner": "мелочь, координатор/субагент",
       "files": [
         "src/components/subjects/SubjectStudyPanels.tsx"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "SubjectStudyPanels.tsx:69 передаёт courseNumber={subject?.course_number ?? 2} / semester={subject?.semester ?? 3}; тест plans-api (source-регекс SubjectStudyPanels) + vitest 13/13, tsc 0, eslint 0 errors, architecture-fitness 6/6"
+      ],
       "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
       "attempts": 0,
-      "notes": ""
+      "notes": "6cb563da"
     },
     {
       "id": "W58-CHANGELOG-CLIENT-CACHE",
       "title": "content-changelog клиент: api() без кэша (src/lib/api/content.ts:95-97), добавить /content-changelog в cacheableGetPrefixes и apiCached",
       "kind": "perf",
       "priority": "P3",
-      "status": "BACKLOG",
+      "status": "DONE",
       "owner": "мелочь, координатор/субагент",
       "files": [
         "src/lib/api/content.ts",
         "src/lib/endpoints.ts"
       ],
       "contract": "",
-      "checks": [],
+      "checks": [
+        "src/lib/api/content.ts getContentChangelog → apiCached; \"/content-changelog\" в cacheableGetPrefixes (endpoints 600 строк); api-retest 13/13, tsc 0, architecture-fitness 6/6"
+      ],
       "source": "wave56 cold-pages-report.md / QA55-PAGES-COLD",
       "attempts": 0,
-      "notes": ""
+      "notes": "6cb563da. Прокси Next всё ещё перезаписывает Cache-Control на private,no-store — см. W58-PROXY-STREAM."
     }
   ]
 }

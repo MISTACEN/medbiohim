@@ -1,3 +1,42 @@
+# RUN_CHECKPOINT — 2026-12-26 19:10 RTZ (волны 56–58: REVIEW-low + QA55-PAGES-COLD закрыты; /goal persistent, бесплатные дети tokenrouter)
+
+## Итог цикла (волны 56–58)
+
+Очередь на старте (волна 56): DONE 370, BLOCKED 24, IN_PROGRESS 4, BACKLOG 1, READY 0. HEAD на старте `3699f07a`; на закрытии — `6cb563da` (CI на `9ca5ee8f` code checks **success**, Deploy API success, Deploy Frontend success, smoke success; `6cb563da` — мелкие правки фронта + state).
+
+### Закрыто
+- **QA55-CHEMISTRY-RECHECK → DONE**: прод (browser_vault, Vercel): `GET /api/v1/subjects/chemistry` → 200 (id 67f64120…, «Органическая и физическая химия»); `/subjects/chemistry` → h1 «Органическая и физическая химия», notFound=false, 2478 симв. (QA-live2 видел not found до деплоя API `54280ca7`).
+- **W55-REVIEW53-LOW → DONE** (8 пунктов): `1f9323e7` text.ts (parseAnswerCheck: точный ведущий токен, both раньше user/key в прозе, «неверн» без явных токенов) + chat.ts (нужно хотя бы одно user-сообщение; assistant-only → 400); `75f64a74` media.ts/notes.ts (402-текст OpenRouter не уходит студенту, причина в console.error; VISION_FAILED → нейтральный 503) + ai-chat.js:595 STUDENT_PROVIDER_UNAVAILABLE_MESSAGE + grep-тест; `c0db77fb` BYOM anthropic images_dropped (ai-chat.js Claude-ветка + providers.ts metadata); `be42b56c` фронт images_dropped (тип aiSendMessage, imagesDropped в useTutorChat, пометка «Фото не учтено — ответ без снимка» в TutorComposer); `521fbc9c` пустое сообщение conversations → 400. Пункт `/ai/providers reason` → `QA56-AI-PROVIDERS-REASON` BLOCKED (решение владельца).
+- **W55-REVIEW54-LOW → DONE**: `f17b0443` TodaySummary isPast → opacity-75; `.cl-card/.cl-panel/.cl-sunk` в стеклянных темах (оба блока, :is()); PracticeView compact без дубля sr-only h1; `750d2143` /recover console.error + комментарий про anon authFetch; `521fbc9c`/`f9198c67` withAuthDeadline 8 с (lib/auth-deadline.ts, PromiseLike): mint getUserById/generateLink, logout signOut, account-deletion admin.deleteUser.
+- **QA55-PAGES-COLD → DONE** (D-отчёт cold-pages-report.md 59 строк; волны 57–58):
+  - E `61890260`: `tests:catalog-snapshot` stale 600→86400 (SWR); content-changelog — свежий Redis-кэш без rateLimit/БД, rateLimit только на miss/stale, Cache-Control public, max-age=60, s-maxage=300 (200).
+  - F `43909037`: 01-catalog.ts — subject_id приоритетнее slug (нет запроса subjects при UUID); accessibleSubjectIds 2→1 раунд, visibleTestIds 3→1 (fail-closed сохранён).
+  - G `c4d46e36`: /progress/mastery без повторного loadAttempts (MasteryLoadOptions.attempts; <30 попыток → 1 чтение, ≥30/явный subject — как раньше).
+  - H `28f167b7`: apiCached для /progress, /progress/summary, /progress/mastery, /tests/readiness («/progress» в cacheableGetPrefixes); invalidateApiCache() после 11 успешных мутаций tests.ts (start/save/finish/retry/drill/retest/подготовка).
+  - I `dbd1e547`: ProgressPage — шапка/h1 «Прогресс» рендерится всегда, гейт сессии только блоком (гостю h2); getSubjectPlanProgress → apiCached; ChemPlan fallback с courseNumber/semester.
+  - J `10e6db58`: кэши workers — subject-plans:detail (per-user userId+slug+course+semester, только 200, свежий requestId; 403/404/503 мимо) и subjects:item (первичное чтение строк; outline per-user не кэшируется).
+  - CI-бюджеты 28f167b7 починены: `33bce55b` (endpoints 600, 2 кейса /progress-кэша → api-retest.test.ts, baseline useSubjectPage 566→575 / useTutorChat 430→433), `9ca5ee8f` (cached-replies.ts: cachedValue/cachedJsonReply; subjects-slug.ts: slugify/slugVariants/SLUG_ALIASES/TRANSLIT; plans 416→382, subjects 408→379; тесты-источники обновлены).
+  - Мелкое `6cb563da`: SubjectStudyPanels передаёт courseNumber/semester в ChemPlan; getContentChangelog → apiCached (+ "/content-changelog" в префиксах, endpoints 600 строк).
+
+### Прод-замеры (Vercel, browser_vault Admin, ~19:00 RTZ)
+- /subjects/physiology: h1 «Физиология» ~3.0 с после load (было 12.4 с cold); /progress: h1 «Прогресс» сразу (4–397 мс), контент «собрано в 19:00 · Готовность…».
+- API: /subjects/chemistry 809→372 мс; /subject-plans/physiology?course=2&semester=3 519→305 мс (Redis-хит); /progress/summary 427/396 мс; /tests/readiness 460/416 мс; /content-changelog 200 294 мс (Cache-Control прокси Next всё ещё private,no-store → W58-PROXY-STREAM).
+
+### Проверки
+workers/api `npm run check` **1722/1722**; root architecture-fitness + controller-budget **9/9**; vitest api.test+api-retest 38/38, tutor 39/39, subjects/plans 31/31+19/19; tsc 0 (front и workers); integrations ai-chat 24/24 (вместе с C). CI: `9ca5ee8f` ✓ code checks / Deploy API / Deploy Frontend / smoke.
+
+### Очередь после волн 56–58 (+волна 59 в работе)
+DONE **379** (377 + W58-STUDYPANELS-COURSE, W58-CHANGELOG-CLIENT-CACHE), BLOCKED **26**, IN_PROGRESS **3** (У-022b; W58-READINESS-AGG — K; W58-PROXY-STREAM — L), BACKLOG **3** (У-636 — владелец; W58-AUTH-GATE-NOAUTHWAIT; W58-MODULEGATE-CACHE — security, отдельно).
+
+### Что осталось
+- Волна 59 (deleg_13a07c38): K — кэш topics в 08-readiness (политика tests:readiness-topics); L — прокси: стриминг upstream.body + Cache-Control для публичного content-changelog.
+- BACKLOG: W58-AUTH-GATE-NOAUTHWAIT (не ждать /auth/me для данных), W58-MODULEGATE-CACHE (EffectiveAccess-кэш 60 с + локальная проверка JWT — решения по отзыву токена/грантов, отдельным шагом).
+- Владельцу: QA56-AI-PROVIDERS-REASON (/ai/providers reason), прежние BLOCKED, У-636.
+- Параллельные агенты: MEDOS-дизайн (чат-сессия №2, claim `CLAIM-medos-design.md`, vault-note «MEDOS Phase 0»), Freebuff (smoke/host-smoke правки; в дереве на 19:10 — `.github/workflows/smoke.yml` и `test/host-smoke-contract.test.mjs` незакоммичены — не мои).
+- Vault: `06 Аудиты/Волна 56–58 — холодные страницы и REVIEW-low (26.12.2026).md` + ссылка в карте.
+
+---
+
 # RUN_CHECKPOINT — 2026-12-26 14:35 RTZ (волна 53, паки 370–375 + лист решений F16–F18; все кодовые паки — субагенты на бесплатных маршрутах)
 
 ## Итог цикла (волна 53)
