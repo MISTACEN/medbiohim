@@ -58,6 +58,9 @@ export function createUserClient(env: Env, accessToken: string): SupabaseClient 
   });
 }
 
+// authFetch (8 с) через global.fetch действует на ВСЕ fetch этого клиента, включая
+// короткие PostgREST-запросы (external-platforms, caption-points, trainers/03-image).
+// Тяжёлые данные этим клиентом не читаем — для них service/пользовательский клиент.
 export function createAnonClient(env: Env): SupabaseClient {
   const url = requireEnv(env, "SUPABASE_URL");
   const anon = requireEnv(env, "SUPABASE_ANON_KEY");

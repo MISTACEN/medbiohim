@@ -189,11 +189,13 @@ auth.post("/recover", async (c) => {
     // Только env (MIGRATE-16): APP_ORIGIN пуст → redirectTo не передаём,
     // Supabase возьмёт Site URL своего проекта; хост автора не подставляется.
     const origin = String(c.env.APP_ORIGIN || "").trim().replace(/\/+$/, "");
-    await client.auth.resetPasswordForEmail(String(body.email).trim().toLowerCase(),
+    const { error: recoverError } = await client.auth.resetPasswordForEmail(String(body.email).trim().toLowerCase(),
       origin ? { redirectTo: `${origin}/auth/callback` } : {}
     );
-  } catch {
+    if (recoverError) console.error("[auth:recover]", rid, recoverError.message || recoverError);
+  } catch (recoverError) {
     // still return sent:true to avoid email enumeration
+    console.error("[auth:recover]", rid, recoverError instanceof Error ? recoverError.message : String(recoverError));
   }
   return c.json(ok({ sent: true }, rid));
 });
