@@ -6120,6 +6120,20 @@
       "source": "wave54 QA-watch 26.12",
       "attempts": 0,
       "notes": "Холодный старт воркера на Layero? Поднять таймаут/прогрев; проверить, повторится ли."
+    },
+    {
+      "id": "QA54-SUPABASE-522",
+      "title": "Внешняя авария Supabase 26.12 ~04:50–05:45 UTC: GoTrue 522 (логин/refresh), затем REST 522 (~20 с на запрос) — /auth/login отдаёт 503 AUTH_UPSTREAM, api-smoke падает на «вход — код 503»",
+      "kind": "ops",
+      "priority": "P0",
+      "status": "BLOCKED",
+      "owner": "внешний (Supabase) / владелец",
+      "files": [],
+      "contract": "",
+      "checks": [],
+      "source": "wave54 QA-watch + мониторинг координатора",
+      "attempts": 0,
+      "notes": "Замер: GET {SUPABASE_URL}/rest/v1/questions 522 ~20 с; /auth/v1/health 522 ~20 с; /rest/v1/ без ключа 401 0.4 с. Статус-страница Supabase молчит. С 05:4x REST вернулся (401 0.4 с), таблицы и GoTrue ещё 522. Cron-вотчер 01488d8ff26a (monitor supabase_probe.py, каждые 10 мин, 30 раз) сообщит в inbox при восстановлении. После восстановления: перепроверить /api/v1/content-changelog (кэш 551687cb) и повторить Deploy MEDBIOHIM Frontend (d3d8e2d6 упал на route-smoke timeout 8002 мс)."
     }
   ]
 }
