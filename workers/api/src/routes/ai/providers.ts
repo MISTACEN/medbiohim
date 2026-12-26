@@ -4,6 +4,7 @@ import { Hono } from "hono";
 import type { Env } from "../../env";
 import { ok, requestId } from "../../lib/response";
 import { requireAdmin, requireAuth, type AuthVariables } from "../../middleware/auth";
+import { canAdminister, callerRoles } from "../../lib/permissions";
 
 import { getRedis } from "../../lib/redis";
 
@@ -16,6 +17,26 @@ import { generateAiCompletion, getAiProviderStatus, listProviderModels } from ".
 
 const ai = new Hono<{ Bindings: Env; Variables: AuthVariables }>();
 import { recordProviderProbe, readProviderProbes } from "./helpers";
+
+/** Нейтральная причина для студента: без баланса, HTTP-кодов и деталей проб. */
+export const PROVIDER_UNAVAILABLE_REASON = "Провайдер временно недоступен";
+
+/**
+ * QA56-AI-PROVIDERS-REASON: billing/технический reason (остаток OpenRouter,
+ * HTTP 402, degraded-проба) — это диагностика для админа (полный текст есть в
+ * /ai/diagnostics), а не сообщение студенту. Не-админу у недоступного
+ * провайдера остаётся нейтральное «Провайдер временно недоступен», у
+ * доступного техническая пометка скрывается (null). Имена ключей и остальные
+ * поля (available, region, models и т.п.) не меняются; своя модель (custom)
+ * не трогается — там причина пользовательская.
+ */
+export function maskProviderReasons(status: any, isAdmin: boolean): void {
+  if (isAdmin) return;
+  for (const [id, meta] of Object.entries<any>(status?.providers || {})) {
+    if (id === "custom" || !meta || typeof meta.reason !== "string" || !meta.reason.trim()) continue;
+    meta.reason = meta.available ? null : PROVIDER_UNAVAILABLE_REASON;
+  }
+}
 
 ai.get("/providers", requireAuth, async (c) => {
   const status = getAiProviderStatus(c.env) as any;
@@ -30,6 +51,12 @@ ai.get("/providers", requireAuth, async (c) => {
       meta.reason = `degraded: ${probe.detail} — проверьте /ai/diagnostics`;
     }
   }
+  // Роль читаем одним запросом user_roles; при сбое — как студент (без утечек).
+  let isAdmin = false;
+  try {
+    isAdmin = canAdminister(await callerRoles(c.get("supabase"), c.get("user").id));
+  } catch { /* роли недоступны — маскируем как для студента */ }
+  maskProviderReasons(status, isAdmin);
   // Живые списки моделей (GET /models провайдера): статический список протухает,
   // когда Groq удаляет старые модели — выбранная в тьюторе модель падала в фолбэк.
   // Кэш в Redis на 6 часов: /providers вызывается на каждый вход в тьютор.
