@@ -128,6 +128,18 @@ ai.post("/notes-from-file", requireAuth, async (c) => {
       sourceText = extracted.text;
       sourceKind = "image";
       if (!sourceText) {
+        if (extracted.code === "VISION_FAILED") {
+          // Технические подробности (модели, HTTP-коды, баланс провайдера) — только в лог;
+          // студент получает нейтральное сообщение.
+          console.error("[ai:notes-vision]", rid, extracted.message);
+          const { body, status } = fail(
+            extracted.code,
+            "Не удалось распознать изображение. Попробуйте ещё раз позже или загрузите PDF с текстовым слоем.",
+            503,
+            rid,
+          );
+          return c.json(body, status as 503);
+        }
         const { body, status } = fail(extracted.code, extracted.message, 503, rid);
         return c.json(body, status as 503);
       }

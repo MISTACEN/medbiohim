@@ -140,9 +140,16 @@ async function openRouterVision(
       if (text) return { text, note: null };
       return { text: "", note: "OpenRouter вернул пустой ответ" };
     }
-    console.error("[ai:notes-openrouter]", model, response.status);
+    console.error(
+      "[ai:notes-openrouter]",
+      model,
+      "HTTP " + response.status,
+      String(payload?.error?.message || "").slice(0, 200),
+    );
     if (response.status === 402) {
-      return { text: "", note: "OpenRouter: на аккаунте нет средств (HTTP 402) — фолбэк отключён до пополнения" };
+      // Студенту — только нейтральный текст; «нет средств / пополните» остаётся в логе.
+      console.error("[ai:notes-openrouter] на аккаунте нет средств (HTTP 402) — фолбэк отключён до пополнения", model);
+      return { text: "", note: "Распознавание изображения временно недоступно" };
     }
     if (response.status === 404) {
       return { text: "", note: "модели OpenRouter «" + model + "» нет в каталоге (HTTP 404) — проверьте OPENROUTER_VISION_MODEL" };

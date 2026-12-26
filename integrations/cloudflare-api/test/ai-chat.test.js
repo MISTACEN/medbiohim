@@ -625,8 +625,22 @@ test("503 AI_PROVIDER_UNAVAILABLE: студенту нейтральный те�
   assert.match(status.providers.openrouter.reason, /нет средств/);
   resetOpenRouterBillingBlock();
 
-  // Оба места выдачи 503 (generateAiCompletion и sendAiMessage) больше не шлют known.reason студенту.
+  // Все места выдачи 503 AI_PROVIDER_UNAVAILABLE в файле (generateAiCompletion,
+  // sendAiMessage и адаптер GigaChat) несут нейтральную константу, а не
+  // known.reason и не имя провайдера.
   const source = await readFile(new URL("../src/ai-chat.js", import.meta.url), "utf8");
   assert.doesNotMatch(source, /AI_PROVIDER_UNAVAILABLE",\s*known\.reason/);
+  const unavailableThrows = [...source.matchAll(
+    /new AiChatApiError\(\s*503\s*,\s*["']AI_PROVIDER_UNAVAILABLE["']\s*,\s*([\s\S]*?)\)\s*;/g,
+  )];
+  assert.ok(unavailableThrows.length >= 3, "все три 503 AI_PROVIDER_UNAVAILABLE должны быть в проверке");
+  for (const [, message] of unavailableThrows) {
+    assert.equal(
+      message.trim(),
+      "STUDENT_PROVIDER_UNAVAILABLE_MESSAGE",
+      "503 AI_PROVIDER_UNAVAILABLE должен нести нейтральную константу, а не: " + message.trim(),
+    );
+    assert.doesNotMatch(message, /known\.reason|GigaChat|OpenRouter|Gemini|Groq/i);
+  }
   assert.match(source, /AI_PROVIDER_UNAVAILABLE",\s*STUDENT_PROVIDER_UNAVAILABLE_MESSAGE/);
 });

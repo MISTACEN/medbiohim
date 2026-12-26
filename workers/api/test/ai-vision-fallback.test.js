@@ -105,29 +105,43 @@ test("когда все модели Gemini сняты, ошибка назыв�
   assert.equal(requested.length, 4, "проверяются настроенная модель и три живых фолбэка");
 });
 
-test("Gemini идёт первым, OpenRouter — только как необязательный фолбэк с причиной 402", async () => {
+test("Gemini идёт первым, OpenRouter — необязательный фолбэк; 402 даёт студенту нейтральный текст", async () => {
   const hosts = [];
-  globalThis.fetch = async (url) => {
-    const parsed = new URL(String(url));
-    hosts.push(parsed.hostname);
-    if (parsed.hostname === "generativelanguage.googleapis.com") return jsonResponse({ error: {} }, 404);
-    return jsonResponse({ error: { message: "Insufficient credits" } }, 402);
-  };
-  const result = await extractImageText(
-    {
-      AI_BACKEND_REGION: "us",
-      GEMINI_API_KEY: "test-key",
-      OPENROUTER_API_KEY: "test-openrouter-key",
-      OPENROUTER_VISION_MODEL: "google/gemini-2.5-flash",
-    },
-    PNG,
-    "image/png",
-  );
-  assert.equal(hosts[0], "generativelanguage.googleapis.com", "фото должен читать Gemini");
-  assert.ok(hosts.includes("openrouter.ai"));
-  assert.equal(result.code, "VISION_FAILED");
-  assert.match(result.message, /нет средств/);
-  assert.match(result.message, /402/);
+  const logs = [];
+  const realError = console.error;
+  console.error = (...args) => { logs.push(args.map((arg) => String(arg)).join(" ")); };
+  try {
+    globalThis.fetch = async (url) => {
+      const parsed = new URL(String(url));
+      hosts.push(parsed.hostname);
+      if (parsed.hostname === "generativelanguage.googleapis.com") return jsonResponse({ error: {} }, 404);
+      return jsonResponse({ error: { message: "Insufficient credits" } }, 402);
+    };
+    const result = await extractImageText(
+      {
+        AI_BACKEND_REGION: "us",
+        GEMINI_API_KEY: "test-key",
+        OPENROUTER_API_KEY: "test-openrouter-key",
+        OPENROUTER_VISION_MODEL: "google/gemini-2.5-flash",
+      },
+      PNG,
+      "image/png",
+    );
+    assert.equal(hosts[0], "generativelanguage.googleapis.com", "фото должен читать Gemini");
+    assert.ok(hosts.includes("openrouter.ai"));
+    assert.equal(result.code, "VISION_FAILED");
+    assert.match(result.message, /Распознавание изображения временно недоступно/);
+    assert.doesNotMatch(result.message, /OpenRouter/i);
+    assert.doesNotMatch(result.message, /402/);
+    assert.doesNotMatch(result.message, /нет средств/);
+    assert.doesNotMatch(result.message, /пополн/i);
+    assert.ok(
+      logs.some((line) => /\[ai:notes-openrouter\]/.test(line) && /402/.test(line) && /нет средств/.test(line)),
+      "техническая причина 402 остаётся в логе: " + logs.join(" | "),
+    );
+  } finally {
+    console.error = realError;
+  }
 });
 
 test("без ключей фото честно «не настроено», без выдуманных причин", async () => {

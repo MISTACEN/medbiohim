@@ -592,7 +592,7 @@ async function gigachatAccessToken(cfg, fetcher, oauthUrl, report, started) {
 async function gigachatAttempt(cfg, messages, fetcher, temperature, report, started, base, oauthUrl) {
   let accessToken = String(cfg.key || "").trim();
   if (!String(cfg.credentials || "").trim() && !accessToken) {
-    throw new AiChatApiError(503, "AI_PROVIDER_UNAVAILABLE", "GigaChat не настроен");
+    throw new AiChatApiError(503, "AI_PROVIDER_UNAVAILABLE", STUDENT_PROVIDER_UNAVAILABLE_MESSAGE);
   }
   if (!String(cfg.credentials || "").trim() && accessToken) {
     // A pre-issued access token can be used directly; credentials are never returned to the caller.
