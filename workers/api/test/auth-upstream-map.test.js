@@ -35,9 +35,15 @@ test("authFetch обрывает зависший fetch по таймауту (�
     init?.signal?.addEventListener("abort", () => reject(init.signal.reason), { once: true });
   });
   const started = Date.now();
+  // AbortSignal.timeout() внутри fetchWithTimeout держит unref-таймер: в CI
+  // (мало параллельных файлов) event loop мог опустеть раньше срабатывания и
+  // node:test помечал тест «Promise resolution is still pending». Держим loop
+  // живым ref-таймером, пока не придёт abort.
+  const keepAlive = setTimeout(() => {}, 1_000);
   try {
     await assert.rejects(() => authFetch("https://example.invalid/auth/v1/token", {}, 40));
   } finally {
+    clearTimeout(keepAlive);
     globalThis.fetch = original;
   }
   assert.ok(Date.now() - started < 1_000, "зависший запрос должен оборваться по таймауту, а не ждать 20 с");
